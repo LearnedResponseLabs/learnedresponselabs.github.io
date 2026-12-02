@@ -1,0 +1,399 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Luce temperature path · Learned Response Labs</title>
+<link rel="icon" href="../../assets/v2/favicon.svg" type="image/svg+xml">
+<style>
+/* Layout: one working screen. Controls strip on top; permutation matrix left; cycle bar, curves and readouts right. Stacks on phones. */
+:root{
+  --ink:#18212b; --muted:#5a6976; --paper:#f6f3ed; --surface:#fffdf9; --rule:#cfc6b9; --accent:#263b4d; --on-accent:#fff; --focus:#ab4407;
+  --exc:#4b8198; --cyc:#ac642c; --tv:#7a4f9a; --ncyc:#5c8560; --ref:#8a8f94; --shade:rgba(75,129,152,.07);
+  --c1:#ac642c; --c2:#4b8198; --c3:#5c8560; --c4:#8b5a8c; --c5:#b08a2e; --c6:#3d6e8f; --small:#b9b2a7;
+  --serif:Georgia,"Times New Roman",serif; --sans:system-ui,-apple-system,"Segoe UI",sans-serif; --mono:ui-monospace,"SF Mono",Menlo,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --ncyc:#9dcc9e; --ink:#e8e7e3; --muted:#b0bcc6; --paper:#141c24; --surface:#1d2933; --rule:#45545f; --accent:#b7d9eb; --on-accent:#122330; --focus:#ffc293;
+  --exc:#7eb8d0; --cyc:#ffb677; --tv:#c9a2e6; --ref:#8d99a3; --shade:rgba(126,184,208,.08);
+  --c1:#ffb677; --c2:#7eb8d0; --c3:#9dcc9e; --c4:#d3a6d4; --c5:#e6c66e; --c6:#8fb3e8; --small:#5d6b76; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --ncyc:#9dcc9e; --ink:#e8e7e3; --muted:#b0bcc6; --paper:#141c24; --surface:#1d2933; --rule:#45545f; --accent:#b7d9eb; --on-accent:#122330; --focus:#ffc293;
+  --exc:#7eb8d0; --cyc:#ffb677; --tv:#c9a2e6; --ref:#8d99a3; --shade:rgba(126,184,208,.08);
+  --c1:#ffb677; --c2:#7eb8d0; --c3:#9dcc9e; --c4:#d3a6d4; --c5:#e6c66e; --c6:#8fb3e8; --small:#5d6b76; color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--paper);color:var(--ink);font:15px/1.45 var(--sans)}
+.wrap{max-width:1320px;margin:0 auto;padding-block:14px 28px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:grid;gap:12px}
+header{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 18px}
+h1{font:500 clamp(1.5rem,2.6vw,2.1rem)/1.15 var(--serif);margin:0;text-wrap:balance}
+.sub{color:var(--muted);font-size:.9rem;margin:0}
+.controls{display:flex;flex-wrap:wrap;align-items:end;gap:10px 18px;padding:10px 12px;background:var(--surface);border:1px solid var(--rule);border-radius:4px}
+.ctl{display:grid;gap:4px;font-size:.78rem;color:var(--muted);min-width:0}
+.ctl.temp{flex:1 1 320px}
+.ctl .row{display:flex;align-items:center;gap:10px}
+input[type=range]{flex:1;min-width:0;accent-color:var(--accent)}
+.temp-val{font:600 .9rem var(--mono);color:var(--ink);font-variant-numeric:tabular-nums;white-space:nowrap;min-width:12.5em}
+select,button{font:inherit;font-size:.85rem;color:var(--ink);background:var(--surface);border:1px solid var(--rule);border-radius:3px;padding:6px 9px}
+button{cursor:pointer}
+button.primary{background:var(--accent);color:var(--on-accent);border-color:var(--accent);min-width:5.5em}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+.check{display:flex;align-items:center;gap:6px;font-size:.82rem;color:var(--ink)}
+.stage{display:grid;grid-template-columns:minmax(0,auto) minmax(0,1fr);gap:16px;align-items:start}
+.panel{background:var(--surface);border:1px solid var(--rule);border-radius:4px;padding:10px;min-width:0}
+.panel h2{font:600 .8rem var(--sans);letter-spacing:.01em;color:var(--muted);margin:0 0 6px;display:flex;justify-content:space-between;gap:8px}
+#matrix{display:block;width:min(64vh,560px);max-width:100%;aspect-ratio:1;height:auto}
+.right{display:grid;gap:12px;min-width:0}
+#cycbar{display:block;width:100%;height:34px}
+#curves{display:block;width:100%;height:auto}
+.legend{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:.78rem;color:var(--muted);margin-top:4px}
+.sw{display:inline-block;width:18px;height:0;border-top:2.5px solid;vertical-align:middle;margin-right:5px}
+.sw.dash{border-top-style:dashed}.sw.dot{border-top-style:dotted}
+.readouts{display:grid;grid-template-columns:repeat(auto-fit,minmax(104px,1fr));gap:8px}
+.ro{border-left:3px solid var(--rule);padding:2px 8px}
+.ro b{display:block;font:600 1.15rem var(--mono);font-variant-numeric:tabular-nums}
+.ro span{font-size:.72rem;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
+.ro.cyc{border-color:var(--cyc)}.ro.exc{border-color:var(--exc)}.ro.tv{border-color:var(--tv)}
+.scale{display:flex;align-items:center;flex-wrap:wrap;gap:4px 8px;font-size:.75rem;color:var(--muted);margin-top:6px}.scale i{display:block;width:140px;height:10px;border-radius:2px;border:1px solid var(--rule)}.scale em{font-style:normal;flex-basis:100%}
+.axis-note{font-size:.75rem;color:var(--muted)}
+.notes{font-size:.82rem;color:var(--muted);line-height:1.55;max-width:80ch;display:grid;gap:4px;margin-top:4px}
+.notes p{margin:0}
+.notes a{color:var(--accent)}
+svg text{fill:var(--muted);font:11px var(--sans)}
+@media (max-width:900px){.stage{grid-template-columns:minmax(0,1fr)}#matrix{width:100%}}
+@media (prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
+</style>
+
+<div class="wrap">
+  <header>
+    <h1>Luce Temperature Path</h1>
+    <p class="sub">n labels race exponential clocks with rates e<sup>β·a(i)</sup>. Raise β and watch the permutation freeze.</p>
+    <p class="sub">The curves are simulations in your browser, not proofs. The statements below marked as proof candidates are proved in the companion paper, <a href="../../papers/luce_cycles_temperature_path.html">Cycles of Luce Permutations Along a Temperature Path</a>, pending external review.</p>
+  </header>
+
+  <div class="controls" role="group" aria-label="Controls">
+    <label class="ctl temp" for="beta">Sharpness β (temperature τ = 1/β), log scale
+      <span class="row"><input id="beta" type="range" min="0" max="1000" value="400"><span class="temp-val" id="betaval">β = 1</span></span>
+    </label>
+    <button id="play" class="primary" type="button">Play</button>
+    <label class="ctl" for="arr">Who gets the fast clocks
+      <select id="arr">
+        <option value="inc">Fast labels last</option>
+        <option value="dec">Fast labels first</option>
+        <option value="shuf">Shuffled</option>
+        <option value="two">Two-piece (max excedances)</option>
+      </select>
+    </label>
+    <label class="ctl" for="n">Labels n
+      <select id="n"><option>100</option><option selected>400</option><option>1000</option><option>2000</option></select>
+    </label>
+    <label class="ctl" for="view">Matrix view
+      <select id="view">
+        <option value="dots">Dots</option>
+        <option value="bins">Binned density</option>
+        <option value="limit">Limit density (permuton)</option>
+      </select>
+    </label>
+    <label class="check" for="freeze"><input id="freeze" type="checkbox" checked> Frozen noise</label>
+    <button id="resample" type="button">New noise</button>
+  </div>
+
+  <div class="stage">
+    <div class="panel">
+      <h2><span>σ as a matrix: label i → position σ(i)</span><span id="mxnote">above diagonal = excedance</span></h2>
+      <canvas id="matrix" width="560" height="560" role="img" aria-label="Permutation matrix, points coloured by cycle"></canvas>
+      <div class="scale" id="scale" hidden><span>½×</span><i id="scalebar"></i><span>2×</span><em id="scalenote"></em></div>
+    </div>
+    <div class="right">
+      <div class="panel">
+        <h2><span>Cycles, largest first</span><span id="cyccount"></span></h2>
+        <canvas id="cycbar" height="34" role="img" aria-label="Cycle lengths as a stacked bar"></canvas>
+      </div>
+      <div class="panel">
+        <h2><span>Along the path (mean of 16 samples per β)</span></h2>
+        <svg id="curves" viewBox="0 0 560 250" role="img" aria-label="Longest cycle and excedance fraction against beta"></svg>
+        <div class="legend">
+          <span><i class="sw" style="border-color:var(--cyc)"></i>longest cycle / n</span>
+          <span><i class="sw dot" style="border-color:var(--ref)"></i>PD(1): 0.624</span>
+          <span><i class="sw" style="border-color:var(--ncyc)"></i>cycles / n</span>
+          <span><i class="sw" style="border-color:var(--exc)"></i>excedances / n</span>
+          <span><i class="sw dash" style="border-color:var(--exc)"></i>n → ∞ at this β</span>
+          <span><i class="sw" style="border-color:var(--tv)"></i>TV to uniform: 2Φ(β√n/(4√3)) − 1; dots exact</span>
+        </div>
+      </div>
+      <div class="readouts" aria-live="polite">
+        <div class="ro cyc"><b id="r-long">–</b><span>longest cycle / n</span></div>
+        <div class="ro"><b id="r-ncyc">–</b><span>cycles</span></div>
+        <div class="ro exc"><b id="r-exc">–</b><span>excedances / n</span></div>
+        <div class="ro tv"><b id="r-tv">–</b><span>TV to uniform</span></div>
+        <div class="ro"><b id="r-swap">–</b><span>swaps since β min</span></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="notes">
+    <p><b>Model.</b> Label i has log-rate β·a(i), with a(i) in [0,1] set by the arrangement; T<sub>i</sub> = E<sub>i</sub>e<sup>−β·a(i)</sup> with E<sub>i</sub> ~ Exp(1), and σ(i) is the finishing position of label i. With frozen noise, the E<sub>i</sub> stay fixed as β moves, so the log-weights move on a straight line and each pair of labels swaps at most once: the swap counter only goes up.</p>
+    <p><b>Cycles.</b> For every fixed β the normalized rate spectrum is log-uniform with no mass at zero, so the cycle lengths over n tend to PD(1) whatever the arrangement (Long, <a href="https://hexagonmath.org/2612.00052v2" target="_blank" rel="noopener">Hexagon 2612.00052</a>). How fast β may grow with n before that fails is his Question 9.5. The answer is the scale β ~ √n, and the drop of the orange curve is that transition at this n. The companion paper gives proof candidates for three regimes with the rates e<sup>βi/n</sup>. When β/√n → 0 the limit is PD(1). When β ~ c√n macroscopic cycles persist, but the limit is not PD(1) for any c &gt; 0. When β/√n → ∞ the largest cycle is o(n), at most of order (n/β)²·log(β²/n). So PD(1) holds exactly when β = o(√n). What the limit is inside the window is open.</p>
+    <p><b>Total variation.</b> The purple curve is 2Φ(β√(n·Var a)/2) − 1, the limit when β√n stays bounded (a proof candidate in the companion paper), from a Gaussian log-likelihood ratio; with a uniform on [0,1] this is 2Φ(β√n/(4√3)) − 1, the Bayer–Diaconis riffle-shuffle profile with β√n in place of 2<sup>−j</sup>. The dots average (1 − n!·P<sub>β</sub>(π))<sup>+</sup> over uniform permutations π with the exact Plackett–Luce probability, an unbiased estimate of the distance. It depends only on the rate spectrum, so it is the same for every arrangement.</p>
+    <p><b>Excedances.</b> The dashed line is ∫ exp(−r(x)F<sup>−1</sup>(x)) dx with F(t) = ∫(1 − e<sup>−rt</sup>)ν(dr), the mass above the diagonal of the Borga–Chatterjee–Diaconis permuton (<a href="https://arxiv.org/abs/2509.07729" target="_blank" rel="noopener">arXiv:2509.07729</a>). Shuffled arrangements give exactly ½. The two-piece arrangement (split at 0.84) is the shape that maximizes excedances for uniform rate spectra; here it is applied to every β as a fixed shape.</p>
+  </div>
+</div>
+
+<script>
+(() => {
+'use strict';
+const $ = id => document.getElementById(id);
+const GD = 0.6243299885;
+const S_STEPS = 1000, B_LO = -2.5;          // beta from 10^-2.5 up to 30 n
+let n = 400, arr = 'inc', seed = 12345, noiseSeed = 1;
+let a = null, logE = null, logE0 = null, pos0 = null, betaMin = 0.1;
+let curve = null, limitCurve = null, tvCurve = null, tvVar = 1/12, playing = false, raf = 0, colors = {};
+
+// ---------- random numbers ----------
+function mulberry32(s){return function(){s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};}
+function logExp(rng,len){const v=new Float64Array(len);for(let i=0;i<len;i++){v[i]=Math.log(-Math.log(1-rng()));}return v;}
+
+// ---------- arrangement: rate quantile a(i) in [0,1] at position x ----------
+function quantileAt(x, kind, perm, i){
+  if(kind==='inc') return x;
+  if(kind==='dec') return 1-x;
+  if(kind==='shuf') return perm[i];
+  const c=0.84; return x>=c ? x : c-x;       // two-piece
+}
+function buildArrangement(len, kind){
+  const out=new Float64Array(len); let perm=null;
+  if(kind==='shuf'){const r=mulberry32(seed+len);perm=new Float64Array(len);for(let i=0;i<len;i++)perm[i]=(i+.5)/len;for(let i=len-1;i>0;i--){const j=Math.floor(r()*(i+1));const t=perm[i];perm[i]=perm[j];perm[j]=t;}}
+  for(let i=0;i<len;i++) out[i]=quantileAt((i+.5)/len, kind, perm, i);
+  return out;
+}
+
+// ---------- permutation at a given beta ----------
+function positions(aa, le, beta){
+  const len=aa.length, key=new Float64Array(len), idx=new Uint32Array(len);
+  for(let i=0;i<len;i++){key[i]=le[i]-beta*aa[i]; idx[i]=i;}
+  idx.sort((p,q)=>key[p]-key[q]);
+  const pos=new Uint32Array(len); for(let k=0;k<len;k++) pos[idx[k]]=k;
+  return pos;
+}
+function cycles(pos){
+  const len=pos.length, seen=new Uint8Array(len), id=new Int32Array(len), lens=[];
+  for(let s=0;s<len;s++){ if(seen[s]) continue; let c=0,j=s; const k=lens.length; while(!seen[j]){seen[j]=1;id[j]=k;j=pos[j];c++;} lens.push(c); }
+  return {lens,id};
+}
+function excFrac(pos){let e=0;for(let i=0;i<pos.length;i++) if(pos[i]>i) e++; return e/pos.length;}
+function inversions(arrIn){ // merge-sort inversion count
+  const a1=Array.from(arrIn), tmp=new Array(a1.length); let inv=0;
+  (function ms(lo,hi){ if(hi-lo<2) return; const mid=(lo+hi)>>1; ms(lo,mid); ms(mid,hi); let i=lo,j=mid,k=lo;
+    while(i<mid&&j<hi){ if(a1[i]<=a1[j]) tmp[k++]=a1[i++]; else {tmp[k++]=a1[j++]; inv+=mid-i;} }
+    while(i<mid) tmp[k++]=a1[i++]; while(j<hi) tmp[k++]=a1[j++]; for(let t=lo;t<hi;t++) a1[t]=tmp[t]; })(0,a1.length);
+  return inv;
+}
+
+// ---------- slider <-> beta ----------
+const bHi = () => Math.log10(30*n);
+const betaOf = s => Math.pow(10, B_LO + (s/S_STEPS)*(bHi()-B_LO));
+const sOf = b => S_STEPS*(Math.log10(b)-B_LO)/(bHi()-B_LO);
+
+// ---------- n -> infinity excedance limit at fixed beta ----------
+// Log-uniform spectrum: F(t) = [Ein(t) - Ein(t e^-beta)] / beta, Ein(z) = int_0^z (1 - e^-u)/u du.
+const EULER=0.5772156649015329;
+function E1(z){ // z >= 2, modified Lentz continued fraction
+  let b=z+1, c=1e300, d=1/b, h=d;
+  for(let i=1;i<300;i++){ const an=-i*i; b+=2; d=1/(an*d+b); c=b+an/c; const del=c*d; h*=del; if(Math.abs(del-1)<1e-15) break; }
+  return h*Math.exp(-z);
+}
+function EinL(lz){ // Ein(e^lz)
+  if(lz>4) return lz+EULER;                  // E1(54) < 1e-24
+  const z=Math.exp(lz);
+  if(z<2){ let s=0, term=z; for(let k=1;k<80;k++){ s+=term/k; term*=-z/(k+1); if(Math.abs(term)<1e-18) break; } return s; }
+  return lz+EULER+E1(z);
+}
+const Flog=(lt,beta)=>(EinL(lt)-EinL(lt-beta))/beta;
+function excLimit(beta, kind){
+  if(kind==='shuf') return 0.5;
+  const m=2000; let tot=0;
+  for(let j=0;j<m;j++){
+    const x=(j+.5)/m; let lo=-60, hi=beta+60;
+    for(let it=0;it<80;it++){ const mid=(lo+hi)/2; if(Flog(mid,beta)<x) lo=mid; else hi=mid; }
+    const q=quantileAt(x, kind, null, j);
+    tot+=Math.exp(-Math.exp(beta*(q-1)+(lo+hi)/2));
+  }
+  return tot/m;
+}
+
+// ---------- total variation to uniform ----------
+function erf(x){const t=1/(1+0.3275911*Math.abs(x));const y=1-(((((1.061405429*t-1.453152027)*t)+1.421413741)*t-0.284496736)*t+0.254829592)*t*Math.exp(-x*x);return x>=0?y:-y;}
+const Phi=z=>0.5*(1+erf(z/Math.SQRT2));
+function varA(aa){let m=0;for(const v of aa)m+=v;m/=aa.length;let s=0;for(const v of aa)s+=(v-m)*(v-m);return s/aa.length;}
+const tvPred=(beta,len,va)=>2*Phi(beta*Math.sqrt(len*va)/2)-1;   // Le Cam: Gaussian log-likelihood ratio
+function lgammaInt(m){let s=0;for(let k=2;k<=m;k++)s+=Math.log(k);return s;}
+// exact log(n! P_beta(pi)) for a uniform pi; w_k = beta * a(label finishing k-th)
+function llrUniform(aa,beta,rng,lf){
+  const len=aa.length, w=new Float64Array(len), idx=new Uint32Array(len);
+  for(let i=0;i<len;i++) idx[i]=i;
+  for(let i=len-1;i>0;i--){const j=Math.floor(rng()*(i+1));const t=idx[i];idx[i]=idx[j];idx[j]=t;}
+  let sumw=0; for(let k=0;k<len;k++){w[k]=beta*aa[idx[k]]; sumw+=w[k];}
+  let tail=-Infinity, sumTail=0;
+  for(let k=len-1;k>=0;k--){const m=Math.max(tail,w[k]); tail=m+Math.log(Math.exp(tail-m)+Math.exp(w[k]-m)); sumTail+=tail;}
+  return sumw-sumTail+lf;
+}
+
+// ---------- curves ----------
+const NB=44, REPS=16;
+function computeCurves(){
+  const myN=n, myArr=arr, token={}; computeCurves.token=token;
+  const bs=[]; for(let k=0;k<NB;k++) bs.push(Math.pow(10, B_LO+(k/(NB-1))*(bHi()-B_LO)));
+  const lim=bs.map(b=>excLimit(b,myArr)); limitCurve={bs,vals:lim};
+  const acc=bs.map(()=>({L:0,E:0,C:0,c:0,T:0,tc:0}));
+  const rng=mulberry32(seed*7+myN); const aa=buildArrangement(myN,myArr); const va=varA(aa), lf=lgammaInt(myN), rngT=mulberry32(seed*13+myN);
+  tvCurve={bs,vals:bs.map(b=>tvPred(b,myN,va))}; tvVar=va;
+  curve={bs,acc}; let k=0;
+  function chunk(){
+    if(computeCurves.token!==token) return;
+    const t0=performance.now();
+    while(k<NB*REPS && performance.now()-t0<12){
+      const b=bs[k%NB], le=logExp(rng,myN), pos=positions(aa,le,b);
+      const {lens}=cycles(pos); let mx=0; for(const l of lens) if(l>mx) mx=l;
+      const A=acc[k%NB]; A.L+=mx/myN; A.E+=excFrac(pos); A.C+=lens.length/myN; A.c++;
+      for(let r=0;r<6;r++){ const L=llrUniform(aa,b,rngT,lf); A.T+=Math.max(0,1-Math.exp(L)); A.tc++; }
+      k++;
+    }
+    drawCurves();
+    if(k<NB*REPS) requestAnimationFrame(chunk);
+  }
+  requestAnimationFrame(chunk);
+}
+
+// ---------- drawing ----------
+function readColors(){const cs=getComputedStyle(document.documentElement);for(const k of ['ink','muted','surface','rule','exc','cyc','ref','shade','c1','c2','c3','c4','c5','c6','small','accent','tv','ncyc']) colors[k]=cs.getPropertyValue('--'+k).trim();}
+function fitCanvas(cv){const r=cv.getBoundingClientRect(), d=window.devicePixelRatio||1; const w=Math.max(10,Math.round(r.width*d)), h=Math.max(10,Math.round(r.height*d)); if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=h;} return {w,h,d};}
+
+function rgb(hex){hex=hex.replace('#','');if(hex.length===3)hex=hex.split('').map(c=>c+c).join('');const v=parseInt(hex,16);return [v>>16&255,v>>8&255,v&255];}
+function mix(c1,c2,t){const a=rgb(c1),b=rgb(c2);return `rgb(${a.map((v,i)=>Math.round(v+(b[i]-v)*t)).join(',')})`;}
+function ratioColor(r){ // log2 ratio to uniform, clipped at 1/2 and 2
+  const t=Math.max(-1,Math.min(1,Math.log2(Math.max(r,1e-9))));
+  return t>=0? mix(colors.surface,colors.c1,0.9*t) : mix(colors.surface,colors.c2,-0.9*t);
+}
+const binsFor=len=>Math.max(5,Math.min(20,Math.round(Math.sqrt(len/20))));
+function limitDensity(beta,kind,G){ // Borga-Chatterjee-Diaconis density at cell centres; label x across, position y up
+  const out=[]; for(let gy=0;gy<G;gy++){out.push(new Float64Array(G).fill(1));}
+  if(kind==='shuf') return out;
+  const NF=400, lfF=new Float64Array(NF); for(let k=0;k<NF;k++) lfF[k]=beta*(quantileAt((k+.5)/NF,kind,null,k)-1);
+  for(let gy=0;gy<G;gy++){
+    const y=(gy+.5)/G; let lo=-60,hi=beta+60;
+    for(let it=0;it<80;it++){const mid=(lo+hi)/2; if(Flog(mid,beta)<y) lo=mid; else hi=mid;}
+    const lt=(lo+hi)/2, logTerm=lf=>lf-Math.exp(lf+lt);
+    let m=-Infinity; for(let k=0;k<NF;k++) m=Math.max(m,logTerm(lfF[k]));
+    let s=0; for(let k=0;k<NF;k++) s+=Math.exp(logTerm(lfF[k])-m); const logDen=m+Math.log(s/NF);
+    for(let gx=0;gx<G;gx++){ const x=(gx+.5)/G; out[gy][gx]=Math.exp(logTerm(beta*(quantileAt(x,kind,null,gx)-1))-logDen); }
+  }
+  return out;
+}
+function drawMatrix(pos, cyc){
+  const cv=$('matrix'), {w,h,d}=fitCanvas(cv), ctx=cv.getContext('2d');
+  ctx.clearRect(0,0,w,h); const pad=8*d, S=Math.min(w,h)-2*pad;
+  ctx.fillStyle=colors.shade; ctx.beginPath(); ctx.moveTo(pad,pad+S); ctx.lineTo(pad,pad); ctx.lineTo(pad+S,pad); ctx.closePath(); ctx.fill();
+  ctx.strokeStyle=colors.rule; ctx.lineWidth=1*d; ctx.strokeRect(pad,pad,S,S);
+  ctx.setLineDash([4*d,4*d]); ctx.beginPath(); ctx.moveTo(pad,pad+S); ctx.lineTo(pad+S,pad); ctx.stroke(); ctx.setLineDash([]);
+  const order=cyc.lens.map((l,i)=>i).sort((p,q)=>cyc.lens[q]-cyc.lens[p]); const rank=new Int32Array(cyc.lens.length).fill(99);
+  const view=$('view').value, G=binsFor(n), cs=S/G;
+  if(view!=='dots'){
+    let grid;
+    if(view==='bins'){ grid=[]; for(let gy=0;gy<G;gy++) grid.push(new Float64Array(G));
+      for(let i=0;i<n;i++){ const gx=Math.min(G-1,Math.floor(i*G/n)), gy=Math.min(G-1,Math.floor(pos[i]*G/n)); grid[gy][gx]+=G*G/n; } }
+    else grid=limitDensity(betaOf(+$('beta').value),arr,G);
+    for(let gy=0;gy<G;gy++) for(let gx=0;gx<G;gx++){ ctx.fillStyle=ratioColor(grid[gy][gx]); ctx.fillRect(pad+gx*cs, pad+S-(gy+1)*cs, Math.ceil(cs)+0.5, Math.ceil(cs)+0.5); }
+    ctx.strokeStyle=colors.rule; ctx.lineWidth=1*d; ctx.strokeRect(pad,pad,S,S);
+    ctx.strokeStyle=colors.ink; ctx.globalAlpha=.45; ctx.setLineDash([4*d,4*d]); ctx.beginPath(); ctx.moveTo(pad,pad+S); ctx.lineTo(pad+S,pad); ctx.stroke(); ctx.setLineDash([]); ctx.globalAlpha=1;
+    const per=n/(G*G);
+    $('scale').hidden=false; $('scalebar').style.background=`linear-gradient(90deg, ${ratioColor(0.5)}, ${ratioColor(1)}, ${ratioColor(2)})`;
+    $('scalenote').textContent= view==='bins' ? `${G}×${G} cells, about ${per.toFixed(0)} dots per cell: noise alone moves a cell by about ±${Math.round(100/Math.sqrt(per))}%`
+                                              : `n → ∞ density at this β, evaluated at the ${G}×${G} cell centres (exactly 1 for shuffled labels)`;
+    return {order,rank,pal:[colors.c1,colors.c2,colors.c3,colors.c4,colors.c5,colors.c6]};
+  }
+  $('scale').hidden=true;
+  order.slice(0,6).forEach((ci,r)=>{ if(cyc.lens[ci]>=Math.max(3,n/100)) rank[ci]=r; });
+  const pal=[colors.c1,colors.c2,colors.c3,colors.c4,colors.c5,colors.c6];
+  const rad=Math.max(1.1*d, Math.min(3.2*d, S/n*0.55));
+  for(const pass of [0,1]) for(let i=0;i<n;i++){
+    const r=rank[cyc.id[i]], big=r<6; if((pass===0)===big) continue;
+    ctx.fillStyle= big? pal[r] : colors.small;
+    const x=pad+(i+.5)/n*S, y=pad+S-(pos[i]+.5)/n*S;
+    ctx.beginPath(); ctx.arc(x,y,rad,0,6.2832); ctx.fill();
+  }
+  return {order,rank,pal};
+}
+function drawCycBar(cyc, info){
+  const cv=$('cycbar'), {w,h,d}=fitCanvas(cv), ctx=cv.getContext('2d'); ctx.clearRect(0,0,w,h);
+  let x=0; const gap=Math.max(1,0.8*d);
+  for(const ci of info.order){
+    const len=cyc.lens[ci], wd=len/n*w; const r=info.rank[ci];
+    ctx.fillStyle = r<6 ? info.pal[r] : colors.small;
+    ctx.fillRect(x, 4*d, Math.max(wd-gap, wd>2*gap? wd-gap: wd*0.6), h-8*d); x+=wd;
+  }
+  ctx.strokeStyle=colors.ref; ctx.lineWidth=1.5*d; ctx.setLineDash([2*d,3*d]); const gx=GD*w; ctx.beginPath(); ctx.moveTo(gx,0); ctx.lineTo(gx,h); ctx.stroke(); ctx.setLineDash([]);
+}
+const SVGNS='http://www.w3.org/2000/svg';
+function el(tag,attrs,parent){const e=document.createElementNS(SVGNS,tag);for(const k in attrs)e.setAttribute(k,attrs[k]);parent.appendChild(e);return e;}
+function drawCurves(){
+  const svg=$('curves'); svg.textContent='';
+  const W=560,H=250,L=36,R=12,T=10,B=30; const pw=W-L-R, ph=H-T-B;
+  const lx=b=>L+pw*(Math.log10(b)-B_LO)/(bHi()-B_LO), ly=v=>T+ph*(1-v);
+  for(const v of [0,0.25,0.5,0.75,1]){ el('line',{x1:L,x2:W-R,y1:ly(v),y2:ly(v),stroke:colors.rule,'stroke-width':v%0.5===0?1:0.5},svg); el('text',{x:L-6,y:ly(v)+4,'text-anchor':'end'},svg).textContent=v.toString(); }
+  for(let e=Math.ceil(B_LO); e<=Math.floor(bHi()); e++){ el('line',{x1:lx(10**e),x2:lx(10**e),y1:T+ph,y2:T+ph+4,stroke:colors.muted},svg); el('text',{x:lx(10**e),y:T+ph+16,'text-anchor':'middle'},svg).textContent= e<0? String(+(10**e).toFixed(-e)) : (10**e).toLocaleString('en'); }
+  el('text',{x:W-R,y:H-2,'text-anchor':'end'},svg).textContent='β';
+  for(const [bv,lab] of [[1/Math.sqrt(n),'1/√n'],[Math.sqrt(n),'√n'],[n,'n']]){ const xv=lx(bv); if(xv<L||xv>W-R) continue; el('line',{x1:xv,x2:xv,y1:T,y2:T+ph,stroke:colors.rule,'stroke-dasharray':'2 3'},svg); el('text',{x:xv+3,y:T+11},svg).textContent='β = '+lab; }
+  el('line',{x1:L,x2:W-R,y1:ly(GD),y2:ly(GD),stroke:colors.ref,'stroke-dasharray':'2 3','stroke-width':1.5},svg);
+  const path=(pts,color,dash)=>{ if(pts.length<2) return; el('path',{d:'M'+pts.map(p=>p[0].toFixed(1)+','+p[1].toFixed(1)).join('L'),fill:'none',stroke:color,'stroke-width':2.2,'stroke-dasharray':dash||'none','stroke-linejoin':'round'},svg); };
+  if(tvCurve) path(tvCurve.bs.map((b,i)=>[lx(b),ly(tvCurve.vals[i])]), colors.tv);
+  if(curve) curve.acc.forEach((A,i)=>{ if(A.tc>0) el('circle',{cx:lx(curve.bs[i]),cy:ly(A.T/A.tc),r:2.6,fill:colors.tv},svg); });
+  if(limitCurve) path(limitCurve.bs.map((b,i)=>[lx(b),ly(limitCurve.vals[i])]), colors.exc, '6 4');
+  if(curve){ const ok=curve.acc.map((A,i)=>[i,A]).filter(([,A])=>A.c>0);
+    path(ok.map(([i,A])=>[lx(curve.bs[i]),ly(A.C/A.c)]), colors.ncyc); path(ok.map(([i,A])=>[lx(curve.bs[i]),ly(A.L/A.c)]), colors.cyc); path(ok.map(([i,A])=>[lx(curve.bs[i]),ly(A.E/A.c)]), colors.exc); }
+  const b=betaOf(+$('beta').value); const cx=lx(b);
+  el('line',{x1:cx,x2:cx,y1:T,y2:T+ph,stroke:colors.ink,'stroke-width':1.2},svg);
+  if(drawCurves.cur){ el('circle',{cx,cy:ly(drawCurves.cur.C),r:4.5,fill:colors.ncyc,stroke:colors.surface,'stroke-width':1.5},svg); el('circle',{cx,cy:ly(drawCurves.cur.T),r:4.5,fill:colors.tv,stroke:colors.surface,'stroke-width':1.5},svg); el('circle',{cx,cy:ly(drawCurves.cur.L),r:4.5,fill:colors.cyc,stroke:colors.surface,'stroke-width':1.5},svg); el('circle',{cx,cy:ly(drawCurves.cur.E),r:4.5,fill:colors.exc,stroke:colors.surface,'stroke-width':1.5},svg); }
+}
+
+// ---------- state ----------
+function newNoise(){ const r=mulberry32(noiseSeed*2654435761>>>0); logE=logExp(r,n); pos0=positions(a,logE,betaMin); }
+function rebuild(){ a=buildArrangement(n,arr); betaMin=betaOf(0); newNoise(); computeCurves(); render(); }
+function fmtBeta(b){ return b<1? b.toFixed(2) : b<100? b.toFixed(1) : Math.round(b).toLocaleString('en'); }
+function render(){
+  const b=betaOf(+$('beta').value);
+  $('betaval').textContent=`β = ${fmtBeta(b)}   τ = ${(1/b).toPrecision(2)}`;
+  let le=logE; if(!$('freeze').checked){ le=logExp(mulberry32((Math.random()*2**31)|0),n); }
+  const pos=positions(a,le,b), cyc=cycles(pos);
+  let mx=0; for(const l of cyc.lens) if(l>mx) mx=l;
+  const ex=excFrac(pos);
+  const info=drawMatrix(pos,cyc); drawCycBar(cyc,info);
+  $('r-long').textContent=(mx/n).toFixed(3); $('r-ncyc').textContent=cyc.lens.length; $('r-exc').textContent=ex.toFixed(3);
+  if($('freeze').checked){ const seq=new Array(n); const inv0=new Uint32Array(n); for(let i=0;i<n;i++) inv0[pos0[i]]=i; for(let k=0;k<n;k++) seq[k]=pos[inv0[k]]; $('r-swap').textContent=inversions(seq).toLocaleString('en'); }
+  else $('r-swap').textContent='–';
+  $('cyccount').textContent=`${cyc.lens.length} cycles · dotted = 0.624`;
+  const tv=tvPred(b,n,tvVar); $('r-tv').textContent=tv.toFixed(3);
+  drawCurves.cur={L:mx/n,E:ex,T:tv,C:cyc.lens.length/n}; drawCurves();
+}
+
+// ---------- events ----------
+$('beta').addEventListener('input',()=>{ stop(); render(); });
+$('arr').addEventListener('change',e=>{ arr=e.target.value; rebuild(); });
+$('n').addEventListener('change',e=>{ const b=betaOf(+$('beta').value); n=+e.target.value; $('beta').value=Math.max(0,Math.min(S_STEPS,Math.round(sOf(Math.min(b,30*n))))); rebuild(); });
+$('freeze').addEventListener('change',render);
+$('view').addEventListener('change',render);
+$('resample').addEventListener('click',()=>{ noiseSeed++; newNoise(); render(); });
+function stop(){ playing=false; cancelAnimationFrame(raf); $('play').textContent='Play'; }
+$('play').addEventListener('click',()=>{
+  if(playing){ stop(); return; }
+  playing=true; $('play').textContent='Pause';
+  if(+$('beta').value>=S_STEPS) $('beta').value=0;
+  let last=performance.now();
+  const step=t=>{ if(!playing) return; const dt=t-last; last=t; const v=Math.min(S_STEPS, +$('beta').value + dt*S_STEPS/9000); $('beta').value=v; render(); if(v>=S_STEPS){ stop(); return; } raf=requestAnimationFrame(step); };
+  raf=requestAnimationFrame(step);
+});
+window.addEventListener('resize',()=>render());
+const mq=matchMedia('(prefers-color-scheme: dark)'); const retheme=()=>{ readColors(); render(); };
+mq.addEventListener?.('change',retheme); new MutationObserver(retheme).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+
+readColors(); rebuild();
+})();
+</script>
