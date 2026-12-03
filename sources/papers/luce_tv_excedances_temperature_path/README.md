@@ -12,6 +12,8 @@ external mathematical review:
   limiting variance of the values a(i); for a(i) = i/n this is 2Φ(β√n/(4√3)) − 1.
 - At β = dn, with the fast labels first, the excedance fraction converges to an explicit f(d), with
   f(0+) = exp(−e^{−γ}).
+- With the fast labels last, the expected number of fixed points tends to P(D even) for odd n and P(D odd)
+  for even n, where D is the limiting displacement, so the two limits sum to one.
 
 The status of every statement is in `CLAIMS.md`.
 
