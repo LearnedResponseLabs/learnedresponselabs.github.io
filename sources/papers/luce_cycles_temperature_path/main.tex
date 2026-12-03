@@ -45,8 +45,8 @@
 
 \title[Cycles of Luce permutations along a temperature path]{Cycles of Luce Permutations\\ Along a Temperature Path}
 \author{Adam Guetz}
-\thanks{Learned Response Labs; ORCID \href{https://orcid.org/0000-0003-0105-4628}{0000-0003-0105-4628}; \texttt{\href{mailto:learnedresponselabs@gmail.com}{learnedresponselabs@gmail.com}}. See ``A note on process'' for authorship and review status. The paper's page, with an interactive explainer, is at \href{https://learnedresponselabs.github.io/papers/luce_cycles_temperature_path.html}{\mbox{\nolinkurl{https://learnedresponselabs.github.io/papers/luce_cycles_temperature_path.html}}}.}
-\date{December 1, 2026}
+\thanks{Learned Response Labs; ORCID \href{https://orcid.org/0000-0003-0105-4628}{0000-0003-0105-4628}; \texttt{\href{mailto:learnedresponselabs@gmail.com}{learnedresponselabs@gmail.com}}. See ``A note on process'' for authorship and review status. The paper's page, with an interactive explainer and a reading edition that sets each numbered result beside its Lean statement, is at \href{https://learnedresponselabs.github.io/papers/luce_cycles_temperature_path.html}{\mbox{\nolinkurl{https://learnedresponselabs.github.io/papers/luce_cycles_temperature_path.html}}}.}
+\date{December 2, 2026}
 
 \begin{document}
 
@@ -572,7 +572,19 @@ even--odd distinction that He, M\"uller and Verstraaten find for reversed
 Mallows permutations~\cite{HMV}, whose parity laws they describe through two
 reflections of a bi-infinite Mallows permutation. Part (c) is the Luce
 analogue of that description; the proof (Section~\ref{ss:parity}) works
-directly with the exponential clocks and uses no Mallows result. It also
+directly with the exponential clocks and uses no Mallows result. The map
+$S_d$ itself is not new: by the exponential-clock construction of
+size-biased order, its inverse is the two-sided geometric$(1-e^{-d})$-biased
+permutation of Pitman and Tang~\cite[Proposition~1.7(ii)]{PitmanTang}, who
+show that the one-sided version is regenerative and positive recurrent and
+construct the stationary version on $\mathbb Z$. The identification
+follows from the uniqueness in their Theorem~3.2: the clock construction is
+invariant under shifts of the labels, since adding $d$ to every $Y_i$ does
+not change their order, and given a split at $z$ the memorylessness of the
+clocks makes the order above $z$ a copy of the one-sided order. Our proof that $S_d$ is a
+bijection with finite blocks is a direct version of that fact; the
+reflections $S_d\circ r_a$, their odd cycles and the coupling with finite
+$n$ are what part (c) adds. It also
 works for every fixed $d>0$, with $c_d=\delta^3e^{-4/\delta}/16896$ and
 $\delta=\min(d,1)$ in part (d). The constant $c_d$ reflects the proof of
 (d), which waits for a pair of full cuts, an event of probability
@@ -1097,6 +1109,12 @@ The union bound gives~(b). Closed components have no free ends and cannot
 merge.
 \end{proof}
 
+The merger bound in (b) can be improved to $2K/b$. Run each of the two
+explorations in the full matching rather than after the other: each stops at
+its target or at an external slot, all $b$ external slots are free at every
+one of its queries, and so each hits its target with probability at most
+$K/b$. A merger requires one of the two hits.
+
 \begin{lemma}[Holding back slots]\label{lem:holdback}
 Suppose $m$ free slots remain in a single interval with switch bound $K$, and
 no other matching remains to be exposed. Fix $k$ of these slots, $1\le k\le m$,
@@ -1126,6 +1144,15 @@ probability at most $2K/(j(j-k))$. Summing over $j=k+1,\dots,m$ and using
 gives the bound. Earlier exposures may change the current head and tail of a
 component; the bound at each step only uses that there is one of each.
 \end{proof}
+
+The bound improves to $K/k$ for closure and $2K/k$ for merging, and the
+random order of exposure is not needed. The $k$ held slots stay free
+throughout the phase. If the marked component closes during it, then the
+forward exploration of Lemma~\ref{lem:block}(a) from its head, run in the
+complete matching, reaches its own tail before any held slot; at each query
+all $k$ held slots are free, so by the switch bound this has probability at
+most $K/k$, and merging requires one of two such hits. We keep $R(K,k)$ as
+stated, since its later uses need only an upper bound that tends to zero.
 
 \begin{lemma}[The final matching]\label{lem:final}
 Suppose all missing edges are to be revealed in one matching of $k$ free
@@ -2763,7 +2790,10 @@ estimate on the masses of the open paths in that exposure.
 
 \section{The critical window}\label{sec:window}
 
-This section proves Theorem~\ref{thm:window}. The idea is as follows. Attach
+This section proves Theorem~\ref{thm:window}, and in
+Section~\ref{ss:nodust} Theorem~\ref{thm:nodust}; Section~\ref{ss:twopoint}
+derives the two-point function under a hypothesis. The idea for
+Theorem~\ref{thm:window} is as follows. Attach
 to every clock a second, independent exponential time of the same rate. Given
 all second times and the ordered clock values, the permutation is a uniformly
 random bijection subject to rank deadlines (Lemma~\ref{lem:deadlines}). If
@@ -3717,7 +3747,8 @@ ordering.
 
 A partially exposed permutation consists of closed cycles and open paths. We
 say that its unexposed edges form $r$ \emph{matching parts} if the free heads
-and free tails split into $r$ blocks of equal sizes, every bijection within a
+and free tails split into $r$ blocks, each with as many free heads as free
+tails, every bijection within a
 block is allowed, and the bijections of different blocks are independent.
 
 \begin{lemma}[Completing matching parts]\label{lem:nodust-parts}
@@ -6202,6 +6233,25 @@ Muirhead~\cite{FM} and by Drogin and Hern\'andez~\cite{DH}, whose cycles are
 expected to localise on the scale $W^2$ of the squared typical displacement,
 as cycles here live on the scale $d^{-2}$.
 
+The window also raises a design question: how should a fixed temperature
+budget be spread along the labels? Suppose the window law with a variable
+bounded nonnegative Riemann-integrable local window profile $\tau$ on
+$[0,1]$ is described by the same
+two-point formula with $2\tau|x-y|$ replaced by $2|T(x)-T(y)|$, where
+$T(x)=\int_0^x\tau$; this extension of Hypothesis~\ref{hyp:averaging} is
+unproved. Then $\mathbb E H_2$ tends to
+$\frac12\iint e^{-2|T(x)-T(y)|}\,dx\,dy$, and minimising it at fixed
+$\bar\tau=\int_0^1\tau>0$ is an energy problem for the kernel $e^{-|a-b|}$ on
+$[0,2\bar\tau]$. Its equilibrium measure is
+$(\mathrm{Leb}+\delta_0+\delta_{2\bar\tau})/(2\bar\tau+2)$, whose potential
+is constant on the interval. It is realised by the profile that is zero on
+two end intervals of length $(2\bar\tau+2)^{-1}$ and constant in between
+(if the profile must be positive everywhere, the value below is an infimum,
+approached by profiles with small positive end values), and gives $(2\bar\tau+2)^{-1}$, below the value $h(\bar\tau)$ of the
+constant profile. Simulations at $\bar\tau=1$ and $4$, with $n$ up to
+$524288$, agree with this conditional prediction and with the gap to the
+constant profile; they are numerical evidence only.
+
 Two routes into the window suggest themselves. Lemma~\ref{lem:multiswitch}
 extends the exact switch to $r$ marked open paths whose heads are all
 eligible for every remaining rank of one part: the partition of the $r$
@@ -6356,6 +6406,11 @@ Wiley, New York, 1959.
 C.~L.~Mallows,
 \emph{Non-null ranking models. I},
 Biometrika \textbf{44} (1957), 114--130.
+
+\bibitem{PitmanTang}
+J.~Pitman and W.~Tang,
+\emph{Regenerative random permutations of integers},
+Ann. Probab. \textbf{47} (2019), no.~3, 1378--1416; arXiv:1704.01166.
 
 \bibitem{Plackett}
 R.~L.~Plackett,
