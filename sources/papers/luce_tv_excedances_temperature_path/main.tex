@@ -1,0 +1,531 @@
+\documentclass[11pt]{amsart}
+% claims-sync: status=AUTHOR_REVIEW manifest=CLAIMS.md
+
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[utf8]{inputenc}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{microtype}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{enumitem}
+\usepackage[margin=1.1in]{geometry}
+\usepackage[hidelinks]{hyperref}
+
+\setlength{\emergencystretch}{2em}
+\hypersetup{pdftitle={Total Variation and Excedances of Luce Permutations Along a Temperature Path},pdfauthor={Learned Response Labs}}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{conjecture}[theorem]{Conjecture}
+\newtheorem{hypothesis}[theorem]{Hypothesis}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{remark}[theorem]{Remark}
+\newtheorem{observation}[theorem]{Observation}
+\newtheorem*{remarkun}{Remark}
+
+\numberwithin{equation}{section}
+
+\newcommand{\E}{\mathbb{E}}
+\renewcommand{\Pr}{\mathbb{P}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\PD}{\mathrm{PD}(1)}
+\newcommand{\GEM}{\mathrm{GEM}(1)}
+\newcommand{\Exp}{\mathrm{Exp}}
+\newcommand{\Var}{\operatorname{Var}}
+\newcommand{\TV}{d_{\mathrm{TV}}}
+\newcommand{\dd}{\,\mathrm{d}}
+\newcommand{\one}{\mathbf{1}}
+\newcommand{\ind}[1]{\mathbf{1}\{#1\}}
+\newcommand{\eps}{\varepsilon}
+
+\title[Total variation and excedances along a Luce temperature path]{Total Variation and Excedances of\\ Luce Permutations Along a Temperature Path}
+\author{Adam Guetz}
+\thanks{Learned Response Labs; ORCID \href{https://orcid.org/0000-0003-0105-4628}{0000-0003-0105-4628}; \texttt{\href{mailto:learnedresponselabs@gmail.com}{learnedresponselabs@gmail.com}}. See ``A note on process'' for authorship and review status. The paper's page is at \href{https://learnedresponselabs.github.io/papers/luce_tv_excedances_temperature_path.html}{\mbox{\nolinkurl{https://learnedresponselabs.github.io/papers/luce_tv_excedances_temperature_path.html}}}.}
+\date{December 2, 2026}
+
+\begin{document}
+
+\begin{abstract}
+A Luce permutation with rates $e^{\beta a(i)}$ moves from the uniform
+permutation at $\beta=0$ to a frozen one as $\beta\to\infty$, and different
+statistics change at different scales of $\beta$. This note treats two of
+them. The total-variation distance to the uniform permutation has the limit
+profile $2\Phi(\lambda\sqrt v/2)-1$ when $\beta\sqrt n\to\lambda$, where $v$ is
+the limiting variance of the values $a(i)$; for $a(i)=i/n$ this is
+$2\Phi(\beta\sqrt n/(4\sqrt3))-1$. It is a consequence of local asymptotic
+normality, and its agreement with the Bayer--Diaconis riffle-shuffle profile
+is an analogy rather than a structural link. At $\beta=dn$ with the fast
+labels first, the excedance fraction converges to an explicit function $f(d)$
+with $f(0+)=\exp(-e^{-\gamma})$, which differs from the identity permutation's
+value $0$. The cycles of the same path, which change at the scale $\sqrt n$,
+are treated in a companion paper.
+\end{abstract}
+
+\maketitle
+
+\section{Introduction}\label{sec:intro}
+
+Let $\theta_1,\dots,\theta_n>0$ and let $T_1,\dots,T_n$ be independent with
+$T_i\sim\Exp(\theta_i)$. With probability one the clocks are distinct, and we
+put $\sigma(i)=1+\#\{j:T_j<T_i\}$, the finishing position of label $i$. The
+finishing order $\pi=\sigma^{-1}$ has the Plackett--Luce law
+\[
+\Pr(\pi_1,\dots,\pi_n)=\prod_{k=1}^{n}\frac{\theta_{\pi_k}}{\sum_{j\ge k}\theta_{\pi_j}},
+\]
+which is why $\sigma$ is called a Luce permutation~\cite{Luce,Plackett}. Fix
+values $a(i)\in[0,1]$ and set $\theta_i=e^{\beta a(i)}$, with $\beta\ge0$ an
+inverse temperature. The two monotone arrangements are
+\[
+\text{fast labels last: } a(i)=i/n,\qquad
+\text{fast labels first: } a(i)=1-i/n .
+\]
+At $\beta=0$ the permutation is uniform; as $\beta$ grows it freezes, to the
+reversal $i\mapsto n+1-i$ when the fast labels come last and to the identity
+when they come first. With the exponential noise fixed, the log-rates move on
+a straight line in $\beta$, so each pair of labels swaps its order at most
+once; we call this one-parameter family the \emph{temperature path}. With
+$a(i)=i/n$ the weights are geometric, $\theta_i=q^{-i}$ with $q=e^{-\beta/n}$,
+the scaling $n(1-q)\approx\beta$ of a Mallows permutation~\cite{Mallows} with
+parameter $q$; the two laws differ, but the analogy is a useful guide.
+
+Different statistics change at different scales of $\beta$
+(Figure~\ref{fig:path}). Total variation to uniform makes its transition at
+$\beta\sim n^{-1/2}$ (Section~\ref{sec:tv}). For fixed $\beta$ the permuton
+limit is non-uniform with an explicit density (Borga, Chatterjee and
+Diaconis~\cite{BCD}). The cycles change at $\beta\sim\sqrt n$, leaving the
+Poisson--Dirichlet regime proved for slowly growing temperatures by
+Long~\cite{Long}. Above that threshold, with $d=\beta/n\le1$, the expected
+length of the cycle through any specified label is of order
+$d^{-2}=n^2/\beta^2$; this is the scale studied in the companion
+paper~\cite{Cycles}. Local excedances freeze at $\beta\sim n$
+(Section~\ref{sec:exc}), and the permutation freezes completely at
+$\beta=n\log n$, with a Gumbel profile~\cite{Cycles}. These are not all first
+departures from uniform behaviour: the excedance fraction already changes
+when $\beta$ is fixed and nonzero. Section~\ref{sec:open} lists open problems.
+
+\begin{figure}[tbp]
+\centering
+\includegraphics[width=\textwidth]{figures/path_scales.pdf}
+\caption{The scales along one temperature path, fast labels first, $n=4000$.
+Top: one sample, with the exponential noise held fixed, at
+$\beta=n^{-1/2},1,\sqrt n,n$; each dot is a point $(i,\sigma(i))$, the
+largest cycle is orange and its normalised length is printed below each
+panel. Bottom, on a logarithmic $\beta$ axis: Monte Carlo means over $400$
+permutations at each of $56$ values of $\beta$ of $L_1/n$, of the number of
+cycles divided by $n$, and of the excedance fraction; and total variation to
+uniform at $n=4000$, estimated from $2400$ exact likelihood ratios at each
+value (dots). The smooth purple curve is the asymptotic profile
+$2\Phi(\beta\sqrt n/(4\sqrt3))-1$ of Theorem~\ref{thm:tv}, a limit as
+$\beta\sqrt n$ converges, drawn as a reference, not the finite-$n$ distance.
+The dashed blue curve is the fixed-$\beta$ excedance limit (shown for
+$\beta\le n/10$), and the dash-dotted curve is the profile $f(\beta/n)$ of
+Theorem~\ref{thm:exc}. The dotted grey line at $0.624$ is $\E L_1/n$ under
+the Poisson--Dirichlet law; the cycle curves belong to the companion
+paper~\cite{Cycles}, from which the figure is reproduced.}
+\label{fig:path}
+\end{figure}
+
+\section{Total variation to uniform: the scale \texorpdfstring{$\beta\sim n^{-1/2}$}{beta ~ 1/sqrt(n)}}\label{sec:tv}
+
+In this section the arrangement plays no role. For each $n$ take values
+$a_{n,1},\dots,a_{n,n}\in[0,1]$ and $\beta=\beta_n\ge0$, and let $P_\beta$ be
+the Plackett--Luce law of the finishing order $\pi$ with rates
+$\theta_i=e^{\beta a_i}$. Let $U$ be the uniform law, and $v_n=\frac1n\sum_i(a_i-\bar a)^2$
+the population variance of the values. Since $U$ is invariant under
+relabelling, $\TV(P_\beta,U)$ depends only on the multiset of values.
+
+\begin{theorem}[Total-variation profile]\label{thm:tv}
+Suppose $v_n\to v\in[0,1/4]$ and $\beta_n\sqrt n\to\lambda\in[0,\infty]$. If
+$\lambda<\infty$ then
+\[
+\TV(P_{\beta_n},U)\longrightarrow2\Phi\bigl(\lambda\sqrt v/2\bigr)-1 .
+\]
+If $\lambda=\infty$ and $v>0$, the distance tends to one. For $a(i)=i/n$, so
+that $v=1/12$, the limit is $2\Phi(\lambda/(4\sqrt3))-1$.
+\end{theorem}
+
+\begin{proof}[Proof for $\lambda<\infty$]
+\emph{An exact identity.} Let $R_k=\{\pi_k,\dots,\pi_n\}$ be the labels not
+yet finished at step $k$, $m_k=n-k+1$, and
+$K_R(\beta)=\log\bigl(|R|^{-1}\sum_{j\in R}e^{\beta a_j}\bigr)$. Since
+$n!=\prod_km_k$,
+\[
+\frac{\dd P_\beta}{\dd U}(\pi)=n!\,P_\beta(\pi)=e^{\mathcal L},\qquad
+\mathcal L=\sum_{k=1}^n\bigl(\beta a_{\pi_k}-K_{R_k}(\beta)\bigr),
+\]
+and $\TV(P_\beta,U)=\E_U[(1-e^{\mathcal L})^+]$.
+
+\emph{Expansion.} $K_R$ is the cumulant generating function of a variable
+uniform on the values in $R$, which lie in $[0,1]$. Every tilted third central
+moment of such a variable is at most one in absolute value, so
+$K_R(\beta)=\beta\mu_R+\beta^2\sigma_R^2/2+\varrho_R(\beta)$ with
+$|\varrho_R(\beta)|\le\beta^3/6$, where $\mu_R$ and $\sigma_R^2$ are the mean
+and population variance of the values in $R$. Hence
+\[
+\mathcal L=\beta\mathcal M_n-\frac{\beta^2}2\sum_k\sigma^2_{R_k}+O(n\beta^3),
+\qquad\mathcal M_n=\sum_k\bigl(a_{\pi_k}-\mu_{R_k}\bigr),
+\]
+and $n\beta^3\to0$.
+
+\emph{Quadratic variation.} Under $U$, given $\pi_1,\dots,\pi_{k-1}$, the label
+$\pi_k$ is uniform on $R_k$. So $\xi_k=\beta(a_{\pi_k}-\mu_{R_k})$ is a
+martingale difference sequence with $|\xi_k|\le\beta$ and conditional
+variance $\beta^2\sigma^2_{R_k}$. Under $U$, $R_k$ is a uniform random subset
+of size $m=m_k$, and for sampling without replacement from values in $[0,1]$
+\[
+\E\sigma_R^2=v_n\frac{n}{n-1}\cdot\frac{m-1}{m},\qquad\Var\sigma^2_R\le\frac Cm .
+\]
+For $m\ge2$, $\frac{m}{m-1}\sigma_R^2$ is the average of
+$(x-y)^2/2$ over the unordered pairs in the sample; for $m=1$,
+$\sigma_R^2=0$. The variance bound can be seen directly for sampling without
+replacement. Put $A=m^{-1}\sum_{i\in R}a_i$ and
+$B=m^{-1}\sum_{i\in R}a_i^2$, so $\sigma_R^2=B-A^2$.
+For $n\ge2$, the finite-population sample-mean formula gives
+$\Var A,\Var B\le1/(4m)$, since both populations lie in $[0,1]$.
+Also $\Var(A^2)\le4\Var A$, because squaring is $2$-Lipschitz on $[0,1]$.
+Thus
+$\Var(\sigma_R^2)\le2\Var B+2\Var(A^2)\le5/(2m)$.
+Hence
+$\E\bigl|\frac1n\sum_k\sigma^2_{R_k}-v_n\bigr|\le\frac1n\sum_{m=1}^n(C/m+C/\sqrt m)=O(n^{-1/2})$,
+and $\beta^2\sum_k\sigma^2_{R_k}\to\lambda^2v$ in probability.
+
+\emph{Martingale central limit theorem.} The increments are bounded by
+$\beta\to0$, so the conditional Lindeberg condition holds trivially, and by
+the martingale central limit theorem~\cite[Corollary~3.1]{HH}
+$\beta\mathcal M_n\Rightarrow N(0,\lambda^2v)$. Therefore
+$\mathcal L\Rightarrow Z\sim N(-s^2/2,s^2)$ with $s=\lambda\sqrt v$.
+
+\emph{The limit.} The function $\varphi(l)=(1-e^l)^+$ is bounded and
+continuous, so $\TV\to\E\varphi(Z)$. If $s=0$, then $Z=0$ almost surely and
+the limit is zero, as claimed. For $s>0$,
+$\E\varphi(Z)=\Pr(Z<0)-\E[e^Z;Z<0]$. The exponential tilt
+of $Z$ is $N(s^2/2,s^2)$, so $\E[e^Z;Z<0]=\Phi(-s/2)$, and
+$\E\varphi(Z)=\Phi(s/2)-\Phi(-s/2)=2\Phi(s/2)-1$.
+\end{proof}
+
+\begin{proof}[Proof for $\lambda=\infty$, $v>0$]
+Relabel so that $a_1\le\dots\le a_n$, and let $I$ be the number of pairs
+$i<j$ with $\sigma(i)>\sigma(j)$, that is, pairs in which the label with the
+larger value finishes first. Under $P_\beta$,
+$\Pr(\sigma(i)>\sigma(j))=g_0(\beta(a_j-a_i))$ with $g_0(t)=1/(1+e^{-t})$,
+while under $U$ it is $1/2$. Since $g_0(t)-1/2\ge c_0\min(t,1)$ for $t\ge0$,
+and $\min(\beta\Delta,1)\ge\min(\beta,1)\Delta^2$ for $\Delta\in[0,1]$,
+\[
+G:=\E_\beta I-\E_UI\ge c_0\sum_{i<j}\min(\beta(a_j-a_i),1)\ge c_0\min(\beta,1)\,n^2v_n,
+\]
+using $\sum_{i<j}(a_j-a_i)^2=n^2v_n$. Under $P_\beta$ the clocks are
+independent, so indicators of disjoint pairs are independent; only pairs of
+pairs sharing an index covary, and there are at most $n^3$ of those, so
+$\Var_\beta I\le n^3$. Under $U$, $\Var_UI=n(n-1)(2n+5)/72\le n^3/12$. The
+event $\{I-\E_UI>G/2\}$ has $P_\beta$-probability at least
+$1-4n^3/G^2$ and $U$-probability at most $4n^3/G^2$, by Chebyshev, and
+\[
+\frac{4n^3}{G^2}\le\frac{C}{\min(\beta,1)^2nv_n^2}\longrightarrow0
+\]
+when $\beta\sqrt n\to\infty$ and $v>0$.
+\end{proof}
+
+The same test gives total variation tending to one for every $\beta$
+bounded away from zero, including fixed $\beta$ and $\beta\to\infty$, which
+covers the rest of the path.
+
+\begin{proposition}[Mallows]\label{prop:mallows-tv}
+If $n^{3/2}(1-q)\to\lambda\in[0,\infty)$, then
+$\TV(\mathrm{Mallows}(n,q),U)\to2\Phi(\lambda/12)-1$.
+\end{proposition}
+
+\begin{proof}
+Write $\delta=-\log q$, so $n^{3/2}\delta\to\lambda$. Under $U$ the Lehmer
+digits $D_1,\dots,D_n$ of $\sigma$ are independent, $D_i$ uniform on
+$\{0,\dots,i-1\}$, and the inversion number is $\sum_iD_i$. Since the Mallows
+normalising constant is $\prod_i(1+q+\dots+q^{i-1})=n!\prod_i\E_Uq^{D_i}$, the
+log-likelihood ratio of Mallows against $U$ is
+\[
+\Lambda=\sum_{i=1}^n\xi_i,\qquad \xi_i=-\delta D_i-\log\E_Ue^{-\delta D_i},
+\]
+a sum of independent terms. Each satisfies $|\xi_i-\E\xi_i|\le2\delta n\to0$,
+and $\sum_i\Var\xi_i=\delta^2\sum_i(i^2-1)/12\to s^2=\lambda^2/36$. The
+cumulant expansion of $\log\E e^{-\delta D_i}$ has vanishing third term, since
+$D_i$ is symmetric about its mean, so
+$\E\xi_i=-\delta^2\Var D_i/2+O(\delta^4i^4)$ and
+$\E\Lambda=-s^2/2+o(1)+O(\delta^4n^5)\to-s^2/2$. By the Lindeberg central limit
+theorem, whose condition holds trivially for uniformly vanishing increments,
+$\Lambda\Rightarrow Z\sim N(-s^2/2,s^2)$ under $U$ (for $\lambda=0$, $Z=0$).
+Finally $\TV(\mathrm{Mallows}(n,q),U)=\E_U(1-e^\Lambda)^+$, and $x\mapsto(1-e^x)^+$
+is bounded and continuous, so the distance tends to
+\[
+\E(1-e^Z)^+=\Pr(Z<0)-\E\bigl[e^Z;Z<0\bigr]=\Phi(s/2)-\Phi(-s/2)=2\Phi(\lambda/12)-1,
+\]
+because under the tilt by $e^Z$ the law of $Z$ is $N(s^2/2,s^2)$.
+\end{proof}
+
+\begin{remark}
+We have not found this profile stated in the literature. The published bounds we know are coupling bounds of the form $1-q^{k^2}$
+(Gladkich and Peled~\cite{GP}) and universality of pattern counts when
+$n^{3/2}(1-q)\to0$ (Dubach~\cite{Dubach}). A numerical check, with exact
+Mallows probabilities evaluated over $20\,000$ uniform Lehmer codes, gives
+$0.133$, $0.501$, $0.817$, $0.987$ at $\lambda=2,8,16,30$ for $n=200$, and
+$0.132$, $0.496$, $0.821$, $0.989$ for $n=2000$, against the predicted
+$0.132$, $0.495$, $0.818$, $0.988$.
+\end{remark}
+
+\begin{remark}[Two coarse coupling estimates]
+For any coupling, its mismatch probability bounds total variation. Coupling
+each Plackett--Luce choice maximally with a uniform choice gives the
+estimate $n\beta/4$, useful only for $\beta\ll1/n$: the choice
+probabilities $p_i\propto e^{\beta a_i}$ satisfy
+$p_i'(\beta)=p_i(a_i-\bar a_\beta)$, so each step's total-variation
+distance from uniform is at most $\beta\sup_b\frac12\E_b|a-\bar a_b|\le\beta/4$
+for $a\in[0,1]$;
+freezing the exponential noise and moving $\beta$ bounds the distance by the
+probability that some pair swaps, useful only for $\beta\ll n^{-2}$.
+Neither estimate is sharp at the $n^{-1/2}$ scale. The proof above obtains
+that scale from cancellations inside the martingale $\mathcal M_n$; it does
+not rule out a sharper coupling argument.
+\end{remark}
+
+\begin{remark}[Local asymptotic normality and Bayer--Diaconis]\label{rem:bd}
+The profile of Theorem~\ref{thm:tv} is an instance of a general principle
+from Le Cam's theory of local asymptotic normality: whenever the
+log-likelihood ratio of a sequence of laws against a reference law is, under
+the reference law, asymptotically $N(-s^2/2,s^2)$, the total-variation
+distance tends to $2\Phi(s/2)-1$, by the computation at the end of the proof
+above. For an $a$-shuffle, the probability of a permutation with $r$ rising sequences
+is $a^{-n}\binom{a+n-r}{n}$~\cite[Theorem~3]{BD}. Thus its log-likelihood ratio
+is not exactly linear in $r$, but is asymptotically linear in the mixing
+window. For $k$ successive riffle shuffles, put
+$j=k-\frac32\log_2 n$, so $n^{3/2}/2^k=2^{-j}$.
+Bayer--Diaconis~\cite[Theorem~2]{BD} obtain the profile
+$2\Phi(2^{-j}/(4\sqrt3))-1$, the same function as in Theorem~\ref{thm:tv}
+with $2^{-j}$ in place of $\beta\sqrt n$. Under uniformity the number of
+rising sequences has variance $(n+1)/12$, while here the limiting population
+variance of $a(i)=i/n$ is $1/12$. Both profiles are therefore consequences of
+the same Gaussian principle, and their coincidence reflects that both
+normalisations involve a variance $1/12$. We regard this as an analogy, not a
+structural link between Luce permutations and riffle shuffles.
+\end{remark}
+
+\begin{remark}[Numerical check]
+With $a(i)=i/n$ we estimated $\TV=\E_U[(1-n!P_\beta(\pi))^+]$ from exact
+Plackett--Luce probabilities over $4000$ uniform permutations ($1500$ at
+$n=4000$); standard errors are $0.001$--$0.009$. Writing $x=\beta\sqrt n$:
+\begin{center}
+\begin{tabular}{lccccccc}
+\toprule
+$x$ & 0.5 & 1 & 2 & 4 & 8 & 16 & 32\\
+\midrule
+prediction & 0.058 & 0.115 & 0.227 & 0.436 & 0.752 & 0.979 & 1.000\\
+$n=100$ & 0.057 & 0.112 & 0.229 & 0.435 & 0.747 & 0.976 & 1.000\\
+$n=1000$ & 0.055 & 0.111 & 0.225 & 0.433 & 0.748 & 0.974 & 1.000\\
+$n=4000$ & 0.059 & 0.115 & 0.226 & 0.424 & 0.767 & 0.980 & 1.000\\
+\bottomrule
+\end{tabular}
+\end{center}
+\end{remark}
+
+\section{Excedances: the scale \texorpdfstring{$\beta\sim n$}{beta ~ n}}\label{sec:exc}
+
+Take the fast labels first, label $i$ having rate $e^{\beta(1-i/n)}$, and
+$\beta=dn$ with $d>0$ fixed. Write $T_i=e^{-\beta a(i)}E_i$ with $E_i$ standard exponential, and $G_i=\log E_i$.
+Then $\log T_i=G_i-\beta(1-i/n)$, so up to a common constant label $i$ has the
+\emph{key} $G_i+di$, and $\sigma(i)$ is the rank of its key. Let
+$\mathcal E_n=\#\{i:\sigma(i)>i\}/n$ be the excedance fraction. The variable
+$G=\log E$ has density $e^{g-e^g}$, $F_G(s)=\Pr(G<s)=1-\exp(-e^s)$, and
+$\E G=-\gamma$, with $\gamma$ Euler's constant.
+
+\begin{theorem}[Excedance profile]\label{thm:exc}
+$\mathcal E_n\to f(d)$ in probability, where
+\[
+f(d)=\int_{\R}e^{g-e^g}\,\Pr\bigl(A_\infty(g)>B_\infty(g)\bigr)\dd g,
+\]
+and $A_\infty(g)$, $B_\infty(g)$ are independent sums of independent
+Bernoulli variables,
+\begin{align*}
+A_\infty(g)&=\sum_{j\ge1}\mathrm{Ber}\bigl(p_j(g)\bigr),& p_j(g)&=1-\exp(-e^{g-dj}),\\
+B_\infty(g)&=\sum_{j\ge1}\mathrm{Ber}\bigl(q_j(g)\bigr),& q_j(g)&=\exp(-e^{g+dj}).
+\end{align*}
+\end{theorem}
+
+\begin{proof}
+\emph{Exact local form.} For label $i$ let
+$A_i=\#\{j>i:\text{key}_j<\text{key}_i\}$ and
+$B_i=\#\{j<i:\text{key}_j>\text{key}_i\}$. Then
+$\sigma(i)=1+(i-1-B_i)+A_i$, so $\sigma(i)-i=A_i-B_i$ and $i$ is an excedance
+if and only if $A_i>B_i$.
+
+\emph{The finite sums.} Given $G_i=g$, the indicators
+$\ind{G_{i+j}+d(i+j)<g+di}=\ind{G_{i+j}<g-dj}$, $1\le j\le n-i$, are independent
+with probabilities $p_j(g)$, and the indicators
+$\ind{G_{i-j}>g+dj}$, $1\le j\le i-1$, are independent with probabilities
+$q_j(g)$. So $A_i$ and $B_i$ are the truncations of $A_\infty(g)$ and
+$B_\infty(g)$ to $n-i$ and $i-1$ terms.
+
+\emph{Uniformly small tails.} $p_j(g)\le e^{g-dj}$ and
+$q_j(g)\le\exp(-e^ge^{dj})$. Put
+\[
+\delta_K(g)=\min\Bigl(1,\sum_{j>K}\bigl(p_j(g)+q_j(g)\bigr)\Bigr).
+\] Then
+$\delta_K(g)\to0$ for each $g$, the probability that truncating at $K$ terms
+changes $A$ or $B$ given $g$ is at most $\delta_K(g)$, and by dominated
+convergence $\delta_K=\E\delta_K(G)\to0$ as $K\to\infty$, independently of
+$n$ and $i$.
+
+\emph{Mean.} For $\eps n\le i\le(1-\eps)n$ and $n$ large,
+$|\Pr(\sigma(i)>i)-f(d)|\le2\delta_K$ for every $K$. The labels outside this
+range are a fraction $2\eps$, so $\E\mathcal E_n\to f(d)$.
+
+\emph{Concentration.} Let $Y_i$ be the excedance indicator computed from the
+keys of the labels $i-K,\dots,i+K$ only. Then
+$\Pr(Y_i\ne\ind{\sigma(i)>i})\le\delta_K$, and $Y_i,Y_k$ are independent when
+$|i-k|>2K$. So $\Var(\frac1n\sum_iY_i)\le(4K+1)/n$ and
+$\E|\mathcal E_n-\frac1n\sum_iY_i|\le\delta_K$. Let $n\to\infty$ and then
+$K\to\infty$.
+\end{proof}
+
+\begin{proposition}[The small-$d$ limit]\label{prop:exc-zero}
+$f(d)\to\exp(-e^{-\gamma})\approx0.570376$ as $d\to0$.
+\end{proposition}
+
+\begin{proof}
+Fix $g$. Then $d\,\E A_\infty(g)=d\sum_{j\ge1}F_G(g-dj)$ is a monotone
+Riemann sum converging to $\int_0^\infty F_G(g-u)\dd u=\E(g-G)^+$, and
+$d^2\Var A_\infty\le d^2\E A_\infty\to0$, so $dA_\infty(g)\to\E(g-G)^+$ in
+$L^2$. In the same way $dB_\infty(g)\to\E(G-g)^+$. The difference of the two
+limits is $g-\E G=g+\gamma$. So for $g\ne-\gamma$,
+$\Pr(A_\infty>B_\infty\mid g)\to\ind{g>-\gamma}$, and by dominated
+convergence $f(0+)=\Pr(G>-\gamma)=\Pr(E>e^{-\gamma})=\exp(-e^{-\gamma})$.
+\end{proof}
+
+In the subsequent limit $d\to0$, the conditional probability of a local
+excedance given noise $g$ tends to $\ind{g>\E G}$ for $g\ne\E G$.
+This is a limit statement, not an exact criterion at fixed $d$.
+
+\begin{remark}[Agreement with the fixed-$\beta$ limit]
+For fixed $\beta$ the excedance fraction converges to
+\[
+\mathcal E_\infty(\beta)=\int_0^1\exp\bigl(-r(x)F_\beta^{-1}(x)\bigr)\dd x,
+\qquad F_\beta(t)=\int_0^1\bigl(1-e^{-r(y)t}\bigr)\dd y,
+\]
+where $r(x)=e^{-\beta x}$ is the normalised rate at position $x$. This is the
+mass above the diagonal of the Luce permuton of Borga, Chatterjee and
+Diaconis~\cite{BCD}; their permuton is absolutely continuous, so the diagonal
+carries no mass, and the statement follows from their permuton limit. Here
+$F_\beta(t)=[\mathrm{Ein}(t)-\mathrm{Ein}(te^{-\beta})]/\beta$ with
+$\mathrm{Ein}(z)=\int_0^z(1-e^{-u})u^{-1}\dd u$, and
+$\mathrm{Ein}(t)=\log t+\gamma+o(1)$ as $t\to\infty$. For fixed $x\in(0,1)$
+this gives $F_\beta^{-1}(x)=\exp(\beta x-\gamma+o(1))$ as $\beta\to\infty$, so
+$r(x)F_\beta^{-1}(x)\to e^{-\gamma}$ and, by dominated convergence,
+$\mathcal E_\infty(\beta)\to\exp(-e^{-\gamma})$. So the limits $n\to\infty$
+then $\beta\to\infty$, and $\beta=dn$ then $d\to0$, agree, although the
+zero-temperature permutation, the identity, has no excedances.
+\end{remark}
+
+\begin{remark}[Fast labels last]
+With keys $G_i-di$ the frozen permutation is the reversal. A label at
+macroscopic distance from the middle is an excedance with probability
+tending to one if it lies in the first half and to zero if it lies in the
+second half, so $\mathcal E_n\to1/2$ for every fixed $d>0$ in the regime
+$\beta=dn$. This does not make the whole temperature path constant. At fixed
+$\beta$, use the permuton integral in the preceding remark with
+$r(x)=e^{\beta x}$ (a common rescaling of rates does not matter); its derivative
+at $\beta=0$ is $-1/72$. Replacing $\beta$ by $-\beta$ exchanges the two
+arrangements, so with the fast labels first the derivative at $\beta=0$ is
+$+1/72$; a central finite difference of the integral confirms both values
+numerically to six digits.
+\end{remark}
+
+\begin{remark}[Numerical check]
+Numerical integration gives $f(0.1)=0.5514$, $f(0.3)=0.5108$,
+$f(1)=0.3309$ and $f(3)=0.0497$; simulation at $n=8000$ gives $0.552$, $0.511$,
+$0.331$ and $0.049$. At $d=0.01$ simulation gives $0.567$ at $n=8000$. The
+closed form of $\mathcal E_\infty(\beta)$ gives $0.5703$ at $\beta=1000$ and
+$0.5704$ at $\beta=30\,000$.
+\end{remark}
+
+
+\section{Open problems}\label{sec:open}
+
+Both results are first-order statements. For the excedance fraction,
+fluctuations around the limit are open; the numerics we have suggest that
+$n\Var(\mathcal E_n)$ settles at a value depending on the arrangement, and a
+central limit theorem is the natural target. Which arrangement of the values
+$a(i)$ maximises the limiting excedance fraction is also open. More broadly, the scales $n^{-1/2}$, $1$,
+$\sqrt n$, $n$ and $n\log n$ of the same path suggest asking which further
+statistics change at each scale and whether their limits have explicit
+profiles.
+
+\section*{A note on process}
+Learned Response Labs is a research collaboration between the author and AI systems. The proofs, text,
+software and other artifacts of this program were primarily generated by AI coding harnesses
+(OpenAI Codex and Anthropic Claude Code) operating adversarially: results produced by one system were
+frozen, independently rederived, and hostilely audited by the other before internal acceptance. The
+author designed and directed the research program. \par The results of this note were first written as
+two sections of the companion paper~\cite{Cycles} and were read there by both systems; they are
+separated here because they share no argument with the cycle results. Each numbered result is stated
+in Lean~4 in the program's library; none is proved there. The numerical checks enter no proof. \par
+The decision to circulate this document is the author's; the mathematics itself awaits external
+verification. Accordingly, the results are offered as \emph{proof candidates pending external review},
+and no claim in this document should be treated as established until that review has occurred.
+
+\begin{thebibliography}{99}
+
+\bibitem{BD}
+D.~Bayer and P.~Diaconis,
+\emph{Trailing the dovetail shuffle to its lair},
+Ann. Appl. Probab. \textbf{2} (1992), no.~2, 294--313.
+
+\bibitem{BCD}
+J.~Borga, S.~Chatterjee and P.~Diaconis,
+\emph{Permuton and local limits for the Luce model},
+arXiv:2509.07729.
+
+\bibitem{Dubach}
+V.~Dubach,
+\emph{Classical patterns in Mallows permutations},
+arXiv:2410.17228.
+
+\bibitem{GP}
+A.~Gladkich and R.~Peled,
+\emph{On the cycle structure of Mallows permutations},
+Ann. Probab. \textbf{46} (2018), no.~2, 1114--1169; arXiv:1601.06991.
+
+\bibitem{Cycles}
+A.~Guetz,
+\emph{Cycles of Luce permutations along a temperature path},
+preprint, 2026, \url{https://learnedresponselabs.github.io/papers/luce_cycles_temperature_path.html}.
+
+\bibitem{HH}
+P.~Hall and C.~C.~Heyde,
+\emph{Martingale Limit Theory and Its Application},
+Academic Press, New York, 1980.
+
+\bibitem{Long}
+C.~D.~Long,
+\emph{Poisson--Dirichlet Universality for Luce Permutations with No Limiting
+Rate Mass at Zero},
+manuscript, version~3, 2~December 2026,
+\url{https://hexagonmath.org/abs/2612.00052v3}.
+
+\bibitem{Luce}
+R.~D.~Luce,
+\emph{Individual Choice Behavior: A Theoretical Analysis},
+Wiley, New York, 1959.
+
+\bibitem{Mallows}
+C.~L.~Mallows,
+\emph{Non-null ranking models. I},
+Biometrika \textbf{44} (1957), 114--130.
+
+\bibitem{Plackett}
+R.~L.~Plackett,
+\emph{The analysis of permutations},
+J. Roy. Statist. Soc. Ser. C \textbf{24} (1975), no.~2, 193--202.
+
+\end{thebibliography}
+
+\end{document}
