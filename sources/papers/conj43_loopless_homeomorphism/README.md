@@ -19,7 +19,7 @@ map becomes a gradient: `R_f ∘ Meas_f = ∇Ψ_f` for an explicit potential `Ψ
 with Hessian `B·diag(cot δ_e)·Bᵀ`. The potential is not convex edge-by-edge (`cot δ_e < 0` when
 `δ_e > π/2`), but the crossing edges partition into **winding-one cycles**, and a cotangent cycle
 inequality makes the Hessian PSD with kernel exactly the component shifts. Convexity ⇒ injective +
-immersion + a continuous inverse (invariance of domain applied only between Euclidean spaces `S → im(B)`).
+immersion + a continuous inverse (the inverse function theorem applied only between Euclidean spaces `S → im(B)`).
 The gradient identity rests on a combinatorial fact, proved uniformly with no enumeration of cells: the cyclic row-difference of Galashin's
 twisted-necklace exponent matrix is the incidence matrix `B`. The paper states, where the gradient identity is
 proved, why it holds at admissible collisions of noncrossing labels: Galashin's Proposition 5.12 applies
@@ -36,13 +36,20 @@ The partition-independent full-Hessian refinement of this bound for the dense cy
 exact computer-assisted theorem and belongs to the companion manuscript (in preparation), not here; see
 “Boundary compatibility of the critical Gr–OG shift, and exact finite atlases” BFA-5.
 
-**Corollaries 31–33.** Inverting `G_f` at any point of its image is the same strictly convex
-minimization (Corollary 31, `cor:gradient-preimage`; a Lean theorem). The ordinary necklace minors
+**Corollaries 15–17.** Inverting `G_f` at any point of its image is the same strictly convex
+minimization (Corollary 15, `cor:gradient-preimage`; a Lean theorem). The ordinary necklace minors
 alone determine a critical point: `X ↦ [Δ_{I_1}(X) : ⋯ : Δ_{I_n}(X)]` embeds `Crit_f^{>0}` in positive
 projective space, and the twist enters only the proof of the gradient identity (Remark `rem:untwisted`,
-Corollary 32, `cor:necklace-embedding`). The critical cell is a real-analytic submanifold, `Meas_f` is a
-real-analytic diffeomorphism onto it, and the necklace map is a real-analytic embedding (Corollary 33,
+Corollary 16, `cor:necklace-embedding`). The critical cell is a real-analytic submanifold, `Meas_f` is a
+real-analytic diffeomorphism onto it, and the necklace map is a real-analytic embedding (Corollary 17,
 `cor:analytic-critical`). See `CLAIMS.md` CLH-13 to CLH-15.
+
+**Universal bounds (§6).** The exact modulus increases with the cycle length, so the triangle is the worst
+cycle and `tan(eta)/3 · L_f <= H_f <= cot(eta) · L_f` for every crossing graph, independent of the partition
+(Proposition 22, Corollary 23): the unweighted crossing-graph Laplacian preconditions the Hessian with
+condition number at most `3cot^2(eta)`. The directed triangle attains both ends, and it also shows that
+the inverse is not uniformly continuous up to the walls and that the `O(1/eta)` inverse-Lipschitz order is
+right (Proposition 24, Remark 25). See `CLAIMS.md` CLH-16 and CLH-17.
 
 **All-rank application.** Galashin's Proposition 8.9 applies uniformly: for every loopless `f`, its
 shift `f_down(p)=f(p-1)` carries a constructive homeomorphism from `Crit_f^{>0}` to the dual critical
@@ -66,7 +73,7 @@ computation or a numerical certificate. The computer-assisted results are in the
 ## Honest boundary
 - **Loopless measurement theorem, and nothing about the boundary.** No measurement extension to decorated/looped cells; not Galashin's Problem 5.2;
   and no compactification or boundary claim of any kind — those are the
-  companion manuscript's. See `CLAIMS.md` CLH-6. The paper carries a remark (Remark 8, `rem:loops`) giving a proof candidate for a looped extension
+  companion manuscript's. See `CLAIMS.md` CLH-6. The paper carries a remark (Remark 4, `rem:loops`) giving a proof candidate for a looped extension
   under a reading of Galashin's Definition 1.8 that is the paper's own: the length bookkeeping is cited
   from Lam and Postnikov and its combinatorial facts are Lean theorems; the remark states that none of it
   is claimed;
@@ -95,8 +102,9 @@ computation or a numerical certificate. The computer-assisted results are in the
   them in mathematical notation. Lean does not construct the measurement map, so this is not a formal
   proof of Theorem 1. Also formal theorems: the sharp single-cycle modulus with its extremal pair, the
   graph-Laplacian sandwich and the inverse-Lipschitz bound; the combinatorial half of the shift corollary;
-  the cycle count; the loop-deletion facts; and Corollary 31. Not formalized: the shift homeomorphism
-  itself, the component reduction, the strand-diagram proof, Corollaries 32 and 33, and the volume reading.
+  the cycle count; the loop-deletion facts; Corollary 15; and the §6 universal bounds (Proposition 22,
+  Corollary 23, Proposition 24). Not formalized: the shift homeomorphism
+  itself, the component reduction, the strand-diagram proof, Corollaries 16 and 17, and the volume reading.
 - **Critical bridge only.** The shift identifies lower-dimensional critical subloci. It is not the
   homeomorphism of the full compactified electrical and Ising spaces asked for in Galashin--Pylyavskyy
   Question 9.2; for the top matching at `N>=3`, their open cell has dimension `binom(N,2)` while the
@@ -110,21 +118,23 @@ computation or a numerical certificate. The computer-assisted results are in the
   convexity + the uniform row-difference identity + the constructive homeomorphism.
 
 ## Status
-`CLAIMS.md` is authoritative (CLH-1..CLH-7, CLH-12..CLH-15). Build with `pdflatex main.tex` (×3);
-`conj43_loopless_homeomorphism.pdf` is the tracked, named PDF. The earlier paper and certificate DOIs,
-the source supplement's DOI and the rights metadata are inserted in the source. This version was posted
-on 2026-10-26 as version 2 of the paper's record (10.5281/zenodo.23676807), together with its source
-supplement (10.5281/zenodo.23676891); the tracked PDF is the posted file.
+`CLAIMS.md` is authoritative (CLH-1..CLH-7, CLH-12..CLH-17). Build with `pdflatex main.tex` (×3);
+`conj43_loopless_homeomorphism.pdf` is the tracked PDF of version 3, dated December 11, 2026, and posted
+on December 12, 2026 (10.5281/zenodo.25139932), with its source supplement (10.5281/zenodo.25117389) and
+the Lean library positive-geometry-lean 0.5.0 (10.5281/zenodo.25120037). Version 2 (October 26, 2026;
+10.5281/zenodo.23676807) and the first version (10.5281/zenodo.21650342) remain on record. The earlier
+paper and certificate DOIs, the source supplement's DOI and the rights metadata are inserted in the source.
 
 Since the first deposited version (10.5281/zenodo.21650342), the paper has gained the variational
 inverse, Kenyon's variational antecedent, the folded-immersion comparison with its stated limitations,
 the formal-interface appendix, a named half-open reading lemma, the window induction as the primary
 proof of the partition (with the strand proof's sign count derived ray by ray), a proof candidate for
-looped cells (not claimed), the sharp modulus with its inverse-Lipschitz bound, Corollaries 31–33,
-figures drawn from values computed in Lean, and a worked example (Appendix B). Statement numbers changed
-in the 2026-10-20 revision and again when the corollaries were added.
+looped cells (not claimed), the sharp modulus with its inverse-Lipschitz bound, the necklace and analytic corollaries,
+the universal Laplacian bounds of §6, figures drawn from values computed in Lean, and a worked example
+(Appendix B). Version 3 moves the long proofs into appendices so that the main text reaches the proof of
+Theorem 1 early; statement numbers changed with it.
 
-This revision has not been published. `Whiteboard ready: NO` remains an author-owned
+`Whiteboard ready: NO` remains an author-owned
 release gate. The paper was reviewed internally before release; external mathematical review has not
 occurred, and all positive claim tiers remain
 `PROVED_DRAFT`. The historical CLH-5 receipt is partial and fixed-point-free; completing
