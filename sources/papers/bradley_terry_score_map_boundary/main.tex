@@ -1,0 +1,1621 @@
+\documentclass[11pt]{amsart}
+% claims-sync: status=DEVELOPMENT manifest=CLAIMS.md
+
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[utf8]{inputenc}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{microtype}
+\usepackage{booktabs}
+\usepackage{enumitem}
+\usepackage[margin=1in]{geometry}
+\usepackage[hidelinks]{hyperref}
+
+\setlength{\emergencystretch}{2em}
+\hypersetup{pdftitle={The Bradley-Terry Score Equations III: Boundary Multiplicities of the Score Map},pdfauthor={Adam Guetz}}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{remark}[theorem]{Remark}
+\newtheorem{example}[theorem]{Example}
+\newtheorem*{maintheorem}{Theorem}
+
+\numberwithin{equation}{section}
+
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\cA}{\mathcal{A}}
+\newcommand{\cD}{\mathcal{D}}
+\newcommand{\cC}{\mathcal{C}}
+\newcommand{\OS}{\mathrm{OS}}
+\newcommand{\OSb}{\overline{\mathrm{OS}}}
+\newcommand{\dlog}{\operatorname{dlog}}
+\newcommand{\Res}{\operatorname{Res}}
+\newcommand{\Hess}{\operatorname{Hess}}
+\newcommand{\dR}{\mathrm{dR}}
+
+\title[The Bradley--Terry score equations III]{The Bradley--Terry Score Equations III:\\ Boundary Multiplicities of the Score Map}
+\author{Adam Guetz}
+\thanks{Learned Response Labs; ORCID \href{https://orcid.org/0000-0003-0105-4628}{0000-0003-0105-4628}; \texttt{\href{mailto:learnedresponselabs@gmail.com}{learnedresponselabs@gmail.com}}. See ``A note on process'' for authorship and review status.}
+\date{December 14, 2026}
+
+\begin{document}
+
+\begin{abstract}
+On the four-cycle with unit weights, a fibre of the Bradley--Terry score map can consist of a single boundary point of
+length three, while the Gram matrix of the chamber forms has corank two. We explain the discrepancy for every
+connected comparison graph with positive edge weights. Away from the pole hyperplanes, the corank of the Gram matrix
+equals the length of the intersection of the fibre, as a scheme, with the reduced boundary of the model in edge
+coordinates (the probabilities that one item beats another). The closure of the model in a product of projective
+lines is a normal toric variety, and the score map on its affine part is finite and flat. Pairing the chamber forms with their
+images under the inversion of all rates gives a constant positive definite matrix, which normalises the Gram matrix
+to a presentation of the intersection of the fibres with the boundary. For the round robin this gives, off the pole
+hyperplanes, an inclusion--exclusion formula for the corank where nested facet hyperplanes meet. We also determine the
+signature of the Gram matrix inside the polytope of scores, so that, where the solutions are simple, the real
+solutions other than the positive one cancel in pairs when counted with the sign of the Jacobian in logarithmic coordinates; and we factor the
+coefficient of each simple pole of the Gram matrix through the problems on the two sides of a cut.
+\end{abstract}
+
+\maketitle
+
+\section{Introduction}
+
+In the Bradley--Terry model item $i$ beats item $j$ with probability $\theta_i/(\theta_i+\theta_j)$,
+and given the comparisons of a connected graph $\Gamma$, with $m_e$ comparisons on the edge $e$, the
+maximum likelihood estimate solves the score equations $W(\theta)=w$: each item's expected number of
+wins equals its observed number. Over the complex numbers these equations have $\beta(\Gamma)$
+solutions for general $w$, the number of bounded chambers of an arrangement $\cD_\Gamma$ \cite{G}.
+The companion manuscript \cite{CF} studies the canonical forms of these chambers, the chamber
+forms, as elements of the Aomoto cohomology at the exponents of the score equations, and their Gram
+matrix $G(w)$ under Lam's form \cite{Lam}: the chamber forms are a basis exactly off the facet
+hyperplanes $H_S$ on which the side of a cut containing a fixed item loses every comparison across
+it, $G$ drops rank there, and $G$ has simple poles on the other half of the facet hyperplanes. This
+note studies the same hyperplanes from the side of the score map.
+
+The central result is Theorem~\ref{thm:boundary}. Write the model in edge coordinates, the
+probabilities $p_e$ that one end of an edge beats the other, and let $V_\Gamma$ be its closure. On
+$V_\Gamma$ the score map is the restriction of an affine-linear map, finite and flat for positive
+weights (Theorems~\ref{thm:finite} and~\ref{thm:flat}). Let $D$ be the boundary of $V_\Gamma$ over the
+score vectors on no pole hyperplane, with its reduced structure, $F_w$ the fibre over $w$ as a scheme,
+and $M$ the constant positive definite matrix of Theorem~\ref{thm:M} below.
+
+\begin{maintheorem}[Theorem~\ref{thm:boundary}]
+Let $\Gamma$ be connected with positive weights, and let $w$ lie on no pole hyperplane. Then
+\[
+\beta(\Gamma)-\operatorname{rank}G(w)=\operatorname{length}(F_w\cap D),
+\]
+the length of the intersection of the fibre, as a scheme, with the reduced boundary. Near $w$ the
+chamber forms, and their images under the inversion of all rates, divided by the invariant form of the
+torus, are bases of the pushforwards of the ideal of $D$ and of the structure sheaf, and in these bases
+the inclusion has the matrix $M^{-1}G$.
+\end{maintheorem}
+
+Why does it matter which length occurs? On the unit four-cycle at $w=(1,2,1,0)$ the fibre consists
+of one point. Its coordinate ring is $\C[a]/(a^3)$, but the Gram matrix has corank two. Intersecting
+the fibre with the reduced boundary gives $\C[a]/(a^2)$. It is this second length that the Gram matrix
+measures (Example~\ref{ex:fourcycle}). So the corank is neither the number of boundary points of the
+fibre nor the length of the part of the fibre supported there; three items already separate the corank
+from the second of these (Example~\ref{ex:three}).
+
+The theorem explains why the drop of rank of $G$ on a facet hyperplane equals the number of solutions
+that leave the complement there, and for the round robin it turns an observed inclusion--exclusion
+formula for the corank into a theorem (Theorem~\ref{thm:nested}). The boundary argument does not
+use the nonresonance theorem on which part of \cite{CF} rests (Section~\ref{sec:used}).
+
+\emph{The series.} This paper is one of four on the score map of the Bradley--Terry model, read in
+this order: the number of its complex solutions \cite{G}, the canonical forms of the bounded chambers
+that count them \cite{CF}, the score map at the boundary of its fibres (this paper), and its real
+solutions inside the score polytope \cite{R}. As in the other three, the \emph{round
+robin} is the complete graph $K_n$ with positive weights, and the \emph{unit round robin} has every
+$m_{ij}=1$. Every result here holds for arbitrary positive edge totals $m_e$; where the round robin is
+named, any positive weights are allowed, and unit weights appear only in examples and computations.
+
+Section~\ref{sec:setting} fixes the notation and lists what is used from \cite{G} and \cite{CF}.
+The proof of Theorem~\ref{thm:boundary} joins two pieces. Section~\ref{sec:inv} constructs the first:
+replacing every rate by its inverse exchanges the two halves of the facet hyperplanes, and the matrix
+$M$ pairing the chamber forms with their inverted images does not depend on $w$, is positive definite,
+and satisfies $G(w^\vee)=MG(w)^{-1}M$ (Theorem~\ref{thm:M}). Section~\ref{sec:finite} constructs the
+second: in edge coordinates the score map is finite (Theorem~\ref{thm:finite}), and, as the closure of
+the model is a normal toric variety (Proposition~\ref{prop:toric}), flat (Theorem~\ref{thm:flat}).
+Section~\ref{sec:nested} joins them in Theorem~\ref{thm:boundary}, derives the nested formula for the
+round robin from a lemma on lengths (Lemma~\ref{lem:length}, Theorem~\ref{thm:nested}), and determines
+the signature of $G$ inside the polytope of scores, with a signed count of the real solutions
+(Theorem~\ref{thm:signature}, Corollary~\ref{cor:signedcount}) that \cite{R} takes up.
+Section~\ref{sec:pole} gives a further result: the coefficient of each simple pole of $G$ is the product
+of Lam's forms for the problems on the two sides of a cut (Theorem~\ref{thm:pole}), through a bilinear
+splitting of Lam's flag residues at a flat (Theorem~\ref{thm:splitform}). Section~\ref{sec:comp} lists
+the computations that test these statements, and Appendix~\ref{sec:trees} writes the numerators of the
+round-robin chamber forms as sums over the trees of a triangulation, by a theorem of \cite{BFLR}.
+
+\section{Setting and what is used}\label{sec:setting}
+
+\subsection{The arrangement and the pairing}
+Let $\Gamma$ be a connected graph on $[n]=\{1,\dots,n\}$, $n\ge2$, with a positive real number
+$m_e$ on each edge $e$, and write $\delta U$ for the set of edges between $U$ and
+$U^c=[n]\setminus U$ and $m(\Gamma')=\sum_{e\in\Gamma'}m_e$. The score map is
+\[
+W_i(\theta)=\sum_{k\sim i}m_{ik}\,\frac{\theta_i}{\theta_i+\theta_k}\qquad(i\in[n]),
+\]
+and a score vector is a point $w\in\C^n$ with $\sum_iw_i=m(\Gamma)$. Put $\theta_n=1$ and
+$t=(\theta_1,\dots,\theta_{n-1})$, $t_n=1$. Let $\cA_\Gamma\subset\C^n$ be the central arrangement of
+the hyperplanes $x_i=0$ and $x_i+x_j=0$ $(ij\in\Gamma)$, and $\cD_\Gamma\subset\C^{n-1}$ its slice
+$x_n=1$; we write $\mathcal M_\Gamma=\C^{n-1}\setminus\cD_\Gamma$ for the complement. The score
+equations $W(t)=w$ are the critical equations of
+\[
+\varphi_w=\prod_{i<n}t_i^{-w_i}\prod_{ij\in\Gamma}(t_i+t_j)^{m_{ij}},
+\]
+with the exponents $a_{x_i}=-w_i$ and $a_{x_i+x_j}=m_{ij}$, which sum to $0$
+\cite[(1.1), (1.2)]{CF}. For generic $w$ the score map has $\beta(\Gamma)$ preimages in
+$\mathcal M_\Gamma$, the number of bounded chambers of $\cD_\Gamma$ \cite[Theorems~1.2, 1.7]{G}; for
+the round robin ($\Gamma=K_n$) this is the ordered Bell number $a(n-1)$, whatever the weights. For
+$U\subseteq[n]$ put $\ell_U(w)=m(\Gamma[U])-\sum_{i\in U}w_i$ and $H_U=\{\ell_U=0\}$. Let $\cC$ be the
+set of $U$ with $\emptyset\ne U\subsetneq[n]$ and $\Gamma[U]$ connected. A \emph{facet set} is an
+$S\in\cC$ with $n\in S$ and $\Gamma[S^c]$ connected, and an \emph{open set} is an $S\in\cC$ with
+$n\in S$ and $\Gamma[S^c]$ disconnected (a complete graph has none); a \emph{pole set} is a $T\in\cC$
+with $n\notin T$. Put $\kappa_U=\beta(\Gamma[U])\,\beta(\Gamma[U^c])$, where $\beta$ of a single vertex is $1$ and
+of a disconnected graph is $0$ \cite[Lemma~3.3]{CF}.
+
+Let $\OSb^{\,\bullet}$ be the Orlik--Solomon algebra of $\cD_\Gamma$, realised as the algebra of
+logarithmic forms on $\mathcal M_\Gamma$ generated by the $\dlog f$ for the forms $f$ of
+$\cD_\Gamma$; it is the reduced Orlik--Solomon algebra of $\cA_\Gamma$ \cite[Section~3.1]{CF}. Put
+$\omega_w=\dlog\varphi_w$ and $H^{n-1}(w)=\OSb^{\,n-1}/\omega_w\wedge\OSb^{\,n-2}$. The
+\emph{chamber forms} $\Omega_P$ are the canonical forms of the bounded chambers $P$ of
+$\cD_\Gamma$. Lam's form \cite[Definition~5.6]{Lam} is
+\begin{equation}\label{eq:flagsum}
+\langle x,y\rangle=\sum_{F_\bullet}\frac{\Res_{F_\bullet}x\,\Res_{F_\bullet}y}{\prod_{i<n}a_{F_i}},
+\end{equation}
+the sum over the complete flags $F_1\subset\cdots\subset F_{n-1}$ of proper flats of $\cA_\Gamma$,
+with $a_F=\sum_{H\supseteq F}a_H$. It is a rational function of the exponents; on the top degree
+of the reduced algebra we use it through the isomorphism of \cite[Proposition~4.6,
+Corollary~5.12]{Lam}, as in \cite[Section~4.3]{CF}. The residue $\Res_{F_\bullet}$ is the
+composite of the residues along the successive atoms \cite[Definition~5.2]{Lam}, and on a
+monomial $e_{s_1}\wedge\cdots\wedge e_{s_k}$ it is $0$ unless the flag is generated by
+$\{s_1,\dots,s_k\}$, and then the sign of the permutation that lists the generators of
+$F_1,F_2\setminus F_1,\dots$ in order \cite[Definition~5.4, Lemma~5.5]{Lam}. For a chamber,
+$\Res_{F_\bullet}\Omega_P\in\{0,\pm1\}$ and it is nonzero exactly on the flags of flats spanned by
+faces of the closure of $P$ \cite[Lemmas~5.13, 5.19]{Lam}. We write $G(w)=(\langle\Omega_P,\Omega_Q\rangle)$
+at the exponents $a(w)$, the \emph{Gram matrix}.
+
+\subsection{What is used from the two earlier manuscripts}\label{sec:used}
+From \cite{CF} we use:
+(U1) the trace formula \cite[Theorem~1.6, Proposition~6.1]{CF}: at a score vector $w$ where the
+fibre of the score map is $\beta(\Gamma)$ nondegenerate points of $\mathcal M_\Gamma$, for instance
+any real $w$ with $w_i<0$ for $i<n$, for all $x,y\in\OSb^{\,n-1}$,
+\[
+\sum_p\frac{\hat h_x(p)\hat h_y(p)}{\det J_W(p)}=(-1)^{n-1}\langle x,y\rangle(a(w)),
+\]
+where $x=\hat h_x\,du_1\wedge\cdots\wedge du_{n-1}$ in $u=\log t$ and $J_W=(\partial W_i/\partial
+u_j)_{i,j<n}$;
+(U2) the denominators \cite[Lemma~4.6]{CF}: for every $x\in\OSb^{\,n-1}$ and bounded chamber $Q$,
+the reduced denominator of $\langle x,\Omega_Q\rangle(a(w))$, as a function of $w$, is a product of
+distinct $\ell_T$ over pole sets $T$ with $\Gamma[T^c]$ connected and of positive constants; and
+\[
+\det G(w)=\pm\,c_{\Gamma,m}\prod_{S}\ell_S(w)^{\kappa_S}\Big/\prod_T\ell_T(w)^{\kappa_T},
+\]
+over the facet sets $S$ and the pole sets $T$ with $\Gamma[T^c]$ connected, where
+$c_{\Gamma,m}=\prod_Xa_X^{-\beta(\cA_\Gamma|_X)\beta(\cA_\Gamma/X)}$ over the balanced flats $X$
+\cite[Lemma~3.1]{CF}, a positive constant;
+(U3) for $U\ne V$ in $\cC$ the functions $\ell_U$, $\ell_V$ are not proportional unless $V=U^c$, and
+$\ell_{U^c}=-\ell_U-m(\delta U)$ \cite[Lemma~3.5]{CF};
+(U4) if $\ell_S(w)\ne0$ for every $S\in\cC$ with $n\in S$ the chamber forms are a basis of
+$H^{n-1}(w)$ \cite[Proposition~4.11]{CF}, and the pairing vanishes on $\omega_w\wedge\OSb^{\,n-2}$ as a
+rational function of $w$, so at every $w$ where it is regular \cite[(L1)]{CF};
+(U5) the rank statements \cite[Theorems~4.8, 4.19]{CF}: at a general point of $H_S$, $S$ a facet
+set, $G$ has rank $\beta(\Gamma)-\kappa_S$; at a general point of $H_T$, $T$ a pole set with
+$\Gamma[T^c]$ connected, $G$ has simple poles, the coefficient $(\ell_TG)|_{H_T}$ has rank $\kappa_T$
+and $G^{-1}$ is regular of rank $\beta(\Gamma)-\kappa_T$; and the observation
+\cite[Remark~4.21]{CF} recalled in Section~\ref{sec:nested}.
+From \cite{G} we use the degree of the score map and the bounded chambers of the round robin
+\cite[Theorems~1.2, 1.7, Proposition~2.5, Corollary~2.6]{G}. Nothing here uses the nonresonance theorem
+\cite[Theorem~4.2]{CF}, which rests on a preprint of 2026.
+
+Every proper flat $F$ of $\cA_\Gamma$ is described by a general point $x$ of it: let
+$U(F)=\{i:x_i=0\}$; the hyperplanes containing $F$ are the $x_i$ with $i\in U(F)$, the edges of
+$\Gamma[U(F)]$, and some edges with both ends outside $U(F)$, the \emph{crossing edges} of $F$
+\cite[proof of Lemma~3.1]{CF}. So
+\begin{equation}\label{eq:aF}
+a_F(a(w))=\ell_{U(F)}(w)+c_F,\qquad c_F=\sum_{\text{crossing edges of }F}m_e\ \ge0 .
+\end{equation}
+If $U(F)=\emptyset$, $F$ consists of edge hyperplanes only and $a_F=c_F>0$; we call such $F$ an
+\emph{edge flat}. If $U(F)\ne\emptyset$, $a_F(a(w))$ is a nonconstant affine function of $w$,
+since $U(F)\ne[n]$.
+
+\section{Inversion and a constant matrix}\label{sec:inv}
+
+Let $\iota(t)=(1/t_1,\dots,1/t_{n-1})$, the inversion of all rates (with $t_n=1$ fixed), and
+$w^\vee=\deg_m-w$, where $\deg_m(i)=\sum_{k\sim i}m_{ik}$.
+
+\begin{lemma}\label{lem:iota}
+\begin{enumerate}[label=\textup{(\alph*)},leftmargin=2em]
+\item $\iota$ preserves $\mathcal M_\Gamma$, $\iota^*\varphi_w=\varphi_{w^\vee}$, $W\circ\iota=\deg_m-W$,
+and $\det J_W(\iota(p))=\det J_W(p)$. So $\iota$ maps the fibre of the score map over $w$
+bijectively onto the fibre over $w^\vee$, and the hypothesis of the trace formula holds at $w$ if
+and only if it holds at $w^\vee$.
+\item $\iota^*$ is an automorphism of $\OSb^{\,\bullet}$ with $\iota^*\omega_w=\omega_{w^\vee}$, so it
+induces an isomorphism $H^{n-1}(w)\to H^{n-1}(w^\vee)$. On generators,
+$\iota^*\dlog t_i=-\dlog t_i$, $\iota^*\dlog(t_i+t_j)=\dlog(t_i+t_j)-\dlog t_i-\dlog t_j$ and
+$\iota^*\dlog(1+t_i)=\dlog(1+t_i)-\dlog t_i$.
+\item $\ell_U(w^\vee)=\ell_{U^c}(w)$, so $w\mapsto w^\vee$ maps $H_U$ onto $H_{U^c}$; and
+$S\mapsto S^c$ is a bijection from the facet sets onto the pole sets $T$ with $\Gamma[T^c]$
+connected, with $\kappa_S=\kappa_{S^c}$.
+\item For all $x,y\in\OSb^{\,n-1}$, $\langle\iota^*x,\iota^*y\rangle(a(w^\vee))=\langle x,y\rangle(a(w))$
+as rational functions of $w$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(a) $\iota$ maps $t_i$, $t_i+t_j=(t_i+t_j)/(t_it_j)\circ\iota$ and $1+t_i$ to nonvanishing multiples
+of the same forms on $\mathcal M_\Gamma$. Substituting,
+$\varphi_w(1/t)=\prod_it_i^{w_i-\deg_m(i)}\prod_{ij}(t_i+t_j)^{m_{ij}}=\varphi_{w^\vee}(t)$, and
+$W_i(1/t)=\sum_km_{ik}t_k/(t_i+t_k)=\deg_m(i)-W_i(t)$. In $u=\log t$, $\iota$ is $u\mapsto-u$, so
+$-J_W(-u)=-J_W(u)$.
+(b) $\iota^*$ maps the generators as stated, so it maps $\OSb^{\,\bullet}$ to itself, and
+$\iota^2=1$; $\iota^*\omega_w=\dlog\iota^*\varphi_w=\omega_{w^\vee}$.
+(c) $\ell_U(w^\vee)=m(\Gamma[U])-\sum_{i\in U}\deg_m(i)+\sum_{i\in U}w_i
+=-m(\Gamma[U])-m(\delta U)+\sum_{i\in U}w_i$, and $\ell_{U^c}(w)$ is the same, since
+$\sum_iw_i=m(\Gamma)$. The rest is the definition of $\kappa$.
+(d) Write $x=\hat h_x\,du$. Then $\iota^*x=(-1)^{n-1}\hat h_x(-u)\,du$, and by (a) the trace formula
+(U1) at $w^\vee$ for $\iota^*x,\iota^*y$ is, term by term, the trace formula at $w$ for $x,y$. Both
+hold on the Zariski dense set of real $w$ with $w_i<0$ for $i<n$.
+\end{proof}
+
+Put $M_{PQ}(w)=\langle\Omega_P,\iota^*\Omega_Q\rangle(a(w))$ for bounded chambers $P,Q$; $M$ is the
+\emph{mixed matrix}. For a vertex $v$ of $\cD_\Gamma$ all of whose coordinates are nonzero, the
+flats of the hyperplanes through $v$ are edge flats; the hyperplanes through $v$ are the
+$x_i+x_j$ with $v_i=-v_j$, where $v_n=1$, so $v_i=\pm1$ and the edges with $v_i\ne v_j$ form a
+connected spanning bipartite graph $\Gamma_v$ (this is the flat being a point). Call such a vertex
+an \emph{edge vertex}. For chambers $P,Q$ having $v$ as a vertex put
+\[
+M^{(v)}_{PQ}=\sum_{F_\bullet}\frac{\Res_{F_\bullet}\Omega_P\,\Res_{F_\bullet}\Omega_Q}{\prod_{i<n}a_{F_i}},
+\]
+the sum over the complete flags with $F_{n-1}=\{v\}$; every flat in it is an edge flat, with the
+positive constant exponent $c_F$, and $a_{\{v\}}=m(\Gamma_v)$. It is the local pairing of the
+tangent cones of $P$ and $Q$ at $v$.
+
+\begin{theorem}\label{thm:M}
+Let $\Gamma$ be connected with positive $m$.
+\begin{enumerate}[label=\textup{(\roman*)},leftmargin=2em]
+\item $M$ does not depend on $w$. It is the value of the Gram matrix at infinity: for every
+$w_0$ and every $v$ with $\sum_iv_i=0$ and $\sum_{i\in U}v_i\ne0$ for all $\emptyset\ne
+U\subsetneq[n]$, $G(w_0+sv)\to M$ as $s\to\infty$. Explicitly
+\[
+M_{PQ}=\sum_vM^{(v)}_{PQ},
+\]
+the sum over the edge vertices $v$ common to the closures of $P$ and $Q$.
+\item $M$ is symmetric and positive definite, $\det M=c_{\Gamma,m}$, and $\det G(w)\det G(w^\vee)=c_{\Gamma,m}^2$.
+\item As rational functions of $w$,
+\[
+G(w^\vee)=M\,G(w)^{-1}M .
+\]
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+\emph{$M$ is a polynomial in $w$.} By (U2) with $x=\iota^*\Omega_Q$, the reduced denominator of
+$M_{PQ}(w)$ divides $\prod_T\ell_T(w)$ over the pole sets $T$ with $\Gamma[T^c]$ connected. By
+Lemma~\ref{lem:iota}(d) with $x=\Omega_P$, $y=\iota^*\Omega_Q$ and $\iota^2=1$,
+$M_{PQ}(w)=\langle\iota^*\Omega_P,\Omega_Q\rangle(a(w^\vee))$, and by (U2) again its reduced
+denominator divides $\prod_T\ell_T(w^\vee)=\prod_T\ell_{T^c}(w)$. The functions $\ell_T$ and
+$\ell_{T'^c}$ are distinct affine functions for any two pole sets $T,T'$ (one set contains $n$, the
+other does not; (U3)), hence coprime; when $T'=T$, $\ell_{T^c}=-\ell_T-m(\delta T)$ with
+$m(\delta T)>0$, parallel to $\ell_T$ and not a multiple of it. So the reduced denominator is a constant.
+
+\emph{$M$ is bounded at infinity.} In the flag sum \eqref{eq:flagsum} for
+$\langle\Omega_P,\iota^*\Omega_Q\rangle$ only flags with $\Res_{F_\bullet}\Omega_P\ne0$ occur, and
+each term is a constant divided by $\prod_{i<n}a_{F_i}(a(w))$. By \eqref{eq:aF} each factor is a
+positive constant or a nonconstant affine function of $w$, and along $w_0+sv$ the latter grows
+linearly in $s$, as $\sum_{i\in U}v_i\ne0$. So every term has a finite limit as $s\to\infty$, which
+is $0$ unless every flat of the flag is an edge flat. A polynomial that stays bounded along
+$w_0+sv$ for a general $v$ is constant. Hence $M$ is constant and equals the sum of the terms of
+edge flags.
+
+\emph{Residues of $\iota^*\Omega_Q$ along edge flags.} Let $F_\bullet$ be a flag of edge flats,
+ending at the point $\{v\}$. The residue $\Res_{F_\bullet}$ is computed on any lift to the exterior
+algebra on the generators, monomial by monomial, and it vanishes on every monomial containing a
+generator whose hyperplane does not contain $v$, in particular on every monomial containing some
+$\dlog t_i$. The substitution of Lemma~\ref{lem:iota}(b), applied to the generators, lifts
+$\iota^*$ to the exterior algebra and changes a monomial in edge generators only by terms that
+contain some $\dlog t_i$, and it maps a monomial containing some $\dlog t_i$ to a sum of such
+monomials. So $\Res_{F_\bullet}\iota^*\Omega_Q=\Res_{F_\bullet}\Omega_Q$. The terms of edge flags in
+$\langle\Omega_P,\iota^*\Omega_Q\rangle$ are therefore those of $\langle\Omega_P,\Omega_Q\rangle$, and
+they are nonzero only on flags of faces common to $P$ and $Q$ \cite[Lemma~5.19]{Lam}, whose last flat
+is an edge vertex common to both. This gives the formula for $M$ and, since the other terms of
+$G(w_0+sv)$ tend to $0$, the limit. The formula is symmetric in $P,Q$. Writing
+$r(F_\bullet)=(\Res_{F_\bullet}\Omega_P)_P\in\{0,\pm1\}^{\beta(\Gamma)}$, it reads
+\begin{equation}\label{eq:Mpsd}
+M=\sum_{F_\bullet}\frac{r(F_\bullet)\,r(F_\bullet)^T}{\prod_{i<n}c_{F_i}},
+\end{equation}
+the sum over the complete flags of edge flats, with every $c_{F_i}>0$ by \eqref{eq:aF}. So
+$x^TMx=\sum_{F_\bullet}(r(F_\bullet)^Tx)^2/\prod_ic_{F_i}\ge0$ for real $x$: $M$ is positive
+semidefinite.
+
+\emph{The inversion formula.} At a general $w$ the chamber forms are a basis of $H^{n-1}(w)$ and of
+$H^{n-1}(w^\vee)$ (U4), so $\iota^*\Omega_Q\equiv\sum_PC_{QP}(w)\Omega_P$ modulo
+$\omega_w\wedge\OSb^{\,n-2}$, with $C$ rational in $w$. Pairing with $\Omega_R$ at $a(w)$, where
+the pairing kills $\omega_w\wedge\OSb^{\,n-2}$ (U4), gives $M=G(w)C(w)^T$. By
+Lemma~\ref{lem:iota}(d), $G(w^\vee)_{PQ}=\langle\iota^*\Omega_P,\iota^*\Omega_Q\rangle(a(w))=(CG(w)C^T)_{PQ}$.
+Substituting $C^T=G^{-1}M$ and $C=M^TG^{-1}=MG^{-1}$ gives (iii), and taking determinants,
+$\det G(w)\det G(w^\vee)=(\det M)^2$. By (U2) and Lemma~\ref{lem:iota}(c), in $\det G(w)\det
+G(w^\vee)$ the factor $\ell_S(w)^{\kappa_S}$ of a facet set cancels against
+$\ell_{S^c}(w^\vee)^{-\kappa_{S^c}}$, and so on; what is left is $\pm c_{\Gamma,m}^2$. As $M$ is real,
+$(\det M)^2>0$, so the sign is $+$ and $\det M=\pm c_{\Gamma,m}\ne0$. A positive semidefinite matrix
+with nonzero determinant is positive definite, so $\det M>0$ and $\det M=c_{\Gamma,m}$.
+\end{proof}
+
+The residue step is where a sign could have entered. The inversion $\iota$ fixes each edge vertex
+$v$ and acts as $-1$ on its tangent space, which reverses orientation by $(-1)^{n-1}$; but it also
+maps the tangent cone $K$ of a chamber at $v$ to $-K$, and the canonical form of $-K$ is
+$(-1)^{n-1}$ times that of $K$, as the form of a cone is homogeneous of degree $0$. The two signs
+cancel, in agreement with the computation on generators above.
+
+\begin{corollary}\label{cor:Gtilde}
+Let $M^{1/2}$ be the positive definite square root of $M$ and $\widetilde G(w)=M^{-1/2}G(w)M^{-1/2}$.
+Then $\widetilde G(w^\vee)=\widetilde G(w)^{-1}$ as rational functions of $w$. The centre
+$w_c=\deg_m/2$ of the polytope of scores is its own mirror image and lies on no hyperplane $H_U$;
+$G(w_c)$ is regular and invertible, and $\widetilde G(w_c)$ is a real symmetric involution, with
+eigenvalues $\pm1$, of the same signature as $G(w_c)$.
+\end{corollary}
+
+\begin{proof}
+Theorem~\ref{thm:M}(iii) gives $\widetilde G(w^\vee)=M^{1/2}G(w)^{-1}M^{1/2}=\widetilde G(w)^{-1}$. For
+$\emptyset\ne U\subsetneq[n]$, $\ell_U(w_c)=m(\Gamma[U])-\frac12\sum_{i\in U}\deg_m(i)=-\frac12m(\delta U)\ne0$,
+so $G$ is regular at $w_c$ by (U2) and $\det G(w_c)\ne0$. As $w_c^\vee=w_c$, $\widetilde G(w_c)^2=1$;
+it is real and symmetric, and congruent to $G(w_c)$ (Sylvester's law of inertia).
+\end{proof}
+
+For a sign pattern $\epsilon\in\{\pm1\}^n$ with $\epsilon_n=1$ let $\Gamma_\epsilon$ be the spanning
+subgraph of the edges $ij$ with $\epsilon_i\ne\epsilon_j$, and say that a bounded chamber has pattern
+$\epsilon$ if $\epsilon_it_i>0$ on it for $i<n$.
+
+\begin{corollary}\label{cor:blocks}
+Let $\Gamma$ be connected with positive $m$. A bounded chamber $P$ of pattern $\epsilon$ has exactly one
+edge vertex, the point $t=\epsilon$. So $M_{PQ}=0$ when $P$ and $Q$ have different patterns, and $M$ is
+block diagonal, with one block for each $\epsilon$ such that $\Gamma_\epsilon$ is connected; the block of
+$\epsilon$ is indexed by the bounded chambers of pattern $\epsilon$, which are as many as the acyclic
+orientations of $\Gamma_\epsilon$ whose only sink is $n$ \cite[Proposition~2.5]{G}, and it equals the
+local pairing $M^{(\epsilon)}$, a positive definite matrix.
+\end{corollary}
+
+\begin{proof}
+An edge vertex has coordinates $\pm1$, and on the closure of $P$ we have $\epsilon_it_i\ge0$; so the
+only edge vertex the closure can have is $\epsilon$. By Theorem~\ref{thm:M}(i), $M_{PQ}$ is the sum of the
+local pairings at the edge vertices common to the closures of $P$ and $Q$, so it vanishes when the
+patterns differ. If $\epsilon$ were not a vertex of the closure of $P$, the sum for $M_{PP}$ would be
+empty and $M$ would have a zero row, against Theorem~\ref{thm:M}(ii). So every bounded chamber of
+pattern $\epsilon$ has the vertex $\epsilon$, and on the chambers of pattern $\epsilon$ the matrix $M$ is
+$M^{(\epsilon)}$, a principal submatrix of a positive definite matrix. If some bounded chamber has pattern
+$\epsilon$, then $\epsilon$ is an edge vertex and $\Gamma_\epsilon=\Gamma_v$ is connected. Conversely, by
+\cite[Proposition~2.5]{G} the bounded chambers of pattern $\epsilon$ correspond to the acyclic
+orientations of $\Gamma_\epsilon$ with $n$ as their only sink, and when $\Gamma_\epsilon$ is connected
+there is one: $\Gamma_\epsilon$ is bipartite, so the two ends of an edge are at different distances from
+$n$ in it, and each edge can be oriented towards the end nearer to $n$.
+\end{proof}
+
+For the round robin every $\Gamma_\epsilon$ with $\epsilon\ne\mathbf 1$ is connected, which gives the next
+corollary's $2^{n-1}-1$ blocks.
+
+\begin{corollary}[the round robin]\label{cor:Mrr}
+For the round robin each bounded chamber $C_B$ has exactly one edge vertex, $t=\epsilon(B)$, the
+sign vector of the chamber \cite[Corollary~2.6]{G}. So $M$ is block diagonal, with one block for
+each $\epsilon\in\{\pm1\}^{n-1}$ (the entry $\epsilon_n=1$ dropped) having at least one entry $-1$, $2^{n-1}-1$ blocks in all, the
+block of $\epsilon$ indexed by the ordered set partitions $B$ with $\epsilon(B)=\epsilon$ and equal to
+the local pairing $M^{(\epsilon)}$. The graph $\Gamma_\epsilon$ is $K_{p,q}$ with $q$ the number of
+$-1$ in $\epsilon$ and $p=n-q$. When $q=1$ or $q=n-1$ the block has size one: it is the chamber
+$([n-1]\setminus\{c\},\{c\})$ when $q=1<n-1$ and the cube $([n-1])$ when $q=n-1$, and its entry is
+$\prod_{e\in\Gamma_\epsilon}m_e^{-1}$. For $n=3$, $M$ is diagonal with entries
+$1/(m_{12}m_{23})$, $1/(m_{12}m_{13})$, $1/(m_{13}m_{23})$ on $(\{1\},\{2\})$, $(\{2\},\{1\})$,
+$(\{1,2\})$. For $n=4$ there are three blocks of size three, for the $\epsilon$ with two entries
+$-1$, and four of size one.
+\end{corollary}
+
+\begin{proof}
+In the coordinates $r_i=\epsilon_it_i$ the closure of $C_B$ is the order polytope of the poset
+$P_B$, whose vertices are the indicator vectors of its filters \cite{StanleyPoset}; the only one
+with no zero coordinate is $r=\mathbf 1$, that is $t=\epsilon(B)$. The sign vector has
+$\epsilon_i=(-1)^{k+1-g}$ on the block $B_g$, so its last block carries $-1$; conversely every
+$\epsilon$ with some entry $-1$ arises, from $(\{\epsilon=+1\},\{\epsilon=-1\})$ or from $([n-1])$.
+The crossing edges at $\epsilon$ join the items with $\epsilon=+1$, item $n$ included, to those
+with $\epsilon=-1$. If $q=n-1$ only the cube has $\epsilon_i=-1$ for every $i<n$; if $q=1<n-1$, with
+$\epsilon_c=-1$, an alternating ordered set partition ending in the block $\{c\}$ has at most one
+earlier block, which is $[n-1]\setminus\{c\}$. In both cases $\Gamma_\epsilon$ is a star, the
+$n-1$ hyperplanes through $\epsilon$ are independent, the tangent cone is simplicial, and the
+local flag sum is $\sum_\pi\prod_{k=1}^{n-1}(m_{\pi(1)}+\cdots+m_{\pi(k)})^{-1}=\prod_em_e^{-1}$, the
+sum over the orderings of the $n-1$ edges and all signs being $+1$. For $n=4$, an $\epsilon$ with
+$q=2$, say $\epsilon_a=+1$, gives the three chambers $(\{a\},\{b,c\})$, $(\{b\},\{a\},\{c\})$,
+$(\{c\},\{a\},\{b\})$.
+\end{proof}
+
+Theorem~\ref{thm:M}(iii) puts the two rank theorems of \cite{CF} into one statement read at $w$ and
+at $w^\vee$.
+
+\begin{corollary}\label{cor:exchange}
+\begin{enumerate}[label=\textup{(\alph*)},leftmargin=2em]
+\item $G(w)^{-1}=M^{-1}G(w^\vee)M^{-1}$. So the poles of $G^{-1}$ lie on the hyperplanes $H_S$ of
+the facet sets, they are simple, and $(\ell_SG^{-1})|_{H_S}(w)=M^{-1}\,(\ell_{S^c}G)|_{H_{S^c}}(w^\vee)\,M^{-1}$.
+\item At a general point $w$ of $H_S$, $S$ a facet set, $\operatorname{rank}G(w)=\operatorname{rank}G(w^\vee)^{-1}$,
+and $w^\vee$ is a general point of $H_{S^c}$. So the statement on the rank of $G$ on the
+hyperplane of a facet set \cite[Theorem~4.8]{CF} and the statement on the rank of $G^{-1}$ on the
+hyperplane of a pole set \cite[Theorem~4.19]{CF} imply each other, and so do the rank $\kappa_S$ of the
+coefficient of the pole of $G^{-1}$ on $H_S$ and the rank $\kappa_{S^c}$ of the coefficient of the
+pole of $G$ on $H_{S^c}$.
+\item At every $w$ where the chamber forms are a basis of $H^{n-1}(w)$, in particular where
+$\ell_S(w)\ne0$ for every $S\in\cC$ with $n\in S$ \textup{(U4)}, $M\,G^{-1}$ is regular and
+$\iota^*\Omega_Q=\sum_P\bigl(M\,G(w)^{-1}\bigr)_{QP}\,\Omega_P$ in $H^{n-1}(w)$.
+\end{enumerate}
+\end{corollary}
+
+\begin{proof}
+(a) Invert (iii) and read off the poles of $G(w^\vee)$ from (U2): simple, on the $H_T$ with $T$ a
+pole set, $\ell_T(w^\vee)=\ell_{T^c}(w)$. (b) is (iii) with $M$ constant and invertible. (c) At a general $w$ this is
+$C=MG^{-1}$ from the proof of Theorem~\ref{thm:M}. Let the chamber forms be a basis of $H^{n-1}(w_0)$, and
+choose $\eta_j\in\OSb^{\,n-2}$ such that the $\omega_{w_0}\wedge\eta_j$ are a basis of
+$\omega_{w_0}\wedge\OSb^{\,n-2}$. Then the $\Omega_P$ and the $\omega_w\wedge\eta_j$ are a basis of
+$\OSb^{\,n-1}$ for $w$ near $w_0$, and
+$\iota^*\Omega_Q=\sum_Pc_{QP}(w)\,\Omega_P+\sum_jd_{Qj}(w)\,\omega_w\wedge\eta_j$ with $c$ and $d$ regular near
+$w_0$. At a general $w$ near $w_0$ this gives $c=C=MG^{-1}$; so $MG^{-1}$ is regular at $w_0$, with value
+$c(w_0)$, and the identity holds at $w_0$.
+\end{proof}
+
+Part (a) gives the bound on the poles of $G^{-1}$ along facet hyperplanes \cite[Lemma~4.10(iii)]{CF}
+without the expansion of $G^{-1}$ used there. On a facet hyperplane $G$ is singular while $M$ is
+invertible, so $C=MG^{-1}$ has a pole there; this is allowed, as the chamber forms are not a basis
+on $H_S$.
+
+\section{The score map in edge coordinates}\label{sec:finite}
+
+This section supplies the second piece of the proof of Theorem~\ref{thm:boundary}: written in the win
+probabilities, the score map is finite and flat. Orient each edge $e=ij$ and put $p_e=\theta_i/(\theta_i+\theta_j)$, so that $p_{ji}=1-p_{ij}$. The map
+$\phi:\mathcal M_\Gamma\to\C^E$, $t\mapsto(p_e)$, is injective, because $\Gamma$ is connected and
+$\theta_j/\theta_i=(1-p_{ij})/p_{ij}$. Let $V_\Gamma$ be the Zariski closure of its image, an
+irreducible affine variety of dimension $n-1$. The score map is the restriction to $V_\Gamma$ of
+the affine-linear map
+\[
+\overline W:\C^E\to\{w:\textstyle\sum_iw_i=m(\Gamma)\},\qquad \overline W_i(p)=\sum_{e\ni i}m_e\,p_{e,i},
+\]
+where $p_{e,i}$ is $p_e$ or $1-p_e$ according as $e$ is oriented away from $i$ or towards it. Along
+each cycle $C$ of $\Gamma$, oriented cyclically, $\prod_{e\in C}p_e=\prod_{e\in C}(1-p_e)$ on
+$V_\Gamma$, since the ratios $\theta_j/\theta_i$ multiply to $1$.
+
+\subsection{Finiteness}
+
+\begin{theorem}\label{thm:finite}
+Let the weights $m_e$ be nonzero complex numbers, and suppose $m(F)=\sum_{e\in F}m_e\ne0$ for every nonempty set $F$ of edges such that the graph $(V(F),F)$
+is bipartite and every vertex of $V(F)$ has degree at least two in it; for instance $m$ positive.
+Then $\overline W:V_\Gamma\to\{\sum w=m(\Gamma)\}$ is proper in the complex topology, hence finite and
+surjective. Equivalently, every $p_e$ satisfies a monic polynomial equation with coefficients
+polynomial in $w_1,\dots,w_{n-1}$. For positive weights the map has degree $\beta(\Gamma)$, and the
+equation can be taken of degree at most $\beta(\Gamma)$.
+\end{theorem}
+
+\begin{proof}
+\emph{Reduction to the image.} A dense Zariski open subset of an irreducible complex variety is
+dense in the complex topology \cite[I.10, Theorem~1]{Mum}. By Chevalley's theorem $\phi(\mathcal
+M_\Gamma)$ contains such a subset of $V_\Gamma$. Suppose $q^{(k)}\in V_\Gamma$ with
+$\overline W(q^{(k)})$ bounded and $\|q^{(k)}\|\to\infty$. Choose $p^{(k)}\in\phi(\mathcal M_\Gamma)$
+with $\|p^{(k)}-q^{(k)}\|<1$; as $\overline W$ is affine, $\overline W(p^{(k)})$ stays bounded and
+$\|p^{(k)}\|\to\infty$. So it suffices to show that no sequence in the image has bounded scores and
+unbounded edge coordinates.
+
+\emph{The leading edges.} Let $p^{(k)}=\phi(t^{(k)})$ be such a sequence, $\theta^{(k)}=(t^{(k)},1)$,
+and $L_k=\max_e|p^{(k)}_e|\to\infty$. Passing to a subsequence, $p^{(k)}_e/L_k\to c_e$ for every
+oriented edge, with $|c_e|\le1$ and some $|c_e|=1$; since $1-p_e=p_{\bar e}$, $c_{\bar e}=-c_e$. Let
+$S$ be the set of edges with $c_e\ne0$ and $V(S)$ its vertex set. Rescale $\theta^{(k)}$ (which does
+not change $p$) so that $\max_{i\in V(S)}|\theta^{(k)}_i|=1$ and pass to a subsequence with
+$\theta^{(k)}_i\to\theta^*_i$ for $i\in V(S)$. Put $u_e=1/(\theta_i+\theta_j)$, so that
+$p_{e,i}=\theta_iu_e$. For $e=ij\in S$ let $c_{e,i}=\lim p_{e,i}/L_k=\pm c_e\ne0$, so that
+$c_{e,j}=-c_{e,i}$. The identity $\theta^{(k)}_jp_{e,i}=\theta^{(k)}_ip_{e,j}$, both sides being
+$\theta_i\theta_ju_e$, divided by $L_k$, gives $\theta^*_jc_{e,i}=-\theta^*_ic_{e,i}$, so
+$\theta^*_i+\theta^*_j=0$. Let
+$Z=\{i\in V(S):\theta^*_i=0\}$. An edge of $S$ has both ends in $Z$ or both outside, and there is a
+vertex $i\notin Z$ with $|\theta^*_i|=1$; an edge of $S$ at $i$ has its other end outside $Z$ too.
+So the set $S'$ of edges of $S$ with both ends outside $Z$ is nonempty, every edge of $S$ at a
+vertex of $V(S')$ is in $S'$, and $\theta^*$ is nonzero on $V(S')$ with $\theta^*_i=-\theta^*_j$ along
+$S'$. Hence each component of $S'$ is bipartite, and for $e\in S'$ the limit
+$v_e=\lim u_e/L_k=\lim p_{e,i}/(\theta^{(k)}_iL_k)$ exists and is nonzero.
+
+\emph{Bounded scores.} For $i\in V(S')$, $0=\lim W_i/L_k=\sum_{e\ni i}m_e\lim p_{e,i}/L_k
+=\theta^*_i\sum_{e\in S',\,e\ni i}m_ev_e$, the edges outside $S$ contributing $0$. So $(m_ev_e)_{e\in
+S'}$ lies in the kernel of the unsigned incidence map $B:\C^{S'}\to\C^{V(S')}$, and every vertex of
+$V(S')$ has degree at least two in $S'$, all $m_ev_e$ being nonzero. On the other hand
+$(L_k(\theta^{(k)}_i+\theta^{(k)}_j))_{e\in S'}=B^T(L_k\theta^{(k)}|_{V(S')})$ lies in the image of
+$B^T$ for every $k$ and tends to $(1/v_e)_{e\in S'}$; the image is closed, so
+$(1/v_e)=B^Tz$ for some $z$. Then
+$m(S')=\sum_{e\in S'}(1/v_e)(m_ev_e)=z^TB(m_ev_e)=0$, against the hypothesis on $m$.
+
+\emph{Finiteness and degree.} So $\overline W|_{V_\Gamma}$ is proper in the complex topology, hence
+proper as a morphism \cite[Exp.~XII, Proposition~3.2]{SGA1}. Its fibres are compact affine
+varieties, hence finite, and a proper quasi-finite morphism is finite \cite[Th\'eor\`eme~8.11.1]{EGA4}.
+A finite morphism preserves dimension, so the image is closed of dimension $n-1$, the whole
+target. Integrality of the coordinate ring over $\C[w_1,\dots,w_{n-1}]$ is the definition of finite.
+For positive weights, the image of the proper closed subset $V_\Gamma\setminus\phi(\mathcal M_\Gamma)$
+has dimension at most $n-2$, so the general fibre lies in the image of $\phi$, where it has
+$\beta(\Gamma)$ points \cite[Theorem~1.2]{G}, $\phi$ being injective; and the minimal polynomial of $p_e$ over the function field of the target has degree at most
+$\beta(\Gamma)$ and coefficients in the integrally closed ring $\C[w_1,\dots,w_{n-1}]$.
+\end{proof}
+
+The condition is not always necessary for the conclusion, but it cannot be dropped: for the
+$4$-cycle with $m=(1,1,1,-3)$ around the cycle, the leading-order argument above has a solution,
+$v=(c,-c,c,c/3)$, and the computation in Section~\ref{sec:comp} shows that integrality fails. The
+sets $F$ in the hypothesis can be smaller than the crossing graph of a balanced flat: a $4$-cycle
+inside $K_{2,3}$ is one. For positive $m$ the theorem says that a solution of the score equations
+can leave every compact set of edge probabilities only if the scores do.
+
+\begin{remark}\label{rem:toric}
+In the edge coordinates the Bradley--Terry model is a log-linear model: for each compared pair the
+two outcomes have probabilities proportional to $\theta_i$ and $\theta_j$, the closure of the model
+in $(\mathbb P^1)^E$ is a toric variety, the scores are its sufficient statistics, and the score
+equations are the equations of Birch's theorem, which give the unique positive solution
+\cite[Theorem~1.10]{PS}. Sturmfels and Welker study the model in these coordinates: for the
+comparison graphs that arise as incomparability graphs of a poset, which include the round robin,
+they show that it is toric and give its ideal, a unimodular Lawrence ideal generated by circuit
+binomials \cite[Theorem~7.7]{SW}. Proposition~\ref{prop:toric} below gives the closure, and its
+normality, for every connected graph. Theorem~\ref{thm:finite} concerns all complex solutions in the affine chart
+$\C^E$, where the factors $\theta_i+\theta_j$ are inverted; we have not found it in the literature
+on toric models and likelihood geometry, though our search was not exhaustive.
+\end{remark}
+
+\subsection{The round robin: the permutohedral variety}
+For the round robin the closure of $\phi(\mathcal M_n)$ in $(\mathbb P^1)^E$ is a familiar toric
+variety. Let $X_n$ be the toric variety of the braid fan in $\R^n/\R\mathbf 1$, the normal fan of
+the permutohedron $\Pi_n$: the permutohedral variety, smooth and projective of dimension $n-1$
+\cite[Sections~3.1, 3.2]{CLS}. Its cones are indexed by the ordered set partitions
+$B=(B_1,\dots,B_{k+1})$ of $[n]$, the maximal ones by the orderings of $[n]$, and the torus orbit
+$O_B$ of the cone of $B$ has codimension $k$ \cite[Theorem~3.2.6]{CLS}. We use the convention that on
+$O_B$ the ratios $\theta_i/\theta_j$ with $i\in B_a$, $j\in B_b$, $a<b$, are $0$: the items of earlier
+blocks lose to those of later ones. Write $D_U$ for the divisor $\overline{O_{(U,U^c)}}$,
+$\emptyset\ne U\subsetneq[n]$.
+
+\begin{proposition}\label{prop:perm}
+For the round robin on $n$ items with positive weights $m$:
+\begin{enumerate}[label=\textup{(\alph*)},leftmargin=2em]
+\item The map $\theta\mapsto([\theta_i:\theta_j])_{ij}$ extends to a closed embedding
+$X_n\to(\mathbb P^1)^E$, and $V_n=X_n\setminus\bigcup_{ij}\overline{\{\theta_i+\theta_j=0\}}$, an open
+subset of $X_n$; in particular $V_n$ is smooth.
+\item $V_n\setminus\phi(\mathcal M_n)=\bigcup_UD_U\cap V_n$. The divisors $D_{U_1},\dots,D_{U_k}$ meet
+exactly when $U_1,\dots,U_k$ form a chain, and then in $\overline{O_B}$ for the ordered set partition
+$B$ with $B_1\cup\cdots\cup B_j=U_j$ (after ordering the chain). Each $D_U\cap V_n$ is nonempty.
+\item $\overline{O_B}\cap V_n\cong V_{|B_1|}\times\cdots\times V_{|B_{k+1}|}$, the product of the
+varieties of the round robins on the blocks, and on it
+\[
+\overline W_i=\overline W^{(B_b)}_i+\sum_{a<b}\sum_{j\in B_a}m_{ij}\qquad(i\in B_b),
+\]
+the score map of the round robin on the block $B_b$ shifted by the wins against the earlier
+blocks. So $\overline W$ maps $\overline{O_B}\cap V_n$ into $\bigcap_jH_{B_1\cup\cdots\cup B_j}$,
+finitely and onto, of degree $\prod_ba(|B_b|-1)$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+(a) The braid fan refines the fan of each factor $\mathbb P^1$ (the hyperplane $\theta_i=\theta_j$ in
+the dual), so the identity of tori extends to a toric morphism $X_n\to(\mathbb P^1)^E$
+\cite[Theorem~3.3.4]{CLS}; its image is closed as $X_n$ is complete, and it is the closure of the
+torus. On the chart $U_\sigma$ of a maximal cone, an ordering $\pi$ of $[n]$, the coordinate ring is
+$\C[z_1,\dots,z_{n-1}]$ with $z_k=\theta_{\pi(k)}/\theta_{\pi(k+1)}$, the consecutive ratios; the
+functions $\theta_i/\theta_j$ with $i$ before $j$ in $\pi$ are monomials in them and are the affine
+coordinates of the factors on the chart $\prod_{ij}\{\theta_i/\theta_j\ne\infty\}$, which
+contains the image of $U_\sigma$. As every pair is an edge, the $z_k$ themselves are among these
+coordinates, so $U_\sigma$ maps isomorphically onto a closed subvariety of that chart. A point of an
+orbit $O_\tau$ maps into the chart only if $\tau\subseteq\sigma$, so the preimage of the chart is
+$U_\sigma$ and the map is a closed embedding. The coordinate $p_{ij}=1/(1+\theta_j/\theta_i)$ is a
+Möbius coordinate on the factor with its pole at $\theta_i+\theta_j=0$, so $\C^E$ is the complement in
+$(\mathbb P^1)^E$ of these points, and $V_n$, the closure of the image in $\C^E$, is $X_n\cap\C^E$,
+because $X_n\cap\C^E$ is closed in $\C^E$, irreducible, and contains the image as a dense open
+subset.
+(b) $X_n$ minus its boundary divisors is the torus, and the torus minus the closures of
+$\theta_i+\theta_j=0$ is $\phi(\mathcal M_n)$. Two rays span a cone of the braid fan exactly when
+their subsets are nested, and a set of rays spans a cone exactly when they form a chain; the orbit
+closures meet as the cones do \cite[Theorem~3.2.6]{CLS}. On $O_{(U,U^c)}$ the cross ratios are
+$0$ and the ratios within $U$ and within $U^c$ are those of two tori, so points with all
+$\theta_i+\theta_j\ne0$ within the blocks exist.
+(c) The orbit closure of the cone of $B$ is the toric variety of the star of the cone
+\cite[Proposition~3.2.7]{CLS}, the
+product of the braid fans of the blocks; in the coordinates of (a), $p_{ij}=0$ for $i\in B_a$,
+$j\in B_b$, $a<b$, and the coordinates within a block are those of $V_{|B_b|}$. The formula for
+$\overline W$ follows, as each $j$ in an earlier block contributes $m_{ij}p_{ij,i}=m_{ij}$ to $W_i$. On it
+$\ell_{U_j}=m(\Gamma[U_j])-\sum_{i\in U_j}\overline W_i=0$, where $U_j=B_1\cup\cdots\cup B_j$. Finiteness and the degree
+are Theorem~\ref{thm:finite} for each block.
+\end{proof}
+
+For a graph that is not complete the closure of the torus in $(\mathbb P^1)^E$ is described by the
+same kind of charts, and total unimodularity of incidence matrices makes it normal. Let
+$N_\R=\R^n/\R\mathbf 1$, $M_\Z=\{m\in\Z^n:\sum_im_i=0\}$ its dual lattice, $T=(\C^*)^n/\C^*$ the
+torus with characters $\chi^m=\prod_i\theta_i^{m_i}$, and $\Sigma_\Gamma$ the fan in $N_\R$ cut out by
+the hyperplanes $u_i=u_j$, $ij\in\Gamma$: its maximal cones are
+$\sigma_o=\{u:u_i\ge u_j\text{ for }i\to j\text{ in }o\}$ for the acyclic orientations $o$ of
+$\Gamma$. Let $X_\Gamma$ be the closure of $T$ in $(\mathbb P^1)^E$ under
+$\theta\mapsto([\theta_i:\theta_j])_{ij}$, which is injective on $T$ as $\Gamma$ is connected.
+For $\emptyset\ne U\subsetneq[n]$ let $O_U$ be the set of limits as $s\to0$ of $\lambda_U(s)\cdot x$,
+$x\in T$, where $\lambda_U(s)$ multiplies $\theta_i$ by $s$ for $i\in U$, and $D_U$ its closure; for the
+round robin these are the divisors of Proposition~\ref{prop:perm}.
+
+\begin{proposition}\label{prop:toric}
+Let $\Gamma$ be connected.
+\begin{enumerate}[label=\textup{(\alph*)},leftmargin=2em]
+\item $X_\Gamma$ is the toric variety of the fan $\Sigma_\Gamma$; it is normal and Cohen--Macaulay, and
+$V_\Gamma=X_\Gamma\cap\C^E$ is an open subset, normal and Cohen--Macaulay.
+\item The torus-invariant prime divisors of $X_\Gamma$ are the $D_U$ with $\Gamma[U]$ and $\Gamma[U^c]$
+connected, and every orbit other than $T$ lies in one of them. Near a general point of such a $D_U$,
+for $u_0\in U$ and $v_0\notin U$, $s=\theta_{u_0}/\theta_{v_0}$ is a local equation of $D_U$ in a
+chart $\C\times(\C^*)^{n-2}$ of $X_\Gamma$ whose other coordinates are ratios within $U$ and within
+$U^c$.
+\item For such $U$, $D_U\cap V_\Gamma\cong V_{\Gamma[U]}\times V_{\Gamma[U^c]}$, with $p_{e,i}=0$ on the
+edges $e$ from $i\in U$ to $U^c$, and on it
+$\overline W_i=\overline W^{(U)}_i$ for $i\in U$ and $\overline W_j=\overline W^{(U^c)}_j+\sum_{i\in U,\,ij\in\Gamma}m_{ij}$
+for $j\notin U$, the score maps of the two smaller problems, the second shifted. So $\overline W$ maps
+$D_U\cap V_\Gamma$ into $H_U$, finitely and onto for weights as in Theorem~\ref{thm:finite}, of degree
+$\kappa_U$ for positive weights; $V$ of a single vertex is a point.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+(a) For an orientation $o$ of the edges let $\mathcal U_o\cong\C^E$ be the product of the affine
+lines of the factors on which $\theta_i/\theta_j$ is finite, $i\to j$ in $o$. The closure of $T$ in
+$\mathcal U_o$ is $X_\Gamma\cap\mathcal U_o$, and it is $\operatorname{Spec}\C[\mathbb NA_o]$ for the
+semigroup generated by $A_o=\{e_i-e_j:i\to j\text{ in }o\}$ \cite[Section~1.1]{CLS}, which generates
+$M_\Z$ since $\Gamma$ is connected. The matrix with columns $A_o$ is the incidence matrix of the
+directed graph $(\Gamma,o)$, totally unimodular \cite[Chapter~19]{Schrijver}. So if $m\in M_\Z$ lies in
+the cone spanned by $A_o$, the polyhedron $\{z\in\R^E_{\ge0}:\sum_ez_ea_e=m\}$ is nonempty and has an
+integral vertex \cite[Chapter~19]{Schrijver}, and $m\in\mathbb NA_o$: the semigroup is saturated.
+A saturated affine semigroup gives a normal ring \cite[Section~1.3]{CLS}, which is Cohen--Macaulay by
+Hochster's theorem \cite[Theorem~1]{Hochster}. The $\mathcal U_o$ cover $(\mathbb P^1)^E$, so $X_\Gamma$
+is normal and Cohen--Macaulay. For acyclic $o$ the cone $\sigma_o$ is strongly convex of full
+dimension and its dual is the cone of $A_o$, so $\sigma_o^\vee\cap M_\Z=\mathbb NA_o$ and
+$X_\Gamma\cap\mathcal U_o$ is the affine toric variety $U_{\sigma_o}$. As in the proof of
+Proposition~\ref{prop:perm}(a), the identity of $T$ extends to a toric morphism
+$\pi:X_{\Sigma_\Gamma}\to(\mathbb P^1)^E$ \cite[Theorem~3.3.4]{CLS} with image $X_\Gamma$, the orbit of a
+cone $\tau$ maps into $\mathcal U_o$ exactly when $\tau\subseteq\sigma_o$, so $\pi^{-1}(\mathcal
+U_o)=U_{\sigma_o}$, and $\pi$ restricted to it is the isomorphism onto $X_\Gamma\cap\mathcal U_o$ just
+described. Since $\pi$ is onto $X_\Gamma$, the $\mathcal U_o$ with $o$ acyclic cover $X_\Gamma$, and $\pi$
+is an isomorphism. The rest of (a) is the closing argument of Proposition~\ref{prop:perm}(a), which uses
+only that $\Gamma$ is connected.
+(b) The rays of $\Sigma_\Gamma$ are the lines of the arrangement, $\R_{\ge0}\mathbf 1_U$ with $\Gamma[U]$ and
+$\Gamma[U^c]$ connected, and $\lambda_U$ is the one-parameter subgroup of $\mathbf 1_U$; so the $D_U$ are
+the orbit closures of the rays \cite[Proposition~3.2.2, Theorem~3.2.6]{CLS}, every nonzero cone has a ray,
+and the chart is the affine toric variety of the ray, with
+$\chi^{e_{u_0}-e_{v_0}}=s$ and $\langle e_{u_0}-e_{v_0},\mathbf 1_U\rangle=1$.
+(c) On $O_U$ the ratios $\theta_i/\theta_j$ with $i\in U$, $j\notin U$ are $0$ and the ratios within $U$
+and within $U^c$ are those of the two tori $T_U$, $T_{U^c}$; so in
+$(\mathbb P^1)^{\delta U}\times(\mathbb P^1)^{E(\Gamma[U])}\times(\mathbb P^1)^{E(\Gamma[U^c])}$, $O_U$ is a
+point times $T_U\times T_{U^c}$ and $D_U$ is that point times $X_{\Gamma[U]}\times X_{\Gamma[U^c]}$.
+Intersecting with $\C^E$ and computing $\overline W$ as in Proposition~\ref{prop:perm}(c) gives the
+formula; finiteness, surjectivity and the degree are Theorem~\ref{thm:finite} for the two smaller
+problems and \cite[Theorem~1.2]{G}.
+\end{proof}
+
+Proposition~\ref{prop:toric}(a) only applies standard facts (closures of tori in charts, saturation
+from total unimodularity, Hochster's theorem). For the round robin it gives Proposition~\ref{prop:perm} again, the braid fan being $\Sigma_{K_n}$. For other
+graphs $X_\Gamma$ can be singular: for the $4$-cycle $1,2,3,4$ the orientation $1\to2\to3$,
+$1\to4\to3$ gives a cone with four facets in a space of dimension three. Different chains of sets can
+give the same orbit, and the closure of the orbit of $(U,U^c)$ is a divisor exactly when $\Gamma[U]$
+and $\Gamma[U^c]$ are connected, which is \cite[Proposition~3.4]{CF} read on the normal fan of the
+zonotope.
+
+\subsection{Flatness and the solutions that leave}
+
+\begin{theorem}\label{thm:flat}
+Let $\Gamma$ be connected with positive weights. Then $\overline W:V_\Gamma\to\{\sum w=m(\Gamma)\}$ is
+finite and flat. Every fibre, as a scheme, has length $\beta(\Gamma)$, at every score vector, including
+the points of the hyperplanes $H_U$ and of their intersections, and the score vectors where solutions
+collide. Let $U$ be a set with $\Gamma[U]$ and $\Gamma[U^c]$ connected. At a general point $w$ of
+$H_U$ exactly $\kappa_U=\beta(\Gamma[U])\,\beta(\Gamma[U^c])$ points of the fibre lie on $D_U$, each with
+multiplicity one, and the score equations have $\beta(\Gamma)-\kappa_U$ solutions in
+$\mathcal M_\Gamma$, counted with multiplicity. For the round robin $\kappa_U=a(|U|-1)\,a(n-|U|-1)$.
+\end{theorem}
+
+\begin{proof}
+$V_\Gamma$ is Cohen--Macaulay (Proposition~\ref{prop:toric}(a)), the target is regular of the same
+dimension, and the fibres of the finite map are finite (Theorem~\ref{thm:finite}); so $\overline W$ is
+flat \cite[Theorem~23.1]{Mat}. A finite flat map is given by a locally free sheaf of algebras, of
+constant rank equal to the degree $\beta(\Gamma)$, which is the length of every fibre.
+
+Let $w$ be a general point of $H_U$. A point of the fibre outside $\phi(\mathcal M_\Gamma)$ lies on
+some $D_{U'}$ (Proposition~\ref{prop:toric}(b)), and then $w\in H_{U'}$; as $H_U\not\subseteq H_{U'}$
+for $U'\ne U$ (U3), it lies on $D_U$ and on no other boundary divisor. By
+Proposition~\ref{prop:toric}(c), $\overline W|_{D_U\cap V_\Gamma}$ is finite of degree $\kappa_U$ onto
+$H_U$, so over a general $w$ it has $\kappa_U$ points, at which it is étale. Near such a point use
+the chart of Proposition~\ref{prop:toric}(b): $s=\theta_{u_0}/\theta_{v_0}$ is a local equation of
+$D_U$, the ratios within the blocks are coordinates $y$ along $D_U$, and for $i\in U$, $j\notin U$,
+$\theta_i/\theta_j=s\,\rho_{ij}(y)$ with $\rho_{ij}$ a Laurent monomial in $y$, distinct for distinct
+pairs. So
+\[
+\overline W^*\ell_U=-\sum_{i\in U,\,j\notin U,\,ij\in\Gamma}m_{ij}\,\frac{\theta_i}{\theta_i+\theta_j}=-s\,g,\qquad
+g|_{s=0}=\sum_{i\in U,\,j\notin U,\,ij\in\Gamma}m_{ij}\,\rho_{ij}(y),
+\]
+a Laurent polynomial with positive coefficients in the torus coordinates of the open orbit $O_U$ of
+$D_U$, so not identically
+zero there. The points
+of $D_U$ over $w$ are in $O_U$, as the other orbits of $D_U$ lie on other
+divisors $D_{U'}$ and $w$ is on no other $H_{U'}$. The zero set of $g|_{s=0}$ in $O_U\cap V_\Gamma$ is empty
+or of dimension $n-3$, and we take $w$ outside its image as well. In the coordinates $(s,y)$ and $(\ell_U,w')$, with $w'$ coordinates on $H_U$, the
+differential of $\overline W$ at the point is block triangular with diagonal blocks $-g\ne0$ and the
+differential of $\overline W|_{D_U}$, which is invertible. So $\overline W$ is étale there and each of
+the $\kappa_U$ points has multiplicity one. The other points of the fibre lie in $\phi(\mathcal
+M_\Gamma)$, and their total length is $\beta(\Gamma)-\kappa_U$ by flatness.
+\end{proof}
+
+In the language of real root classification, the \emph{nonproperness set} of a parametric system
+is the set of parameter values near which the solution set is not proper over the parameters
+\cite{LR}, as recalled in \cite{TXZ}, where it is computed for likelihood equations with a block
+order, as in Section~\ref{sec:comp}. Theorem~\ref{thm:finite} says that the score equations written
+in the edge coordinates have empty nonproperness set. In the rates, for the round robin, it is the
+union of the hyperplanes $H_U$: over a compact set of score vectors off these hyperplanes the
+preimage in $V_n$ is compact and avoids the boundary, which maps into $\bigcup_UH_U$ by
+Proposition~\ref{prop:perm}(c), and $\phi$ is an isomorphism of $\mathcal M_n$ onto $V_n$ minus the
+boundary; over a general point of $H_U$, $\kappa_U\ge1$ solutions leave every compact set of
+$\mathcal M_n$ by Theorem~\ref{thm:flat}.
+
+At special points of $D_U$ the function $g$ vanishes and $\overline W^*\ell_U$ vanishes to higher
+order. The count $\kappa_U$ of Theorem~\ref{thm:flat}, for facet sets and pole sets alike, is the
+drop of the span of the chamber forms at a general point of $H_S$, $S\ni n$, and the rank of the
+coefficient of the pole of $G$ at a general point of $H_T$, $n\notin T$ \cite[Theorems~4.8,
+4.19]{CF}. Theorem~\ref{thm:boundary} explains the first coincidence.
+
+\section{The boundary of the fibres and the corank of the Gram matrix}\label{sec:nested}
+
+This section joins the constant matrix of Section~\ref{sec:inv} and the finite flat map of
+Section~\ref{sec:finite}. Throughout, $\Gamma$ is connected with positive weights. Put
+\[
+Y^\circ=\Bigl\{w:\ \textstyle\sum_iw_i=m(\Gamma),\ \ell_T(w)\ne0\text{ for every pole set $T$ with $\Gamma[T^c]$ connected}\Bigr\},
+\]
+$X^\circ=\overline W^{-1}(Y^\circ)\subseteq V_\Gamma$ and $f=\overline W|_{X^\circ}:X^\circ\to Y^\circ$, finite and flat
+(Theorem~\ref{thm:flat}). Let $D\subset X^\circ$ be the union of the $D_S\cap X^\circ$ over the facet sets
+$S$, with its reduced structure and ideal sheaf $I_D$. A point of $X^\circ$ outside
+$\phi(\mathcal M_\Gamma)$ lies in an orbit $O_\tau$, $\tau\ne0$, and on $D_U$ for every ray $\mathbf 1_U$ of
+$\tau$ (Proposition~\ref{prop:toric}); if some such $U$ did not contain $n$, the point would map into
+the pole hyperplane $H_U$. So $D$ is the whole boundary $X^\circ\setminus\phi(\mathcal M_\Gamma)$. For
+$w\in Y^\circ$ let $F_w=f^{-1}(w)$ be the fibre as a scheme, and
+$\Delta(w)=\beta(\Gamma)-\operatorname{rank}G(w)$, the corank of the Gram matrix, which is regular on
+$Y^\circ$ by (U2). For the round robin $Y^\circ$ is the complement of the $H_T$, $n\notin T$, $X^\circ$ is
+smooth and $D$ is a divisor with simple normal crossings (Proposition~\ref{prop:perm}).
+
+\subsection{The Gram matrix presents the boundary}
+
+Write $\Omega_0=\dlog t_1\wedge\cdots\wedge\dlog t_{n-1}$, and for bounded chambers $P,Q$
+\[
+\Omega_P=a_P\,\Omega_0,\qquad \iota^*\Omega_Q=b_Q\,\Omega_0,
+\]
+so that $a_P=\hat h_{\Omega_P}$ and $b_Q=\hat h_{\iota^*\Omega_Q}$ in the notation of (U1); let
+$J=\det J_W$, so that $\overline W^*(dw_1\wedge\cdots\wedge dw_{n-1})=J\,\Omega_0$.
+
+\begin{theorem}\label{thm:boundary}
+Let $\Gamma$ be connected with positive weights, and $w\in Y^\circ$. Then
+\[
+\Delta(w)=\beta(\Gamma)-\operatorname{rank}G(w)=\operatorname{length}(F_w\cap D),
+\]
+the length of the intersection of the fibre, as a scheme, with the reduced boundary. More precisely:
+the $a_P$ and $b_Q$ are regular functions on $V_\Gamma$ and the $a_P$ vanish on $D$; near every point of
+$Y^\circ$ the $a_P$ are a basis of $f_*I_D$ and the $b_Q$ a basis of $f_*\mathcal O_{X^\circ}$; and
+$a_Q=\sum_Rb_R\,(M^{-1}G)_{RQ}$. So
+\[
+0\to\mathcal O_{Y^\circ}^{\beta}\xrightarrow{\;M^{-1}G\;}\mathcal O_{Y^\circ}^{\beta}\to f_*\mathcal O_D\to0
+\]
+is exact, and $\det G$ generates the zeroth Fitting ideal of $f_*\mathcal O_D$.
+\end{theorem}
+
+We write the proof for any connected graph, and say where the round robin makes it simpler.
+
+\begin{proof}
+\emph{Step 1: regularity.} Let $o$ be an acyclic orientation and $U_{\sigma_o}$ the chart of
+Proposition~\ref{prop:toric}(a). For an edge $i\to j$ of $o$ the ratio $\theta_i/\theta_j$ is regular
+on $U_{\sigma_o}$, and $1+\theta_i/\theta_j=1/p_{ji}$ is a unit on $U_{\sigma_o}\cap V_\Gamma$. With
+$t_n=1$, $\dlog(t_i+t_j)=\dlog t_j+\dlog(1+\theta_i/\theta_j)$ (and the same for the forms $1+t_i$, with
+$t_n=1$), and $\dlog(1+\chi^m)=\frac{\chi^m}{1+\chi^m}\dlog\chi^m$. So each generator of
+$\OSb^{\,\bullet}$ is $\sum_kc_k\dlog\chi^{m_k}$ with $(m_k)$ a basis of $M_\Z$ and $c_k$ regular on
+$U_{\sigma_o}\cap V_\Gamma$, and as $\bigwedge_k\dlog\chi^{m_k}=\pm\Omega_0$, every element of
+$\OSb^{\,n-1}$ is a regular function times $\Omega_0$ there. By Lemma~\ref{lem:iota}(b),
+$\iota^*\Omega_Q\in\OSb^{\,n-1}$. So $a_P,b_Q\in\mathcal O(V_\Gamma)$. Positivity of $m$ is not used here.
+
+\emph{Step 2: the $a_P$ vanish on $D$.} Let $S$ be a facet set, $K=S^c$, $j_0\in K$. In the chart of
+Proposition~\ref{prop:toric}(b) take $\sigma=\theta_n/\theta_{j_0}=1/t_{j_0}$ as the local equation
+of $D_S$, and $y_j=t_j/t_{j_0}$ $(j\in K)$ and $t_i$ $(i\in S\setminus\{n\})$ as the other
+coordinates; let $\nu$ be the order of vanishing along $D_S$. Then $\nu(t_j)=-1$ for $j\in K$ and
+$\nu(t_i)=0$ otherwise. Triangulate the closure of $P$ into simplices $\Delta$ with vertices among its
+vertices; then $\Omega_P=\sum_\Delta\Omega_\Delta$ (\cite{AHBL}; \cite[(F2)]{CF}), and
+$\Omega_\Delta=c_\Delta\,dt_1\wedge\cdots\wedge dt_{n-1}/\prod_{k=0}^{n-1}L_k$ with $c_\Delta$ a
+constant and $L_k$ the affine forms of the $n$ facets of $\Delta$. So
+$a_\Delta=\Omega_\Delta/\Omega_0=c_\Delta\prod_{i<n}t_i/\prod_kL_k$. If the linear part of $L_k$
+involves some $t_j$, $j\in K$, then $\sigma L_k$ restricts on $D_S$ to a nonzero linear function of
+the $y_j$ and $\nu(L_k)=-1$; otherwise $L_k$ is a nonzero affine function of the $t_i$, $i\in
+S\setminus\{n\}$, and $\nu(L_k)=0$. Any $n-1$ of the linear parts are independent, so at most
+$|S|-1=n-1-|K|$ of them avoid the $t_j$, $j\in K$, and at least $|K|+1$ of the $L_k$ have $\nu=-1$. So
+$\nu(a_\Delta)\ge-|K|+|K|+1=1$, and $\nu(a_P)\ge1$. As $a_P$ is regular, it vanishes on $D_S\cap V_\Gamma$,
+and so on $D$. Only the boundedness of $P$ is used. (For the round robin and the simplices of the
+linear extensions, \cite[Proposition~2.1]{CF}, this is a count of runs: a term whose coordinates in $K$
+form $r$ runs has $|K|+r$ factors with $\nu=-1$.)
+
+\emph{Step 3: the trace pairing is regular.} Let $\mathcal A=f_*\mathcal O_{X^\circ}$, locally free of rank
+$\beta=\beta(\Gamma)$ by flatness, and $\mathcal N=f_*I_D\subseteq\mathcal A$. For local sections $g$ of
+$\mathcal N$ and $h$ of $\mathcal A$ put $\tau(g,h)=\operatorname{Tr}_{\C(X_\Gamma)/\C(Y)}(gh/J)$, a rational
+function on $Y^\circ$. Let $Y^{\rm et}\subseteq Y^\circ$ be the dense open set of $w$ off the facet
+hyperplanes over which $f$ is étale. Over $w\in Y^{\rm et}$ the fibre is $\beta$ points of
+$\phi(\mathcal M_\Gamma)$ with $J\ne0$, and $\tau(g,h)(w)=\sum_{p\in F_w}g(p)h(p)/J(p)$.
+
+We show that $\tau(g,h)$ is regular. First the ideal of $D$, on the ambient toric chart and then on
+the open set. Let $x\in X^\circ$ lie in the orbit $O_\tau$ of $X_\Gamma$, and let $U_\tau\subseteq X_\Gamma$ be
+the affine toric chart of $\tau$. The torus-invariant prime divisors of $X_\Gamma$ that meet $U_\tau$
+are the $D_u$ for the rays $u$ of $\tau$, and the ideal of their reduced union $D_\tau$ in $\C[U_\tau]$
+is torus invariant, so spanned by monomials: it is spanned by the $\chi^m$,
+$m\in\tau^\vee\cap M_\Z$, with $\langle m,u\rangle\ge1$ for every ray generator $u$ of $\tau$. Now
+restrict to the open set $U_\tau\cap X^\circ$. The point $x$ lies on $D_u$ for every ray $u$ of $\tau$,
+and does not map into a pole hyperplane, so every ray of $\tau$ is a facet set; hence $D\cap U_\tau$ is
+$D_\tau\cap X^\circ$, and $I_D$ there is the restriction of the monomial ideal. Let
+$\pi:\widetilde X\to X_\Gamma$ be a toric resolution, from a smooth refinement of $\Sigma_\Gamma$
+\cite[Section~11.1]{CLS}; $\pi^{-1}(U_\tau)$ is covered by the charts of the smooth cones
+$\tau'\subseteq\tau$ of the refinement. Let $\tau'$ have dimension $k$ and ray generators
+$v_1,\dots,v_k$; extend them to a basis $v_1,\dots,v_{n-1}$ of the lattice $\Z^n/\Z\mathbf 1$ and let
+$m_1,\dots,m_{n-1}$ be the dual basis of $M_\Z$. The chart of $\tau'$ is $\C^k\times(\C^*)^{n-1-k}$ with
+coordinates $z_l=\chi^{m_l}$, the last $n-1-k$ of them invertible torus coordinates when $\tau'$ is not
+full dimensional. There $\Omega_0=\pm\,dz_1\wedge\cdots\wedge dz_{n-1}/(z_1\cdots z_{n-1})$ and
+$\chi^m=\prod_{l=1}^{n-1}z_l^{\langle m,v_l\rangle}$, where $\langle m,v_l\rangle\ge1$ for $l\le k$, as
+$v_l$ is a nonzero nonnegative combination of the ray generators of $\tau$, and $z_l$ is a unit for
+$l>k$. So $\pi^*(\chi^m\Omega_0)$ is holomorphic for every such monomial, and $\pi^*(g\,\Omega_0)$ is a
+holomorphic top form for every local section $g$ of $I_D$. (A point of $X^\circ$ off $D$ lies in $\phi(\mathcal M_\Gamma)$, inside the torus:
+there $\tau=0$, $\pi$ is an isomorphism and $\Omega_0$ is holomorphic.) (For the round robin $X^\circ$ is smooth, $\pi$ is the identity, and this is
+$I_D\,\Omega_0=\omega_{X^\circ}$ in the coordinates of Proposition~\ref{prop:perm}(a).) Let $K$ be a
+compact subset of $Y^\circ$ over which $g$, $h$ are defined. On $K\cap Y^{\rm et}$,
+$|\tau(g,h)|^2\le\beta\sum_p|gh/J|^2(p)$, and the change of variables $w=W(u)$, whose real Jacobian is
+$|J|^2$, gives
+\[
+\int_{K\cap Y^{\rm et}}\sum_{p\in F_w}\Bigl|\frac{gh}{J}(p)\Bigr|^2dV(w)
+=\int_{f^{-1}(K\cap Y^{\rm et})}|gh|^2\,dV(u)
+\le c\int_{\pi^{-1}f^{-1}(K)}\bigl|\pi^*(gh\,\Omega_0)\wedge\overline{\pi^*(gh\,\Omega_0)}\bigr|<\infty,
+\]
+since $f$ and $\pi$ are proper and the form is holomorphic. A rational function with a pole along a
+prime divisor of $Y^\circ$ is not square integrable near a general point of it, as
+$\int_{|z|<\epsilon}|z|^{-2e}=\infty$ for $e\ge1$. So $\tau(g,h)$ has no pole in codimension one, and is
+regular on the smooth $Y^\circ$ \cite[Theorem~11.5]{Mat}.
+
+\emph{Step 4: the pairings are constant.} On $Y^{\rm et}$ the hypothesis of (U1) holds, and (U1) with
+$x=\Omega_P$ and $y=\iota^*\Omega_Q$ or $y=\Omega_Q$ gives
+\[
+\tau(a_P,b_Q)=(-1)^{n-1}M_{PQ},\qquad\tau(a_P,a_Q)=(-1)^{n-1}G_{PQ}(w).
+\]
+Both sides are regular on $Y^\circ$ (Step 3, (U2)), so the identities hold on all of $Y^\circ$,
+ramified points included; the first is constant and invertible by Theorem~\ref{thm:M}.
+
+\emph{Step 5: bases.} Let $w_0\in Y^\circ$ and $\mathfrak m$ its maximal ideal. If
+$\sum_Qc_Qb_Q\in\mathfrak m\mathcal A_{w_0}$ with constants $c_Q$, then
+$\sum_Qc_Q\tau(a_P,b_Q)\in\mathfrak m$ for every $P$, as $\tau$ is bilinear over the regular functions;
+so $Mc=0$ and $c=0$. Thus the $b_Q$ are independent in $\mathcal A\otimes k(w_0)$, which has dimension
+$\beta$, and by Nakayama's lemma they are a basis of $\mathcal A$ near $w_0$. If $g\in\mathcal N_{w_0}$,
+put $g'=g-\sum_{P,Q}\tau(g,b_Q)\,((-1)^{n-1}M^{-1})_{QP}\,a_P$; then $\tau(g',b_Q)=0$ for all $Q$, hence
+$\operatorname{Tr}(g'h/J)=0$ for every $h$ in $\mathcal A_{w_0}$ and so in $\C(X_\Gamma)$, and $g'=0$, the
+trace form of a separable field extension being nondegenerate. So the $a_P$ generate $\mathcal N_{w_0}$,
+and they are independent because $(\tau(a_P,b_Q))$ is invertible.
+
+\emph{Step 6: the presentation.} Write $a_Q=\sum_RC_{RQ}b_R$ with $C$ regular. Pairing with $a_P$ gives
+$(-1)^{n-1}G=(-1)^{n-1}MC$, so $C=M^{-1}G$. As $f$ is affine, $0\to\mathcal N\to\mathcal A\to
+f_*\mathcal O_D\to0$ is exact; in the bases of Step 5 the first map is $C$. Tensoring with $k(w)$ is
+right exact, and $(f_*\mathcal O_D)\otimes k(w)$ is the ring of $F_w\cap D$, as $f$ is affine. So
+$\operatorname{length}(F_w\cap D)=\beta-\operatorname{rank}C(w)=\beta-\operatorname{rank}G(w)$.
+\end{proof}
+
+Where the hypotheses enter: positivity of the weights gives finiteness and the degree $\beta(\Gamma)$
+(Theorem~\ref{thm:finite}), the constant invertible $M$ (Theorem~\ref{thm:M}), the denominators (U2)
+and the trace formula (U1); flatness comes from Proposition~\ref{prop:toric}, for the round robin from
+Proposition~\ref{prop:perm}; smoothness of $X^\circ$ and normal crossings are not needed, and only
+simplify Step 3. The pairing $\tau:\mathcal N\times\mathcal A\to\mathcal O_{Y^\circ}$ is perfect, with matrix
+$\pm M$ in the bases of Step 5; for the round robin, where $\mathcal N\Omega_0=f_*\omega_{X^\circ}$, this is
+duality for the finite flat map $f$, obtained here directly. At a general point of a facet hyperplane
+$H_S$ the theorem gives $\Delta=\kappa_S$ by Theorem~\ref{thm:flat}, which is \cite[Theorem~4.8]{CF}
+again, and the Fitting ideal recovers the exponents $\kappa_S$ of (U2).
+
+Varchenko \cite{Var11} studies results of this kind for weighted arrangements with nonzero
+weights: the contravariant form on singular vectors is identified, on the local algebra of each isolated
+critical point in the complement, with the residue form up to the sign $(-1)^k$, and the sum of the Milnor
+numbers of the critical points is at most its rank; this is \cite[Theorem~8.11, Corollary~8.15]{Var11} for
+arrangements with normal crossings and \cite[Theorem~9.13(i), Corollary~9.15]{Var11} without that hypothesis.
+Those statements concern the critical points in the complement. They do not identify the form with the
+Gram matrix of the chamber forms, and they do not describe what the form presents at the boundary of a
+compactification. Here the solutions in $\mathcal M_\Gamma$
+have total multiplicity $\beta$ minus the length of the part of $F_w$ on $D$, at most
+$\operatorname{rank}G(w)=\beta-\operatorname{length}(F_w\cap D)$; the next example shows that the
+inequality can be strict. For scaled toric models, Goertz, Sturmfels and Telen \cite[Section~2]{GST}
+describe the solutions on a boundary orbit as those of the problem of the face, as in
+Proposition~\ref{prop:toric}(c).
+
+\begin{example}\label{ex:three}
+The intersection with $D$ cannot be replaced by the part of the fibre supported on $D$. For three
+items with $m_{12}=3$, $m_{13}=1$, $m_{23}=2$ and $w_0=(-2,8,0)$, a point of $H_{\{3\}}$ on no other
+$H_U$, in the chart $\theta=(x,1,s)$ the fibre near $s=0$ is cut out by $3x(x+s)+x(x+1)+2(x+1)(x+s)$ and
+$s(1+2x+3s)$. Both factors of the second vanish at $(x,s)=(-\frac12,0)$, the one point of the fibre on
+$D_{\{3\}}$, where the fibre has length $2$; $F_{w_0}\cap D_{\{3\}}$ has length $1$; one further
+solution lies in $\mathcal M_3$; and $\operatorname{rank}G(w_0)=2$, so $\Delta(w_0)=1$, as the
+theorem says. Here the function $g$ of the proof of Theorem~\ref{thm:flat} vanishes at the boundary
+point, so $w_0$ is not general in $H_{\{3\}}$. At $w=(\frac52,\frac72,0)$, on the same hyperplane, the
+boundary point is simple and $\Delta=1$ again (Section~\ref{sec:comp}). Here the corank equals the
+number of boundary points of the fibre; in Example~\ref{ex:fourcycle} it differs from that number too.
+\end{example}
+
+\subsection{Nested facet hyperplanes}
+
+For a chain $C=(S_1\subset\cdots\subset S_k)$ of facet sets put
+$\kappa(C)=\beta(\Gamma[S_1])\,\beta(\Gamma[S_2\setminus S_1])\cdots\beta(\Gamma[S_k^c])$, so that
+$\kappa((S))=\kappa_S$, and for the round robin let $B(C)$ be the ordered set partition with
+$B_1\cup\cdots\cup B_j=S_j$ (Proposition~\ref{prop:perm}(b)). In computations on four and five items
+\cite[Remark~4.21]{CF} observed that, at a point $w_0$ where the sets $U\in\cC$ with $\ell_U(w_0)=0$
+are exactly the members of a family $R$ of facet sets (so that no $\ell_U$ of a pole set or of an
+open set vanishes),
+\begin{equation}\label{eq:nested}
+\Delta(w_0)=\sum_{C}(-1)^{|C|-1}\kappa(C),
+\end{equation}
+the sum over the nonempty chains $C$ in $R$; for pairwise incomparable families this is
+\cite[Theorem~1.4]{CF}, under the same hypothesis. For the round robin, which has no open sets, the
+hypothesis says only that no $\ell_T$ of a pole set vanishes. The reading of $\Delta(w_0)$ as the
+drop of the span of the chamber forms at $w_0$ uses \cite[Theorem~4.2]{CF} in general and
+\cite[Proposition~4.1]{CF} when some item or edge lies in no member of $R$; below $\Delta$ is the
+corank.
+
+The proof for the round robin rests on a lemma on lengths in Cohen--Macaulay local rings. Its
+hypothesis, that the ideal of the boundary be a product of one parameter factor for each divisor, is
+what fails at the singular point of Example~\ref{ex:fourcycle} below.
+
+For an ideal $\mathfrak a$ of finite colength in a local ring $R$ write $\lambda(R/\mathfrak a)$ for the length.
+
+\begin{lemma}\label{lem:length}
+Let $R$ be a Cohen--Macaulay local ring of dimension $k\ge1$ and $x_1,\dots,x_k,g_1,\dots,g_k\in R$
+such that $x_1g_1,\dots,x_kg_k$ is a system of parameters. Put $I=(x_1g_1,\dots,x_kg_k)$ and
+$x_J=(x_j:j\in J)$ for $J\subseteq[k]$. Then
+\[
+\lambda\bigl(R/(I+(x_1\cdots x_k))\bigr)=\sum_{\emptyset\ne J\subseteq[k]}(-1)^{|J|-1}\,\lambda\bigl(R/(I+x_J)\bigr).
+\]
+\end{lemma}
+
+\begin{proof}
+We use two standard facts: in a Cohen--Macaulay local ring a system of parameters is a regular
+sequence in any order \cite[Theorem~17.4 and the corollary to Theorem~16.3]{Mat}, and the quotient
+by part of one is Cohen--Macaulay of the complementary dimension \cite[Theorems~17.3(ii),
+17.4]{Mat}.
+
+\emph{Splitting a parameter.} Let $u,v\in R$ and $z=(z_2,\dots,z_k)$ with $R/(uv,z)$ of finite length.
+Then
+\[
+\lambda(R/(uv,z))=\lambda(R/(u,z))+\lambda(R/(v,z)),\qquad (uv,z):u=(v,z).
+\]
+If $(uv,z)=R$ both claims are clear. Otherwise $(uv,z)$ is primary to the maximal ideal and generated by
+$k$ elements, so it is a system of parameters; $\bar R=R/(z)$ is Cohen--Macaulay of dimension one, and
+$u$, $v$ are units or parameters of $\bar R$, hence non-zero-divisors on it. If $ua\in uv\bar R$ then
+$u(a-vb)=0$ and $a\in v\bar R$, which is the colon identity, and multiplication by $u$ gives an exact
+sequence $0\to\bar R/v\bar R\to\bar R/uv\bar R\to\bar R/u\bar R\to0$, which gives the lengths.
+
+\emph{Expansion.} For $L\subseteq[k]$ let $y^L=(y_1,\dots,y_k)$ with $y_i=x_i$ for $i\in L$ and $y_i=g_i$
+for $i\notin L$. An ideal generated by one of $x_i$, $g_i$, $x_ig_i$ for each $i$ contains $I$, so it has
+finite colength; in particular each $(y^L)$ is the unit ideal or a system of parameters. Splitting the
+generators $x_ig_i$ one at a time,
+\[
+\lambda(R/I)=\sum_{L\subseteq[k]}\lambda(R/(y^L)),\qquad
+\lambda(R/(I+x_J))=\sum_{L\supseteq J}\lambda(R/(y^L)),
+\]
+the second because $I+x_J$ is generated by the $x_j$, $j\in J$, and the $x_ig_i$, $i\notin J$.
+
+\emph{The colon ideal.} With $X=x_1\cdots x_k$, $I:X=(g_1,\dots,g_k)$. Indeed $(\mathfrak a:bc)=((\mathfrak
+a:b):c)$, and the colon identity above gives in turn $I:x_1=(g_1,x_2g_2,\dots,x_kg_k)$,
+$(g_1,x_2g_2,\dots):x_2=(g_1,g_2,x_3g_3,\dots)$, and so on; each step applies to an ideal of finite
+colength.
+
+\emph{The count.} Multiplication by $X$ gives an exact sequence $0\to R/(I:X)\to R/I\to R/(I+XR)\to0$, so
+$\lambda(R/(I+XR))=\lambda(R/I)-\lambda(R/(y^\emptyset))=\sum_{L\ne\emptyset}\lambda(R/(y^L))$. The right
+side of the lemma is $\sum_L\lambda(R/(y^L))\sum_{\emptyset\ne J\subseteq L}(-1)^{|J|-1}$, and the inner
+sum is $1$ for $L\ne\emptyset$ and $0$ for $L=\emptyset$.
+\end{proof}
+
+A unit $g_i$ is allowed: then every term with $y_i=g_i$ is $0$.
+
+\begin{proposition}\label{prop:alt}
+For the round robin with positive weights, let $w_0\in Y^\circ$ and $\mathcal F=F_{w_0}$.
+\begin{enumerate}[label=\textup{(\alph*)},leftmargin=2em]
+\item For each chain $C$ of facet sets $S$ with $\ell_S(w_0)=0$, $\mathcal F\cap\overline{O_{B(C)}}$ has
+length $\kappa(C)$; and $D_S\cap D_{S'}=\emptyset$ for incomparable $S,S'$.
+\item $\Delta(w_0)$ is also the corank of $G^{-1}$ at $w_0^\vee$, a point on the pole hyperplanes
+$H_{S^c}$ with $\ell_S(w_0)=0$, where $G^{-1}$ is regular.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+(a) $\overline{O_{B(C)}}\cap V_n$ is the product of the varieties of the round robins on the blocks,
+and $\overline W$ on it is the product of their score maps, shifted (Proposition~\ref{prop:perm}(c)).
+Each is finite and flat of degree the ordered Bell number of the block (Theorem~\ref{thm:flat}, or
+a point when the block is a single item), so the product is finite and flat of degree $\kappa(C)$,
+and its fibre over any point of its image has length $\kappa(C)$; $w_0$ lies in the image
+$\bigcap_{S\in C}H_S$. That fibre is $\mathcal F\cap\overline{O_{B(C)}}$. Incomparable sets span no
+cone of the braid fan. (b) By Corollary~\ref{cor:exchange}, $G(w_0)=M\,G(w_0^\vee)^{-1}M$ with $M$
+constant and invertible, and $\ell_S(w_0)=\ell_{S^c}(w_0^\vee)$.
+\end{proof}
+
+\begin{theorem}\label{thm:nested}
+For the round robin with positive weights, let $w_0$ be a score vector with $\ell_T(w_0)\ne0$ for
+every pole set $T$, and $R$ the family of facet sets $S$ with $\ell_S(w_0)=0$. Then \eqref{eq:nested}
+holds. No genericity of $w_0$ in $\bigcap_{S\in R}H_S$ is assumed.
+\end{theorem}
+
+\begin{proof}
+By Theorem~\ref{thm:boundary}, $\Delta(w_0)=\operatorname{length}(\mathcal F\cap D)$, $\mathcal F=F_{w_0}$.
+Let $p$ be a point of $\mathcal F\cap D$. A divisor $D_S$ through $p$ has $w_0\in H_S$, so $S\in R$, and
+the divisors through $p$ meet, so they form a chain $S_1\subset\cdots\subset S_k$
+(Proposition~\ref{prop:perm}(b)). In the chart of an ordering refining $B(S_1\subset\cdots\subset S_k)$
+they are coordinate hyperplanes $x_i=0$ of the regular local ring $\mathcal O=\mathcal O_{X^\circ,p}$
+of dimension $n-1$, and near $p$, $I_D=(x_1\cdots x_k)$ and $D_{S_{j_1}}\cap\cdots\cap D_{S_{j_r}}$, as a
+scheme, is the reduced orbit closure $\overline{O_{B(C)}}$ of the subchain $C=(S_{j_1},\dots,S_{j_r})$
+\cite[Theorem~3.2.6]{CLS}. Each $\overline W^*\ell_{S_i}$ vanishes on $D_{S_i}$, so
+$\overline W^*\ell_{S_i}=x_ig_i$ with $g_i\in\mathcal O$. The linear parts of $\ell_{S_1},\dots,\ell_{S_k}$
+are independent on the space of score vectors (minus the indicator vectors of a strict chain, modulo
+$\mathbf 1$), so they extend to affine coordinates $\ell_{S_1},\dots,\ell_{S_k},\lambda_{k+1},\dots,
+\lambda_{n-1}$ vanishing at $w_0$. Their pullbacks generate the ideal of $\mathcal F$ in $\mathcal O$,
+which is primary to the maximal ideal as $f$ is finite; so they are a system of parameters of
+$\mathcal O$, the quotient $R'=\mathcal O/(\overline W^*\lambda_{k+1},\dots,\overline W^*\lambda_{n-1})$ is
+Cohen--Macaulay of dimension $k$ \cite[Theorems~17.3(ii), 17.4]{Mat}, and $x_1g_1,\dots,x_kg_k$ is a system of
+parameters of $R'$. Lemma~\ref{lem:length} in $R'$ gives
+\[
+\operatorname{length}_p(\mathcal F\cap D)=\sum_{\emptyset\ne C\subseteq\{S_1,\dots,S_k\}}(-1)^{|C|-1}
+\operatorname{length}_p\bigl(\mathcal F\cap\overline{O_{B(C)}}\bigr).
+\]
+Summing over $p$: for a chain $C$ in $R$ the points of $\mathcal F\cap\overline{O_{B(C)}}$ are the
+points of $\mathcal F\cap D$ whose chain contains $C$, so
+$\operatorname{length}(\mathcal F\cap D)=\sum_C(-1)^{|C|-1}\operatorname{length}(\mathcal
+F\cap\overline{O_{B(C)}})=\sum_C(-1)^{|C|-1}\kappa(C)$ by Proposition~\ref{prop:alt}(a).
+\end{proof}
+
+For the round robin the theorem gives the upper bound $\Delta\le K$ of \cite[Theorem~1.4]{CF}
+again: the right side of \eqref{eq:nested} is the length of a union, at most the sum $K$ of the
+lengths of the $\mathcal F\cap D_S$. The lower bound $\lceil K/L\rceil\le\Delta$ of that theorem is
+not rederived here. In Example~\ref{ex:three} both sides are $1$ at a fibre that is not reduced at
+the boundary.
+
+Theorem~\ref{thm:boundary} holds for every connected graph; \eqref{eq:nested} is proved here only for
+the round robin. For a graph that is not complete, Lemma~\ref{lem:length} applies in the same way at
+the fibre points where $X^\circ$ is smooth and $D$ has normal crossings, and gives the local length of
+$\mathcal F\cap D$ as the alternating sum of the lengths of $\mathcal F$ on the intersections of the
+divisors through the point. Those divisors need not form a chain, so this is not \eqref{eq:nested}:
+for the star with centre $4$, leaves $1,2,3$ and all weights $1$, the score map is an affine
+isomorphism, the one point of the fibre over $w=(1,1,\frac12,\frac12)$ lies on $D_{\{1,3,4\}}$ and
+$D_{\{2,3,4\}}$, and $\Delta(w)=1$, while the two chains of one set give $2$. This does not contradict
+\cite[Theorem~1.4]{CF}. On $D_{\{1,3,4\}}\cap D_{\{2,3,4\}}$ items $3$ and $4$ lose every comparison
+with the rest, so $w$ also lies on $H_{\{3,4\}}$; and $\{3,4\}$ is an open set, as removing it
+separates $1$ from $2$, so that theorem and the observation above exclude this point. We do not know
+whether \eqref{eq:nested} holds for other graphs at the points where no $\ell_U$ of an open set
+vanishes. At the points of $D$ where $X^\circ$ is singular, the prime divisors through the point need
+not have local equations, so the ideal of $D$, even where it is principal as in
+Example~\ref{ex:fourcycle}, is not a product of one parameter factor for each divisor, and
+Lemma~\ref{lem:length} does not apply as stated.
+
+\begin{example}\label{ex:fourcycle}
+Let $\Gamma$ be the $4$-cycle $1,2,3,4$ with all weights $1$, and $w_0=(1,2,1,0)$, the vertex of the
+polytope of scores at which item $2$ wins and item $4$ loses all its comparisons. It lies on the facet hyperplanes of
+$\{4\}$, $\{1,4\}$, $\{3,4\}$, $\{1,3,4\}$ and on no other $H_U$. With $p_{ij}$ the probability that $i$
+beats $j$, the score equations give $p_{12}=p_{41}=a$ and $p_{32}=p_{43}=-a$, and the relation
+$p_{12}p_{23}p_{34}p_{41}=p_{21}p_{32}p_{43}p_{14}$ of the cycle becomes $a^2(1+a)^2=a^2(1-a)^2$, that
+is $4a^3=0$. So the whole fibre is one point, with ring $\C[a]/(a^3)$: the torus-fixed point of the
+orientation $4\to1\to2$, $4\to3\to2$, a singular point of $X_\Gamma$, on the four divisors $D_{\{4\}}$, $D_{\{1,4\}}$,
+$D_{\{3,4\}}$, $D_{\{1,3,4\}}$. Its chart has the coordinates $x=\theta_1/\theta_2$,
+$y=\theta_4/\theta_1$, $z=\theta_3/\theta_2$, $u=\theta_4/\theta_3$ with $xy=zu$; the four divisors
+are $(y,u)$, $(x,u)$, $(y,z)$, $(x,z)$, and the ideal of $D$ is generated by the one monomial $xy$.
+On the fibre $x$, $y$ are $a$ and $z$, $u$ are $-a$, up to units. So $F_{w_0}\cap D$ has ring
+$\C[a]/(a^2)$, of length $2$, the corank of $G(w_0)$, as Theorem~\ref{thm:boundary} says; but the
+fibre meets each divisor, and each intersection of several of them, in length $1$, and
+inclusion--exclusion over all sets of the four divisors gives $4-6+4-1=1$. So at a singular point
+of $X_\Gamma$ the expression obtained by putting the intersections of the prime divisors through the
+point into the alternating sum of Lemma~\ref{lem:length} can differ from the corank; the lemma, which
+asks for a product of parameter factors, is not contradicted. The chain sum on the right of
+\eqref{eq:nested} gives $2$ here, equal to $\Delta=2$; the $4$-cycle has no open sets.
+\end{example}
+
+\subsection{The signature of the Gram matrix}\label{sec:signature}
+By \cite[Proposition~3.4]{CF} every $\ell_U$ is $\le0$ on the polytope of scores
+$Z_{\Gamma,m}=\sum_{ij}m_{ij}[e_i,e_j]$, of dimension $n-1$, and some of these inequalities cut it out; a
+nonconstant affine function $\le0$ on a convex body is $<0$ inside, so the interior of $Z_{\Gamma,m}$ is
+\[
+Z^\circ=\Bigl\{w\in\R^n:\ \textstyle\sum_iw_i=m(\Gamma),\ \ell_U(w)<0\ \text{for every }\emptyset\ne U\subsetneq[n]\Bigr\},
+\]
+the set of score vectors of positive strengths \cite[Theorem~1.2(b)]{G}. It contains the centre
+$w_c$ (Corollary~\ref{cor:Gtilde}).
+
+\begin{theorem}\label{thm:signature}
+Let $\Gamma$ be connected with positive weights. For every $w\in Z^\circ$ the matrix $G(w)$ is real,
+symmetric and invertible, with
+\[
+\tfrac12\bigl(\beta(\Gamma)+(-1)^{n-1}\bigr)\ \text{positive and}\ \ \tfrac12\bigl(\beta(\Gamma)-(-1)^{n-1}\bigr)\ \text{negative eigenvalues.}
+\]
+Equivalently, $\operatorname{tr}\widetilde G(w_c)=\operatorname{tr}\bigl(M^{-1}G(w_c)\bigr)=(-1)^{n-1}$. In
+particular $\beta(\Gamma)$ is odd.
+\end{theorem}
+
+\begin{proof}
+\emph{The signature is constant on $Z^\circ$.} $Z^\circ$ is convex and meets no $H_U$, so by (U2)
+$G$ is regular and invertible on it; it is real and symmetric there, and no eigenvalue crosses $0$. So it suffices to find the
+signature at $w_c$, where by Corollary~\ref{cor:Gtilde} it is the signature of the real symmetric
+involution $\widetilde G(w_c)$: if $p$ and $q$ are the multiplicities of its eigenvalues $1$ and $-1$,
+then $p+q=\beta$ and $p-q=\operatorname{tr}\widetilde G(w_c)=\operatorname{tr}(M^{-1}G(w_c))$.
+
+\emph{Inversion acts on the fibre algebra.} As $w_c$ lies on no $H_U$, the fibre $F=F_{w_c}$ meets no
+$D_U$ (Proposition~\ref{prop:toric}(c)), so it lies in $\phi(\mathcal M_\Gamma)$, which we identify with
+$\mathcal M_\Gamma$, and it is the subscheme cut out there by the $W_i-\frac12\deg_m(i)$. By
+Lemma~\ref{lem:iota}(a), $\iota^*(W_i-\frac12\deg_m(i))=-(W_i-\frac12\deg_m(i))$, so $\iota$ maps $F$ to
+itself and $f\mapsto f\circ\iota$ is an automorphism $\iota^*$ of the ring $A$ of $F$, of dimension
+$\beta$ (Theorem~\ref{thm:flat}). By Theorem~\ref{thm:boundary} at $w_c\in Y^\circ$, the restrictions of
+the $b_Q$ to $F$ are a basis of $A$, and $a_Q=\sum_Rb_R\,(M^{-1}G(w_c))_{RQ}$ in $A$. Since
+$\iota^*\dlog t_i=-\dlog t_i$, $\iota^*\Omega_0=(-1)^{n-1}\Omega_0$; applying $\iota^*$ to
+$\iota^*\Omega_Q=b_Q\Omega_0$ and using $\iota^2=1$ gives $\Omega_Q=(-1)^{n-1}(b_Q\circ\iota)\,\Omega_0$, that
+is, $b_Q\circ\iota=(-1)^{n-1}a_Q$. So the matrix of $\iota^*$ in the basis $(b_Q)$ is
+$(-1)^{n-1}M^{-1}G(w_c)$, and $\operatorname{tr}\iota^*=(-1)^{n-1}\operatorname{tr}(M^{-1}G(w_c))$.
+
+\emph{The trace of $\iota^*$ is $1$.} $A$ is the product of the local rings $A_x$ at the points $x$ of $F$,
+and $\iota^*$ maps $A_{\iota(x)}$ onto $A_x$. In a basis adapted to this product, a pair of points
+$x\ne\iota(x)$ gives two off-diagonal blocks, and contributes $0$ to the trace, whether or not $A_x$ is
+reduced. A fixed point of $\iota$ in $\mathcal M_\Gamma$ has every $t_i=\pm1$; since $t_i+t_j\ne0$ for
+$ij\in\Gamma$ and $t_n=1$, the signs agree along edges, and $\Gamma$ is connected, so the only fixed point
+is $\mathbf 1=(1,\dots,1)$, which lies on $F$ as $W_i(\mathbf 1)=\frac12\deg_m(i)$. At $\mathbf 1$,
+$\partial W_i/\partial u_j=-m_{ij}/4$ for $j\sim i$ and $\deg_m(i)/4$ for $j=i$: $J_W(\mathbf 1)$ is a quarter of
+the weighted Laplacian of $\Gamma$ with the row and column of $n$ removed, which is nonsingular as
+$\Gamma$ is connected. So $\mathbf 1$ is a simple point of $F$, $A_{\mathbf 1}=\C$, and $\iota^*$ is the
+identity on it. Hence $\operatorname{tr}\iota^*=1$ and $\operatorname{tr}(M^{-1}G(w_c))=(-1)^{n-1}$, which
+gives $p$ and $q$. The same count gives $\beta=1+2k$, with $k$ the sum of the lengths of
+the local rings at one point of each pair.
+\end{proof}
+
+\begin{corollary}\label{cor:signedcount}
+Let $w$ be a real score vector on no hyperplane $H_U$ at which the score equations have $\beta(\Gamma)$
+distinct nondegenerate solutions in $\mathcal M_\Gamma$, and let $(p,q)$ be the signature of $G(w)$. Then
+\[
+\sum_{x\ \mathrm{real}}\operatorname{sgn}\det J_W(x)=(-1)^{n-1}(p-q),
+\]
+the sum over the real solutions $x\in\mathcal M_\Gamma$, whatever the signs of their coordinates, with
+$J_W=(t_j\,\partial W_i/\partial t_j)_{i,j<n}$ the Jacobian in logarithmic coordinates, at a real solution
+the coordinates $\log|t_j|$; it is real
+at every real solution. For $w\in Z^\circ$ the right side is $1$. The positive solution counts $+1$,
+since there $J_W$ is the weighted Laplacian with weights $m_{ij}\theta_i\theta_j/(\theta_i+\theta_j)^2>0$
+and the row and column of $n$ removed; so inside the polytope the other real solutions cancel in pairs
+of opposite signs.
+\end{corollary}
+
+\begin{proof}
+By (U1) with $x=\Omega_P$, $y=\Omega_Q$,
+$G=(-1)^{n-1}A^T\operatorname{diag}(1/\det J_W(x))A$, where $A=(a_P(x))_{x,P}$ is the $\beta\times\beta$
+matrix of values at the solutions. By (U2), $\det G(w)\ne0$, so $A$ is invertible. The chamber forms
+have real coefficients, so $a_P(\bar x)=\overline{a_P(x)}$ and $\det J_W(\bar x)=\overline{\det J_W(x)}$.
+For $c\in\R^\beta$ and $f=\sum_Pc_Pa_P$, the map $c\mapsto(f(x))_x$ is injective, so onto the
+$z\in\C^\beta$ with $z_{\bar x}=\overline{z_x}$, of real dimension $\beta$; and
+\[
+(-1)^{n-1}c^TG(w)c=\sum_{x\ \mathrm{real}}\frac{f(x)^2}{\det J_W(x)}+\sum_{\{x,\bar x\},\ x\ne\bar x}2\operatorname{Re}\frac{f(x)^2}{\det J_W(x)} .
+\]
+A form $z\mapsto2\operatorname{Re}(\lambda z^2)$ on $\C=\R^2$ with $\lambda\ne0$ has signature $(1,1)$. So
+the form $c\mapsto(-1)^{n-1}c^TG(w)c$ has as many more positive than negative eigenvalues as
+$\sum_{x\ \mathrm{real}}\operatorname{sgn}\det J_W(x)$, and multiplying by $(-1)^{n-1}$ gives the claim. This is Hermite's count of real roots by
+the signature of a trace form \cite[Section~4.6]{BPR}, \cite[Lecture~16, Theorem~2]{Parrilo}, with the weight there a
+polynomial that agrees with $1/\det J_W$ at the $\beta$ solutions. For $w\in Z^\circ$ use
+Theorem~\ref{thm:signature}.
+\end{proof}
+
+\begin{example}\label{ex:threereal}
+Inside the polytope there can be real solutions besides the positive one. For three items with
+$m_{12}=1$, $m_{13}=10$, $m_{23}=100$ and $w=(5,98,8)\in Z^\circ$, the three solutions are real:
+the positive one, $t\approx(0.98832,\,32.663)$, and $t\approx(-1.2843,\,1.3163)$ and
+$t\approx(-8.3707,\,9.6875)$, at which $\det J_W$ is positive and negative respectively; $G(w)$ has signature
+$(2,1)$.
+
+Three is not a bound. Let $\Gamma$ be $K_4$ without the edge $12$, with $m_{13}=m_{23}=\frac12$,
+$m_{14}=m_{24}=5$, $m_{34}=100$, and $w=(\frac52,\frac52,98,8)\in Z^\circ$. The first two score equations
+say that $t_1$ and $t_2$ are roots of $6x^2+(5y-4)x-5y$ with $y=t_3$. If they are the two different roots
+the third equation becomes $11y^2-189y+200=0$; if they are equal it becomes $6y^3-262y^2+2233y-2499=0$,
+the equation for $t_2$ in the three-item example above, whose first item the two equal items then replace. All five values of $y$ are
+real, so all $\beta=7$ solutions are real, and they are simple; $\det J_W$ is positive at four of them
+and negative at three.
+\end{example}
+
+\section{The coefficient of a pole}\label{sec:pole}
+
+Nothing above uses the coefficients of the simple poles of $G$, only where the poles lie (U2). This
+section computes these coefficients, a further result. It rests on a splitting of Lam's flag residues
+at a flat, which we state for any matroid.
+
+\subsection{Splitting a residue at a flat}
+Here $M$ is a matroid of rank $r$ on $E$ with an orientation where needed, $A^\bullet(M)$ its
+Orlik--Solomon algebra and $A(M)=A^r(M)$, as in \cite[Sections~4, 5]{Lam}. For a flat $X$ of rank
+$k$ let $M|X$ be the restriction (the localization, rank $k$) and $M/X$ the contraction (rank
+$r-k$). For an ordered independent set $S$ of size $r$ with $|S\cap X|=k$, let $\operatorname{sh}(S,X)$
+be the sign of the permutation that moves the elements of $S\cap X$ to the front, keeping the
+order within $S\cap X$ and within $S\setminus X$.
+
+\begin{lemma}\label{lem:split}
+There is a unique linear map $R_X:A(M)\to A^k(M|X)\otimes A^{r-k}(M/X)$ with
+\[
+R_X(e_S)=\operatorname{sh}(S,X)\;e_{S\cap X}\otimes e_{S\setminus X}\quad\text{if }|S\cap X|=k,
+\qquad R_X(e_S)=0\ \text{otherwise},
+\]
+and for every complete flag $F_\bullet$ of $M$ with $F_k=X$,
+\[
+\Res_{F_\bullet}=\bigl(\Res_{F_1\subset\cdots\subset F_k}\otimes\Res_{F_{k+1}/X\subset\cdots\subset F_r/X}\bigr)\circ R_X .
+\]
+If $M$ comes from a real arrangement and $P$ is a tope, then $R_X\Omega_P=0$ unless $X$ is spanned by
+a face of $P$, and then $R_X\Omega_P=\epsilon_X\,\Omega_{P|X}\otimes\Omega_{P/X}$, where $P|X$ is the
+tope of $M|X$ containing $P$ (the tangent cone of $P$ along the face), $P/X$ is the face, as a tope
+of $M/X$, and the sign $\epsilon_X$ depends on $X$ and on the orientations chosen for $M|X$ and
+$M/X$, not on $P$.
+\end{lemma}
+
+\begin{proof}
+Define $\tilde R_X$ on the exterior algebra by the displayed formula. For a flag through $X$, an
+ordered independent $S$ generates $F_\bullet$ exactly when $S\cap X$ has $k$ elements and generates
+$F_1\subset\cdots\subset F_k$ in $M|X$, and $S\setminus X$ generates $F_\bullet/X$ in $M/X$: the first
+$k$ generators span $X$ and lie in it, and an independent set has at most $k$ elements in $X$. The
+permutation of \cite[(5.1)]{Lam} is then the shuffle followed by the two permutations side by side,
+so $r(S,F_\bullet)=\operatorname{sh}(S,X)\,r(S\cap X,F_{\le k})\,r(S\setminus X,F_\bullet/X)$, which is the
+displayed identity on monomials by \cite[Lemma~5.5]{Lam}. If $\tilde x$ maps to $0$ in $A(M)$, then
+$\Res_{F_\bullet}\tilde x=0$ for every flag, residues being defined on $A(M)$ \cite[Proposition~5.1,
+Definition~5.2]{Lam}. So every functional $\Res_{F_{\le k}}\otimes\Res_{G_\bullet}$ vanishes on
+$\tilde R_X\tilde x$. These functionals separate the points of $A^k(M|X)\otimes A^{r-k}(M/X)$ over
+$\Q$: the flag residues separate the points of $A(M|X)$ and of $A(M/X)$, since the form
+\eqref{eq:flagsum} built from them is nondegenerate for generic exponents \cite[Proposition~6.1]{Lam}.
+So $\tilde R_X$ descends to $A(M)$, and uniqueness is the same separation.
+
+For a tope $P$, $\Res_{F_\bullet}\Omega_P\ne0$ only on flags of faces \cite[Lemma~5.19]{Lam}; if no
+face spans $X$, every residue through $X$ vanishes and $R_X\Omega_P=0$ by separation. Otherwise, by
+the recursion \cite[Theorem~4.8(1)]{Lam}, as in the proof of \cite[Lemma~5.20]{Lam}, for a flag of
+faces $F_{\le k}$ with $f_i\in F_i\setminus F_{i-1}$,
+$\Res_{F_{\le k}}\Omega_P=\prod_iP(f_i)\,\Omega_{P/X}$ for the orientation
+$\chi(e_1,\dots,e_{r-k},f_k,\dots,f_1)$ of $M/X$, and in $M|X$, of rank $k$, the same recursion gives
+$\Res_{F_{\le k}}\Omega_{P|X}=\prod_iP(f_i)\,\chi_{M|X}(f_k,\dots,f_1)$. For a realizable orientation
+$\chi(e,f_k,\dots,f_1)=\chi(e,b_k,\dots,b_1)\,\chi_{M|X}(f_k,\dots,f_1)\chi_{M|X}(b_k,\dots,b_1)$ for a
+fixed basis $b$ of $X$, a ratio of determinants. With the orientation of $M/X$ fixed by $b$, both
+sides of the claimed identity have the same residues along all flags through $X$, up to the sign
+$\chi_{M|X}(b_k,\dots,b_1)$, and they are equal by separation.
+\end{proof}
+
+\begin{theorem}\label{thm:splitform}
+Let $X$ be a flat with $0<\operatorname{rk}X<r$. For $x,y\in A(M)$, as rational functions of independent
+exponents $(a_e)_{e\in E}$,
+$a_X\langle x,y\rangle$ has no pole along $a_X=0$, and its restriction there is
+\[
+\bigl(a_X\langle x,y\rangle\bigr)\big|_{a_X=0}=\langle R_Xx,R_Xy\rangle_{M|X}\otimes\langle\,\cdot\,,\cdot\,\rangle_{M/X},
+\]
+meaning $\sum\langle u,u'\rangle_{M|X}\langle v,v'\rangle_{M/X}$ for $R_Xx=\sum u\otimes v$,
+$R_Xy=\sum u'\otimes v'$, with the exponents $(a_e)_{e\in X}$ on $M|X$ and $(a_e)_{e\notin X}$ on
+$M/X$, where a flat $G/X$ has exponent $a_G-a_X$.
+\end{theorem}
+
+\begin{proof}
+In \eqref{eq:flagsum}, the linear forms $a_F$ of distinct flats are distinct, so $a_X$ divides the
+denominator of a term exactly when $X$ is in the flag, once. Terms without $X$ vanish on
+$a_X=0$ after multiplying by $a_X$. A flag through $X$ is a pair of a complete flag of $M|X$ and a
+complete flag of $M/X$; its denominator after cancelling $a_X$ is
+$\prod_{i<k}a_{F_i}\cdot\prod_{k<i<r}a_{F_i}$, and $a_{F_i}=a_{F_i/X}+a_X$. By
+Lemma~\ref{lem:split} the product of residues splits. Summing over the two flags separately gives
+the right side.
+\end{proof}
+
+For an atom $X=\{c\}$ and $x=x'\wedge e_c$ this is \cite[Lemma~6.3]{Lam}, which computes the residue of
+the form at $a_c=0$ for elements divisible by $e_c$. For a tope $P$, a flat $X$ of its face lattice and
+$x=y=\Omega_P$ it is the residue formula for the amplitude of a tope \cite[Theorem~17.4]{Lam}, proved there
+by the same splitting of the flags through $X$; \cite[Lemma~18.4]{Lam} is the corresponding statement for
+scattering forms. Theorem~\ref{thm:splitform} is the bilinear statement on all of $A(M)$, for two
+different arguments, made possible by the map $R_X$. We did not find it stated in \cite{Lam} in this form.
+
+\subsection{The coefficient of a pole of the Gram matrix}
+Return to $\cA_\Gamma$ and a pole set $T$ with $C=T^c$, $\Gamma[C]$ connected, and $X=X_T=\{x_i=0,
+i\in T\}$, of rank $|T|$. The localization $\cA_\Gamma|X$ consists of the $x_i$, $i\in T$, and the
+edges of $\Gamma[T]$: it is $\cA_{\Gamma[T]}$ in $\C^T$, with exponents $-w_i$ and $m_e$, which sum to
+$\ell_T(w)$. The contraction restricts the other hyperplanes to $X\cong\C^C$: $x_j$ and the edges of
+$\Gamma[C]$ stay, and an edge $ij$ with $i\in T$, $j\in C$ becomes $x_j=0$, parallel to it
+\cite[Lemma~3.3]{CF}. So $\cA_\Gamma/X$ simplifies to $\cA_{\Gamma[C]}$, with the exponents of the
+score vector
+\[
+w^C_j=w_j-\sum_{i\in T,\ ij\in\Gamma}m_{ij}\qquad(j\in C),
+\]
+the scores on $C$ lowered by the comparisons won against $T$; on $H_T$ they sum to $m(\Gamma[C])$,
+and $w|_T$ sums to $m(\Gamma[T])$. So on $H_T$ both pieces carry score vectors of the smaller
+problems, and $H_T$ is the product of their spaces of score vectors. In the problem on $T$ no item
+is normalised; its reduced algebra and pairing do not depend on which item is put at infinity
+\cite[Section~3.1]{CF}. For a bounded chamber $P$ with a face spanning $X_T$, write $P|T$ for its
+tangent cone along that face, a tope of $\cA_{\Gamma[T]}$, and $P/T$ for the face, a bounded chamber
+of $\cD_{\Gamma[C]}$ (item $n$ normalised).
+
+\begin{theorem}\label{thm:pole}
+Let $T$ be a pole set with $\Gamma[T^c]=\Gamma[C]$ connected. Then on $H_T$, as rational functions,
+\begin{align*}
+\bigl(\ell_T\,G\bigr)_{PQ}\big|_{H_T}&=\big\langle R_X\Omega_P,R_X\Omega_Q\big\rangle_{T,\,w|_T}\otimes\langle\,\cdot\,,\cdot\,\rangle_{C,\,w^C}\\
+&=\begin{cases}g^T_{P|T,\,Q|T}(w|_T)\;G^C_{P/T,\,Q/T}(w^C)&\text{if $X_T$ is spanned by faces of $P$ and $Q$,}\\
+0&\text{otherwise,}\end{cases}
+\end{align*}
+where $g^T$ is the matrix of Lam's form on the topes of $\cA_{\Gamma[T]}$ and $G^C$ the Gram matrix
+of the problem on $C$. In particular $(\ell_TG)|_{H_T}$ has rank at most
+$\beta(\Gamma[T])\,\beta(\Gamma[C])=\kappa_T$, with equality at a general point of $H_T$.
+\end{theorem}
+
+\begin{proof}
+Use the flag sum \eqref{eq:flagsum} at $a(w)$, with $x$, $y$ chamber forms. Only flags of faces
+occur, and by \eqref{eq:aF} a flat $F$ spanned by a face has $a_F(a(w))=\ell_{U(F)}+c_F$, which
+vanishes identically on $H_T$ only if it is a multiple of $\ell_T$; as the linear parts of $\ell_U$ and
+$\ell_T$ on the space of score vectors are proportional only for $U=T$ and $U=T^c$, this happens only if $U(F)=T$
+and $c_F=0$, which is $F=X_T$, or $U(F)=T^c$, which contains $n$ and is not a face of a bounded
+chamber. On the right side, $w|_T$ and $w^C$ range over all score vectors of the two smaller
+problems as $w$ ranges over $H_T$, so both factors are regular at a general point of $H_T$. So every term on
+both sides is regular at a general point of $H_T$, the argument of Theorem~\ref{thm:splitform}
+runs term by term at the specialised exponents, and Lemma~\ref{lem:split} gives the two forms of the
+right side; the sign $\epsilon_X^2=1$ drops out.
+
+For the rank, write each $R_X\Omega_P$, modulo the image of $\omega$ in each factor, in the chamber
+bases of the two smaller problems over the field of rational functions on $H_T$; the pairing of
+each factor kills that image (U4, applied to the smaller problems). So the matrix is
+$Z^T(G^T\otimes G^C)Z$ for a matrix $Z$ with $\beta(\Gamma)$ columns, and its rank is at most
+$\kappa_T$. For the lower bound, (U2) shows that $\det(\ell_TG)$ is $\ell_T^{\beta-\kappa_T}$ times a
+unit of the local ring $\mathcal O$ of the generic point of $H_T$, by (U3). In a Smith form
+$\ell_TG=U\operatorname{diag}(\ell_T^{e_i})V$ over the discrete valuation ring $\mathcal O$, at most
+$\beta-\kappa_T$ of the $e_i$ are nonzero, so at least $\kappa_T$ are zero, and the rank of the
+reduction is at least $\kappa_T$.
+\end{proof}
+
+The proof of the rank also shows that every $e_i$ is $0$ or $1$, so $G^{-1}=\ell_T(\ell_TG)^{-1}$
+is regular along $H_T$: this recovers \cite[Theorem~4.19]{CF} from the factorisation and the
+determinant alone, and with Corollary~\ref{cor:exchange} also \cite[Theorem~4.8]{CF}. By
+Corollary~\ref{cor:exchange}(a) the coefficient of the pole of $G^{-1}$ on the hyperplane of a facet
+set $S$ is $M^{-1}$ times the matrix of Theorem~\ref{thm:pole} for $T=S^c$ at $w^\vee$, times $M^{-1}$.
+
+\begin{example}\label{ex:pole3}
+For three items and $T=\{1,2\}$ the face of every bounded chamber on $X_T$ is the point $t=0$, and
+the tangent cones are the three topes of $\cA_{K_2}$ on the line $t_1/t_2$ with the points
+$0,-1,\infty$ removed: the intervals $(0,\infty)$, $(-\infty,-1)$, $(-1,0)$ for $(\{1,2\})$,
+$(\{2\},\{1\})$, $(\{1\},\{2\})$. With item $2$ normalised in the problem on $T$, only $(-1,0)$, the
+cone of $(\{1\},\{2\})$, is a bounded chamber; so the residues of the chamber forms are not, in general, the chamber forms of the
+smaller problem with a fixed normalised item, and in a chamber basis of the smaller problem the
+matrix $Z$ above depends on $w$. Here $(\ell_TG)|_{H_T}$ is the $3\times3$ matrix of Lam's form on
+these three intervals, of rank one. For $T=\{1\}$ the tangent cones are the two half-lines of
+$\cA_{K_1}$, and the coefficient is $g\,rr^T$ with $r\in\{0,\pm1\}^3$ and $g$ the pairing of the
+two-item problem on $\{2,3\}$ at the lowered score.
+\end{example}
+
+\section{Computations}\label{sec:comp}
+
+The computations were done in Python, with exact rational arithmetic and FLINT \cite{FLINT} for
+linear algebra over $\Q$, mpmath \cite{mpmath} for complex Newton solves at $40$ digits, SymPy
+\cite{SymPy} for small linear systems, and Singular \cite{Singular} for Gröbner bases. Each check
+fixes beforehand what would count as failure, and has a control that must fail, except where it is said
+that it has none. Where a single
+flag term of the Gram matrix has a vanishing denominator at $w$, $G(w)$ is the constant term of the
+expansion of $G(w+sv)$ at $s=0$ along a fixed line, whose terms of negative order are checked to cancel.
+
+\emph{Theorem~\ref{thm:M} (numerical, $40$ digits).} For the round robin on four items with
+weights $(m_{12},m_{13},m_{14},m_{23},m_{24},m_{34})=(5/2,4/3,1,5,1,2/3)$ and with all weights $1$, and
+for $K_4$ without the edge $13$ with weights $(3/2,2/3,2,5/4,3)$ on $12,14,23,24,34$: at three score
+vectors each, all $\beta$ solutions found by Newton's method, $M$ computed from the trace formula,
+$\Omega_P$ against $\iota^*\Omega_Q$. In each case $M$ is the same at the three points,
+symmetric, equal to the exact sum over edge flags (compared at the first point), and satisfies
+$(\det M)^2=\det G(w)\det G(w^\vee)$ and $G(w^\vee)=MG(w)^{-1}M$, where the solutions at $w^\vee$ are the
+inverses of those at $w$; the relative errors are below $2\times10^{-39}$, against a threshold of
+$10^{-30}$ fixed beforehand, and $G$ itself varies by a relative amount of order one. For the round robin $M$ has the block pattern of Corollary~\ref{cor:Mrr}; with all weights $1$,
+$\det M=1/64=c_4$ and each block of size three is
+$\left(\begin{smallmatrix}3/4&1/4&-1/2\\1/4&3/4&-1/2\\-1/2&-1/2&1\end{smallmatrix}\right)$.
+
+\emph{Theorem~\ref{thm:M}(ii) and Corollary~\ref{cor:Gtilde} (exact).} $M$, rebuilt from the flags of
+edge flats, is symmetric with all leading principal minors positive for three items with weights
+$(m_{12},m_{13},m_{23})=(3,1,2)$ and $(1,1,1)$, the round robin on four items with all weights $1$ and
+with the unequal weights above, $K_4$ without the edge $13$, the $4$-cycle with weights $1,2,3,4$ on
+$12,23,34,14$, and the round robin on five items with $m_{ij}=(i+2j)/3$, where $\beta=75$. At the
+centre $w_c=\deg_m/2$ of the first six, $G(w_c)M^{-1}G(w_c)=M$ holds exactly, and fails at a point
+$w_c+\frac13(e_1-e_n)$; the signatures of $G(w_c)$ are $(2,1)$, $(2,1)$, $(6,7)$, $(6,7)$, $(3,4)$ and
+$(1,2)$, as Theorem~\ref{thm:signature} gives.
+
+\emph{Corollary~\ref{cor:blocks} (exact).} For eight graphs on four and five items, among them the
+star, the triangle $123$ with the edge $34$, the $5$-cycle, $K_{2,3}$ and the $4$-cycle with a fifth item
+joined to all four ($\beta=31$): each bounded chamber has exactly one edge vertex, its sign pattern, $M$
+vanishes between patterns, the chambers of each pattern are as many as the acyclic orientations of
+$\Gamma_\epsilon$ with only sink $n$ (counted by inclusion--exclusion over sinks), and every block is
+positive definite; in each graph that has a block of size at least two, some block has a nonzero entry
+off the diagonal (control: $M$ is not diagonal). For the
+round robin on up to six items the ordered set partitions with a given sign vector are as many as
+those orientations of $K_{p,q}$; this is a count, and no matrix is computed for it.
+
+\emph{Theorem~\ref{thm:signature} and Corollary~\ref{cor:signedcount} (exact).} For thirteen weighted graphs (ten graphs; the $4$-cycle, the round robin on four items and $K_{2,3}$
+each with two choices of weights), six of them on five items: $\operatorname{tr}(M^{-1}G(w_c))=(-1)^{n-1}$, and the signature of
+Theorem~\ref{thm:signature} at $w_c$ and at four interior points $W(\theta)$; at a point with $w_i<0$ for
+$i<n$ and at a point far from the polytope it is $(\beta,0)$ (two controls outside the polytope). For the corollary the score equations, saturated by the forms of
+$\cD_\Gamma$, are put in shape position for a linear form $s$ with a squarefree eliminant of degree
+$\beta$ (Singular), so that its real roots, isolated exactly, are the real solutions; the signs of
+$\det J_W$ are decided by ball arithmetic in FLINT. At eight points outside the polytope for each of eight weighted graphs (three items with
+three choices of weights; on four items the $4$-cycle, the triangle with a pendant edge, $K_4$ without an
+edge, and the round robin with two choices of weights) the identity holds, with up to $13$ real
+solutions; where all $13$ are real every sign is negative, and at one point there are $11$ real
+solutions, two with positive and nine with negative sign, signed count $-7$ against the signature $(10,3)$. Inside the polytope, at $200$ points
+$W(\theta)$ for each of the same eight weighted graphs (up to half with $\theta_i/\theta_n\in\{10^{-3},\frac1{30},\frac13,1,3,30,10^3\}$,
+the rest random rationals, drawn with replacement): the signed count is $1$ at every one; three real solutions occur at $82$ points for
+the weights $(1,10,100)$, $12$ for the $4$-cycle, $2$ for $K_4$ without an edge and $11$ for the round robin
+with unequal weights, and only the positive solution at the other points. So among these $1600$ points
+none has more than three real solutions; this sample does not bound the number, as the second example of
+Example~\ref{ex:threereal} shows. This check has no control that must fail. The two examples of
+Example~\ref{ex:threereal} were each checked on their own: exact real roots after elimination, the
+equations verified at $80$ digits, the signs of $\det J_W$, and for the second all seven solutions
+distinct with signs adding up to $1$ (control: one real solution at the centre of the polytope).
+
+\emph{Example~\ref{ex:fourcycle} (exact, Singular).} The length of the fibre, of its intersection with
+$D$ and with each of the $15$ intersections of the four divisors, the rank of $G(w_0)$ from the flag
+sum, and the chain sum; the chart, the singular point and the ideal of $D$ are by hand. Control: at
+$(1,\frac43,\frac53,0)$, on $H_{\{4\}}$ and $H_{\{1,4\}}$ and on no pole hyperplane,
+inclusion--exclusion over the two divisors gives the corank, $1$; there the fibre meets the boundary at a
+point where $\theta_3/\theta_2$ is a unit, a smooth point of $X_\Gamma$ (by hand).
+
+\emph{Theorem~\ref{thm:pole} (exact).} For the same two graphs on four items with unequal weights, at
+a random rational point of $H_T$ for every pole set $T$ with $\Gamma[T^c]$ connected: the chamber
+forms are expanded in a monomial basis of the Orlik--Solomon algebra from exact values at rational
+points, split by $R_X$, and paired in the localization and the contraction by Lam's monomial flag
+sums; the result equals $(\ell_TG)|_{H_T}$ computed from the flags of faces through $X_T$, entry by
+entry, and its rank is $\kappa_T$ ($1$ or $3$). Control: without the shuffle sign the two sides
+differ. The second form of the theorem was checked separately for the round robin on four items with
+the unequal weights and the three pole sets of two items, at three points each: the six chambers
+with a face on $X_T$ have the six cones of the plane as tangent cones, and $(\ell_TG)|_{H_T}$ equals
+$g^T$ on the positively oriented cone forms times the Gram matrix of the two-item problem, entry by
+entry; reversing the form of one cone breaks the equality. A comparison with the trace formula close to $H_T$ was not completed, since the Newton
+solver did not find the solutions that approach the boundary. A run for five items and sets $T$ of three items,
+where both factors have dimension greater than one, did not finish within the time limit of the
+computation.
+
+\emph{Theorems~\ref{thm:finite} and~\ref{thm:flat} (exact, Singular).} The ideal of $V_\Gamma$ by
+elimination, and a Gröbner basis of $I(V_\Gamma)+(w_i-\overline W_i)$ for a block order with the
+$p_e$ first and $w$ kept symbolic; finiteness is read off from leading monomials that are pure powers
+of each $p_e$. Finite: three items with weights $(2/3,5/2,7/5)$, the round robin on four items with
+all weights $1$ and with unequal weights, $K_4$ without an edge, the $4$-cycle with weights
+$(1,1,1,2)$. Control: for the $4$-cycle with weights $(1,1,1,-3)$ around the cycle the leading
+monomials give no pure power of one coordinate, and integrality fails. Fibre lengths for the round
+robin on four items: $13$ at a general point, on $H_{\{1\}}$, on $H_{\{4\}}$, on
+$H_{\{1\}}\cap H_{\{1,2\}}$, on $H_{\{1,2\}}\cap H_{\{1,2,3\}}$, at the vertex $(0,1,2,3)$ of the
+permutohedron, at the point of equal scores, and, over $\mathbb F_{32003}$, at a critical value,
+where the fibre has $12$ points; on $D_U$ at a point of $H_U$ it has $3$, $1$, $3$, $3$, $1$ points for
+$U=\{1\},\{1,2\},\{1,2,3\},\{4\},\{1,3\}$, each reduced, and $10$ or $12$ off the boundary. For $K_4$
+without the edge $13$ (weights as above, $\beta=7$) and the
+$4$-cycle with weights $1,2,3,4$ ($\beta=3$): the fibre has length $\beta$ at a general point, at a
+point of the open orbit of each of the twelve divisors $D_U$, at a point of $D_{\{4\}}$ where the
+function $g$ of the proof of Theorem~\ref{thm:flat} vanishes, and at the torus-fixed point of the
+orientation $4\to1\to2$, $4\to3\to2$, where $X_\Gamma$ is singular (its cone has four facets); at the
+open-orbit points the fibre meets $D_U$ in $\kappa_U\in\{1,3\}$ simple points.
+
+\emph{Proposition~\ref{prop:trees} (exact).} For all $1+3+13+75+541$ bounded chambers of the round
+robin on $2$ to $6$ items: a placing triangulation of the cone of cover vectors in integer
+arithmetic; every maximal cone is a spanning tree of $H_B$ with determinant $\pm1$, and the tree
+sum equals the sum over linear extensions at three random rational points. The numbers of trees
+for six items range from $1$ to $16$. Control: dropping one cone breaks the identity.
+
+\emph{Lemma~\ref{lem:length} (exact, Singular, local orderings).} Both sides agree for $k=2,3$ in
+regular rings, with a unit $g_i$, with $x_i$ not coordinates and with a repeated factor, and in the
+cone $ac=b^2$, which is Cohen--Macaulay and not regular; in the ring of two planes meeting in a
+point, which is not Cohen--Macaulay, the two sides are $8$ and $7$ and the colon identity fails.
+
+\emph{Theorems~\ref{thm:boundary} and~\ref{thm:nested} (exact, Singular).} At each point below:
+the fibre, its intersection with the reduced union $D$ of the divisors through the point, the part of
+the fibre supported on $D$ (by saturation), and the exact corank of $G$. The three-item example:
+lengths $3$, $1$, $2$, corank $1$; at $w=(\frac52,\frac72,0)$ the part on $D$ has length $1$. The round
+robin on four items, with all weights $1$, the unequal weights or the weights $(5,1,2,2,1,1)$, at
+thirteen points: of $D_{\{4\}}$, $D_{\{1,2,4\}}$ and $D_{\{3,4\}}$ where the function $g$ vanishes, of
+nested pairs $\{4\}\subset\{3,4\}$ and $\{4\}\subset\{1,2,4\}$ where one or both factors $g_i$ vanish,
+with a control point for each, and of the chain $\{4\}\subset\{3,4\}\subset\{2,3,4\}$: the corank equals
+the length of $F_w\cap D$ and the right side of \eqref{eq:nested} at all of them, and differs from the
+length of the part on $D$ exactly where every $g_i$ vanishes at a boundary point (for the weights
+$(5,1,2,2,1,1)$ and $w=(12,-4,4,0)$: corank $5$, part on $D$ of length $6$). For $K_4$ without an edge and the $4$-cycle,
+the corank equals the length of $F_w\cap D$ at all the points of the previous paragraph off the pole
+hyperplanes, the singular point included. For the round robin on four items with all weights $1$ and
+each of the $42$ families of facet sets with a computed drop in \cite[Section~7]{CF}, at a rational
+point of the intersection of their hyperplanes and of no other $H_U$: the length of $F_w\cap D$, the
+corank, the drop and the right side of \eqref{eq:nested} agree; in $24$ of the families this differs
+from the sum $K$ of the $\kappa_S$. For five items with all weights $1$, the right side of
+\eqref{eq:nested} equals the drop computed in \cite[Section~7]{CF} for all $233$ families recorded
+there, $152$ of them with a chain of two or more sets; and for weights $m_{ij}=(i+2j)/3$ the corank of
+the $75\times75$ matrix $G$ equals the right side at points of one hyperplane, of nested pairs and of
+a chain of three, with and without a vanishing factor $g_i$.
+
+\appendix
+
+\section{Numerators from trees}\label{sec:trees}
+
+This appendix applies a theorem of Boussicault, Féray, Lascoux and Reiner \cite{BFLR} to the
+round robin; nothing in it goes beyond that application. Recall from \cite[Section~2]{CF} that
+the bounded chamber $C_B$ of the round robin, for an ordered set partition $B=(B_1,\dots,B_k)$ of
+$[n-1]$, is the order polytope of the poset $P_B$ in which $i<j$ when $i\in B_g$, $j\in B_{g'}$,
+$g<g'$, in coordinates $r=\epsilon t$, and that its canonical form has coefficient
+\[
+R_B=\sum_\sigma\frac1{r_{\sigma(1)}(r_{\sigma(2)}-r_{\sigma(1)})\cdots(1-r_{\sigma(n-1)})}
+\]
+over the linear extensions $\sigma$ of $P_B$ \cite[Proposition~2.1]{CF}. Let $\hat P_B$ be $P_B$ with
+a least element $\hat0$ and a greatest element $\hat1$ adjoined, put $r_{\hat0}=0$, $r_{\hat1}=1$,
+and let $H_B$ be its Hasse diagram, with an edge $ab$ for each cover $a\lessdot b$ and the form
+$\ell_{ab}=r_b-r_a$. These are the facet forms of $C_B$ \cite{StanleyPoset}: $r_i$ for $i\in B_1$,
+$r_j-r_i$ for $i\in B_g$, $j\in B_{g+1}$, and $1-r_i$ for $i\in B_k$. Write $R_B=N_B/\prod_{ab\in
+H_B}\ell_{ab}$.
+
+For a finite poset $P$ on a set $V$ and variables $x_v$, \cite{BFLR} studies
+$\Psi_P(x)=\sum_w\prod_{s=1}^{|V|-1}(x_{w_s}-x_{w_{s+1}})^{-1}$, the sum over the linear extensions
+$w$ of $P$, and shows that $\Psi_P$ is the value at $x$ of a valuation on the cone $K_P$ spanned by
+the vectors $e_a-e_b$, $a<_Pb$ \cite[Proposition~3.1]{BFLR}; the valuation vanishes on cones of
+lower dimension, and on a simplicial cone spanned by a basis $u_1,\dots,u_d$ of the lattice it is
+$\prod_i\langle x,u_i\rangle^{-1}$ \cite[Proposition~2.1]{BFLR}. The extreme rays of $K_P$ are the
+vectors of the covers \cite[Proposition~5.1]{BFLR}. A set of covers spans a simplicial cone of
+full dimension exactly when it is a spanning tree of the Hasse diagram, as the vectors $e_a-e_b$ of
+the edges of a graph are independent exactly on its forests; and the cone of a spanning tree is
+unimodular, by \cite[Corollary~5.3]{BFLR} applied to the poset that the tree generates, whose Hasse
+diagram is the tree.
+
+\begin{proposition}\label{prop:trees}
+Let $\mathcal T$ be a triangulation of $K_{\hat P_B}$ whose rays are cover vectors, for instance a
+placing triangulation. Each maximal cone of $\mathcal T$ is spanned by the edges of a spanning
+tree $T$ of $H_B$, and
+\[
+R_B=\sum_{T\in\mathcal T}\ \prod_{ab\in T}\frac1{\ell_{ab}},\qquad
+N_B=\sum_{T\in\mathcal T}\ \prod_{ab\in H_B\setminus T}\ell_{ab} .
+\]
+So $N_B$ is a sum of $|\mathcal T|$ products of distinct facet forms, each of the cycle rank
+$c(H_B)=|H_B|-n$ of the Hasse diagram, with coefficients $1$; $|\mathcal T|$ is the normalised
+volume of the section of the cone by the hyperplane $\sum_v\rho(v)x_v=-1$, where $\rho$ is the rank
+function of the graded poset $\hat P_B$ (every cover vector lies on it), the same for every such
+triangulation. In particular $N_B>0$ on
+the interior of $C_B$, and $\deg N_B\le c(H_B)$.
+\end{proposition}
+
+\begin{proof}
+The linear extensions of $\hat P_B$ are those of $P_B$ with $\hat0$ first and $\hat1$ last, and each
+of the $n$ factors $x_{w_s}-x_{w_{s+1}}$ at $x=(0,r,1)$ is $-\ell$ of the corresponding factor of
+$R_B$; so $R_B=(-1)^n\Psi_{\hat P_B}(0,r,1)$. By the valuation property $\Psi_{\hat P_B}=\sum_{T}
+\prod_{ab\in T}\langle x,e_a-e_b\rangle^{-1}$, the cones of $\mathcal T$ meeting in lower-dimensional
+faces, and $\langle x,e_a-e_b\rangle=-\ell_{ab}$ at $x=(0,r,1)$, which gives the first formula; the
+second is the first times $\prod_{H_B}\ell_{ab}$. The number of maximal cones of a unimodular
+triangulation is the normalised volume of that section, whose vertices are the cover vectors.
+\end{proof}
+
+The bound $\deg N_B\le c(H_B)$ is \cite[Section~2.2]{CF}, there read off from the facet count; it is
+strict for $B=(\{1,2\})$, where $N_B=1$ and $c(H_B)=1$. Two more consequences of \cite{BFLR} recover
+statements of \cite{CF}. A singleton block $\{s\}$ is a cut vertex of $H_B$, and $\Psi$ factors over
+the biconnected components of the Hasse diagram \cite[Corollary~8.3]{BFLR}; this is
+\cite[Corollary~2.4]{CF}. When $H_B$ has a planar drawing with all edges upward, that is, when $P_B$ is strongly planar,
+Greene's theorem \cite{Greene}, \cite[Theorem~A]{BFLR} gives $N_B$ as a product of the forms
+$r_{\max F}-r_{\min F}$ over the bounded regions $F$ of the drawing; for $B=(\{1\},\{2,3,4\})$ the two
+regions give $N_B=(1-r_1)^2$, as in the table of \cite[Section~2.2]{CF}. For $B=(\{1,2\},\{3,4\})$ the
+diagram $H_B$ is $K_{3,3}$ without the edge $\hat0\hat1$; an upward planar drawing would have $\hat0$ and
+$\hat1$ on its outer face and could be completed to a planar drawing of $K_{3,3}$; so Greene's theorem
+does not apply, and the numerator
+is the irreducible cubic of \cite{CF}; Proposition~\ref{prop:trees} writes it as a sum of
+$|\mathcal T|$ cubic monomials in the eight facet forms.
+
+\section*{A note on process}
+Learned Response Labs is a research collaboration between the author and AI systems. The proofs, text,
+software and other artifacts of this program were primarily generated by AI coding harnesses
+(OpenAI Codex and Anthropic Claude Code) operating adversarially: results were reviewed in multi-model audits, each system checking work produced by the other. The author designed
+and directed the research program. \par
+The decision to circulate this note is the author's; the mathematics awaits external verification.
+Accordingly the results are offered as \emph{proof candidates pending external review}, and no claim
+in this note should be treated as established until that review has occurred.
+
+{\small
+\begin{thebibliography}{99}
+\bibitem{AHBL} N. Arkani-Hamed, Y. Bai, T. Lam, Positive geometries and canonical forms, \emph{J. High Energy Phys.} 2017, no.~11, 039; arXiv:1703.04541.
+\bibitem{BPR} S. Basu, R. Pollack, M.-F. Roy, \emph{Algorithms in Real Algebraic Geometry}, 2nd ed.,
+Algorithms and Computation in Mathematics 10, Springer, 2006.
+
+\bibitem{BFLR} A. Boussicault, V. Féray, A. Lascoux, V. Reiner, Linear extension sums as valuations on cones, \emph{J. Algebraic Combin.} 35 (2012), 573--610; arXiv:1008.3278.
+\bibitem{CLS} D. A. Cox, J. B. Little, H. K. Schenck, \emph{Toric Varieties}, Graduate Studies in Mathematics 124, American Mathematical Society, 2011.
+\bibitem{Singular} W. Decker, G.-M. Greuel, G. Pfister, H. Schönemann, \textsc{Singular} 4.4.1: a computer algebra system for polynomial computations, \url{https://www.singular.uni-kl.de}.
+\bibitem{FLINT} The FLINT team, FLINT: Fast Library for Number Theory, and its Python bindings python-flint, \url{https://flintlib.org}.
+\bibitem{R} A. Guetz, The Bradley--Terry score equations~IV: real solution counts and monodromy, preprint, 2026, Zenodo, \url{https://doi.org/10.5281/zenodo.25214882}.
+\bibitem{GST} M. Goertz, B. Sturmfels, S. Telen, The logarithmic $A$-discriminant, arXiv:2610.29204.
+\bibitem{Greene} C. Greene, A rational-function identity related to the Murnaghan--Nakayama formula for the characters of $S_n$, \emph{J. Algebraic Combin.} 1 (1992), 235--255.
+\bibitem{EGA4} A. Grothendieck, J. Dieudonné, Éléments de géométrie algébrique IV, troisième partie, \emph{Publ. Math. IHÉS} 28 (1966).
+\bibitem{SGA1} A. Grothendieck, \emph{Revêtements étales et groupe fondamental (SGA 1)}, Lecture Notes in Mathematics 224, Springer, 1971.
+\bibitem{CF} A. Guetz, The Bradley--Terry score equations~II: canonical forms and Aomoto cohomology, preprint, 2026, Zenodo, \url{https://doi.org/10.5281/zenodo.25214878}.
+\bibitem{G} A. Guetz, The Bradley--Terry score equations~I: the maximum likelihood degree, preprint, 2026, Zenodo, \url{https://doi.org/10.5281/zenodo.25214874}.
+\bibitem{Hochster} M. Hochster, Rings of invariants of tori, Cohen--Macaulay rings generated by monomials, and polytopes, \emph{Ann. of Math.} 96 (1972), 318--337.
+\bibitem{Lam} T. Lam, Matroids and amplitudes, arXiv:2412.06705.
+\bibitem{LR} D. Lazard, F. Rouillier, Solving parametric polynomial systems, \emph{J. Symbolic Comput.} 42 (2007), 636--667.
+\bibitem{Mat} H. Matsumura, \emph{Commutative Ring Theory}, Cambridge Studies in Advanced Mathematics 8, Cambridge University Press, 1986.
+\bibitem{SymPy} A. Meurer et al., SymPy: symbolic computing in Python, \emph{PeerJ Comput. Sci.} 3 (2017), e103.
+\bibitem{mpmath} The mpmath development team, mpmath: a Python library for arbitrary-precision floating-point arithmetic, \url{https://mpmath.org}.
+\bibitem{Mum} D. Mumford, \emph{The Red Book of Varieties and Schemes}, Lecture Notes in Mathematics 1358, Springer, 1988.
+\bibitem{Parrilo} P. A. Parrilo, \emph{Algebraic techniques and semidefinite optimization}, lecture notes, course 6.972, Massachusetts Institute of Technology, 2006.
+\bibitem{PS} L. Pachter, B. Sturmfels, \emph{Algebraic Statistics for Computational Biology}, Cambridge University Press, 2005.
+\bibitem{Schrijver} A. Schrijver, \emph{Theory of Linear and Integer Programming}, Wiley, 1986.
+\bibitem{StanleyPoset} R. P. Stanley, Two poset polytopes, \emph{Discrete Comput. Geom.} 1 (1986), 9--23.
+\bibitem{SW} B. Sturmfels, V. Welker, Commutative algebra of statistical ranking, \emph{J. Algebra} 361 (2012), 264--286.
+\bibitem{TXZ} X. Tang, B. Xia, T. Zhao, Detecting nonproperness of likelihood equations, arXiv:2608.01976.
+\bibitem{Var11} A. Varchenko, Quantum integrable model of an arrangement of hyperplanes, \emph{SIGMA} 7 (2011), 032.
+\end{thebibliography}
+}
+
+\end{document}

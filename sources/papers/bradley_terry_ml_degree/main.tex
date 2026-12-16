@@ -1,0 +1,962 @@
+\documentclass[11pt]{amsart}
+% claims-sync: status=DEVELOPMENT manifest=CLAIMS.md
+
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[utf8]{inputenc}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{microtype}
+\usepackage{booktabs}
+\usepackage{enumitem}
+\usepackage{tikz}
+\usepackage[margin=1.1in]{geometry}
+\usepackage[hidelinks]{hyperref}
+
+\setlength{\emergencystretch}{2em}
+\hypersetup{pdftitle={The Bradley-Terry Score Equations I: The Maximum Likelihood Degree},pdfauthor={Adam Guetz}}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{remark}[theorem]{Remark}
+\newtheorem{example}[theorem]{Example}
+
+\numberwithin{equation}{section}
+
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\F}{\mathbb{F}}
+\newcommand{\cA}{\mathcal{A}}
+\newcommand{\cD}{\mathcal{D}}
+\newcommand{\dlog}{\operatorname{dlog}}
+
+\title[The Bradley--Terry score equations I]{The Bradley--Terry Score Equations I:\\ The Maximum Likelihood Degree}
+\author{Adam Guetz}
+\thanks{Learned Response Labs; ORCID \href{https://orcid.org/0000-0003-0105-4628}{0000-0003-0105-4628}; \texttt{\href{mailto:learnedresponselabs@gmail.com}{learnedresponselabs@gmail.com}}. See ``A note on process'' for authorship and review status.}
+\date{December 15, 2026}
+
+\begin{document}
+
+\begin{abstract}
+In the Bradley--Terry model, item $i$ beats item $j$ with probability $\theta_i/(\theta_i+\theta_j)$. For a round
+robin on $n$ items, the maximum likelihood degree of the model is the ordered Bell number $a(n-1)$: starting at two
+items, the first five degrees are $1,3,13,75,541$. More generally, for any connected comparison graph, the number of
+complex solutions of the score equations at a generic score vector depends only on the graph, and is the same for
+every fixed choice of positive numbers of comparisons on its edges. We identify this number with the number of
+bounded chambers of a hyperplane arrangement read off the graph, and express it as a sum of numbers of acyclic
+orientations of the sign subgraphs with the normalised item as their only sink. So the maximum likelihood estimate is a rational function of the data exactly when
+the comparison graph is a tree. Outside the polytope of attainable scores we exhibit a region of real score vectors
+at which every complex solution is real, one in each bounded chamber. For the unit round robin, up to a reflection, the score map is the
+expected-rank map of the Plackett--Luce model.
+\end{abstract}
+
+\maketitle
+
+\section{Introduction}
+
+\subsection{The model and its score map}
+Fix $n\ge2$ items with strengths $\theta_1,\dots,\theta_n>0$, defined up to a
+common factor. In the Bradley--Terry model \cite{BT,Zermelo} a comparison of
+$i$ and $j$ is won by $i$ with probability $\theta_i/(\theta_i+\theta_j)$,
+independently of all other comparisons. The expected number of wins of item $i$
+in a unit round robin, where every pair is compared once, is
+\begin{equation}\label{eq:W}
+W_i(\theta)=\sum_{k\ne i}\frac{\theta_i}{\theta_i+\theta_k},\qquad \sum_{i=1}^nW_i(\theta)=\binom n2 .
+\end{equation}
+If item $i$ won $w_i$ of its $n-1$ comparisons, the likelihood of the outcome is
+$\prod_i\theta_i^{w_i}\big/\prod_{i<j}(\theta_i+\theta_j)$, and its critical points
+are the solutions of the score equations
+\begin{equation}\label{eq:score}
+W(\theta)=w .
+\end{equation}
+We call $W$ the \emph{score map}. It has a second reading. In the Plackett--Luce
+model \cite{Luce,SW} with rates $\theta$, a random ranking of the items is built
+by repeated choice in proportion to the rates, item $i$ precedes item $k$ with
+probability $\theta_i/(\theta_i+\theta_k)$, and the expected position of item $i$ is
+therefore $n-W_i(\theta)$. So $(n,\dots,n)-W$ is the expected-rank map of that
+model.
+
+Let $\Pi_n\subset\R^n$ be the permutohedron, the convex hull of the $n!$
+rearrangements of $(0,1,\dots,n-1)$. It lies in the hyperplane
+$\sum w_i=\binom n2$ and has dimension $n-1$.
+
+\begin{proposition}[classical]\label{prop:real}
+The score map is a real-analytic diffeomorphism from $\R^n_{>0}$ modulo scaling
+onto the relative interior of $\Pi_n$.
+\end{proposition}
+
+Existence and uniqueness of the estimate go back to Zermelo and Ford
+\cite{Zermelo,Ford}; see \cite{Hunter}. We include the short proof.
+
+\begin{proof}
+Put $u_i=\log\theta_i$ and $f(u)=\log\prod_{i<j}(e^{u_i}+e^{u_j})$, so that
+$W=\nabla f$. Expanding the product, $f(u)=\log\sum_ac_ae^{\langle a,u\rangle}$,
+where $a$ runs over the score vectors of the tournaments on $n$ players and
+$c_a\ge1$ is the number of tournaments with score vector $a$. These vectors
+include the vertices of $\Pi_n$ and lie in $\Pi_n$: the Newton polytope of the
+product is the Minkowski sum of the segments $[e_i,e_j]$, which is $\Pi_n$. So $\nabla f(u)$ is a convex
+combination of the $a$ with positive weights and lies in the relative interior of $\Pi_n$.
+The Hessian of $f$ is the covariance matrix of the $a$ under these weights; it
+is positive definite on the hyperplane $\sum u_i=0$, because the $a$ span
+$\Pi_n$ affinely. Hence $f$ is strictly convex on that hyperplane, and
+$\nabla f$ is injective there and a local diffeomorphism. For $w$ in the relative
+interior of $\Pi_n$, the function $f(u)-\langle w,u\rangle$ is at least
+$\max_v\langle v-w,u\rangle$ over the vertices $v$ of $\Pi_n$, which grows linearly
+on the hyperplane. So it has a minimum there, and at the minimum $\nabla f=w$.
+\end{proof}
+
+\subsection{Results}
+Proposition~\ref{prop:real} says that the real, positive problem has one
+solution. The subject of this note is the number of complex solutions.
+
+How many complex solutions can the likelihood equations have for generic scores? Fix a connected
+comparison graph and choose any positive totals on its edges. The answer depends only on the graph.
+For a complete graph on $n$ items it is the ordered Bell number $a(n-1)$, beginning $1,3,13,75,541$.
+
+To state this, let $\Gamma$ be a connected graph on $\{1,\dots,n\}$, let $m=(m_e)$ be positive real
+numbers on its edges, and put
+\[
+W^{\Gamma,m}_i(\theta)=\sum_{k\sim i}m_{ik}\,\frac{\theta_i}{\theta_i+\theta_k},\qquad
+Z_{\Gamma,m}=\sum_{ij\in\Gamma}m_{ij}\,[e_i,e_j]\subset\R^n ,
+\]
+the first sum over the neighbours of $i$, where $Z_{\Gamma,m}$ is the Minkowski sum of the segments
+from $m_{ij}e_i$ to $m_{ij}e_j$, a zonotope in the hyperplane $\sum w_i=\sum_em_e$. For integers $m_e$
+this is the expected number of wins when the pair $e$ is compared $m_e$ times, and
+$W^{\Gamma,m}(\theta)=w$ are the score equations of that experiment. The functions $W^{\Gamma,m}_i$ are
+rational and homogeneous of degree $0$. They are regular on the set
+$U_\Gamma\subset\mathbb P^{n-1}(\C)$ where $\theta_i\ne0$ for all $i$ and $\theta_i+\theta_j\ne0$ for
+the edges $ij$ of $\Gamma$, and they map it to the hyperplane $\sum_iw_i=\sum_em_e$. Put $\theta_n=1$
+and let $\cD_\Gamma$ be the arrangement in $\R^{n-1}$ of the hyperplanes
+\begin{equation}\label{eq:DGamma}
+t_i=0\ \ (i<n),\qquad t_i+t_j=0\ \ (ij\in\Gamma,\ i<j<n),\qquad t_i+1=0\ \ (in\in\Gamma),
+\end{equation}
+and $\beta(\Gamma)$ the number of its bounded chambers.
+
+\begin{theorem}\label{thm:sched}
+Let $\Gamma$ be a connected graph and $m$ positive real numbers on its edges.
+\begin{enumerate}
+\item[(a)] The map $W^{\Gamma,m}$ is dominant and generically finite of degree
+$\beta(\Gamma)$. For every real $w$ with $\sum_iw_i=\sum_em_e$ and $w_i<0$ for all $i<n$, the equations
+$W^{\Gamma,m}(\theta)=w$ have exactly $\beta(\Gamma)$ solutions off the
+hyperplanes $\theta_i=0$ and $\theta_i+\theta_j=0$ $(ij\in\Gamma)$; in the chart $\theta_n=1$ they are real, one in each bounded chamber
+of $\cD_\Gamma$.
+\item[(b)] On positive strengths modulo scaling, $W^{\Gamma,m}$ is a
+real-analytic diffeomorphism onto the relative interior of $Z_{\Gamma,m}$.
+\end{enumerate}
+\end{theorem}
+
+So the degree of the estimate, as an algebraic function of the numbers of wins,
+is determined by the graph of the pairs that are compared. The numbers of
+comparisons change the polytope of attainable expected scores, and not the degree.
+The theorem is about generic score vectors at a fixed $m$. For integers $m_e$ only finitely many
+score vectors can be observed, and the theorem does not say that each of them has $\beta(\Gamma)$
+preimages. The score vectors of (a) with $w_i<0$ for all $i<n$ lie outside $Z_{\Gamma,m}$, whose
+points have nonnegative coordinates: they are not attainable expected scores, but at them the count is
+exact and every solution is real.
+
+\emph{The round robin.} For the complete graph with every $m_{ij}=1$, the unit round robin,
+$W^{\Gamma,m}$ is the map $W$ of \eqref{eq:W}, the zonotope is $\Pi_n$, and (b) is
+Proposition~\ref{prop:real}. The functions $W_i$ are regular on
+\[
+U_n=\bigl\{\theta\in\mathbb P^{n-1}(\C):\ \theta_i\ne0\ \text{for all } i,\ \ \theta_i+\theta_j\ne0\ \text{for all } i<j\bigr\},
+\]
+and map it to the hyperplane $H_n=\{w\in\C^n:\sum w_i=\binom n2\}$. Let
+\[
+a(m)=\sum_{k=0}^{m}k!\,S(m,k)
+\]
+be the ordered Bell (Fubini) number \cite{OEIS}, the number of ordered set partitions of an
+$m$-element set; here $S(m,k)$ is the Stirling number of the second kind. Its
+first values are $a(0),\dots,a(5)=1,1,3,13,75,541$. The complete graph has $\beta(K_n)=a(n-1)$
+(Lemma~\ref{lem:bell}), and Theorem~\ref{thm:sched} becomes the following.
+
+\begin{theorem}\label{thm:degree}
+The score map $W:U_n\to H_n$ is dominant and generically finite of degree
+$a(n-1)$: there is a nonempty Zariski open subset $V\subset H_n$ such that
+every $w\in V$ has exactly $a(n-1)$ preimages in $U_n$, and the differential
+of $W$ is invertible at each of them.
+\end{theorem}
+
+\begin{corollary}\label{cor:rational}
+The maximum likelihood estimate in a unit round robin is an algebraic function of
+the score vector of degree $a(n-1)$. For $n\ge3$ the inverse of the score map
+is not a rational function.
+\end{corollary}
+
+\begin{proof}
+A rational inverse on the positive reals would give a rational map
+$H_n\dashrightarrow U_n$ inverse to $W$ on a Zariski dense set, so $W$ would be
+birational and of degree $1$; but $a(n-1)\ge3$ for $n\ge3$.
+\end{proof}
+
+\begin{corollary}\label{cor:allreal}
+Let $w\in H_n$ be real with $w_i<0$ for all $i<n$, or with $w_i>n-1$ for all
+$i<n$. Then the score equations \eqref{eq:score} have exactly $a(n-1)$ solutions in
+$U_n$. All of them are real, and the differential of $W$ is invertible at each.
+\end{corollary}
+
+In the second case the solutions are the coordinatewise inverses of those of
+the first, and they lie in unbounded chambers. By Proposition~\ref{prop:real}, a real $w$ in the interior of $\Pi_n$ has
+exactly one positive preimage. It can have fewer real preimages than
+complex ones, and so can a real $w$ outside $\Pi_n$ that is in neither case of
+the corollary: Example~\ref{ex:three} shows all three situations for $n=3$.
+
+\begin{example}[$n=3$]\label{ex:three}
+With $\theta_3=1$ and $t=(\theta_1,\theta_2)$ the arrangement consists of the five lines
+$t_1=0$, $t_2=0$, $t_1+t_2=0$, $t_1=-1$, $t_2=-1$, and it has three bounded chambers
+(Figure~\ref{fig:three}). For $w=(-1,-1,5)$, outside the permutohedron, the score equations are the
+critical equations of $t_1t_2(t_1+t_2)(t_1+1)(t_2+1)$. Eliminating $t_2$ leaves
+$(5t_1+3)(3t_1^2+t_1-1)=0$, and the three solutions
+\[
+\bigl(-\tfrac35,-\tfrac35\bigr),\qquad \bigl(\tfrac{-1-\sqrt{13}}6,\tfrac{-1+\sqrt{13}}6\bigr),\qquad \bigl(\tfrac{-1+\sqrt{13}}6,\tfrac{-1-\sqrt{13}}6\bigr)
+\]
+are real, one in each bounded chamber. In the bijection of Corollary~\ref{cor:bij}
+the square is the chamber of the ordered partition $(\{1,2\})$ of $\{1,2\}$, and
+the two triangles are those of $(\{1\},\{2\})$ and $(\{2\},\{1\})$. At the centre $w=(1,1,1)$ of the
+permutohedron the three solutions are $\theta=(1,1,1)$, $(\omega,\bar\omega,1)$
+and $(\bar\omega,\omega,1)$ with $\omega=e^{2\pi i/3}$: one is positive and
+the other two are not real. The target $w=(-1,1,3)$ lies outside the
+permutohedron and in neither case of Corollary~\ref{cor:allreal}; there $t_1$ is a root
+of $9t_1^3+8t_1^2-1$, which has one real root, so one
+solution is real and two are not.
+
+On the line $w=(a,a,3-2a)$ everything is explicit. Since
+\[
+W_1-W_2=\frac{(t_1-t_2)(t_1t_2+2t_1+2t_2+1)}{(t_1+t_2)(t_1+1)(t_2+1)},
+\]
+one solution is $t_1=t_2=(2a-1)/(3-2a)$, and the other two have
+$t_1+t_2=1/(a-2)$ and $t_1t_2=a/(2-a)$, so that
+\[
+(t_1-t_2)^2=\frac{4(a-1)^2-3}{(a-2)^2}.
+\]
+For $a\notin\{0,\tfrac12,\tfrac32,2\}$ these are points of $U_3$, and they are distinct unless
+$a=1\pm\tfrac{\sqrt3}2$, where all three coincide. All three are real when $a<1-\tfrac{\sqrt3}2$ or
+$a>1+\tfrac{\sqrt3}2$, and only the first is real in between. The line meets the
+interior of the permutohedron for $\tfrac12<a<\tfrac32$; so for
+$1-\tfrac{\sqrt3}2<a<\tfrac12$ the score vector is outside the permutohedron and has one real solution.
+\end{example}
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[scale=1.9]
+\fill[gray!18] (-1,-1) rectangle (0,0);
+\fill[gray!18] (0,0)--(-1,0)--(-1,1)--cycle;
+\fill[gray!18] (0,0)--(0,-1)--(1,-1)--cycle;
+\draw (-1.5,0)--(1.5,0) node[right] {\small $t_2=0$};
+\draw (0,-1.5)--(0,1.5) node[above] {\small $t_1=0$};
+\draw (-1,-1.5)--(-1,1.5) node[above] {\small $t_1=-1$};
+\draw (-1.5,-1)--(1.5,-1) node[right] {\small $t_2=-1$};
+\draw (-1.4,1.4)--(1.4,-1.4) node[below right] {\small $t_1+t_2=0$};
+\fill (-0.6,-0.6) circle (0.035);
+\fill (-0.7676,0.4343) circle (0.035);
+\fill (0.4343,-0.7676) circle (0.035);
+\end{tikzpicture}
+\caption{The arrangement for $n=3$ with $\theta_3=1$. The three bounded chambers
+are shaded; the dots are the three solutions of the score equations for
+$w=(-1,-1,5)$.}\label{fig:three}
+\end{figure}
+
+\emph{Graphs.} The number $\beta(\Gamma)$ can be read off the graph, and this gives the examples and
+decides when the estimate is a rational function of the scores. Write $W^\Gamma=W^{\Gamma,1}$ for one
+comparison per edge, so that $W^\Gamma_i(\theta)=\sum_{k\sim i}\theta_i/(\theta_i+\theta_k)$. The
+first sentence of the next theorem is the case $m=1$ of Theorem~\ref{thm:sched}(a), and its
+likelihood statement is the graph version of Theorem~\ref{thm:ml} below.
+
+\begin{theorem}\label{thm:graph}
+For a connected graph $\Gamma$, the score map $W^\Gamma$ on $U_\Gamma$ is dominant and
+generically finite of degree $\beta(\Gamma)$, the number of bounded chambers
+of $\cD_\Gamma$. The same number is the maximum likelihood degree of the
+Bradley--Terry model with comparison graph $\Gamma$, for generic data. Moreover
+\[
+\beta(\Gamma)=\sum_{\epsilon}\alpha_n(\Gamma_\epsilon)=\bigl|Z_{-\Gamma}'(0)\bigr| .
+\]
+Here $\epsilon$ runs over the sign patterns in $\{\pm1\}^n$ with $\epsilon_n=1$,
+$\Gamma_\epsilon$ is the spanning subgraph of the edges $ij$ with
+$\epsilon_i\ne\epsilon_j$, $\alpha_n(G)$ is the number of acyclic orientations of $G$
+whose only sink is the vertex $n$, and $Z_{-\Gamma}'(0)$ is the derivative at $0$ of the zero-free chromatic polynomial of the signed graph
+with all edges of $\Gamma$ negative; the absolute value is $(-1)^{n-1}Z_{-\Gamma}'(0)$. In particular $\beta=1$ for a tree,
+$\beta=n-1$ for a cycle of even length $n$, $\beta=n$ for a cycle of odd
+length $n$, and $\beta(K_n)=a(n-1)$. If $\Gamma$ is bipartite, $\beta(\Gamma)=|P_\Gamma'(0)|$ with
+$P_\Gamma$ the chromatic polynomial. In general $\beta(\Gamma)$ is the product of $\beta(B)$ over the
+blocks $B$ of $\Gamma$, and $\beta(\Gamma)\ge3$ unless $\Gamma$ is a tree. So the inverse of
+$W^\Gamma$ is a rational function if and only if $\Gamma$ is a tree.
+\end{theorem}
+
+For a tree the inverse is explicit. A leaf $i$ with neighbour $k$ has
+$w_i=\theta_i/(\theta_i+\theta_k)$, so $\theta_i/\theta_k=w_i/(1-w_i)$; removing the leaf
+and replacing $w_k$ by $w_k-(1-w_i)$ gives the score equations of the smaller tree.
+
+\emph{Generic data.} The likelihood count drops the restriction to one comparison per pair. Suppose
+$i$ beat $j$ in $u_{ij}$ of their $m_{ij}=u_{ij}+u_{ji}$ comparisons. The
+likelihood is
+\begin{equation}\label{eq:lik}
+L_u(\theta)=\prod_{i\ne j}\Bigl(\frac{\theta_i}{\theta_i+\theta_j}\Bigr)^{u_{ij}}
+=\prod_i\theta_i^{w_i}\prod_{i<j}(\theta_i+\theta_j)^{-m_{ij}},\qquad w_i=\sum_ju_{ij}.
+\end{equation}
+
+\begin{theorem}\label{thm:ml}
+For all integer data $(u_{ij})_{i\ne j}$ outside a proper algebraic hypersurface,
+the likelihood $L_u$ has exactly $a(n-1)$ critical points on $U_n$, all
+nondegenerate. That is, the maximum likelihood degree of the Bradley--Terry
+model on $n$ items, in its parametrization by $\theta$, is $a(n-1)$.
+\end{theorem}
+
+Here the model is the set of vectors of win probabilities $p_{ij}=\theta_i/(\theta_i+\theta_j)$,
+$i<j$, and the numbers of comparisons $m_{ij}$ are fixed by the design; over the complex numbers
+we mean its Zariski closure. The parametrization
+loses nothing. The odds $p_{ij}/(1-p_{ij})=\theta_i/\theta_j$ determine $\theta$ up to a common
+factor, so $\theta\mapsto(p_{ij})$ is an isomorphism of $U_n$ onto the set of points of this closure at
+which no $p_{ij}$ is $0$ or $1$, and the critical points of the likelihood on the two sides
+correspond.
+
+Theorem~\ref{thm:ml} is a direct application of Huh's theorem \cite{Huh} on the
+likelihood degree of a very affine variety, since for generic data the
+exponents in \eqref{eq:lik} are generic. At fixed numbers of comparisons they lie on an affine slice
+of the homogeneous weight space, and Section~\ref{sec:intro-argument} gives the step that Theorems~\ref{thm:sched} and~\ref{thm:degree}
+need.
+
+\emph{The series.} This paper is one of four on the score map of the Bradley--Terry model, read in
+this order: the number of its complex solutions (this paper), the canonical forms of the bounded
+chambers that count them \cite{CF}, the score map at the boundary of its fibres \cite{B}, and its real
+solutions inside the score polytope \cite{R}. In all four the \emph{round robin} is the
+complete comparison graph with positive numbers of comparisons $m_{ij}$, and the \emph{unit round robin}
+has every $m_{ij}=1$. Here Theorem~\ref{thm:sched} holds for arbitrary positive numbers of comparisons
+on the edges, and Section~\ref{sec:arr} does not involve them. The other statements fix one comparison
+per pair, except Theorem~\ref{thm:ml} and the likelihood statement of Theorem~\ref{thm:graph}, which
+are about generic data, in which the numbers of comparisons vary too.
+
+\subsection{Related work}
+That the number of critical points of a product of powers of real linear
+forms is the number of bounded chambers of the arrangement is Varchenko's
+theorem \cite[Theorem~(1.2.1)]{Var}: for a real arrangement with a vertex and positive real
+exponents there is exactly one critical point in each bounded chamber, and all critical points
+are real and nondegenerate. Orlik and Terao \cite{OT} treated
+complex arrangements with generic exponents and Huh \cite{Huh} smooth very affine varieties. Catanese,
+Ho\c{s}ten, Khetan and Sturmfels \cite[Theorem~14]{CHKS} state the real linear case
+in the language of likelihood degrees, for positive integer data: the
+likelihood degree is the number of bounded regions, and all critical points
+are real; see also \cite{HS}. Lemma~\ref{lem:real} is Varchenko's theorem for the arrangement
+at hand, and we include a short proof. Theorem~\ref{thm:degree} is thus
+a corollary of a known theorem and a count of chambers, and the count is in the
+literature on signed graphs, as described below. Sturmfels and Welker
+\cite{SW} study ranking models as algebraic varieties; they show that the
+Bradley--Terry model is toric, cut out by the circuits of the comparison graph,
+and compute degrees of the Plackett--Luce varieties. Kahle, K\"uhne, M\"uhlherr, Sturmfels and
+Wiesmann \cite{KKMSW} compute the likelihood correspondence of an arrangement from its module of
+logarithmic derivations, with graphic arrangements among the examples. For a bipartite comparison
+graph the generic-data formula of Theorem~\ref{thm:graph} also follows from the Lawrence-lift
+calculation of Brysiewicz and Maraj \cite[Corollary~33]{BM}, which gives $T_\Gamma(1,0)$, the Tutte
+polynomial at $(1,0)$; for a connected graph this is $|P_\Gamma'(0)|$. To see the identification,
+orient the edges, let $B$ be the incidence matrix of the orientation, and put $x_e=m_ep_e$ and
+$y_e=m_e(1-p_e)$, the expected wins and losses of the tail of $e$. The linear equations of the Lawrence
+lift fix $x+y=m$ and $Bx=Bu$ for the observed oriented counts $u$, which is the score constraint up to
+a fixed shift, and its torus equations say that $x_e/y_e=\theta_i/\theta_j$ along each oriented edge
+$e=(i,j)$. We give a formula for every connected comparison graph, and establish the generic score
+count for every fixed choice of positive edge totals (Theorem~\ref{thm:sched}). For graphs that are not
+bipartite, the complete graph on three or more items among them, we did not find the likelihood degree
+of the Bradley--Terry model in the literature.
+
+The count belongs to a family that has been studied in general. The likelihood \eqref{eq:lik}
+is a product of powers of the coordinates and of the binomials $\theta_i+\theta_j$. Give each
+binomial coefficients, $a_e\theta_i+b_e\theta_j$ for the edge $e=ij$. These are the likelihood
+functions of several polynomials of Goertz, Sturmfels and Telen \cite[Section~7]{GST}, with
+the coefficients in the role of the scaling parameters of a scaled toric model
+\cite{HS,ABB}, and the Bradley--Terry model is the scaling $a_e=b_e=1$. For one polynomial,
+the likelihood degree is the degree of the toric variety for generic scalings
+\cite[Theorem~3.2]{HS}, and Am\'endola et al.\ \cite{ABB} show that it is smaller exactly on the
+zero set of the principal
+$A$-determinant of the configuration. For several polynomials, \cite[Theorem~7.5]{GST} is a
+statement of this kind, under hypotheses on the configuration and on the exponents that we do not
+check for general graphs: the largest number of critical points is the normalized volume of the
+Cayley polytope. For
+arrangements of hyperplanes, Fevola and Matsubara-Heo \cite{FM} study the set of coefficients
+at which the signed Euler characteristic of the complement drops. The
+Bradley--Terry coefficients can lie in this set, and for some graphs they do not. For the cycle $C_n$ the Cayley
+configuration is a circuit of $2n$ points, the generic count is $n$, and the count is
+$n-1$ exactly when $\prod_ea_e=(-1)^n\prod_eb_e$ (Remark~\ref{rem:scaling}), which is where the
+principal $A$-determinant of the circuit vanishes; with all
+coefficients $1$ this holds for even $n$ and fails for odd $n$. For a tree the count is $1$
+for all nonzero coefficients. So
+Theorem~\ref{thm:graph} is a count at one scaling, which is special for some graphs and not for
+others, and the answer is read off a signed
+graph and not off a volume. The two kinds of parameters behave differently: the numbers of
+comparisons are exponents and leave the arrangement as it is (Theorem~\ref{thm:sched}), while the
+coefficients move its hyperplanes and can change the count.
+
+The arrangement of the hyperplanes $x_i=0$ and $x_i+x_j=0$ $(ij\in\Gamma)$ is the arrangement
+of the signed graph with all edges of $\Gamma$ negative and a half edge at every vertex, and the
+counts of Section~\ref{sec:arr} are in Zaslavsky's work on the colourings of signed graphs. The
+characteristic polynomial is the zero-free (balanced) chromatic polynomial $Z_{-\Gamma}$ of the all-negative
+graph, shifted by one \cite[(1.3)]{ZasCI}; see \cite{ZasSG} for the two chromatic
+polynomials of a signed graph and \cite{HKK}
+for the convention with all coordinate hyperplanes. Zaslavsky expands $Z_{-\Gamma}$ over the flats
+of $\Gamma$ \cite[Theorem~5.2]{ZasCI}, and the first formula of Lemma~\ref{lem:chi} is a
+regrouping of that expansion. For the complete graph his expansion \cite[(5.7)]{ZasCI} is
+\eqref{eq:chiK} after the shift, and he finds that the linear coefficient of $Z_{-K_n}$ is
+$\sum_jj!\,S(n-1,j)$ in absolute value \cite[(5.10)]{ZasCI}. That is the number $a(n-1)$ of Lemma~\ref{lem:bell}, and by
+the count of bounded chambers recalled in Section~\ref{sec:arr} it is the number of bounded
+chambers of $\cD_n$; his paper states the coefficient and not the chambers. His counting by signs \cite[Theorem~2.2]{ZasCI}, with the theorem of Greene and
+Zaslavsky on orientations with one source \cite[Theorem~7.3]{GZ}, gives the sum over sign
+patterns in Theorem~\ref{thm:graph} as a number. The chambers of the arrangement of a signed graph correspond to the acyclic
+orientations of the signed graph, in the sense of Zaslavsky \cite{ZasSG,ZasOr};
+Proposition~\ref{prop:orient} is the form this takes here, with the bounded
+chambers of the slice singled out. So on the combinatorial side this note adds the list of the
+bounded chambers (Proposition~\ref{prop:orient}, Corollary~\ref{cor:bij}), and its contribution
+is the identification with the Bradley--Terry model: these numbers are the degree of the score
+map, for every fixed positive choice of the numbers of comparisons, and the likelihood degree, which
+for bipartite graphs also follows from \cite[Corollary~33]{BM}.
+
+What is counted here is
+the number of bounded chambers after one coordinate is set to $1$. Ren
+\cite{Ren} counts the bounded chambers of the same central arrangement cut by a
+\emph{generic} affine hyperplane; those numbers are $1,2,7,35,226$ for $n=1,\dots,5$, and they
+differ from ours for $n\ge2$ because the slice $x_n=1$ is not generic. Ren's question has a
+statistical side as
+well: he studies the product $\prod_i|x_i|^{u_i}\prod_{i<j}|x_i+x_j|^{u_{ij}}$ on the hyperplane
+$\sum_ix_i=1$ in connection with maximum likelihood for a latent allocation model, and the count
+for a generic slice bounds the number of its critical points \cite[Remark~9]{Ren}. Ren also maps the
+chambers of the central arrangement two to one onto the ordered set partitions of
+$\{1,\dots,n\}$ \cite[Lemma~15]{Ren}, with the blocks in the order of decreasing absolute value,
+the reverse of ours. Taking from each pair of opposite chambers the one with $x_n>0$ gives the
+first statement of
+Corollary~\ref{cor:bij}; the description of the bounded chambers of our slice is
+the second.
+
+The bounded chambers also carry differential forms. Eur and Lam
+\cite[Proposition~5.1, Theorem~5.2]{EL} record that the number of bounded
+chambers of a real arrangement, with one hyperplane at infinity, is the beta
+invariant, and show that the canonical forms of the bounded chambers, in the sense
+of positive geometry, are a basis of the top cohomology of the Aomoto complex
+for generic exponents. For $\cD_n$, Corollary~\ref{cor:bij} lists these chambers and
+Remark~\ref{rem:order} describes them as order polytopes.
+
+\subsection{The chamber argument}\label{sec:intro-argument}
+The degree of the score map is found at real points where all exponents are positive. At fixed
+numbers of comparisons $m$, the score equations $W^{\Gamma,m}(\theta)=w$ are the critical equations of
+the master function $\prod_{i<n}\theta_i^{-w_i}\prod_{ij\in\Gamma}(\theta_i+\theta_j)^{m_{ij}}$ in the
+chart $\theta_n=1$ (Section~\ref{sec:proof}). At a real score vector with $w_i<0$ for all $i<n$ this is
+a product of positive powers of real linear forms, so by Varchenko's theorem all its critical points are
+real and there is exactly one in each bounded chamber of $\cD_\Gamma$ (Lemma~\ref{lem:real}); no
+theorem on generic exponents is needed. These score vectors lie outside the zonotope of attainable
+scores, but they form a Zariski dense set, so they detect the degree. The count is exact and
+elementary there, and it holds for every fixed choice of the numbers of comparisons. For generic data
+the exponents $w_i$ and $-m_{ij}$ have both signs, and the count rests on Huh's theorem
+(Lemma~\ref{lem:huh}). All these counts are $\beta(\Gamma)$.
+
+Section~\ref{sec:arr} counts the bounded chambers: by sign patterns and acyclic orientations
+(Proposition~\ref{prop:orient}), through the characteristic polynomial (Lemmas~\ref{lem:chi}
+and~\ref{lem:signed}), and, for the complete graph, by the ordered set partitions of
+$\{1,\dots,n-1\}$ (Corollary~\ref{cor:bij}), each bounded chamber being an order polytope
+(Remark~\ref{rem:order}). Section~\ref{sec:proof} runs the argument with arbitrary positive numbers of
+comparisons and specializes it to the round robin and to one comparison per edge.
+
+\section{Arrangements and their bounded chambers}\label{sec:arr}
+
+For a graph $\Gamma$ on $\{1,\dots,n\}$ let $\cA_\Gamma$ be the central
+arrangement in $\C^n$ of the hyperplanes $x_i=0$ for all $i$ and $x_i+x_j=0$
+for the edges $ij$ of $\Gamma$. Its restriction to $x_n=1$ is the arrangement
+$\cD_\Gamma$ of \eqref{eq:DGamma} in $\C^{n-1}$. Both are defined over $\Z$, and
+$\cD_\Gamma$ is essential, since it contains the $n-1$ coordinate hyperplanes. We write $\cA_n$ and $\cD_n$
+for the complete graph. The complement of $\cD_n$ in $\C^{n-1}$ is the set
+$U_n$ of the introduction, in the chart $\theta_n=1$.
+
+We use three standard facts about the characteristic polynomial $\chi$ of an
+arrangement \cite{OTbook,Stanley}.
+\begin{itemize}
+\item \emph{Finite fields} \cite{Ath}, \cite[Theorem~5.15]{Stanley}. If an arrangement in a
+$d$-dimensional space is defined over $\Z$, then for all large primes $p$ the
+number of points of $\F_p^d$ on none of its hyperplanes is $\chi(p)$.
+\item \emph{Bounded chambers} \cite{Zas}, \cite[Theorem~2.5]{Stanley}. A real
+essential arrangement in $\R^d$ has $(-1)^d\chi(1)$ bounded chambers.
+\item \emph{Euler characteristic} \cite{OTbook}; see also \cite{Huh}. The complement of a complex
+arrangement has Euler characteristic $\chi(1)$.
+\end{itemize}
+
+The formulas of the next two lemmas come from Zaslavsky's paper \cite{ZasCI}, where they are
+stated for signed graphs: the first formula of Lemma~\ref{lem:chi} is a regrouping of
+\cite[(5.5)]{ZasCI} after the shift \cite[(1.3)]{ZasCI}, formula \eqref{eq:chiK} is
+\cite[(5.7)]{ZasCI} after the same shift, and the number in
+Lemma~\ref{lem:bell} is \cite[(5.10)]{ZasCI}. The statements about the slice $x_n=1$ are deduced
+from them here. We include short proofs by counting points.
+
+\begin{lemma}\label{lem:chi}
+For every graph $\Gamma$ on $\{1,\dots,n\}$,
+\[
+\chi_{\cA_\Gamma}(q)=\sum_{\pi}2^{\,c(\pi)}\prod_{\ell=0}^{|\pi|-1}\Bigl(\frac{q-1}2-\ell\Bigr),\qquad
+\chi_{\cD_\Gamma}(q)=\frac{\chi_{\cA_\Gamma}(q)}{q-1},
+\]
+where $\pi$ runs over the set partitions of $\{1,\dots,n\}$, $|\pi|$ is the number of
+blocks, and $c(\pi)$ is the total number of connected components of the subgraphs
+of $\Gamma$ induced on the blocks. For the complete graph,
+\begin{equation}\label{eq:chiK}
+\chi_{\cA_n}(q)=\sum_{k=1}^nS(n,k)\prod_{\ell=1}^{k}\bigl(q-(2\ell-1)\bigr).
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+Let $p$ be a large prime. A point $x\in\F_p^n$ off the coordinate hyperplanes
+is $x_i=\epsilon_iv_i$ with $\epsilon_i=\pm1$ and $v_i$ in a fixed set of
+representatives of the $(p-1)/2$ classes of $\F_p^*/\{\pm1\}$. Then $x_i+x_j=0$
+exactly when $v_i=v_j$ and $\epsilon_i\ne\epsilon_j$. Group the indices by the
+value of $v$: this is a set partition $\pi$, its blocks carry distinct
+classes, which can be chosen in $\prod_{\ell<|\pi|}((p-1)/2-\ell)$ ways, and
+$x$ avoids the hyperplanes $x_i+x_j=0$ of the edges exactly when $\epsilon$ is
+constant on each connected component of each induced subgraph. This gives
+the first formula at $q=p$, hence as polynomials. For the complete graph every
+block is connected, $c(\pi)=|\pi|$, and $2^k\prod_{\ell<k}((q-1)/2-\ell)=\prod_{\ell=1}^k(q-(2\ell-1))$.
+Finally, scaling by $\F_p^*$ acts freely on the points off $\cA_\Gamma$, and each
+orbit meets $x_n=1$ once, so the count for $\cD_\Gamma$ is the count for
+$\cA_\Gamma$ divided by $p-1$.
+\end{proof}
+
+\begin{lemma}\label{lem:bell}
+$\chi_{\cD_n}(1)=(-1)^{n-1}a(n-1)$. So $\cD_n$ has $a(n-1)$ bounded chambers,
+and its complex complement has Euler characteristic $(-1)^{n-1}a(n-1)$.
+\end{lemma}
+
+\begin{proof}
+By \eqref{eq:chiK}, $\chi_{\cD_n}(1)=\sum_kS(n,k)\prod_{\ell=2}^k(2-2\ell)=\sum_kS(n,k)(-2)^{k-1}(k-1)!$.
+Since $\sum_nS(n,k)z^n/n!=(e^z-1)^k/k!$,
+\[
+\sum_{n\ge1}\chi_{\cD_n}(1)\frac{z^n}{n!}=-\frac12\sum_{k\ge1}\frac{\bigl(-2(e^z-1)\bigr)^k}{k}=\frac12\log\bigl(2e^z-1\bigr),
+\]
+whose derivative is $e^z/(2e^z-1)=1/(2-e^{-z})$. As $1/(2-e^{z})=\sum_ma(m)z^m/m!$, the
+derivative is $\sum_m(-1)^ma(m)z^m/m!$, and comparing coefficients gives the claim. The
+rest is the second and third facts above, with $d=n-1$.
+\end{proof}
+
+Corollary~\ref{cor:bij} below counts the bounded chambers of $\cD_n$ a second time, by a
+bijection, without the characteristic polynomial.
+
+\begin{lemma}\label{lem:signed}
+Let $\Gamma$ be a graph on $\{1,\dots,n\}$ and $\beta(\Gamma)=(-1)^{n-1}\chi_{\cD_\Gamma}(1)$
+the number of bounded chambers of $\cD_\Gamma$. Then
+$\beta(\Gamma)=|\chi_{\cA_\Gamma}'(1)|=|Z_{-\Gamma}'(0)|$. For a tree $\beta=1$;
+for the cycle $C_n$, $\beta=n-1$ if $n$ is even and $\beta=n$ if $n$ is odd; and
+$\beta(\Gamma)=|P_\Gamma'(0)|$ if $\Gamma$ is bipartite. If $\Gamma$ is connected with blocks
+$B_1,\dots,B_b$, then $\beta(\Gamma)=\prod_i\beta(B_i)$. For every edge $e$ of a graph $\Gamma$,
+$\beta(\Gamma-e)\le\beta(\Gamma)$; and $\beta(\Gamma)\ge3$ if $\Gamma$ is connected and not a tree.
+\end{lemma}
+
+\begin{proof}
+The first equality is $\chi_{\cA_\Gamma}(q)=(q-1)\chi_{\cD_\Gamma}(q)$. The second is
+$\chi_{\cA_\Gamma}(q)=Z_{-\Gamma}(q-1)$ \cite[(1.3)]{ZasCI}, \cite[(1.1)]{HKK}; it can also be
+read off Lemma~\ref{lem:chi}, since for even $q-1=2m$ the sum counts the colourings of
+the vertices by $\{\pm1,\dots,\pm m\}$ in which adjacent vertices never get opposite
+colours. If $\Gamma$ is bipartite, changing the sign of $x_i$ on one side turns
+$x_i+x_j=0$ into $x_i-x_j=0$, so $\chi_{\cA_\Gamma}(q)=P_\Gamma(q-1)$. For a tree
+$P_\Gamma(q)=q(q-1)^{n-1}$ and $|P_\Gamma'(0)|=1$. For an even cycle
+$P_\Gamma(q)=(q-1)^n+(q-1)$ and $|P_\Gamma'(0)|=n-1$. For an odd cycle
+$Z_{-\Gamma}(q)=(q-1)^n+1$ \cite[Example~4.1]{HKK} and $|Z_{-\Gamma}'(0)|=n$. Finally, if two
+signed graphs meet in a single vertex, the zero-free polynomial of their union is the product of
+theirs divided by $q$ \cite[Lemma~2.1]{HKK}; so $Z_{-\Gamma}(q)=q^{1-b}\prod_iZ_{-B_i}(q)$, and since
+every factor vanishes at $q=0$, the derivative at $0$ is the product of the derivatives.
+
+For the inequality, let $H$ be the hyperplane of the edge $e$. The arrangements $\cD_\Gamma$ and
+$\cD_{\Gamma-e}=\cD_\Gamma\setminus\{H\}$ both have rank $n-1$, so the number of bounded chambers of
+$\cD_\Gamma$ is that of $\cD_{\Gamma-e}$ plus that of the restriction of $\cD_\Gamma$ to $H$
+\cite[Lemma~2.1]{Stanley}. Finally, a connected graph that is not a tree has a connected spanning
+subgraph with exactly one cycle. The blocks of that subgraph are the cycle and single edges, so
+its $\beta$ is that of the cycle, which is at least $3$; and $\Gamma$ is obtained from it by
+adding edges.
+\end{proof}
+
+By a theorem of Greene and Zaslavsky \cite[Theorem~7.3]{GZ}, for a connected graph $\Gamma$ the
+number $|P_\Gamma'(0)|$ is the number
+of acyclic orientations of $\Gamma$ with a single source at a prescribed vertex.
+The number $\beta(\Gamma)=|\chi_{\cA_\Gamma}'(1)|$ is the beta invariant of Crapo
+\cite{Crapo} of the matroid of the linear forms $x_i$ and $x_i+x_j$ $(ij\in\Gamma)$.
+It does not depend on which item is given strength $1$: the scaling argument in the proof of
+Lemma~\ref{lem:chi} applies to the slice $x_k=1$ for every $k$.
+
+\begin{remark}[other coefficients]\label{rem:scaling}
+Let $\Gamma$ be connected, and replace each form $x_i+x_j$ by $a_ex_i+b_ex_j$, with nonzero complex
+numbers $a_e,b_e$ for the
+edge $e=ij$. The slice $x_n=1$ of the new arrangement is again essential. The proofs of
+Lemma~\ref{lem:huh} and of the likelihood statement of Theorem~\ref{thm:graph} in
+Section~\ref{sec:proof} use only this and the connectedness of $\Gamma$, through which every
+vector of exponents comes from data: for generic data the function
+$\prod_i\theta_i^{w_i}\prod_e(a_e\theta_i+b_e\theta_j)^{-m_e}$ has $|\chi(1)|$ critical points,
+with $\chi$ the characteristic polynomial of the slice. For a tree this is $1$ as before, since
+rescaling the coordinates brings all coefficients to $1$. For the cycle with edges
+$\{k,k+1\}$, indices modulo $n$, and forms $a_kx_k+b_kx_{k+1}$, put
+$\rho=\prod_{k=1}^n(-a_k/b_k)$. Then
+\[
+|\chi(1)|=\begin{cases}n-1&\text{if }\rho=1,\\ n&\text{if }\rho\ne1.\end{cases}
+\]
+Indeed, the substitution $x_k=u_k\prod_{l<k}(-a_l/b_l)$ turns the forms of the edges into nonzero
+multiples of $u_k-u_{k+1}$ for $k<n$ and of $u_1-\rho u_n$. Every maximal minor of the matrix of
+the $2n$ forms $u_k$, $u_k-u_{k+1}$ and $u_1-\rho u_n$ is $0$, $\pm1$, $\pm\rho$ or
+$\pm(1-\rho)$: the minor of the $n$ forms of the edges is $\pm(1-\rho)$, and a minor that uses a
+coordinate form reduces to a minor of the incidence matrix of a union of paths, in which one entry
+may be $-\rho$ in place of $-1$. So the matroid of the forms depends only on whether $\rho=1$, and we may take
+$\rho=1$ or $\rho=2$. Let $p$ be a large prime. As in the proof of Lemma~\ref{lem:chi}, the points of the slice off the arrangement are counted by the sequences
+$(u_1,\dots,u_n)$ in $\F_p^*$ with $u_n=1$, $u_k\ne u_{k+1}$ for $k<n$ and $u_1\ne\rho$. If
+$\rho=1$ these are the proper colourings of the cycle by $p-1$ colours with the colour of one
+vertex fixed, and $\chi(q)=\bigl((q-2)^n+(-1)^n(q-2)\bigr)/(q-1)$. If $\rho\ne1$, there are
+$(p-2)^{n-1}$ sequences satisfying all conditions but the last, and those with $u_1=\rho$ are the walks of length $n-1$ between two
+given distinct vertices of the complete graph on $p-1$ vertices, of which there are
+$\bigl((p-2)^{n-1}-(-1)^{n-1}\bigr)/(p-1)$; so
+$\chi(q)=\bigl((q-2)^n-(-1)^n\bigr)/(q-1)$. The values at $q=1$ are $(-1)^{n-1}(n-1)$ and
+$(-1)^{n-1}n$. With all coefficients $1$ we have $\rho=(-1)^n$, which gives the two cases of
+Lemma~\ref{lem:signed}. The condition $\rho=1$ reads $\prod_ka_k=(-1)^n\prod_kb_k$.
+\end{remark}
+
+\subsection{Chambers and orientations}
+The bounded chambers can be listed. Put $t_n=1$. A point of $\R^{n-1}$ off the
+coordinate hyperplanes is $t_i=\epsilon_ir_i$ with $\epsilon_i=\pm1$ and $r_i>0$,
+where $\epsilon_n=1$ and $r_n=1$. For a sign pattern $\epsilon$ let
+$\Gamma_\epsilon$ be the spanning subgraph of $\Gamma$ with the edges $ij$ such that
+$\epsilon_i\ne\epsilon_j$.
+
+\begin{proposition}\label{prop:orient}
+Let $\Gamma$ be a graph on $\{1,\dots,n\}$. The chambers of $\cD_\Gamma$ are in
+bijection with the pairs $(\epsilon,o)$ of a sign pattern $\epsilon$ with
+$\epsilon_n=1$ and an acyclic orientation $o$ of $\Gamma_\epsilon$: the chamber
+consists of the points with signs $\epsilon$ and $r_i<r_j$ for every edge
+$i\to j$ of $o$. The chamber is bounded if and only if $n$ is the only sink of
+$o$. Hence $\beta(\Gamma)=\sum_\epsilon\alpha_n(\Gamma_\epsilon)$.
+\end{proposition}
+
+\begin{proof}
+If $\epsilon_i=\epsilon_j$ then $t_i+t_j\ne0$. If $\epsilon_i\ne\epsilon_j$ then
+$t_i+t_j=0$ exactly when $r_i=r_j$; this includes $t_i+1=0$, which is
+$r_i=r_n$. So the chambers with sign pattern $\epsilon$ are the connected
+components of the set $R_\epsilon$ of $r\in\R^n_{>0}$ with $r_n=1$ and $r_i\ne r_j$ for the
+edges $ij$ of $\Gamma_\epsilon$. A point of $R_\epsilon$ orients each edge from the
+smaller coordinate to the larger, and this orientation is acyclic. For an
+acyclic orientation $o$, the points of $R_\epsilon$ that induce $o$ form a convex
+set, which is not empty because $o$ extends to a linear order of the
+vertices. So these sets are the connected components of $R_\epsilon$; this is
+the usual correspondence between the regions of a graphic arrangement and
+the acyclic orientations of the graph \cite{GZ}.
+
+Let $C$ be the chamber of $(\epsilon,o)$. If $n$ is the only sink, a directed
+path leads from every vertex $i$ to a sink, hence to $n$, and $r_i<r_n=1$ on
+$C$; so $C$ is bounded. If $j\ne n$ is a sink, every condition on $r_j$ is of
+the form $r_i<r_j$, so $r_j$ can be increased without bound inside $C$. A
+vertex without edges in $\Gamma_\epsilon$ is a sink.
+\end{proof}
+
+As a number, the last formula also follows from Zaslavsky's counting by signs
+\cite[Theorem~2.2]{ZasCI}. A zero-free colouring by $\{\pm1,\dots,\pm\mu\}$ is a sign pattern
+together with a colouring of the vertices by the magnitudes $1,\dots,\mu$ that is proper on
+$\Gamma_\epsilon$, so $Z_{-\Gamma}(2\mu)=\sum_\epsilon P_{\Gamma_\epsilon}(\mu)$ over all $2^n$
+sign patterns. The patterns $\epsilon$ and $-\epsilon$ give the same graph, so $Z_{-\Gamma}'(0)$ is
+the sum of the numbers $P_{\Gamma_\epsilon}'(0)$ over the patterns with $\epsilon_n=1$. A
+disconnected $\Gamma_\epsilon$ contributes nothing, and for a connected one
+$|P_{\Gamma_\epsilon}'(0)|=\alpha_n(\Gamma_\epsilon)$ by \cite[Theorem~7.3]{GZ}, with all signs
+equal to $(-1)^{n-1}$. The proposition
+adds which chambers are bounded.
+
+\begin{corollary}\label{cor:bij}
+The chambers of $\cD_n$ are in bijection with the ordered set partitions
+$(B_1,\dots,B_k)$ of $\{1,\dots,n\}$, and the bounded chambers with those whose
+last block is $\{n\}$, that is, with the ordered set partitions of
+$\{1,\dots,n-1\}$. So $\cD_n$ has $a(n)$ chambers, of which $a(n-1)$ are
+bounded. The bounded chamber of $(B_1,\dots,B_{k})$, an ordered set partition of
+$\{1,\dots,n-1\}$, is
+\[
+\bigl\{t:\ \epsilon_i=(-1)^{k+1-g}\ \text{for } i\in B_g,\quad
+|t_i|<|t_j|\ \text{for } i\in B_g,\ j\in B_{g+1},\quad |t_i|<1\ \text{for } i\in B_k\bigr\}.
+\]
+\end{corollary}
+
+\begin{proof}
+For the complete graph, $\Gamma_\epsilon$ is the complete bipartite graph between
+the labels of sign $+$ and those of sign $-$. On a chamber with sign pattern
+$\epsilon$ the order of $r_i$ and $r_j$ is fixed whenever
+$\epsilon_i\ne\epsilon_j$. List the labels by increasing $r$ at a point of the
+chamber and merge neighbours of equal sign into blocks. The result is an
+ordered set partition whose blocks alternate in sign, with the block of $n$
+positive. It does not depend on the point: the block of a label is determined
+by the set of labels of the other sign below it. Conversely such an ordered
+partition determines $\epsilon$ and the orientation, from each block to all
+later blocks of the other sign, and every ordered set partition of
+$\{1,\dots,n\}$ carries exactly one alternating sign pattern in which the
+block of $n$ is positive. The sinks of the orientation are the labels of the
+last block, so by Proposition~\ref{prop:orient} the chamber is bounded if and
+only if the last block is $\{n\}$. The conditions between blocks that are not
+neighbours follow from those displayed.
+\end{proof}
+
+\begin{remark}\label{rem:order}
+In the coordinates $r_i=|t_i|$ the closure of the bounded chamber of
+$(B_1,\dots,B_k)$ is the order polytope \cite{StanleyPoset} of the poset in which
+every element of $B_g$ lies below every element of $B_{g+1}$. Its volume is
+$\prod_g|B_g|!\,/(n-1)!$, the number of linear extensions divided by $(n-1)!$;
+the linear extensions index a triangulation into simplices of equal volume.
+\end{remark}
+
+\section{Proof of the theorems}\label{sec:proof}
+
+Fix a connected graph $\Gamma$ on $\{1,\dots,n\}$ and positive real numbers $m=(m_e)$ on its edges.
+We run the argument with these numbers of comparisons; one comparison per edge and the complete graph
+are special cases, treated after the proof of Theorem~\ref{thm:sched}. Work in the chart $\theta_n=1$
+with coordinates $t=(\theta_1,\dots,\theta_{n-1})$. Let $f_1,\dots,f_N$ be the
+linear polynomials of \eqref{eq:DGamma}, with the coordinates $t_1,\dots,t_{n-1}$
+first, and let $U\subset\C^{n-1}$ be the complement of $\cD_\Gamma$. For
+$\lambda\in\C^N$ consider the closed $1$-form
+\[
+\eta_\lambda=\sum_{h=1}^N\lambda_h\,\dlog f_h
+\]
+on $U$. Its zeros are the critical points of the (multivalued) master function
+$\prod_hf_h^{\lambda_h}$, and a zero is \emph{nondegenerate} if the Jacobian
+matrix of the coefficients of $\eta_\lambda$ is invertible there. For $h>n-1$ let $m_h$ be the number
+attached to the edge of the form $f_h$, and let $P_m=\prod_{h>n-1}f_h^{m_h}$. Then
+\begin{equation}\label{eq:WP}
+W^{\Gamma,m}_i(t,1)=t_i\,\frac{\partial\log P_m}{\partial t_i}\quad(i<n),
+\end{equation}
+and the last component is determined by $\sum_iW^{\Gamma,m}_i=\sum_em_e$. So we
+regard $W^{\Gamma,m}$ as a morphism $U\to\C^{n-1}$, $t\mapsto(W^{\Gamma,m}_i(t,1))_{i<n}$. For
+$w\in\C^{n-1}$ put $\lambda(w)=(-w_1,\dots,-w_{n-1},(m_h)_{h>n-1})$. By \eqref{eq:WP},
+\begin{equation}\label{eq:eta}
+\eta_{\lambda(w)}=\sum_{i<n}\frac{W^{\Gamma,m}_i(t,1)-w_i}{t_i}\,dt_i .
+\end{equation}
+
+\begin{lemma}\label{lem:jac}
+A point $t\in U$ satisfies $W^{\Gamma,m}(t,1)=w$ if and only if it is a zero of
+$\eta_{\lambda(w)}$, and the differential of $W^{\Gamma,m}$ is invertible at $t$ if
+and only if the zero is nondegenerate.
+\end{lemma}
+
+\begin{proof}
+The first claim is \eqref{eq:eta}. At a zero, the derivative of the $i$-th
+coefficient with respect to $t_j$ is $t_i^{-1}\,\partial W^{\Gamma,m}_i/\partial t_j$,
+so the two Jacobian matrices differ by an invertible diagonal factor.
+\end{proof}
+
+\begin{lemma}[Varchenko {\cite[Theorem~(1.2.1)]{Var}}; see {\cite[Theorem~14]{CHKS}}]\label{lem:real}
+Let $\lambda\in\R^N$ have all entries positive. Then every zero of
+$\eta_\lambda$ on $U$ is real. There is exactly one zero in each bounded chamber
+of the real arrangement $\cD_\Gamma$ and none in an unbounded chamber. So
+$\eta_\lambda$ has exactly $\beta(\Gamma)$ zeros on $U$, and they are
+nondegenerate.
+\end{lemma}
+
+\begin{proof}
+Let $a_h\in\R^{n-1}$ be the gradient of $f_h$, and let $y=u+iv\in U$ be a zero,
+with $u,v\in\R^{n-1}$. Then $\sum_h\lambda_h\langle a_h,v\rangle/f_h(y)=0$. Since
+$f_h(y)=f_h(u)+i\langle a_h,v\rangle$, the imaginary part of $1/f_h(y)$ is
+$-\langle a_h,v\rangle/|f_h(y)|^2$, and the imaginary part of the equation reads
+\[\sum_h\lambda_h\frac{\langle a_h,v\rangle^2}{|f_h(y)|^2}=0 .\]
+All terms are nonnegative, so $\langle a_h,v\rangle=0$ for every $h$, and
+$v=0$ because the $a_h$ span $\R^{n-1}$.
+
+On a chamber $C$ put $g=\sum_h\lambda_h\log|f_h|$, so that $dg=\eta_\lambda$. The
+Hessian of $g$ is
+\[-\sum_h\lambda_hf_h^{-2}\,\nabla f_h\nabla f_h^{\mathsf T},\]
+which is negative definite because the gradients span $\R^{n-1}$. So $g$ is strictly concave
+on $C$, has at most one critical point there, and every critical point is
+nondegenerate: at a real point the Hessian of $g$ is the Jacobian matrix of the
+coefficients of $\eta_\lambda$. If $C$ is bounded, $g$ tends to $-\infty$ at its boundary and
+has a maximum. If $C$ is unbounded, it contains with each point $p$ a ray
+$p+sv$, $s\ge0$, for some $v\ne0$. No $f_h$ changes sign on the ray, so each
+$|f_h(p+sv)|$ is nondecreasing in $s$, and it is strictly increasing for some $h$,
+because the gradients span. Hence the derivative of $g$ at $p$ in the direction
+$v$ is positive, and $p$ is not critical.
+\end{proof}
+
+
+
+\begin{lemma}[generic weights]\label{lem:huh}
+There is a nonzero polynomial $F$ on $\C^N$ such that for every
+$\lambda\in\Z^N$ with $F(\lambda)\ne0$ the form $\eta_\lambda$ has exactly
+$\beta(\Gamma)$ zeros on $U$, all nondegenerate.
+\end{lemma}
+
+\begin{proof}
+$U$ is the complement of an essential arrangement, so it is a smooth very affine
+variety of dimension $n-1$, embedded in the torus $(\C^*)^N$ by $(f_1,\dots,f_N)$.
+By Huh's theorem \cite[Theorem~1]{Huh}, for integral $\lambda$ off a
+hypersurface the master function has $(-1)^{n-1}\chi_{\mathrm{top}}(U)$ critical
+points, all nondegenerate. The Euler characteristic is $\chi_{\cD_\Gamma}(1)$, and
+$(-1)^{n-1}\chi_{\cD_\Gamma}(1)=\beta(\Gamma)$ by the facts of Section~\ref{sec:arr}.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:sched}]
+(a) \emph{The degree $\delta$.} At a point $t$ with positive real coordinates the
+Jacobian of $W^{\Gamma,m}$ in the coordinates $\log\theta_i$ is the Laplacian of
+$\Gamma$ with the positive edge weights $m_{ik}\theta_i\theta_k/(\theta_i+\theta_k)^2$; for a
+connected graph its kernel is spanned by the constant vector, so the Jacobian
+of the map $U\to\C^{n-1}$ is invertible there. Hence $W^{\Gamma,m}$ is a dominant morphism
+between irreducible varieties of the same dimension. Over $\C$ such a morphism
+is finite and \'etale over a nonempty Zariski open set $V\subset\C^{n-1}$
+\cite[Exercises~II.3.7 and II.3.22, Corollary~III.10.7]{Hartshorne}: there is an integer
+$\delta\ge1$ such that every $w\in V$ has exactly $\delta$ preimages, at each of
+which the differential is invertible.
+
+\emph{$\delta=\beta(\Gamma)$.} The points $w\in\R^{n-1}$ with all coordinates
+negative form a nonempty open subset of $\R^{n-1}$, which is Zariski dense in
+$\C^{n-1}$; so one of them, $w^1$, lies in $V$. Since $m$ is positive, the exponent vector
+$\lambda(w^1)$ is positive. By Lemmas~\ref{lem:jac} and \ref{lem:real} the fibre over $w^1$ has
+exactly $\beta(\Gamma)$ points. Hence $\delta=\beta(\Gamma)$. The witness $w^1$ is not an
+attainable expected score: its first $n-1$ coordinates are negative, while $Z_{\Gamma,m}$ lies in the
+closed positive orthant.
+
+\emph{Real score vectors.} If $w$ is real with $w_i<0$ for all $i<n$, then $\lambda(w)$ is positive,
+and Lemmas~\ref{lem:jac} and~\ref{lem:real} give exactly $\beta(\Gamma)$ solutions in $U$, all real,
+one in each bounded chamber of $\cD_\Gamma$, with invertible differential. The chart $\theta_n=1$
+identifies $U$ with the complement of the hyperplanes $\theta_i=0$ and $\theta_i+\theta_j=0$
+$(ij\in\Gamma)$.
+
+(b) Put $u_i=\log\theta_i$ and $f(u)=\sum_{ij\in\Gamma}m_{ij}\log(e^{u_i}+e^{u_j})$, so
+that $W^{\Gamma,m}=\nabla f$. The gradient of the term of the edge $ij$ is a
+point of the open segment between $m_{ij}e_i$ and $m_{ij}e_j$. So $\nabla f(u)$
+lies in $Z_{\Gamma,m}$, and in its relative interior: the directions $e_i-e_j$
+of the edges span the hyperplane $\sum v_i=0$, because $\Gamma$ is connected,
+and each of the points can be moved a little along its segment. The Hessian
+of $f$ is the weighted Laplacian above, which is positive definite on
+$\sum u_i=0$. Hence $f$ is strictly convex on that hyperplane, and $\nabla f$
+is injective there and a local diffeomorphism. Since
+$\log(e^a+e^b)\ge\max(a,b)$, we have $f(u)\ge\sum_{ij}m_{ij}\max(u_i,u_j)=\max_{z\in Z_{\Gamma,m}}\langle z,u\rangle$. For $w$ in the relative
+interior of $Z_{\Gamma,m}$ the function $\max_z\langle z-w,u\rangle$ is positive
+for $u\ne0$ on the hyperplane and homogeneous of degree $1$, so it is bounded below by a positive multiple of $|u|$ there.
+So $f(u)-\langle w,u\rangle$ has a minimum on the hyperplane, and at the minimum $\nabla f=w$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:degree} and of Theorem~\ref{thm:graph}, except its likelihood statement]
+Take $m=1$, so that $W^{\Gamma,m}=W^\Gamma$. Then Theorem~\ref{thm:sched}(a) is the degree statement
+of Theorem~\ref{thm:graph}. For the complete graph $W^{\Gamma,m}=W$; the chart $\theta_n=1$ identifies
+$U_n$ with $U$, and dropping the last coordinate identifies $H_n$ with $\C^{n-1}$. Since
+$\beta(K_n)=a(n-1)$ by Lemma~\ref{lem:bell} or Corollary~\ref{cor:bij}, this gives
+Theorem~\ref{thm:degree}. The formula for $\beta(\Gamma)$ and its values are
+Proposition~\ref{prop:orient} and Lemma~\ref{lem:signed}. For the last sentence of
+Theorem~\ref{thm:graph}, the inverse for a tree is the rational map described after the theorem, and
+for a connected graph that is not a tree $\beta(\Gamma)\ge3$, so a rational inverse is excluded as in the
+proof of Corollary~\ref{cor:rational}.
+\end{proof}
+
+\begin{proof}[Proof of Corollary~\ref{cor:allreal}]
+Take $\Gamma=K_n$ and $m=1$. If $w$ is real with $w_i<0$ for $i<n$, then $\lambda(w)$ is positive, and
+Lemmas~\ref{lem:real} and \ref{lem:jac} give exactly $a(n-1)$ preimages, all real, with
+invertible differential. For the second case let $\theta^{-1}$ be the
+coordinatewise inverse, an automorphism of $U_n$ that preserves real points. Since
+$W(\theta^{-1})=(n-1,\dots,n-1)-W(\theta)$, it maps the preimages of $w$ bijectively onto those of
+$w'=(n-1,\dots,n-1)-w$, and $w'_i<0$ for $i<n$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:ml} and of the likelihood statement of Theorem~\ref{thm:graph}]
+Here the numbers of comparisons $m_{ij}=u_{ij}+u_{ji}$ are part of the data and vary with it.
+In the chart $\theta_n=1$ the likelihood \eqref{eq:lik}, with the product over the edges
+of $\Gamma$, is the master function of $\cD_\Gamma$ with exponents $w_i$ on $t_i$,
+$-m_{ij}$ on $t_i+t_j$ and $-m_{in}$ on $t_i+1$. The linear map
+$u\mapsto\bigl((w_i)_{i<n},(-m_{e})_{e}\bigr)$ from the data to $\C^N$ is onto. Indeed, write
+$u_{ij}=c_e$ and $u_{ji}=m_e-c_e$ for an edge $e=ij$ with $i<j$; for fixed $m$ the vector
+$(w_i)_{i\le n}$ is an affine function of $c$ whose linear part is the incidence matrix of an
+orientation of $\Gamma$, and deleting the row of the vertex $n$ leaves a matrix of rank $n-1$,
+because $\Gamma$ is connected. So the pullback of the polynomial $F$ of
+Lemma~\ref{lem:huh} to the space of data is not zero, and for integer data off its zero set
+the likelihood has $\beta(\Gamma)$ critical points on $U$, all nondegenerate. Critical
+points on $U$ and on the projective complement $U_\Gamma$ correspond: the chart $\theta_n=1$ is
+an isomorphism of $U_\Gamma$ onto $U$, since $\theta_n\ne0$ on $U_\Gamma$, and the likelihood is
+homogeneous of degree $0$.
+\end{proof}
+
+\section{Computations}\label{sec:comp}
+
+The statements were checked by computation in small cases, exact unless said otherwise. Formula
+\eqref{eq:chiK} agrees with point counts over four primes for $n\le5$, and Lemma~\ref{lem:bell} holds
+for $n\le20$. The fibre of the score map over a rational target, computed with Gr\"obner bases as the
+dimension of the quotient algebra, has length $3$ for $n=3$ and $13$ for $n=4$ over the rationals; for
+$n=5$ the length is $75$ over the field with $32003$ elements, for the equations reduced modulo that
+prime. At a real target with $w_i>n-1$ for $i<n$ all $3$, respectively all $13$, solutions are real,
+and at a target inside the permutohedron exactly one is; for $n=3$ the same holds at two targets
+outside it. The statements of Example~\ref{ex:three} were checked exactly.
+
+For all $142$ connected graphs on two to six vertices, up to isomorphism, $\beta$ computed from
+Lemma~\ref{lem:chi} is the product over the blocks, it equals $|P_\Gamma'(0)|$ when the graph is
+bipartite, it equals $1$ exactly for the trees and is at least $3$ otherwise, and it agrees with the
+orientation formula of Proposition~\ref{prop:orient}; for all $208$ graphs on one to six vertices, up
+to isomorphism, it does not increase when an edge is deleted. For the paths, stars and cycles on at most six
+vertices, Lemma~\ref{lem:chi} agrees with point counts and gives the values of
+Lemma~\ref{lem:signed}, and the fibre lengths for the path and the star on four vertices and for the
+$4$- and $5$-cycles are these values. The bijection of Corollary~\ref{cor:bij} was checked for
+$n\le5$, with a linear program deciding boundedness.
+
+For Theorem~\ref{thm:sched}, the fibre length over a rational target equals $\beta(\Gamma)$ for
+weighted triangles, a weighted $4$-cycle, path and star, and (over the field with $32003$ elements)
+weighted $K_4$ and $K_4$ less an edge; for a weighted triangle, targets inside the zonotope have one
+positive solution and a target outside it has none. For Remark~\ref{rem:scaling}, the value
+$|\chi(1)|$ was interpolated from point counts for the cycles with $n=3,\dots,6$, with all
+coefficients $1$ and with integer coefficients with $\rho\ne1$, and the statement about the minors
+was checked for the same $n$, with $\rho$ an indeterminate.
+
+\section{Questions}\label{sec:questions}
+
+Both questions here concern the unit round robin, with one comparison per pair. The first is the
+monodromy group of $W:U_n\to H_n$ over the open set where it is finite and \'etale. For generic positive
+numbers of comparisons on a $2$-connected graph it is the full symmetric group \cite[Theorem~A]{R}, but
+that theorem does not say whether unit numbers are generic, so it does not settle the unit case. For the
+unit round robin the group is the symmetric group for $n=3$, as follows, and for $n=4$ and $n=5$
+\cite[Proposition~4.18]{R}; we do not know it for $n\ge6$. Let $p_1,p_2,p_3$ be
+the probabilities that $1$ beats $2$, that $2$ beats $3$ and that $3$ beats $1$. The score
+equations say that $p_i=s+d_i$ with $d_i$ affine in $w$, and the relation
+$p_1p_2p_3=(1-p_1)(1-p_2)(1-p_3)$ becomes a cubic equation in $s$ with leading coefficient $2$.
+So $W$ is finite and \'etale over the set of $w$ at which the cubic has three distinct roots and
+no $p_i$ is $0$ or $1$ at a root. By Example~\ref{ex:three} this set contains the points of the
+line $w=(a,a,3-2a)$ near $a=1\pm\tfrac{\sqrt3}2$, other than these two; a small loop around either
+of them fixes the symmetric solution and exchanges the other two, and the group is transitive
+because $U_3$ is irreducible. The second question is the number of real solutions. By
+Corollary~\ref{cor:allreal} and Proposition~\ref{prop:real}, a real score vector has
+$a(n-1)$ real preimages beyond the permutohedron in the two directions of the
+corollary, and at least one inside it. Inside the permutohedron the positive solution is the only real one
+for $n\le10$, and further real solutions occur for every $n\ge11$, their largest number being at least
+$3^{\lfloor n/11\rfloor}$ \cite[Theorem~B, Proposition~3.10]{R}. How the number of real solutions varies
+between these regions, and how large it can be inside the permutohedron, is open. At the targets of the first case of the corollary the solutions are labelled by
+ordered set partitions, and at those of the second case through the inversion
+$\theta\mapsto\theta^{-1}$; it would be interesting to follow these labels
+along paths of score vectors.
+
+\section*{A note on process}
+Learned Response Labs is a research collaboration between the author and AI systems. The proofs, text,
+software and other artifacts of this program were primarily generated by AI coding harnesses
+(OpenAI Codex and Anthropic Claude Code) operating adversarially: results were reviewed in multi-model audits, each system checking work produced by the other. The
+author designed and directed the research program. \par
+The decision to circulate this note, and the judgment that the process behind it makes the results
+worth a referee's time, are the author's; the mathematics itself awaits external verification. The
+results are offered as proof candidates pending external review, and no claim in this note should
+be treated as established until that review has occurred.
+
+\begin{thebibliography}{99}
+\bibitem{ABB} C. Am\'endola, N. Bliss, I. Burke, C. R. Gibbons, M. Helmer, S. Ho\c{s}ten, E. D. Nash, J. I. Rodriguez, D. Smolkin, The maximum likelihood degree of toric varieties, \emph{J. Symbolic Comput.} 92 (2019), 222--242.
+\bibitem{Ath} C. A. Athanasiadis, Characteristic polynomials of subspace arrangements and finite fields, \emph{Adv. Math.} 122 (1996), 193--233.
+\bibitem{B} A. Guetz, The Bradley--Terry score equations~III: boundary multiplicities of the score map, preprint, 2026, Zenodo, \url{https://doi.org/10.5281/zenodo.25214880}.
+\bibitem{BM} T. Brysiewicz, A. Maraj, Lawrence lifts, matroids, and maximum likelihood degrees, \emph{Algebr. Stat.} 16 (2025), 217--242; arXiv:2310.13064 (numbering of the arXiv version).
+\bibitem{BT} R. A. Bradley, M. E. Terry, Rank analysis of incomplete block designs. I. The method of paired comparisons, \emph{Biometrika} 39 (1952), 324--345.
+\bibitem{CF} A. Guetz, The Bradley--Terry score equations~II: canonical forms and Aomoto cohomology, preprint, 2026, Zenodo, \url{https://doi.org/10.5281/zenodo.25214878}.
+\bibitem{CHKS} F. Catanese, S. Ho\c{s}ten, A. Khetan, B. Sturmfels, The maximum likelihood degree, \emph{Amer. J. Math.} 128 (2006), 671--697.
+\bibitem{Crapo} H. H. Crapo, A higher invariant for matroids, \emph{J. Combin. Theory} 2 (1967), 406--417.
+\bibitem{EL} C. Eur, T. Lam, Canonical forms of oriented matroids, arXiv:2502.20782.
+\bibitem{FM} C. Fevola, S.-J. Matsubara-Heo, Euler discriminant of complements of hyperplanes, arXiv:2411.19696.
+\bibitem{Ford} L. R. Ford, Jr., Solution of a ranking problem from binary comparisons, \emph{Amer. Math. Monthly} 64 (1957), no. 8, part II, 28--33.
+\bibitem{GST} M. Goertz, B. Sturmfels, S. Telen, The logarithmic $A$-discriminant, arXiv:2610.29204.
+\bibitem{GZ} C. Greene, T. Zaslavsky, On the interpretation of Whitney numbers through arrangements of hyperplanes, zonotopes, non-Radon partitions, and orientations of graphs, \emph{Trans. Amer. Math. Soc.} 280 (1983), 97--126.
+\bibitem{Hartshorne} R. Hartshorne, \emph{Algebraic Geometry}, Graduate Texts in Mathematics 52, Springer, 1977.
+\bibitem{HKK} A. Higashitani, G. Kamata, M. Konoike, Chromatic polynomials of signed graphs with a balancing vertex, arXiv:2611.16458.
+\bibitem{Huh} J. Huh, The maximum likelihood degree of a very affine variety, \emph{Compos. Math.} 149 (2013), 1245--1266.
+\bibitem{HS} J. Huh, B. Sturmfels, Likelihood geometry, in \emph{Combinatorial Algebraic Geometry}, Lecture Notes in Mathematics 2108, Springer, 2014, 63--117.
+\bibitem{Hunter} D. R. Hunter, MM algorithms for generalized Bradley--Terry models, \emph{Ann. Statist.} 32 (2004), 384--406.
+\bibitem{KKMSW} T. Kahle, L. K\"uhne, L. M\"uhlherr, B. Sturmfels, M. Wiesmann, Arrangements and likelihood, arXiv:2411.09508.
+\bibitem{Luce} R. D. Luce, \emph{Individual Choice Behavior}, Wiley, 1959.
+\bibitem{OEIS} OEIS Foundation, \emph{The On-Line Encyclopedia of Integer Sequences}, sequence A000670.
+\bibitem{OT} P. Orlik, H. Terao, The number of critical points of a product of powers of linear functions, \emph{Invent. Math.} 120 (1995), 1--14.
+\bibitem{OTbook} P. Orlik, H. Terao, \emph{Arrangements of Hyperplanes}, Grundlehren der mathematischen Wissenschaften 300, Springer, 1992.
+\bibitem{R} A. Guetz, The Bradley--Terry score equations~IV: real solution counts and monodromy, preprint, 2026, Zenodo, \url{https://doi.org/10.5281/zenodo.25214882}.
+\bibitem{Ren} Q. Ren, Ordered partitions and drawings of rooted plane trees, arXiv:1301.6327.
+\bibitem{Stanley} R. P. Stanley, An introduction to hyperplane arrangements, in \emph{Geometric Combinatorics}, IAS/Park City Mathematics Series 13, American Mathematical Society, 2007, 389--496.
+\bibitem{StanleyPoset} R. P. Stanley, Two poset polytopes, \emph{Discrete Comput. Geom.} 1 (1986), 9--23.
+\bibitem{SW} B. Sturmfels, V. Welker, Commutative algebra of statistical ranking, \emph{J. Algebra} 361 (2012), 264--286.
+\bibitem{Var} A. Varchenko, Critical points of the product of powers of linear functions and families of bases of singular vectors, \emph{Compos. Math.} 97 (1995), 385--401.
+\bibitem{Zas} T. Zaslavsky, Facing up to arrangements: face-count formulas for partitions of space by hyperplanes, \emph{Mem. Amer. Math. Soc.} 1 (1975), no. 154.
+\bibitem{ZasCI} T. Zaslavsky, Chromatic invariants of signed graphs, \emph{Discrete Math.} 42 (1982), 287--312.
+\bibitem{ZasOr} T. Zaslavsky, Orientation of signed graphs, \emph{European J. Combin.} 12 (1991), 361--375.
+\bibitem{ZasSG} T. Zaslavsky, Signed graph coloring, \emph{Discrete Math.} 39 (1982), 215--228.
+\bibitem{Zermelo} E. Zermelo, Die Berechnung der Turnier-Ergebnisse als ein Maximumproblem der Wahrscheinlichkeitsrechnung, \emph{Math. Z.} 29 (1929), 436--460.
+\end{thebibliography}
+
+\end{document}

@@ -1,0 +1,804 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Six points, two spins · Matching strata of the orthogonal Grassmannian</title>
+<style>
+:root{--paper:#faf8f2;--ink:#142f44;--muted:#516775;--rule:#d6ddd9;--jade:#006c61;--mint:#dcf2e9;--red:#ad4626;--sand:#faebdf;--shade:#f1f5f3;--blue:#184e91;--wash:#e6effc;--gold:#8a6100}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.5 system-ui,sans-serif;font-variant-numeric:tabular-nums}
+main{width:min(1100px,94%);margin:auto;padding:16px 0 26px}
+header,.controls,.row,.actions,.options{display:flex;align-items:center;gap:10px}
+header,.controls,.row{justify-content:space-between}
+header{padding-bottom:14px;border-bottom:1px solid var(--ink)}
+small,.brand{font-size:12px;font-weight:750;letter-spacing:.105em;text-transform:uppercase;color:var(--jade)}
+.brand{color:var(--ink);display:flex;align-items:center;gap:11px}
+.logo{background:linear-gradient(90deg,var(--ink),var(--ink)) center/100% 1px no-repeat;display:flex;gap:7px}
+.logo b{width:10px;height:10px;border-radius:50%;border:1.6px solid var(--jade);background:var(--paper)}
+.logo b:nth-child(2){background:var(--jade)}
+button{color:var(--ink);font:inherit;cursor:pointer;touch-action:manipulation;border:1px solid var(--rule);border-radius:7px;background:#fff;padding:7px 13px;font-size:14px;font-weight:600}
+button:hover{border-color:var(--jade);background:var(--shade)}
+button[aria-pressed=true]{border-color:var(--jade);color:var(--jade);background:var(--mint)}
+:focus-visible{outline:3px solid #eb8a45;outline-offset:3px}
+nav{margin:15px 0 22px;display:grid;grid-template-columns:repeat(7,1fr);gap:6px}
+nav button{padding:8px 4px;background:transparent;border:0;border-bottom:3px solid var(--rule);border-radius:0;text-align:left;font-weight:500;color:var(--muted);font-size:14px}
+nav button[aria-current=step]{border-bottom-color:var(--jade);font-weight:750;color:var(--jade)}
+nav i{font:italic 16px Georgia,serif;margin-right:6px}
+h1,h2,h3,p{margin:0}
+h1,h2,h3{font-family:Georgia,serif;font-weight:500;line-height:1.15;text-wrap:balance}
+h1{font-size:clamp(26px,3vw,37px);letter-spacing:-.02em;margin-bottom:7px}
+h2{font-size:22px}
+#lead{color:var(--muted);max-width:900px;font-size:17px}
+.grid{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);margin:20px 0 14px;border:1px solid var(--rule);border-radius:15px;background:white;overflow:hidden;box-shadow:0 5px 18px #18354307}
+#lab,#explain{min-width:0;padding:22px;display:flex;flex-direction:column;gap:14px}
+#explain{background:#f4f7f5;border-left:1px solid var(--rule);gap:12px}
+#lab>*,#explain>*{min-width:0}
+#explain p,.copy{font-size:15px}
+.hint,footer,.muted{font-size:13px;color:var(--muted)}
+b,.bright{color:var(--jade)}
+.bad{color:var(--red)}
+.card{padding:11px 14px;background:var(--shade);border-radius:8px;line-height:1.48;font-size:15px}
+.good{background:var(--mint);color:#13584f}
+.miss{background:var(--sand);color:#873d24}
+.try{padding-left:12px;border-left:3px solid #d57c52;font-size:14px}
+.stmt{border-left:3px solid var(--blue);background:var(--wash);padding:9px 12px;border-radius:0 8px 8px 0;font-size:14px}
+.stmt .tag{font:600 11px system-ui;letter-spacing:.08em;text-transform:uppercase;color:var(--blue);display:block;margin-bottom:2px}
+.stmt.cited{border-left-color:var(--gold);background:#fbf3df}
+.stmt.cited .tag{color:var(--gold)}
+.theorem{border:2px solid var(--jade);border-radius:10px;padding:14px 16px;background:white;font:16px/1.55 Georgia,serif}
+.theorem .tag{display:block;font:700 12px system-ui;letter-spacing:.09em;text-transform:uppercase;color:var(--jade);margin-bottom:6px}
+code,.mono{font:600 15px ui-monospace,monospace}
+.options{flex-wrap:wrap;gap:6px}
+.options button{flex:auto;font-size:14px;padding:6px 9px}
+table{border-collapse:collapse;width:100%;font-size:14px}
+td,th{text-align:center;padding:3px 5px;border-bottom:1px solid #dce4e0}
+th{font-size:12px;color:var(--muted);font-weight:650}
+td:first-child,th:first-child{text-align:left}
+tr:last-child td{border:0}
+tr.sel td{background:var(--mint)}
+.range{display:grid;gap:3px}
+.range .row label{font-size:14px;font-weight:650}
+output{font-weight:700;color:var(--jade)}
+input[type=range]{width:100%;margin:0;accent-color:var(--jade);height:26px;cursor:pointer}
+.quiet{font-size:12px;padding:3px 8px;background:transparent}
+.primary{color:white;background:var(--jade);border-color:var(--jade);padding:10px 17px}
+.primary:hover{background:#004c45}
+.controls{gap:6px}
+.controls span{font-size:13px;color:var(--muted)}
+.controls button:disabled{opacity:.45;cursor:default}
+footer{margin-top:18px;padding-top:13px;border-top:1px solid var(--rule)}
+svg{width:100%;height:auto;display:block}
+svg text{font-family:system-ui,sans-serif;fill:var(--ink)}
+svg .click{cursor:pointer}
+.formula{font:17px/1.6 Georgia,serif;overflow-wrap:anywhere}
+.caps{font:600 12px system-ui,sans-serif;color:var(--muted);margin-bottom:2px}
+.symbol{font:italic 1.08em Georgia,serif;color:var(--jade);border:0;border-bottom:1px dotted var(--jade);background:none;padding:0 2px;border-radius:0}
+.symbol:hover{background:none}
+#math{max-width:720px;width:92%;border:1px solid var(--rule);padding:22px;border-radius:14px;color:var(--ink)}
+#math::backdrop{background:#142f446b}
+#math .row{position:sticky;top:-22px;background:white;z-index:2;padding:10px 0}
+dl{margin:0}dt{color:var(--jade);font-weight:bold;margin:13px 0 3px}
+dd{margin:0;font-size:15px;padding-bottom:12px;border-bottom:1px solid var(--rule)}
+dl div.mark{background:var(--mint);padding:5px 10px;border-radius:6px}
+.pills{font-size:13px;font-weight:600;color:var(--muted);display:flex;flex-wrap:wrap;gap:6px}
+.pills span{border-radius:5px;background:white;border:1px solid var(--rule);padding:3px 8px}
+details{font-size:14px}
+summary{cursor:pointer;color:var(--jade);font-weight:650}
+details[open] summary{margin-bottom:6px}
+.matrix{font:14px ui-monospace,monospace;overflow-x:auto;white-space:nowrap;padding:6px 8px;background:var(--shade);border-radius:6px}
+.scroll{overflow-x:auto}
+@media(max-width:820px){
+ .grid{grid-template-columns:1fr}
+ #explain{border-left:0;border-top:1px solid var(--rule)}
+ #lab,#explain{padding:16px}
+ main{max-width:620px}
+ nav{grid-template-columns:repeat(7,1fr);gap:3px;margin:8px 0 14px}
+ nav button{font-size:12px}
+ nav i{display:block;font-size:14px}
+}
+@media(max-width:485px){
+ .brand{letter-spacing:.05em;max-width:150px;line-height:1.3;font-size:11px}
+ .logo{display:none}
+ header{gap:5px;padding-bottom:10px}
+ header button{font-size:13px;padding:6px 8px}
+ .actions{gap:5px}
+ nav button span{display:none}
+ nav button{text-align:center}
+ nav i{margin:0}
+ #lab,#explain{padding:12px;gap:11px}
+ #lead{font-size:15px}
+ .formula{font-size:16px}
+ .controls button{font-size:13px;padding:9px}
+ .controls span{font-size:11px}
+ .theorem{font-size:15px;padding:12px}
+}
+.picker{display:block;margin:0 0 8px;font-size:14px}
+.picker select{font:inherit;padding:6px 8px;min-height:36px}
+
+</style>
+<main>
+<header><div class="brand"><span class="logo"><b></b><b></b><b></b></span>Matching strata and integral models</div>
+<div class="actions"><button data-act="reset">Reset</button><button data-act="glossary">Symbols &amp; words</button></div></header>
+<nav aria-label="Walkthrough steps"></nav>
+<h1 id="title" tabindex="-1"></h1>
+<p id="lead"></p>
+<div class="grid">
+<section id="lab" aria-label="Experiment"></section>
+<section id="explain" aria-label="What it shows"></section>
+</div>
+<div class="controls"><button id="back" data-act="prev">← Back</button><span id="page"></span><button class="primary" id="next" data-act="next"></button></div>
+<footer><span>A walkthrough of <i>The Positive Orthogonal Grassmannian I: Matching Strata, Frobenius Splittings and Rational Singularities</i> (December 15, 2026). The paper presents its own results as proof candidates; statements marked “cited” come from the literature. The counts and rational examples use exact arithmetic. Circle coordinates and decimal readouts are approximate. The examples for <i>n</i> = 2 and 3 illustrate the statements and do not prove them for general <i>n</i>.</span></footer>
+</main>
+<dialog id="math" aria-labelledby="gloss"><div class="row"><h2 id="gloss">Symbols &amp; words</h2><button data-act="close">Close ×</button></div><dl></dl></dialog>
+<noscript>This walkthrough needs JavaScript.</noscript>
+<script type="application/json" id="data">{"blocks":{"noncrossing":[{"key":"12 34 56","on_standard_chart":1,"per_family":[4,4],"points":[{"chart":["0","0","0"],"parity":0,"signs":[1,1,1]},{"chart":null,"parity":1,"signs":[1,1,-1]},{"chart":null,"parity":1,"signs":[1,-1,1]},{"chart":null,"parity":0,"signs":[1,-1,-1]},{"chart":null,"parity":1,"signs":[-1,1,1]},{"chart":null,"parity":0,"signs":[-1,1,-1]},{"chart":null,"parity":0,"signs":[-1,-1,1]},{"chart":null,"parity":1,"signs":[-1,-1,-1]}]},{"key":"12 36 45","on_standard_chart":2,"per_family":[4,4],"points":[{"chart":null,"parity":1,"signs":[1,1,1]},{"chart":["0","0","-1"],"parity":0,"signs":[1,1,-1]},{"chart":["0","0","1"],"parity":0,"signs":[1,-1,1]},{"chart":null,"parity":1,"signs":[1,-1,-1]},{"chart":null,"parity":0,"signs":[-1,1,1]},{"chart":null,"parity":1,"signs":[-1,1,-1]},{"chart":null,"parity":1,"signs":[-1,-1,1]},{"chart":null,"parity":0,"signs":[-1,-1,-1]}]},{"key":"14 23 56","on_standard_chart":2,"per_family":[4,4],"points":[{"chart":null,"parity":1,"signs":[1,1,1]},{"chart":null,"parity":0,"signs":[1,1,-1]},{"chart":["-1","0","0"],"parity":0,"signs":[1,-1,1]},{"chart":null,"parity":1,"signs":[1,-1,-1]},{"chart":["1","0","0"],"parity":0,"signs":[-1,1,1]},{"chart":null,"parity":1,"signs":[-1,1,-1]},{"chart":null,"parity":1,"signs":[-1,-1,1]},{"chart":null,"parity":0,"signs":[-1,-1,-1]}]},{"key":"16 23 45","on_standard_chart":4,"per_family":[4,4],"points":[{"chart":["1","-1","1"],"parity":0,"signs":[1,1,1]},{"chart":null,"parity":1,"signs":[1,1,-1]},{"chart":null,"parity":1,"signs":[1,-1,1]},{"chart":["-1","-1","-1"],"parity":0,"signs":[1,-1,-1]},{"chart":null,"parity":1,"signs":[-1,1,1]},{"chart":["1","1","-1"],"parity":0,"signs":[-1,1,-1]},{"chart":["-1","1","1"],"parity":0,"signs":[-1,-1,1]},{"chart":null,"parity":1,"signs":[-1,-1,-1]}]},{"key":"16 25 34","on_standard_chart":2,"per_family":[4,4],"points":[{"chart":null,"parity":1,"signs":[1,1,1]},{"chart":null,"parity":0,"signs":[1,1,-1]},{"chart":["0","-1","0"],"parity":0,"signs":[1,-1,1]},{"chart":null,"parity":1,"signs":[1,-1,-1]},{"chart":["0","1","0"],"parity":0,"signs":[-1,1,1]},{"chart":null,"parity":1,"signs":[-1,1,-1]},{"chart":null,"parity":1,"signs":[-1,-1,1]},{"chart":null,"parity":0,"signs":[-1,-1,-1]}]}]},"integral":{"example":{"idempotent_html":"(1 + <i>s</i><sub>12</sub><i>a</i><sub>12</sub>)(1 + <i>s</i><sub>13</sub><i>a</i><sub>13</sub>)(1 + <i>s</i><sub>23</sub><i>a</i><sub>23</sub>) / 8","idempotents":[{"point":[-1,-1,-1],"values":[1,0,0,0]},{"point":[-1,1,1],"values":[0,1,0,0]},{"point":[1,-1,1],"values":[0,0,1,0]},{"point":[1,1,-1],"values":[0,0,0,1]}],"key":"16 23 45","points":[[-1,-1,-1],[-1,1,1],[1,-1,1],[1,1,-1]],"product_over_Z_half":true,"quotient_dims":{"3":4,"5":4,"7":4,"Q":4}},"obstruction":[{"chart_multiplier_degree":6,"degree":4,"p":3,"required":8},{"chart_multiplier_degree":12,"degree":8,"p":5,"required":16},{"chart_multiplier_degree":18,"degree":12,"p":7,"required":24},{"chart_multiplier_degree":30,"degree":20,"p":11,"required":40},{"chart_multiplier_degree":36,"degree":24,"p":13,"required":48}],"primes":[3,5,7],"rows":[{"branches_per_family":1,"comaximal":true,"compatible":{"3":true,"5":true,"7":true},"components":[["(whole chart)"]],"groebner":[],"integral_gb":true,"key":"14 25 36","n_gens":0,"radical_Q":true,"visible":1,"xing":3},{"branches_per_family":1,"comaximal":true,"compatible":{"3":true,"5":true,"7":true},"components":[["<i>a</i><sub>12</sub><i>a</i><sub>23</sub> + <i>a</i><sub>13</sub> = 0"]],"groebner":["<i>a</i><sub>12</sub><i>a</i><sub>23</sub> + <i>a</i><sub>13</sub>"],"integral_gb":true,"key":"13 25 46","n_gens":1,"radical_Q":true,"visible":1,"xing":2},{"branches_per_family":1,"comaximal":true,"compatible":{"3":true,"5":true,"7":true},"components":[["<i>a</i><sub>13</sub><i>a</i><sub>23</sub> + <i>a</i><sub>12</sub> = 0"]],"groebner":["<i>a</i><sub>13</sub><i>a</i><sub>23</sub> + <i>a</i><sub>12</sub>"],"integral_gb":true,"key":"14 26 35","n_gens":1,"radical_Q":true,"visible":1,"xing":2},{"branches_per_family":1,"comaximal":true,"compatible":{"3":true,"5":true,"7":true},"components":[["<i>a</i><sub>12</sub><i>a</i><sub>13</sub> + <i>a</i><sub>23</sub> = 0"]],"groebner":["<i>a</i><sub>12</sub><i>a</i><sub>13</sub> + <i>a</i><sub>23</sub>"],"integral_gb":true,"key":"15 24 36","n_gens":1,"radical_Q":true,"visible":1,"xing":2},{"branches_per_family":2,"comaximal":true,"compatible":{"3":true,"5":true,"7":true},"components":[["<i>a</i><sub>12</sub> = 0","<i>a</i><sub>13</sub> = 0"]],"groebner":["<i>a</i><sub>12</sub>","<i>a</i><sub>13</sub>"],"integral_gb":true,"key":"12 35 46","n_gens":4,"radical_Q":true,"visible":1,"xing":1},{"branches_per_family":2,"comaximal":true,"compatible":{"3":true,"5":true,"7":true},"components":[["<i>a</i><sub>13</sub> = 0","<i>a</i><sub>23</sub> = 0"]],"groebner":["<i>a</i><sub>13</sub>","<i>a</i><sub>23</sub>"],"integral_gb":true,"key":"13 24 56","n_gens":4,"radical_Q":true,"visible":1,"xing":1},{"branches_per_family":2,"comaximal":true,"compatible":{"3":true,"5":true,"7":true},"components":[["<i>a</i><sub>12</sub> + <i>a</i><sub>13</sub> = 0","<i>a</i><sub>23</sub> \u2212 1 = 0"],["<i>a</i><sub>12</sub> \u2212 <i>a</i><sub>13</sub> = 0","<i>a</i><sub>23</sub> + 1 = 0"]],"groebner":["<i>a</i><sub>12</sub><sup>2</sup> \u2212 <i>a</i><sub>13</sub><sup>2</sup>","<i>a</i><sub>12</sub><i>a</i><sub>23</sub> + <i>a</i><sub>13</sub>","<i>a</i><sub>13</sub><i>a</i><sub>23</sub> + <i>a</i><sub>12</sub>","<i>a</i><sub>23</sub><sup>2</sup> \u2212 1"],"integral_gb":true,"key":"13 26 45","n_gens":4,"radical_Q":true,"visible":2,"xing":1},{"branches_per_family":2,"comaximal":true,"compatible":{"3":true,"5":true,"7":true},"components":[["<i>a</i><sub>12</sub> \u2212 1 = 0","<i>a</i><sub>13</sub> + <i>a</i><sub>23</sub> = 0"],["<i>a</i><sub>12</sub> + 1 = 0","<i>a</i><sub>13</sub> \u2212 <i>a</i><sub>23</sub> = 0"]],"groebner":["<i>a</i><sub>12</sub><sup>2</sup> \u2212 1","<i>a</i><sub>12</sub><i>a</i><sub>13</sub> + <i>a</i><sub>23</sub>","<i>a</i><sub>13</sub><sup>2</sup> \u2212 <i>a</i><sub>23</sub><sup>2</sup>","<i>a</i><sub>12</sub><i>a</i><sub>23</sub> + <i>a</i><sub>13</sub>"],"integral_gb":true,"key":"15 23 46","n_gens":4,"radical_Q":true,"visible":2,"xing":1},{"branches_per_family":2,"comaximal":true,"compatible":{"3":true,"5":true,"7":true},"components":[["<i>a</i><sub>12</sub> = 0","<i>a</i><sub>23</sub> = 0"]],"groebner":["<i>a</i><sub>12</sub>","<i>a</i><sub>23</sub>"],"integral_gb":true,"key":"15 26 34","n_gens":4,"radical_Q":true,"visible":1,"xing":1},{"branches_per_family":2,"comaximal":true,"compatible":{"3":true,"5":true,"7":true},"components":[["<i>a</i><sub>12</sub> + <i>a</i><sub>23</sub> = 0","<i>a</i><sub>13</sub> \u2212 1 = 0"],["<i>a</i><sub>12</sub> \u2212 <i>a</i><sub>23</sub> = 0","<i>a</i><sub>13</sub> + 1 = 0"]],"groebner":["<i>a</i><sub>12</sub><sup>2</sup> \u2212 <i>a</i><sub>23</sub><sup>2</sup>","<i>a</i><sub>12</sub><i>a</i><sub>13</sub> + <i>a</i><sub>23</sub>","<i>a</i><sub>13</sub><sup>2</sup> \u2212 1","<i>a</i><sub>13</sub><i>a</i><sub>23</sub> + <i>a</i><sub>12</sub>"],"integral_gb":true,"key":"16 24 35","n_gens":4,"radical_Q":true,"visible":2,"xing":1},{"branches_per_family":4,"comaximal":true,"compatible":{"3":true,"5":true,"7":true},"components":[["<i>a</i><sub>12</sub> = 0","<i>a</i><sub>13</sub> = 0","<i>a</i><sub>23</sub> = 0"]],"groebner":["<i>a</i><sub>12</sub>","<i>a</i><sub>13</sub>","<i>a</i><sub>23</sub>"],"integral_gb":true,"key":"12 34 56","n_gens":6,"radical_Q":true,"visible":1,"xing":0},{"branches_per_family":4,"comaximal":true,"compatible":{"3":true,"5":true,"7":true},"components":[["<i>a</i><sub>12</sub> = 0","<i>a</i><sub>13</sub> = 0","<i>a</i><sub>23</sub> \u2212 1 = 0"],["<i>a</i><sub>12</sub> = 0","<i>a</i><sub>13</sub> = 0","<i>a</i><sub>23</sub> + 1 = 0"]],"groebner":["<i>a</i><sub>23</sub><sup>2</sup> \u2212 1","<i>a</i><sub>12</sub>","<i>a</i><sub>13</sub>"],"integral_gb":true,"key":"12 36 45","n_gens":6,"radical_Q":true,"visible":2,"xing":0},{"branches_per_family":4,"comaximal":true,"compatible":{"3":true,"5":true,"7":true},"components":[["<i>a</i><sub>12</sub> \u2212 1 = 0","<i>a</i><sub>13</sub> = 0","<i>a</i><sub>23</sub> = 0"],["<i>a</i><sub>12</sub> + 1 = 0","<i>a</i><sub>13</sub> = 0","<i>a</i><sub>23</sub> = 0"]],"groebner":["<i>a</i><sub>12</sub><sup>2</sup> \u2212 1","<i>a</i><sub>13</sub>","<i>a</i><sub>23</sub>"],"integral_gb":true,"key":"14 23 56","n_gens":6,"radical_Q":true,"visible":2,"xing":0},{"branches_per_family":4,"comaximal":true,"compatible":{"3":true,"5":true,"7":true},"components":[["<i>a</i><sub>12</sub> \u2212 1 = 0","<i>a</i><sub>13</sub> + 1 = 0","<i>a</i><sub>23</sub> \u2212 1 = 0"],["<i>a</i><sub>12</sub> \u2212 1 = 0","<i>a</i><sub>13</sub> \u2212 1 = 0","<i>a</i><sub>23</sub> + 1 = 0"],["<i>a</i><sub>12</sub> + 1 = 0","<i>a</i><sub>13</sub> \u2212 1 = 0","<i>a</i><sub>23</sub> \u2212 1 = 0"],["<i>a</i><sub>12</sub> + 1 = 0","<i>a</i><sub>13</sub> + 1 = 0","<i>a</i><sub>23</sub> + 1 = 0"]],"groebner":["<i>a</i><sub>12</sub><sup>2</sup> \u2212 1","<i>a</i><sub>12</sub><i>a</i><sub>13</sub> + <i>a</i><sub>23</sub>","<i>a</i><sub>13</sub><sup>2</sup> \u2212 1","<i>a</i><sub>12</sub><i>a</i><sub>23</sub> + <i>a</i><sub>13</sub>","<i>a</i><sub>13</sub><i>a</i><sub>23</sub> + <i>a</i><sub>12</sub>","<i>a</i><sub>23</sub><sup>2</sup> \u2212 1"],"integral_gb":true,"key":"16 23 45","n_gens":6,"radical_Q":true,"visible":4,"xing":0},{"branches_per_family":4,"comaximal":true,"compatible":{"3":true,"5":true,"7":true},"components":[["<i>a</i><sub>12</sub> = 0","<i>a</i><sub>13</sub> \u2212 1 = 0","<i>a</i><sub>23</sub> = 0"],["<i>a</i><sub>12</sub> = 0","<i>a</i><sub>13</sub> + 1 = 0","<i>a</i><sub>23</sub> = 0"]],"groebner":["<i>a</i><sub>13</sub><sup>2</sup> \u2212 1","<i>a</i><sub>12</sub>","<i>a</i><sub>23</sub>"],"integral_gb":true,"key":"16 25 34","n_gens":6,"radical_Q":true,"visible":2,"xing":0}]},"minors":{"F":[{"factor":"-2*(a12*a23 + a13)","html":"\u22122<i>a</i><sub>12</sub><i>a</i><sub>23</sub> \u2212 2<i>a</i><sub>13</sub>","interval":[1,2,3],"j":1,"normalized_html":"<i>a</i><sub>12</sub><i>a</i><sub>23</sub> + <i>a</i><sub>13</sub>","p":1},{"factor":"2*(a12*a13 + a23)","html":"2<i>a</i><sub>12</sub><i>a</i><sub>13</sub> + 2<i>a</i><sub>23</sub>","interval":[2,3,4],"j":2,"normalized_html":"\u2212<i>a</i><sub>12</sub><i>a</i><sub>13</sub> \u2212 <i>a</i><sub>23</sub>","p":1},{"factor":"2*(a12 + a13*a23)","html":"2<i>a</i><sub>13</sub><i>a</i><sub>23</sub> + 2<i>a</i><sub>12</sub>","interval":[3,4,5],"j":3,"normalized_html":"\u2212<i>a</i><sub>13</sub><i>a</i><sub>23</sub> \u2212 <i>a</i><sub>12</sub>","p":1}],"N":3,"S_factor":"-8*(a12 + a13*a23)*(a12*a13 + a23)*(a12*a23 + a13)","S_html":"\u22128<i>a</i><sub>12</sub><sup>2</sup><i>a</i><sub>13</sub><sup>2</sup><i>a</i><sub>23</sub><sup>2</sup> \u2212 8<i>a</i><sub>12</sub><sup>3</sup><i>a</i><sub>13</sub><i>a</i><sub>23</sub> \u2212 8<i>a</i><sub>12</sub><i>a</i><sub>13</sub><sup>3</sup><i>a</i><sub>23</sub> \u2212 8<i>a</i><sub>12</sub><i>a</i><sub>13</sub><i>a</i><sub>23</sub><sup>3</sup> \u2212 8<i>a</i><sub>12</sub><sup>2</sup><i>a</i><sub>13</sub><sup>2</sup> \u2212 8<i>a</i><sub>12</sub><sup>2</sup><i>a</i><sub>23</sub><sup>2</sup> \u2212 8<i>a</i><sub>13</sub><sup>2</sup><i>a</i><sub>23</sub><sup>2</sup> \u2212 8<i>a</i><sub>12</sub><i>a</i><sub>13</sub><i>a</i><sub>23</sub>","S_terms":[[[3,1,1],-8],[[2,2,2],-8],[[2,2,0],-8],[[2,0,2],-8],[[1,3,1],-8],[[1,1,3],-8],[[1,1,1],-8],[[0,2,2],-8]],"degree_range":[3,6],"pair_total":3,"profile_ok":true,"profiles":[[4,4,2],[4,4,4],[4,2,2],[2,4,2],[4,2,4],[2,4,4],[2,2,2],[2,2,4]],"traces":[{"hist":[8,12,6,1],"hits":[[[2,2,2],"64",1]],"max_degree":12,"max_exponent":6,"min_degree":6,"p":3,"terms":27},{"hist":[64,48,12,1],"hits":[[[4,4,4],"4096",1]],"max_degree":24,"max_exponent":12,"min_degree":12,"p":5,"terms":125},{"hist":[216,108,18,1],"hits":[[[6,6,6],"262144",1]],"max_degree":36,"max_exponent":18,"min_degree":18,"p":7,"terms":343},{"hist":[1000,300,30,1],"hits":[[[10,10,10],"1073741824",1]],"max_degree":60,"max_exponent":30,"min_degree":30,"p":11,"terms":1331},{"hist":[1728,432,36,1],"hits":[[[12,12,12],"68719476736",1]],"max_degree":72,"max_exponent":36,"min_degree":36,"p":13,"terms":2197}],"vertex_coefficient":-8},"og24":{"chart_matches":true,"formulas":{"12":"2*u*v","13":"u**2 + v**2","14":"(u - v)*(u + v)","23":"(u - v)*(u + v)","24":"u**2 + v**2","34":"2*u*v"},"ising_edge_a_equals_t":true,"isotropic":true,"other_points_have_negative":true,"positive_open_arc":true,"sets":["12","13","14","23","24","34"],"special":[{"a":"0","matching":"12 34","phi":0},{"a":"1","matching":"14 23","phi":45},{"a":"infinity","matching":"12 34","phi":90},{"a":"-1","matching":"14 23","phi":135}]},"paper":{"date":"December 15, 2026","pages":49,"title":"The Positive Orthogonal Grassmannian I: Matching Strata, Frobenius Splittings and Rational Singularities"},"poset":{"branches_total":36,"covers":27,"diamonds":18,"drops_odd":true,"matchings":[{"below":15,"blocks":[[[1,4],[2,5],[3,6]]],"branches":1,"chords":[[1,4],[2,5],[3,6]],"coatoms":["13 25 46","14 26 35","15 24 36"],"key":"14 25 36","nbases":20,"nblocks":1,"necklace":["123","234","345","456","156","126"],"nonbases":[],"resolutions":[{"drop":3,"pair":["14","25"],"to":"12 36 45"},{"drop":1,"pair":["14","25"],"to":"15 24 36"},{"drop":1,"pair":["14","36"],"to":"13 25 46"},{"drop":3,"pair":["14","36"],"to":"16 25 34"},{"drop":3,"pair":["25","36"],"to":"14 23 56"},{"drop":1,"pair":["25","36"],"to":"14 26 35"}],"xing":3},{"below":9,"blocks":[[[1,3],[2,5],[4,6]]],"branches":1,"chords":[[1,3],[2,5],[4,6]],"coatoms":["12 35 46","13 24 56","13 26 45","15 23 46"],"key":"13 25 46","nbases":18,"nblocks":1,"necklace":["124","234","345","145","156","126"],"nonbases":["123","456"],"resolutions":[{"drop":1,"pair":["13","25"],"to":"12 35 46"},{"drop":1,"pair":["13","25"],"to":"15 23 46"},{"drop":1,"pair":["25","46"],"to":"13 24 56"},{"drop":1,"pair":["25","46"],"to":"13 26 45"}],"xing":2},{"below":9,"blocks":[[[1,4],[2,6],[3,5]]],"branches":1,"chords":[[1,4],[2,6],[3,5]],"coatoms":["12 35 46","13 26 45","15 26 34","16 24 35"],"key":"14 26 35","nbases":18,"nblocks":1,"necklace":["123","234","346","456","156","136"],"nonbases":["126","345"],"resolutions":[{"drop":1,"pair":["14","26"],"to":"12 35 46"},{"drop":1,"pair":["14","26"],"to":"16 24 35"},{"drop":1,"pair":["14","35"],"to":"13 26 45"},{"drop":1,"pair":["14","35"],"to":"15 26 34"}],"xing":2},{"below":9,"blocks":[[[1,5],[2,4],[3,6]]],"branches":1,"chords":[[1,5],[2,4],[3,6]],"coatoms":["13 24 56","15 23 46","15 26 34","16 24 35"],"key":"15 24 36","nbases":18,"nblocks":1,"necklace":["123","235","345","456","256","126"],"nonbases":["156","234"],"resolutions":[{"drop":1,"pair":["15","36"],"to":"13 24 56"},{"drop":1,"pair":["15","36"],"to":"16 24 35"},{"drop":1,"pair":["24","36"],"to":"15 23 46"},{"drop":1,"pair":["24","36"],"to":"15 26 34"}],"xing":2},{"below":3,"blocks":[[[1,2]],[[3,5],[4,6]]],"branches":2,"chords":[[1,2],[3,5],[4,6]],"coatoms":["12 34 56","12 36 45"],"key":"12 35 46","nbases":12,"nblocks":2,"necklace":["134","234","134","145","156","136"],"nonbases":["123","124","125","126","345","346","356","456"],"resolutions":[{"drop":1,"pair":["35","46"],"to":"12 34 56"},{"drop":1,"pair":["35","46"],"to":"12 36 45"}],"xing":1},{"below":3,"blocks":[[[1,3],[2,4]],[[5,6]]],"branches":2,"chords":[[1,3],[2,4],[5,6]],"coatoms":["12 34 56","14 23 56"],"key":"13 24 56","nbases":12,"nblocks":2,"necklace":["125","235","345","145","125","126"],"nonbases":["123","124","134","156","234","256","356","456"],"resolutions":[{"drop":1,"pair":["13","24"],"to":"12 34 56"},{"drop":1,"pair":["13","24"],"to":"14 23 56"}],"xing":1},{"below":3,"blocks":[[[1,3],[2,6]],[[4,5]]],"branches":2,"chords":[[1,3],[2,6],[4,5]],"coatoms":["12 36 45","16 23 45"],"key":"13 26 45","nbases":12,"nblocks":2,"necklace":["124","234","346","146","156","146"],"nonbases":["123","126","136","145","236","245","345","456"],"resolutions":[{"drop":1,"pair":["13","26"],"to":"12 36 45"},{"drop":1,"pair":["13","26"],"to":"16 23 45"}],"xing":1},{"below":3,"blocks":[[[1,5],[4,6]],[[2,3]]],"branches":2,"chords":[[1,5],[2,3],[4,6]],"coatoms":["14 23 56","16 23 45"],"key":"15 23 46","nbases":12,"nblocks":2,"necklace":["124","245","345","245","256","126"],"nonbases":["123","145","146","156","234","235","236","456"],"resolutions":[{"drop":1,"pair":["15","46"],"to":"14 23 56"},{"drop":1,"pair":["15","46"],"to":"16 23 45"}],"xing":1},{"below":3,"blocks":[[[1,5],[2,6]],[[3,4]]],"branches":2,"chords":[[1,5],[2,6],[3,4]],"coatoms":["12 34 56","16 25 34"],"key":"15 26 34","nbases":12,"nblocks":2,"necklace":["123","235","356","456","356","136"],"nonbases":["125","126","134","156","234","256","345","346"],"resolutions":[{"drop":1,"pair":["15","26"],"to":"12 34 56"},{"drop":1,"pair":["15","26"],"to":"16 25 34"}],"xing":1},{"below":3,"blocks":[[[1,6]],[[2,4],[3,5]]],"branches":2,"chords":[[1,6],[2,4],[3,5]],"coatoms":["16 23 45","16 25 34"],"key":"16 24 35","nbases":12,"nblocks":2,"necklace":["123","236","346","456","256","236"],"nonbases":["126","136","146","156","234","235","245","345"],"resolutions":[{"drop":1,"pair":["24","35"],"to":"16 23 45"},{"drop":1,"pair":["24","35"],"to":"16 25 34"}],"xing":1},{"below":1,"blocks":[[[1,2]],[[3,4]],[[5,6]]],"branches":4,"chords":[[1,2],[3,4],[5,6]],"coatoms":[],"key":"12 34 56","nbases":8,"nblocks":3,"necklace":["135","235","135","145","135","136"],"nonbases":["123","124","125","126","134","156","234","256","345","346","356","456"],"resolutions":[],"xing":0},{"below":1,"blocks":[[[1,2]],[[3,6]],[[4,5]]],"branches":4,"chords":[[1,2],[3,6],[4,5]],"coatoms":[],"key":"12 36 45","nbases":8,"nblocks":3,"necklace":["134","234","134","146","156","146"],"nonbases":["123","124","125","126","136","145","236","245","345","346","356","456"],"resolutions":[],"xing":0},{"below":1,"blocks":[[[1,4]],[[2,3]],[[5,6]]],"branches":4,"chords":[[1,4],[2,3],[5,6]],"coatoms":[],"key":"14 23 56","nbases":8,"nblocks":3,"necklace":["125","245","345","245","125","126"],"nonbases":["123","124","134","145","146","156","234","235","236","256","356","456"],"resolutions":[],"xing":0},{"below":1,"blocks":[[[1,6]],[[2,3]],[[4,5]]],"branches":4,"chords":[[1,6],[2,3],[4,5]],"coatoms":[],"key":"16 23 45","nbases":8,"nblocks":3,"necklace":["124","246","346","246","256","246"],"nonbases":["123","126","136","145","146","156","234","235","236","245","345","456"],"resolutions":[],"xing":0},{"below":1,"blocks":[[[1,6]],[[2,5]],[[3,4]]],"branches":4,"chords":[[1,6],[2,5],[3,4]],"coatoms":[],"key":"16 25 34","nbases":8,"nblocks":3,"necklace":["123","236","356","456","356","236"],"nonbases":["125","126","134","136","146","156","234","235","245","256","345","346"],"resolutions":[],"xing":0}],"rank_sizes":[5,6,3,1],"rank_two_intervals":18},"poset2":{"branches_total":5,"covers":2,"diamonds":0,"drops_odd":true,"matchings":[{"below":3,"blocks":[[[1,3],[2,4]]],"branches":1,"chords":[[1,3],[2,4]],"coatoms":["12 34","14 23"],"key":"13 24","nbases":6,"nblocks":1,"necklace":["12","23","34","14"],"nonbases":[],"resolutions":[{"drop":1,"pair":["13","24"],"to":"12 34"},{"drop":1,"pair":["13","24"],"to":"14 23"}],"xing":1},{"below":1,"blocks":[[[1,2]],[[3,4]]],"branches":2,"chords":[[1,2],[3,4]],"coatoms":[],"key":"12 34","nbases":4,"nblocks":2,"necklace":["13","23","13","14"],"nonbases":["12","34"],"resolutions":[],"xing":0},{"below":1,"blocks":[[[1,4]],[[2,3]]],"branches":2,"chords":[[1,4],[2,3]],"coatoms":[],"key":"14 23","nbases":4,"nblocks":2,"necklace":["12","24","34","24"],"nonbases":["14","23"],"resolutions":[],"xing":0}],"rank_sizes":[2,1],"rank_two_intervals":0},"triangle":{"closed_nonnegative":true,"coatoms_of_top":["13 25 46","14 26 35","15 24 36"],"cycle_rank":1,"deck":[{"inverse":["2","4","100/73"],"t":[50,25,73],"x":{"12":"182/291","13":"164/291","23":"76/97"}},{"inverse":["5","10/3","5/2"],"t":[20,30,40],"x":{"12":"5/16","13":"95/256","23":"115/256"}},{"inverse":["100/99","100","2"],"t":[99,1,50],"x":{"12":"100/101","13":"100/199","23":"10198/20099"}}],"deck_order":2,"faces":[{"edge":"12","kind":"deletion","matching":"14 26 35","value":0,"xing":2},{"edge":"12","kind":"contraction","matching":"15 23 46","value":1,"xing":1},{"edge":"13","kind":"deletion","matching":"13 25 46","value":0,"xing":2},{"edge":"13","kind":"contraction","matching":"16 24 35","value":1,"xing":1},{"edge":"23","kind":"deletion","matching":"15 24 36","value":0,"xing":2},{"edge":"23","kind":"contraction","matching":"13 26 45","value":1,"xing":1}],"interior_positive":true,"internal_vertices":0,"n_grid":343,"n_interior":125,"nonreduced_faces":3,"reached":["12 34 56","12 35 46","12 36 45","13 24 56","13 25 46","13 26 45","14 23 56","14 25 36","14 26 35","15 23 46","15 24 36","15 26 34","16 23 45","16 24 35","16 25 34"],"reduced_faces":3,"sets":["123","124","125","126","134","135","136","145","146","156","234","235","236","245","246","256","345","346","356","456"]}}</script>
+<script>
+'use strict';
+const D = JSON.parse(document.getElementById('data').textContent);
+const $ = s => document.querySelector(s);
+
+// ------------------------------------------------------------ exact rationals
+function gcd(a, b) { a = a < 0n ? -a : a; b = b < 0n ? -b : b; while (b) { [a, b] = [b, a % b]; } return a; }
+class Q {
+  constructor(n, d = 1n) {
+    n = BigInt(n); d = BigInt(d);
+    if (d === 0n) throw Error('division by zero');
+    if (d < 0n) { n = -n; d = -d; }
+    const g = gcd(n, d) || 1n; this.n = n / g; this.d = d / g;
+  }
+  add(o) { return new Q(this.n * o.d + o.n * this.d, this.d * o.d); }
+  sub(o) { return new Q(this.n * o.d - o.n * this.d, this.d * o.d); }
+  mul(o) { return new Q(this.n * o.n, this.d * o.d); }
+  div(o) { return new Q(this.n * o.d, this.d * o.n); }
+  neg() { return new Q(-this.n, this.d); }
+  isZero() { return this.n === 0n; }
+  num() { return Number(this.n) / Number(this.d); }
+  toString() { return this.d === 1n ? `${this.n}` : `${this.n}/${this.d}`; }
+}
+const ZERO = new Q(0), ONE = new Q(1), TWO = new Q(2);
+function det3m(m) {
+  const [a, b, c] = m;
+  return a[0].mul(b[1].mul(c[2]).sub(b[2].mul(c[1])))
+    .sub(a[1].mul(b[0].mul(c[2]).sub(b[2].mul(c[0]))))
+    .add(a[2].mul(b[0].mul(c[1]).sub(b[1].mul(c[0]))));
+}
+function inv3(m) {
+  const d = det3m(m), r = [[], [], []];
+  for (let i = 0; i < 3; i++) for (let j = 0; j < 3; j++) {
+    const minor = m.filter((_, k) => k !== j).map(row => row.filter((_, l) => l !== i));
+    const c = minor[0][0].mul(minor[1][1]).sub(minor[0][1].mul(minor[1][0]));
+    r[i][j] = ((i + j) % 2 ? c.neg() : c).div(d);
+  }
+  return r;
+}
+const matmul = (A, B) => A.map(row => B[0].map((_, j) => row.reduce((s, a, k) => s.add(a.mul(B[k][j])), ZERO)));
+function rankQ(rows) {
+  const M = rows.map(r => r.slice()); let rk = 0;
+  for (let c = 0; c < M[0].length; c++) {
+    const p = M.findIndex((r, i) => i >= rk && !r[c].isZero());
+    if (p < 0) continue;
+    [M[rk], M[p]] = [M[p], M[rk]];
+    for (let i = 0; i < M.length; i++) if (i !== rk && !M[i][c].isZero()) {
+      const f = M[i][c].div(M[rk][c]); M[i] = M[i].map((x, k) => x.sub(f.mul(M[rk][k])));
+    }
+    rk++;
+  }
+  return rk;
+}
+
+// ------------------------------------------------------------ combinatorics
+const M3 = D.poset.matchings, M2 = D.poset2.matchings;
+const byKey = Object.fromEntries(M3.map(r => [r.key, r]));
+const parse = k => k.split(' ').map(c => [+c[0], +c[1]]);
+const crosses = ([a, b], [c, d]) => (a < c && c < b && b < d) || (c < a && a < d && d < b);
+function xingOf(ch) { let s = 0; for (let i = 0; i < ch.length; i++) for (let j = i + 1; j < ch.length; j++) s += crosses(ch[i], ch[j]); return s; }
+const keyOf = ch => ch.map(c => [...c].sort((a, b) => a - b)).sort((p, q) => p[0] - q[0] || p[1] - q[1]).map(c => c.join('')).join(' ');
+function resolve(key) {
+  const ch = parse(key), out = [];
+  for (let i = 0; i < ch.length; i++) for (let j = i + 1; j < ch.length; j++) {
+    if (!crosses(ch[i], ch[j])) continue;
+    const [x, y, z, w] = [...ch[i], ...ch[j]].sort((a, b) => a - b);
+    const rest = ch.filter((_, k) => k !== i && k !== j);
+    for (const nw of [[[x, y], [z, w]], [[x, w], [y, z]]]) {
+      const k = keyOf([...rest, ...nw]);
+      out.push({ pair: [ch[i].join(''), ch[j].join('')], to: k, drop: xingOf(ch) - xingOf(parse(k)) });
+    }
+  }
+  return out;
+}
+// open matching stratum from the zero pattern of the Plucker coordinates
+function matchingOf(zero, sets, table) {
+  const idx = Object.fromEntries(sets.map((s, i) => [s, i]));
+  return table.filter(r => r.nonbases.every(s => zero[idx[s]]) && r.necklace.every(s => !zero[idx[s]])).map(r => r.key);
+}
+
+// ------------------------------------------------------------ the computations
+function og24(k) {               // phi = k/2 degrees, [u:v] = [cos phi : sin phi]
+  const phi = Math.PI * k / 360, u = Math.cos(phi), v = Math.sin(phi);
+  const z12 = k % 180 === 0, z14 = k % 180 === 90;
+  const zero = [z12, false, z14, z14, false, z12];
+  const vals = [2 * u * v, u * u + v * v, u * u - v * v, u * u - v * v, u * u + v * v, 2 * u * v].map((x, i) => zero[i] ? 0 : x);
+  const m = matchingOf(zero, D.og24.sets, M2);
+  return { u, v, vals, zero, matching: m.length === 1 ? m[0] : m, a: k === 180 ? null : v / u };
+}
+function chartRows(a) {
+  const A = [[ZERO, a['12'], a['13']], [a['12'].neg(), ZERO, a['23']], [a['13'].neg(), a['23'].neg(), ZERO]];
+  const rows = [[], [], []];
+  for (let j = 0; j < 3; j++) for (let i = 0; i < 3; i++) {
+    const e = i === j ? ONE : ZERO; rows[i].push(e.add(A[i][j])); rows[i].push(e.sub(A[i][j]));
+  }
+  return rows;
+}
+function minor(rows, s) { const c = [...s].map(ch => +ch - 1); return det3m(rows.map(r => c.map(j => r[j]))); }
+function triangle(k12, k13, k23) {
+  const [t12, t13, t23] = [k12, k13, k23].map(k => new Q(k, 100));
+  const Z = ONE.add(t12.mul(t13).mul(t23));
+  const x = { '12': t12.add(t13.mul(t23)).div(Z), '13': t13.add(t12.mul(t23)).div(Z), '23': t23.add(t12.mul(t13)).div(Z) };
+  const a = { '12': x['12'], '13': x['13'].neg(), '23': x['23'] };   // a_ij = (-1)^(i+j+1) x_ij
+  const rows = chartRows(a);
+  const P = D.triangle.sets.map(s => minor(rows, s));
+  const m = matchingOf(P.map(q => q.isZero()), D.triangle.sets, M3);
+  return { x, a, rows, P, matching: m.length === 1 ? m[0] : m };
+}
+function blockPoint(key, signs) {
+  const ch = parse(key);
+  const rows = ch.map(([a, b], i) => { const r = Array(6).fill(ZERO); r[a - 1] = ONE; r[b - 1] = new Q(signs[i]); return r; });
+  const ref = [0, 1, 2].map(j => Array.from({ length: 6 }, (_, c) => (c === 2 * j || c === 2 * j + 1) ? ONE : ZERO));
+  const dimInt = rankQ(rows) + rankQ(ref) - rankQ([...rows, ...ref]);
+  const parity = (3 - dimInt) % 2;
+  const S = rows.map(r => [0, 1, 2].map(j => r[2 * j].add(r[2 * j + 1])));
+  let chart = null;
+  if (!det3m(S).isZero()) {
+    const Rn = matmul(inv3(S), rows).map(r => r.map(q => q.mul(TWO)));
+    const A = (i, j) => Rn[i][2 * j].sub(Rn[i][2 * j + 1]).div(TWO);
+    chart = [A(0, 1), A(0, 2), A(1, 2)].map(String);
+  }
+  return { rows, parity, chart, dimInt };
+}
+function trace(p) {
+  const S = D.minors.S_terms.map(([m, c]) => [m, BigInt(c)]);
+  let poly = new Map([['0,0,0', 1n]]);
+  for (let r = 0; r < p - 1; r++) {
+    const nx = new Map();
+    for (const [k, c] of poly) {
+      const e = k.split(',').map(Number);
+      for (const [m, d] of S) { const kk = [e[0] + m[0], e[1] + m[1], e[2] + m[2]].join(','); nx.set(kk, (nx.get(kk) || 0n) + c * d); }
+    }
+    poly = nx;
+  }
+  const P = BigInt(p), hist = [0, 0, 0, 0], hits = [];
+  let terms = 0;
+  for (const [k, c] of poly) {
+    if (c === 0n) continue;
+    terms++;
+    const e = k.split(',').map(Number), n = e.filter(x => x % p === p - 1).length;
+    hist[n]++;
+    if (n === 3) hits.push([e, c.toString(), Number(((c % P) + P) % P)]);
+  }
+  return { p, terms, hist, hits };
+}
+window.OGW = { og24, triangle, blockPoint, trace, resolve, xingOf };
+
+// ------------------------------------------------------------ drawing helpers
+const C = { jade: '#006c61', red: '#ad4626', blue: '#184e91', gold: '#8a6100', grid: '#c9d3d0', ink: '#142f44', muted: '#7a8c96', mint: '#dcf2e9', wash: '#e6effc' };
+const BLOCK = [C.jade, C.red, C.blue];
+const f3 = x => (Math.abs(x) < 5e-4 && x !== 0 ? (x < 0 ? '−0.000' : '0.000') : x.toFixed(3).replace('-', '−'));
+const qd = q => q.isZero() ? '0' : f3(q.num());
+const qs = q => String(q).replace('-', '−');
+const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;');
+const nice = k => k.split(' ').join(' · ');
+function pos(i, m, cx, cy, R) { const t = -Math.PI / 2 + 2 * Math.PI * (i - 1) / m; return [cx + R * Math.cos(t), cy + R * Math.sin(t)]; }
+function chordSVG(key, { m = 6, cx = 50, cy = 50, R = 40, labels = true, colors = null, width = 2.4, dots = 3.2, font = 12 } = {}) {
+  const ch = parse(key);
+  let h = `<circle cx="${cx}" cy="${cy}" r="${R}" fill="none" stroke="${C.grid}" stroke-width="1.2"/>`;
+  ch.forEach((c, i) => {
+    const [x1, y1] = pos(c[0], m, cx, cy, R), [x2, y2] = pos(c[1], m, cx, cy, R);
+    const col = colors ? colors[i] : (ch.some((d, j) => j !== i && crosses(c, d)) ? C.red : C.jade);
+    h += `<line x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}" stroke="${col}" stroke-width="${width}" stroke-linecap="round"/>`;
+  });
+  for (let i = 1; i <= m; i++) {
+    const [x, y] = pos(i, m, cx, cy, R);
+    h += `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${dots}" fill="${C.ink}"/>`;
+    if (labels) { const [lx, ly] = pos(i, m, cx, cy, R + font * 0.95); h += `<text x="${lx.toFixed(1)}" y="${ly.toFixed(1)}" font-size="${font}" text-anchor="middle" dominant-baseline="central">${i}</text>`; }
+  }
+  return h;
+}
+function blockColors(key) {
+  const r = byKey[key] || M2.find(x => x.key === key);
+  const comp = {};
+  r.blocks.forEach((b, bi) => b.forEach(c => { comp[c.join('')] = bi; }));
+  return parse(key).map(c => BLOCK[comp[c.join('')] % 3]);
+}
+const svg = (w, h, inner, label) => `<svg viewBox="0 0 ${w} ${h}" role="img" aria-label="${esc(label)}">${inner}</svg>`;
+const txt = (x, y, s, { size = 12, anchor = 'middle', color = C.ink, weight = 400 } = {}) => `<text x="${x}" y="${y}" font-size="${size}" text-anchor="${anchor}" fill="${color}" font-weight="${weight}" dominant-baseline="central">${s}</text>`;
+
+// ------------------------------------------------------------ UI helpers
+function btn(act, v, label, on, cl = '', more = '') {
+  return `<button data-act="${act}" data-v="${v}"${on == null ? '' : ` aria-pressed="${on}"`} class="${cl}" ${more}>${label}</button>`;
+}
+const card = (t, cl = '') => `<div class="card ${cl}">${t}</div>`;
+const tip = t => `<div class="try">${t}</div>`;
+const stmt = (where, t, cited = false) => `<div class="stmt${cited ? ' cited' : ''}"><span class="tag">${where} · ${cited ? 'cited' : 'proof candidate'}</span>${t}</div>`;
+const term = (id, label) => `<button class="symbol" data-act="glossary" data-v="${id}">${label}</button>`;
+function slider(id, label, min, max, value, step = 1) {
+  return `<div class="range"><div class="row"><label for="${id}">${label}</label><output id="${id}-out"></output></div><input id="${id}" type="range" min="${min}" max="${max}" step="${step}" value="${value}"></div>`;
+}
+const sub = s => `<sub>${s}</sub>`;
+const Δ = s => `Δ${sub(s)}`;
+const a_ = s => `<i>a</i>${sub(s)}`;
+const t_ = s => `<i>t</i>${sub(s)}`;
+
+// ------------------------------------------------------------ state
+const initial = () => ({ step: 0, sel1: '14 25 36', phi: 45, t: [50, 25, 73], inv: false, sel5: '16 23 45', signs: [1, 1, 1], p6: 5, sel7: '16 23 45', p7: 3 });
+let state = initial();
+
+// ------------------------------------------------------------ scene 1
+function hasseSVG(sel, { W = 400, H = 330, small = false } = {}) {
+  const rows = [3, 2, 1, 0].map(x => M3.filter(r => r.xing === x));
+  const P = {};
+  rows.forEach((row, ri) => row.forEach((r, i) => { P[r.key] = [W * (i + 0.5) / row.length, 38 + ri * (H - 76) / 3]; }));
+  const R = small ? 13 : 19;
+  let h = '';
+  for (const r of M3) for (const c of r.coatoms) {
+    const on = r.key === sel || c === sel;
+    h += `<line x1="${P[r.key][0].toFixed(1)}" y1="${(P[r.key][1] + R).toFixed(1)}" x2="${P[c][0].toFixed(1)}" y2="${(P[c][1] - R).toFixed(1)}" stroke="${on ? C.jade : C.grid}" stroke-width="${on ? 2 : 1}"/>`;
+  }
+  for (const r of M3) {
+    const [x, y] = P[r.key], on = r.key === sel;
+    h += `<g class="click" data-act="pick1" data-v="${r.key}"><circle cx="${x}" cy="${y}" r="${R + 3}" fill="${on ? C.mint : '#fff'}" stroke="${on ? C.jade : C.grid}" stroke-width="${on ? 2.2 : 1}"/>${chordSVG(r.key, { cx: x, cy: y, R, labels: false, width: small ? 1.6 : 2, dots: small ? 1.4 : 1.8 })}</g>`;
+  }
+  ['3', '2', '1', '0'].forEach((x, ri) => { h += txt(4, 38 + ri * (H - 76) / 3 - R - 8, `${x} crossing${x === '1' ? '' : 's'}`, { size: 10, anchor: 'start', color: C.muted }); });
+  return h;
+}
+const scene1 = {
+  nav: 'Pairings',
+  title: 'Six points, fifteen pairings',
+  lead: 'Put six points on a circle and join them in pairs by straight chords. There are 15 ways to do it. Two chords cross when their endpoints alternate around the circle, and the number of crossing pairs is the crossing number. Each line goes down one row. An uncrossing can also skip rows.',
+  lab() {
+    return `<div class="row"><small>The uncrossing order on six points</small><span class="hint">Choose a pairing</span></div><div id="fig"></div><div id="dyn"></div>`;
+  },
+  fig() { return svg(400, 330, hasseSVG(state.sel1), 'Uncrossing order of the fifteen pairings'); },
+  dyn() {
+    const r = byKey[state.sel1], res = resolve(state.sel1);
+    const big = svg(150, 150, chordSVG(r.key, { cx: 75, cy: 75, R: 52, font: 13 }), 'Selected pairing');
+    const list = res.length ? res.map(x => btn('pick1', x.to, `Uncross ${x.pair[0]} and ${x.pair[1]} → ${nice(x.to)} <span class="muted">(−${x.drop})</span>`, null, 'quiet', 'style="text-align:left"')).join('') : '<span class="hint">No two chords cross, so there is nothing to uncross.</span>';
+    return `<div class="row" style="align-items:flex-start;gap:14px"><div style="width:150px;flex:none">${big}</div><div style="flex:1;min-width:0;display:grid;gap:5px">
+      <div><span class="mono">${nice(r.key)}</span><br>crossing number <b>${r.xing}</b> · ${r.coatoms.length} pairing${r.coatoms.length === 1 ? '' : 's'} one step down · ${r.below} pairing${r.below === 1 ? '' : 's'} at or below</div>
+      <div class="options" style="display:grid">${list}</div></div></div>`;
+  },
+  explain() {
+    const r = byKey[state.sel1], P = D.poset;
+    return `<h2>What the diagram records</h2>
+    <p>The rows hold ${P.rank_sizes.slice().reverse().join(', ')} pairings with ${[3, 2, 1, 0].join(', ')} crossings. Every line joins a pairing to one obtained by uncrossing a single crossing pair, and every line goes down exactly one row. There are ${P.covers} lines.</p>
+    ${stmt('Proposition 2.2', 'The uncrossing order on pairings (called matchings) is graded by the crossing number.', true)}
+    <p>Uncrossing one pair can also jump more than one row. The red chords of ${nice(r.key)} are the crossing ones; the buttons list every way to uncross a pair and the drop it causes.</p>
+    ${stmt('Lemma 2.7', 'For <i>x</i>, <i>y</i>, <i>z</i>, <i>w</i> in cyclic order, uncrossing chords {<i>x</i>,<i>z</i>}, {<i>y</i>,<i>w</i>} into {<i>x</i>,<i>y</i>}, {<i>z</i>,<i>w</i>} lowers the crossing number by 1 + 2<i>k</i>, where <i>k</i> counts the chords joining the open arc between <i>y</i> and <i>z</i> to the open arc between <i>w</i> and <i>x</i>.')}
+    <p>Each pairing τ also names a set of “allowed” triples of columns, its ${term('matroid', 'matroid')} <i>M</i>${sub('τ')}: a triple is allowed when no run of consecutive points holds more of its elements than there are chords touching that run. ${nice(r.key)} allows <b>${r.nbases}</b> of the 20 triples.</p>
+    ${stmt('Lemma 2.3 and Lemma 2.5', 'The rank of a cyclic interval in <i>M</i><sub>τ</sub> is the number of chords meeting it. The top pairing 14 · 25 · 36 allows all 20 triples.')}
+    <details><summary>Rank-two intervals</summary><p>Between a pairing and one two rows below it there are always exactly two pairings in the middle: the computation finds ${P.rank_two_intervals} such intervals and ${P.diamonds} of them have two middle elements. The paper cites this from Lam’s Eulerian property (Section 1).</p></details>`;
+  }
+};
+
+// ------------------------------------------------------------ scene 2
+const scene2 = {
+  nav: 'A circle',
+  title: 'The smallest case: a circle of planes',
+  lead: 'Start with four coordinates and the form x₁² − x₂² + x₃² − x₄². The planes through the origin on which this form vanishes make up the orthogonal Grassmannian OG(2,4). It has two pieces, the half-spin components, and each one is a circle. Walk around one of them.',
+  lab() {
+    return `<div id="fig"></div>${slider('phi', 'Angle φ on the circle', 0, 359, state.phi)}
+      <div class="options">${[0, 45, 90, 180, 270].map(k => btn('phi', k, `${k / 2}°`, state.phi === k)).join('')}</div><div id="dyn"></div>`;
+  },
+  fig() {
+    const k = state.phi, g = og24(k), W = 400, H = 230;
+    let h = '';
+    const cx = 86, cy = 112, R = 60;
+    const P = ang => [cx + R * Math.cos(ang * Math.PI / 180), cy - R * Math.sin(ang * Math.PI / 180)];
+    h += `<circle cx="${cx}" cy="${cy}" r="${R}" fill="none" stroke="${C.grid}" stroke-width="7"/>`;
+    const arc = Array.from({ length: 31 }, (_, i) => P(3 * i).map(v => v.toFixed(1)).join(',')).join(' ');
+    h += `<polyline points="${arc}" fill="none" stroke="${C.jade}" stroke-width="7" stroke-linecap="round"/>`;
+    D.og24.special.forEach(s => {
+      const [x, y] = P(2 * s.phi), col = s.matching === '12 34' ? C.blue : C.red;
+      h += `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="7" fill="#fff" stroke="${col}" stroke-width="3"/>`;
+      const side = s.phi === 0 || s.phi === 90;
+      const [lx, ly] = side ? [cx + (s.phi === 0 ? 1 : -1) * (R - 4), cy + (s.phi === 0 ? 17 : -17)] : [cx, cy - (R + 15) * Math.sin(s.phi * Math.PI / 90)];
+      h += txt(lx.toFixed(1), ly.toFixed(1), `a = ${s.a === 'infinity' ? '∞' : s.a.replace('-', '−')}`, { size: 11, color: col });
+    });
+    const [px, py] = P(k);
+    h += `<circle cx="${px.toFixed(1)}" cy="${py.toFixed(1)}" r="5.5" fill="${C.ink}"/>`;
+    // plot
+    const x0 = 206, x1 = 378, y0 = 30, y1 = 190, X = f => x0 + (x1 - x0) * f / 180, Y = v => (y0 + y1) / 2 - (y1 - y0) / 2 * v;
+    h += `<rect x="${X(0)}" y="${y0}" width="${X(45) - X(0)}" height="${y1 - y0}" fill="${C.mint}"/>`;
+    [-1, 0, 1].forEach(v => { h += `<line x1="${x0}" x2="${x1}" y1="${Y(v)}" y2="${Y(v)}" stroke="${v ? C.grid : C.muted}"/>` + txt(x0 - 4, Y(v), String(v).replace('-', '−'), { size: 10, anchor: 'end' }); });
+    [0, 45, 90, 135, 180].forEach(f => { h += txt(X(f), y1 + 12, f + '°', { size: 10 }); });
+    const curve = (fn, col, dash = '') => `<polyline points="${Array.from({ length: 181 }, (_, i) => X(i).toFixed(1) + ',' + Y(fn(i)).toFixed(1)).join(' ')}" fill="none" stroke="${col}" stroke-width="2.4" stroke-dasharray="${dash}"/>`;
+    h += curve(f => Math.sin(Math.PI * f / 90), C.blue) + curve(f => Math.cos(Math.PI * f / 90), C.red) + curve(() => 1, C.gold, '5 4');
+    h += `<line x1="${X(k / 2)}" x2="${X(k / 2)}" y1="${y0}" y2="${y1}" stroke="${C.ink}" stroke-dasharray="3 3"/>`;
+    [[g.vals[0], C.blue], [g.vals[2], C.red], [g.vals[1], C.gold]].forEach(([v, c]) => { h += `<circle cx="${X(k / 2)}" cy="${Y(v)}" r="4" fill="${c}"/>`; });
+    h += txt(x0, 14, 'Δ12 = Δ34', { size: 10, anchor: 'start', color: C.blue });
+    h += txt(x0 + 60, 14, 'Δ14 = Δ23', { size: 10, anchor: 'start', color: C.red });
+    h += txt(x0 + 120, 14, 'Δ13 = Δ24', { size: 10, anchor: 'start', color: C.gold });
+    h += txt(x0 + 2, y1 + 28, 'positive part', { size: 10, anchor: 'start', color: C.jade });
+    return svg(W, H + 12, h, 'The circle OG(2,4) and its six Plücker coordinates');
+  },
+  dyn() {
+    const k = state.phi, g = og24(k), m = g.matching;
+    $('#phi-out').textContent = `${k / 2}°`;
+    const rowFmt = v => f3(v).padStart(6, ' ');
+    const pos = g.vals.every(v => v > 0), nonneg = g.vals.every(v => v >= 0);
+    return `<div class="row" style="gap:12px;align-items:center"><div style="width:90px;flex:none">${svg(100, 100, chordSVG(m, { m: 4, cx: 50, cy: 50, R: 34, font: 12 }), 'Pairing of this point')}</div>
+      <div style="flex:1;min-width:0" class="copy">The plane is the row span of (u, u, v, −v) and (−v, v, u, u) with u = cos φ, v = sin φ. Chart coordinate a = v/u = <b>${g.a === null ? '∞' : f3(g.a)}</b>.</div></div>
+      <div class="matrix">[${[g.u, g.u, g.v, -g.v].map(rowFmt).join(' ')} ]<br>[${[-g.v, g.v, g.u, g.u].map(rowFmt).join(' ')} ]</div>
+      ${card(m === '13 24' ? `This plane lies in the stratum of the crossing pairing <b>13 · 24</b>: no minor vanishes. ${pos ? 'All six minors are positive, so the point is in the positive part.' : ''}` :
+        `Here ${g.zero[0] ? 'Δ₁₂ = Δ₃₄ = 0' : 'Δ₁₄ = Δ₂₃ = 0'}, so the plane lies in the stratum of the noncrossing pairing <b>${nice(m)}</b>. It is one of four special points.${nonneg ? ' It bounds the positive arc.' : ''}`, m === '13 24' ? 'good' : 'miss')}`;
+  },
+  explain() {
+    return `<h2>One real circle, five algebraic branches</h2>
+    <p>A plane is the row span of a 2 × 4 matrix. Its six 2 × 2 minors, the ${term('plucker', 'Plücker coordinates')} Δ, decide which pairing it belongs to: the minors the pairing forbids must vanish, and the minors of its ${term('necklace', 'necklace')} must not.</p>
+    ${stmt('Lemma 2.4', 'Every point of OG(<i>n</i>, 2<i>n</i>) lies in the open stratum of exactly one matching.')}
+    <p>Move the slider: the crossing pairing 13 · 24 owns the whole circle except four points. The noncrossing pairing 12 · 34 owns φ = 0° and 90° (a = 0 and a = ∞), and 14 · 23 owns φ = 45° and 135° (a = ±1).</p>
+    <p>Algebraic component counts here are over an algebraically closed field of characteristic other than two. The circles show real points.</p>
+    ${stmt('Theorem 3.4', 'In a fixed half-spin component the open stratum of τ has exactly 2<sup>|𝒞(τ)|−1</sup> irreducible components, where 𝒞(τ) is the set of blocks of crossing chords.')}
+    <p>Each noncrossing pairing has two blocks, so it has 2<sup>2−1</sup> = 2 points here; the crossing pairing has one block and one irreducible algebraic branch, whose open real part consists of four arcs. That makes ${D.poset2.branches_total} branches on this circle.</p>
+    <p>On the green arc, 0° &lt; φ &lt; 45°, all six minors are positive. The chart coordinate a = tan φ is the correlation of two spins joined by one ${term('ising', 'Ising')} edge, a = tanh <i>J</i>. Sending the coupling <i>J</i> to 0 or to ∞ lands on the two noncrossing pairings.</p>
+    ${stmt('Proposition 3.6', 'The closure of the positive cell of τ is the union of the positive cells of the matchings below τ; for a cover, the construction taking a limit <i>t</i><sub><i>e</i></sub> → 0 or 1 uncrosses the corresponding crossing.', true)}
+    <details><summary>The other half-spin component</summary><p>Changing the sign of one coordinate maps this circle onto the other component, where Δ<sub><i>I</i></sub> = −Δ<sub><i>I</i><sup>c</sup></sub>, so no point there has all minors nonnegative (Section 1; Proposition 3.1, a cited result).</p></details>`;
+  }
+};
+
+// ------------------------------------------------------------ scenes 3 and 4
+const TRI = { 1: -90, 2: 30, 3: 150 };
+function networkSVG(t) {
+  const cx = 92, cy = 104, R = 82, P = (ang, r = R) => [cx + r * Math.cos(ang * Math.PI / 180), cy + r * Math.sin(ang * Math.PI / 180)];
+  let h = `<circle cx="${cx}" cy="${cy}" r="${R}" fill="#f7faf9" stroke="${C.grid}" stroke-width="1.4"/>`;
+  [[1, 2, 0], [1, 3, 1], [2, 3, 2]].forEach(([i, j, e]) => {
+    const [x1, y1] = P(TRI[i]), [x2, y2] = P(TRI[j]), v = t[e] / 100;
+    const style = t[e] === 0 ? `stroke="${C.grid}" stroke-width="1.5" stroke-dasharray="4 4"` : `stroke="${t[e] === 100 ? C.red : C.jade}" stroke-width="${(1.5 + 5 * v).toFixed(1)}" opacity="${(0.35 + 0.65 * v).toFixed(2)}"`;
+    h += `<line x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}" ${style} stroke-linecap="round"/>`;
+    const [mx, my] = [(x1 + x2) / 2 + (cx - (x1 + x2) / 2) * 0.45, (y1 + y2) / 2 + (cy - (y1 + y2) / 2) * 0.45];
+    h += txt(mx.toFixed(1), my.toFixed(1), `t${['₁₂', '₁₃', '₂₃'][e]}`, { size: 13, color: t[e] === 100 ? C.red : C.ink, weight: 600 });
+  });
+  for (let j = 1; j <= 3; j++) {
+    const [x, y] = P(TRI[j]);
+    h += `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="7" fill="${C.ink}"/>` + txt(x.toFixed(1), y.toFixed(1), j, { size: 10, color: '#fff', weight: 700 });
+    [[-17, 2 * j - 1], [17, 2 * j]].forEach(([d, lab]) => { const [lx, ly] = P(TRI[j] + d, R + 10); h += txt(lx.toFixed(1), ly.toFixed(1), lab, { size: 10, color: C.muted }); });
+  }
+  return h;
+}
+function barsSVG(P, key) {
+  const W = 400, H = 150, x0 = 8, bw = (W - 16) / 20, base = 112, top = 16;
+  const r = byKey[key], vals = P.map(q => q.num()), mx = Math.max(...vals, 1e-9);
+  let h = `<line x1="${x0}" x2="${W - 8}" y1="${base}" y2="${base}" stroke="${C.muted}"/>`;
+  D.triangle.sets.forEach((s, i) => {
+    const x = x0 + i * bw, v = vals[i], hgt = (base - top) * Math.max(v, 0) / mx;
+    const neck = r && r.necklace.includes(s), zero = P[i].isZero();
+    h += `<rect x="${(x + 2).toFixed(1)}" y="${(base - hgt).toFixed(1)}" width="${(bw - 4).toFixed(1)}" height="${hgt.toFixed(1)}" fill="${neck ? C.jade : '#8fb8b0'}" rx="2"><title>Δ${s} = ${P[i]}</title></rect>`;
+    if (zero) h += `<circle cx="${(x + bw / 2).toFixed(1)}" cy="${base - 5}" r="3.4" fill="${C.red}"/>`;
+    h += `<text x="${(x + bw / 2).toFixed(1)}" y="${base + 7}" font-size="9.5" text-anchor="end" dominant-baseline="central" transform="rotate(-90 ${(x + bw / 2).toFixed(1)} ${base + 7})">${s}</text>`;
+  });
+  h += txt(x0, 7, 'The 20 Plücker coordinates (scaled to the largest)', { size: 10.5, anchor: 'start', color: C.muted });
+  return svg(W, H, h, 'Bar chart of the twenty Plücker coordinates');
+}
+function triangleLab(withFaces) {
+  const names = ['12', '13', '23'];
+  return `<div id="fig"></div>` + names.map((n, e) => slider('t' + e, `Edge ${n[0]}–${n[1]} · ${t_(n)}`, 0, 100, state.t[e])
+    + (withFaces ? `<div class="options">${btn('face', e + ':0', `${t_(n)} = 0 · delete`, state.t[e] === 0)}${btn('face', e + ':50', `${t_(n)} = 0.5`, state.t[e] === 50)}${btn('face', e + ':100', `${t_(n)} = 1 · contract`, state.t[e] === 100)}</div>` : '')).join('')
+    + (withFaces ? '' : `<div class="options">${btn('inv', 0, 'Invert all three edge values', state.inv)}${btn('preset', '50,25,73', 'Reset values', null)}</div>`)
+    + `<div id="dyn"></div>`;
+}
+function triangleFig(withHasse) {
+  const T = triangle(...state.t), m = typeof T.matching === 'string' ? T.matching : '?';
+  state.t.forEach((k, e) => { const o = $('#t' + e + '-out'); if (o) o.textContent = (k / 100).toFixed(2); });
+  const top = svg(400, 222, networkSVG(state.t) + `<g transform="translate(205,4)">${chordSVG(m, { cx: 95, cy: 95, R: 62, colors: blockColors(m), font: 13 })}</g>` + txt(300, 210, `pairing ${nice(m)}`, { size: 13, color: C.ink, weight: 600 }), 'Triangle network and the pairing of its point');
+  return top + barsSVG(T.P, m);
+}
+function correlationTable(T) {
+  return `<table><tr><th>pair</th><th>correlation <i>x</i></th><th>chart entry <i>a</i></th></tr>${['12', '13', '23'].map(s => `<tr><td>${s[0]}, ${s[1]}</td><td>${qs(T.x[s])} <span class="muted">≈ ${qd(T.x[s])}</span></td><td>${a_(s)} = ${qs(T.a[s])}</td></tr>`).join('')}</table>`;
+}
+const scene3 = {
+  nav: 'Three spins',
+  title: 'Three spins on a triangle fill the top cell',
+  lead: 'Now take six coordinates and the form x₁² − x₂² + x₃² − x₄² + x₅² − x₆². Near a reference plane every 3-plane of OG(3,6) is the row span of a 3 × 6 matrix whose paired columns are e<sub>j</sub> ± (column j of a skew 3 × 3 matrix). Its three free entries a₁₂, a₁₃, a₂₃ come here from the correlations of three Ising spins joined in a triangle.',
+  lab() { return triangleLab(false); },
+  fig() { return triangleFig(false); },
+  dyn() {
+    const T = triangle(...state.t);
+    let inv = '';
+    if (state.inv) {
+      const ok = state.t.every(k => k > 0);
+      if (!ok) inv = card('Inversion needs every edge value to be nonzero.', 'miss');
+      else {
+        const s = state.t.map(k => new Q(100, k));
+        const Z = ONE.add(s[0].mul(s[1]).mul(s[2]));
+        const x12 = s[0].add(s[1].mul(s[2])).div(Z), x13 = s[1].add(s[0].mul(s[2])).div(Z), x23 = s[2].add(s[0].mul(s[1])).div(Z);
+        const same = x12.toString() === T.x['12'].toString() && x13.toString() === T.x['13'].toString() && x23.toString() === T.x['23'].toString();
+        inv = card(`With the inverted values ${s.map(qs).join(', ')} the correlations are ${qs(x12)}, ${qs(x13)}, ${qs(x23)}: ${same ? '<b>the same plane</b>' : 'a different plane'}.`, same ? 'good' : 'miss');
+      }
+    }
+    const pos = T.P.every(q => q.n > 0n);
+    return correlationTable(T) + card(`${pos ? `All 20 minors are positive. ` : `Some minors vanish (red dots). `}The point lies in the stratum of <b>${nice(T.matching)}</b>${T.matching === '14 25 36' ? ', the top pairing' : ''}.`, pos ? 'good' : 'miss') + inv;
+  },
+  explain() {
+    const d = D.triangle;
+    return `<h2>A cube becomes a cell</h2>
+    <p>For an edge with coupling <i>J</i> put <i>t</i> = tanh <i>J</i>, a number between 0 and 1. The correlation of spins 1 and 2 is <i>x</i>${sub('12')} = (${t_('12')} + ${t_('13')}${t_('23')}) / (1 + ${t_('12')}${t_('13')}${t_('23')}), and similarly for the other pairs. The chart entries are ${a_('ij')} = (−1)<sup><i>i</i>+<i>j</i>+1</sup> <i>x</i>${sub('ij')}.</p>
+    ${stmt('Proposition 4.24', 'For a reduced network of matching τ the boundary measurement is a homeomorphism from the open cube (0,1)<sup><i>E</i></sup> onto the positive cell <i>C</i><sub>τ</sub><sup>&gt;0</sup>, the points of the positive part with the zero pattern of τ. (Cited from Galashin and Pylyavskyy; the paper adds the version for its cactus presentations.)', true)}
+    <p>The triangle is reduced and its medial strands pair the six boundary positions as 14 · 25 · 36. Strictly inside the cube every one of the 20 minors is positive: the computation checks this on a grid of ${d.n_interior} interior points, and finds every minor ≥ 0 on all ${d.n_grid} grid points of the closed cube.</p>
+    ${stmt('Proposition 3.5 and Corollary 4.33', 'A clean reduced cactus presentation of τ has exactly xing(τ) crossings, the dimension of the branch equals the number of edges, and the positive cell lies in one branch, inside the positive half-spin family.')}
+    <p>Three edges, three crossings, a three-dimensional cell. Every plane shown here is in the same half-spin family as the reference plane.</p>
+    ${stmt('Theorem 4.32', 'For a clean reduced cactus, the complex measurement map has generic degree 2<sup>dim <i>Z</i><sub>1</sub>(<i>G</i>) + <i>v</i>(<i>G</i>)</sup>: one factor of two for each independent cycle and each internal vertex, and a general fibre is one orbit of the deck group.')}
+    <p>The triangle has one cycle and no internal vertex, so a general complex fibre has two points: inverting all three edge values gives the same correlations. Press “Invert all three edge values” to see the exact numbers agree. For edge values strictly between zero and one, only the original triple lies in the open cube.</p>`;
+  }
+};
+const scene4 = {
+  nav: 'Limits',
+  title: 'Push a coupling to 0 or to 1',
+  lead: 'An edge value t = 0 deletes the edge. A value t = 1 makes the coupling infinite, which glues the two spins together, as if the edge were contracted. Each limit lands the plane in a lower stratum. Watch where it goes.',
+  lab() { return triangleLab(true); },
+  fig() { return triangleFig(true); },
+  dyn() {
+    const T = triangle(...state.t), r = byKey[T.matching];
+    const faces = D.triangle.faces.map(f => `<tr class="${state.t.join() === faceT(f).join() ? 'sel' : ''}"><td>${t_(f.edge)} = ${f.value}</td><td>${f.kind}</td><td class="mono">${nice(f.matching)}</td><td>${f.xing}</td></tr>`).join('');
+    return card(`Now in the stratum of <b>${nice(T.matching)}</b>, crossing number ${r.xing}.`, r.xing === 3 ? 'good' : 'miss') +
+      `<div class="caps">Where the point sits in the uncrossing order</div>` + svg(400, 250, hasseSVG(T.matching, { H: 250, small: true }), 'Uncrossing order with the current pairing marked') +
+      `<div class="caps">The six single faces (other edges at 0.5)</div><table><tr><th>face</th><th>graph move</th><th>pairing</th><th>crossings</th></tr>${faces}</table>`;
+  },
+  explain() {
+    const d = D.triangle;
+    return `<h2>Faces and the pairings below</h2>
+    ${stmt('Proposition 3.6', 'The Euclidean closure of the positive cell of τ is the union of the positive cells of all ρ ≤ τ.', true)}
+    <p>Try the corners and edges of the cube: the closed cube reaches all <b>${d.reached.length}</b> pairings, every pairing below the top one.</p>
+    ${stmt('Theorem 5.2', 'Each physical face of a clean reduced presentation of τ has one fewer edge. It is reduced exactly when its pairing is one step below τ, these reduced faces match the coatoms of τ one to one, and there are <i>c</i>(τ) reduced and 2 xing(τ) − <i>c</i>(τ) nonreduced faces.')}
+    <p>Here xing = 3 and the top pairing has <i>c</i> = ${d.coatoms_of_top.length} coatoms. The three deletions give exactly those coatoms; the three contractions glue two boundary spins, leave two parallel edges, and fall two rows at once. So ${d.reduced_faces} faces are reduced and ${d.nonreduced_faces} are not, as 2 · 3 − 3 = 3 predicts.</p>
+    <p>Setting two edges to 0 reaches a pairing two rows down, through two different coatoms: a diamond of the order, realized by two faces as in Lemma 5.7.</p>
+    ${stmt('Theorem 3.7', 'Over the complex numbers, if ρ ≤ τ, the branch closure for τ meets the open stratum of ρ in the open components whose labels sum modulo two within each coarser block to its label; otherwise it misses the stratum.')}`;
+  }
+};
+function faceT(f) { const t = [50, 50, 50]; t[['12', '13', '23'].indexOf(f.edge)] = f.value * 100; return t; }
+
+// ------------------------------------------------------------ scene 5
+function pickerSVG(act, sel, list = M3) {
+  const per = 5, cw = 80, chh = 74, rows = Math.ceil(list.length / per);
+  let h = '';
+  list.forEach((r, i) => {
+    const x = (i % per) * cw, y = Math.floor(i / per) * chh, on = r.key === sel;
+    h += `<g class="click" data-act="${act}" data-v="${r.key}"><rect x="${x + 3}" y="${y + 3}" width="${cw - 6}" height="${chh - 6}" rx="8" fill="${on ? C.mint : '#fff'}" stroke="${on ? C.jade : C.grid}" stroke-width="${on ? 2 : 1}"/>${chordSVG(r.key, { cx: x + cw / 2, cy: y + 31, R: 20, labels: false, colors: blockColors(r.key), width: 2, dots: 1.8 })}${txt(x + cw / 2, y + chh - 13, r.key, { size: 10, color: C.muted })}</g>`;
+  });
+  return svg(per * cw, rows * chh, h, 'Choose a pairing');
+}
+const scene5 = {
+  nav: 'Blocks',
+  title: 'Blocks of crossing chords, one spin choice each',
+  lead: 'Chords that cross, directly or through a chain of crossings, form a block. The paper shows that each open stratum is a product, one factor per block, and that each factor comes in two versions, one in each half-spin family of the block. Choose a pairing; for a noncrossing one, flip its chords’ signs.',
+  lab() {
+    return `<div class="caps">Colours mark blocks</div><div id="fig"></div><div id="dyn"></div>`;
+  },
+  fig() { return pickerSVG('pick5', state.sel5); },
+  dyn() {
+    const r = byKey[state.sel5];
+    const big = svg(150, 150, chordSVG(r.key, { cx: 75, cy: 75, R: 52, colors: blockColors(r.key), font: 13 }), 'Selected pairing with blocks coloured');
+    let body = `<div><span class="mono">${nice(r.key)}</span><br>${r.nblocks} block${r.nblocks > 1 ? 's' : ''} · dimension ${r.xing} · <b>${r.branches}</b> branch${r.branches > 1 ? 'es' : ''} in each half-spin family</div>`;
+    if (r.xing === 0) {
+      const b = blockPoint(r.key, state.signs), ch = parse(r.key);
+      body += `<div class="options">${ch.map((c, i) => btn('sign', i, `e${sub(c[0])} ${state.signs[i] > 0 ? '+' : '−'} e${sub(c[1])}`, state.signs[i] < 0)).join('')}</div>`;
+      const fam = b.parity === 0 ? 'the positive half-spin family (the one containing the reference plane)' : 'the other half-spin family';
+      body += card(`The plane spanned by these three lines is isotropic. It meets the reference plane in dimension ${b.dimInt}, so 3 − ${b.dimInt} is ${b.parity ? 'odd' : 'even'} (Proposition 3.1, a cited result): it lies in <b>${fam}</b>. ${b.chart ? `On the standard chart it is the point (${a_('12')}, ${a_('13')}, ${a_('23')}) = (${b.chart.map(s => s.replace('-', '−')).join(', ')}).` : 'It is not on the standard chart; a sign-translated chart contains it.'}`, b.parity === 0 ? 'good' : 'miss');
+    } else {
+      body += `<div class="hint">A crossing block of 2<i>k</i> endpoints contributes a smooth factor of dimension equal to its crossings. Choose a noncrossing pairing (all blocks single chords) to flip signs by hand.</div>`;
+    }
+    return `<div class="row" style="align-items:flex-start;gap:12px"><div style="width:130px;flex:none">${big}</div><div style="flex:1;min-width:0;display:grid;gap:7px">${body}</div></div>`;
+  },
+  explain() {
+    const nc = D.blocks.noncrossing.find(x => x.key === state.sel5);
+    const rows = M3.map(r => `<tr class="${r.key === state.sel5 ? 'sel' : ''}"><td class="mono">${nice(r.key)}</td><td>${r.xing}</td><td>${r.nblocks}</td><td>${r.branches}</td></tr>`).join('');
+    return `<h2>Counting branches</h2>
+    ${stmt('Theorem 3.2', 'The endpoints of a block alternate in parity, every plane of the stratum is the direct sum of its pieces on the blocks, and half-spin parity adds under this sum, so the ambient family imposes one parity condition on the block choices.')}
+    <p>For a chord forming a block by itself, {<i>a</i>, <i>b</i>}, the endpoints have opposite parity, so the two lines e${sub('<i>a</i>')} ± e${sub('<i>b</i>')} are the isotropic ones. A noncrossing pairing gives 2 × 2 × 2 = 8 planes, and the parity rule splits them ${nc ? nc.per_family.join(' + ') : '4 + 4'}.</p>
+    ${stmt('Theorems 3.3 and 3.4', 'Each open stratum is smooth of dimension xing(τ) in both half-spin families, and in a fixed family it has exactly 2<sup><i>b</i>−1</sup> irreducible components, where <i>b</i> is the number of blocks.')}
+    <p>The computation finds the eight planes of each noncrossing pairing twice: from the signs, and by solving the vanishing conditions on all eight sign charts. Both give 4 + 4 for each of the five pairings.</p>
+    <div class="scroll"><table><tr><th>pairing</th><th>dimension</th><th>blocks</th><th>branches per family</th></tr>${rows}<tr><td><b>total</b></td><td></td><td></td><td><b>${D.poset.branches_total}</b></td></tr></table></div>
+    <p class="hint">The top branch has one block; its closure contains, for each noncrossing pairing, all four of its points in the same family (Theorem 3.7, fibres of size 2<sup>3−1</sup>).</p>`;
+  }
+};
+
+// ------------------------------------------------------------ scene 6
+function glyphs() {
+  const T = D.minors.S_terms, prof = D.minors.profiles, W = 400, cw = 100, chh = 104;
+  let h = '';
+  const sorted = T.map((t, i) => [t, prof[i]]).sort((a, b) => a[0][0].reduce((s, x) => s + x, 0) - b[0][0].reduce((s, x) => s + x, 0));
+  sorted.forEach(([[mon, c], pr], i) => {
+    const x0 = (i % 4) * cw, y0 = Math.floor(i / 4) * chh, P = { 1: [x0 + 50, y0 + 18], 2: [x0 + 86, y0 + 74], 3: [x0 + 14, y0 + 74] };
+    const isM = mon.join() === '1,1,1';
+    h += `<rect x="${x0 + 3}" y="${y0 + 3}" width="${cw - 6}" height="${chh - 6}" rx="8" fill="${isM ? C.mint : '#fff'}" stroke="${isM ? C.jade : C.grid}"/>`;
+    [[1, 2, 0], [1, 3, 1], [2, 3, 2]].forEach(([i1, j1, e]) => {
+      if (!mon[e]) { h += `<line x1="${P[i1][0]}" y1="${P[i1][1]}" x2="${P[j1][0]}" y2="${P[j1][1]}" stroke="${C.grid}" stroke-dasharray="3 3"/>`; return; }
+      h += `<line x1="${P[i1][0]}" y1="${P[i1][1]}" x2="${P[j1][0]}" y2="${P[j1][1]}" stroke="${C.blue}" stroke-width="${1 + 1.6 * mon[e]}" opacity=".8"/>`;
+      const mx = (P[i1][0] + P[j1][0]) / 2, my = (P[i1][1] + P[j1][1]) / 2;
+      h += `<circle cx="${mx}" cy="${my}" r="7" fill="#fff" stroke="${C.blue}"/>` + txt(mx, my, mon[e], { size: 10, color: C.blue, weight: 700 });
+    });
+    [1, 2, 3].forEach(v => { h += `<circle cx="${P[v][0]}" cy="${P[v][1]}" r="8.5" fill="${pr[v - 1] === 4 ? C.red : C.jade}"/>` + txt(P[v][0], P[v][1], pr[v - 1], { size: 10, color: '#fff', weight: 700 }); });
+    h += txt(x0 + 50, y0 + 93, `coefficient ${String(c).replace('-', '−')}`, { size: 9.5, color: C.muted });
+  });
+  return svg(W, 2 * chh, h, 'The eight monomials of S3 as multigraphs');
+}
+function histSVG(tr) {
+  const W = 400, H = 160, x0 = 40, base = 126, top = 40, bw = (W - x0 - 10) / 4;
+  const L = v => v ? Math.log10(v + 1) : 0, mx = L(Math.max(...tr.hist));
+  let h = `<line x1="${x0}" x2="${W - 8}" y1="${base}" y2="${base}" stroke="${C.muted}"/>`;
+  tr.hist.forEach((v, i) => {
+    const hh = (base - top) * L(v) / mx, x = x0 + i * bw;
+    h += `<rect x="${x + 10}" y="${base - hh}" width="${bw - 20}" height="${hh}" rx="3" fill="${i === 3 ? C.jade : '#9fbcb5'}"/>` + txt(x + bw / 2, base - hh - 8, v, { size: 12, weight: 700, color: i === 3 ? C.jade : C.ink }) + txt(x + bw / 2, base + 12, `${i} of 3`, { size: 11 });
+  });
+  h += txt(8, 8, `Monomials of S3^${tr.p - 1} by how many exponents are ≡ ${tr.p - 1} mod ${tr.p} (log scale)`, { size: 10.5, anchor: 'start', color: C.muted });
+  h += txt(W / 2, H - 6, `p = ${tr.p}: ${tr.terms} monomials in total`, { size: 11, color: C.muted });
+  return svg(W, H, h, 'Histogram of exponent residues');
+}
+const scene6 = {
+  nav: 'Cyclic minors',
+  title: 'Cyclic minors and a Frobenius trace',
+  lead: 'The paper builds one polynomial that controls all strata at once. Take the minors of the three cyclic intervals of length three, {1,2,3}, {2,3,4}, {3,4,5}, as polynomials in the chart entries, and multiply them. Then work modulo a prime p.',
+  lab() {
+    return `<div class="caps">S₃ = F₁F₂F₃: its eight monomials as graphs on the labels 1, 2, 3 (edge numbers are exponents, vertex numbers are degrees)</div><div id="fig"></div>
+      <div class="options">${[3, 5, 7, 11, 13].map(p => btn('p6', p, `p = ${p}`, state.p6 === p)).join('')}</div><div id="dyn"></div>`;
+  },
+  fig() { return glyphs(); },
+  dyn() {
+    const tr = trace(state.p6), hit = tr.hits[0];
+    return histSVG(tr) + card(`Only one monomial of <i>S</i>${sub(3)}<sup>${tr.p - 1}</sup> has every exponent ≡ −1 mod ${tr.p}: (${hit[0].join(', ')}), with coefficient ${hit[1]}. Modulo ${tr.p} that coefficient is <b>${hit[2]}</b>, so the trace of <i>S</i>${sub(3)}<sup>${tr.p - 1}</sup> is 1.`, 'good');
+  },
+  explain() {
+    const m = D.minors;
+    const Frows = m.F.map(f => `<tr><td>{${f.interval.join(',')}}</td><td>${f.p}</td><td style="text-align:left">${f.html}</td></tr>`).join('');
+    return `<h2>Why one product splits every chart</h2>
+    <div class="scroll"><table><tr><th>interval</th><th>pairs</th><th style="text-align:left"><i>F</i><sub><i>j</i></sub></th></tr>${Frows}</table></div>
+    ${stmt('Lemma 6.1', 'Each <i>F</i><sub><i>j</i></sub> is (−2)<sup><i>p</i><sub><i>j</i></sub></sup> times an integral polynomial, where <i>p</i><sub><i>j</i></sub> counts the complete column pairs in the interval, and the <i>p</i><sub><i>j</i></sub> add up to <i>N</i> = <i>n</i>(<i>n</i>−1)/2.')}
+    <p>Here each interval holds one complete pair, ${m.F.map(f => f.p).join(' + ')} = ${m.pair_total} = <i>N</i>.</p>
+    ${stmt('Theorems 6.7 and 6.10', 'Every monomial of <i>S</i><sub><i>n</i></sub> has degree <i>n</i> − 1 or <i>n</i> + 1 at each label. The squarefree monomial, the product of all the variables, occurs once, with coefficient ±2<sup><i>N</i></sup>, and is a vertex of the Newton polytope.')}
+    <p>In the pictures every vertex has degree 2 or 4, and the highlighted triangle ${a_('12')}${a_('13')}${a_('23')} has coefficient ${String(m.vertex_coefficient).replace('-', '−')} = −2<sup>3</sup>.</p>
+    <p>A ${term('splitting', 'Frobenius splitting')} undoes the <i>p</i>-th power map. On polynomials over the prime field the standard ${term('trace', 'trace operator')} is this: keep a monomial only when every exponent is ≡ −1 mod <i>p</i>, then lower each exponent <i>e</i> to (<i>e</i> − <i>p</i> + 1)/<i>p</i>. The map <i>f</i> ↦ Tr(<i>u f</i>) is a splitting exactly when Tr(<i>u</i>) = 1 (Lemma 6.2).</p>
+    ${stmt('Theorems 6.8 and 6.11', 'In <i>S</i><sub><i>n</i></sub><sup><i>p</i>−1</sup> only the exponent (<i>p</i>−1, …, <i>p</i>−1) is ≡ −1 mod <i>p</i>; its coefficient is (±2<sup><i>N</i></sup>)<sup><i>p</i>−1</sup> = 1 in characteristic <i>p</i>. So Tr(<i>S</i><sub><i>n</i></sub><sup><i>p</i>−1</sup> ·) splits the chart in every odd characteristic.')}
+    <p>The coefficient is 8<sup><i>p</i>−1</sup>, which is 1 mod <i>p</i> by Fermat’s little theorem. Every prime button confirms it.</p>`;
+  }
+};
+
+// ------------------------------------------------------------ scene 7
+const scene7 = {
+  nav: 'Integral models',
+  title: 'Integral branches and a common splitting on each odd-fibre chart',
+  lead: 'On this sign chart the forbidden minors generate J<sub>τ</sub> for the closed matching locus. The open stratum also requires nonzero necklace minors. On each odd fibre one multiplied trace preserves all fifteen ideals. For a fixed pairing its labelled branches stay separate. That is the paper’s second main result.',
+  lab() {
+    return `<div class="caps">Choose a pairing</div><div id="fig"></div>
+      <div class="options">${D.integral.primes.map(p => btn('p7', p, `p = ${p}`, state.p7 === p)).join('')}</div><div id="dyn"></div>`;
+  },
+  fig() { return pickerSVG('pick7', state.sel7); },
+  dyn() {
+    const r = D.integral.rows.find(x => x.key === state.sel7), p = state.p7;
+    const gens = r.groebner.length ? r.groebner.map(g => `<div>${g}</div>`).join('') : '<div>0 (the top closure fills the chart)</div>';
+    const comps = r.components.map((c, i) => `<li>${c.join(', ')}</li>`).join('');
+    let ex = '';
+    if (state.sel7 === D.integral.example.key) {
+      const E = D.integral.example, pts = E.points;
+      const modp = q => pts.map(v => v.map(x => ((x % q) + q) % q));
+      const distinct = q => new Set(modp(q).map(String)).size;
+      ex = card(`The four branches are the points ${pts.map(v => '(' + v.join(', ').replace(/-/g, '−') + ')').join(', ')}. Any two differ by ±2 in two coordinates. Modulo ${p} they stay ${distinct(p)} distinct points; modulo 2 they would collapse to ${distinct(2)} point, (${modp(2)[0].join(', ')}). The idempotents ${E.idempotent_html}, one for each sign vector <i>s</i> of a point, take the values ${E.idempotents.map(x => '(' + x.values.join(',') + ')').join(' ')} at the four points. Modulo the ideal they are orthogonal, add up to 1 and cut out one point each (checked: <b>${E.product_over_Z_half}</b>); their denominators are powers of 2 only, so ℤ[1/2][<i>a</i>]/<i>J</i><sub>τ</sub> is ℤ[1/2]<sup>4</sup>. The quotient has dimension ${E.quotient_dims.Q} over ℚ and ${E.quotient_dims[String(p)]} over 𝔽${sub(p)}.`, 'good');
+    }
+    return card(`<b>J</b>${sub('τ')} for ${nice(r.key)}: ${r.n_gens} forbidden minors, reduced Gröbner basis<div class="formula">${gens}</div>Visible branches on this chart: <b>${r.visible}</b> of ${r.branches_per_family} in the family<ol style="margin:4px 0 0 18px;padding:0">${comps}</ol>`) +
+      card(`For p = ${p}: <i>S</i>${sub(3)}<sup>${p - 1}</sup> · <i>J</i>${sub('τ')} ⊆ <i>J</i>${sub('τ')}<sup>[${p}]</sup> is <b>${r.compatible[String(p)] ? 'true' : 'false'}</b>, so the multiplied trace maps <i>J</i>${sub('τ')} into itself. Over ℚ, <i>J</i>${sub('τ')} is the intersection of its branch ideals: <b>${r.radical_Q}</b>. Distinct branches are comaximal over ℚ and modulo 3, 5, 7: <b>${r.comaximal}</b>. The Gröbner basis has integer coefficients and leading coefficient 1, and each of its elements is a combination of the minors with only powers of 2 in the denominators, so it also works over ℤ[1/2] and the quotient is free there: <b>${r.integral_gb}</b>.`, r.compatible[String(p)] ? 'good' : 'miss') + ex;
+  },
+  explain() {
+    const ob = D.integral.obstruction.find(o => o.p === state.p7);
+    return `<div class="theorem"><span class="tag">A main result · Theorem 7.15 · proof candidate</span>
+      <b>Integral branch ideals.</b> On each sign chart over <i>A</i><sub>0</sub>, <i>J</i><sub>τ</sub> is the contraction of its generic radical and is the intersection of the schematic closure ideals <i>P</i><sub>τ,<b>δ</b></sub>. These ideals are pairwise comaximal for distinct labels. Their coordinate rings are flat over <i>A</i><sub>0</sub>, and the raw coordinate ring is their product. This product decomposition commutes with arbitrary base change over <i>A</i><sub>0</sub>, with factors defined by the extended ideals. The factors on each odd fiber are geometrically reduced and, over <span style="text-decoration:overline">𝔽</span><sub><i>p</i></sub>, are the reduced labelled branch schemes on the chart, including empty factors. In particular the same chart splitting preserves the reductions of the prescribed integral branch ideals.</div>
+    <p class="hint">Here <i>A</i><sub>0</sub> = ℤ[1/2], <i>J</i><sub>τ</sub> is the ideal of the forbidden minors of τ, and <b>δ</b> runs over the block labels of τ.</p>
+    <p>In plain words: on any one sign chart, the forbidden minors describe the union of the branch closures for a fixed pairing. Distinct labelled factors of that pairing are disjoint on the chart, over the rationals and after reduction at every odd prime. The experiment panel checks pieces of this on the standard chart for <i>n</i> = 3.</p>
+    ${stmt('Theorem 7.14', 'On each sign chart over 𝔽<sub><i>p</i></sub>, <i>p</i> &gt; 2, the splitting with multiplier <i>S</i><sub><i>n</i></sub><sup><i>p</i>−1</sup> preserves all the ideals <i>J</i><sub>τ</sub> and, after extension to the algebraic closure, every geometric branch ideal; finite sums and intersections are compatible, and each <i>J</i><sub>τ</sub> is radical.')}
+    <p>A ${term('compatible', 'compatible')} ideal is automatically radical (Lemma 6.2). The check in the experiment panel is the criterion of that lemma, run with Gröbner bases over 𝔽<sub><i>p</i></sub> for all fifteen pairings.</p>
+    ${stmt('Theorem 7.16', 'In every odd characteristic, already for <i>n</i> = 2 on either half-spin component, there is no splitting of the whole projective variety compatible with all branch ideals.')}
+    <p>On the circle of the second step a global splitting would be a form of degree ${ob.degree} = 2(<i>p</i> − 1) that vanishes to order <i>p</i> − 1 at the four branch points, ${ob.required} orders of vanishing in all, more than its degree ${ob.degree}. That is impossible, so the splittings live chart by chart.</p>
+    <p class="hint">The paper goes on (Section 8) to use these integral models for normality of the complex branch closures (Theorem 8.10), rational singularities (Theorem 8.14) and the vanishing of global sections of the reflexive canonical sheaf on positive-dimensional complex branch closures (Theorem 8.16), all proof candidates.</p>`;
+  }
+};
+
+// ------------------------------------------------------------ glossary
+const words = {
+  matching: ['Matching, pairing', 'A way to join 2n points on a circle in n pairs. The paper writes τ, σ, ρ for matchings.'],
+  xing: ['Crossing number, xing(τ)', 'The number of pairs of chords whose endpoints alternate around the circle.'],
+  order: ['Uncrossing order, coatom', 'σ is below τ when σ arises from τ by uncrossing chords. A coatom of τ is a matching one step below it.'],
+  plucker: ['Plücker coordinates Δ', 'The maximal minors of a matrix whose rows span a plane. Changing the basis of the rows multiplies them all by one number, so their zero pattern belongs to the plane.'],
+  matroid: ['Matroid M_τ, basis', 'The sets of n columns allowed by τ. A plane lies in the closed stratum of τ when its minors for all other sets vanish.'],
+  necklace: ['Necklace', 'For each starting point j, the set of earlier endpoints of the chords in the order j, j+1, …. The open stratum asks these n-sets to have nonzero minors.'],
+  og: ['Orthogonal Grassmannian OG(n, 2n)', 'The n-dimensional subspaces of a 2n-dimensional space on which the form x₁² − x₂² + … − x₂ₙ² vanishes identically.'],
+  halfspin: ['Half-spin component', 'OG(n, 2n) has two connected pieces. Two planes are in the same piece when the dimension of their intersection has the parity of n.'],
+  branch: ['Branch', 'The algebraic closure in the variety of one irreducible component of an open stratum. The paper labels branches by one half-spin choice per block.'],
+  block: ['Block', 'A group of chords connected by crossings, together with their endpoints.'],
+  chart: ['Paired chart, sign chart', 'Planes given by a skew matrix A through the columns e_j ± A_j. Changing the signs of some coordinates moves the chart; these sign charts cover OG(n, 2n).'],
+  ising: ['Ising network, t = tanh J', 'Spins ±1 at the vertices of a graph with couplings J on its edges. The edge value t = tanh J lies between 0 and 1. Correlations of the boundary spins give the chart entries.'],
+  splitting: ['Frobenius splitting', 'In characteristic p an additive map φ with φ(f^p g) = f φ(g) and φ(1) = 1: it undoes raising to the p-th power.'],
+  trace: ['Trace on polynomials', 'Keeps a monomial when each exponent is p − 1 more than a multiple of p, and lowers such an exponent e to (e − p + 1)/p.'],
+  compatible: ['Compatible ideal', 'An ideal J with φ(J) ⊆ J. Lemma 6.2 shows compatible ideals are radical and that sums and intersections stay compatible.'],
+  comaximal: ['Comaximal, ℤ[1/2]', 'Two ideals are comaximal when together they generate 1. Over ℤ[1/2] the number 2 is invertible, so points that differ by 2 never meet.'],
+};
+
+// ------------------------------------------------------------ driver
+const scenes = [scene1, scene2, scene3, scene4, scene5, scene6, scene7];
+function refresh() {
+  const s = scenes[state.step];
+  const f = $('#fig'); if (f && s.fig) f.innerHTML = s.fig();
+  const d = $('#dyn'); if (d && s.dyn) d.innerHTML = s.dyn();
+  $('#explain').innerHTML = s.explain();
+}
+function render(focus = false) {
+  const s = scenes[state.step];
+  $('nav').innerHTML = scenes.map((x, i) => `<button data-act="goto" data-v="${i}"${i === state.step ? ' aria-current="step"' : ''}><i>${i + 1}</i><span>${x.nav}</span></button>`).join('');
+  $('#title').innerHTML = s.title;
+  $('#lead').innerHTML = s.lead;
+  $('#lab').innerHTML = s.lab();
+  const n = state.step + 1;
+  if ([1, 5, 7].includes(n)) {   // a native control beside the clickable diagram, for the keyboard
+    const picker = document.createElement('label');
+    picker.className = 'picker';
+    picker.textContent = 'Pairing ';
+    const select = document.createElement('select');
+    select.id = 'pairing';
+    for (const r of M3) select.add(new Option(nice(r.key), r.key));
+    select.value = state['sel' + n];
+    select.onchange = () => {
+      state['sel' + n] = select.value;
+      if (n === 5) state.signs = [1, 1, 1];
+      render();
+      $('#pairing').focus();
+    };
+    picker.append(select);
+    $('#lab').prepend(picker);
+  }
+  refresh();
+  $('#page').textContent = `Step ${state.step + 1} of ${scenes.length}`;
+  $('#back').disabled = state.step === 0;
+  $('#next').textContent = state.step === scenes.length - 1 ? 'Start again' : `Next: ${scenes[state.step + 1].nav} →`;
+  if (location.hash !== '#step=' + (state.step + 1)) history.replaceState(null, '', '#step=' + (state.step + 1));
+  if (focus) $('#title').focus();
+}
+function glossary(id) {
+  $('#math dl').innerHTML = Object.entries(words).map(([k, [t, d]]) => `<div class="${k === id ? 'mark' : ''}" id="w-${k}"><dt>${t}</dt><dd>${d}</dd></div>`).join('');
+  $('#math').showModal();
+  if (id) document.getElementById('w-' + id)?.scrollIntoView({ block: 'center' });
+}
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-act]'); if (!b) return;
+  const act = b.dataset.act, v = b.dataset.v;
+  if (act === 'next') { state.step = (state.step + 1) % scenes.length; return render(true); }
+  if (act === 'prev') { state.step = Math.max(0, state.step - 1); return render(true); }
+  if (act === 'goto') { state.step = +v; return render(true); }
+  if (act === 'reset') { const st = state.step; state = initial(); state.step = st; return render(); }
+  if (act === 'glossary') return glossary(v);
+  if (act === 'close') return $('#math').close();
+  if (act === 'pick1') state.sel1 = v;
+  if (act === 'phi') state.phi = +v;
+  if (act === 'inv') state.inv = !state.inv;
+  if (act === 'preset') { state.t = v.split(',').map(Number); state.inv = false; }
+  if (act === 'face') { const [e, val] = v.split(':').map(Number); state.t[e] = val; }
+  if (act === 'pick5') { state.sel5 = v; state.signs = [1, 1, 1]; }
+  if (act === 'sign') state.signs[+v] *= -1;
+  if (act === 'p6') state.p6 = +v;
+  if (act === 'pick7') state.sel7 = v;
+  if (act === 'p7') state.p7 = +v;
+  render();
+  const replacement = [...document.querySelectorAll('#lab button')].find(el => el.dataset.act === act && el.dataset.v === v);
+  (replacement || $('#pairing') || $('#title')).focus({ preventScroll: e.detail > 0 });   // a mouse click does not scroll
+});
+document.addEventListener('input', e => {
+  const id = e.target.id;
+  if (id === 'phi') state.phi = +e.target.value;
+  else if (/^t[012]$/.test(id)) state.t[+id[1]] = +e.target.value;
+  else return;
+  refresh();
+  if (id === 'phi') document.querySelectorAll('[data-act=phi]').forEach(b => b.setAttribute('aria-pressed', String(+b.dataset.v === state.phi)));
+  document.querySelectorAll('[data-act=face]').forEach(b => { const [ed, val] = b.dataset.v.split(':').map(Number); b.setAttribute('aria-pressed', String(state.t[ed] === val)); });
+});
+{
+  const m = location.hash.match(/step=(\d)/);
+  if (m) state.step = Math.min(scenes.length - 1, Math.max(0, +m[1] - 1));
+  render();
+}
+
+</script>
+</html>
