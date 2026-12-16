@@ -1,0 +1,217 @@
+\appendix
+\section{Finite certificates and their verification}\label{app:certificates}
+
+The \texttt{certificates/} directory contains eight labelled models and a
+verifier that needs only the Python standard library:
+\texttt{python3 -B verify\_certificates.py all} recomputes the checks below,
+and \texttt{controls} runs deliberately corrupted examples. The data are
+facet--vertex incidences, rational normal boxes, six gauges per model,
+vertex-solving triples, and declared growth polynomials, root disks, cyclic
+products and volume intervals. No declared verdict or approximate residual is
+accepted as a certificate.
+
+\paragraph{Replay and corrupted controls.}
+In the \texttt{certificates/} directory, with Python 3.10 or later, the command
+\texttt{python3 -B verify\_certificates.py all} checks the eight models and
+prints one record per model, including the recomputed rational volume
+enclosure; it exits with a nonzero status on any rejection. The command
+\texttt{python3 -B verify\_certificates.py controls} first runs positive
+controls (the regular ideal tetrahedron and octahedron), then plants defects
+and requires each to be rejected for the intended reason: a normal box whose
+first centre coordinate is displaced by $2^{-10}$ fails the contraction
+inclusion; a volume interval translated by $10^{-9}$ fails containment of the
+recomputed enclosure, and one with its lower end moved inward by $10^{-9}$ is
+reversed; a displaced Rouch\'e disk, a wrong facet count in the growth data, a
+shifted Gram interval, and right angles on any prismatic four-circuit are each
+rejected. In \texttt{models.json.gz} the normal boxes are the field
+\texttt{box} of each model (rational centres, gauges and the radius exponent
+$-160$), and the volume inputs are the field \texttt{volume} (apex, tetrahedron
+count, centre and interval).
+
+\paragraph{Coverage and mathematical dependencies.}
+The checks support the existence and vertex counts of
+Theorem~\ref{thm:existence}, the growth series of Theorem~\ref{thm:growth},
+the volume enclosures of Theorem~\ref{thm:covolume}, the cyclic-product
+bounds of Theorem~\ref{thm:nonarith}, the three planar existence instances
+after Theorem~\ref{thm:anglerule}, and the Andreev checks of
+Proposition~\ref{prop:andreev}. They also reconstruct all Gram entries from
+the boxes; this concerns enclosures of exact realizations. The general statement
+of Theorem~\ref{thm:anglerule}, the rigidity argument of
+Theorem~\ref{thm:rigidity}, the reflection-group theorem and the recalled
+criteria are mathematical inputs, not conclusions of a finite enumeration.
+
+\paragraph{Outward rules and existence.}
+Arithmetic intervals have endpoints in $2^{-384}\mathbb Z$; addition and
+subtraction are exact, while products, quotients and integer square roots
+round outward. Every inclusion decision is thus an integer inequality. A
+floating elimination proposes an inverse $Y$ with exact dyadic entries; only
+the recomputed bounds $\|I-YDP(X)\|_\infty\leq q<1$ and
+$\|YP(z_0)\|_\infty+qr<r$ authorize acceptance.
+
+The supplied boxes have radius $r=2^{-160}$ and use the polynomial
+constraints of the proof of Theorem~\ref{thm:existence}. Their rational centres
+come from the computation at 320 bits of working precision that first enclosed
+the covolumes; acceptance does not depend on how they were found, only on the
+bounds recomputed on the grid $2^{-384}\mathbb Z$. A different inverse
+proposal is harmless if the strict bounds pass. The verifier reconstructs every edge and vertex type, checks
+strict nonincident slacks, independent vertex-solving planes, distinct
+vertices, noncollinear facet vertices, and positive spanning normals.
+Incidence identities and ideal nullity follow from the polynomial equations
+and the algebraic arguments below, rather than from intervals containing zero.
+
+At a trivalent ideal vertex the Gram matrix has diagonal $1$ and off-diagonal
+$-1/2$. The sum of its three normals is a nonzero null vector, since its time
+coordinate is positive. It spans the common orthogonal line. At a four-valent
+vertex, the determinant equation and an independent solving triple give a
+three-dimensional span of normals. Consecutive normals are orthogonal.
+Write $a,b<0$ for the opposite Gram entries. The determinant of their Gram
+matrix is $(1-a^2)(1-b^2)$, so at least one opposite pair has product $-1$.
+The sum of that pair is a nonzero null vector orthogonal to all four normals.
+Their common vertex is therefore null. In the positive definite quotient of
+its orthogonal space by that null line, the two opposite unit normals in each
+pair are antipodal; hence both opposite products equal $-1$.
+
+The listed feasible vertices are extreme points by their independent solving
+planes. Each listed facet is a genuine supporting polygon by strict slacks
+and noncollinearity. Every edge has exactly two listed facets, every vertex
+link is a cycle, and the boundary is connected with Euler characteristic two.
+These supporting polygons therefore comprise the boundary of their convex
+hull. Positive spanning normals make the half-space intersection bounded in
+the Klein affine chart. This supplies the geometric reduction from the
+checked inequalities to the intended polyhedron.
+
+\paragraph{Volumes.}
+Choose the declared ideal apex and project each facet not containing it to
+its normalized hemisphere. Internal edges of a fan triangulation cancel, so
+the verifier sums the boundary flux directly around each convex projected
+polygon. It checks the orientation and positive contribution of each such
+polygon. The equivalent tetrahedron counts are $127,221,227,243,347$.
+For an oriented side from $p$ to $q$, put
+\[
+ u=\frac{q-p}{\|q-p\|},\qquad h=\det(u,p),\qquad
+ d=|h|,\qquad \alpha=\arccos d,\qquad
+ \theta_p=\arctan\frac{p\cdot u}{d}.
+\]
+Its contribution is
+\[
+ \frac{\operatorname{sign}(h)}4\bigl(H(\theta_q)-H(\theta_p)\bigr),
+ \quad
+ H(\theta)=-\Lambda(\alpha+\theta)+\Lambda(\alpha-\theta)
+                         +2\Lambda(\pi/2+\theta).
+\]
+Here $\Lambda(x)=-\int_0^x\log|2\sin s|\,ds$.
+An ideal endpoint has $\theta=\pm\alpha$ exactly, so the zero argument is
+eliminated algebraically. If the interval for $h$ contains zero, the entire
+chord has absolute flux at most $2\sup|h|$, checked only for
+$\sup|h|<1/2$. Indeed, with $\beta=\arcsin d$, the full-chord flux is
+$\Lambda(\beta)-\Lambda(2\beta)/2$, whose derivative is
+$\log(2\cos\beta)$; integration bounds it by $\beta\log2<2d$.
+A subsegment has no greater absolute flux.
+
+For completeness, the integral formula follows from
+$\int_{\sqrt{1-x^2-y^2}}^\infty z^{-3}\,dz
+=1/(2(1-x^2-y^2))$ and the planar vector field
+$-\log(1-r^2)(x,y)/(4r^2)$. Its divergence is that integrand, and
+$H'(\theta)=\log(1-d^2\sec^2\theta)$ gives the boundary expression.
+At ideal endpoints it is understood by an integrable logarithmic limit.
+This derivation is part of the written argument, not of the finite check.
+
+No numerical quadrature is used for acceptance. Machin's identity supplies
+$\pi$ from alternating arctangent series. The logarithm uses
+$\log x=2\sum_{j\geq0}z^{2j+1}/(2j+1)$ with
+$z=(x-1)/(x+1)$ after scaling by a power of two.
+Periodicity and oddness reduce the Lobachevsky evaluation to
+\[
+ \Lambda(x)=x(1-\log(2x))+
+ \sum_{n=1}^{110}\frac{(-1)^{n+1}2^{2n-1}B_{2n}}
+                         {n(2n)!(2n+1)}x^{2n+1}+R_{110}(x).
+\]
+The rational Bernoulli coefficients follow from their defining recurrence.
+This is the integrated logarithmic sine series
+\cite[Eq.~4.19.7]{dlmf-certificates}.
+For $x>0$ and $\rho=(x/\pi)^2<3/10$, the remainder satisfies
+\[
+ 0<R_{110}(x)\leq
+ \frac{2x\rho^{111}}{111\cdot223(1-\rho)}.
+\]
+This follows from $\zeta(2n)<2$ and the geometric tail. An interval crossing
+zero uses $|\Lambda(x)|\leq e(1-\log(2e))+e^3$ for $|x|\leq e<1/4$.
+The resulting enclosures lie strictly within the printed values plus or minus
+$6\cdot10^{-31}$. Table~\ref{tab:volumes} gives, for each model, the ideal apex
+(a zero-based vertex label of the shipped model), the equivalent number of
+tetrahedra, the 30-place centre $c$ of Theorem~\ref{thm:covolume}, and the
+enclosure recomputed by the verifier, with its endpoints rounded outward to 36
+places. Each recomputed enclosure has width below $2\cdot10^{-40}$ and lies at
+distance more than $10^{-31}$ from both ends of $[c-6\cdot10^{-31},c+6\cdot10^{-31}]$.
+The moment and sphere models, computed from different apexes and boxes, give
+enclosures that agree to the printed places. These centres were first obtained
+in ball arithmetic at 320 bits of working precision, from the same boxes;
+the enclosures of Table~\ref{tab:volumes} are those of the shipped verifier,
+whose interval endpoints lie in $2^{-384}\mathbb Z$. That grid is only the
+rounding grid of the arithmetic: it is much finer than the box radius
+$2^{-160}\approx6.8\cdot10^{-49}$, which is in turn far below the stated
+tolerance $6\cdot10^{-31}$. The short decimals of Table~\ref{tab:groups} are display
+approximations of the centres.
+
+\begin{table}[htbp]\centering\small
+\begin{tabular}{llll}\toprule
+Model & Apex & Tetrahedra & Centre $c$; recomputed enclosure, rounded outward\\\midrule
+Hexagon & 2 & 127 & $\mathtt{81.866702010606457764303775533738}$\\
+ & & & $\mathtt{[81.866702010606457764303775533738244385,}$\\
+ & & & $\mathtt{\phantom{[}81.866702010606457764303775533738244386]}$\\[2pt]
+Moment $n=7$ & 1 & 221 & $\mathtt{145.039353421396973270672841680102}$\\
+ & & & $\mathtt{[145.039353421396973270672841680101576093,}$\\
+ & & & $\mathtt{\phantom{[}145.039353421396973270672841680101576094]}$\\[2pt]
+Sphere $n=7$ & 0 & 227 & $\mathtt{145.039353421396973270672841680102}$\\
+ & & & $\mathtt{[145.039353421396973270672841680101576093,}$\\
+ & & & $\mathtt{\phantom{[}145.039353421396973270672841680101576094]}$\\[2pt]
+Interior $n=7$ & 0 & 243 & $\mathtt{159.015738349617364348081367686096}$\\
+ & & & $\mathtt{[159.015738349617364348081367686096029650,}$\\
+ & & & $\mathtt{\phantom{[}159.015738349617364348081367686096029651]}$\\[2pt]
+$C(8,4)$ & 6 & 347 & $\mathtt{231.436070515585680237631311966751}$\\
+ & & & $\mathtt{[231.436070515585680237631311966751101651,}$\\
+ & & & $\mathtt{\phantom{[}231.436070515585680237631311966751101652]}$\\\bottomrule
+\end{tabular}
+\caption{Covolume enclosures (curvature $-1$). By Theorem~\ref{thm:covolume} each
+covolume lies in $[c-6\cdot10^{-31},c+6\cdot10^{-31}]$; the verifier's own
+enclosure, rounded outward to 36 places, is the bracketed interval. The file
+\texttt{certificates/VOLUMES.md} repeats these values.}\label{tab:volumes}
+\end{table}
+
+The regular ideal tetrahedron and octahedron provide positive
+controls with volumes $3\Lambda(\pi/3)$ and $8\Lambda(\pi/4)$.
+An explicit permutation of the $80$ facets and $120$ vertices of the moment
+and sphere models is checked to preserve every incidence and edge angle.
+Together with Theorem~\ref{thm:rigidity}, this gives their exact
+volume equality; overlap of numerical intervals alone would not give equality.
+
+\paragraph{Growth, arithmeticity and Andreev checks.}
+Every finite parabolic subset is reconstructed from the labelled adjacency
+graph. There are no four-cliques; the finite triples are exactly the
+$(2,3,3)$ vertices. The verifier compares the expanded Steinberg identity with
+the declared numerator and denominator. The quintics are irreducible modulo
+$5,5,5,5,7$, respectively: it checks
+$x^{p^5}\equiv x\pmod f$ and $\gcd(f,x^p-x)=1$ over the indicated prime field.
+Five disjoint rational complex disks each contain one root by the strict
+Rouch\'e inequality
+\[
+ |f(c)|+\sum_{k=2}^{5}\left|\frac{f^{(k)}(c)}{k!}\right|r^k
+ <|f'(c)|r.
+\]
+Exactly three disks lie outside the unit circle and two inside; the two
+outside disks other than the real growth root are nonreal. All four other
+roots have modulus below $1.2$. This verifies the exclusions of Salem and
+Pisot types and rules out cancellation with the numerator.
+
+For arithmeticity, the verifier recomputes each declared Gram interval from
+the same normal box and checks that $4G_{ij}^2$ lies strictly between the
+stated consecutive integers. Each model has ideal vertices. The
+non-arithmeticity conclusion is the specialization of the noncompact
+Vinberg criterion recalled before Theorem~\ref{thm:nonarith}.
+
+For Andreev's conditions all angles are exact fractions of $\pi$. Both
+prismatic-circuit definitions are enumerated and compared. Their counts are
+$0$ for length three and $9,9,9,9,8,10,9,9$ for length four. The ideal-vertex
+path clause has no instance; none of the eight models is a triangular prism.
+The supplementary six-angle quadrilateral test also passes. These checks
+concern these eight models only.

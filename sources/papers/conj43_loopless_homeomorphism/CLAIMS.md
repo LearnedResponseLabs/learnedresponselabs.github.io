@@ -12,7 +12,7 @@ disagrees with a row here, this file wins and the prose is stale.
 
 **Scope.** The boundary/compactification results, the exact finite atlases, and the dense-five
 full-Hessian modulus are claimed in the supplement “Boundary compatibility of the critical Gr–OG shift, and exact finite atlases”, where they are BFA-1
-through BFA-5, and not here: the finite atlases are computer-assisted where everything remaining here is
+and BFA-3 to BFA-5 (extension over the open pieces of the boundary is stated there as a conjecture, BFA-2), and not here: the finite atlases are computer-assisted where everything remaining here is
 symbolic, and the boundary proofs are written at a lower density than this paper's core. **Everything
 claimed in this manifest is a symbolic proof; no row depends on a finite computation or a numerical
 certificate.**
@@ -117,7 +117,7 @@ exactly, and obtains route agreement below `6.0e-15` on 18 deterministic points 
    on the companion sign-regularity paper. (An earlier wording argued by density of pairwise-distinct
    parameters; that locus does not meet the gauge slice when there are two or more crossing components.)
 5. Measurement and homeomorphism scope: loopless. Extensions to decorated/looped cells, everything about the boundary/compactification, and
-   Problem 5.2 are outside this paper (CLH-6); the boundary material is the supplement's BFA-1..BFA-4.
+   Problem 5.2 are outside this paper (CLH-6); the boundary material is the supplement's BFA-1, BFA-3 and BFA-4, with BFA-2 a conjecture.
 6. The critical shift (CLH-7) is not the full electrical/Ising-space bridge of Galashin--Pylyavskyy
    Question 9.2. For the top matching and `N>=3`, the open network cell has dimension `binom(N,2)`, while
    the connected critical family has dimension `N-1`; Proposition 8.9 cannot fill the missing noncritical

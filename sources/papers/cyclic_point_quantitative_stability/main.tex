@@ -1,0 +1,1040 @@
+\documentclass[11pt]{article}
+% claims-sync: status=DEVELOPMENT manifest=CLAIMS.md
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{microtype}
+\emergencystretch=1.5em
+\usepackage[colorlinks=true,linkcolor=blue,citecolor=blue]{hyperref}
+\hypersetup{
+  pdftitle={A Quantitative Stability Bound for the Regular Cyclic Maximizer of Pluecker Participation},
+  pdfauthor={Adam Guetz},
+  pdfkeywords={positive Grassmannian, Pluecker participation, regular cyclic point, quantitative stability, compound matrices}
+}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{remark}[theorem]{Remark}
+
+\DeclareMathOperator{\Gr}{Gr}
+\DeclareMathOperator{\Part}{Part}
+\DeclareMathOperator{\ov}{ov}
+\DeclareMathOperator{\Pf}{Pf}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\norm}[1]{\left\lVert #1\right\rVert}
+\newcommand{\Partpm}{\Part_{\pm}}
+
+\title{A Quantitative Stability Bound for the Regular Cyclic\\
+Maximizer of Pl\"ucker Participation}
+\author{Adam Guetz\thanks{Learned Response Labs; ORCID \href{https://orcid.org/0000-0003-0105-4628}{0000-0003-0105-4628}; \texttt{\href{mailto:learnedresponselabs@gmail.com}{learnedresponselabs@gmail.com}}. See ``A note on process'' for authorship and review status.}}
+\date{December 15, 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+The Pl\"ucker participation ratio
+\(\Part(C)=\bigl(\sum_I\Delta_I\bigr)^2/\sum_I\Delta_I^2\) on the positive Grassmannian
+\(\Gr_{>0}(k,n)\) is maximized at the regular cyclic point \(E\), with the value
+\(\prod_{r\le m}\cot^2\bigl((2r-1)\pi/2n\bigr)\) for \(k=2m\) and
+\(n\prod_{r\le m}\cot^2(r\pi/n)\) for \(k=2m+1\); the maximizer is unique.  This note offers a
+\emph{quantitative} form of that uniqueness as a proof candidate.  Write
+\(\ov(C,E)=\langle\widehat\xi_C,\widehat\xi_E\rangle^2\) for the squared Pl\"ucker overlap, i.e.\ the
+product of the squared cosines of the principal angles between the two planes.  The candidate statement
+is that for all \(n\ge3\), \(1\le k\le n-1\) and \emph{every} real \(k\)-plane \(C\in\Gr(k,n)\),
+\[
+  1-\ov(C,E)\;\le\;K_{k,n}\Bigl(1-\frac{\Partpm(C)}{\Part(E)}\Bigr),
+  \qquad
+  K_{k,n}=\tfrac12\Bigl(1+\frac{\sin(k\pi/n)}{\sin(\pi/n)}\Bigr)=\frac{1}{1-\rho_{k,n}},
+\]
+where \(\Partpm\) is the signed participation functional of an oriented plane (equal to \(\Part\) on
+\(\Gr_{>0}\)) and \(\rho_{k,n}=\cot\bigl((k+1)\pi/2n\bigr)/\cot\bigl((k-1)\pi/2n\bigr)\).  A plane whose
+participation is within a factor \(1-\varepsilon\) of the maximum is therefore within
+\(\sqrt{K_{k,n}\varepsilon}\) of \(E\) in operator norm of projectors.  The mechanism is a spectral gap:
+for even \(k=2m\), \(\Partpm\) is the quadratic form of the symmetric compound \(\wedge^{2m}A\) of the
+sign kernel \(A\) evaluated on the unit Pl\"ucker vector; its top eigenvalue is \(\Part(E)\), is simple,
+and the next eigenvalue is exactly \(\rho_{k,n}\) times it --- \(\rho\), not \(\rho^2\).  The odd case
+contracts by \(\eta=\sum_ie_i\) and carries an extra factor \(a=\norm{P_C\widehat\eta}^2\), absorbed
+because \(K_{k,n}\ge1\).  The constant is best possible for every \(1\le k\le n-1\), on \(\Gr(k,n)\) and
+--- by openness of the top cell --- on \(\Gr_{>0}(k,n)\); for \(2\le k\le n-2\) it is approached and not
+attained, because equality in the bound forces \(C=E\): the span of \(\xi_E\) and the second eigenspace of
+the compound meets the cone of decomposable vectors only along \(\R\xi_E\).
+Everything here is a \textbf{proof candidate pending external review}, and no novelty is claimed.
+Exact computer checks for \(3\le n\le10\) corroborate the statements and enter no proof.
+\end{abstract}
+
+\section{Introduction}\label{sec:intro}
+
+\subsection*{What this note does}
+
+The companion paper \cite{PPCP} gives a proof candidate that the Pl\"ucker
+participation ratio on \(\Gr_{>0}(k,n)\) is maximized exactly at the regular cyclic point, with an
+explicit cotangent-product value, and that the maximizer is unique.  Uniqueness is a qualitative
+statement: it says nothing about a plane whose participation is merely \emph{close} to maximal.  This
+note supplies a candidate quantitative companion, with a constant that is explicit, elementary, and best
+possible.
+
+Two points frame what follows.
+
+\emph{Status.}  Every statement below is offered as a \textbf{proof candidate pending external review}.
+The arguments are written out in full; exact computations for \(3\le n\le10\)
+(Appendix~\ref{sec:evidence}) corroborate them and enter no proof.  Nothing here is claimed as
+established, and no claim of novelty is made: quantitative stability of comass maximizers and
+Wirtinger-type rigidity are adjacent literatures, and the search reported in \S\ref{sec:priorart} did
+not cover MathSciNet or zbMATH.
+
+\emph{Domain.}  The bound is argued for the signed functional \(\Partpm\) on \emph{all} real
+\(k\)-planes, not only on the positive Grassmannian; no positivity is used in the argument.  Positivity
+enters at exactly two places: identifying the top eigenline with the cyclic point of \cite{PPCP}, and
+keeping the sharpness curve inside \(\Gr_{>0}(k,n)\) (Proposition~\ref{prop:openness}).  Sharpness on a
+larger domain does not imply sharpness on a smaller one, and the transfer needs the openness of the top
+cell; that hypothesis is stated and used explicitly.
+
+\subsection*{The statement}
+
+Throughout, \(n\ge3\), \(1\le k\le n-1\), and \(m=\lfloor k/2\rfloor\).  Set
+\begin{equation}\label{eq:constants}
+  \rho_{k,n}=\frac{\cot\bigl((k+1)\pi/2n\bigr)}{\cot\bigl((k-1)\pi/2n\bigr)}\quad(2\le k\le n-1),
+  \qquad \rho_{1,n}:=0,
+  \qquad
+  K_{k,n}=\frac12\Bigl(1+\frac{\sin(k\pi/n)}{\sin(\pi/n)}\Bigr).
+\end{equation}
+At \(k=n-1\) the numerator is \(\cot(\pi/2)=0\), so \(\rho_{n-1,n}=0\).  Lemma~\ref{lem:constant} shows
+\(K_{k,n}=1/(1-\rho_{k,n})\) and \(K_{k,n}\ge1\), with equality exactly at \(k\in\{1,n-1\}\).
+
+\begin{theorem}[quantitative stability; candidate]\label{thm:main}
+Let \(n\ge3\) and \(1\le k\le n-1\), let \(E\subset\R^n\) be the cyclic Fourier \(k\)-plane
+\eqref{eq:Edef}, and let \(C\in\Gr(k,n)\) be any real \(k\)-plane.  Then
+\[
+  1-\ov(C,E)\;\le\;K_{k,n}\Bigl(1-\frac{\Partpm(C)}{\Part(E)}\Bigr).
+\]
+In particular, for \(C\in\Gr_{>0}(k,n)\), where \(\Partpm=\Part\), the same bound holds for the
+participation ratio of \cite{PPCP}.
+\end{theorem}
+
+\begin{theorem}[the constant is best possible; candidate]\label{thm:sharp}
+For every \(n\ge3\) and \(1\le k\le n-1\), no constant smaller than \(K_{k,n}\) satisfies the inequality
+of Theorem~\ref{thm:main}, already on \(\Gr_{>0}(k,n)\).  More precisely:
+\begin{enumerate}
+\item for \(k\in\{1,n-1\}\) one has \(\rho=0\), \(K_{k,n}=1\), and the inequality is an \emph{identity}
+      \(1-\ov(C,E)=1-\Partpm(C)/\Part(E)\) for every \(k\)-plane \(C\);
+\item for \(2\le k\le n-2\) there is an explicit real-analytic curve \(t\mapsto C(t)\) with
+      \(C(0)=E\), lying in \(\Gr_{>0}(k,n)\) for all small \(t>0\), along which the ratio
+      \(\bigl(1-\ov\bigr)/\bigl(1-\Partpm/\Part(E)\bigr)\) is strictly increasing as \(t\downarrow0\)
+      with limit \(K_{k,n}\); the supremum \(K_{k,n}\) is \emph{not} attained, because equality in
+      Theorem~\ref{thm:main} forces \(C=E\) (Lemma~\ref{lem:equality},
+      Corollary~\ref{cor:equality}).
+\end{enumerate}
+\end{theorem}
+
+\begin{corollary}[projector form; candidate]\label{cor:projector}
+If \(\Partpm(C)\ge(1-\varepsilon)\Part(E)\) then
+\(\norm{\Pi_C-\Pi_E}_{\mathrm{op}}\le\min\bigl\{1,\sqrt{K_{k,n}\,\varepsilon}\bigr\}\), where
+\(\Pi_C,\Pi_E\) are the orthogonal projectors.  The coefficient is not claimed optimal.
+\end{corollary}
+
+The mechanism is short enough to state here.  For even \(k=2m\), the participation of a plane is the
+quadratic form of the \(2m\)-th compound (exterior power) of the sign-kernel matrix \(A\), evaluated on
+the unit Pl\"ucker vector:
+\(\Partpm(C)=\langle\widehat\xi_C,\wedge^{2m}A\,\widehat\xi_C\rangle\).  That compound is symmetric; its
+eigenvalues are the products of \(2m\) eigenvalues of \(A\); the largest is
+\(\prod_{r\le m}\sigma_r^2=\Part(E)\), it is \emph{simple}, its eigenline is the Pl\"ucker line of \(E\),
+and the second largest is exactly \(\rho\) times it.  A Rayleigh decomposition then gives
+Theorem~\ref{thm:main} with \(K=1/(1-\rho)\).  The one subtlety in the gap computation is that the
+competitor is \emph{not} the plane obtained by exchanging the whole \(m\)-th singular pair for the
+\((m+1)\)-st (which would give \(\rho^2\)) but the two \emph{mixed} exchanges, which give \(\rho\)
+(Lemma~\ref{lem:gap}); the constant is governed by \(\rho\), not \(\rho^2\).  The odd case
+(Theorem~\ref{thm:main} for \(k=2m+1\)) contracts by \(\eta=\sum_ie_i\) and runs the even argument
+inside \(\eta^\perp\), but only after supplying a factor \(a=\norm{P_C\widehat\eta}^2\) that a naive
+``contract and repeat'' misses; it is absorbed by \(K_{k,n}\ge1\) (\S\ref{sec:odd}).
+
+\subsection*{Relation to the companion papers}
+
+The flagship \cite{PPCP} supplies the reductions used here, as inputs (P1)--(P6) of
+\S\ref{sec:setup}.  The boundary companion \cite{RCPB}, which treats collision cells on the boundary of
+the positive Grassmannian, is not used.  As a by-product, the same spectral gap gives a second proof of
+the flagship's uniqueness corollary that avoids its equality-case arguments (Remark~\ref{rem:pp3}).
+
+\section{Setup and imported facts}\label{sec:setup}
+
+Fix the orthonormal basis \(e_0,\dots,e_{n-1}\) of \(\R^n\); all index sets are subsets of
+\(\{0,\dots,n-1\}\).  For \(I=\{i_1<\dots<i_k\}\) write \(e_I=e_{i_1}\wedge\dots\wedge e_{i_k}\), an
+orthonormal basis of \(\wedge^k\R^n\).  An oriented \(k\)-plane \(C\) with basis matrix \(M\)
+(\(n\times k\), columns a basis) has Pl\"ucker representative \(\xi_C=\sum_I\det(M_I)e_I\), where
+\(M_I\) is the \(k\times k\) submatrix on rows \(I\); by Cauchy--Binet
+\(\norm{\xi_C}^2=\sum_I\det(M_I)^2=\det(M^{\mathsf T}M)\).  Write \(\widehat\xi_C=\xi_C/\norm{\xi_C}\).
+For two \(k\)-planes put
+\[
+  \ov(C,E)=\langle\widehat\xi_C,\widehat\xi_E\rangle^2
+  =\det\bigl(Q_C^{\mathsf T}Q_E\bigr)^2=\prod_{i=1}^{k}\cos^2\theta_i ,
+\]
+with \(Q_C,Q_E\) orthonormal bases and \(\theta_i\) the principal angles; \(\ov\) does not depend on
+orientations or on the choice of bases.
+
+For an oriented plane with Pl\"ucker representative \(\xi=\sum_Ip_Ie_I\) set
+\(\Partpm(C)=\bigl(\sum_Ip_I\bigr)^2/\sum_Ip_I^2\); on \(\Gr_{>0}(k,n)\), where all \(p_I\) may be taken
+positive, this is the participation ratio \(\Part\) of \cite{PPCP}.  The following facts are imported
+from \cite{PPCP}, whose numbering we use.
+
+\begin{itemize}
+\item[(P1)] (\cite[Proposition~2 and Corollary~10]{PPCP})
+  \(\Partpm(C)=\Phi_k(\widehat\xi_C)^2\), where \(\Phi_k=\sum_{|I|=k}e_I\) is the all-ones Pl\"ucker
+  \(k\)-form.
+\item[(P2)] (\cite[Lemma~3]{PPCP}) \(\Phi_{2m}=\Omega^m/m!\) and
+  \(\Phi_{2m+1}=\eta\wedge\Omega^m/m!\), where \(\Omega=\sum_{i<j}e_i\wedge e_j\) and
+  \(\eta=\sum_ie_i\).  The matrix of \(\Omega\) is the \emph{sign kernel}
+  \(A_{ij}=\operatorname{sgn}(j-i)\in\{0,\pm1\}\), i.e.\ \(\Omega(u,v)=u^{\mathsf T}Av\).
+\item[(P3)] (the Pfaffian evaluation in the proof of \cite[Lemma~6]{PPCP}) For a two-form \(\Theta\) and a unit
+  simple \(2m\)-vector \(\xi\) spanning a plane \(P\) with orthonormal oriented basis \(Q\),
+  \(\langle\Theta^m/m!,\xi\rangle=\Pf(\Theta|_P)=\Pf(Q^{\mathsf T}\Theta Q)\).
+\item[(P4)] (\cite[Lemmas~4 and~5]{PPCP}) With
+  \(c_r=(\cos((2r-1)j\pi/n))_j\), \(s_r=(\sin((2r-1)j\pi/n))_j\),
+  \[
+    Ac_r=-\sigma_rs_r,\quad As_r=\sigma_rc_r,\qquad
+    \sigma_r=\cot\frac{(2r-1)\pi}{2n},\quad r=1,\dots,\lfloor n/2\rfloor,
+  \]
+  and \(A(1,-1,1,\dots)=0\) for odd \(n\); the \(c_r,s_r\) are pairwise orthogonal of equal length
+  \(\sqrt{n/2}\) and, with the kernel, span \(\R^n\).  Likewise, with \(P=I-\eta\eta^{\mathsf T}/n\) and
+  \(A'=PAP\), \(c'_r=(\cos(2\pi rj/n))_j\), \(s'_r=(\sin(2\pi rj/n))_j\),
+  \[
+    A'c'_r=-\mu_rs'_r,\quad A's'_r=\mu_rc'_r,\qquad
+    \mu_r=\cot\frac{r\pi}{n},\quad r=1,\dots,\lfloor(n-1)/2\rfloor,
+  \]
+  \(A'\eta=0\).  Both cotangent families are strictly decreasing and positive.
+\item[(P5)] (inequality argument in the proof of \cite[Lemma~8]{PPCP}) If \(Q\not\subset\eta^\perp\) there is an
+  orthonormal basis \(q_1,\dots,q_k\) of \(Q\) with \(q_2,\dots,q_k\in\eta^\perp\), and then
+  \((\eta\wedge\alpha)(q_1,\dots,q_k)=\langle\eta,q_1\rangle\,\alpha(q_2,\dots,q_k)\).
+\item[(P6)] (\cite[Lemma~11]{PPCP}; \cite{Karp2018}) The \emph{cyclic Fourier plane}
+  \begin{equation}\label{eq:Edef}
+    E=\operatorname{span}(c_1,s_1,\dots,c_m,s_m)\ (k=2m),
+    \qquad
+    E=\operatorname{span}(\eta,c'_1,s'_1,\dots,c'_m,s'_m)\ (k=2m+1)
+  \end{equation}
+  has all Pl\"ucker coordinates nonzero of one common sign, proportional to the regular chord products
+  \(\prod_{a<b}2\sin\bigl(\pi(i_b-i_a)/n\bigr)\); hence \(E\in\Gr_{>0}(k,n)\), and it is the regular
+  cyclic point.  Its participation is
+  \(\Part(E)=\prod_{r\le m}\sigma_r^2\) (even \(k\)) and \(n\prod_{r\le m}\mu_r^2\) (odd \(k\)).
+\end{itemize}
+
+\begin{remark}[what the results depend on]\label{rem:P6scope}
+Only the \emph{value} \(\Part(E)\) and the fact that \(E\) is the top eigenline of the compound are used
+in Theorem~\ref{thm:main}.  The positivity used in Proposition~\ref{prop:openness} is the minor formula of
+\cite[Lemma~11]{PPCP}, and the \emph{name} ``regular cyclic point'' is that paper's
+identification of \(E\) with the positive cyclic fixed point of \cite[Theorem~1.1]{Karp2018}.  Reading
+\eqref{eq:Edef} as the \emph{definition} of \(E\) changes nothing below.
+\end{remark}
+
+Two standard facts are used and are not proved here.
+
+\begin{itemize}
+\item[(S1)] Compound matrices: if \(T\in\C^{n\times n}\) is diagonalizable with eigenbasis
+  \(v_1,\dots,v_n\), \(Tv_i=\lambda_iv_i\), then the \(\binom nk\) vectors \(v_S=\wedge_{i\in S}v_i\)
+  form a basis of \(\wedge^k\C^n\) and \((\wedge^kT)v_S=\bigl(\prod_{i\in S}\lambda_i\bigr)v_S\); if the
+  \(v_i\) are orthonormal so are the \(v_S\).  The matrix of \(\wedge^kT\) in the basis \((e_I)\) is the
+  \(k\)-th compound \(C_k(T)=(\det T_{I,J})_{I,J}\).  See Bhatia \cite{Bhatia}, \S I.5; in exactly this
+  form (eigenvalues \emph{and} eigenvectors of \(\wedge^kT\)) see also
+  Bar-Shalom--Dalin--Margaliot \cite{BDM}, Proposition~1.
+\item[(S2)] Principal angles: the singular values of \(Q_C^{\mathsf T}Q_E\) are
+  \(\cos\theta_1,\dots,\cos\theta_k\in[0,1]\) (Bj\"orck--Golub \cite{BG}), and for equidimensional
+  subspaces the singular values of \(\Pi_C-\Pi_E\) are the \(\sin\theta_i\), so that
+  \(\norm{\Pi_C-\Pi_E}_{\mathrm{op}}=\sin\theta_{\max}\) (Stewart--Sun \cite{StewartSun},
+  Theorem~I.5.5).
+\end{itemize}
+
+\section{Participation as a compound quadratic form}\label{sec:compound}
+
+\begin{lemma}[compound form]\label{lem:compound}
+Let \(k=2m\) and let \(\Theta\) be any real skew \(n\times n\) matrix.  For an oriented \(k\)-plane
+\(C\) with orthonormal basis \(Q\) and arbitrary basis \(M\),
+\[
+  \Bigl\langle \frac{\Theta^m}{m!},\widehat\xi_C\Bigr\rangle^2
+  =\Pf\bigl(Q^{\mathsf T}\Theta Q\bigr)^2
+  =\det\bigl(Q^{\mathsf T}\Theta Q\bigr)
+  =\frac{\det\bigl(M^{\mathsf T}\Theta M\bigr)}{\det\bigl(M^{\mathsf T}M\bigr)}
+  =\bigl\langle\widehat\xi_C,\;C_k(\Theta)\,\widehat\xi_C\bigr\rangle .
+\]
+In particular, with \(\Theta=A\) and (P1)--(P2),
+\begin{equation}\label{eq:evenform}
+  \Partpm(C)=\bigl\langle\widehat\xi_C,\;C_{2m}(A)\,\widehat\xi_C\bigr\rangle
+  \qquad\text{for every real \(2m\)-plane \(C\).}
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+The first equality is (P3), the second is \(\Pf^2=\det\).  For the third, write \(M=QR\) with \(R\)
+invertible: \(\det(M^{\mathsf T}\Theta M)=\det(R)^2\det(Q^{\mathsf T}\Theta Q)\) and
+\(\det(M^{\mathsf T}M)=\det(R)^2\).  For the fourth, apply Cauchy--Binet twice:
+\(\det(M^{\mathsf T}\Theta M)=\sum_I\det(M_I)\sum_J\det(\Theta_{I,J})\det(M_J)\), which is the quadratic
+form of \(C_k(\Theta)\) on the unnormalized Pl\"ucker vector; divide by \(\det(M^{\mathsf T}M)\).
+\end{proof}
+
+\begin{lemma}[spectrum of the even compound]\label{lem:gap}
+Let \(\Theta\) be real skew with nonzero eigenvalues \(\pm i\tau_1,\dots,\pm i\tau_p\),
+\(\tau_1>\tau_2>\dots>\tau_p>0\), and \(z=n-2p\) zero eigenvalues, with orthonormal eigenvectors
+\(u_r\pm iv_r\) normalized so that \(\Theta u_r=-\tau_rv_r\), \(\Theta v_r=\tau_ru_r\) (equivalently
+\(u_r^{\mathsf T}\Theta v_r=\tau_r>0\)).  Let \(1\le m\le p\), \(k=2m\), and \(B=C_{2m}(\Theta)\).  Put
+\(\rho_\Theta=\tau_{m+1}/\tau_m\), with \(\rho_\Theta:=0\) if \(m=p\).  Then:
+\begin{enumerate}
+\item \(B\) is real symmetric.
+\item The eigenvalues of \(B\) are the products \(\lambda_S=\prod_{s\in S}\lambda_s\) over
+      \(2m\)-element sub-multisets \(S\) of the eigenvalue list, with orthonormal eigenvectors \(v_S\).
+      Writing \(a_r\in\{0,1,2\}\) for the number of \(\pm i\tau_r\) in \(S\) and \(b\) for the number of
+      \(-i\tau_r\) in \(S\): if \(S\) meets the kernel then \(\lambda_S=0\); otherwise
+      \(\sum_ra_r=2m\) and \(\lambda_S=(-1)^{b+m}\prod_r\tau_r^{a_r}\in\R\).
+\item \(\lambda_1:=\prod_{r\le m}\tau_r^2\) is an eigenvalue, attained exactly by
+      \(S_{\mathrm{top}}=\{\pm i\tau_r: r\le m\}\), and its eigenline is the (real) Pl\"ucker line of
+      \(E_\Theta=\operatorname{span}(u_1,v_1,\dots,u_m,v_m)\).
+\item \emph{(Gap.)}  \(\lambda_S\le|\lambda_S|\le\rho_\Theta\lambda_1\) for every
+      \(S\ne S_{\mathrm{top}}\).  In particular \(\lambda_1\) is \textbf{simple}.  If \(m<p\), the value
+      \(\rho_\Theta\lambda_1\) is attained exactly by the two \emph{mixed} subsets
+      \(\{\pm i\tau_r:r<m\}\cup\{+i\tau_m,-i\tau_{m+1}\}\) and
+      \(\{\pm i\tau_r:r<m\}\cup\{-i\tau_m,+i\tau_{m+1}\}\), so it has multiplicity exactly \(2\), and
+      \(-\rho_\Theta\lambda_1\) occurs with multiplicity \(2\) as well.  If \(m=p\), every
+      \(S\ne S_{\mathrm{top}}\) meets the kernel, so \(B=\lambda_1\,\widehat\xi\widehat\xi^{\mathsf T}\)
+      with \(\widehat\xi\) the unit Pl\"ucker vector of \(E_\Theta\), and the second largest eigenvalue
+      is \(0\), of multiplicity \(\binom{n}{2m}-1\).
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+A real skew matrix is normal, hence unitarily diagonalizable over \(\C\); the vectors
+\((u_r\pm iv_r)/\sqrt2\) together with an orthonormal basis of \(\ker\Theta\) form an orthonormal
+eigenbasis of \(\C^n\).  This is the hypothesis (S1) requires.
+
+(i) \(C_k(\Theta)^{\mathsf T}=C_k(\Theta^{\mathsf T})=C_k(-\Theta)=(-1)^kC_k(\Theta)=C_k(\Theta)\) since
+\(k\) is even; the entries are real.
+
+(ii) is (S1) together with the sign bookkeeping
+\(i^{2m-b}(-i)^b=i^{2m}(-1)^b=(-1)^{m+b}\).
+
+(iii) The occupancy vector of \(S_{\mathrm{top}}\) is \(a^*=(2,\dots,2,0,\dots,0)\) with \(b=m\), so the
+sign is \(+\) and \(\lambda_{S_{\mathrm{top}}}=\prod_{r\le m}\tau_r^2\).  Its eigenvector is
+\[
+  v_{S_{\mathrm{top}}}=\bigwedge_{r\le m}(u_r+iv_r)\wedge(u_r-iv_r)=(-2i)^m\bigwedge_{r\le m}u_r\wedge v_r ,
+\]
+which spans the same complex line as the \emph{real} vector \(\bigwedge_{r\le m}u_r\wedge v_r\), the
+Pl\"ucker line of \(E_\Theta\).  (For odd \(m\) the normalized wedge itself is \(i^m\) times a real
+vector; it is the \emph{line} that is real, and that is all that is used.)
+
+(iv) If \(S\) meets the kernel then \(\lambda_S=0\le\rho_\Theta\lambda_1\).  Assume \(S\) avoids the
+kernel and \(a\ne a^*\), where \(a\) is the occupancy vector, \(\sum_ra_r=2m\), \(a_r\in\{0,1,2\}\).
+Then some \(r\le m\) has \(a_r\le1\) and some \(s>m\) has \(a_s\ge1\): otherwise \(a_r=2\) for all
+\(r\le m\) already exhausts the budget \(2m\) and forces \(a=a^*\).  (If \(m=p\) there is no such \(s\),
+which is the last clause of (iv).)  Fix any such pair \((r,s)\); it is a choice, not canonical, and the
+equality analysis below forces that choice to be \((m,m+1)\).  Hence \(a'=a+e_r-e_s\) is again feasible,
+and
+\begin{equation}\label{eq:chain}
+  \prod_r\tau_r^{a_r}=\frac{\tau_s}{\tau_r}\prod_r\tau_r^{a'_r}
+  \;\le\;\frac{\tau_{m+1}}{\tau_m}\prod_r\tau_r^{a'_r}
+  \;\le\;\frac{\tau_{m+1}}{\tau_m}\,\lambda_1 ,
+\end{equation}
+where the first inequality uses \(\tau_r\ge\tau_m\) (as \(r\le m\)) and \(\tau_s\le\tau_{m+1}\) (as
+\(s>m\)), and the second is the log-majorization bound
+\begin{align}
+  \sum_r a'_r\log\tau_r
+  &=\sum_{r\le m}a'_r\log\tau_r+\sum_{s>m}a'_s\log\tau_s \nonumber\\
+  &\le \sum_{r\le m}a'_r\log\tau_r+\Bigl(\sum_{s>m}a'_s\Bigr)\log\tau_{m+1} \label{eq:maj1}\\
+  &\le \sum_{r\le m}a'_r\log\tau_r+\Bigl(2m-\sum_{r\le m}a'_r\Bigr)\log\tau_m \label{eq:maj2}\\
+  &\le \sum_{r\le m}2\log\tau_r=\log\lambda_1 , \label{eq:maj3}
+\end{align}
+using \(\tau_s\le\tau_{m+1}<\tau_m\le\tau_r\) for \(s>m\), \(r\le m\), and
+\(\sum_{s>m}a'_s=2m-\sum_{r\le m}a'_r\ge0\).  This proves the gap, and \(\rho_\Theta<1\) gives
+simplicity of \(\lambda_1\).
+
+For the equality case, suppose \(m<p\) and \(\prod_r\tau_r^{a_r}=\rho_\Theta\lambda_1\).  Then
+\emph{both} inequalities in \eqref{eq:chain} are equalities.
+
+\emph{First.}  \(\tau_s/\tau_r=\tau_{m+1}/\tau_m\) with \(r\le m<s\) forces \(\tau_r=\tau_m\) and
+\(\tau_s=\tau_{m+1}\), i.e.\ \(r=m\) and \(s=m+1\) --- for the pair \((r,s)\) fixed above --- because the
+family \(\tau_1>\dots>\tau_p>0\) is strictly decreasing.
+
+\emph{Second.}  \(\prod_r\tau_r^{a'_r}=\lambda_1\) forces \(a'=a^*\).  Indeed, equality in
+\eqref{eq:maj1} forces \(a'_s=0\) for every \(s>m+1\), since \(\tau_s<\tau_{m+1}\) strictly there.
+Equality in \eqref{eq:maj2} then forces \(\sum_{s>m}a'_s=0\), because \(\log\tau_{m+1}<\log\tau_m\)
+strictly and the common coefficient \(\sum_{s>m}a'_s\) is nonnegative; hence \(a'_s=0\) for
+\emph{every} \(s>m\).  With \(\sum_{r\le m}a'_r=2m\) and \(a'_r\le2\) this gives \(a'_r=2\) for all
+\(r\le m\), which is \(a'=a^*\) (and equality in \eqref{eq:maj3}).
+
+Combining, \(a=a'-e_m+e_{m+1}=a^*-e_m+e_{m+1}\): the four subsets with that occupancy vector are
+\(\{\pm i\tau_r:r<m\}\cup\{\varepsilon_1i\tau_m,\varepsilon_2i\tau_{m+1}\}\),
+\(\varepsilon_1,\varepsilon_2\in\{\pm\}\).  Among them the sign \((-1)^{b+m}\) is \(+\) for the two
+mixed choices (\(b=m\)) and \(-\) for \(\{+i\tau_m,+i\tau_{m+1}\}\) (\(b=m-1\)) and
+\(\{-i\tau_m,-i\tau_{m+1}\}\) (\(b=m+1\)).  Hence \(\rho_\Theta\lambda_1\) and \(-\rho_\Theta\lambda_1\)
+each have multiplicity exactly \(2\).
+\end{proof}
+
+\begin{remark}[\(\rho\), not \(\rho^2\)]\label{rem:notrhosq}
+The ``obvious'' competitor --- exchange the entire \(m\)-th pair for the \((m+1)\)-st, i.e.\
+\(a=a^*-2e_m+2e_{m+1}\) --- has eigenvalue \(\rho_\Theta^2\lambda_1\), strictly smaller.  The
+second-largest eigenvalue comes from the two \emph{mixed} exchanges, and it is exactly what fixes the
+constant \(K=1/(1-\rho)\).  Replacing \(\rho\) by \(\rho^2\) gives a strictly smaller (false) constant;
+see control (g2) of Appendix~\ref{sec:evidence}, where \(1/(1-\rho^2)\) is violated on the sharpness
+curve at all \(28\) nontrivial pairs with \(n\le10\) and on \(1{,}822\) of the tested planes.
+\end{remark}
+
+\begin{lemma}[Rayleigh decomposition]\label{lem:rayleigh}
+Let \(B\) be real symmetric with top eigenvalue \(\lambda_1\), simple, with unit eigenvector \(v\), and
+every other eigenvalue \(\le\lambda_2\).  For every unit \(x\), with \(c^2=\langle x,v\rangle^2\),
+\(\langle x,Bx\rangle\le\lambda_1c^2+\lambda_2(1-c^2)\).
+\end{lemma}
+
+\begin{proof}
+Write \(x=\langle x,v\rangle v+y\) with \(y\perp v\), \(\norm y^2=1-c^2\); then
+\(\langle x,Bx\rangle=\lambda_1c^2+\langle y,By\rangle\le\lambda_1c^2+\lambda_2\norm y^2\).
+\end{proof}
+
+This lemma is folklore and is used here as a step, not claimed as a result: it appears verbatim, with the
+same proof, as Lemma~1 of Garber et al.\ \cite{Garber}, \S3.2 (their \(\varepsilon=\lambda_1-x^{\mathsf T}\Sigma x\)
+and gap \((\lambda_1-\lambda_2)/\lambda_1=1-\rho\)).  It is \emph{not} the Davis--Kahan \(\sin\Theta\)
+theorem, which bounds subspace rotation under a perturbation of the matrix rather than under a
+Rayleigh-quotient deficit.
+
+\begin{lemma}[the constant]\label{lem:constant}
+For \(2\le k\le n-1\), with \(\alpha=(k-1)\pi/2n\) and \(\beta=(k+1)\pi/2n\),
+\[
+  \frac1{1-\rho_{k,n}}
+  =\frac{\cot\alpha}{\cot\alpha-\cot\beta}
+  =\frac{\cos\alpha\sin\beta}{\sin(\beta-\alpha)}
+  =\frac{\tfrac12\bigl[\sin(\alpha+\beta)+\sin(\beta-\alpha)\bigr]}{\sin(\pi/n)}
+  =\frac12\Bigl(1+\frac{\sin(k\pi/n)}{\sin(\pi/n)}\Bigr)=K_{k,n},
+\]
+and \(K_{1,n}=1=1/(1-\rho_{1,n})\).  Moreover \(K_{k,n}\ge1\) for \(1\le k\le n-1\), with equality
+exactly at \(k\in\{1,n-1\}\), and \(K_{k,n}\le\bigl(\min(k,n-k)+1\bigr)/2\).
+\end{lemma}
+
+\begin{proof}
+\(\cot\alpha-\cot\beta
+=\dfrac{\cos\alpha\sin\beta-\cos\beta\sin\alpha}{\sin\alpha\sin\beta}
+=\dfrac{\sin(\beta-\alpha)}{\sin\alpha\sin\beta}\), so
+\[
+  \frac{\cot\alpha}{\cot\alpha-\cot\beta}
+  =\frac{\cos\alpha}{\sin\alpha}\cdot\frac{\sin\alpha\sin\beta}{\sin(\beta-\alpha)}
+  =\frac{\cos\alpha\sin\beta}{\sin(\beta-\alpha)} .
+\]
+Here \(\alpha+\beta=k\pi/n\) and \(\beta-\alpha=\pi/n\), and
+\(2\cos\alpha\sin\beta=\sin(\alpha+\beta)+\sin(\beta-\alpha)\), so the right-hand side is
+\(\bigl[\sin(k\pi/n)+\sin(\pi/n)\bigr]/\bigl(2\sin(\pi/n)\bigr)=K_{k,n}\).  At \(k=n-1\), \(\cot\beta=\cot(\pi/2)=0\), so \(\rho=0\) and
+\(K_{n-1,n}=\tfrac12(1+\sin((n-1)\pi/n)/\sin(\pi/n))=1\).  For \(k=1\) the convention \(\rho=0\) matches
+\(K_{1,n}=1\).  Since \(\sin(k\pi/n)\ge\sin(\pi/n)\) on \(1\le k\le n-1\), \(K_{k,n}\ge1\), with
+equality iff \(\sin(k\pi/n)=\sin(\pi/n)\), i.e.\ \(k\in\{1,n-1\}\).  Finally
+\(|\sin(jx)|\le j|\sin x|\) by induction gives \(\sin(k\pi/n)\le k\sin(\pi/n)\), and
+\(\sin(k\pi/n)=\sin((n-k)\pi/n)\le(n-k)\sin(\pi/n)\).
+\end{proof}
+
+\begin{remark}[why \(k\le n-1\)]\label{rem:kn}
+The flagship's maximum theorem is stated for \(1\le k\le n\).  Here \(k=n\) is excluded, and the
+exclusion is not cosmetic: \(K_{n,n}=\tfrac12(1+\sin(n\pi/n)/\sin(\pi/n))=\tfrac12<1\), so
+\(K_{k,n}\ge1\) --- used in the odd case, \S\ref{sec:odd} --- fails there.  (The inequality itself is
+vacuous at \(k=n\): \(\Gr(n,n)\) is a point and both sides vanish.)
+\end{remark}
+
+\section{The even case}\label{sec:even}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main} for even \(k=2m\), \(2\le k\le n-1\)]
+By \eqref{eq:evenform}, \(\Partpm(C)=\langle\widehat\xi_C,B\widehat\xi_C\rangle\) with
+\(B=C_{2m}(A)\).  Apply Lemma~\ref{lem:gap} with \(\Theta=A\): by (P4) its nonzero eigenvalues are
+\(\pm i\sigma_r\) with \(\sigma_1>\dots>\sigma_{\lfloor n/2\rfloor}>0\), so \(\tau_r=\sigma_r\),
+\(E_\Theta=E\) by \eqref{eq:Edef}, the top eigenvalue is
+\(\lambda_1=\prod_{r\le m}\sigma_r^2=\Part(E)\) (P6) and it is simple with eigenline
+\(\R\,\xi_E\), and every other eigenvalue is at most
+\(\rho\lambda_1\), where
+\[
+  \rho=\frac{\sigma_{m+1}}{\sigma_m}
+  =\frac{\cot\bigl((2m+1)\pi/2n\bigr)}{\cot\bigl((2m-1)\pi/2n\bigr)}
+  =\frac{\cot\bigl((k+1)\pi/2n\bigr)}{\cot\bigl((k-1)\pi/2n\bigr)}=\rho_{k,n}.
+\]
+Lemma~\ref{lem:rayleigh} with \(x=\widehat\xi_C\) and \(c^2=\ov(C,E)\) gives
+\[
+  \Partpm(C)\le\lambda_1\bigl[\ov+\rho(1-\ov)\bigr],
+  \qquad\text{that is,}\qquad
+  (1-\rho)\bigl(1-\ov\bigr)\le1-\frac{\Partpm(C)}{\Part(E)} .
+\]
+Divide by \(1-\rho>0\) and use Lemma~\ref{lem:constant}.
+\end{proof}
+
+\section{The odd case: the \(\eta\)-contraction and the factor \(a\)}\label{sec:odd}
+
+Let \(k=2m+1\), \(1\le k\le n-1\), \(\widehat\eta=\eta/\sqrt n\), \(A'=PAP\) with
+\(P=I-\eta\eta^{\mathsf T}/n\).  For a \(k\)-plane \(C\) with orthonormal basis \(Q\):
+
+\begin{itemize}
+\item if \(Q\subset\eta^\perp\), then \(\Phi_k(\widehat\xi_C)=(\eta\wedge\Omega^m/m!)(q_1,\dots,q_k)=0\)
+      because every \(\langle\eta,q_j\rangle=0\), so \(\Partpm(C)=0\);
+\item otherwise take the adapted basis of (P5), set \(Q'=C\cap\eta^\perp=\operatorname{span}(q_2,\dots,q_k)\)
+      (a \(2m\)-plane), \(a=\langle\widehat\eta,q_1\rangle^2=\norm{P_C\widehat\eta}^2\in(0,1]\), and
+      \(E'=\operatorname{span}(c'_1,s'_1,\dots,c'_m,s'_m)\subset\eta^\perp\),
+      \(\ov'=\ov(Q',E')\).
+\end{itemize}
+
+Write \(\Part'(Q')=\bigl\langle\widehat\xi_{Q'},C_{2m}(A')\widehat\xi_{Q'}\bigr\rangle
+=\det\bigl(Q'^{\mathsf T}A'Q'\bigr)\) for the participation-type quantity of the contracted
+\(2m\)-plane, i.e.\ the quantity to which Lemma~\ref{lem:compound} applies with \(\Theta=A'\).
+
+\begin{lemma}[\(\eta\)-contraction]\label{lem:contract}
+With the notation above and \(Q\not\subset\eta^\perp\):
+\[
+  \text{(i)}\quad \Partpm(C)=n\,a\,\det\bigl(Q'^{\mathsf T}A'Q'\bigr)
+  =n\,a\,\bigl\langle\widehat\xi_{Q'},C_{2m}(A')\widehat\xi_{Q'}\bigr\rangle,
+  \qquad
+  \text{(ii)}\quad \ov(C,E)=a\cdot\ov' .
+\]
+\end{lemma}
+
+\begin{proof}
+(i) By (P1), (P2), (P5),
+\(\Phi_k(\widehat\xi_C)=\langle\eta,q_1\rangle\,(\Omega^m/m!)(q_2,\dots,q_k)
+=\langle\eta,q_1\rangle\Pf(Q'^{\mathsf T}AQ')\) using (P3) on the \(2m\)-plane \(Q'\).  Since
+\(Q'\subset\eta^\perp\) we have \(PQ'=Q'\), hence \(Q'^{\mathsf T}AQ'=Q'^{\mathsf T}A'Q'\).  Square, use
+\(\langle\eta,q_1\rangle^2=na\), and apply Lemma~\ref{lem:compound} with \(\Theta=A'\).
+
+(ii) Take \(e_0=\widehat\eta\) and an orthonormal basis \(e_1,\dots,e_{2m}\) of \(E'\subset\eta^\perp\),
+so that \(\langle\widehat\xi_C,\widehat\xi_E\rangle=\det(\langle q_i,e_j\rangle)_{i,j}\).  Rows
+\(i\ge2\) have \(\langle q_i,\widehat\eta\rangle=0\), so the matrix is block triangular with corner entry
+\(\langle q_1,\widehat\eta\rangle\) and lower block the Gram matrix of \(Q'\) against \(E'\), whose
+determinant is \(\pm\langle\widehat\xi_{Q'},\widehat\xi_{E'}\rangle\).  Square.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main} for odd \(k=2m+1\)]
+If \(C\subset\eta^\perp\) then \(\Partpm(C)=0\); also \(\ov(C,E)=0\), since \(\eta\in E\) is orthogonal
+to \(C\) and so one principal cosine vanishes.  The claim reads \(1\le K_{k,n}\), true by
+Lemma~\ref{lem:constant}.
+
+Otherwise apply Lemma~\ref{lem:gap} to \(\Theta=A'\) restricted to \(\eta^\perp\): by (P4) its nonzero
+eigenvalues are \(\pm i\mu_r\), strictly ordered, so \(\lambda'_1=\prod_{r\le m}\mu_r^2\) is simple with
+eigenline \(\R\,\xi_{E'}\), the gap ratio is
+\(\mu_{m+1}/\mu_m=\cot\bigl((m+1)\pi/n\bigr)/\cot(m\pi/n)=\rho_{k,n}\), and \(\Part(E)=n\lambda'_1\)
+(P6).  Lemma~\ref{lem:rayleigh} and Lemma~\ref{lem:contract}(i) give
+\[
+  \frac{\Partpm(C)}{\Part(E)}\;\le\;a\bigl[1-(1-\rho)(1-\ov')\bigr].
+\]
+Hence, with \(K=K_{k,n}\), using \(K(1-\rho)=1\) and \(K\ge1\) (Lemma~\ref{lem:constant}) and
+\(0\le a\le1\),
+\begin{align*}
+  K\Bigl(1-\frac{\Partpm(C)}{\Part(E)}\Bigr)
+  &\;\ge\;K\bigl[(1-a)+a(1-\rho)(1-\ov')\bigr]
+  \;=\;K(1-a)+a(1-\ov')\\
+  &\;\ge\;(1-a)+a(1-\ov')
+  \;=\;1-a\,\ov'
+  \;=\;1-\ov(C,E),
+\end{align*}
+the last step by Lemma~\ref{lem:contract}(ii).  For \(m=0\) (\(k=1\)) the compound is trivial,
+\(\Partpm(C)=na\), \(\ov=a\), \(K=1\), and the relation is an identity.
+\end{proof}
+
+\begin{remark}[the factor a naive contraction misses]\label{rem:afactor}
+``Contract by \(\eta\) and run the even argument on \(\eta^\perp\)'' is literally correct only for planes
+containing \(\eta\) (\(a=1\)).  For a general plane the factor \(a=\norm{P_C\widehat\eta}^2\) enters both
+sides --- \(\Partpm=n\,a\,\Part'(Q')\) and \(\ov=a\,\ov'\) --- and the chain closes only because the
+\(\eta\)-deficit \(1-a\) is absorbed with coefficient \(K\ge1\).  Quantitatively the slack is
+\(K\bigl(1-\Partpm/\Part(E)\bigr)-\bigl(1-\ov\bigr)\ge(K-1)(1-a)\ge0\): every \(a<1\) strictly loses when
+\(K>1\), so an approach to equality must have \(a\to1\).
+\end{remark}
+
+\section{Sharpness}\label{sec:sharp}
+
+\begin{proposition}[the extremal curve]\label{prop:curve}
+Let \(2\le k\le n-2\).  Write \((u_r,v_r)\) for the normalized pair \((c_r,s_r)\) (even \(k\)) or
+\((c'_r,s'_r)\) (odd \(k\)), so \(u_r^{\mathsf T}\Theta v_r=\tau_r>0\) with \(\Theta=A\) resp.\ \(A'\).
+For \(t\in(0,\pi/2]\) let \(C(t)\) be spanned by the basis of \(E\) with the \(m\)-th pair replaced by
+\[
+  x=\cos t\,u_m+\sin t\,y_1,\qquad y=\cos t\,v_m+\sin t\,y_2,
+\]
+where \((y_1,y_2)\) is an orthonormal basis of \(\operatorname{span}(u_{m+1},v_{m+1})\) (for odd \(k\),
+\(\eta\) stays in the plane), and set \(\varepsilon=y_1^{\mathsf T}\Theta y_2/\tau_{m+1}\in\{\pm1\}\)
+(the \emph{phase}).  Then
+\[
+  \frac{\Partpm(C(t))}{\Part(E)}=\bigl(\cos^2t+\varepsilon\rho\sin^2t\bigr)^2,
+  \qquad
+  \ov(C(t),E)=\cos^4t .
+\]
+Consequently, with \(X=\cos^2t\in[0,1)\), the ratio
+\(R(t)=\bigl(1-\ov\bigr)/\bigl(1-\Partpm/\Part(E)\bigr)\) equals
+\[
+  R_+(t)=\frac{1+X}{(1-\rho)\bigl(1+X+\rho(1-X)\bigr)}\quad(\varepsilon=+1),
+\]
+\[
+  R_-(t)=\frac{1+X}{(1+\rho)\bigl(1+X-\rho(1-X)\bigr)}\quad(\varepsilon=-1).
+\]
+\(R_+\) is strictly increasing in \(X\), stays \(<K_{k,n}\) on \(t\in(0,\pi/2]\), equals
+\(1/(1-\rho^2)\) at \(t=\pi/2\), and \(R_+(t)\to K_{k,n}\) as \(t\downarrow0\), with
+\(K_{k,n}-R_+(t)=\tfrac12K_{k,n}\rho\sin^2t+O(t^4)\).  The wrong phase has
+\(\sup_tR_-(t)=1/(1-\rho^2)<K_{k,n}\) and \(R_-(t)\to1/(1+\rho)<1\) as \(t\downarrow0\).
+\end{proposition}
+
+\begin{proof}
+Cross terms vanish: \(\Theta\) preserves each singular-pair span and the spans are mutually orthogonal
+(P4), so \(u_m^{\mathsf T}\Theta y_j=y_j^{\mathsf T}\Theta v_m=0\), whence
+\[
+  x^{\mathsf T}\Theta y=\cos^2t\,\tau_m+\sin^2t\,y_1^{\mathsf T}\Theta y_2
+  =\cos^2t\,\tau_m+\varepsilon\sin^2t\,\tau_{m+1}.
+\]
+The pair \((x,y)\) is orthonormal and orthogonal to the other pairs, so
+\(\Pf(\Theta|_{C(t)\cap\eta^\perp})=\prod_{r<m}\tau_r\cdot(\cos^2t\,\tau_m+\varepsilon\sin^2t\,\tau_{m+1})\);
+square and divide by \(\lambda_1=\prod_{r\le m}\tau_r^2\) (for odd \(k\), \(a=1\) and the factor \(n\)
+cancels).  The Gram matrix of the two bases is block diagonal with an identity block, a \(1\) for
+\(\eta\) in the odd case, and the block \(\operatorname{diag}(\cos t,\cos t)\), so
+\(\langle\widehat\xi_{C(t)},\widehat\xi_E\rangle=\cos^2t\) and \(\ov=\cos^4t\).  The closed forms for
+\(R_\pm\) follow from \(1-X^2=(1-X)(1+X)\) and
+\(1-\bigl(X+\varepsilon\rho(1-X)\bigr)^2=(1-X)\bigl(1-\varepsilon\rho\bigr)\bigl(1+X+\varepsilon\rho(1-X)\bigr)\)
+divided out; monotonicity in \(X\) and the two limits are immediate, and the second-order expansion
+follows from \(X=1-\sin^2 t\).
+\end{proof}
+
+\begin{remark}[which phase is ``correct'']\label{rem:phase}
+What matters is the orientation of the target pair for \(\Theta\).  Both \((y_1,y_2)=(v_{m+1},-u_{m+1})\)
+and \((u_{m+1},v_{m+1})\) give \(\varepsilon=+1\); \((v_{m+1},+u_{m+1})\) gives \(\varepsilon=-1\).  In
+Pl\"ucker coordinates the first-order deviation from \(\xi_E\) lands in the \(+\rho\lambda_1\)
+eigenspace in the first case and in the \(-\rho\lambda_1\) eigenspace in the second; the
+\(\rho^2\lambda_1\) eigenvector enters only at second order.  Explicitly,
+\(\xi_{C(t)}=\cos^2t\,\xi_E\mp\cos t\sin t\,w_\pm+\sin^2t\,\xi_{E_{m+1}}\) in the unnormalized wedges of
+the same basis vectors.
+\end{remark}
+
+\begin{lemma}[the second eigenspace misses the decomposable cone]\label{lem:equality}
+Let \(\Theta\) be as in Lemma~\ref{lem:gap}, with \(1\le m<p\), and put
+\(\xi'=\bigwedge_{r<m}u_r\wedge v_r\) (an empty wedge, i.e.\ the scalar \(1\), when \(m=1\)), so that
+\(\xi_{E_\Theta}=\xi'\wedge(u_m\wedge v_m)\).  Write
+\[
+  P=u_m\wedge u_{m+1}+v_m\wedge v_{m+1},
+  \qquad
+  Q=v_m\wedge u_{m+1}-u_m\wedge v_{m+1}.
+\]
+\begin{enumerate}
+\item The \(+\rho_\Theta\lambda_1\) eigenspace of \(B=C_{2m}(\Theta)\) is
+      \(\operatorname{span}_\R\bigl(\xi'\wedge P,\ \xi'\wedge Q\bigr)\).
+\item Let \(w\) be a unit vector of that eigenspace and let \(c,s\in\R\) with \(s\ne0\).  Then
+      \(\xi=c\,\widehat\xi_{E_\Theta}+s\,w\) is \textbf{not} decomposable.  More precisely
+      \(\{v\in V:\ v\wedge\xi=0\}=\operatorname{span}(u_r,v_r:r<m)\), of dimension \(2(m-1)<2m\),
+      where \(V\) is the ambient space of \(\Theta\) (\(\R^n\) in the even case, \(\eta^\perp\) in
+      the odd application of Corollary~\ref{cor:equality}), whereas a nonzero decomposable
+      \(2m\)-vector \(z_1\wedge\cdots\wedge z_{2m}\) has such a kernel of dimension exactly \(2m\):
+      it contains \(\operatorname{span}(z_1,\dots,z_{2m})\), and extending \(z_1,\dots,z_{2m}\) to a
+      basis shows that \(z\wedge\xi\ne0\) for every \(z\) outside that span.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(i) The eigenvectors of \(\Theta\) are \(u_r\pm iv_r\) for \(\pm i\tau_r\), and
+\((u_r+iv_r)\wedge(u_r-iv_r)=-2i\,u_r\wedge v_r\), while
+\[
+  (u_m+iv_m)\wedge(u_{m+1}-iv_{m+1})
+  =\bigl(u_m\wedge u_{m+1}+v_m\wedge v_{m+1}\bigr)+i\bigl(v_m\wedge u_{m+1}-u_m\wedge v_{m+1}\bigr)
+  =P+iQ .
+\]
+So the two mixed subsets of Lemma~\ref{lem:gap}(iv) have eigenvectors
+\((-2i)^{m-1}\,\xi'\wedge(P\pm iQ)\).  The vectors \(\xi'\wedge P\) and \(\xi'\wedge Q\) are real, nonzero
+and orthogonal (each of norm \(\sqrt2\)), and they span the same complex plane; since \(B\) is real
+symmetric and \(\rho_\Theta\lambda_1\) has multiplicity exactly \(2\) by Lemma~\ref{lem:gap}(iv), the real
+eigenspace is their real span.
+
+(ii) Put \(W'=\operatorname{span}(u_r,v_r:r<m)\) and \(V_4=\operatorname{span}(u_m,v_m,u_{m+1},v_{m+1})\);
+these are orthogonal, and \(\xi'\) is the (unit, decomposable) volume element of \(W'\).  Writing
+\(w=\bigl(\alpha\,\xi'\wedge P+\delta\,\xi'\wedge Q\bigr)/\sqrt2\) with \(\alpha^2+\delta^2=1\), we get
+\(\xi=\xi'\wedge\beta\) with \(\beta\in\wedge^2V_4\); in the orthonormal basis
+\((e_1,e_2,e_3,e_4)=(u_m,v_m,u_{m+1},v_{m+1})\) of \(V_4\),
+\[
+  \beta=c\,e_{12}+\frac{s\alpha}{\sqrt2}\bigl(e_{13}+e_{24}\bigr)
+        +\frac{s\delta}{\sqrt2}\bigl(e_{23}-e_{14}\bigr),
+\]
+\[
+  \tfrac12\,\beta\wedge\beta=\beta_{12}\beta_{34}-\beta_{13}\beta_{24}+\beta_{14}\beta_{23}
+  =-\frac{s^2}{2}\bigl(\alpha^2+\delta^2\bigr)=-\frac{s^2}{2},
+\]
+which is nonzero because \(s\ne0\).  Hence \(\beta\), viewed as a two-form on \(V_4\), has rank \(4\), so
+\(\{v\in V_4: v\wedge\beta=0\}=0\).
+
+Now decompose \(v=v'+v_4+v''\) along \(W'\oplus V_4\oplus(W'\oplus V_4)^\perp\).  Then \(v'\wedge\xi'=0\),
+so \(v\wedge\xi=\pm\,\xi'\wedge(v_4\wedge\beta)\pm v''\wedge\xi'\wedge\beta\), and the two terms lie in the
+distinct summands \(\wedge^{2m-2}W'\otimes\wedge^3V_4\) and
+\(\wedge^{2m-2}W'\otimes\wedge^2V_4\otimes\wedge^1(W'\oplus V_4)^\perp\) of \(\wedge^{2m+1}\R^n\); so
+\(v\wedge\xi=0\) forces both to vanish, i.e.\ \(v_4\wedge\beta=0\) and \(v''=0\), i.e.\ \(v\in W'\).
+Conversely \(W'\) annihilates \(\xi\).  Finally, if a nonzero \(2m\)-vector is decomposable with span \(U\),
+then \(v\wedge\xi=0\) exactly for \(v\in U\), a space of dimension \(2m\); since \(2(m-1)<2m\), \(\xi\) is
+not decomposable.
+\end{proof}
+
+\begin{remark}[why the \(k=2\) test does not extend]\label{rem:wedgesquare}
+For \(m=1\) the vector \(\xi\) of Lemma~\ref{lem:equality} has \(\xi\wedge\xi=-s^2\,e_{1234}\ne0\), which
+is the classical decomposability test in \(\wedge^2\R^n\) and is the argument used for \(k=2\).  For
+\(m\ge2\) that test is vacuous: \(\xi\wedge\xi=\pm\,\xi'\wedge\xi'\wedge\beta\wedge\beta=0\) identically,
+since \(\xi'\wedge\xi'=0\).  The kernel computation replaces it, and gives every \(m\) at once.
+\end{remark}
+
+\begin{corollary}[equality forces \(C=E\); candidate]\label{cor:equality}
+Let \(2\le k\le n-2\) and let \(C\in\Gr(k,n)\) satisfy
+\(1-\ov(C,E)=K_{k,n}\bigl(1-\Partpm(C)/\Part(E)\bigr)\).  Then \(C=E\).  Consequently, for
+\(2\le k\le n-2\) the inequality of Theorem~\ref{thm:main} is strict at every \(C\ne E\).
+\end{corollary}
+
+\begin{proof}
+The hypothesis \(k\le n-2\) is exactly what makes Lemma~\ref{lem:gap} applicable with \(m<p\): for even
+\(k=2m\le n-2\) we get \(m+1\le n/2\), hence \(m<p=\lfloor n/2\rfloor\); for odd \(k=2m+1\le n-2\) we get
+\(m+1\le(n-1)/2\), hence \(m<p'=\lfloor(n-1)/2\rfloor\), the number of nonzero singular pairs of \(A'\) on
+\(\eta^\perp\).  Also \(K_{k,n}>1\) there, by Lemma~\ref{lem:constant}.
+
+\emph{Even \(k=2m\).}  The proof in \S\ref{sec:even} derives the bound from Lemma~\ref{lem:rayleigh}
+applied to \(x=\widehat\xi_C\) and \(B=C_{2m}(A)\), so equality in Theorem~\ref{thm:main} is equality
+there.  Write \(x=c\,\widehat\xi_E+y\) with \(y\perp\widehat\xi_E\); equality means
+\(\langle y,By\rangle=\rho\lambda_1\norm y^2\), and since every eigenvalue of \(B\) on
+\(\widehat\xi_E^{\perp}\) is \(\le\rho\lambda_1\) with equality only on the two-dimensional
+\(+\rho\lambda_1\) eigenspace (Lemma~\ref{lem:gap}(iv)), either \(y=0\) or \(y=s\,w\) with \(s\ne0\) and
+\(w\) a unit vector of that eigenspace.  The second alternative is impossible: \(\widehat\xi_C\) is
+decomposable, and Lemma~\ref{lem:equality}(ii) says no such combination is.  Hence \(y=0\),
+\(\widehat\xi_C=\pm\widehat\xi_E\) and \(C=E\).
+
+\emph{Odd \(k=2m+1\).}  Here \(m\ge1\).  If \(C\subset\eta^\perp\) then \(\ov=0\) and \(\Partpm(C)=0\), and
+the asserted equality reads \(1=K_{k,n}>1\), false; so \(a>0\) and the chain of \S\ref{sec:odd} applies.
+By Remark~\ref{rem:afactor} the slack is at least \((K_{k,n}-1)(1-a)\), so equality forces \(a=1\), i.e.\
+\(\widehat\eta\in C\) and \(C=\R\eta\oplus Q'\) with \(Q'=C\cap\eta^\perp\) a \(2m\)-plane; then
+\(\ov(C,E)=\ov'\) and equality in the same chain is equality in Lemma~\ref{lem:rayleigh} for
+\(x=\widehat\xi_{Q'}\) and \(B'=C_{2m}(A')\) on \(\wedge^{2m}\eta^\perp\).  Lemma~\ref{lem:gap} applies to
+\(\Theta=A'|_{\eta^\perp}\) with the same \(\rho=\rho_{k,n}\) (\S\ref{sec:odd}), so the even argument above,
+run inside \(\eta^\perp\), gives \(\widehat\xi_{Q'}=\pm\widehat\xi_{E'}\), i.e.\ \(Q'=E'\) and
+\(C=\R\eta\oplus E'=E\) by \eqref{eq:Edef}.
+\end{proof}
+
+\begin{proposition}[sharpness survives the restriction to \(\Gr_{>0}\)]\label{prop:openness}
+Let \(2\le k\le n-2\).  Then
+\[
+  \sup\Bigl\{\frac{1-\ov(C,E)}{1-\Part(C)/\Part(E)}\;:\;C\in\Gr_{>0}(k,n),\ \Part(C)<\Part(E)\Bigr\}
+  =K_{k,n},
+\]
+and the supremum is not attained.  In particular \(K_{k,n}\) is best possible already on the positive
+Grassmannian.
+\end{proposition}
+
+\begin{proof}
+\(\Gr_{>0}(k,n)\) is \emph{open} in \(\Gr(k,n)\): in a Pl\"ucker chart it is the intersection of the
+finitely many strict inequalities \(\Delta_I/\Delta_{I_0}>0\), each a continuous function of the chart
+coordinates.  By (P6), \(E\in\Gr_{>0}(k,n)\).  The curve \(t\mapsto C(t)\) of
+Proposition~\ref{prop:curve} is continuous with \(C(0)=E\), so there is \(t_0=t_0(k,n)>0\) with
+\(C(t)\in\Gr_{>0}(k,n)\) for \(0<t<t_0\).  On that range \(\Part=\Partpm\), the ratio equals \(R_+(t)\),
+and \(R_+(t)\uparrow K_{k,n}\) as \(t\downarrow0\) while remaining \(<K_{k,n}\)
+(Proposition~\ref{prop:curve}); Theorem~\ref{thm:main} bounds the ratio by \(K_{k,n}\) on all of
+\(\Gr(k,n)\supseteq\Gr_{>0}(k,n)\).
+
+Non-attainment: a plane \(C\) at which the ratio \emph{equals} \(K_{k,n}\) realizes equality in
+Theorem~\ref{thm:main}, and by Corollary~\ref{cor:equality} the only such plane is \(C=E\), which the
+constraint \(\Part(C)<\Part(E)\) excludes.  (The supremum is over a nonempty set, e.g.\ the points
+\(C(t)\), \(0<t<t_0\).)
+\end{proof}
+
+The threshold \(t_0\) is not merely notional: the positivity of \(C(t)\) fails at coarse
+angles, and exact ranges at a grid of angles are recorded in Appendix~\ref{sec:evidence}.
+
+\begin{proposition}[identity cases]\label{prop:identity}
+For \(k\in\{1,n-1\}\) one has \(\rho=0\), \(K_{k,n}=1\), and
+\(1-\ov(C,E)=1-\Partpm(C)/\Part(E)\) exactly, for every \(k\)-plane \(C\).
+\end{proposition}
+
+\begin{proof}
+Even \(k=n-1\) (so \(n\) is odd): here \(m=p\), so by Lemma~\ref{lem:gap}(iv)
+\(C_{2m}(A)=\lambda_1\widehat\xi_E\widehat\xi_E^{\mathsf T}\) and
+\(\Partpm(C)=\lambda_1\ov\).  Odd \(k=n-1\) (so \(n\) is even): the same holds for \(A'\) on
+\(\eta^\perp\), giving \(\Part'(Q')=\lambda'_1\ov'\), hence
+\(\Partpm(C)/\Part(E)=a\,\ov'=\ov\) by Lemma~\ref{lem:contract}.  For \(k=1\),
+\(\Partpm(C)=na=n\,\ov\) and \(\Part(E)=n\).
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:sharp}]
+Part (1) is Proposition~\ref{prop:identity}, which also shows that no constant below \(1=K_{k,n}\)
+works at \(k\in\{1,n-1\}\) (both sides are equal and positive off \(C=E\)).  Part (2) is
+Proposition~\ref{prop:curve} together with Proposition~\ref{prop:openness}.
+\end{proof}
+
+\begin{remark}[scope of ``best possible'']\label{rem:scope}
+Combining the two parts: \(K_{k,n}\) is the optimal constant for \emph{every} \(1\le k\le n-1\).  The
+restriction \(2\le k\le n-2\) is needed only for the \emph{approached-but-not-attained} clause; at the
+endpoints the optimal constant is attained everywhere.
+\end{remark}
+
+\begin{proof}[Proof of Corollary~\ref{cor:projector}]
+With principal angles \(\theta_i\),
+\(\ov=\prod_i\cos^2\theta_i\le\min_i\cos^2\theta_i=\cos^2\theta_{\max}\), so by (S2)
+\(\norm{\Pi_C-\Pi_E}^2=\sin^2\theta_{\max}=1-\cos^2\theta_{\max}\le1-\ov\le
+K_{k,n}\bigl(1-\Partpm/\Part(E)\bigr)\le K_{k,n}\varepsilon\).  The bound \(1\) is trivial for a
+difference of orthogonal projectors.  The step \(\prod_i\cos^2\theta_i\le\min_i\cos^2\theta_i\) is lossy
+whenever two principal angles are nonzero, which is why the coefficient is not claimed optimal.
+\end{proof}
+
+\begin{remark}[equality in Theorem~\ref{thm:main}]\label{rem:equality}
+The equality case is characterized for every \(1\le k\le n-1\).  At the endpoints \(k\in\{1,n-1\}\) the
+relation is the identity of Proposition~\ref{prop:identity}, so \emph{every} plane is an equality case.
+For \(2\le k\le n-2\), equality holds exactly at \(C=E\), by Corollary~\ref{cor:equality}: equality in
+Lemma~\ref{lem:rayleigh} forces \(\widehat\xi_C=c\,\widehat\xi_E+s\,w\) with \(w\) a unit vector of the
+two-dimensional \(+\rho\lambda_1\) eigenspace, which for \(k=2\) is
+\(\operatorname{span}(c_1\wedge c_2+s_1\wedge s_2,\;s_1\wedge c_2-c_1\wedge s_2)\), and
+Lemma~\ref{lem:equality} rules out \(s\ne0\) because such a vector is never decomposable.  For \(k=2\)
+that is the classical \(\widehat\xi_C\wedge\widehat\xi_C\ne0\) test; for \(k>2\) the test is vacuous and
+the kernel computation of Lemma~\ref{lem:equality}(ii) replaces it (Remark~\ref{rem:wedgesquare}).  This
+is a candidate argument like everything else here, and it is corroborated: the exact checks of
+Appendix~\ref{sec:evidence} found no equality case other than \(C=E\) at any of the \(28\) pairs with
+\(n\le10\) where the constant has content.
+\end{remark}
+
+\section{Prior art, and what is not claimed}\label{sec:priorart}
+
+\paragraph{What is not claimed.}  No novelty.  Quantitative stability of comass maximizers, quantitative
+forms of Wirtinger's inequality and its equality case, spectral-gap stability of Rayleigh maximizers, and
+second-eigenvalue estimates for compound matrices are all adjacent literatures; a statement of this shape
+may well be contained in one of them, in the same or a stronger form.  Nor is it claimed that
+\(K_{k,n}\) is optimal for a different deficit (e.g.\ \(1-|\langle\xi_C,\xi_E\rangle|\) or
+\(\norm{\Pi_C-\Pi_E}^2\)), that Corollary~\ref{cor:projector}'s coefficient is optimal, or that the
+equality case for those other deficits is characterized.  (The equality case for the deficit used here
+\emph{is} characterized, in Corollary~\ref{cor:equality}, as a proof candidate like everything
+else.)
+
+\paragraph{What was searched.}  A literature search (September 2026) covering
+quantitative stability of calibrated planes, quantitative Wirtinger rigidity, spectral-gap stability of
+Rayleigh maximizers, second-eigenvalue estimates for compound matrices, and extremal problems on the
+positive Grassmannian found no statement of the shape of Theorem~\ref{thm:main}, and no source in which
+the second eigenvalue of the compound of a skew matrix is identified.  What it did find, and what is
+therefore \emph{not} claimed here:
+
+\emph{The inequality and its equality case.}  The maximum value \(\sigma_1\cdots\sigma_m\) and the
+equality case are Wirtinger's inequality.  Federer~\cite{Federer}, \S1.8.2 (p.~40), proves it for the
+K\"ahler form, with its equality case (the comass of the \(\mu\)-th power of the K\"ahler form is
+\(\mu!\)); the value \(\sigma_1\cdots\sigma_m\) for a two-form with unequal singular values follows by
+the same normal-form argument, which is carried out by exactly the block-diagonalization used here in
+Bangert--Katz--Shnider--Weinberger~\cite{BKSW}, Definition~3.1, Proposition~3.5 and equations
+(3.2)--(3.4).  Comass conventions and the calibration framework are Harvey--Lawson~\cite{HarveyLawson}
+(the comass is defined in \S II.3, equation~(3.1); no other numbered result of it is relied on here).  Mu-Tao Wang~\cite{Wang2001}, Lemma~3.1, gives the comass of a
+two-form on \(\R^4\) as \(\max\{|\lambda_1|,|\lambda_2|\}\); it is a comass formula, not a rigidity
+theorem.
+
+\emph{The maximizer.}  The regular cyclic point is Karp~\cite{Karp2018}: Theorem~1.1 (the unique totally
+nonnegative fixed point of the cyclic shift), (1.4) (its Pl\"ucker coordinates,
+\(\prod_{r<s}\sin((i_s-i_r)\pi/n)\), to which the chord products of (P6) are proportional --- Karp's
+formula carries no factor \(2\), and the two differ by the projectively irrelevant constant
+\(2^{\binom k2}\)), Proposition~2.5 (equally spaced points on his curve \(f_k\), which is the
+trigonometric moment curve for odd \(k\) and the symmetric moment curve for even \(k\)).  Karp proves no
+extremal or stability property of it.  Ogranovich~\cite{Ogranovich} (an unpublished preprint) proves the
+same point extremal for the \emph{ratio} functional \(\max\Delta/\min\Delta\) at \(k=2\) (his
+Theorem~2.13) and conjectures the general case (his Conjecture~1.2); he proves no quantitative statement.
+His Proposition~3.6 exhibits, for his functional at \(n\equiv2\pmod4\), a continuous family of extremal
+points --- a reminder that uniqueness at the regular point is a property of the functional, not of the
+point.
+
+\emph{The two standard facts.}  Compound matrices and the eigenvalues of \(\wedge^kT\) (fact (S1)) are in
+Bhatia~\cite{Bhatia}, \S I.5, and in Horn--Johnson~\cite{HJMA}, \S0.8; in the form used here see also
+Bar-Shalom, Dalin and Margaliot~\cite{BDM}, Proposition~1.  For principal angles (fact (S2)), the
+singular-value characterization is Bj\"orck--Golub~\cite{BG}, and the identity
+\(\norm{\Pi_C-\Pi_E}=\sin\theta_{\max}\) for equidimensional subspaces is Stewart--Sun~\cite{StewartSun},
+Theorem~I.5.5.  The Rayleigh decomposition of Lemma~\ref{lem:rayleigh} is folklore; it appears verbatim
+as Lemma~1 of Garber et al.~\cite{Garber}, and is claimed here only as a step, not as a result.  It is
+not the Davis--Kahan \(\sin\Theta\) theorem, which bounds subspace rotation under a matrix perturbation
+rather than under a Rayleigh-quotient deficit.
+
+\emph{What remains.}  The search was over arXiv, publisher pages and Crossref, and the two primary
+sources \cite{HarveyLawson} and \cite{Federer} were read only at the places cited above.  A MathSciNet
+pass and a citation sweep of \cite{Karp2018} would be the natural next step before any stronger word
+than ``we have not found it'' is used.
+
+\begin{remark}[a second route to the flagship's uniqueness clause]\label{rem:pp3}
+Setting \(\varepsilon=0\) in Theorem~\ref{thm:main} recovers the uniqueness corollary
+\cite[Corollary~12]{PPCP}:
+for even \(k\), \(\Partpm(C)=\langle\widehat\xi_C,C_{2m}(A)\widehat\xi_C\rangle\le\lambda_1\) with
+equality iff \(\widehat\xi_C=\pm\widehat\xi_E\), because \(\lambda_1\) is a \emph{simple} eigenvalue
+(Lemma~\ref{lem:gap}(iv)); for odd \(k\),
+\(\Partpm(C)=n\,a\,\langle\widehat\xi_{Q'},C_{2m}(A')\widehat\xi_{Q'}\rangle\le n\lambda'_1\) with
+equality iff \(a=1\) and \(\widehat\xi_{Q'}=\pm\widehat\xi_{E'}\), i.e.\ \(C=\R\eta\oplus E'=E\).  The
+inputs for the spectral argument are (P1)--(P5) and (S1), with (P6) placing the maximizing plane in the positive cell: in particular only the Pfaffian evaluation in the proof of
+\cite[Lemma~6]{PPCP} and, for (P5), the \emph{inequality argument} in the proof of \cite[Lemma~8]{PPCP}.  The rigidity clause of
+\cite[Lemma~6]{PPCP}, proved there by an interlacing-equality induction, and the equality
+classification of \cite[Lemma~8]{PPCP} are \emph{not} used; the boundary companion \cite{RCPB} also
+relies on those two equality cases in its uniqueness theorems.  Two structurally different routes
+therefore reach the same conclusion.  Nothing in \cite{PPCP} or \cite{RCPB} depends on this
+observation.
+\end{remark}
+
+\section{Limits of this note}\label{sec:open}
+
+Nothing here has been read by an external mathematician.  The prior-art search reported in
+\S\ref{sec:priorart} covered arXiv, publisher pages and Crossref only; MathSciNet, zbMATH and the
+papers citing \cite{Karp2018} were not searched.
+
+The equality case of Theorem~\ref{thm:main} is characterized for every \(1\le k\le n-1\) by
+Lemma~\ref{lem:equality} and Corollary~\ref{cor:equality}: it is \(C=E\) alone for \(2\le k\le n-2\),
+and every plane at the endpoints, where the relation is an identity.  The corresponding equality
+analysis for the other deficits (\(\norm{\Pi_C-\Pi_E}^2\), \(1-|\langle\xi_C,\xi_E\rangle|\)) is not
+attempted, and neither the optimality of the coefficient in Corollary~\ref{cor:projector} nor a sharp
+constant for those deficits is established.
+
+The exact checks cover \(3\le n\le10\), and the positivity threshold \(t_0(k,n)\) of the sharpness
+curve has been located only at a grid of angles.  Lower positroid cells and collision cells, where the
+relevant maximizer is the one of \cite{RCPB}, are not addressed.
+
+\section*{A note on process}
+Learned Response Labs is a research collaboration between the author and AI systems. The proofs, text,
+software and other artifacts of this program were primarily generated by AI coding harnesses
+(OpenAI Codex and Anthropic Claude Code) operating adversarially: results were reviewed in multi-model
+audits, each system checking work produced by the other. The author designed and directed the research
+program. The computer checks reported in Appendix~\ref{sec:evidence} are evidence only and enter no
+proof. \par
+The decision to circulate this note, and the judgment that the process behind it makes the results
+worth a referee's time, are the author's; the mathematics itself awaits external verification. The
+results are offered as proof candidates pending external review, and no claim in this note should
+be treated as established until that review has occurred.
+
+\begin{thebibliography}{99}
+\raggedright
+\bibitem{PPCP} A.~Guetz, \emph{The regular cyclic point maximizes Pl\"ucker participation on the
+  positive Grassmannian}, preprint, 2026, Zenodo, \url{https://doi.org/10.5281/zenodo.25026343}.
+\bibitem{RCPB} A.~Guetz, \emph{The regular cyclic point on the boundary: weighted positivity and
+  participation maxima on collision cells}, preprint, 2026, Zenodo,
+  \url{https://doi.org/10.5281/zenodo.25271130}.
+\bibitem{Karp2018} S.~N.~Karp, \emph{Moment curves and cyclic symmetry for positive Grassmannians},
+  Bull.\ Lond.\ Math.\ Soc.\ 51 (2019), no.~5, 900--916; arXiv:1805.06004.
+\bibitem{Ogranovich} V.~Ogranovich, \emph{The regular polygon minimizes the ratio of Pl\"ucker
+  coordinates on the positive Grassmannian}, arXiv:2005.00185 (2020); unpublished preprint.
+\bibitem{Federer} H.~Federer, \emph{Geometric Measure Theory}, Springer, 1969, \S1.8.2, p.~40.  (Wirtinger's
+  inequality for the K\"ahler form, with its equality case.)
+\bibitem{BKSW} V.~Bangert, M.~G.~Katz, S.~Shnider, S.~Weinberger, \emph{\(E_7\), Wirtinger inequalities,
+  Cayley 4-form, and homotopy}, Duke Math.\ J.\ 146 (2009), no.~1, 35--70; arXiv:math/0608006.
+\bibitem{HarveyLawson} R.~Harvey, H.~B.~Lawson, \emph{Calibrated geometries}, Acta Math.\ 148 (1982)
+  47--157.  (Calibrations in general; \S II.3, equation~(3.1), for the comass convention.  No other
+  numbered result of it is relied on here.)
+\bibitem{Wang2001} M.-T.~Wang, \emph{Mean curvature flow of surfaces in Einstein four-manifolds},
+  J.\ Differential Geom.\ 57 (2001), no.~2, 301--338; arXiv:math/0110019.  (Lemma~3.1: the comass of a
+  two-form on \(\R^4\).)
+\bibitem{Bhatia} R.~Bhatia, \emph{Matrix Analysis}, Graduate Texts in Mathematics 169, Springer, 1997,
+  \S I.5.  (Compound matrices and symmetry classes.)
+\bibitem{HJMA} R.~A.~Horn, C.~R.~Johnson, \emph{Matrix Analysis}, 2nd ed., Cambridge Univ.\ Press, 2013,
+  \S0.8.
+\bibitem{BDM} E.~Bar-Shalom, O.~Dalin, M.~Margaliot, \emph{Compound matrices in systems and control
+  theory: a tutorial}, arXiv:2204.00676.
+\bibitem{BG} \AA{}.~Bj\"orck, G.~H.~Golub, \emph{Numerical methods for computing angles between linear
+  subspaces}, Math.\ Comp.\ 27 (1973), no.~123, 579--594.
+\bibitem{StewartSun} G.~W.~Stewart, J.-G.~Sun, \emph{Matrix Perturbation Theory}, Academic Press, 1990,
+  Theorem~I.5.5.
+\bibitem{Garber} D.~Garber, E.~Hazan, C.~Jin, S.~M.~Kakade, C.~Musco, P.~Netrapalli, A.~Sidford,
+  \emph{Faster eigenvector computation via shift-and-invert preconditioning}, ICML 2016;
+  arXiv:1605.08754, \S3.2, Lemma~1.
+\end{thebibliography}
+
+\clearpage
+\appendix
+\section{Computational checks}\label{sec:evidence}
+
+The statements of this note were fixed before any check was run.  The checks are evidence only: no
+proof in this note depends on them.  Every decision in them is exact: each irrational quantity lives in
+the real cyclotomic field \(\Q(2\cos(\pi/2n))\), equality is the zero polynomial, and a sign is decided
+by interval Horner evaluation on a Sturm-isolated rational interval for the largest root of
+\(\Psi_{4n}\).  Floating point appears only in constructing planes, in sanity assertions, and in
+diagnostics that are reported but decide nothing.  The checks cover all \(44\) pairs with
+\(3\le n\le10\), \(1\le k\le n-1\); \(28\) of them have \(K_{k,n}>1\).  Their output was reproduced
+identically on three machines.  The scripts are not part of this deposit and are available from the
+author on request.
+
+\paragraph{Identities and spectrum.}  The three identities
+\[
+  \Partpm(C)=\bigl\langle\widehat\xi_C,C_{2m}(A)\widehat\xi_C\bigr\rangle
+  =\frac{\det(M^{\mathsf T}AM)}{\det(M^{\mathsf T}M)},
+  \qquad
+  \Partpm(C)=n\,a\,\Part'(Q'),
+  \qquad
+  \ov(C,E)=a\,\ov'
+\]
+of \eqref{eq:evenform} and Lemma~\ref{lem:contract} hold exactly on every tested plane (\(14{,}000\)
+even; \(16{,}482\) odd, plus \(318\) planes with \(C\subset\eta^\perp\), where \(\Partpm=0\) is
+verified; these are the only tests of the boundary case \(a=0\)).  The following were verified
+symbolically: the Fourier eigen-relations of (P4), the strict ordering of both cotangent families, the
+simplicity of \(\lambda_1\), the identity \(\lambda_2=\rho\lambda_1\) with multiplicity \(2\) at the
+\(28\) pairs with \(2\le k\le n-2\), the eigenvector equations \(C_{2m}(A)\xi_E=\lambda_1\xi_E\) and
+\(C_{2m}(A)w_\pm=\pm\rho\lambda_1w_\pm\), and the identity \(K(1-\rho)=1\).  At the \(28\) pairs with
+\(m\ge1\) and compound dimension \(\binom{n}{2m}\le70\) (a different set of \(28\)), an independent exact
+integer characteristic polynomial matches the product formula.  At the \(8\) pairs with \(k=n-1\)
+(\(\rho=0\)) the second-largest eigenvalue is \(0\) with multiplicity \(\binom{n}{2m}-1\) (the values
+\(2,5,4,14,6,27,8,44\)), as Lemma~\ref{lem:gap}(iv) predicts.
+
+\paragraph{The bound, and what the plane tests weigh.}  The inequality was tested on \(500\) random
+integer planes and \(200\) near-maximizers per pair: \(30{,}800\) planes, with no violation.  That
+count overstates the evidential weight, in three ways, each measured exactly on the tested planes:
+\begin{itemize}
+\item \emph{Identity pairs.}  \(11{,}200\) of the \(30{,}800\) sit at the \(16\) pairs with
+  \(k\in\{1,n-1\}\), where \(K=1\) and the relation is the identity of
+  Proposition~\ref{prop:identity}: a real check, but not a check of the constant.
+\item \emph{Vacuity.}  Since \(1-\ov\le1\) always, the inequality holds trivially whenever
+  \(\Partpm(C)/\Part(E)\le1-1/K=\rho\).  Of the \(14{,}000\) random planes at the \(28\) pairs with
+  \(K>1\), only \(455\) (\(3.25\%\)) clear that threshold, and \(14\) of those pairs contribute none.
+  Every one of the \(5{,}600\) near-maximizers at those pairs is non-vacuous.  So the tests that bear on
+  the constant number \(6{,}055\) of \(30{,}800\) (\(19.7\%\)).
+\item \emph{Duplication.}  The near-maximizer family repeats: only \(137\) of the \(200\) planes per
+  pair are distinct as planes at \(27\) of the \(28\) pairs, and \(135\) at the remaining one,
+  \((k,n)=(3,6)\), so \(27\cdot137+135=3{,}834\) of \(5{,}600\) at the \(K>1\) pairs are distinct; and at
+  \((k,n)=(3,6)\), \(54\) of the \(200\) near-maximizers \emph{are} \(E\) itself, which accounts for that
+  pair's \(54\) recorded equality cases.
+\end{itemize}
+The near-maximizer family is built from the direction the theory predicts is extremal, so these tests
+alone cannot separate ``\(K\) is the supremum along this curve'' from ``\(K\) is the supremum over all
+approach directions''.  A separate floating-point direction sweep addresses this: \(900\) random
+tangent directions \(\times\) \(10\) geodesic radii per pair, Powell optimization of the defect over
+the tangent space, and free optimization over \(n\times k\) matrices, for \(3\le n\le12\).  It found no
+counterexample, and the optimizer walked back onto the predicted curve.
+
+\paragraph{How close the bound is approached.}  Ranked by \(R/K\), the tightest approach among the
+tested planes is at \((k,n)=(2,4)\): \(R/K=1.206846/1.207107=0.9997839\), a floating-point diagnostic,
+not an exactly decided quantity.  (In absolute terms the largest ratio is at \((5,10)\), \(2.116558\)
+against \(K=2.118034\), but that pair is the \emph{loosest} relative to its own constant,
+\(R/K=0.9993033\).)  Off the test grid, a computation at \(80\) decimal digits along the
+correct-phase curve of Proposition~\ref{prop:curve} gives
+\[
+  K-R=6.830127\times10^{-13}\quad\text{at }(k,n)=(7,12),\ t=10^{-6},
+\]
+with \(K=(3+\sqrt3)/2\) and \(\rho=1/\sqrt3\).  The ratio approaches \(K\) from below and never
+exceeds it, and the figure matches the closed form \(K-R_+(t)=\tfrac12K\rho\sin^2t+O(t^4)\) of
+Proposition~\ref{prop:curve} to eight digits.  The same behaviour was confirmed at
+\((2,5),(3,6),(4,8),(5,10),(2,9),(6,9),(3,11)\).  Extended precision is needed here: the denominator
+\(1-\Partpm/\Part(E)\) vanishes like \(t^2\), and at \(t=10^{-6}\) a double-precision evaluation of
+the ratio has a noise floor of order \(10^{-4}\).  (For the same reason a floating-point search near
+\(E\) can report a ratio exceeding \(K\) by \(\sim10^{-8}\) purely from conditioning, which is one
+reason every decision in these checks is made in exact arithmetic.)  One pair, \((3,6)\), was rechecked in exact
+rational arithmetic with no floating point anywhere: \(4{,}216\) planes, minimum slack
+\(3/720002400008>0\).
+
+\paragraph{Where the extremal curve leaves the positive cell.}  Proposition~\ref{prop:openness} is not
+vacuous bookkeeping: the curve does leave \(\Gr_{>0}(k,n)\) at coarse angles.  The angle grid of the
+exact checks, in the half-tangent parameter \(t\) (rotation angle \(\theta=2\arctan t\)), is the
+\(13\) rational values
+\[
+  t\in\{1,\ \tfrac12,\ \tfrac13,\ \tfrac14,\ \tfrac15,\ \tfrac18,\ \tfrac1{10},\ \tfrac1{16},
+  \ \tfrac1{32},\ \tfrac1{64},\ \tfrac1{100},\ \tfrac1{1000},\ \tfrac1{10000}\},
+\]
+and an exact computation in \(\Q(2\cos(\pi/2n))\) at those angles, over all \(28\) pairs with
+\(2\le k\le n-2\), \(3\le n\le10\), gives the number of pairs whose curve point has all \(\binom nk\)
+Pl\"ucker coordinates of one sign:
+\begin{center}
+\begin{tabular}{l|ccccccc}
+ \(t\) & \(1\) & \(1/2\) & \(1/3\) & \(1/4\) & \(1/5\) & \(1/8\) & \(1/10\) and finer\\
+\hline
+ pairs with \(C(t)\in\Gr_{>0}\) & \(0\) & \(0\) & \(1\) & \(2\) & \(2\) & \(26\) & \(\mathbf{28}\)
+\end{tabular}
+\end{center}
+So at each of the seven finest angles, \(t\le1/10\), including all the angles that carry the
+\(R_+\uparrow K\) evidence, the curve point lies in the positive cell at every pair.  At \(t=1/8\) two
+pairs, \((4,10)\) and \((6,10)\), are already outside; at \(t\in\{1/4,1/5\}\) only \((2,4)\) and
+\((3,6)\) are inside; and at the quarter-turn \(t=1\) none is (\(14\) pairs have mixed signs, \(14\)
+have a vanishing coordinate).  This is a statement about those grid points, not about the interval:
+each Pl\"ucker coordinate is a polynomial in \(t\), and nothing computed here rules out a sign change
+between grid points.  The threshold \(t_0(k,n)\) of Proposition~\ref{prop:openness} exists by that
+proposition; it has not been isolated exactly.
+
+\paragraph{Negative controls.}  Three negative controls fail as they should, which shows that the
+checks can detect a wrong statement.
+(g1) For the equal-singular-value kernel \(J\oplus J\) (\(n=4\)) and \(J\oplus J\oplus J\) (\(n=6\)) at
+\(k=2\), the top eigenvalue of \(\wedge^2\) has multiplicity \(4\) resp.\ \(9\), two orthogonal planes
+both attain the maximum, and a whole Wirtinger family has zero deficit at every rational angle: the
+bound fails for \emph{every} finite constant.  This isolates simplicity of the top eigenvalue, that is,
+the strict ordering of the cotangent spectrum, as the hypothesis the bound rests on.
+(g2) The wrong constants \(K-1/100\), \((K+1)/2\) and \(1/(1-\rho^2)\) are each violated at a recorded
+angle on the correct-phase curve at all \(28\) pairs with \(2\le k\le n-2\), and \(1/(1-\rho^2)\) is
+violated on \(1{,}822\) of the tested planes.
+(g3) The wrong phase never exceeds \(1/(1-\rho^2)<K\).
+
+\end{document}

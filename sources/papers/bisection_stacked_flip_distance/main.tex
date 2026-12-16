@@ -1,0 +1,1655 @@
+% claims-sync: status=DEVELOPMENT manifest=CLAIMS.md
+\documentclass[11pt]{article}
+
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{microtype}
+\usepackage{booktabs}
+\usepackage{enumitem}
+\usepackage{tikz}
+\input{figures/palette}
+\usepackage[colorlinks=true,linkcolor=blue,citecolor=blue]{hyperref}
+\hypersetup{pdftitle={When Do Triangulations Attain the Minimum Flip Distance?},pdfauthor={Adam Guetz}}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{remark}[theorem]{Remark}
+\newtheorem{observation}[theorem]{Observation}
+\newtheorem*{theoremA}{Theorem A}
+\newtheorem*{theoremB}{Theorem B}
+\newtheorem*{theoremC}{Theorem C}
+\newtheorem*{theoremD}{Theorem D}
+\newtheorem*{theoremE}{Theorem E}
+
+\newenvironment{proofcand}[1][Proof]{\begin{proof}[#1]}{\end{proof}}
+
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\conv}{\operatorname{conv}}
+\newcommand{\aff}{\operatorname{aff}}
+\newcommand{\Cat}{\operatorname{Cat}}
+\newcommand{\lo}{T^{-}}
+\newcommand{\up}{T^{+}}
+
+\title{When Do Triangulations Attain the Minimum Flip Distance?}
+\author{Adam Guetz\thanks{Learned Response Labs;
+\texttt{\href{mailto:learnedresponselabs@gmail.com}{learnedresponselabs@gmail.com}}. See ``A note on process''
+for authorship and review status.}}
+\date{December 15, 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Let $T$ and $T'$ be triangulations of the same $n$ points in convex and general position in $\R^{k-1}$, $k\ge3$, that
+share no cell and no interior ridge. Their bistellar flip distance is at least $n-k$, the dimension of the secondary
+polytope, and we show that equality holds exactly when $T$ and $T'$, glued along their common boundary, form the
+boundary of a stacked $k$-ball. The argument follows the history of a flip path: taken in a suitable order, each flip
+after the first brings in at most one new point, and at equality the flips stack one simplex at a time. Applied to a
+generic lift of the points to $\R^k$, this says that the floor and the roof, the triangulations given by the lower and
+upper hulls, are exactly $n-k$ flips apart if and only if the lifted polytope is stacked. By a classical result this
+is also when the polytope can be cut into $n-k$ simplices, and some sequence of recursive hyperplane splits of the lifted
+point cloud gives that cutting. On the cyclic polytope $C(n,3)$, $n\ge5$, the ordered pairs sharing no cell or interior ridge at this minimal distance number
+$\binom{2m}{m}$, $m=n-4$, through an explicit bijection with the vertices of the cyclohedron; for convex polygons the
+criterion is a statement about rotation distance.
+\end{abstract}
+
+\section{Introduction}\label{sec:intro}
+
+\begin{theoremA}[Minimal flip distance; Theorem~\ref{thm:B}]
+Let $y$ be $n$ points in convex and general position in $\R^{k-1}$, $k\ge 3$. Let $T,T'$ be triangulations of
+$\conv(y)$ that share no cell and no interior ridge. Then the flip distance satisfies $d(T,T')\ge n-k$.
+Equality holds if and only if $T\cup T'$, glued along $\partial\conv(y)$, is the boundary of a stacked $k$-ball.
+\end{theoremA}
+
+The bound $n-k$ is the dimension of the secondary polytope of $y$ \cite{GKZ94,BilleraSturmfels92}. For $k=3$,
+Theorem~A says: two triangulations of a convex $n$-gon, $n\ge4$, with no common diagonal are at flip distance exactly
+$n-3$ iff their union is a planar $3$-tree. This can also be read from Lemmas~3 and~5 of Sleator, Tarjan and
+Thurston \cite{STT88} (Section~\ref{sec:k3}).
+
+\subsection{How the proof goes}
+Follow a flip path from $T$ to $T'$ and record each cell for as long as it is present. A cell can disappear and
+reappear, so the unit of record is an \emph{occurrence}: a maximal time interval during which a cell is present. A
+flip along a circuit $Z$ ends the occurrences of the cells of one side of $Z$ and starts those of the other side.
+Gluing the flips along the occurrences that one of them starts and another ends gives the \emph{history complex}, with
+one $k$-simplex for each flip, on the $k+1$ points of its circuit (Section~\ref{sec:flip}; Figure~\ref{fig:flips}
+shows two examples).
+\begin{itemize}[leftmargin=2em]
+\item \emph{Connectivity bounds the new points.} Because $T$ and $T'$ share no interior ridge, the history complex is
+  connected (Lemma~\ref{lem:connected}): if the flips fell into two groups that never touch each other's
+  occurrences, an interior ridge of $T$ on the boundary between the regions the two groups work in would survive
+  to the end, and $T'$ would share it. Taken in breadth-first order, each flip after the first shares an occurrence,
+  hence $k$ points, with an earlier one, so it brings in at most one new point. All $n$ points must appear, so there
+  are at least $n-k$ flips.
+\item \emph{Equality forces stacking.} With exactly $n-k$ flips, every flip after the first brings in exactly one
+  new point and meets the earlier flips in a single occurrence. The flips stack one simplex at a time, and the
+  stacked ball they build has boundary $T\cup T'$.
+\item \emph{The converse.} Cells from the two sides of a circuit never lie in one triangulation
+  (Lemma~\ref{lem:sides}). So the circuit of a leaf of a stacked ball is a flip available in $T$ or in $T'$, and
+  removing the leaf reduces $n$ by one.
+\end{itemize}
+
+Several neighbouring facts are in print:
+\begin{itemize}[leftmargin=2em]
+\item on a flip path between triangulations of an $n$-gon with no common diagonal, the number of flips is $n-3$ plus
+  the number of diagonal \emph{occurrences} that are created and later destroyed (each flip creates one occurrence
+  and destroys one, and all $n-3$ diagonals of the start are destroyed); compare \cite[Lemma~2.2]{Wang24}. Counting
+  occurrences matters: in a quadrilateral the path $13\to24\to13\to24$ has three flips and no diagonal outside its
+  two ends;
+\item pairs whose distance equals the number of non-common diagonals are recognized in linear time by greedily
+  flipping diagonals whose flip creates a target diagonal \cite[Lemma~5]{LiXia25};
+\item the distance to a fan is $d(T,f_i)=n-1-\deg_T(i)$ \cite{HurtadoNoy99,Pournin19}.
+\end{itemize}
+We did not find the characterization by stackedness stated. For $k=3$ the ball of \cite[Lemma~5]{STT88} has been
+studied as the blow-up triangulation of a flip sequence \cite{PourninWang}. The history complex replaces it in
+every dimension.
+
+\begin{figure}[t]
+\centering
+\input{figures/fig_lifts}
+\caption{Two lifts of the hexagon $y$ with vertices $(1,0),(\frac12,1),(-\frac12,1),(-1,0),(-\frac12,-1),
+(\frac12,-1)$. (a)~Heights $w=(2,4,1,1,3,4)$. Left: the lift $P$, with the edges of the lower hull in teal, of the
+upper hull in violet and of both in black; hidden edges are dashed. Middle: the floor $\lo(w)$ and the roof
+$\up(w)$, which share no diagonal. Right: $\lo(w)$ inside the hexagon and $\up(w)$ outside, glued along the
+boundary into the sphere $\partial P$. It is stacked: deleting the vertices $3$ and then $4$, each of degree $3$,
+leaves $K_4$. (b)~Heights $w=(1,3,1,4,1,5)$: $\partial P$ is an octahedron, which has no vertex of degree~$3$.}
+\label{fig:lifts}
+\end{figure}
+
+\subsection{The floor and the roof}
+The motivating application is a bisection of point clouds. A point $M$ of the totally positive
+Grassmannian $\mathrm{Gr}_{>0}(k,n)$ can be drawn as a cloud of $n$ points in $\R^k$: the columns of a representing
+matrix. Because all maximal minors are positive, the columns lie in an open half-space, and their directions are
+cyclically ordered. For $k=3$ they form a convex polygon in an affine chart \cite{Sturmfels88,Postnikov06}. A natural
+way to decompose such a cloud is a recursive hyperplane bisection:
+\begin{itemize}[leftmargin=2em]
+\item choose $k$ of the points;
+\item cut the cloud by the affine hyperplane they span, keeping the $k$ points on both sides;
+\item repeat inside each side, until every cell has $k+1$ points.
+\end{itemize}
+The tests the procedure performs are the signs of the maximal minors of the $(k+1)\times n$ matrix
+$\left[\begin{smallmatrix}1\\ M\end{smallmatrix}\right]$. By Laplace expansion these are alternating sums of
+Plücker coordinates of $M$, so the procedure is intrinsic to the point of the Grassmannian, up to the choice of
+representative on the torus orbit. Whenever every cell ends with $k+1$ points, the output consists of $n-k$ simplices
+glued along a tree, and every point is a vertex: it is a stacked ball (Section~\ref{sec:bisection}). It fills the
+convex hull only in special configurations.
+
+Writing the columns as $x_i=\lambda_i(y_i,1)$ with $\lambda_i>0$ turns the cloud into a lifted configuration.
+The $y_i\in\R^{k-1}$ are in convex and general position, with the alternating oriented matroid, that is, the
+combinatorics of the cyclic polytope $C(n,k-1)$. The heights are $w_i=1/\lambda_i$, and the order type of the
+column cloud is that of the lift $\hat y_i=(y_i,w_i)$ (Lemma~\ref{lem:native}).
+
+So the question becomes one about lifts. Assume $n\ge k+1$. Let $P=\conv(\hat y)$, and let $\lo(w)$ and $\up(w)$, the \emph{floor}
+and the \emph{roof}, be the regular triangulations of $\conv(y)$ given by the lower and upper hull of the lift. For
+generic heights they share no cell and no interior ridge, and they glue to $\partial P$
+(Lemma~\ref{lem:lift-admissible}), so Theorem~A applies to them. When can $P$ be cut into $n-k$ simplices, and how
+is that visible in the floor and the roof?
+
+\begin{theoremB}[Floor and roof; Theorem~\ref{thm:A}]
+For a lift $\hat y$ of $y$ as above with $n\ge k+1$ and generic heights, the triangulations $\lo(w)$ and $\up(w)$ are exactly
+$n-k$ flips apart if and only if $\partial P$ is a stacked sphere. In that case some split sequence of the
+bisection ends in $n-k$ simplices that tile $P$, and they form the stacking triangulation of $P$. Otherwise no
+split sequence ending in simplices tiles $P$.
+\end{theoremB}
+
+That a $k$-polytope with $n$ vertices has a triangulation with $n-k$ simplices exactly when it is stacked is
+classical \cite[§4]{BDRG04}, who credit Rothschild and Straus \cite{RothschildStraus85}. Their proof cuts
+the polytope recursively along hyperplanes spanned by vertex cuts, much as the bisection does. The stacking
+triangulation is unique \cite[§16.5]{LeeSantos17}. The point of Theorem~B is its first clause: a
+characterization by the flip distance between the floor and the roof of the lift.
+
+\subsection{Further results}
+Section~\ref{sec:zonotopal} records the dictionary with regular fine zonotopal tilings \cite{GPW19}:
+\begin{itemize}[leftmargin=2em]
+\item the chambers of the height space are the regular fine zonotopal tilings;
+\item the candidate splitting hyperplanes are the tiles;
+\item $\lo(w)$ and $\up(w)$ are the extreme levels.
+\end{itemize}
+
+\begin{theoremC}[Theorem~\ref{thm:C}]
+If $P$ is stacked and $n\ge k+2$, no simplex of its stacking triangulation is a flip of the regular fine
+zonotopal tiling $\mathcal{T}_w$ of the zonotope of $\{(y_i,1)\}$ \cite[Def.~5.6]{GPW19}. In particular no such
+simplex spans a facet of the chamber of $w$. For $k=3$ none is a square face of the trivalent plabic graphs
+cut from $\mathcal{T}_w$ at its levels.
+\end{theoremC}
+
+The trivalent graphs matter here. Galashin, Postnikov and Williams attach square moves to bipartite plabic
+graphs, whose moves are the edges of the higher secondary polytopes \cite[Thm.~2.7]{GPW19}. In that bipartite
+sense the leaf caps of a stacking triangulation \emph{are} square moves, at levels $2$ and $n-2$
+(Remark~\ref{rem:bipartite}).
+
+\begin{theoremD}[Proposition~\ref{prop:D}]
+If every pair of points of $y$ spans an edge of $\conv(y)$ and $n\ge k+2$, then $P$ is never stacked. In
+particular, for the configurations arising from $\mathrm{Gr}_{>0}(k,n)$ with $k\ge 5$ and $n\ge k+2$ the
+bisection never fills.
+\end{theoremD}
+
+For polygons, Section~\ref{sec:counting} counts ordered coprime pairs at flip distance $n-3$. Their generating
+function satisfies a system derived in Ferudun's notes for OEIS A265279 \cite{Ferudun26}; we add that $n$ divides the count for $n\ge5$,
+two refinements by the degree of a vertex, and that the curve of the generating function has genus $1$. The counts
+satisfy a recurrence of order $4$ with coefficients of degree $6$, and no homogeneous recurrence with polynomial
+coefficients of any degree that holds for all large $n$ is shorter: the four simple roots of the quartic factor of the
+discriminant are branch points of the generating function, and each must be a singular point of the differential
+operator of the recurrence, whose leading coefficient is a power of $t$ times a polynomial of degree at most the
+order; at order $4$ the degree $6$ is
+the least (Proposition~\ref{prop:rec}).
+
+\begin{theoremE}[Theorems~\ref{thm:E} and~\ref{thm:bij}]
+For $y=C(n,3)$, $n\ge 5$, the ordered pairs $(T,T')$ of the kind in Theorem~A that glue to a stacked sphere
+are counted by $\binom{2m}{m}$, $m=n-4$.
+\begin{itemize}[leftmargin=2em]
+\item Each such pair is the boundary of $\{1,n\}*L$, oriented, where $L$ is a triangulated polygon on
+  $\{2,\dots,n-1\}$ containing the path $2-3-\cdots-(n-1)$.
+\item An explicit bijection with the centrally symmetric triangulations of a $(2m+2)$-gon (the vertices of the
+  cyclohedron) passes through lattice bridges and a bijective form of the Chung--Feller theorem.
+\item Under it, the number of tetrahedra of $T$ that avoid the vertex $n$ is the position of the diameter.
+\end{itemize}
+\end{theoremE}
+
+The companion paper \cite[Theorem~B and Proposition~4.3]{LTC26} treats the fill criterion for arbitrary point
+sets in general position, where convex position turns out to be necessary, with the same count of $n-k$
+simplices. Its Theorem~E concerns planar sections of three-dimensional simplex fills: a separating plane cuts a
+balanced colouring into a $(2n-4)$-gon. These sections differ from the horizontal sections of zonotopal tilings
+considered here.
+
+\subsection{Organization}
+Section~\ref{sec:setting} fixes triangulations, flips and stacked spheres, and Section~\ref{sec:flip} contains
+Theorem~A. Section~\ref{sec:lifts} introduces lifts and the clouds of positive points, Section~\ref{sec:bisection}
+the bisection and its output, and Section~\ref{sec:fill} Theorem~B. Section~\ref{sec:zonotopal} contains the
+zonotopal dictionary and Theorem~C, and Section~\ref{sec:neighborly} Theorem~D. Sections~\ref{sec:k3}
+and~\ref{sec:counting} treat polygons: minimal flip distance, four-colourings and the count of stacked pairs.
+Section~\ref{sec:k4} treats the cyclic polytope $C(n,3)$ and Theorem~E. Section~\ref{sec:computations} summarizes
+the computations that support the arguments, exhaustive and sampled, including an independent exact
+implementation, and the computations on opposite pairs at the diameter of the flip graph of a polygon.
+
+\section{Setting}\label{sec:setting}
+
+Throughout, $k\ge 3$, and $y=(y_1,\dots,y_n)$ is a configuration in $\R^{k-1}$ in \emph{convex position}
+(each $y_i$ is a vertex of $Q=\conv(y)$) and \emph{general position} (no $k$ points lie on an affine
+hyperplane). Indices are identified with points.
+
+\begin{definition}[Triangulations, circuits, flips]\leavevmode
+\begin{itemize}[leftmargin=2em]
+\item \textbf{Triangulations.} A triangulation of a region $R\subseteq Q$ on $y$ is a set of $k$-subsets
+  (\emph{cells}) whose simplices cover $R$ and meet face to face. Ridges are $(k-1)$-subsets of cells. A ridge is
+  interior if it is not contained in $\partial R$. By convex position, every triangulation of $Q$ uses every
+  point.
+\item \textbf{Circuits.} Every $(k+1)$-subset $Z$ is a circuit. Its affine dependency is unique up to scale and
+  has only nonzero coefficients, whose signs give a partition $Z=Z^+\sqcup Z^-$ with
+  $\conv(Z^+)\cap\conv(Z^-)\neq\emptyset$. The two triangulations of $\conv(Z)$ are
+  $T_Z^{\pm}=\{Z\setminus\{z\}:z\in Z^{\pm}\}$; we call them the two \emph{sides} of $Z$.
+\item \textbf{Flips.} A flip along $Z$ replaces $T_Z^{\pm}$ by $T_Z^{\mp}$ inside a triangulation containing all
+  of $T_Z^{\pm}$. The circuit spans $\R^{k-1}$, so no link condition arises. The \emph{flip distance} $d(T,T')$ is the length of a shortest
+  flip path from $T$ to $T'$ in the flip graph of \emph{all} triangulations of the region on $y$, not only the regular
+  ones, and $d(T,T')=+\infty$ if there is no such path. The flip graph of the triangulations of a cyclic polytope is
+  connected \cite{Rambau97}; for $k\le 3$ this is classical, and in general see \cite{DRS10}.
+\end{itemize}
+\end{definition}
+
+\begin{definition}[Admissible pairs; stacked]
+Two triangulations $T,T'$ of the same region are \emph{admissible} if they share no cell and no interior ridge.
+Gluing $T$ and $T'$ along their common boundary gives a pure $(k-1)$-dimensional complex $T\cup T'$. For
+$k\ge4$ it need not be a manifold: admissible pairs may share an interior face of dimension at most $k-3$.
+
+A \emph{stacked $k$-ball} is obtained from a $k$-simplex by repeatedly gluing a new $k$-simplex along one facet,
+with one new vertex each time. A \emph{stacked sphere} is the boundary of a stacked ball. A $(k-1)$-sphere is
+stacked iff it can be reduced to $\partial\Delta^k$ by repeatedly removing a vertex that lies in exactly $k$
+facets, replacing its star by the facet on its $k$ neighbours. We say $T\cup T'$ is stacked if it is the
+boundary of a stacked $k$-ball.
+\end{definition}
+
+\section{Flip distance and stacked spheres}\label{sec:flip}
+
+Two ingredients give Theorem~A: Lemma~\ref{lem:sides} for the converse, and the history complex of a flip
+path for the lower bound and its equality case.
+
+\begin{lemma}[Two sides of a circuit never share a triangulation]\label{lem:sides}
+Let $Z$ be a circuit, $z_1\in Z^+$ and $z_2\in Z^-$. The simplices $Z\setminus\{z_1\}$ and $Z\setminus\{z_2\}$ do
+not meet face to face.
+\end{lemma}
+\begin{proofcand}
+The Radon point $p=\sum_{z\in Z^+}\lambda_z z=\sum_{z\in Z^-}\mu_z z$, with all $\lambda_z,\mu_z>0$, lies in both
+simplices, since they contain $Z^-$ and $Z^+$ respectively. If they met face to face, $p$ would lie in their
+common face $\conv(Z\setminus\{z_1,z_2\})$, say $p=\sum_{z\ne z_1,z_2}\gamma_z z$. Then
+$\sum_{Z^+}\lambda_z z-\sum\gamma_z z=0$ is an affine dependency on $Z$. It is nonzero, since its coefficient at
+$z_1$ is $\lambda_{z_1}>0$, and its coefficient at $z_2$ is $0$. The dependency of a circuit in general position is
+unique up to scale and has no zero coefficient.
+\end{proofcand}
+
+\begin{definition}[History complex]
+Let $T_0\to T_1\to\dots\to T_d$ be a flip path. The \emph{history complex} $H$ has one $k$-simplex for each flip,
+on the vertices of its circuit. Its $(k-1)$-faces are the \emph{occurrences}: maximal time intervals during
+which a cell is present.
+\begin{itemize}[leftmargin=2em]
+\item An occurrence is produced by a flip, or belongs to $T_0$.
+\item It is consumed by a flip, or survives into $T_d$.
+\item Two simplices are adjacent in $H$ when one produces an occurrence the other consumes.
+\end{itemize}
+Each face of a flip's simplex belongs to exactly one occurrence, and each occurrence lies in at most two
+simplices. ($H$ is a $\Delta$-complex: one $k$-set can carry several occurrences. The \emph{label complex} of the
+proof below forgets the time.)
+\end{definition}
+
+\begin{figure}[t]
+\centering
+\input{figures/fig_flips}
+\caption{Shortest flip paths from $\lo(w)$ to $\up(w)$ for the two lifts of Figure~\ref{fig:lifts}, found by
+breadth-first search over the $14$ triangulations of the hexagon. Each flip is labelled by its circuit, which is
+shaded; the diagonal it removes is dashed. Right: the history complex, with one node per flip and an edge when one
+flip produces a triangle that the other consumes. (a)~$d(\lo,\up)=3=n-k$. The history complex is a path, and its
+simplices $1234$, $1245$, $1256$ form the stacking triangulation of $P$. (b)~$d(\lo,\up)=4$, and the history
+complex is a $4$-cycle.}
+\label{fig:flips}
+\end{figure}
+
+\begin{lemma}[Connectivity]\label{lem:connected}
+If $(T_0,T_d)$ is an admissible pair of triangulations of $Q$, the history complex of any flip path between them
+is connected, and its simplices cover all $n$ points.
+\end{lemma}
+\begin{proofcand}
+\emph{Covering.} Every cell of $T_0$ must be consumed, because $T_0$ and $T_d$ share no cell, and a flip consumes
+only cells contained in its circuit.
+
+\emph{Connectivity.} Split the flips into components of the adjacency relation. A component consumes only
+occurrences it produced itself, or cells of $T_0$. Let $R_C$ be the union of the cells of $T_0$ first consumed by
+the component $C$. Call a cell \emph{owned} by $C$ if it is one of these cells of $T_0$, or an occurrence produced
+by a flip of $C$.
+\begin{itemize}[leftmargin=2em]
+\item \emph{The union of the owned present cells is invariant.} At time $0$ the owned present cells are the cells of
+  $T_0$ first consumed by $C$, and their union is $R_C$. A flip of another component consumes and produces only cells
+  owned by that component, so it does not change the cells owned by $C$. A flip of $C$ along a circuit $Z$ consumes
+  the cells of one side of $Z$. Each of them is a cell of $T_0$ first consumed by this flip, or an occurrence produced
+  by an adjacent flip, so it is owned by $C$ and, by induction along the flips of $C$, lies in $R_C$. The cells
+  consumed and the cells produced are the two triangulations of the one polytope $\conv(Z)$. So the flip replaces owned
+  cells by owned cells with the same union. Hence $\conv(Z)\subseteq R_C$ for every flip of $C$, and the owned
+  present cells always cover $R_C$.
+\item \emph{The boundary triangulation is invariant.} A flip changes only the ridges that lie in the interior of
+  $\conv(Z)\subseteq R_C$, and these do not lie in $\partial R_C$. So the triangulation induced on $\partial R_C$ never
+  changes.
+\end{itemize}
+Suppose there were two components. The cells of $T_0$ are connected through interior ridges, so some interior
+ridge of $T_0$ lies on $\partial R_C\cap\partial R_{C'}$. It persists into $T_d$, contradicting admissibility.
+\end{proofcand}
+
+\begin{theorem}\label{thm:B}
+Let $(T,T')$ be admissible triangulations of $Q$. Then $d(T,T')\ge n-k$, with equality iff $T\cup T'$ is
+stacked.
+\end{theorem}
+\begin{proofcand}
+\emph{Lower bound.} Order the simplices of the history complex of a flip path by breadth-first search. Each new
+simplex shares an occurrence, hence $k$ labels, with an earlier one, so it adds at most one label. All $n$
+labels occur (Lemma~\ref{lem:connected}). Hence $n\le(k+1)+(d-1)$.
+
+\emph{Equality implies stacked.} Suppose $d=n-k$.
+\begin{itemize}[leftmargin=2em]
+\item Every simplex after the first adds exactly one label $v$. Its other faces contain $v$, so they share no
+  occurrence with an earlier simplex.
+\item Its old face shares its single occurrence with its breadth-first parent, and an occurrence has only two
+  ends. So the adjacency graph is a tree, and the label complex $B$ is a stacked ball.
+\item A $k$-set $F$ lying in two or more simplices is the old face of each later one. The second must share the
+  first one's $F$-occurrence, and a third would need that occurrence to have three ends. So $F$ lies in at most
+  two simplices and has exactly one occurrence.
+\item Hence the $k$-sets in exactly one simplex are exactly the cells of $T\sqcup T'$: every cell of $T$ is
+  consumed and every cell of $T'$ is produced, by admissibility.
+\end{itemize}
+So $T\cup T'=\partial B$ is stacked.
+
+\emph{Stacked implies equality.} Here only an upper bound is needed. We show, by induction on $n$: if $T,T'$ are
+admissible triangulations of a region $R$, both using every point of $y$, and $T\cup T'=\partial B$ for a stacked
+ball $B$, then there is a flip path from $T$ to $T'$ of length $n-k$.
+\begin{itemize}[leftmargin=2em]
+\item \emph{Base.} If $n=k+1$, then $T\cup T'=\partial\Delta^k$ has $k+1$ facets, all of the form $Z\setminus z$.
+  By Lemma~\ref{lem:sides}, $T$ lies in one side of $Z$ and $T'$ in one side. They are not in the same side,
+  since a side has at most $k$ cells. So $T$ and $T'$ are the two sides: one flip.
+\item \emph{A leaf.} Otherwise let $\sigma=v\cup N$ be a leaf of $B$, glued to the rest of $B$ along $N$, and let
+  $Z=\sigma$. Then $v$ lies in exactly the $k$ facets $Z\setminus\{u\}$, $u\in N$, of $\partial B$, and $N$ is an
+  interior face of $B$, so $N\notin T\cup T'$.
+\item \emph{Opposite sides.} By Lemma~\ref{lem:sides}, the cells of $T$ at $v$ lie in one side of $Z$, and so do
+  those of $T'$. They lie in different sides: a cell of $T$ and a cell of $T'$ in one side of $Z$ are two cells of
+  one triangulation of $\conv(Z)$, so they share a ridge lying in the interior of their union, which is contained
+  in $R$; it would be a common interior ridge. Both sets are nonempty, since both triangulations use $v$.
+\item \emph{The flip.} Let $\varepsilon$ be the side containing the cell $N=Z\setminus v$. Every cell of the other
+  side $-\varepsilon$ contains $v$. If the cells of $T'$ at $v$ lie in side $\varepsilon$, then all cells of side
+  $-\varepsilon$, being facets of $\partial B$ at $v$, belong to $T$. One flip turns $T$ into $T_1$, whose cells at
+  $v$ are those of $T'$, together with $N$. Otherwise exchange the roles of $T$ and $T'$ and reverse the path.
+\item \emph{The reduction.} Remove the common cells at $v$. The remainders $\tilde T=T_1\setminus\{\text{cells at
+  }v\}\ni N$ and $\tilde T'$ triangulate the same region $\tilde R=\overline{R\setminus|{\rm star}(v)|}$, the
+  closure of the complement in $R$ of the closed star of $v$, that is, of the union of the cells at $v$, which
+  $T_1$ and $T'$ share.
+  \begin{itemize}[leftmargin=1.5em]
+  \item They use every point of $y\setminus v$. Let $u\ne v$. The cells of $T_1$ and of $T'$ at $v$ coincide, and
+    they lie in $Z$. If $u\notin Z$, every cell of $T_1$ and of $T'$ at $u$ avoids $v$, so it belongs to $\tilde T$,
+    respectively $\tilde T'$; and $T_1$ and $T'$ use $u$. If $u\in N=Z\setminus v$, then $u$ is a point of the cell
+    $N\in\tilde T$, hence of $\tilde R$, and $\tilde T'$ covers $\tilde R$, so $u$ lies in some cell of $\tilde T'$.
+    Since $u$ is an extreme point of $Q\supseteq\tilde R$, it is then a vertex of that cell. (And $\tilde T$ uses $u$
+    through its cell $N$.)
+  \item They share no cell: $N\notin T'$, and the rest of $\tilde T$ lies in $T$.
+  \item They share no interior ridge, since $\tilde T\cup\tilde T'=\partial(B\setminus\sigma)$ is a sphere, so a
+    ridge lies in exactly two of its facets.
+  \end{itemize}
+\item \emph{Induction.} Induction gives $n-1-k$ further flips, which stay inside $\tilde R$. In total
+  $1+(n-1-k)=n-k$.
+\end{itemize}
+\end{proofcand}
+
+\begin{remark}[The hypothesis is needed]\label{rem:hypothesis}
+Without the absence of a common interior ridge the bound $d\ge n-k$ fails already for $k=3$. Take the convex hexagon
+with vertices $1,\dots,6$ in order and the triangulations given by their diagonals,
+$T=\{13,14,15\}$ and $T'=\{24,14,46\}$. Their triangles are $123,134,145,156$ and $124,234,146,456$, so they share
+no cell. They share the diagonal $14$, an interior ridge. Flipping $13$ to $24$ in the quadrilateral $1234$ and
+$15$ to $46$ in the quadrilateral $1456$, which are independent, turns $T$ into $T'$, and one flip cannot, since $T$ and $T'$
+differ in two diagonals. So $d(T,T')=2<3=n-3$ (an exact breadth-first search over the $14$ triangulations
+confirms this). The history complex of this path has two components, one in each quadrilateral. Lemma~\ref{lem:connected} uses the absence of a common interior ridge, and here it fails. In the same hexagon
+every pair of triangulations with no common cell and no common interior ridge, that is no common diagonal, is
+at distance $3$ or more.
+\end{remark}
+
+\section{Lifts}\label{sec:lifts}
+
+Lifting the points by one more coordinate produces the pairs of triangulations to which Section~\ref{sec:fill}
+applies Theorem~\ref{thm:B}, and it connects them with the clouds of positive points of the introduction.
+
+\begin{definition}[Lifts]
+For heights $w\in\R^n$, let $\hat y_i=(y_i,w_i)\in\R^k$ and $P=\conv(\hat y)$. For generic $w$, no $k+1$ lifted
+points lie on a hyperplane. The lower facets of $P$ project to a triangulation $\lo(w)$ of $Q$ and the upper
+facets to $\up(w)$, so $\up(w)=\lo(-w)$. We write
+\[
+A_I(w)=\det\begin{bmatrix}1&\cdots&1\\ y_{i_0}&\cdots&y_{i_k}\\ w_{i_0}&\cdots&w_{i_k}\end{bmatrix},
+\qquad I=\{i_0<\dots<i_k\}.
+\]
+This is linear in $w$, and the \emph{walls} $\{A_I=0\}$ cut the height space into chambers.
+\end{definition}
+
+\begin{lemma}\label{lem:lift-admissible}
+For generic $w$, $(\lo(w),\up(w))$ is admissible, and $\partial P$ is the glued sphere $\lo(w)\cup\up(w)$.
+\end{lemma}
+\begin{proofcand}
+No facet of $P$ is vertical: a vertical facet would put $k$ lifted points over an affine hyperplane of
+$\R^{k-1}$, contrary to general position. So every facet is lower or upper, not both, and no cell is shared. A
+ridge of $P$ lies in exactly two facets, so an interior ridge of both $\lo(w)$ and $\up(w)$, which would lie in
+two lower and two upper facets, is impossible. The faces of $P$ over $\partial Q$ are the lifts of the faces of
+$Q$, cut out by vertical supporting hyperplanes. So $\partial P$ is the union of the lower and upper facets,
+glued along the lift of $\partial Q$.
+\end{proofcand}
+
+We call $\lo(w)$ the \emph{floor} and $\up(w)$ the \emph{roof}. By Lemma~\ref{lem:lift-admissible},
+Theorem~\ref{thm:B} applies to them (Theorem~\ref{thm:A}(i)).
+
+\begin{remark}[The secondary polytope]\label{rem:secondary}
+The flip graph restricted to regular triangulations is the edge graph of the secondary polytope $\Sigma(y)$, of
+dimension $n-k$ \cite{GKZ94,BilleraSturmfels92}. For a lift, $\lo(w)$ and $\up(w)$ are the vertices of
+$\Sigma(y)$ at which the linear functionals given by $w$ and $-w$ are extremal \cite{GKZ94,DRS10}. For $k=3$,
+where $\Sigma(y)$ is the associahedron, a simple polytope, and admissible means sharing no diagonal, Theorem~A's
+bound is the classical bound for vertices sharing no facet, and it is attained exactly by stacked pairs. For
+$k\ge4$, admissibility is not the same as sharing no facet of $\Sigma(y)$, and Theorem~A is not a statement about
+the polytope alone.
+
+\emph{Opposite pairs.} Call $(T,T')$ \emph{opposite} if $T=\lo(w)$ and $T'=\up(w)$ for one lift $w$. This is
+stronger than being admissible, and it depends on the coordinates of $y$, not only on the two triangulations. Take
+$k=3$ and the hexagon $y_i=(t_i,t_i^2)$, $i=0,\dots,5$, and the stacked admissible pair $T=\{015,124,145,234\}$,
+$T'=\{012,025,235,345\}$ (triangles by their indices). For $t=(0,1,2,3,4,5)$ it is not opposite: with
+$w_0=w_1=w_2=0$, three of the strict local convexity conditions read $5w_4-3w_5>0$, $3w_3-w_4>0$ and
+$w_5-5w_3>0$, and the first plus five times the second plus three times the third vanishes identically. For
+$t=(0,1,2,3,4,6)$ the heights $w=(0,0,0,-8,-25,-63)$ realize it. Theorem~A concerns all admissible pairs.
+
+\emph{Higher associahedra.} For the higher associahedra of \cite{GPW19}, whose edges are square moves of plabic
+graphs, the distance question is open \cite[Conjecture~2.10]{GPW19}. The analogue of the bound of Theorem~A, that
+two plabic graphs with no common mutable face label are at least the number of mutable labels apart, is immediate;
+when it is attained is not addressed here.
+\end{remark}
+
+\emph{Clouds of positive points.} The point clouds of the introduction come from the totally positive
+Grassmannian, and their order type is that of a lift.
+
+\begin{lemma}[The cloud of a positive point]\label{lem:native}
+Let $M$ be a $k\times n$ matrix with all maximal minors positive whose columns lie in the half-space
+$\{x_k>0\}$. Write $x_i=\lambda_i(y_i,1)$ with $\lambda_i>0$ and $w_i=1/\lambda_i$. For $g\in GL_k$ and any
+$(k+1)$-subset $I$,
+\[
+\det\begin{bmatrix}1\\ gM\end{bmatrix}_I=-\det(g)\Bigl(\prod_{i\in I}\lambda_i\Bigr)A_I(w).
+\]
+The configuration $y$ has all $k$-point orientations of one sign (the alternating oriented matroid), so it is in
+convex and general position.
+\end{lemma}
+\begin{proofcand}
+$\left[\begin{smallmatrix}1\\ gM\end{smallmatrix}\right]
+=\operatorname{diag}(1,g)\left[\begin{smallmatrix}1\\ M\end{smallmatrix}\right]$. Column $i$ of
+$\left[\begin{smallmatrix}1\\ M\end{smallmatrix}\right]$ is $\lambda_i(w_i,y_i,1)$. Swapping the first and last
+rows is one transposition, which gives the sign. The minors of $M$ are $\prod\lambda\cdot\det[y;1]_J$.
+\end{proofcand}
+
+\section{The bisection and its output}\label{sec:bisection}
+
+This section defines the bisection of the introduction for an arbitrary point set and describes its output. Let $X$ be a set of $n\ge k+1$ points in $\R^k$ in general position.
+
+\begin{definition}[Bisection]
+A \emph{cell} is a subset $C\subseteq X$ together with a list of \emph{inherited facets}, $k$-subsets of $C$.
+A $k$-subset $F\subseteq C$ is an \emph{admissible split} of $C$ if:
+\begin{itemize}[leftmargin=2em]
+\item the affine hyperplane $H_F$ it spans leaves points of $C\setminus F$ strictly on both sides; and
+\item $H_F$ does not meet the relative interior of $\conv(G)$ for any inherited facet $G$.
+\end{itemize}
+Splitting $C$ along $F$ produces the cells $C^{\pm}\cup F$, where $C^{\pm}$ are the two sides. Each child
+inherits $F$ and those inherited facets of $C$ that it contains. A \emph{split sequence} splits cells until no
+cell has an admissible split. The terminal cells are the \emph{tiles}.
+\end{definition}
+
+By induction, every inherited facet of a cell is a facet of the cell's convex hull: a face of the parent's hull
+contained in a child stays a face of the child's hull.
+
+\begin{proposition}\label{prop:output}
+Suppose every terminal cell has $k+1$ points. (The lexicographic rule always ends so, by Proposition~\ref{prop:lexend};
+arbitrary admissible choices need not \cite[Proposition~4.9]{LTC26}.) Then:
+\begin{enumerate}[label=(\alph*)]
+\item there are exactly $n-k$ tiles, and every point of $X$ is a vertex of one;
+\item every $k$-subset lies in at most two tiles, and two tiles share a $k$-subset exactly when it is a split
+  facet; this adjacency is a tree;
+\item the tiles meet face to face.
+\end{enumerate}
+In particular the tiles form a stacked $k$-ball on $X$ (Lemma~\ref{lem:A}). They cover $\conv(X)$ iff their
+volumes add up to $\mathrm{vol}\,\conv(X)$.
+\end{proposition}
+\begin{proofcand}
+\begin{enumerate}[label=(\alph*)]
+\item A split of a cell with $c$ points gives cells with $a+k$ and $b+k$ points, $a+b=c-k$. So the number of
+  tiles $t(c)$ satisfies $t(c)=t(a+k)+t(b+k)$ and $t(k+1)=1$, hence $t(c)=c-k$.
+\item Two tiles lie in the two subtrees below their lowest common split $F$, so they lie in $C^+\cup F$ and
+  $C^-\cup F$ and share only points of $F$. A $k$-subset common to two tiles is therefore a split facet. Each
+  split facet is inherited by both children and never cut, so it is a facet of exactly one tile on each side.
+  This gives $n-k-1$ adjacencies with no cycle, since each split disconnects.
+\item Each tile $\tau$ below the split $F$ lies on one side of $H_F$, so $\conv(\tau)\cap H_F=\conv(\tau\cap F)$, a
+  face of $\conv(\tau)$. For two tiles on opposite sides of their lowest common split $F$, the intersection is
+  $\conv(\tau\cap F)\cap\conv(\tau'\cap F)=\conv(\tau\cap\tau'\cap F)$, since $F$ is affinely independent. This is a
+  face of both.
+\end{enumerate}
+The volume statement holds because the tiles have disjoint interiors.
+\end{proofcand}
+
+The \emph{lexicographic rule} fixes a total order of $X$ and splits every cell along its least admissible split, the
+$k$-subsets being compared lexicographically in that order.
+
+\begin{proposition}[the lexicographic rule ends in simplices]\label{prop:lexend}
+Under the lexicographic rule every split contains the first $k-1$ points of the order, and every tile has $k+1$
+points.
+\end{proposition}
+\begin{proofcand}
+Let $B$ be the first $k-1$ points. Every cell contains $B$, and every inherited facet is $B$ with one more point: this
+holds at the root and is kept by a split along a $k$-subset containing $B$. Let a cell have at least $k+2$ points.
+Project along $\aff B$ onto a plane, sending $B$ to the origin; by general position the other points go to nonzero,
+pairwise non-parallel vectors, at least three of them. Of any three such vectors, the line of one separates the other
+two, so some $B\cup\{x\}$ has points of the cell strictly on both sides of its hyperplane. That hyperplane contains
+$k-1$ vertices of every inherited facet, so it meets the relative interior of none, and the split is admissible. The
+$k$-subsets containing $B$ come first in the lexicographic order, so the least admissible split contains $B$. Cells get
+smaller, so the rule ends, and only at cells of $k+1$ points.
+\end{proofcand}
+
+For arbitrary admissible choices the conclusion fails: ten points in convex position in $\R^3$ can leave a frozen
+octahedron, the smallest example \cite[Proposition~4.9]{LTC26}.
+
+The bisection of $\mathrm{Gr}_{>0}(k,n)$ clouds is the case where $X$ is the column cloud of
+Lemma~\ref{lem:native}. By that lemma its split structure is that of the lift. Different rules for choosing the
+split give different tilings. The question addressed here is which configurations admit a tiling that fills.
+
+\begin{lemma}[Counting]\label{lem:A}
+Let $K$ be a pure $k$-dimensional complex on $n$ vertices in which every $(k-1)$-face lies in at most two facets
+and the facet graph is connected. Then $K$ has at least $n-k$ facets. Equality holds iff the facet graph is a
+tree and $K$ is a stacked $k$-ball.
+\end{lemma}
+\begin{proofcand}
+This is standard (compare \cite[§4]{BDRG04}). Order the facets by breadth-first search in the facet graph. Each
+new facet shares a $(k-1)$-face with an earlier one, so it adds at most one vertex, and $n\le (k+1)+(f-1)$.
+
+Now suppose equality holds. Then every facet after the first adds exactly one new vertex $v$, and its other $k$
+vertices form the face shared with its parent. Its remaining faces contain $v$, so they meet no earlier facet.
+A later facet cannot share the parent face either, since that face already lies in two facets. So each facet has
+exactly one earlier neighbour: the facet graph is a tree, and $K$ is built by the stacking operation.
+\end{proofcand}
+
+\section{When the bisection fills}\label{sec:fill}
+
+Theorem~B combines Theorem~A, applied to the floor and the roof, with the output of the bisection.
+
+\begin{lemma}[Caps]\label{lem:cap}
+Let $P$ be a simplicial $k$-polytope with more than $k+1$ vertices, and let $v$ be a vertex lying in exactly $k$ facets. Then $v$ has exactly $k$
+neighbours $N$, and $\aff(N)$ strictly separates $v$ from all vertices outside $\{v\}\cup N$. Moreover
+$P=\conv(V\setminus v)\cup\conv(v\cup N)$, with $\conv(N)$ a facet of $\conv(V\setminus v)$. Hence a stacked $P$
+has a geometric stacking triangulation with $n-k$ simplices.
+\end{lemma}
+\begin{proofcand}
+The $k$ facets at $v$ are $v\cup(N\setminus u)$, $u\in N$, so $P$ lies in the cone $v+\operatorname{cone}(N-v)$. A
+vertex $u=v+\sum a_j(n_j-v)$ with $\sum a_j\le1$ would lie in $\conv(v\cup N)$, so it would not be a vertex. Induct
+on the number of vertices.
+\end{proofcand}
+
+\begin{theorem}\label{thm:A}
+Let $X=\hat y$ be a generic lift, $n\ge k+1$. Then:
+\begin{enumerate}[label=(\roman*)]
+\item $d(\lo(w),\up(w))=n-k$ if and only if $\partial P$ is a stacked sphere;
+\item if $\partial P$ is stacked, the split sequence that follows the stacking reduction ends in the $n-k$ simplices
+  of the stacking triangulation of $P$, which tile $P$;
+\item if some split sequence ends in simplices that tile $P$, then $\partial P$ is stacked, and the tiling is the
+  stacking triangulation.
+\end{enumerate}
+\end{theorem}
+
+\begin{figure}[t]
+\centering
+\input{figures/fig_splits}
+\caption{The split sequence that fills the lift of Figure~\ref{fig:lifts}(a). Left: $P$ with the separating
+triangles $124$ and $125$ shaded; their edges are edges of $P$, and neither is a facet. Right: the splits, along
+$H_{125}$ and then $H_{124}$, and the three tiles, which form the stacking triangulation. For the lift of
+Figure~\ref{fig:lifts}(b) no split sequence fills $P$: computed over all split sequences, the largest total
+volume of the tiles is $\frac56\,\mathrm{vol}\,P$.}
+\label{fig:splits}
+\end{figure}
+
+\begin{proofcand}
+\begin{itemize}[leftmargin=2em]
+\item (i). By Lemma~\ref{lem:lift-admissible}, $(\lo(w),\up(w))$ is admissible with $\lo(w)\cup\up(w)=\partial P$;
+  apply Theorem~\ref{thm:B}.
+\item (ii). Let $v_1,v_2,\dots$ be the order in which the stacking reduction removes vertices, with bases
+  $N_1,N_2,\dots$, and let $P_j=\conv(V\setminus\{v_1,\dots,v_j\})$, which is stacked. Split along $N_1,N_2,\dots$ in
+  turn, always in the cell with point set $V\setminus\{v_1,\dots,v_{j-1}\}$.
+  \begin{itemize}[leftmargin=1.5em]
+  \item By Lemma~\ref{lem:cap} applied to $P_{j-1}$, $\aff(N_j)$ strictly separates $v_j$ from the other points of the
+    cell. So the split leaves points on both sides (when at least $k+2$ points remain), and its children are the
+    simplex $v_j\cup N_j$ and the cell of $P_j$.
+  \item It cuts no inherited facet. Every inherited facet $N_i$, $i<j$, of the cell is a facet of $P_{j-1}$. If
+    $v_j\notin N_i$, then $N_i$ lies on one side of $\aff(N_j)$. If $v_j\in N_i$, then $N_i$ is one of the $k$
+    facets of $P_{j-1}$ at $v_j$, so $N_i\setminus v_j\subseteq N_j$ and $\aff(N_j)$ meets $\conv(N_i)$ only in a face.
+  \end{itemize}
+  The simplices produced are those of the stacking triangulation, which tiles $P$ by Lemma~\ref{lem:cap}.
+\item (iii). By Proposition~\ref{prop:output}, the tiling is a face-to-face triangulation of $P$ with $n-k$
+  simplices, every ridge in at most two simplices, and a connected dual graph. By Lemma~\ref{lem:A} it is a
+  stacked ball, with boundary $\partial P$. The stacking triangulation of a stacked polytope is unique
+  \cite[§16.5]{LeeSantos17}.
+\end{itemize}
+\end{proofcand}
+
+\begin{remark}\label{rem:classical}
+Without the bisection, (ii) and (iii) say: $P$ has a triangulation with $n-k$ simplices iff it is stacked. This
+is \cite[§4]{BDRG04}, citing \cite{RothschildStraus85}. Their proof of \cite[Thm.~4.1]{BDRG04} also cuts $P$ along
+hyperplanes spanned by vertex cuts. What (ii) adds is that the bisection's rule for inherited facets admits that
+order of cuts. The flip-distance characterization (i) is the new part. In the language of splits, the stacking
+triangulation is induced by a compatible system of splits, and \cite[Remark~4.7]{HJ08} observes that such a
+triangulation exists iff the polytope is stacked.
+\end{remark}
+
+\begin{remark}
+One dimension lower, for a convex polygon cut by lines through two of its points, every bisection fills: a chord
+of a convex polygon meets it only along the chord, so no area is lost. For lifts of polygons ($k=3$) and higher,
+filling is the exception described by Theorem~B. On the moment curve, where the lift is the cyclic polytope
+$C(n,k)$, the hull is stacked for $k=3$, and for $k\ge4$ and $n\ge k+2$ never, since $C(n,k)$ is then
+$2$-neighborly.
+\end{remark}
+
+\section{Zonotopal tilings and plabic graphs}\label{sec:zonotopal}
+
+Let $V=\{v_i=(y_i,1)\}\subset\R^k$ and let $Z_V=\sum_i[0,v_i]$. Following \cite[§3, §6]{GPW19}, a generic height
+vector $h$ determines a regular fine zonotopal tiling $\mathcal{T}_h$ of $Z_V$. It has one tile $\Pi_{A,B}$ for
+each basis $B$ (a $k$-subset), shifted by $\sum_{a\in A}v_a$, and it is determined by its circuit signature
+$\operatorname{sign}\langle h,\alpha(C)\rangle$ \cite[Prop.~6.2]{GPW19}.
+
+\begin{proposition}[Dictionary]\label{prop:dictionary}
+For a circuit $C$ with dependency vector $\alpha(C)$ (Cramer's rule), $\langle h,\alpha(C)\rangle=\pm A_C(h)$.
+Consequently:
+\begin{enumerate}[label=(\alph*)]
+\item the secondary hyperplane arrangement of \cite[(6.1)]{GPW19} is the set of walls $\{A_I=0\}$, and the chambers
+  of the height space are the regular fine zonotopal tilings of $Z_V$;
+\item for each $k$-subset $B$, the set $A$ of $\Pi_{A,B}\in\mathcal{T}_h$ is the set of points lying strictly
+  above the hyperplane through $\hat y_B$. That is the pair (split facet, one side) the bisection reads;
+\item the tiles with $A=\emptyset$ are the cells of the roof $\up(h)$, and those with $|A|=n-k$ are the cells of
+  the floor $\lo(h)$; these are the extreme levels (compare \cite[Remark~2.3]{GPW19}).
+\end{enumerate}
+Here, as in \cite[Remark~6.4]{GPW19}, $\mathcal{T}_h$ is the projection of the upper boundary of the zonotope of
+the lifted vectors $(v_i,h_i)$, and ``above'' refers to the height coordinate.
+\end{proposition}
+\begin{proofcand}
+Cramer's rule writes the dependency of $v_C$ with coefficients equal to signed $k$-minors, so the pairing with
+$h$ is the Laplace expansion of $A_C$ along the height row. Parts (b) and (c) follow by reading the circuit
+signature at $C=B\cup\{i\}$.
+\end{proofcand}
+
+Equivalently, the vertex labels of $\mathcal{T}_h$ at level $\ell$ are the $\ell$-sets of lifted points lying
+strictly above a plane, the others strictly below \cite[Definition~7.7 and Proposition~6.2]{GPW19}.
+
+Crossing a facet of the chamber of $h$ in the wall of a circuit $C$ changes $\mathcal{T}_h$ by a flip along $C$
+\cite[Def.~5.6, Prop.~6.2]{GPW19}, at level $|A|+1$, where $A$ is the set of points above the flattened circuit
+\cite[§5, Lemma~6.5]{GPW19}. A flip need not come from a facet: it may lead to a non-regular tiling. For $k=3$, a
+flip at level $\ell$ is a square face of the trivalent plabic graph of the level-$(\ell+1)$ section
+\cite[Thm.~7.4]{GPW19}.
+
+\begin{lemma}[Flips of $\mathcal{T}_w$]\label{lem:flipcrit}
+If a circuit $Z$ is a flip of $\mathcal{T}_w$, then every $x\notin Z$ lies on the same side of all $k+1$
+hyperplanes $\aff(\hat y_{Z\setminus z})$, $z\in Z$.
+\end{lemma}
+\begin{proofcand}
+By \cite[Prop.~5.7]{GPW19}, the $k+1$ tiles of $\mathcal{T}_w$ with bases $Z\setminus z$ have shifts that agree
+outside $Z$. By Proposition~\ref{prop:dictionary}(b) the shift of the tile with base $Z\setminus z$, outside $Z$, is
+the set of $x\notin Z$ on a fixed side of $\aff(\hat y_{Z\setminus z})$.
+\end{proofcand}
+
+\begin{theorem}\label{thm:C}
+Let $P$ be stacked with stacking triangulation $S$, $n\ge k+2$. For every $Z\in S$ some $x\notin Z$ lies on
+different sides of two of the hyperplanes $\aff(\hat y_{Z\setminus z})$, $z\in Z$. Hence $Z$ is not a flip of
+$\mathcal{T}_w$, its wall $\{A_Z=0\}$ is not a facet of the chamber of $w$, and for $k=3$ it is not a square face of
+any trivalent section of $\mathcal{T}_w$.
+\end{theorem}
+\begin{proofcand}
+The consequences follow from Lemma~\ref{lem:flipcrit}, from the fact that a facet wall gives a flip, and, for the
+last clause, from the converse of \cite[Thm.~7.4]{GPW19} proved at the end. We show the first statement by induction
+on $n$.
+
+\emph{$Z$ a cap.} Suppose $Z=v\cup N$ with $v$ in exactly $k$ facets of $\partial P$, namely $Z\setminus u$,
+$u\in N$.
+\begin{itemize}[leftmargin=2em]
+\item The vertex $v$ of $Q$ is used by both $\lo(w)$ and $\up(w)$, so at least one of these facets is lower and at
+  least one is upper.
+\item Take $x\notin Z$, which exists since $n\ge k+2$. It lies strictly above every lower facet's hyperplane and
+  strictly below every upper one's.
+\end{itemize}
+
+\emph{General $Z$.} For $n=k+2$ both simplices of $S$ are caps. Otherwise $S$ has at least two leaves, so some
+leaf has an apex $v_1\notin Z$, of degree $k$ in $\partial P$. The configuration $y\setminus v_1$ is in convex and
+general position. Its lifted hull is stacked with stacking triangulation $S\setminus\{\text{cap of }v_1\}\ni Z$
+(Lemma~\ref{lem:cap}). By induction some $x\notin Z$, $x\ne v_1$, witnesses the statement there, and the same $x$
+witnesses it for $y$.
+
+\emph{A square face comes from a flip ($k=3$).} Theorem~7.4 of \cite{GPW19} gives the forward direction: a flip of
+$\mathcal{T}_w$ at level $\ell$ acts on the level-$(\ell+1)$ section by a square move. The clause about square faces
+needs the converse, an available square reconstructs the circuit patch, which we argue from the description of the
+sections in \cite[§7.2]{GPW19}. The section at level $s$ is a triangulated plabic tiling. Its vertices are
+$s$-sets, adjacent vertices differ by exchanging one element, a white triangle has the corners
+$A'\cup\{p\},A'\cup\{q\},A'\cup\{r\}$ with $|A'|=s-1$ and it is the section of a tile $\Pi_{A',\{p,q,r\}}$ of
+$\mathcal{T}_w$, and a black triangle has its three corners among the $s$-subsets of an $(s+1)$-set
+$A''\cup B''$ and it is the section of a tile $\Pi_{A'',B''}$. A square face of the section's trivalent graph is a vertex $S$ of the
+tiling with four triangles around it, alternately white and black. Its neighbours are $S\setminus\{x_i\}\cup\{y_i\}$;
+two consecutive neighbours that bound a white triangle share the removed element, and two that bound a black
+triangle share the added one. Going round $S$, and writing $A=S\setminus\{x_1,x_2\}$, the neighbours are therefore
+$A\cup\{x_2,y_1\}$, $A\cup\{x_2,y_2\}$, $A\cup\{x_1,y_2\}$, $A\cup\{x_1,y_1\}$, for some elements $x_1,x_2,y_1,y_2$
+outside $A$. Put $Z=\{x_1,x_2,y_1,y_2\}$. Reading the four triangles as sections of tiles gives the tiles
+\[
+\Pi_{A\cup x_2,\;Z\setminus x_2},\quad \Pi_{A\cup x_1,\;Z\setminus x_1},\quad
+\Pi_{A,\;Z\setminus y_1},\quad \Pi_{A,\;Z\setminus y_2}
+\]
+of $\mathcal{T}_w$. They have the bases $Z\setminus z$, $z\in Z$, and shifts that agree outside $Z$ and meet $Z$ in $\{z\}$
+for $z\in\{x_1,x_2\}$ and in $\emptyset$ for $z\in\{y_1,y_2\}$. By Proposition~\ref{prop:dictionary}(b) the shift of the tile with base
+$Z\setminus z$ meets $Z$ in $\{z\}$ exactly when $z$ lies on the fixed side of $\aff(\hat y_{Z\setminus z})$, that is,
+by Cramer's rule, when the coefficient of $z$ in the dependency of $Z$ has one fixed sign. So $\{x_1,x_2\}$ is one of the two sign classes
+$Z^{\pm}$, and the four tiles are the four tiles of one of the two fine zonotopal tilings of the shifted
+zonotope $\sum_{a\in A}v_a+\sum_{z\in Z}[0,v_z]$. Since $\mathcal{T}_w$ contains them, the other fine tiling of that
+zonotope is available: $Z$ is a flip of $\mathcal{T}_w$. Thus a square face of any trivalent section whose circuit is $Z$ makes $Z$ a flip of $\mathcal{T}_w$,
+which the first statement excludes for every simplex $Z$ of the stacking triangulation.
+\end{proofcand}
+
+\begin{remark}[Bipartite plabic graphs]\label{rem:bipartite}
+Theorem~C concerns $\mathcal{T}_w$ at the given heights. It does not say that stacking simplices avoid square moves
+of the A-regular bipartite plabic graphs of \cite[§2.3]{GPW19}. In fact every leaf cap of $S$ is a flip of
+$\lo(w)$ or $\up(w)$ (proof of Theorem~\ref{thm:B}). Take $k=3$. With the convention of
+Proposition~\ref{prop:dictionary}, the cells of the roof $\up(w)$ are the tiles with $A=\emptyset$, and its flips are edges of the associahedron
+$\widehat\Sigma_{A,1}$ \cite[Thm.~2.2 and Remark~2.3]{GPW19}, which are square moves of the bipartite graphs at
+level $2$ \cite[Thm.~2.7]{GPW19}. The cells of the floor $\lo(w)$ are the tiles with $|A|=n-3$, and its flips give
+square moves at level $n-2$. In our exact samples ($k=3$), most other stacking
+simplices are bipartite square moves too.
+\end{remark}
+
+For $k=3$, every level-$\ell$ section has $\ell(n-\ell)+1$ vertices \cite[Theorem~1.2]{Galashin18},
+\cite[Section~7.4]{GPW19}, as in every sample below.
+
+\begin{observation}[Sampled]\label{obs:enrichment}
+For $k=3$, $n=6,\dots,9$, the round and parabola polygons and $189$ generic height vectors:
+\begin{itemize}[leftmargin=2em]
+\item $323$ of the $797$ tetrahedra produced by the most-balanced admissible-split rule with
+  lexicographic tie-break span a facet of the chamber of $w$ ($41\%$), against $1244$ of the $9502$ circuits
+  ($13\%$);
+\item none of the $215$ stacking simplices in the stacked samples spans a facet.
+\end{itemize}
+Facets were decided by a floating-point linear program. Recomputing the bisection with the
+least-admissible-split rule in the label order gives the same tetrahedra and counts on all $189$ inputs;
+a second floating-point formulation agrees on all $9502$ circuit-facet decisions.
+\end{observation}
+
+\section{Neighborly bases}\label{sec:neighborly}
+
+\begin{proposition}\label{prop:D}
+If $y$ is $2$-neighborly and $n\ge k+2$, then $P$ is not stacked, and the bisection does not fill. For the
+alternating (cyclic) configurations of Lemma~\ref{lem:native} this is the case for every $k\ge5$.
+\end{proposition}
+\begin{proofcand}
+A stacked $k$-polytope on $n$ vertices has $kn-\binom{k+1}{2}$ edges, counting along the stacking. Every edge
+of $Q$ lifts to an edge of $P$ (Lemma~\ref{lem:lift-admissible}), so $P$ has at least $\binom n2$ edges. The
+difference is $\binom n2-kn+\binom{k+1}2=\tfrac12(n-k)(n-k-1)>0$. The cyclic polytope $C(n,k-1)$ is
+$\lfloor(k-1)/2\rfloor$-neighborly, hence $2$-neighborly for $k\ge5$. Since $P$ then has every edge, it is
+$2$-neighborly, and this also follows from \cite[Proposition~3.4]{HJ08}: a $2$-neighborly polytope has no split, so already
+the first cut of the bisection loses volume.
+\end{proofcand}
+
+So on clouds from $\mathrm{Gr}_{>0}(k,n)$, filling is a phenomenon of $k\le4$.
+
+\section{Polygons: \texorpdfstring{$k=3$}{k=3}}\label{sec:k3}
+
+For $k=3$, $Q$ is a convex $n$-gon. For $n\ge4$ every triangle of a triangulation has a side that is a diagonal, so
+admissible pairs are pairs of triangulations with no common diagonal (\emph{coprime} pairs). For $n=3$ the only
+triangulation shares its triangle with itself. Theorem~A specializes as follows.
+
+\begin{corollary}\label{cor:k3}
+Let $n\ge4$. Two triangulations of a convex $n$-gon with no common diagonal are at flip distance exactly $n-3$ iff the
+$2$-sphere they form is stacked, i.e.\ a planar $3$-tree.
+\end{corollary}
+
+At this dimension the lower bound is elementary: each of the $n-3$ diagonals of $T$ must be flipped away. The
+equivalence can also be read from \cite[Lemmas~3 and~5]{STT88}:
+\begin{itemize}[leftmargin=2em]
+\item Lemma~5 turns a flip path into a ball with at most that many tetrahedra. By the Euler count
+  ($\#\text{tetrahedra}=n-3+\#\text{interior edges}$), a simplicial ball with $n-3$ tetrahedra has no interior
+  edge, so it is stacked \cite{DattaMurai17,BurtonDattaSpreer22}. Since STT's ball can be degenerate, this route
+  is a sketch; Theorem~A covers it.
+\item Lemma~3 shows that a flip creating a common diagonal starts a shortest path, which gives the converse by
+  peeling degree-$3$ vertices.
+\end{itemize}
+The octahedron (STT, Fig.~7) is the smallest non-stacked case.
+
+Cleary and Maio \cite{ClearyMaio20} call a coprime pair \emph{difficult} if no flip of either triangulation
+creates a diagonal of the other. Call a coprime pair \emph{hereditarily not difficult} if $n\le4$, or if some flip
+of one of them creates a common diagonal and, after splitting along it, both smaller pairs are coprime and
+hereditarily not difficult. By the occurrence count of the introduction (compare \cite[Lemma~2.2]{Wang24}), on a path of length $n-3$ no
+created occurrence is destroyed later, so every flip creates a diagonal of the target. Hence Corollary~\ref{cor:k3}
+says: a coprime pair is at distance $n-3$ iff it is stacked iff it is
+hereditarily not difficult. In the language of \cite{LiXia25} these are the coprime \emph{trivial} pairs, which
+their greedy algorithm recognizes. Heredity is needed: at $n=8$, $1\,872$ ordered coprime pairs are not difficult
+but not stacked.
+
+\begin{table}[h]
+\centering
+\begin{tabular}{lrrrrr}
+\toprule
+$n$ & 5 & 6 & 7 & 8 & 9\\
+\midrule
+ordered coprime pairs (OEIS A335729) & 10 & 68 & 546 & 4\,872 & 46\,782\\
+stacked (= at distance $n-3$) & 10 & 60 & 392 & 2\,696 & 19\,206\\
+difficult \cite{ClearyMaio20} & 0 & 8 & 42 & 304 & 2\,616\\
+\bottomrule
+\end{tabular}
+\caption{Exhaustive counts for $k=3$. The difficult counts reproduce \cite[Table~1]{ClearyMaio20}. Halved, the
+stacked counts are $5,30,196,1\,348,9\,603$, the terms $a(4),\dots,a(8)$ of OEIS A265279 (indexed by the number of
+leaves $n-1$; Remark~\ref{rem:fourcolour}); the ordered stacked counts are not in the OEIS. Table~\ref{tab:counts}
+continues them.}
+\end{table}
+
+\begin{remark}[Four-colourings]\label{rem:fourcolour}
+A binary tree with $n-1$ leaves is a triangulation of an $n$-gon with a root edge, and a common \emph{parse word} of
+two such trees under the grammar $\{0\to12,0\to21,1\to02,1\to20,2\to01,2\to10\}$ is a $3$-edge-colouring of the
+glued planar triangulation with every triangle rainbow, read on the polygon's edges. By Tait's correspondence
+\cite{Tait1880}, as used in \cite{CRZ12}, these are the proper $4$-colourings of the glued graph up to permuting
+the colours. A common diagonal makes the glued graph a $2$-sum, which is never uniquely $4$-colourable, and a
+planar $3$-tree is uniquely $4$-colourable. The converse, that a uniquely $4$-colourable planar triangulation is a
+planar $3$-tree, is a computer-assisted result of Fowler's thesis \cite[Corollary~1.2.1]{Fowler98}, whose
+computation we have not checked; on its standing see \cite[p.~29]{Matsumoto19}. Given that result,
+Corollary~\ref{cor:k3} says: two distinct triangulations of an $n$-gon have exactly one common parse word, up to
+permuting letters, iff they share no diagonal and are at flip distance $n-3$, so the unordered pairs at minimal
+distance are counted by A265279 \cite{OEIS}. Independently of Fowler's result, the two sets agree pair by pair
+for $n\le11$. Section~\ref{sec:counting} counts these pairs (Proposition~\ref{prop:parse}).
+\end{remark}
+
+For lifts of a polygon, the fraction of heights with a stacked hull falls rapidly in $n$. In our
+samples it is between $7\%$ and $20\%$ at $n=8$ and between $0.4\%$ and $4.4\%$ at $n=10$, depending on the
+polygon and the height distribution. The cyclic chamber is always stacked for $k=3$, since $C(n,3)$ is a stacked
+polytope.
+
+\section{Counting stacked pairs of polygons}\label{sec:counting}
+
+For $n\ge4$ let $s(n)$ be the number of ordered coprime pairs $(T,T')$ of triangulations of the labelled convex
+$n$-gon whose glued $2$-sphere ($T$ inside, $T'$ outside) is stacked. By Corollary~\ref{cor:k3}, the case $k=3$ of
+Theorem~\ref{thm:B}, $s(n)$ is also the number of ordered coprime pairs at flip distance exactly $n-3$, the least
+possible. Table~\ref{tab:counts} gives $s(n)$ for $n\le25$.
+
+In November 2026 Ferudun extended OEIS A265279 with notes \cite{Ferudun26} that count the same pairs, unordered.
+They derive the system of Theorem~\ref{thm:main}, a cubic equation for the generating function, a linear recurrence
+of order $8$ and the growth constant, and the entry now lists its terms $a(j)$ for $j\le1000$, which equal $s(j+1)/2$
+(Section~\ref{sec:computations}). We state the system in our
+normalization and add what the entry does not contain: the reading as minimal flip distance above, the
+divisibility $n\mid s(n)$ for $n\ge5$, two refinements by the degree of a vertex, a recurrence of order $4$ and its minimality, and the genus of
+the curve. In this section $P$, $Q$ and $S$ denote power series, not polytopes or triangulations.
+
+\begin{theorem}[Ferudun {\cite[Section~6]{Ferudun26}}]\label{thm:main}
+Let $S(t)=\sum_{n\ge4}s(n)\,t^{n-3}$. Let $P,Q\in t\,\mathbb{Z}[[t]]$ be the unique power series with zero constant
+term satisfying
+\[
+P=t\,(1+4P+3P^2+Q),\qquad Q=t\,(2P+2Q+6P^2+6PQ+2P^3).
+\]
+Then $S=2P+Q$. Eliminating $Q$,
+\[
+2t^2(1+2P)^3-t(1+3P)^2+P=0,\qquad S=\frac{P}{t}-1-2P-3P^2 .
+\]
+\end{theorem}
+
+In the notation of \cite{Ferudun26}, which counts unordered pairs on the $(j+1)$-gon by $x^j$, the series is
+$x^2(P+Q/2)=x^2S(x)/2$, and $P$ is the series $u$ of the entry.
+
+\emph{Sketch.} Rooting the glued sphere at the dart $1\to2$ identifies the pairs counted by $s(n)$ with the rooted
+planar $3$-trees on $n$ vertices that carry a Hamiltonian cycle $H$ through the root edge. The disk opposite the
+root face is a \emph{stacked triangle}: a triangle into which vertices are inserted one at a time, each into a face
+and joined to its three corners. The first inserted vertex, the apex, splits it into three stacked triangles. The
+edges of $H$ strictly inside a stacked triangle $(x,y,z)$ form nothing (no interior vertex), or a path through all
+interior vertices joining two corners (three states, series $P$), or a path from $x$ to $y$ through all interior
+vertices and the third corner $z$ (three states, series $Q$); $t$ marks interior vertices. Composing these seven
+states at the apex gives the two equations, and the edges of $H$ on the root face give $S=2P+Q$. The case analysis
+is in \cite[Section~6]{Ferudun26}.
+
+\begin{corollary}\label{cor:consequences}
+\begin{enumerate}[label=(\alph*)]
+\item $S$ is algebraic of degree $3$ over $\mathbb{Q}(t)$, with minimal polynomial
+  \[
+  256t^4S^3+(576t^4-48t^3+3t^2)S^2+(432t^4+12t^3-56t^2+20t-2)S+(108t^4+32t^3-20t^2+4t)=0 .
+  \]
+\item With $y=t(1+2P)$ the curve of $S$ is $(1+t-3y)^2=(1-2y)(1-2y-4y^2)$, an elliptic curve. So $S$ has no rational
+  parametrisation.
+\item The numbers $b(m)=s(m+3)$ satisfy the recurrence of Proposition~\ref{prop:rec}, of order $4$ and degree $6$. No recurrence has lower order.
+\item $s(n)\sim c\,\gamma^n n^{-3/2}$, where $\gamma=1/\rho=8.778081447050\ldots$ and $\rho$ is the root in $(0,1/5)$ of
+  $432t^4+1512t^3-1080t^2+252t-17$; numerically $c=0.00133601086047\ldots$.
+\end{enumerate}
+\end{corollary}
+
+Parts (a) and (d) are in \cite{Ferudun26} in its normalization: the substitution $S=2S_F/x^2$ turns the polynomial of
+(a) into a multiple of the entry's cubic for its series $S_F$, and the entry's constant is $c\gamma/2$.
+
+\begin{proofcand}[Proof of (a) and (b)]
+The resultant of the cubic of Theorem~\ref{thm:main} and $tS-P+t+2tP+3tP^2$ with respect to $P$ is $t^3$ times the
+polynomial of (a), which is irreducible over $\mathbb{Q}$. Since $S\in\mathbb{Q}(t,P)$ and both $S$ and $P$ have
+degree $3$ over $\mathbb{Q}(t)$, the fields $\mathbb{Q}(t,S)$ and $\mathbb{Q}(t,P)$ coincide. The change of variable
+$y=t(1+2P)$ turns the cubic into
+\[
+8y^3-9y^2+6ty-t^2+2y-2t=0\iff (1+t-3y)^2=(1-2y)(1-2y-4y^2).
+\]
+The right-hand side is a cubic in $y$ with the distinct roots $\tfrac12$ and $\tfrac{-1\pm\sqrt5}{4}$ (discriminant
+$320$), so with $u=1+t-3y$ the curve is the elliptic curve $u^2=(1-2y)(1-2y-4y^2)$.
+\end{proofcand}
+
+\begin{proposition}\label{prop:rec}
+For $b(m)=s(m+3)$ and every $m\ge1$,
+\begin{align*}
+&17(m+3)(m+4)(m+5)(m+6)(123m^2+547m+332)\,b(m+4)\\
+&\quad-6(m+3)(m+4)(m+5)(5166m^3+46221m^2+116647m+66964)\,b(m+3)\\
+&\quad+24(m+3)(m+4)(5535m^4+68895m^3+296070m^2+505982m+275284)\,b(m+2)\\
+&\quad-12(m+3)(m+5)(15498m^4+154161m^3+525849m^2+755518m+392872)\,b(m+1)\\
+&\quad-48(m+4)(m+5)(3m+1)(3m+2)(123m^2+793m+1002)\,b(m)=0 .
+\end{align*}
+This recurrence has the least order. No nonzero recurrence $\sum_{j=0}^{r}q_j(m)\,b(m+j)=0$ with polynomial
+coefficients that holds for all large $m$ has order $r\le3$, whatever the degrees of the $q_j$. Every such
+recurrence of order $4$ is $h(m)$ times the one above, for a polynomial $h$. So at order $4$ the degree $6$ is the
+least possible, and the recurrence is unique up to a constant factor.
+\end{proposition}
+\begin{proofcand}
+Let $p_i(m)$ be the coefficient of $b(m+i)$ and $\theta=t\,d/dt$. Apply the operator $\sum_i t^{4-i}p_i(\theta-i)$
+to $S$ and reduce
+modulo the minimal polynomial of $S$ (derivatives of $S$ are rational in $t$ and $S$ by implicit differentiation). The
+result has no term in $S$ and is the polynomial $144t^2(10020t^2+12104t+3737)$, which affects only the coefficients of
+$t^0,\dots,t^4$, outside the range $m\ge1$.
+
+\emph{No recurrence of order at most $3$.} Suppose that $\sum_{j=0}^{r}q_j(m)\,b(m+j)=0$ for all $m\ge m_0$, with
+polynomials $q_j$ not all zero. We may take their coefficients rational: for fixed $m_0$ and fixed degrees the
+equations on these coefficients have rational entries, so a nonzero solution gives a nonzero rational one. Put
+$b(m)=0$ for $m\le0$, let $F(t,S)$ be the polynomial of Corollary~\ref{cor:consequences}(a) and
+$L=\sum_{j=0}^{r}t^{r-j}q_j(\theta-j)$.
+\begin{itemize}[leftmargin=2em]
+\item The coefficient of $t^{M+r}$ in $LS$ is $\sum_j q_j(M)\,b(M+j)$, so $LS$ is a polynomial $R(t)$.
+\item By implicit differentiation, $LS-R=E(t,S)$ for a rational function $E$ over $\mathbb{Q}$. Since $F$ is
+  irreducible, the numerator of $E$, which vanishes at $S$, is divisible by $F$. Derivatives of every local analytic
+  branch $\sigma$ of the root of $F$ are given by the same rational functions. So $L\sigma=R$ for every branch, on
+  any disc where the three roots of $F(t,\cdot)$ are distinct.
+\item The discriminant of $F$ in $S$ is
+  \[
+  -4t^4(128t^3+222t^2-84t+11)^2(432t^4+1512t^3-1080t^2+252t-17).
+  \]
+  The quartic factor has four distinct roots (its discriminant is nonzero), none of them $0$ or a root of the
+  cubic factor. Let $t_0$ be one of them. The leading coefficient $256t^4$ of $F$ is nonzero at $t_0$, so the
+  roots of $F(t,\cdot)$ stay bounded near $t_0$. If every branch returned to itself around a small circle about
+  $t_0$, the three branches would be bounded and single-valued on a punctured disc, hence holomorphic at $t_0$.
+  Then the discriminant, $(256t^4)^4\prod_{i<j}(\sigma_i-\sigma_j)^2$, would vanish to even order at $t_0$. It
+  vanishes to order $1$. So some branch does not return to itself around $t_0$.
+\item Let $D=\max_j\deg q_j$ and let $c_j$ be the coefficient of $m^D$ in $q_j$. Since
+  $\theta^i=t^i(d/dt)^i+{}$(terms of lower order), the coefficient of $(d/dt)^D$ in $L$ is $t^Dc(t)$ with
+  $c(t)=\sum_j c_jt^{r-j}$, a nonzero polynomial of degree at most $r$.
+\item If $c(t_0)\ne0$, then $t_0$ is an ordinary point of the equation $Ly=R$. Take a disc $U$ about $t_0$ that
+  contains no zero of $t\,c(t)$ and no other zero of the discriminant. Then every solution near a point of $U$ extends to a holomorphic solution on $U$ (Cauchy's theorem for linear
+  equations; for $D=0$ the only solution is $R/c$). Each branch of $S$ on $U\setminus\{t_0\}$ is such a solution,
+  so it returns to itself around $t_0$, contrary to the previous step.
+\end{itemize}
+Hence $c$ vanishes at the four roots of the quartic, so $r\ge\deg c\ge4$. For the recurrence above, $D=6$ and
+$c(t)=-123(432t^4+1512t^3-1080t^2+252t-17)$.
+
+\emph{Order $4$.} Let $r=4$. The recurrence with coefficients $p_4q_j-q_4p_j$, $0\le j\le3$, has order at most $3$,
+so these coefficients vanish, and $q_j=hp_j$ for every $j$ with $h=q_4/p_4$. The polynomials $p_0,\dots,p_4$ have no
+common factor, so the denominator of $h$ in lowest terms divides every $p_j$ and is constant. Hence $h$ is a
+polynomial, and $\deg q_j\ge6$ for some $j$ unless $q=0$.
+\end{proofcand}
+
+\begin{proposition}\label{prop:asym}
+$s(n)\sim c\,\gamma^nn^{-3/2}$ with $\gamma=1/\rho$ as in Corollary~\ref{cor:consequences}(d).
+\end{proposition}
+\begin{proofcand}
+On the branch through the origin, $t=3y-1+\sqrt{(1-2y)(1-2y-4y^2)}$, with $t(0)=0$ and $t'(0)=1$. The function $t(y)$
+increases on $[0,y^\ast]$, where $y^\ast=0.20526008341\ldots$ is its critical point (a root of
+$144y^4-72y^3-48y^2+36y-5$), and $\rho=t(y^\ast)$. So $y(t)$, hence $P$ and $S$, is analytic on $[0,\rho)$ with a
+square-root singularity at $\rho$, since $t''(y^\ast)=-8.1779\ldots\neq0$ and $dS/dy=19.192\ldots\neq0$ there. A branch
+of $S$ can be singular only at a root of the discriminant of the minimal polynomial or of its leading coefficient.
+Apart from $t=0$, where $S$ is the given power series, and from $\rho$, all of these roots have modulus greater than
+$0.2$. So $S$ continues analytically to the disk $|t|<0.2$ slit along $[\rho,0.2)$, and $\rho$ is its only singularity
+on $|t|=\rho$. The transfer theorem \cite[Ch.~VI]{FlajoletSedgewick09} gives
+$[t^{n-3}]S\sim K\rho^{-(n-3)}(n-3)^{-3/2}/(2\sqrt\pi)$, where $S(t)=S(\rho)-K\sqrt{1-t/\rho}+O(1-t/\rho)$, so
+$c=K\rho^3/(2\sqrt\pi)$.
+\end{proofcand}
+
+Numerically $K=3.20341893927\ldots$ and $c=0.0013360108604693\ldots$, from the singular expansion; Richardson
+extrapolation of the terms agrees to about nine significant digits.
+
+A planar $3$-tree on $n\ge4$ vertices bounds a stacked $3$-ball, its \emph{stacking ball}, whose $n-3$ tetrahedra are
+glued along triangles so that their adjacency graph is a tree. Every edge lies in a tetrahedron, and the tetrahedra
+are exactly the copies of $K_4$ in the graph, so every automorphism permutes them.
+
+\begin{proposition}\label{prop:div}
+For every $n\ge5$, $n$ divides $s(n)$.
+\end{proposition}
+\begin{proofcand}
+Let the rotation $r:i\mapsto i+1$ act on stacked coprime pairs; then $s(n)$ is a sum of orbit sizes $n/|\mathrm{Stab}|$.
+\begin{itemize}[leftmargin=2em]
+\item \emph{Stabilisers have order at most $2$.} Draw $T$ on the regular $n$-gon. A rotation $r^k\neq1$ fixing $(T,T')$
+  fixes the centre, which lies in the interior of a cell of $T$ that $r^k$ maps to itself: a triangle, so $r^k$ has
+  order $3$, or a diameter, so $r^k$ is the half-turn $\sigma$. Order $3$ is impossible: the fixed triangle is a face of
+  the sphere and lies in exactly one tetrahedron of the stacking ball, so that tetrahedron and its fourth vertex are
+  fixed, while $r^k$ fixes no vertex.
+\item \emph{The symmetric orbits come in pairs.} The reflection $i\mapsto-i$ maps $\sigma$-fixed stacked pairs to such
+  pairs and permutes the $\sigma$-symmetric orbits. It fixes one of them only if some reflection $\phi$ fixes a
+  $\sigma$-fixed pair $(T,T')$, which does not happen for $n\ge5$:
+  \begin{itemize}[leftmargin=1.5em]
+  \item The centre lies in a cell of $T$ fixed by $\sigma$, which cannot be a triangle, since an involution of three
+    vertices fixes one. So $T$ contains a diameter $e=ab$, and likewise $T'$ a diameter $e'=cd$. An edge that $\sigma$
+    maps to itself with its ends swapped is a diameter; no side is one, and a triangulation contains at most one. So
+    $e$ and $e'$ are the only such edges.
+  \item $\sigma$ fixes exactly one tetrahedron $\tau$ of the stacking ball. An automorphism of a tree fixes a node or an
+    edge; a fixed edge here is a fixed triangle, on which an involution without fixed vertices cannot act; and two
+    fixed nodes would fix the edges between them.
+  \item $\sigma$ acts on $\tau$ as a double transposition, whose two swapped pairs are edges mapped to themselves with
+    their ends swapped. So $\tau=\{a,b,c,d\}$.
+  \item Reflections commute with $\sigma$, so $\phi$ maps $\tau$ to itself and preserves $e$ and $e'$. One of $\phi$ and
+    $\sigma\phi$, call it $\phi_1$, fixes $a$ and $b$; then $\phi_2=\sigma\phi_1$ fixes $c$ and $d$, and both fix $(T,T')$.
+    Their axes are perpendicular, so $4\mid n$, and as $n\ge8$ the four arcs of the $n$-cycle between consecutive points
+    of $\tau$ have length $n/4\ge2$.
+  \item Removing $\tau$ splits the stacking ball into sub-balls hanging off the faces of $\tau$, and a vertex outside $\tau$
+    is adjacent only to vertices of its own sub-ball and of that sub-ball's base face. So the interior vertices of
+    the arc from $a$ to $c$ lie in one sub-ball, whose base face contains $a$ and $c$: it is $abc$ or $acd$.
+  \item If it is $abc$, then $\phi_2$ fixes $c$ and swaps $a$ and $b$, so it fixes the face $abc$, the tetrahedron of the
+    sub-ball glued to it, and that tetrahedron's fourth vertex, which is not in $\tau$. But $\phi_2$ fixes only $c$ and
+    $d$. If it is $acd$, the same argument applies to $\phi_1$.
+  \end{itemize}
+\end{itemize}
+So $s(n)=n\cdot\#\{\text{free orbits}\}+\tfrac n2\cdot\#\{\text{symmetric orbits}\}$ with an even number of symmetric orbits.
+\end{proofcand}
+
+\begin{proposition}\label{prop:refine}
+Among the pairs counted by $s(n)$, $n\ge5$:
+\begin{enumerate}[label=(\alph*)]
+\item those in which vertex $1$ has degree $3$ number $2\,s(n-1)$;
+\item those in which vertex $1$ has degree $n-1$ number $\binom{2(n-3)}{n-3}$.
+\end{enumerate}
+\end{proposition}
+\begin{proofcand}
+(a) If vertex $1$ has degree $3$, its neighbours are $2$, $n$ and one more vertex $w$; on one side it is the ear
+$(n,1,2)$, on the other it carries the single diagonal $(1,w)$. Deleting it leaves a stacked coprime pair on the
+$(n-1)$-gon $2,\dots,n$, in which $(n,2)$ is a side. Conversely, a vertex can be inserted on the side $(n,2)$ of such a
+pair into the adjacent face of either triangulation: two choices, each inverse to the deletion.
+
+(b) If vertex $1$ has full degree, deleting it leaves a triangulated $(n-1)$-gon $L$, and the sphere is the cone
+from $1$ over the boundary of $L$, together with $L$. Every such sphere is stacked (an ear of $L$ has degree
+$3$). The boundary cycle $1,2,\dots,n$ of the polygon contains the path $2-3-\cdots-n$, which therefore lies in $L$. So
+$L$ is a spine polygon in the sense of Theorem~\ref{thm:E}, and each such $L$ gives two ordered pairs, which are swaps
+of each other. On $m+2$ vertices there are $\binom{2m-1}{m-1}$ spine polygons (Theorem~\ref{thm:E}(c)); with $m=n-3$
+this gives $\binom{2m}{m}$ pairs.
+\end{proofcand}
+In Theorem~\ref{thm:E} the same polygons count the stacked pairs on $C(n+1,3)$, as cones from the two ends of the
+moment curve; here they appear as cones from a single vertex of a polygon.
+
+\begin{proposition}\label{prop:parse}
+Assume that every uniquely $4$-colourable planar triangulation is a planar $3$-tree, as stated in Fowler's
+thesis \cite[Corollary~1.2.1]{Fowler98}. Then for $n\ge4$, $s(n)/2$ equals the number of unordered pairs of
+distinct binary trees with $n-1$ leaves that have exactly one common parse word, up to permuting the three letters,
+under the grammar $G=\{0\to12,\,0\to21,\,1\to02,\,1\to20,\,2\to01,\,2\to10\}$. That is, $s(n)/2=a(n-1)$ for OEIS
+A265279.
+\end{proposition}
+
+This is Remark~\ref{rem:fourcolour} as a count; the hypothesis and its standing are discussed there. Common parse
+words of two trees come in orbits of size $6$ under permuting the letters, so A265279 counts them up to that
+symmetry. Independently of the hypothesis, $s(n)/2$ agrees with the ten terms of A265279 computed from the
+parse-word definition ($n=4,\dots,13$), and run to $n=1001$ the system of Theorem~\ref{thm:main} reproduces every
+term of the extended entry (Section~\ref{sec:computations}).
+
+\begin{proofcand}
+A binary tree with $n-1$ leaves is a triangulation of the $n$-gon with root side $(1,n)$: its internal nodes are the
+triangles and its leaves the sides $(i,i+1)$.
+\begin{itemize}[leftmargin=2em]
+\item \emph{Parse words are rainbow labellings.} A parse word labels the leaves by $\{0,1,2\}$ and extends to a
+  labelling of all edges of the triangulation in which every triangle carries three distinct labels.
+\item \emph{Common parse words are Tait colourings.} Identify the labels with the non-zero elements of
+  $\mathbb{Z}_2^2$. In a rainbow labelling the root label is the sum of the leaf labels, so it is the same for both
+  trees. Hence a common parse word of $T$ and $T'$ is an edge labelling of the glued sphere with every face rainbow.
+\item \emph{Tait colourings are $4$-colourings} \cite{Tait1880,CRZ12}. Colouring an edge $uv$ by $\kappa(u)+\kappa(v)$
+  turns a proper vertex colouring $\kappa$ with values in $\mathbb{Z}_2^2$ into a rainbow edge labelling. Conversely,
+  every rainbow labelling arises from exactly four vertex colourings: fix $\kappa$ at one vertex and add the labels
+  along paths, which is consistent because the labels of every triangle sum to zero and the sphere is simply
+  connected. Permutations of the three letters, and of the four colours when at least three are used, act freely. So
+  the number of common parse words up to permuting letters is the number of proper $4$-colourings divided by $24$, and
+  ``exactly one'' means ``uniquely $4$-colourable''.
+\item \emph{Shared diagonals.} If $T$ and $T'$ share a diagonal, the glued graph is a $2$-sum along that edge. Its
+  number of $4$-colourings is $c_1c_2/12$ with $24\mid c_i$, which is $0$ or a multiple of $48$, never $24$.
+\item \emph{Coprime pairs.} A stacked sphere is uniquely $4$-colourable, since each vertex added by stacking sees three
+  distinct colours. The converse, that a uniquely $4$-colourable glued sphere is stacked, is the hypothesis; no
+  other step uses it.
+\end{itemize}
+So the unordered pairs with exactly one common parse word are the unordered stacked coprime pairs, and $T\neq T'$
+holds automatically.
+\end{proofcand}
+
+\begin{table}[h]
+\centering
+\small
+\begin{tabular}{rr@{\qquad}rr@{\qquad}rr}
+\toprule
+$n$ & $s(n)$ & $n$ & $s(n)$ & $n$ & $s(n)$\\
+\midrule
+4 & 2 & 12 & 7\,939\,896 & 19 & 15\,020\,366\,383\,432\\
+5 & 10 & 13 & 60\,980\,868 & 20 & 121\,440\,884\,464\,600\\
+6 & 60 & 14 & 473\,513\,208 & 21 & 986\,068\,033\,617\,660\\
+7 & 392 & 15 & 3\,711\,121\,680 & 22 & 8\,037\,529\,519\,162\,440\\
+8 & 2\,696 & 16 & 29\,318\,569\,872 & 23 & 65\,743\,713\,165\,867\,120\\
+9 & 19\,206 & 17 & 233\,232\,008\,334 & 24 & 539\,467\,588\,947\,934\,320\\
+10 & 140\,420 & 18 & 1\,866\,678\,871\,572 & 25 & 4\,439\,531\,535\,119\,898\,300\\
+11 & 1\,047\,464 & & & & \\
+\bottomrule
+\end{tabular}
+\caption{Ordered stacked coprime pairs of the $n$-gon, equivalently ordered coprime pairs at flip distance $n-3$.
+Halved, the terms for $n=4,\dots,13$ are the ten terms of OEIS A265279 computed from its definition.}
+\label{tab:counts}
+\end{table}
+
+\section{The cyclic polytope \texorpdfstring{$C(n,3)$: $k=4$}{C(n,3): k=4}}\label{sec:k4}
+
+We now take $k=4$ and $y=C(n,3)$, whose combinatorics is that of the projected configurations $y$ from $\mathrm{Gr}_{>0}(4,n)$ in Lemma~\ref{lem:native}, and describe
+all admissible pairs at the minimal distance $n-4$. Label the points of $C(n,3)$ by $1,\dots,n$ along the moment curve. Its boundary edges include $\{1,j\}$ and
+$\{j,n\}$ for all $j$ (Gale evenness), so $1$ and $n$ are adjacent to every vertex in any glued complex
+$T\cup T'$.
+
+\begin{theorem}\label{thm:E}
+Let $n\ge5$ and $m=n-4$.
+\begin{enumerate}[label=(\alph*)]
+\item An admissible pair $(T,T')$ of triangulations of $C(n,3)$ with $T\cup T'$ stacked has stacking ball
+  $B=\{1,n\}*L$, where $L$ is a triangulated polygon on $\{2,\dots,n-1\}$ whose edges contain the path
+  $2-3-\cdots-(n-1)$ (a \emph{spine polygon}).
+\item Conversely, every spine polygon $L$ gives exactly two such ordered pairs, which are swaps of each other.
+\item There are $\binom{2m-1}{m-1}$ spine polygons, hence $\binom{2m}{m}$ ordered pairs.
+\end{enumerate}
+\end{theorem}
+\begin{proofcand}
+\begin{enumerate}[label=(\alph*)]
+\item A stacked ball is peeled at vertices of degree $4$. Vertices of full degree $n-1$ are never peeled
+  (for $n>5$) and lie in every peeled simplex and in the last one. So every simplex contains $1$ and $n$. The
+  link of the edge $1n$ is a stacked $2$-ball, i.e.\ a triangulated polygon. The boundary edges $\{i,i+1\}$ of
+  $C(n,3)$ must be edges of $T\cup T'$.
+\item Each simplex $\sigma$ of $B$ is a circuit. By the proof of Theorem~\ref{thm:B}, its facets on $\partial B$ that
+  lie in $T$ form part of one side of $\sigma$, and those in $T'$ part of the other. A face $\{1,n\}\cup e$ shared by
+  two simplices of $B$ lies on the $T$-side of one and on the $T'$-side of the other. The dual graph of $L$ is a
+  tree, so the choice at one simplex propagates: there are exactly two assignments.
+  \begin{itemize}[leftmargin=1.5em]
+  \item That each gives triangulations goes by induction on the number of triangles of $L$, peeling an ear. An ear $x$
+    of $L$ lies in one triangle $\tau_x$, and the spine edges at $x$ are edges of $L$, so $\tau_x=\{x-1,x,x+1\}$ for
+    an interior $x$, $\tau_x=\{2,3,y\}$ for $x=2$ and $\tau_x=\{y,n-2,n-1\}$ for $x=n-1$. Put
+    $Z=\{1,n\}\cup\tau_x$, $\Delta=Z\setminus x$, the cell on $\{1,n\}$ and the edge $e$ of $\tau_x$ opposite $x$,
+    and let $\tilde L=L\setminus x$, a triangulated polygon whose spine is the spine with $x$ skipped and whose
+    boundary contains $e$. The points other than $x$ lie on the moment curve again, so the pairs for $\tilde L$ are
+    those of $C(n-1,3)$ after relabelling.
+  \item The circuit $Z$ has alternating signs along the moment curve, so its sides are read off from $Z^{\pm}$.
+    \begin{itemize}[leftmargin=1.5em]
+    \item Interior ear: $Z=(1,x-1,x,x+1,n)$, $Z^+=\{1,x,n\}$. The sides are
+      $\{1,x-1,x,x+1\}$, $\{x-1,x,x+1,n\}$, $\Delta=\{1,x-1,x+1,n\}$, and $\{1,x,x+1,n\}$, $\{1,x-1,x,n\}$.
+    \item $x=2$: $Z=(1,2,3,y,n)$, $Z^+=\{1,3,n\}$. The sides are $\Delta=\{1,3,y,n\}$, $\{1,2,3,n\}$, and
+      $\{2,3,y,n\}$, $\{1,2,y,n\}$, $\{1,2,3,y\}$.
+    \item $x=n-1$: $Z=(1,y,n-2,n-1,n)$, $Z^+=\{1,n-2,n\}$. The sides are $\Delta=\{1,y,n-2,n\}$,
+      $\{1,n-2,n-1,n\}$, and $\{y,n-2,n-1,n\}$, $\{1,y,n-1,n\}$, $\{1,y,n-2,n-1\}$.
+    \end{itemize}
+    In every case all cells of $Z$ except $\Delta$ contain $x$. Call $S_\Delta$ the side that contains $\Delta$ and $S_0$ the other.
+  \item The cells of $S_\Delta\setminus\Delta$ are the tetrahedra over the facets of $\conv(y\setminus x)$ that are
+    visible from $x$: $\{1,x-1,x+1\}$ and $\{x-1,x+1,n\}$ for an interior $x$, and the single facet $\{1,3,n\}$ for $x=2$,
+    $\{1,n-2,n\}$ for $x=n-1$ (Gale evenness). So for a triangulation $\tilde P$ of $\conv(y\setminus x)$, the set
+    $\tilde P\cup(S_\Delta\setminus\Delta)$ is a triangulation of $\conv(y)$, the ``placement of $x$''. If moreover
+    $\Delta\in\tilde P$, then the placement contains the whole side $S_\Delta$, and the flip along $Z$ gives
+    $(\tilde P\setminus\Delta)\cup S_0$, again a triangulation of $\conv(y)$.
+  \item Now let $(\tilde T,\tilde T')$ be a pair for $\tilde L$. The cell $\Delta=\{1,n\}\cup e$ lies in exactly one of
+    them, say $\tilde P_a$, since $e$ is a boundary edge of $\tilde L$; call the other $\tilde P_b$. Put
+    $P_a=(\tilde P_a\setminus\Delta)\cup S_0$ (``place $x$, then flip along $Z$'') and
+    $P_b=\tilde P_b\cup(S_\Delta\setminus\Delta)$ (``place $x$''). Both are triangulations by the previous item. Their
+    union is $(\tilde T\cup\tilde T')\setminus\Delta$ together with $S_0$ and $S_\Delta\setminus\Delta$, that is, the cells of
+    $\partial(\tilde B\cup\sigma_x)$ with $\sigma_x=Z$, since $\Delta$ becomes interior. Conversely a pair for $L$
+    reduces to one for $\tilde L$ by deleting these cells and inserting $\Delta$ on the side of $S_0$. This is
+    the exact statement checked in Section~\ref{sec:computations}.
+  \item Admissibility follows because the union is a sphere.
+  \end{itemize}
+\item A spine is a non-crossing Hamiltonian path in the boundary polygon of $L$. So each interior spine vertex
+  lies on an ``up'' or ``down'' chain, up to reflection. The spine edges joining the chains cut the polygon into
+  one $(r+2)$-gon per maximal run of length $r$. Hence
+  \[
+  \#\{L\}=\sum_{(r_1,\dots,r_q)\models m}\ \prod_j \Cat(r_j),
+  \qquad
+  \sum_m\#\{L\}x^m=\frac{1}{2-C(x)}-1=\frac{1}{2}\Bigl(\frac{1}{\sqrt{1-4x}}-1\Bigr),
+  \]
+  with $C(x)$ the Catalan series (compare OEIS A088218, the INVERT transform of the Catalan numbers). The identity
+  follows from $2-C=s(1-s)/(2x)$ and $4x=1-s^2$, where $s=\sqrt{1-4x}$.
+\end{enumerate}
+\end{proofcand}
+
+Triangulations of cyclic $3$-polytopes have been described by graphs containing the Hamiltonian path
+$1,\dots,n$ \cite{FroeseRenken}; the spine polygons are the same structure, for pairs.
+
+\begin{theorem}[A bijection with the cyclohedron]\label{thm:bij}
+For $c=3,\dots,n-2$ let $\tau_c=\{b<c<d\}$ be the triangle of $L$ with middle vertex $c$; each interior spine
+vertex is the middle of exactly one triangle. The following maps compose to a bijection from ordered stacked
+pairs $(T,T')$ on $C(n,3)$ to centrally symmetric triangulations of a $(2m+2)$-gon.
+\begin{enumerate}[label=(\arabic*)]
+\item Record $+$ if the cell $\{b,c,d,n\}$ lies in $T$, and $-$ if it lies in $T'$. It is a boundary cell of the
+  stacking ball $\{1,n\}*L$, as is $\{1,b,c,d\}$, and the two lie in the same member of the pair. The resulting word
+  is the chain assignment of $L$, up to a global swap.
+\item Replace each maximal run $i+1,\dots,j$ of length $r=j-i$ by the Dyck path of its region's triangulation: the
+  region is the $(r+2)$-gon $i,i+1,\dots,j+1$ of $L$, and we use the bijection between triangulations of an
+  $(r+2)$-gon and Dyck paths of semilength $r$ through the root edge $\{i,j+1\}$. The path goes above the axis for
+  $+$ and is reflected below for $-$. This gives a bridge of length $2m$ whose
+  above-semilength $c$ is the number of $+$ signs.
+\item Apply the first-return map
+  \[
+  \psi(UXDR)=UXD\,\psi(R),\qquad \psi(D\bar XU R)=U\,\psi(R)\,D\,X,
+  \]
+  where $\bar X$ is the reflection of the Dyck path $X$, onto Dyck paths of semilength $m$. It is bijective for
+  each fixed $c$, by induction on the first-return decomposition; it is a bijective form of the Chung--Feller
+  theorem \cite{ChungFeller49}, in the spirit of \cite{Hodges55,Chen08}. Its inverse is short. Fix $c$, the number of
+  up-steps of the bridge above the axis. Write a Dyck path $P=UADB$ in first-return form and let $a$ be the semilength
+  of $A$. If $c>a$, the preimage is $U\,A\,D\,\psi_{c-a-1}^{-1}(B)$. If $c\le a$, it is
+  $D\,\bar B\,U\,\psi_{c}^{-1}(A)$. Here the first case is a bridge with a first step $U$ and above-count
+  $(a+1)+c(R)$, and the second a bridge with a first step $D$ and above-count $c(R)$ with $|R|=a$, so $c>a$ exactly
+  separates them, and the recursion ends at the empty path with $c=0$.
+\item Send $(c,\text{Dyck path})$ to the centrally symmetric triangulation whose diameter is $\{c,c+m+1\}$ and
+  whose half is triangulated by the Dyck path.
+\end{enumerate}
+The diameter position equals the number of tetrahedra of $T$ that avoid the vertex $n$. By the Chung--Feller
+theorem, this statistic takes each value $0,\dots,m$ exactly $\Cat(m)$ times.
+\end{theorem}
+\begin{proofcand}
+Let $B=\{1,n\}*L$ be the stacking ball of Theorem~\ref{thm:E}(a). Its boundary cells are $\{1\}\cup\tau$ and
+$\{n\}\cup\tau$ for the triangles $\tau$ of $L$ and $\{1,n\}\cup e$ for the boundary edges $e$ of $L$. Its interior
+$3$-faces are the $\{1,n\}\cup e$ for the interior edges $e$ of $L$. The cells of $T\cup T'$ that contain $1$ and not $n$
+are the $\{1\}\cup\tau$, so $T\cup T'$ determines $L$. For each $3\le c\le n-2$, the link of $c$ in the triangulated polygon is a path containing $c-1$ and $c+1$. Along this path some edge therefore joins a label below $c$ to one above $c$, giving a triangle with middle vertex $c$. There are $n-4$ triangles and $n-4$ such labels, so each occurs exactly once. We now show that step (1) is well defined and gives the
+chain assignment. This is a local argument on the simplices of $B$; the bridges enter only afterwards.
+
+\emph{Consumed sides.} By Theorem~\ref{thm:B} there is a flip path of length $n-4$ from $T$ to $T'$. By the proof of
+its equality case, the label complex of this path is a stacking ball of $T\cup T'$, and by Theorem~\ref{thm:E}(a) and
+the previous paragraph it is $B$. So every simplex $\sigma$ of $B$ is flipped exactly once. Call $C(\sigma)$ the side
+of $\sigma$ that its flip consumes. Every $3$-face of $B$ has a single occurrence.
+\begin{itemize}[leftmargin=2em]
+\item A facet of $\sigma$ on $\partial B$ lies in $C(\sigma)$ iff it is a cell of $T$. Indeed its occurrence is
+  either consumed, and then it belongs to $T$, or produced, and then it survives into $T'$.
+\item An interior $3$-face of $B$ lies in exactly two simplices. Its occurrence is produced by one of them and
+  consumed by the other, so it lies in the consumed side of exactly one of the two.
+\end{itemize}
+
+\emph{Step (1) is well defined.} Let $\tau_c=\{b<c<d\}$ and $\sigma_c=\{1,b,c,d,n\}$. Signs alternate along the
+moment curve, so $\sigma_c^+=\{1,c,n\}$. The \emph{$3$-side} of $\sigma_c$ is $\{bcdn,1bdn,1bcd\}$ and its
+\emph{$2$-side} is $\{1cdn,1bcn\}$. The cells $bcdn$ and $1bcd$ lie on $\partial B$ and both in the $3$-side. So both
+lie in $T$ if $C(\sigma_c)$ is the $3$-side, and both lie in $T'$ otherwise. Thus step (1) records $+$ exactly when
+$C(\sigma_c)$ is the $3$-side. The third cell $1bdn$ of the $3$-side lies on $\partial B$ only when $bd$ is a boundary
+edge of $L$; otherwise it is interior and belongs to neither $T$ nor $T'$. For example, for $n=6$, $L=\{234,245\}$,
+$T=\{1234,2346,1245,2456,1256\}$ and $T'=\{1346,1236,1456\}$, the $3$-side $\{1234,2346,1246\}$ of $\sigma_3$ lies in
+neither member. So the whole side cannot be tested.
+
+\emph{Third vertices between.} Let $uv$, $u<v$, be an interior edge of $L$, and let $x$ and $x'$ be the third
+vertices of its two triangles. If $v=u+1$, neither lies strictly between $u$ and $v$. If $v\ge u+2$, exactly one does.
+To see this, note that the spine path $u,u+1,\dots,v$ and the edge $uv$ are edges of $L$, so they form a cycle $\gamma$
+without crossings. Its inner vertices $u+1,\dots,v-1$ lie on one side of $uv$, and on that side $\gamma$ bounds a
+region of the disk $|L|$. The triangle of $L$ on that side of $uv$ lies in this region. Every vertex of $L$ lies on the
+boundary of $|L|$, so a vertex in the region lies on $\gamma$. Hence the third vertex of that triangle is one of
+$u+1,\dots,v-1$. The other triangle lies on the other side, which contains none of them.
+
+\emph{Signs across an edge.} With $uv$ as above, the cell $F=\{1,u,v,n\}$ is interior to $B$. It lies in the
+$3$-side of the circuit of a triangle containing $uv$ exactly when the third vertex of that triangle is its middle
+vertex, that is, lies between $u$ and $v$. By the consumed-sides property, $F$ is consumed by exactly one of its two
+simplices.
+\begin{itemize}[leftmargin=2em]
+\item If $v\ge u+2$, then $F$ lies in the $3$-side of one simplex and the $2$-side of the other. Then $C$ of both
+  simplices is the $3$-side, or $C$ of both is the $2$-side, so the two signs agree.
+\item If $v=u+1$, then $F$ lies in the $2$-side of both simplices, and exactly one of them consumes its $2$-side. So
+  the two signs are opposite.
+\end{itemize}
+
+\emph{Chains and regions.} For every $i$ the spine vertices $2,\dots,i$ form an arc of the boundary of $L$. If $i+1$
+did not extend this arc at one end, the edge $\{i,i+1\}$ would separate two vertices that the rest of the spine
+must visit, without returning to $i$ or $i+1$ or crossing that edge. So the boundary of $L$ reads $2$, the up chain in
+increasing order, $n-1$, and the down chain in decreasing order. A spine edge $\{c,c+1\}$ with $3\le c\le n-3$ is
+therefore a boundary edge when $c$ and $c+1$ lie on the same chain, and an interior edge, a \emph{seam}, otherwise.
+Let $i+1,\dots,j$ be a maximal run, with $i=2$ for the first run and $j+1=n-1$ for the last. The vertices $i$ and
+$j+1$ lie on the other chain, or are $2$ or $n-1$, and no vertex between them lies on that chain, so $\{i,j+1\}$ is a
+boundary edge. The cycle $i,i+1,\dots,j+1,i$ consists of edges of $L$, and it bounds an $(r+2)$-gon with $r=j-i$. The
+triangles of $L$ in it have all their vertices in $\{i,\dots,j+1\}$, so their middle vertices lie in the run. Each
+interior spine vertex is the middle of exactly one triangle. So the triangles in this $(r+2)$-gon are the $\tau_c$ for
+$c$ in the run, and these regions tile $L$. No spine edge is interior to a region, so by the previous paragraph the
+sign is constant on each region. It changes across each seam, which is shared by the regions of two consecutive
+runs. The chain changes at the same places, so the word of step (1) is the chain assignment up to a global swap.
+
+\emph{The bijection.} The cells of $T\cup T'$ that avoid $n$ are the $\{1\}\cup\tau_c$, and $\{1\}\cup\tau_c\in T$
+exactly when the sign at $c$ is $+$. So the number of $+$ signs is the number of tetrahedra of $T$ avoiding $n$.
+Exchanging $T$ and $T'$ reverses every sign. By Theorem~\ref{thm:E}(b), the ordered pairs are therefore in bijection
+with the pairs ($L$, one of the two signed chain words). By the proof of Theorem~\ref{thm:E}(c), $L$ amounts to its
+run lengths together with a triangulation of each region. A bridge factors uniquely into maximal pieces that stay
+weakly above or weakly below the axis. These pieces alternate, and each is a Dyck path or a reflected one. So
+step (2) is a bijection onto bridges of length $2m$, with above-semilength $c$ equal to the number of $+$ signs.
+Step (3) is bijective for each $c$, as stated. In step (4), a centrally symmetric triangulation of the $(2m+2)$-gon
+contains exactly one diameter: the centre cannot lie inside a triangle, which would then be its own image, so it
+lies on an edge, which is a diameter, and two diameters cross. There are $m+1$ choices
+of the diameter, and the half on one side is an arbitrary triangulation of an $(m+2)$-gon. So step (4) is a
+bijection, and the diameter position $c$ is the number of tetrahedra of $T$ avoiding $n$. The Chung--Feller theorem
+gives the equidistribution.
+\end{proofcand}
+
+\begin{remark}
+Both sides are type-$B$ Catalan objects. The coincidence of counts between stacked pairs on $C(n,3)$ and the
+cyclohedron is explained at the level of the statistic, not only of the cardinality. Another bijection between
+bridges and centrally symmetric triangulations is \cite[Thm.~8.7]{EHR18}; we have not compared it with steps
+(3)--(4).
+\end{remark}
+
+\begin{proposition}[the lexicographic rule never fills a cyclic lift]\label{prop:lexnofill}
+Let $y_i=(t_i,t_i^2,t_i^3)$ with $t_1<\dots<t_n$ and $n\ge6$, lift by generic heights to $X_i=(y_i,w_i)\in\R^4$,
+and order the labels naturally. Every tile of the lexicographic rule contains $\{1,2,3\}$, and the tiles do not fill
+$\conv(X)$.
+\end{proposition}
+\begin{proofcand}
+Here $k=4$, so by Proposition~\ref{prop:lexend} every tile has five vertices and contains $\{1,2,3\}$. The cubic
+$\ell(t)=(t-t_{n-2})(t-t_{n-1})(t-t_n)$ is an affine function of $(1,t,t^2,t^3)$, so it is an affine function on
+$\R^4$ that ignores the height. It vanishes at $X_{n-2},X_{n-1},X_n$ and is negative at every other $X_i$. Hence
+$F=\conv(X_{n-2},X_{n-1},X_n)$ is an exposed triangle of $\conv(X)$ for every choice of heights. A point of a tile on
+$\{\ell=0\}$ is a convex combination of the tile's vertices in $F$, and since $n-2>3$ a tile has at most two of them.
+So the centroid of $F$ lies in no tile, and the closed union of the tiles misses a neighbourhood of it in $\conv(X)$.
+\end{proofcand}
+For $n=5$ the only tile is the whole simplex. An exact enumeration over all slope orders of the labels
+$4,\dots,n$, for $n=5,\dots,9$, finds the lexicographic tiles $\{1,2,3,\pi_j,\pi_{j+1}\}$ along each order $\pi$ and no
+fill for $n\ge6$.
+
+\section{Computations}\label{sec:computations}
+
+The checks below are exact unless marked sampled or floating-point. Triangulations were enumerated by flips from one triangulation, which
+reaches all of them \cite{Rambau97}.
+
+\subsection{Checks of the results}
+
+\begin{itemize}[leftmargin=2em]
+\item \textbf{Theorem~A, the equivalence.} The equivalence ``$d=n-k$ $\Leftrightarrow$ stacked'' holds on every
+  admissible pair:
+  \begin{itemize}[leftmargin=1.5em]
+  \item $k=3$, $5\le n\le9$: $52\,278$ ordered admissible pairs;
+  \item $k=4$, $5\le n\le9$: $53\,674$ ordered admissible pairs;
+  \item $k=5$, $n\le9$ and $k=6$, $n\le10$, where no admissible pair with $n\ge k+2$ is stacked; and $k=5$,
+    $n=10$ at distance $n-k$.
+  \end{itemize}
+  All-pairs distances were computed on the full flip graphs, whose sizes match Joswig and Kastner's counts
+  \cite{JoswigKastner18}. An independent exact implementation checked the lower bound on $238\,114$ admissible pairs
+  ($k=3,\dots,6$, two polygons for $k=3$) without a violation.
+\item \textbf{Theorem~A, the constructive direction.} Run as an algorithm on all $22\,714$ stacked ordered admissible
+  pairs for $k=3,4$, $5\le n\le 9$, it produced valid flip paths of length $n-k$. It failed, as it must, on $1\,074$
+  non-stacked controls. The independent implementation ran it on $45\,086$ stacked pairs (two polygons for $k=3$)
+  and rejected $22\,610$ non-stacked controls.
+\item \textbf{The history complex.} Its claims (connectivity; tree, single occurrence and boundary at minimal
+  length) hold on $3\,812$ flip paths, $646$ of them minimal, and in the independent implementation on $5\,322$
+  paths.
+\item \textbf{Theorem~B.} Every sampled fill had a stacked hull. Whenever a sampled hull was stacked, the stacking
+  triangulation was reachable by some split sequence ($k=3$: 221 of 221; $k=4$: 55 of 55), and it was the only
+  filling tiling. No explored split sequence ended in a cell with more than $k+1$ points;
+  for the lexicographic rule this is Proposition~\ref{prop:lexend}.
+\item \textbf{Proposition~\ref{prop:dictionary}.} The side-set parallelepipeds tile $Z_V$ in $125$ of $125$
+  samples (Monte Carlo coverage).
+\item \textbf{Theorem~C.} An independent exact implementation found no stacking simplex to be a flip of
+  $\mathcal{T}_w$, and none to span a chamber facet (exact certificates), while it found circuits that are flips but
+  not facets.
+\item \textbf{Remark~\ref{rem:fourcolour}.} The sets ``exactly one common parse word'' and ``stacked'' agree pair by
+  pair for $n\le 11$, and both agree with ``distance $n-3$'' for $n\le10$.
+\item \textbf{Section~\ref{sec:counting}.} The values of Table~\ref{tab:counts} agree between brute force over all
+  ordered pairs ($n\le12$), canonical generation of stacked pairs by inserting degree-$3$ vertices ($n\le15$), the
+  isomorphism classes of planar $3$-trees with their Hamiltonian cycles and automorphisms ($n\le14$), the
+  parse-word definition of A265279 ($n\le10$, equal sets of pairs), the seven-state recursion ($n\le63$) and the
+  system of Theorem~\ref{thm:main} ($n\le403$). Run to $n=1001$, the system reproduces every term of the extended
+  entry, $a(j)=s(j+1)/2$ for $3\le j\le1000$ \cite{Ferudun26}. The recurrence of Proposition~\ref{prop:rec} holds
+  for $1\le m\le395$; the identity, the discriminant and the common factor in its proof were checked exactly; and $n\mid s(n)$ for $5\le n\le403$. The refinements of Proposition~\ref{prop:refine} agree
+  with brute force for $n\le12$ and with a recursion marking vertex~$1$ for $n\le23$.
+\item \textbf{Theorem~E.} Every spine polygon gives valid triangulations of $C(n,3)$ through $n=12$ ($6\,435$ polygons
+  at $n=12$). The bijection of Theorem~\ref{thm:bij} is injective and onto for $m\le8$. Over all admissible pairs of
+  $C(n,3)$ for $n\le10$ ($924$ stacked ordered pairs at $n=10$), the stacked pairs are those at distance $n-4$, and
+  for each the cells $\{b,c,d,n\}$ and $\{1,b,c,d\}$ lie in the same member, on a shortest flip path the consumed side
+  of $\sigma_c$ is the $3$-side exactly at the $+$ signs, the signs agree or change across each interior edge of $L$
+  as in the proof, the word is the chain assignment up to a global swap, and the image is the set of centrally
+  symmetric triangulations, enumerated independently. Pairs built from all spine polygons by the sign rule are
+  triangulations for $n=11,12$ and map bijectively.
+\item \textbf{The expanded steps.} The hexagon of Remark~\ref{rem:hypothesis}, with its distance, was checked by
+  breadth-first search over the full flip graph; no pair of hexagon triangulations without a common diagonal is at
+  distance below $3$. The ear reduction of Theorem~\ref{thm:E}(b) was checked on all $772$ combinations of an ordered pair
+  at distance $n-4$ and an ear of its polygon, $6\le n\le9$: the side $S_0$ lies in one member, $S_\Delta\setminus\Delta$ in the
+  other, $\Delta$ in neither, and the reduced pair is a pair of $C(n-1,3)$. The inverse in Theorem~\ref{thm:bij}(3) was checked on
+  all $17\,577$ bridges of semilength at most $8$.
+\end{itemize}
+
+\subsection{Opposite pairs at the diameter of the flip graph}\label{sec:diameter}
+
+For $k=3$, opposite pairs (Remark~\ref{rem:secondary}) raise a question about the flip graph of a convex polygon:
+does some opposite pair attain its diameter?
+
+\emph{Polygon chosen.} Two triangulations of a convex $n$-gon, $n\ge4$, are opposite for
+some strictly convex placement of its vertices iff they share no diagonal. Necessity: the upper envelope minus the
+lower one is concave and nonnegative, so it vanishes identically if it vanishes at an interior point. Sufficiency:
+the two disks glue to a simplicial $2$-sphere, the boundary of a $3$-polytope by Steinitz's theorem, and by
+Barnette's theorem \cite[Theorem~1]{Barnette70} the polytope can be realized so that the gluing cycle is the
+inverse image of the boundary of a projection in a direction parallel to no face. For $n\ge13$ a pair at the
+diameter $2n-10$ of the flip graph \cite{STT88,Pournin14} shares no diagonal: keeping a common diagonal and moving
+to fans on its two sides takes at most $2n-11$ flips. With the computations for $n\le12$ below,
+some strictly convex $n$-gon therefore carries an opposite pair at the diameter for
+every $n\ge4$.
+
+\emph{Polygon fixed in advance.} Then the question is open; constructing a convex $3$-polytope from two
+triangulations of a given polygon is studied in \cite{MarlinToussaint04}. For $n=6$ every strictly convex hexagon
+carries an opposite pair at the diameter: the heights $(-1,1,-1,1,-1,1)$ make the triangulation with central
+triangle $024$ the lower and the one with central triangle $135$ the upper, which are $4$ flips apart, since each
+central triangle is then horizontal and strict convexity puts every other vertex above the plane of each lower ear
+and below that of each upper ear. On the polygons $(i,i^2)$, $0\le i<n$, an opposite pair realizes the diameter for
+every $n\le24$, and on the regular $n$-gon for $13\le n\le24$ (see below). For $n\ge19$ the
+distances come from \cite[Theorem~5 and Corollary~1]{Pournin14}: if $(a,b)$ and $(b,c)$ are consecutive boundary
+edges, $\{a,c\}$ is a diagonal of $T'$, and $a$, $c$ and the third vertices of the triangles of $T$ on $\{a,b\}$
+and on $\{b,c\}$ are pairwise distinct, then $d(T,T')\ge2+\min(d_a,d_b)$, where $d_x$ is the distance between the
+two triangulations of the $(n-1)$-gon obtained by moving $x$ onto the next vertex in the order $a,b,c$
+\cite[Section~2.1]{Pournin14}. Applied level by level, this reduces the pairs to pairs of the $18$-gon at distance
+$26$. The pairs that attain the diameter in \cite{Pournin14} are not of this kind: for $n\ge17$ no rotation or
+reflection of their labels makes them opposite on the polygon $(i,i^2)$, since, as for the hexagon of Remark~\ref{rem:secondary}, eleven of
+the strict local convexity conditions have a positive combination that vanishes identically. The question depends
+on the polygon only up to projective maps of the plane whose denominator is positive on it, since dividing the
+heights by that denominator preserves every strict local convexity condition. For vertices on a conic it depends
+only on their parameters up to M\"obius transformations: $t_i=i$ for the polygons $(i,i^2)$ and $t_i=\tan(\pi i/n)$
+for the regular $n$-gon, whose cross ratios differ.
+
+\emph{The computations.} On the polygons $(i,i^2)$, $0\le i<n$, every pair of triangulations
+with no common diagonal was decided for $n\le12$ by an exact certificate: strict integer heights, or a
+nonnegative integer dependency among the local convexity conditions. For $n=8,\dots,12$ there are $1\,604$,
+$13\,126$, $109\,610$, $958\,327$ and $8\,565\,304$ unordered opposite pairs, and their largest distances,
+$7,9,11,12,15$, equal the diameters of the flip graphs. An independent implementation reproduced the counts and
+maxima for $n\le9$, and found the distances $16,18,20$ of the opposite pairs for $n=13,14,15$ by breadth-first
+search over the full flip graphs. For $n=16,17,18$, opposite pairs at distance $2n-10$ were found on the polygons
+$(i,i^2)$ and on the regular $n$-gon (exact heights; interval arithmetic for the regular coordinates), with
+distances from breadth-first search over the full flip graphs ($2\,674\,440$, $9\,694\,845$ and $35\,357\,670$
+triangulations); the independent implementation confirmed $n=16,17$ on the polygons $(i,i^2)$. Every one of the
+$26\,140$ pairs with no common diagonal for $n\le9$ was realized as an opposite pair on some convex polygon by
+exact coordinates and heights. For $n=19,\dots,24$ the opposite pairs on the polygons $(i,i^2)$ and on the regular
+$n$-gon were checked by exact heights (interval arithmetic for the regular coordinates), and their distances $2n-10$
+by the deletion inequality above, level by level, keeping every certified pair and inserting the new vertex
+on either triangulation, down to $64$ pairs of the $18$-gon, each at distance $26$ by breadth-first search over all
+$35\,357\,670$ triangulations; an independent implementation rechecked the deletion steps, the heights and the
+search. For the pairs of \cite{Pournin14}, the vanishing combination of eleven
+conditions was checked symbolically in $n$. A translate of it serves every rotation that places vertices $c-1$
+and $c$ of the original labelling at the two ends of the parabola with $10\le c\le n-7$, and together with the
+half-turn that fixes the pair ($n$ even) or the reflection that exchanges its two triangulations ($n$ odd) these
+cover all rotations for $n\ge37$; each of the $530$ rotations for $17\le n\le36$ has an exact certificate. Reflected labellings follow from
+the affine map $(x,y)\mapsto(n-1-x,\,y-2(n-1)x+(n-1)^2)$, which reverses the polygon $(i,i^2)$.
+On the regular $13$-, $14$- and $15$-gons every pair at the diameter was decided exactly (integer heights with
+outward-rounded interval bounds, or nonnegative dependencies in the real cyclotomic field), and some are opposite;
+the distances $16,18,20$ come from breadth-first search over the full flip graphs. A search over $1\,836$ rational
+strictly convex polygons with $6\le n\le14$, random, conic, near-degenerate and adversarially optimized, found none
+without an opposite pair at the diameter.
+
+\section{Scope}\label{sec:scope}
+
+The results concern configurations in convex and general position. In degenerate configurations a flip can
+replace several cells at once, and in exploratory computations the unweighted statements fail there; they are
+not treated here. The paper claims nothing about which split rule a given implementation of the bisection uses.
+In samples of lifts of positive point clouds (Lemma~\ref{lem:native}), both the least-admissible-split rule in the label order and the
+most-balanced admissible-split rule with lexicographic tie-break fill $114$ of $3085$ generic lifts for
+$k=3$, $n=5,\dots,8$, and none of $1580$ for $k=4$, $n=6,7,8$. For lifts of the cyclic base $C(n,3)$ in its natural order this zero is structural
+(Proposition~\ref{prop:lexnofill}). Among the samples with a stacked hull,
+the counts are $114$ of $1548$ and $0$ of $308$, respectively. These are sample counts, not statements
+about every configuration or every sampling distribution.
+
+Novelty is not claimed for the criterion ``$P$ has a triangulation with $n-k$ simplices iff it is stacked'' or for
+the splitting construction in Theorem~\ref{thm:A}(ii) \cite{RothschildStraus85,BDRG04}, which in the language of
+splits is \cite[Remark~4.7]{HJ08}, nor for Proposition~\ref{prop:D} \cite[Proposition~3.4]{HJ08}. It is not claimed either for
+the greedy reformulation of Corollary~\ref{cor:k3} \cite{LiXia25} or for its special case with a fan
+\cite{HurtadoNoy99}, nor for the halved counts of Table~1 (A265279). Nor is it claimed for the system of
+Theorem~\ref{thm:main}, the cubic equation for the generating function, the growth constant or a linear recurrence,
+which are in the extended entry A265279 \cite{Ferudun26}. The identification of Proposition~\ref{prop:parse} for all
+$n$ rests on Fowler's result, with the qualification of Remark~\ref{rem:fourcolour}. The entry does not contain the
+reading of $s(n)$ as a count of pairs at minimal flip distance, Propositions~\ref{prop:div} and~\ref{prop:refine},
+the recurrence of order $4$ or the genus; for these we searched no further than the entry. The other rows of the
+refinement by the degree of a vertex, and the growth of all coprime pairs (A335729), are not treated.
+Corollary~\ref{cor:k3} follows quickly from
+\cite{STT88}. We did not find it, the lower bound and equality case of Theorem~A for $k\ge4$, Theorem~C, or
+Theorem~E stated in the literature we searched. That search covered flip distance of polygons and rotation
+distance, triangulations of cyclic polytopes and the higher Stasheff--Tamari orders, regular zonotopal tilings and
+plabic graphs, splits of polytopes and binary space partitions, the positive-geometry literature on tropical
+Grassmannians, positroidal subdivisions and amplituhedron triangulations, and the OEIS; several books and older papers were not accessible.
+
+\section*{A note on process}
+Learned Response Labs is a research collaboration between the author and AI systems. The proofs, text,
+software, atlases, and other artifacts of this program were primarily generated by AI coding harnesses
+(OpenAI Codex and Anthropic Claude Code) operating adversarially: results were reviewed in multi-model audits, each system checking work produced by the other. The author
+designed and directed the research program --- the choice of problems, the harness and adversarial-audit
+architecture, and the cross-domain references that shaped it. \par The decision to circulate this document,
+and the judgment that the process behind it makes the results worth a referee's time, are the author's; the
+mathematics itself awaits external verification, which is exactly what this document requests. Accordingly,
+the results are offered as \emph{proof candidates pending external review}, and no claim in this document
+should be treated as established until that review has occurred. This external-review preprint is prepared
+for public circulation; it is not yet an arXiv version.
+
+\begin{thebibliography}{99}
+
+\bibitem{Barnette70}
+D.~W. Barnette, \emph{Projections of $3$-polytopes}, Israel J. Math. \textbf{8} (1970), 304--308.
+
+\bibitem{BDRG04}
+A.~Below, J.~A. De~Loera and J.~Richter-Gebert, \emph{The complexity of finding small triangulations of convex
+$3$-polytopes}, J. Algorithms \textbf{50} (2004), 134--167.
+
+\bibitem{BilleraSturmfels92}
+L.~J. Billera and B.~Sturmfels, \emph{Fiber polytopes}, Ann. of Math. (2) \textbf{135} (1992), 527--549.
+
+\bibitem{BurtonDattaSpreer22}
+B.~A. Burton, B.~Datta and J.~Spreer, \emph{Flip graphs of stacked and flag triangulations of the $2$-sphere},
+Electron. J. Combin. \textbf{29}(2) (2022), \#P2.6.
+
+\bibitem{Chen08}
+W.~Y.~C. Chen, \emph{The Chung--Feller theorem revisited}, Discrete Math. \textbf{308} (2008), 1328--1329.
+
+\bibitem{ChungFeller49}
+K.~L. Chung and W.~Feller, \emph{On fluctuations in coin-tossing}, Proc. Natl. Acad. Sci. USA \textbf{35} (1949),
+605--608.
+
+\bibitem{ClearyMaio20}
+S.~Cleary and R.~Maio, \emph{Counting difficult tree pairs with respect to the rotation distance problem},
+arXiv:2001.06407.
+
+\bibitem{CRZ12}
+B.~Cooper, E.~Rowland and D.~Zeilberger, \emph{Toward a language theoretic proof of the four color theorem}, Adv.
+Appl. Math. \textbf{48} (2012), 414--431.
+
+\bibitem{DattaMurai17}
+B.~Datta and S.~Murai, \emph{On stacked triangulated manifolds}, Electron. J. Combin. \textbf{24}(4) (2017),
+\#P4.12.
+
+\bibitem{DRS10}
+J.~A. De~Loera, J.~Rambau and F.~Santos, \emph{Triangulations: Structures for Algorithms and Applications},
+Springer, 2010.
+
+\bibitem{EHR18}
+R.~Ehrenborg, G.~Hetyei and M.~Readdy, \emph{Simion's type B associahedron is a pulling triangulation of the
+Legendre polytope}, Discrete Comput. Geom. \textbf{60} (2018), 98--114.
+
+\bibitem{Ferudun26}
+A.~Ferudun, \emph{Notes and proofs for A265279}, in The On-Line Encyclopedia of Integer Sequences, entry A265279,
+November 2026, \url{https://oeis.org/A265279/a265279_1.txt}.
+
+\bibitem{FlajoletSedgewick09}
+P.~Flajolet and R.~Sedgewick, \emph{Analytic Combinatorics}, Cambridge University Press, 2009.
+
+\bibitem{Fowler98}
+T.~G. Fowler, \emph{Unique coloring of planar graphs}, PhD thesis, Georgia Institute of Technology, 1998.
+
+\bibitem{FroeseRenken}
+V.~Froese and M.~Renken, \emph{Persistent graphs and cyclic polytope triangulations}, arXiv:1911.05012.
+
+\bibitem{Galashin18}
+P.~Galashin, \emph{Plabic graphs and zonotopal tilings}, Proc. Lond. Math. Soc. \textbf{117} (2018), 661--681,
+arXiv:1611.00492.
+
+\bibitem{GPW19}
+P.~Galashin, A.~Postnikov and L.~Williams, \emph{Higher secondary polytopes and regular plabic graphs},
+arXiv:1909.05435.
+
+\bibitem{GKZ94}
+I.~M. Gelfand, M.~M. Kapranov and A.~V. Zelevinsky, \emph{Discriminants, Resultants, and Multidimensional
+Determinants}, Birkh\"auser, 1994.
+
+\bibitem{LTC26}
+A.~Guetz, \emph{Laminar split tilings, stacked polytopes and canonical forms},
+preprint, 2026, Zenodo, \url{https://doi.org/10.5281/zenodo.25214895}.
+
+\bibitem{HJ08}
+S.~Herrmann and M.~Joswig, \emph{Splitting polytopes}, M\"unster J. Math. \textbf{1} (2008), 109--141,
+arXiv:0805.0774.
+
+\bibitem{Hodges55}
+J.~L. Hodges, \emph{Galton's rank-order test}, Biometrika \textbf{42} (1955), 261--262.
+
+\bibitem{HurtadoNoy99}
+F.~Hurtado and M.~Noy, \emph{Graph of triangulations of a convex polygon and tree of triangulations}, Comput. Geom.
+\textbf{13} (1999), 179--188.
+
+\bibitem{JoswigKastner18}
+M.~Joswig and L.~Kastner, \emph{New counts for the number of triangulations of cyclic polytopes},
+arXiv:1804.08029.
+
+\bibitem{LeeSantos17}
+C.~W. Lee and F.~Santos, \emph{Subdivisions and triangulations of polytopes}, in Handbook of Discrete and
+Computational Geometry, 3rd ed., ch.~16, 2017.
+
+\bibitem{LiXia25}
+H.~Li and G.~Xia, \emph{An $O(3.82^k)$ time FPT algorithm for convex flip distance}, Discrete Comput. Geom.
+\textbf{73} (2025), 702--718.
+
+\bibitem{MarlinToussaint04}
+B.~Marlin and G.~Toussaint, \emph{Constructing convex $3$-polytopes from two triangulations of a polygon},
+Comput. Geom. \textbf{28} (2004), 41--47.
+
+\bibitem{Matsumoto19}
+N.~Matsumoto, \emph{Triangles in uniquely $3$-colorable graphs on surfaces}, Australas. J. Combin.
+\textbf{75}(1) (2019), 17--31.
+
+\bibitem{OEIS}
+The On-Line Encyclopedia of Integer Sequences, sequences A088218, A265279 (extended by A.~Ferudun, 13 November
+2026) and A335729.
+
+\bibitem{Pournin14}
+L.~Pournin, \emph{The diameter of associahedra}, arXiv:1207.6296.
+
+\bibitem{Pournin19}
+L.~Pournin, \emph{Eccentricities in the flip-graphs of convex polygons}, J. Graph Theory \textbf{92} (2019),
+111--129.
+
+\bibitem{PourninWang}
+L.~Pournin and Z.~Wang, \emph{Strong convexity in flip-graphs}, arXiv:2106.08012.
+
+\bibitem{Postnikov06}
+A.~Postnikov, \emph{Total positivity, Grassmannians, and networks}, arXiv:math/0609764.
+
+\bibitem{Rambau97}
+J.~Rambau, \emph{Triangulations of cyclic polytopes and higher Bruhat orders}, Mathematika \textbf{44} (1997),
+162--194.
+
+\bibitem{RothschildStraus85}
+B.~L. Rothschild and E.~G. Straus, \emph{On triangulations of the convex hull of $n$ points}, Combinatorica
+\textbf{5} (1985), 167--179.
+
+\bibitem{STT88}
+D.~D. Sleator, R.~E. Tarjan and W.~P. Thurston, \emph{Rotation distance, triangulations, and hyperbolic
+geometry}, J. Amer. Math. Soc. \textbf{1} (1988), 647--681.
+
+\bibitem{Sturmfels88}
+B.~Sturmfels, \emph{Totally positive matrices and cyclic polytopes}, Linear Algebra Appl. \textbf{107} (1988),
+275--281.
+
+\bibitem{Tait1880}
+P.~G. Tait, \emph{On the colouring of maps}, Proc. Roy. Soc. Edinburgh \textbf{10} (1880), 501--503.
+
+\bibitem{Wang24}
+Z.~Wang, \emph{Flip distance and triangulations of a polyhedron}, J. Graph Theory \textbf{106} (2024), 676--685.
+
+\end{thebibliography}
+
+\end{document}

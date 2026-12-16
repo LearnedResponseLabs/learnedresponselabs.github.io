@@ -33,7 +33,7 @@ coordinates. It does not assert global optimality across winding-one partitions 
 Grassmannian metric bound; see `CLAIMS.md` CLH-12.
 
 The partition-independent full-Hessian refinement of this bound for the dense cyclic `n=5` cell is an
-exact computer-assisted theorem and belongs to the companion manuscript (in preparation), not here; see
+exact computer-assisted theorem and belongs to the companion paper (10.5281/zenodo.25234863), not here; see
 “Boundary compatibility of the critical Gr–OG shift, and exact finite atlases” BFA-5.
 
 **Corollaries 15–17.** Inverting `G_f` at any point of its image is the same strictly convex
@@ -58,10 +58,10 @@ locus for `f_down`. For every matching `tau`, `(f_tau^elec)_down=f_tau^Ising`; o
 boundary-correlation point of the same generalized region. See Corollary `cor:shift` and `CLAIMS.md`
 CLH-7.
 
-**Boundary results are in the companion manuscript.** The compactification of that shift, its stratified descent,
+**Boundary results are in the companion paper.** The compactification of that shift,
 the top-cell homeomorphism of compactified critical loci, and the exact finite atlases at `n=5` and
-`n=6` are claimed in “Boundary compatibility of the critical Gr–OG shift, and exact finite atlases” (BFA-1..BFA-5),
-a manuscript in preparation, not here. Two of those results are computer-assisted and the boundary proofs are written at a lower
+`n=6` are claimed in “Boundary compatibility of the critical Gr–OG shift, and exact finite atlases” (BFA-1 and BFA-3 to BFA-5;
+BFA-2 is a conjecture), 10.5281/zenodo.25234863, not here. Two of those results are computer-assisted and the boundary proofs are written at a lower
 density than this paper's core. Nothing here depends on them.
 
 ## Tier — read this first
@@ -119,9 +119,9 @@ computation or a numerical certificate. The computer-assisted results are in the
 
 ## Status
 `CLAIMS.md` is authoritative (CLH-1..CLH-7, CLH-12..CLH-17). Build with `pdflatex main.tex` (×3);
-`conj43_loopless_homeomorphism.pdf` is the tracked PDF of version 3, dated December 11, 2026, and posted
-on December 12, 2026 (10.5281/zenodo.25139932), with its source supplement (10.5281/zenodo.25117389) and
-the Lean library positive-geometry-lean 0.5.0 (10.5281/zenodo.25120037). Version 2 (October 26, 2026;
+`conj43_loopless_homeomorphism.pdf` is the PDF of version 4, dated December 15, 2026, and posted
+on December 16, 2026 (10.5281/zenodo.25250394), with its source supplement (10.5281/zenodo.25221344). Its mathematics is that of
+version 3 (December 11, 2026; 10.5281/zenodo.25139932), whose PDF is kept in `v3/`. Version 2 (October 26, 2026;
 10.5281/zenodo.23676807) and the first version (10.5281/zenodo.21650342) remain on record. The earlier
 paper and certificate DOIs, the source supplement's DOI and the rights metadata are inserted in the source.
 

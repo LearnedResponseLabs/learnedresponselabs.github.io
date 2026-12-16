@@ -1,27 +1,24 @@
-# Claim manifest — luce_tv_excedances_temperature_path
+# Claims: Total Variation, Fluctuations and Extremal Excedances of Luce Permutations Along a Temperature Path
 
-Program brief item: `Brief 100: Luce permutations along the temperature path`
-Genre: `frontier`
-Development status: `AUTHOR_REVIEW`
-Whiteboard ready: `NO`
-Author interest: `YES`
-Status surfaces: `main.tex, README.md`
+Every statement the paper makes, with the kind of evidence behind it. External mathematical review has not taken place.
 
-**This file is the authoritative status surface for this paper.** If any prose in
-`main.tex` disagrees with a row here, this file wins and the prose is stale (fix the
-prose, then update the row).
+Status:
 
-Statuses set by the author on 1 December 2026, carried unchanged when these rows moved from the cycle paper on 2 December 2026 (LC-13's status set by the author on 3 December 2026): every theorem is a
-proof candidate with external mathematical review pending; conjecture rows, where present, rest on
-numerical evidence only.
+- `PROVED_DRAFT`: proof candidate: a complete written argument, with external mathematical review pending.
 
-Status vocabulary: `PROVED_DRAFT` (a written proof at the internal tier, external
-mathematical review pending), `NUMERICAL` (Monte Carlo evidence, no proof claimed),
-`NOT_CLAIMED`.
+"Where" gives the label of the statement in the LaTeX source.
 
-| ID | Exact statement | Status | Depends on | Where | Receipt |
-|----|-----------------|--------|------------|-------|---|
-| LC-10 | Total-variation profile: if `β_n √n → λ < ∞`, `TV(P_β, U) → 2Φ(λ√v/2) − 1`, which is `2Φ(λ/(4√3)) − 1` for `a(i) = i/n`; distance tends to one when `λ = ∞` and `v > 0` | PROVED_DRAFT (written out in the paper; external review pending) | — | `thm:tv` | - |
-| LC-11 | Mallows total-variation profile: if `n^{3/2}(1−q) → λ`, `TV(Mallows(n,q), U) → 2Φ(λ/12) − 1`; if `0<q<1` and `n^{3/2}(1−q) → ∞`, the distance tends to one | PROVED_DRAFT (written out in the paper; external review pending) | LC-10 | `prop:mallows-tv` | - |
-| LC-12 | Excedance profile at `β = dn`: the excedance fraction converges in probability to the explicit `f(d)`; `f(d) → exp(−e^{−γ})` as `d → 0` | PROVED_DRAFT (written out in the paper; external review pending) | — | `thm:exc`, `prop:exc-zero` | - |
-| LC-13 | Fixed points with the fast labels last at `β = dn`: the expected number of fixed points tends to `P(D even)` along odd `n` and `P(D odd)` along even `n`, where `D = A_∞(G) − B_∞(G)` is the limiting displacement, so the two limits sum to one; `P(D even) → 1/2` as `d → 0` and `→ 1` as `d → ∞` | PROVED_DRAFT (written out in the paper; external review pending) | LC-12 | `prop:fix` | - |
+| ID | Statement | Status | Depends on | Where |
+|---|---|---|---|---|
+| LC-10 | Total-variation profile: if `β_n √n → λ < ∞`, `TV(P_β, U) → 2Φ(λ√v/2) − 1`, which is `2Φ(λ/(4√3)) − 1` for `a(i) = i/n`; distance tends to one when `λ = ∞` and `v > 0` | PROVED_DRAFT | — | `thm:tv` |
+| LC-11 | Mallows total-variation profile: if `n^{3/2}(1−q) → λ`, `TV(Mallows(n,q), U) → 2Φ(λ/12) − 1`; if `0<q<1` and `n^{3/2}(1−q) → ∞`, the distance tends to one | PROVED_DRAFT | LC-10 | `prop:mallows-tv` |
+| LC-12 | Excedance profile at `β = dn`: the excedance fraction converges in probability to the explicit `f(d)`; `f(d) → exp(−e^{−γ})` as `d → 0` | PROVED_DRAFT | — | `thm:exc`, `prop:exc-zero` |
+| LC-13 | Fixed points with the fast labels last at `β = dn`: the expected number of fixed points tends to `P(D even)` along odd `n` and `P(D odd)` along even `n`, where `D = A_∞(G) − B_∞(G)` is the limiting displacement, so the two limits sum to one; `P(D even) → 1/2` as `d → 0` and `→ 1` as `d → ∞` | PROVED_DRAFT | LC-12 | `prop:fix` |
+| LC-14 | Central limit theorem for excedances, fast labels first, `β = dn`, `d > 0` fixed: with `Y_i = 1{D_i > 0}` for the stationary displacement field `D` on `ℤ`, `σ_d² = Σ_{j∈ℤ} Cov(Y_0, Y_j)` converges absolutely and lies in `(0, ∞)`; `E N_n = n f(d) + O(1)`, `Var N_n = n σ_d² + o(n)` and `√n (E_n − f(d)) ⇒ N(0, σ_d²)` | PROVED_DRAFT | LC-12 | `lem:disp-tail`, `thm:exc-clt` |
+| LC-15 | Fast labels last, `β = dn`, `n = 2m + ω`: `N_n − m → B_ω` in total variation (error `O(n e^{−dn/4})`) and under the common-key coupling in every `L^p`, `1 ≤ p < ∞`, where `B_ω = Σ_{z∈ℤ} (1{D_z > 1 + ω − 2z} − 1{2z > 1 + ω})`; `Var B_ω > 0`, `Var N_n → Var B_ω`, so `n Var(E_n) → 0`; `E B_0 = −P(D odd)/2` and `E B_1 = +P(D odd)/2` | PROVED_DRAFT | LC-12, LC-13 | `thm:exc-last` |
+| LC-16 | Fast labels last, `β = dn`: `E #{σ(i) > i} − E #{σ(i) < i} → 0`, equivalently `E N_n − n/2 → −½ lim E #fixed points` along each parity | PROVED_DRAFT | LC-13, LC-15 | `cor:exc-balance` |
+| LC-17 | Arrangements: if `β_n → ∞`, the cyclic shift by `h_n = ⌈n/√β_n⌉` of the fast-first values has `E(1 − E_n) ≤ 2/√β_n + 1/n`; at `β = dn` the shift by `⌈(log n)/d⌉` has `E(1 − E_n) = O((log n)/n)`; for every arrangement of values in `[0,1]` and `n ≥ 4`, `E E_n ≤ 1 − e^{−β}/40`. So the largest limiting excedance fraction over arrangements of the grid `{1 − k/n}` is one if and only if `β_n → ∞` (constant values show the grid is needed) | PROVED_DRAFT | — | `prop:exc-arr` |
+| LC-18 | Least expected number of non-excedances over arrangements of the grid `{1 − k/n}` at `β = dn`, `d > 0` fixed: with `q = e^{−d}`, `c = 1 − q`, `S_n = (1 + log(ndc))/d` and `c_d = 2/(1 − e^{−d})`, `nS_n/(n + S_n) ≤ L_n ≤ ⌈(log n)/d⌉ + c_d` for all large `n`, so `L_n = (log n)/d + O_d(1)`; the upper bound is LC-17's shift | PROVED_DRAFT | LC-17 | `prop:exc-opt` |
+| LC-19 | Eventual optimal arrangements at `β = dn`, `d > 0` fixed, `q = e^{−d}`, `c = 1 − q`: with `K = ∫_0^∞ P(#{k ≤ 0 : Z_k > t} > #{k ≥ 1 : Z_k ≤ t}) dt` for independent `Z_k ~ Exp(q^k)`, `k ∈ ℤ`, one has `c ≤ K ≤ 1/c`; for all large `n` every arrangement attaining `L_n` is `E_h = (h+1, …, n, h, h−1, …, 1)` for some `h` (the cyclic shift with the wrapped positions reversed); `L_n = min_{h∈ℤ, h≥0}(h + nKq^h) + O_d((log n)/n) = (log n)/d + log(Kc)/d + v_n + q^{v_n}/c + O_d((log n)/n)` with `t_n = log(nKc)/d`, `v_n = ⌈t_n⌉ − t_n`; `L_n − (log n)/d` has limit points `log(Kc)/d + φ([0,1])`, `φ(v) = v + q^v/c`, and no limit | PROVED_DRAFT | LC-17, LC-18 | `prop:exc-eventual` |
+| LC-20 | The constant of the optimal cost: for `d > 0`, `q = e^{−d}`, `c = 1 − q`, the constant `K` of LC-19 equals `E q^{R−1} = ∫_0^∞ e^{−t} Π_{j≥1}(q + c e^{−tq^j}) dt = E[1/(1 + Σ_{j≥1} B_j q^j)]`, where `R = 1 + #{j ≥ 1 : Z_j < Z_0}` for independent `Z_j ~ Exp(q^j)`, `j ≥ 0`, and the `B_j` are independent Bernoulli(`c`); moreover the order-statistic means of the proof of LC-19 are `K_i = Σ_{r≤i} q^{r−1} P(R = r)`. Consequently `1/(1+q) < K < 1`, `K = log 2` at `q = 1/2`, and `K → e^{−γ}` as `d → 0` (so `f(0+) = exp(−e^{−γ})` of LC-12 equals `exp(−lim_{d→0} K)`) | PROVED_DRAFT | LC-12, LC-19 | `prop:K` |
+| LC-21 | The optimal shift at `β = dn`, `d > 0` fixed: with `t_n = log(nKc)/d` and `u_n = t_n − t_n/(dn)`, there is `C_d` such that for all large `n` every arrangement attaining `L_n` is `E_w` with `u_n − C_d/n ≤ w ≤ u_n + 1 + C_d/n`; so if `dist(u_n, ℤ) > C_d/n` the unique optimal arrangement is `E_{⌈u_n⌉}`, and otherwise only `E_m`, `E_{m+1}` (`m` the integer nearest `u_n`) can be optimal. For every large `m`, `n = ⌊e^{dm}/(Kc)⌋ + 1` has `⌈t_n⌉ = m + 1` while `E_m` is its unique optimal arrangement, so the minimizer `⌈t_n⌉` of `h + nKq^h` is not optimal for infinitely many `n` | PROVED_DRAFT | LC-19 | `prop:shift` |

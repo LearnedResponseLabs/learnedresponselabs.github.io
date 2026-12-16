@@ -1,0 +1,687 @@
+\section{Every-polygon affine products}\label{every-polygon-affine-products-a-proof-candidate}
+
+This appendix gives the argument for the every-polygon construction of
+Section~\ref{sec:realizations} in six lemmas, each a proof candidate, using the recalled background
+specified below. All six lemmas are also checked in Lean for every
+strictly increasing parameter sequence, with the recalled facts about polygon triangulations and the
+associahedron proved there (Section~\ref{sec:computations}).
+
+\subsection*{Outline of the argument}
+The construction and its statement are in Section~\ref{sec:realizations}. The following outline
+summarizes the six lemmas below.
+\begin{proof}[Proof candidate outline]
+For increasing parameters $t_i$, on zero-sum vectors the metric satisfies
+\[
+ u^tKu=2\sum_j(t_{j+1}-t_j)\left(\sum_{i\leq j}u_i\right)^2,
+ \qquad K_{ij}=-\lvert t_i-t_j\rvert.
+\]
+The tangent spaces of dissection cells are orthogonal: fixing a parameter in one cell makes
+the distance kernel affine on the separated cell, whose tangent vectors have zero zeroth
+and first moments. Explicit circumcentre formulas give cosphericity and strict centre
+interiority for every subpolygon, including unequal parameter gaps; for equal spacing,
+cosphericity is the classical result recalled below.
+
+For a maximal binary hierarchy, assign to each split $C=A\cup B$ the vector
+$q_C=c_A+c_B-c_C$, with cell circumcentres embedded in the full coordinate space.
+The nonzero $q_C$ form an orthogonal basis. The vertex, using the metric pairing, is
+\[
+ X_{\mathcal T}=\sum_{C\text{ split in }\mathcal T}
+ \frac{T^{\#C}-T^{\#A}-T^{\#B}}{\lVert q_C\rVert_K^2}\,q_C.
+\]
+The dissection rays are sums over ancestor-closed sets of splits. Their flag cones form a
+complete simplicial fan. Merging orders of independent splits gives convex hierarchy cones,
+with coefficients satisfying $\alpha_{\rm ancestor}\geq\alpha_{\rm descendant}\geq0$;
+the supports telescope to $T^n-\sum_{C\in F}T^{\#C}$.
+The split coefficients are positive for $T>2$. Writing $k=\#C$, the children
+satisfy $\#A+\#B=k+2$ with $3\leq\#A,\#B\leq k-1$, so convexity in the exponent gives
+$T^{\#A}+T^{\#B}\leq T^{k-1}+T^3$. For $k=4$ the coefficient is $T^3(T-2)>0$; for
+$k\geq5$, $T^k-T^{k-1}-T^3>T^{k-1}-T^3>0$. Fewer vertices in each child alone
+would not suffice.
+
+Commuting splits give linear walls. For two consecutive splits in one cell, the local
+three-cell direction is $r=aq+bq'$ with $a,b>0$ and $a+b>1$. The wall polynomial has
+positive leading term $(a+b-1)T^{\#C}$. A quadrilateral flip gives $2T^4-4T^3$.
+There are finitely many walls for fixed input. Write a wall polynomial as
+$p(T)=a_dT^d+\sum_{j<d}a_jT^j$ with $a_d>0$. If $T\geq1$ and
+$T>\sum_{j<d}\lvert a_j\rvert/a_d$, then $\sum_{j<d}\lvert a_j\rvert T^j\leq T^{d-1}\sum_{j<d}\lvert a_j\rvert<a_dT^d$,
+so $p(T)>0$. The largest single ratio $\lvert a_j\rvert/a_d$ would not suffice: $T^2-3T-3$ is
+negative at $T=3.1$. Taking $T>2$ above this sum bound for each of the finitely many walls
+makes every noncommuting wall strict. The nonagon bound $1419/32=(505+914)/32$ below has this
+sum form. The resulting continuous support function is globally convex, with exactly
+the hierarchy cones as its maximal linearity cones. The dissection rays give the full
+labelled vertex--facet incidence and hence the intended face lattice.
+
+On a facet, hierarchy choices within its cells and above its frontier vary independently.
+The displayed vertex formula separates their contributions into orthogonal direction spaces.
+Every factor tuple occurs and their ranks sum to $n-4$, giving the prescribed affine
+Cartesian product on taking convex hulls.
+\end{proof}
+
+\subsection{Scope, conventions, and recalled
+inputs}\label{scope-conventions-and-recalled-inputs}
+
+Let \(n\ge3\), let \(t_0<\cdots<t_{n-1}\) be rational, and put
+\(p_i=(t_i,t_i^2)\). A cell is a subpolygon with its inherited cyclic
+order; its parameters, after sorting, still increase. For \(a<b<c\),
+write \[
+ [abc]=(t_b-t_a)(t_c-t_a)(t_c-t_b).
+\] This is \textbf{doubled} triangle area. A triangulation \(\tau\) has
+GKZ vector \[
+ Y_i(\tau)=\sum_{\{a,b,c\}\in\tau:\ i\in\{a,b,c\}}[abc].
+\] The following background is \textbf{recalled}, not derived here: the
+polygon GKZ secondary polytope is the simple associahedron; its faces
+are the noncrossing dissections; the face of a dissection is the affine
+sum of the secondary polytopes of its cells; its tangent space is the
+kernel of the three affine-coordinate moments; and polygon
+triangulations are connected by flips. The elementary edge criterion for
+a linear functional on a polytope and the radial subdivision of a
+pointed cone are also used explicitly.
+
+The cosmohedron's prescribed combinatorics and its facet factor labels
+are recalled from Ardila-Mantilla--Arkani-Hamed--Figueiredo--Vazão,
+\emph{Combinatorics of the Cosmohedron},
+\cite[Theorem 1.1 and Proposition 5.3]{combinatorics}. The facets are
+proper noncrossing dissections; a vertex is a maximal binary hierarchy;
+incidence means that every cell of the dissection occurs in that
+hierarchy. The additional facet factor is the \textbf{bracket
+associahedron of the dual tree}, equivalently the graph associahedron of
+its \textbf{line graph}. It is not the graph associahedron on the cell
+vertices.
+
+Equal-spacing cosphericity is recalled through Ceballos--Ziegler,
+\cite[Theorem 3.1]{ceballosziegler}, which attributes the parabola case
+to Reiner--Ziegler \cite{reinerziegler}. The arbitrary-gap calculation
+below is supplied in full; no independence or novelty claim is made for
+its equal-spacing specialization.
+
+All embeddings of cell vectors into the full coordinate space extend by
+zero. Norms and pairings are always those of \[
+ K_{ij}=-|t_i-t_j|,\qquad
+ V=\left\{u:\sum_i u_i=\sum_i t_i u_i=\sum_i t_i^2u_i=0\right\}.
+\] Although \(K\) is not a positive metric on all of \(\mathbb R^n\), it
+is positive definite on the zero-sum subspace and hence on \(V\). The
+constructed vertices below lie in \(V\), whereas the centres lie in the
+appropriate affine GKZ spaces. Outward supports are paired using \(K\);
+an ordinary coordinate covector is \(Kn_F\), or its restriction to a
+tangent chart. Scaling a normal by a positive number requires scaling
+its support by that same number.
+
+\subsubsection{Dependency order}\label{dependency-order}
+
+The proofs use \(1\to2\to3(a)\to4\to5\to3(b)\to6\). Lemma 3(a)
+constructs a complete fine fan and convex unions covering the space. The
+\textbf{face-to-face assertion for the merged cones} is concluded in
+3(b) from the strict support construction of Lemma 5. Lemmas 4 and 5
+require only the fine fan, so there is no assumption that an arbitrary
+convex merging of fan cones is again a fan.
+
+\subsection{Lemma 1. Explicit centres, cosphericity, and strict
+interiority}\label{lemma-1.-explicit-centres-cosphericity-and-strict-interiority}
+
+\textbf{Statement (proof candidate).} For every cell with parameters
+\(s_0<\cdots<s_{m-1}\), let \(D=s_{m-1}-s_0\), \(h_i=s_{i+1}-s_i\), and
+\[
+ S_j=D^j-\sum_{i=0}^{m-2}h_i^j,\qquad
+ \beta=\frac{3S_5}{5S_3}.
+\] For \(m\ge3\), \(S_3>0\). Its GKZ circumcentre is the following
+rational vector: \[
+ c_i=\frac{\beta(h_{i-1}+h_i)-h_{i-1}^3-h_i^3}{2}\quad(1\le i\le m-2).
+ \tag{1.1}
+\] For a completely explicit endpoint formula, set \[
+ a_j=(s_j-s_0)(s_{j+1}-s_0)(s_{j+1}-s_j),\quad
+ M_0=3\sum_{j=1}^{m-2}a_j,\quad
+ M_1=\sum_{j=1}^{m-2}a_j(s_0+s_j+s_{j+1}),
+\] \[
+ R_0=M_0-\sum_{i=1}^{m-2}c_i,\quad
+ R_1=M_1-\sum_{i=1}^{m-2}s_i c_i,\quad
+ c_{m-1}=\frac{R_1-s_0R_0}{D},\quad c_0=R_0-c_{m-1}.
+ \tag{1.2}
+\] All triangulation vectors are equidistant from \(c\). For every
+proper diagonal with contiguous side \(Q\), the inward diagonal-height
+slack at \(c\) is \[
+ A(Q)\,[\beta(P)-\beta(Q)]>0,\qquad
+ A(Q)=\frac{D_Q^3-\sum_{h\text{ in }Q}h^3}{6}.
+ \tag{1.3}
+\] Thus \(c\) lies in the relative interior of the cell's secondary
+polytope. A triangle has its single GKZ vector as centre, and a
+quadrilateral has the midpoint of its two GKZ vertices.
+
+\textbf{Proof candidate.} Translate the parameters so that \(s_0=0\),
+\(s_{m-1}=D\). Translation does not change \(K\), areas, or the kernel
+of the three moment conditions. Let \(L(x)\) be the piecewise linear
+lower boundary of the parabola polygon and set \[
+ \varepsilon(x)=L(x)-x^2,\quad w(x)=Dx-L(x),\quad
+ \varepsilon(x)=(x-a)(b-x)\text{ on a gap }[a,b].
+\] The area is \(A=\int_0^D w(x)\,dx=S_3/6\). Integration of affine
+functions over triangles gives, for every GKZ vector, \[
+ \sum_iY_i=6A,\qquad \sum_i s_iY_i=6\int_Px\,dx\,dy,
+ \qquad \sum_i s_i^2Y_i=6\int_Py\,dx\,dy.
+ \tag{1.4}
+\] The factor six is twice the area normalization times the triangle's
+three vertices.
+
+For a zero-sum vector \(u\), write \(U_j=\sum_{i\le j}u_i\). Expanding
+each distance as the sum of the intervening gaps gives \[
+ u^tKu=2\sum_{j=0}^{m-2}h_jU_j^2.
+ \tag{1.5}
+\] Indeed, the contribution of gap \(j\) is
+\(-2h_j(\sum_{i\le j}u_i)(\sum_{i>j}u_i)=2h_jU_j^2\). If all \(U_j=0\),
+then \(u=0\). Positive gaps therefore give positive definiteness.
+
+Define the displayed linear term \[
+ \phi_i=-6\int_0^D w(x)|x-s_i|\,dx+2Ds_i^3-s_i^4.
+ \tag{1.6}
+\] We first show that \(Y^tKY-2\phi^tY\) is constant over
+triangulations. It suffices by flip connectivity to check a flip on
+parameters \(a<b<c<e\). Orient it from diagonal \(ac\) to diagonal
+\(be\), set \(d=Y'-Y\), and use the same doubled-area convention on
+these four parameters. Direct cancellation of triangle areas gives \[
+ (d_a,d_b,d_c,d_e)=(-[bce],[ace],-[abe],[abc]),\quad
+ \delta=\sum d_i s_i^3=\prod_{i<j}(s_j-s_i).
+ \tag{1.7}
+\] The zeroth, first and second moments of \(d\) vanish, and \[
+ \sum d_i s_i^4=\delta(a+b+c+e).
+ \tag{1.8}
+\] For \(H(x)=-\sum d_i|x-s_i|\), we have \(H=0\) outside \([a,e]\), \[
+ \int_a^eH=0,\qquad \int_a^e xH=-\delta/3.
+ \tag{1.9}
+\] Here are explicit evaluations removing the quadrilateral integration
+step. On each interval \([u,v]\) among \([a,b],[b,c],[c,e]\), the
+quadrilateral width is \[
+ W(x)=(a+e-u-v)x+uv-ae,
+\] and \(H(x)\) is obtained from (1.7) by replacing \(|x-s_i|\) by
+\(x-s_i\) for \(s_i\le u\), and by \(s_i-x\) for \(s_i\ge v\).
+Integrating these degree-two products gives \[
+ I:=\int_a^eH(x)W(x)\,dx
+ =-\frac{\delta(b-c)(a-b-c+e)}{3(a-e)}.
+ \tag{1.10}
+\] For the GKZ vectors restricted to the two quadrilateral
+triangulations, \[
+ S:=\sum_iH(s_i)\frac{Y_i+Y_i'}2
+ =\frac{\delta(a-2b+2c-e)(a-b-c+e)}{a-e},
+\quad S-6I=\delta(a-b-c+e).
+ \tag{1.11}
+\] These formulas also follow by inserting \(H(a)=H(e)=0\), \[
+ H(b)=2(a-b)(b-c)(b-e)(c-e),\quad
+ H(c)=-2(a-b)(a-c)(b-c)(c-e)
+\] into the four triangle areas of (1.7).
+
+The three lower exterior caps of the quadrilateral have their parameter
+intervals inside \([a,b]\), \([b,c]\), or \([c,e]\). On each such cap
+\(H\) is affine in \(x\); hence its discrete GKZ contribution equals six
+times its area integral. On the upper exterior cap all triangulation
+vertices have \(H=0\). Its vertical width over \([a,e]\) is
+\((D-a-e)x+ae\); (1.9) shows that its discrete-minus-integral
+discrepancy is \(2\delta(D-a-e)\). Thus the total discrepancy is \[
+ \delta(2D-a-b-c-e)=\sum d_i(2Ds_i^3-s_i^4).
+\] Since the full discrete contribution is \(d^tK(Y+Y')/2\), this proves
+\[
+ d^tK(Y+Y')/2=\phi^td.
+ \tag{1.12}
+\] The desired sphere identity follows.
+
+It remains to identify its centre inside the correct affine space. Let
+\(\lambda_i\) be the piecewise affine hat function equal to one at
+\(s_i\) and zero at all other sample parameters. On one adjacent gap of
+length \(h\), \[
+ \int\lambda_i=h/2,\qquad
+ \int\varepsilon\lambda_i=h^3/12.
+\] Consequently (1.1) is precisely \[
+ c_i=\int_0^D(\beta-6\varepsilon)\lambda_i\,dx\quad(0<i<m-1).
+ \tag{1.13}
+\] Regard (1.6) as a function of its sample parameter \(s\). Its second
+derivative is \(12\varepsilon(s)\). Its adjacent secant-slope jump at
+\(s_i\) is therefore \(h_{i-1}^3+h_i^3\). The corresponding jump of
+\((Kc)_i\) is \(-2c_i\). Formula (1.1) says exactly that \[
+ Kc-\phi+\beta(s_i^2)_i\in\operatorname{span}(\mathbf1,(s_i)_i).
+ \tag{1.14}
+\] The endpoint formulas enforce the zeroth and first moments. To check
+the second, put \(H_i=s_i(D-s_i)\). Its piecewise affine interpolation
+is \(w\), and its endpoint values vanish. Thus (1.13) yields \[
+ \sum_iH_i c_i=\int_0^D(\beta-6\varepsilon)w\,dx.
+\] The three explicit integrals \[
+ \int_0^D[x(D-x)]^2dx=D^5/30,\quad
+ \int\varepsilon=\sum h_i^3/6,\quad
+ \int\varepsilon^2=\sum h_i^5/30
+\] show that \[
+ \beta A=3\int_0^D\bigl([x(D-x)]^2-\varepsilon^2\bigr)dx
+ =3\int w^2+6\int\varepsilon w.
+\] Hence \(\sum H_i c_i=3\int w^2\), which by (1.4) equals
+\(D\sum s_iY_i-\sum s_i^2Y_i\). The second moment follows. Now (1.14),
+the constant sphere identity, and positive definiteness on \(V\) show
+that \(c\) is the unique circumcentre in the affine GKZ space.
+
+For interiority, let a proper diagonal have parameter endpoints \(a<b\),
+and let \(Q\) be its contiguous-side polygon. Use the heights \[
+ H_i=\max\{0,(s_i-a)(b-s_i)\}.
+\] They are the vertex restrictions of the convex planar hinge
+\(\max\{0,(a+b)x-ab-y\}\). The piecewise affine interpolation on any
+triangle lies above this convex function. Equality on the whole polygon
+holds exactly when the triangulation respects its ridge, namely the
+diagonal \(ab\). The minimum height functional on the secondary polytope
+is therefore attained exactly on that diagonal facet. On \(Q\) its
+integral is \(\frac12\int_a^b w_Q^2\), and outside \(Q\) it vanishes;
+thus the minimum GKZ height is \(3\int_a^b w_Q^2\).
+
+The interpolation of the sample heights on the parameter line is
+\(w_Q\), extended by zero. Equation (1.13), including cases where \(a\)
+or \(b\) is an endpoint, gives \[
+ \sum H_i c_i=\int_a^b(\beta(P)-6\varepsilon)w_Q\,dx.
+\] Apply the already derived moment identity to \(Q\) itself and
+subtract to obtain (1.3).
+
+Finally, for at least two positive gaps with sum \(s\), let
+\(R=(s^5-\sum h^5)/(s^3-\sum h^3)\). Appending a positive gap \(x\) adds
+numerator and denominator with ratio \[
+ \frac{(s+x)^5-s^5-x^5}{(s+x)^3-s^3-x^3}
+ =\frac53(s^2+sx+x^2).
+ \tag{1.15}
+\] Assembling the existing gaps successively expresses \(R\) as a
+positive weighted average of these increment ratios. Each is strictly
+below \(5s^2/3\), whereas the new ratio is strictly above it. Thus
+appending a gap strictly increases \(R\) and \(\beta\). The same holds
+at either end because the formula is symmetric in the gaps. A proper
+contiguous side omits at least one end gap, so \(\beta(P)>\beta(Q)\).
+Every diagonal slack is strictly positive. The zero-dimensional triangle
+case has no diagonal inequalities; the quadrilateral assertion follows
+from uniqueness of the centre of a segment. This completes the proof
+candidate.
+
+\subsection{Lemma 2. Orthogonal cell spaces and hierarchy
+directions}\label{lemma-2.-orthogonal-cell-spaces-and-hierarchy-directions}
+
+\textbf{Statement (proof candidate).} The tangent spaces of distinct
+cells of a dissection are pairwise \(K\)-orthogonal. Its face centre is
+\(c_F=\sum_{C\in F}c_C\), lies in its relative interior, and is the
+orthogonal projection of the full centre onto its affine hull. For every
+proper face, \(n_F=c_F-c_P\) exposes exactly that face. If a binary
+hierarchy splits \(C\) into \(A,B\), then \[
+ q_C=c_A+c_B-c_C\ne0.
+ \tag{2.1}
+\] Its \(n-3\) split vectors are an orthogonal basis of \(V\).
+
+\textbf{Proof candidate.} A dissection diagonal separates any two
+distinct cells. Choose the interval side for the support of \(u\); every
+parameter \(s_j\) in the other cell is outside the interval or at an
+endpoint. Then \(|s_i-s_j|\) is affine in \(s_i\) on the support of
+\(u\). Its zeroth and first moments vanish, giving \((Ku)_j=0\), and
+therefore \(u^tKv=0\). Separation also applies to cells sharing
+endpoints.
+
+The recalled GKZ face sum, with these independent orthogonal direction
+spaces, makes the sum of cell centres equidistant from all vertices of
+\(F\) and interior to \(F\). Orthogonal projection of \(c_P\) onto
+\(\operatorname{aff}F\) is also equidistant from those vertices, so
+uniqueness identifies it with \(c_F\).
+
+Here is the strict exposure argument needed later. At a vertex
+\(v\in F\), simplicity gives, for every edge leaving \(F\), a unique
+coface \(G\) of dimension \(\dim F+1\) containing that edge. The
+projection difference \(c_F-c_G\) is perpendicular to \(F\) within
+\(G\). Because both centres are relatively interior, it points outward
+from the facet \(F\) of \(G\), pairing negatively with every leaving
+edge at \(v\). The vector \(c_G-c_P\) annihilates the directions of
+\(G\). Thus \(n_F\) pairs negatively with leaving edges and vanishes on
+edges in \(F\). The tangent cone at a polytope vertex is generated by
+its incident edge rays. It follows that the functional maximizes on
+\(F\), and equality nowhere outside \(F\). In particular \(n_F\) is in
+the relative interior of its normal cone, not just on its boundary.
+
+For a split \(C\to A,B\), the centre of the split facet is \(c_A+c_B\).
+Its difference from the interior centre \(c_C\) is nonzero and
+perpendicular to both child tangent spaces. Additivity of the three GKZ
+moments puts \(q_C\) in \(V_C\). Descendant split vectors lie in a child
+tangent space; split vectors in disjoint branches lie in separated-cell
+spaces. All hierarchy vectors are therefore pairwise orthogonal. There
+are \(n-2\) triangular leaves and hence \(n-3\) binary split nodes. This
+is \(\dim V\), so the nonzero orthogonal vectors form a basis.
+
+\subsection{Lemma 3. Fine fan and convex hierarchy
+cones}\label{lemma-3.-fine-fan-and-convex-hierarchy-cones}
+
+\textbf{Statement (proof candidate).} (a) The rays \(n_F\) of all proper
+nonempty base faces, with maximal cones indexed by complete flags of
+base faces, form a complete simplicial fan. For a binary hierarchy
+\(\mathcal H\), the union of the flag cones obtained by its linear
+extensions is the convex pointed full-dimensional cone \[
+ K_{\mathcal H}=\left\{\sum_C\alpha_Cq_C:
+ \alpha_{\mathrm{parent}}\ge\alpha_{\mathrm{child}}\ge0\right\}.
+ \tag{3.1}
+\] Its extreme rays are exactly \(n_{F_J}=\sum_{C\in J}q_C\) for
+nonempty ancestor-closed sets \(J\) of split nodes. These hierarchy
+cones cover \(V\).
+
+\begin{enumerate}
+\def\labelenumi{(\alph{enumi})}
+\setcounter{enumi}{1}
+\item
+  They fit face-to-face and form a complete polyhedral fan. This last
+  assertion follows from Lemma 5, after its support function is
+  constructed on the fine fan.
+\end{enumerate}
+
+\textbf{Proof candidate for (a).} Each \(n_F\) is an interior ray of the
+corresponding base normal cone by Lemma 2. Subdivide the boundary of
+each base cone inductively, and cone its subdivision to this chosen
+interior ray. Taking a compact affine section of a pointed cone shows
+directly that these cones cover it and meet in common faces. Consistency
+on original shared faces follows because the subdivision there was fixed
+first. The base normal fan is complete, so the resulting flag fan is
+complete. Increasing dimensions along a flag yield independent ray
+generators, making it simplicial.
+
+A flag corresponds to a sequence of binary splits. Forgetting the order
+of splits in disjoint cells leaves a binary hierarchy; the possible flag
+orders are precisely its linear extensions. If \(J\) is a performed,
+ancestor-closed set of splits, cancellation of intermediate cell centres
+gives \[
+ n_{F_J}=\sum_{C\in J}q_C.
+ \tag{3.2}
+\] For a particular order \(C_1,\ldots,C_d\), its flag cone consists
+exactly of coefficient vectors
+\(\alpha_{C_1}\ge\cdots\ge\alpha_{C_d}\ge0\), since the coefficients of
+its prefix-sum rays are consecutive differences. Sorting any
+coefficients satisfying (3.1), breaking ties in ancestor order, gives a
+linear extension. The union of the flag cones is therefore exactly
+(3.1), a convex cone; all these unions cover \(V\).
+
+For completeness, decompose any feasible nonzero \(\alpha\) by its
+positive levels: it is a positive linear combination of indicators of
+its nonempty superlevel sets, which are ancestor-closed. Every such
+indicator is extreme. Indeed, in a decomposition \(\mathbf1_J=x+y\) into
+feasible vectors, both summands vanish off \(J\). Along every
+parent-child edge inside \(J\), the inequality in each summand and
+equality in their sum force equality in each. The set \(J\) is connected
+and contains the root, so both summands are constant on \(J\), hence are
+multiples of \(\mathbf1_J\). Conversely the level decomposition excludes
+any other extreme ray. Nonnegative coefficient coordinates make the cone
+pointed; choosing strictly decreasing positive levels makes it
+full-dimensional. The face-to-face conclusion (b) is established below,
+without treating convex merging alone as sufficient.
+
+\subsection{Lemma 4. Exhaustive walls and displayed rotation
+coefficients}\label{lemma-4.-exhaustive-walls-and-displayed-rotation-coefficients}
+
+\textbf{Statement (proof candidate).} Every codimension-one wall of the
+fine fan is one of: commuting splits in distinct cells; two consecutive
+splits of one cell (rotation); or a terminal quadrilateral flip. For a
+rotation, let the two first-split directions be \(q,q'\), and let \(r\)
+be the direction from the parent centre to the common three-cell face
+centre. Set \[
+ A=\langle q,q\rangle_K,\quad B=\langle q',q'\rangle_K,\quad
+ C=\langle q,q'\rangle_K,\quad \Delta=AB-C^2.
+\] Then \[
+ \Delta>0,\quad r=a q+b q',\quad
+ a=\frac{B(A-C)}\Delta>0,\quad
+ b=\frac{A(B-C)}\Delta>0,
+ \tag{4.1}
+\] \[
+ a+b-1=\frac{(A-C)(B-C)}\Delta>0.
+ \tag{4.2}
+\] Assign supports \(h_F(T)=T^n-\sum_{D\in F}T^{|D|}\). If \(P\) is the
+local parent and \(\mathcal A,\mathcal B\) its two binary split
+partitions with common three-cell refinement \(\mathcal R\), the
+rotation bend is \[
+ p(T)=(a+b-1)T^{|P|}
+       -a\sum_{D\in\mathcal A}T^{|D|}
+       -b\sum_{D\in\mathcal B}T^{|D|}
+       +\sum_{D\in\mathcal R}T^{|D|}.
+ \tag{4.3}
+\] Its leading term is \((a+b-1)T^{|P|}\). Commuting walls have
+identically zero bend. Quadrilateral walls have bend \(2T^4-4T^3\).
+
+\textbf{Proof candidate.} A codimension-one fine cone is a complete flag
+with one rank omitted. For an intermediate omitted rank, the surrounding
+dissections differ by adding two diagonals. If they lie in distinct
+cells, they commute. Otherwise they cut a single cell into three; its
+dual graph is a three-vertex path, and the two possible intermediate
+ranks are the two orders of inserting those diagonals. At the terminal
+omitted rank, the common base face is an edge, so it consists of a
+quadrilateral triangulation flip. This includes the first-rank case by
+adjoining the unsplit dissection, whose normal and support are zero. For
+\(n=4\) the terminal wall is the origin. No fourth type occurs.
+
+For a rotation, work in the secondary polytope of the local parent. The
+two first-split faces are distinct facets meeting in a codimension-two
+face. Their outward normals \(q,q'\) are linearly independent by
+simplicity. Their Gram determinant is positive. The vector \(r\) is the
+strictly exposing normal of the common face by Lemma 2. The
+codimension-two normal cone is the positive span of \(q,q'\), so
+\(r=a q+b q'\) with \(a,b>0\).
+
+Projection to either split facet gives \[
+ \langle q,r\rangle=A,\quad \langle q',r\rangle=B.
+\] Solving the two-by-two system \(Aa+Cb=A\), \(Ca+Bb=B\) gives (4.1).
+In particular \(A-C>0\) and \(B-C>0\), proving (4.2) by expansion. There
+is also a geometric strictness check: \(r-q\) is a nonzero child split
+vector perpendicular to \(q\), and similarly for \(q'\), so \[
+ \|r\|^2>A,B,\qquad \|r\|^2=aA+bB<(a+b)\|r\|^2.
+\] Both derivations give \(a+b>1\).
+
+To verify the sign and its embedding in a longer flag, let \(s\) be the
+preceding dissection ray. The four local rays are \(s,s+q,s+q',s+r\),
+and \[
+ s+r=a(s+q)+b(s+q')+(1-a-b)s.
+ \tag{4.4}
+\] Let \(L\) interpolate the support on the flag cone containing
+\(s+q\). Write \(g_1=h_{s+q}-h_s\), \(g_1'=h_{s+q'}-h_s\),
+\(g_2=h_{s+r}-h_s\), where the subscripts designate these dissection
+rays. Then \[
+ b\,[h_{s+q'}-L(s+q')]=a g_1+b g_1'-g_2=p(T).
+ \tag{4.5}
+\] The multiplier \(b\) is positive. All other cells cancel in the
+support differences. This proves precisely that \(p(T)>0\) is the
+convex-wall condition; it does not rely on a guess about the embedding
+of a two-dimensional picture. Every child cell is smaller than its
+parent, so its exponent is lower.
+
+For commuting splits, the ray relation is a parallelogram and the
+support sums agree identically. For a terminal flip the quadrilateral
+centre is the midpoint, so the two new rays have sum twice the preceding
+ray, and the support defect is \(2(T^4-2T^3)\). This completes all wall
+types.
+
+\subsection{Lemma 5. An explicit sufficient parameter and exact
+incidence}\label{lemma-5.-an-explicit-sufficient-parameter-and-exact-incidence}
+
+\textbf{Statement (proof candidate).} For the fixed rational parameter
+list, enumerate all subpolygons and all pairs of compatible diagonals in
+each. Using the explicit rational formula (4.3), collect equal
+exponents: \[
+ p_w(T)=\ell_wT^{d_w}+\sum_{j<d_w}c_{w,j}T^j,\quad \ell_w>0,
+\] \[
+ B(n,t)=\max_w\frac{\sum_{j<d_w}|c_{w,j}|}{\ell_w},\qquad
+ T_*=\max\{3,1+\lfloor B(n,t)\rfloor\},
+ \tag{5.1}
+\] with maximum zero if there are no rotation walls. This is an explicit
+finite rational function rule in \(n\) and the input gaps, using only
+the displayed centres and two-by-two Gram expressions. Every rational
+\(T>\max\{2,B(n,t)\}\), in particular \(T_*\), works.
+
+There is also a closed, deliberately coarse bound without wall
+enumeration. Let \(L\) be the least positive integer clearing all
+rational gap denominators, and \(R=L(t_{n-1}-t_0)\). Then the integer \[
+ T_{\rm closed}=3+5\cdot10^{18}n^4R^{86}
+ \tag{5.2}
+\] is sufficient. The useful bound in computations is (5.1), not (5.2).
+
+For either choice, the vertices \[
+ X_{\mathcal H}=\sum_{C\to A,B\text{ in }\mathcal H}
+ \frac{T^{|C|}-T^{|A|}-T^{|B|}}{\|q_C\|_K^2}\,q_C
+ \tag{5.3}
+\] form a rational full-dimensional polytope \(Q\subset V\). Its vertex
+normal cones are exactly \(K_{\mathcal H}\); its facets are exactly the
+dissection rays; and a vertex is incident to a facet exactly when that
+dissection is a frontier of the hierarchy. Its full face lattice is
+consequently the prescribed cosmohedron lattice.
+
+\textbf{Proof candidate.} For \(T>1\), \[
+ p_w(T)\ge \ell_wT^{d_w-1}\left(T-
+ \frac{\sum_{j<d_w}|c_{w,j}|}{\ell_w}\right)>0.
+ \tag{5.4}
+\] This is the \textbf{sum} of absolute lower coefficients after
+collecting powers. Merely exceeding each individual coefficient ratio is
+not the bound being used. The flip bends are positive for \(T>2\).
+
+For (5.2), translate and scale parameters to increasing integers in
+\([0,R]\). Wall coefficients are unchanged: GKZ centres and \(q\) scale
+by the cube of the parameter scale, the kernel scales linearly, and Gram
+entries scale by its seventh power. For any cell of integer span
+\(D\le R\), (1.1)--(1.2) give a common integer denominator dividing
+\(10D S_3\le10R^4\). Interiority gives nonnegative centre coordinates,
+and their sum is \(6A=S_3\le R^3\). Child centre sums have the same
+total as their parent centre. Hence \(|q_i|\le R^3\), and a common
+denominator for \(q\) is at most \(M=(10R^4)^3=10^3R^{12}\).
+
+For two wall vectors, \(A-C>0\) is a rational number whose denominator
+divides \(d_q^2d_{q'}\), hence is at most \(M^3\); similarly
+\(B-C\ge M^{-3}\). Also \(A,B\le n^2R^7\), and
+\(\Delta\le AB\le n^4R^{14}\). Therefore \[
+ \ell=a+b-1=\frac{(A-C)(B-C)}\Delta
+ \ge \frac1{10^{18}n^4R^{86}}.
+\] The sum of absolute lower coefficients in (4.3) is at most
+\(2a+2b+3\), even before like powers are collected. Thus \[
+ B_w\le\frac{2(a+b)+3}{a+b-1}=2+\frac5\ell
+ \le 2+5\cdot10^{18}n^4R^{86}<T_{\rm closed}.
+\] This proves the closed bound without asserting it is sharp.
+
+Define a homogeneous piecewise linear function on the complete fine fan
+by prescribing \(h_F\) on every ray. Simpliciality makes its
+interpolation unique and continuous. For the split coefficient
+\(b_C=T^{|C|}-T^{|A|}-T^{|B|}\), telescoping gives
+\(h_{F_J}=\sum_{C\in J}b_C\). Orthogonality then shows that its linear
+function on each hierarchy cone is exactly
+\(u\mapsto\langle X_{\mathcal H},u\rangle_K\), with (5.3).
+
+All commuting walls are linear, all other walls strictly convex by Lemma
+4 and (5.4). On a generic line the slopes of the resulting piecewise
+affine restriction are nondecreasing at every crossing, so the function
+is convex. Any nongeneric segment is a limit of generic ones, and
+continuity proves its convexity too. Thus this homogeneous function is
+the support function of the convex hull of its finitely many gradients
+(5.3).
+
+Its maximal domains of linearity are exactly the hierarchy cones. The
+flags of a fixed hierarchy are connected by swaps of adjacent
+incomparable elements: move the first element of one linear extension
+leftward through the incomparable preceding elements of another, and
+induct. These are precisely the commuting walls. A larger
+full-dimensional domain cannot combine different hierarchy cones: a
+generic path in its interior would cross a noncommuting fine wall, where
+the bend is strict. This also excludes equal gradients for two distinct
+hierarchies. \textbf{This proves Lemma 3(b)}, because these maximal
+linearity cones, together with their faces, are the normal fan of a
+polytope.
+
+The support is positive on nonzero directions. Indeed, for \(k=|C|\),
+the children satisfy \(|A|+|B|=k+2\) and \(3\le|A|,|B|\le k-1\).
+Convexity of \(x\mapsto T^x\) gives \[
+ T^{|A|}+T^{|B|}\le T^{k-1}+T^3.
+\] For \(k=4\), \(b_C=T^3(T-2)>0\). For \(k\ge5\),
+\(b_C\ge T^k-T^{k-1}-T^3>T^{k-1}-T^3>0\). In any cone (3.1) a nonzero
+direction has some positive coefficient; hence its support
+\(\sum\alpha_Cb_C\) is positive. Compactness of the unit sphere gives a
+uniform positive lower bound. The half-space description of a convex
+body by its support function then puts a ball about zero inside \(Q\).
+Thus \(\dim Q=n-3\).
+
+The extreme-ray description in Lemma 3 now identifies all normal-fan
+rays as the \(n_F\), with no extra facets. Distinct dissection faces
+have distinct exposing rays by Lemma 2. A ray is a face of
+\(K_{\mathcal H}\) exactly when its frontier cells occur in
+\(\mathcal H\). The vertex-facet relation is precisely the recalled one.
+The face lattice of a bounded polytope is determined by its full
+vertex-facet incidence (faces are intersections of the facets containing
+them); the recalled cosmohedron theorem therefore identifies the full
+lattice. This conclusion is not inferred from tests of local incidence
+alone.
+
+For comparison, equal spacing gives \(B(9,t)=1419/32\), \(T_*=45\), and
+\(B(12,t)=6279/68\), \(T_*=93\), as exact finite checks. The formulas do
+not supply a universal fixed numerical \(T\). For parameters
+\((0,1,2,3,N)\) and diagonals \((0,2),(0,3)\), \[
+ a=\frac4{N^2-3N+4},\quad
+ b=\frac{(N-1)(N-2)}{N^2-3N+3},
+\] \[
+ p_N(T)=(a+b-1)T^5-(a+b)T^4+(3-a-b)T^3.
+ \tag{5.5}
+\] At \(N=19,T=100\), this is \(-39852000000/23639\). The finite family
+check is positive for \(4\le N\le18\). No earliest failure among all
+walls is asserted.
+
+\subsection{Lemma 6. Prescribed affine Cartesian factors on every
+facet}\label{lemma-6.-prescribed-affine-cartesian-factors-on-every-facet}
+
+\textbf{Statement (proof candidate).} Let a facet dissection \(F\) have
+\(k\ge2\) cells \(C_1,\ldots,C_k\). Its vertices have a full labelled
+grid decomposition \[
+ X(\mathcal H_1,\ldots,\mathcal H_k,\mathcal B)
+ =\sum_{i=1}^kU_i(\mathcal H_i)+W(\mathcal B),
+ \tag{6.1}
+\] where \(U_i\) is the same vertex formula (5.3) on the cell \(C_i\),
+and \(\mathcal B\) ranges over maximal bracketings of the dissection
+dual tree. The direction spaces of all factors are mutually orthogonal.
+Their dimensions are \[
+ |C_1|-3,\ldots,|C_k|-3,k-2,
+ \qquad\sum_i(|C_i|-3)+(k-2)=n-4.
+ \tag{6.2}
+\] The facet is therefore affinely isomorphic to the Cartesian product
+with the prescribed cosmohedron and bracket-associahedron factors.
+
+\textbf{Proof candidate.} A maximal hierarchy containing \(F\) restricts
+to an independent maximal hierarchy inside every cell, and a hierarchy
+above those cells, treated as terminal blocks. Conversely, any such
+choices assemble into exactly one maximal hierarchy containing \(F\):
+replace each terminal block of the upper hierarchy by its chosen
+internal hierarchy. This is a bijection, including triangular cells
+whose factor has one vertex.
+
+To identify the upper factor without an unspecified link convention, let
+\(G\) be the dual tree of \(F\). A union of its cells is a polygon
+precisely when its selected cells form a connected subtree. One
+direction follows from connectivity of the union across interior edges.
+For the other, cutting the remaining tree edges realizes the union as an
+intersection of the appropriate chord half-planes inside the original
+convex polygon, hence as a convex subpolygon. A nontrivial such union
+corresponds to the nonempty edge set of its subtree, a bracket. Two
+hierarchy unions are nested or lie in disjoint cell blocks; their
+brackets are respectively nested or have disjoint vertex sets.
+Conversely compatible brackets give these nested/disjoint unions.
+Maximal upper binary hierarchies correspond to maximal bracketings:
+deleting a splitting edge divides the tree into two components and the
+construction recurses. Equivalently, connected edge sets are tubes of
+the line graph \(L(G)\), and vertex-disjoint edge subgraphs are disjoint
+nonadjacent tubes. This is the bracket convention in the recalled
+Proposition 5.3.
+
+Separate the summands of (5.3) into nodes inside the cells and nodes
+above their frontier. The internal sums are exactly the \(U_i\) in
+(6.1). They depend only on \(\mathcal H_i\) and lie in \(V_{C_i}\). Each
+upper-node split vector lies in the tangent space of its parent. A
+frontier cell inside the parent lies in one of its children, possibly
+equal to a child, so the split direction is perpendicular to its
+\(V_{C_i}\) by Lemma 2. A frontier cell outside the parent is a
+different cell of the dissection obtained by merging the parent's
+cells, so it is separated from the parent by a diagonal, and the
+separated-cell orthogonality of Lemma 2 gives the same conclusion. Hence its sum \(W\) lies in \[
+ E=\left(\bigoplus_iV_{C_i}\right)^{\perp_K}\cap V.
+\] It depends only on the upper bracketing. The \(V_{C_i}\) are pairwise
+orthogonal, and they are perpendicular to \(E\). All tuples occur, so
+taking convex hulls in (6.1) gives the sum of independently chosen
+factor polytopes in complementary direction spaces, which is an affine
+Cartesian product. Every labelled mixed difference vanishes. Orthogonal
+projection onto the factor direction spaces recovers each tuple, so no
+additional vertex identifications occur.
+
+All walls of a cell appear in (5.1) for the full polygon, so the same
+\(T\) makes its internal factor full-dimensional by Lemma 5; its
+dimension is \(|C_i|-3\). Each factor vertex remains a vertex in this
+complementary-space sum. The facet itself has dimension \(n-4\). Since a
+dissection into \(k\) cells has \(k-1\) diagonals, \[
+ \sum_i|C_i|=n+2(k-1),\quad
+ \sum_i(|C_i|-3)=n-k-2.
+\] Thus the upper factor has dimension \(k-2\); the independent ranks
+add exactly to the facet dimension. The inherited combinatorial factor
+labels come from the displayed bijection and the full incidence
+established in Lemma 5. This proves the prescribed affine product,
+rather than merely parallelogram identities for selected four-tuples.

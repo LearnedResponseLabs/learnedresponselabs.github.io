@@ -1,0 +1,355 @@
+\section{Printed certificates}\label{app:certificates}
+This appendix prints the finite premises behind two negative results: the non-polytopality of the
+$C(9,4)$ history lattice (Section~\ref{sec:localglobal}) and the exclusion of convex all-affine
+realizations of the three eight-point spatial inputs (Proof candidate~\ref{prop:noaffine}). It can be
+checked by hand, against the labelled lattices, and in exact rational arithmetic by a short program
+that reads only the lattice and the certificate. The certificate files and the program (standard
+library only) accompany the paper in its \texttt{certificates} folder: \texttt{c94\_trace.json},
+\texttt{moment\_worked.json.gz}, \texttt{sphere\_worked.json.gz}, \texttt{interior\_worked.json.gz} and
+\texttt{verify\_certificates.py}. Incidences, ranks and rational identities are checked exactly; the
+geometric implications that join them are the written arguments of the main text. Nothing here is a
+new result.
+
+\subsection{The \texorpdfstring{$C(9,4)$}{C(9,4)} propagation trace}\label{app:c94}
+
+\paragraph{Labels.}
+The points are $p_i=(i,i^2,i^3,i^4)$, $i=0,\dots,8$. A \emph{cell} is a subset of $\{0,\dots,8\}$,
+written as the integer $\sum_{i\in c}2^i$; thus $511$ is the whole configuration. A \emph{family} is a
+set of cells, as in the definition of a regular history (Section~\ref{sec:definitions}). Vertices of
+the lattice are its 3,798 maximal families, facets are its 1,900 families that cover the root family $\{511\}$ in inclusion order,
+and a vertex $v$ lies on a facet $f$ exactly when $\operatorname{family}(f)\subseteq\operatorname{family}(v)$.
+Labels are zero-based positions in the list of all vertex families, respectively all facet families,
+sorted by the number of cells and then by the integer $\sum_{c}2^{c}$ over the cells $c$ of the family.
+For example, facet $9$ is the family $\{63,103,313,365,455,460,504,511\}$, and vertex $88$ is a
+family of $19$ cells that contains $63$, $103$ and $511$ but not $313$, $365$, $455$, $460$ or $504$;
+hence $88$ is not on facet $9$. The file \texttt{c94\_trace.json} lists the families of the 49
+vertices and 58 facets used below; incidence is read from it and from nothing else.
+
+\paragraph{The rule.}
+Suppose the lattice is the face lattice of a convex $4$-polytope. Distinct facets have distinct
+supporting hyperplanes $H_f$, and two that share a vertex meet in an affine $2$-plane. Three
+distinct vertices of a convex polytope are never collinear, so three distinct vertices on two
+facets $f,g$ span $H_f\cap H_g$. A vertex off a facet lies strictly off its hyperplane. The
+seed and the propagation rule are then as follows.
+\begin{itemize}
+\item \emph{Seed.} The fourteen vertices on both facets $31$ and $181$ span $H_{31}\cap H_{181}$.
+ Vertex $548$ is on neither facet, so it lies off that $2$-plane. The fifteen
+ vertices span a hyperplane $\Pi$.
+\item \emph{Step.} If three vertices already in $\Pi$ lie on two distinct facets $f,g$, then
+ $H_f\cap H_g\subset\Pi$, and every vertex on both $f$ and $g$ lies in $\Pi$.
+\item \emph{End.} If $v_1,v_2,v_3\in\Pi$ lie on $f,g$, a vertex $v_4\in\Pi$ lies on $f$ and
+ not on $g$, then $v_1,\dots,v_4$ span $H_f$, so $\Pi=H_f$; then no vertex off $f$ may lie in $\Pi$.
+\end{itemize}
+Table~\ref{tab:c94steps} lists the $27$ steps: each names two facets, three anchor vertices already
+in $\Pi$, and the vertices it forces into $\Pi$. They are $34$ new vertices; with the fifteen seed
+vertices, $49$ lie in $\Pi$. Table~\ref{tab:c94inc} gives, for each of the $58$ facets named, the
+trace vertices on it; every step can be read from the two tables. At the end, vertices $3784$,
+$3786$ and $3791$ lie on facets $9$ and $708$ and in $\Pi$; vertex $3789$ lies on facet $9$, not on
+$708$, and in $\Pi$; hence $\Pi=H_9$. Vertex $88$ is forced into $\Pi$ at step 27, but is not on
+facet $9$. This is the contradiction.
+
+\begin{longtable}{@{}r l l p{0.42\textwidth}@{}}
+\caption{The $C(9,4)$ trace. Step, the two facets, the three anchor vertices (already in $\Pi$, on both
+facets), and the vertices forced into $\Pi$ (on both facets, not yet in $\Pi$).}\label{tab:c94steps}\\
+\toprule
+\# & facets & anchors & forced into $\Pi$\\
+\midrule
+\endfirsthead
+\toprule
+\# & facets & anchors & forced into $\Pi$\\
+\midrule
+\endhead
+1 & 956, 1659 & 548, 1270, 1272 & 586, 592\\
+2 & 345, 961 & 592, 1268, 1270 & 590\\
+3 & 354, 992 & 548, 1272, 1274 & 552\\
+4 & 952, 1654 & 590, 1268, 1288 & 3032, 3040\\
+5 & 975, 1671 & 552, 1274, 1276 & 1104, 1178\\
+6 & 449, 1127 & 1178, 1276, 1278 & 1186\\
+7 & 481, 1186 & 1288, 1290, 3040 & 3048\\
+8 & 56, 220 & 3032, 3040, 3048 & 3014, 3024, 3104, 3112\\
+9 & 27, 174 & 1104, 1178, 1186 & 1162, 1170\\
+10 & 1091, 1715 & 1162, 1186, 1278 & 1230\\
+11 & 1143, 1736 & 1284, 1290, 3048 & 2900\\
+12 & 359, 998 & 590, 3024, 3032 & 560\\
+13 & 445, 1122 & 1162, 1170, 1230 & 1234\\
+14 & 477, 1180 & 1284, 1286, 2900 & 2904\\
+15 & 486, 1193 & 1230, 1292, 1294 & 1260\\
+16 & 698, 1519 & 2900, 3104, 3112 & 2978\\
+17 & 1150, 1744 & 1280, 1286, 2904 & 3784\\
+18 & 1152, 1747 & 1260, 1282, 1294 & 3786\\
+19 & 772, 1571 & 560, 3014, 3024 & 96\\
+20 & 80, 368 & 560, 590, 592 & 562\\
+21 & 101, 500 & 1230, 1234, 1260 & 1264\\
+22 & 137, 732 & 2900, 2904, 2978 & 2982\\
+23 & 241, 789 & 96, 560, 562 & 98\\
+24 & 363, 1003 & 562, 586, 592 & 556\\
+25 & 474, 1177 & 1260, 1264, 3786 & 3789\\
+26 & 705, 1527 & 2904, 2982, 3784 & 3791\\
+27 & 777, 1577 & 98, 556, 562 & 88\\
+\bottomrule
+\end{longtable}
+
+\begin{longtable}{@{}r p{0.80\textwidth}@{}}
+\caption{For each of the $58$ facets of the trace, the trace vertices (of the $49$) lying on it. The seed
+consists of the facets $31,181$ and the vertices $1268,1270,\dots,1294$ and $548$.}\label{tab:c94inc}\\
+\toprule
+facet & trace vertices on it\\
+\midrule
+\endfirsthead
+\toprule
+facet & trace vertices on it\\
+\midrule
+\endhead
+9 & 3784, 3786, 3789, 3791\\
+27 & 1104, 1162, 1170, 1178, 1186\\
+31 & 1268, 1270, 1272, 1274, 1276, 1278, 1280, 1282, 1284, 1286, 1288, 1290, 1292, 1294\\
+56 & 3014, 3024, 3032, 3040, 3048, 3104, 3112\\
+80 & 560, 562, 590, 592\\
+101 & 1230, 1234, 1260, 1264\\
+137 & 2900, 2904, 2978, 2982\\
+174 & 1104, 1162, 1170, 1178, 1186\\
+181 & 1268, 1270, 1272, 1274, 1276, 1278, 1280, 1282, 1284, 1286, 1288, 1290, 1292, 1294\\
+220 & 3014, 3024, 3032, 3040, 3048, 3104, 3112\\
+241 & 96, 98, 560, 562\\
+345 & 590, 592, 1268, 1270\\
+354 & 548, 552, 1272, 1274\\
+359 & 560, 590, 3024, 3032\\
+363 & 556, 562, 586, 592\\
+368 & 560, 562, 590, 592\\
+445 & 1162, 1170, 1230, 1234\\
+449 & 1178, 1186, 1276, 1278\\
+474 & 1260, 1264, 3786, 3789\\
+477 & 1284, 1286, 2900, 2904\\
+481 & 1288, 1290, 3040, 3048\\
+486 & 1230, 1260, 1292, 1294\\
+500 & 1230, 1234, 1260, 1264\\
+698 & 2900, 2978, 3104, 3112\\
+705 & 2904, 2982, 3784, 3791\\
+708 & 3784, 3786, 3791\\
+732 & 2900, 2904, 2978, 2982\\
+772 & 96, 560, 3014, 3024\\
+777 & 88, 98, 556, 562\\
+789 & 96, 98, 560, 562\\
+952 & 590, 1268, 1288, 3032, 3040\\
+956 & 548, 586, 592, 1270, 1272\\
+961 & 590, 592, 1268, 1270\\
+975 & 552, 1104, 1178, 1274, 1276\\
+992 & 548, 552, 1272, 1274\\
+998 & 560, 590, 3024, 3032\\
+1003 & 556, 562, 586, 592\\
+1091 & 1162, 1186, 1230, 1278, 1292\\
+1122 & 1162, 1170, 1230, 1234\\
+1127 & 1178, 1186, 1276, 1278\\
+1143 & 1284, 1290, 2900, 3048, 3104\\
+1150 & 1280, 1286, 2904, 3784\\
+1152 & 1260, 1282, 1294, 3786\\
+1177 & 1260, 1264, 3786, 3789\\
+1180 & 1284, 1286, 2900, 2904\\
+1186 & 1288, 1290, 3040, 3048\\
+1193 & 1230, 1260, 1292, 1294\\
+1519 & 2900, 2978, 3104, 3112\\
+1527 & 2904, 2982, 3784, 3791\\
+1571 & 96, 560, 3014, 3024\\
+1577 & 88, 98, 556, 562\\
+1654 & 590, 1268, 1288, 3032, 3040\\
+1659 & 548, 586, 592, 1270, 1272\\
+1671 & 552, 1104, 1178, 1274, 1276\\
+1715 & 1162, 1186, 1230, 1278, 1292\\
+1736 & 1284, 1290, 2900, 3048, 3104\\
+1744 & 1280, 1286, 2904, 3784\\
+1747 & 1260, 1282, 1294, 3786\\
+\bottomrule
+\end{longtable}
+
+\paragraph{What the program checks.}
+It derives every incidence from the families, requires the seed facets to be distinct and to contain
+the fourteen seed vertices, requires $548$ not to lie on both, and then for each step that
+the facets are distinct, the three anchors are distinct and already forced, every forced vertex is new,
+and all anchors and forced vertices lie on both facets; it finishes with the five end conditions.
+All $265$ incidences the trace uses are individually required. Against the full lattice (3,798
+vertices, 1,900 facets) the families and the derived incidences of the 58 by 49 pairs agree with the
+labelled data.
+
+\subsection{A worked exclusion: the moment input}\label{app:moment}
+This subsection follows the argument of Proof candidate~\ref{prop:noaffine} for the moment input $n=8$
+through every finite premise it uses, in one binding group. The sphere and interior inputs run
+through the same steps; their data are summarized at the end. The argument is stated for a supposed
+convex realization in $\R^4$ with the target face lattice in which every required product facet is
+an affine product, with all facet normals free.
+
+\paragraph{Setting and notation.}
+The lattice is that of moment $n=8$ (Table~\ref{tab:models}), with $1{,}680$ vertices and $704$
+facets. Its cells are subsets of
+$\{0,\dots,7\}$. Facets are classified by their \emph{big} cells, those with at least five points:
+\emph{vertex facets} have none; \emph{edge facets} one five-point cell; \emph{hexagon facets} $Q$
+one six-point cell; \emph{squares} two five-point cells; \emph{base facets} $T$ one five-point cell
+and one six-point cell (hexagonal prisms); \emph{base cubes} three five-point cells; and the eight
+\emph{big facets} $F_i$ have the single
+seven-point cell $\{0,\dots,7\}\setminus\{i\}$, with outward normal $\ell_i$. Write $n_f$ for the
+outward normal of a facet $f$, $z_v$ for that of a vertex facet $v$, and $x_u\in\R^4$ for the position
+of the lattice vertex $u$.
+
+A required product facet is a prism: its two caps $g,h$ are ridges, and each vertex of the cap $g$ is
+joined by an edge (a \emph{rung}) to exactly one vertex of the cap $h$. Affine product means that all
+rungs are translates. For rungs $a_0b_0$ and $ab$ ($a_0,a\in g$, $b_0,b\in h$) this is the
+\emph{product row}
+\[
+ \rho_f(a_0,b_0;a,b)\;=\;x_b-x_a-x_{b_0}+x_{a_0}\;=\;0 .
+\]
+For a square the same holds along each of its three axes. The prescribed moment products are
+$558$ facets ($302$ edge facets, $52$ hexagon facets, $24$ base facets, $162$ squares and $18$ base
+cubes), giving $3{,}570$ rows of rank $1{,}314$ in the $1{,}680$ positions; the program
+recomputes these numbers from the lattice. Every identity below is an exact rational
+combination of product rows (and, where stated, of the following two kinds of row), checked in
+Fractions: a \emph{zero-slack row} $e_v$ for a vertex $v$ of $F_i$, which expresses that $\ell_i\cdot x_v$
+equals the support constant of $F_i$ (so a difference of such rows, with coefficients summing to zero,
+is annihilated by $\ell_i$); and the \emph{conditional rows} of Step~6.
+
+\paragraph{The binding group.}
+The group is $T\in\{615,629,698\}$: three base facets with the same five-point cell $Z=\{0,1,2,3,4\}$ and
+six-point cells whose complements are the pairs $\{2,3\}$, $\{0,3\}$, $\{0,1\}$. The base facets $615$ and
+$629$ share the square $610$, whose two vertical edge facets are $84$ and $350$; $629$ and $698$ share the
+square $622$, with vertical edge facets $168$ and $380$. Each $T$ has two hexagon facets as caps, eighteen
+base-edge facets (six vertical, with cell $Z$) and six vertical squares forming a six-cycle. The program
+recomputes all of this from the incidences. Subscripts of $N$ denote complementary pairs.
+
+\paragraph{Step 1: independent normals (48 translated-edge identities).}
+\emph{As in the argument for Proof candidate~\ref{prop:noaffine}.} If facets $A,B$ had parallel, hence antiparallel, normals, the
+affine slack $u$ at $A$ would vanish on $A$, equal some $\beta>0$ on $B$, and lie strictly between $0$ and
+$\beta$ at vertices off both. If target vertices $a\in A$, $b\in B$, $c\notin A$, $d\notin B$ satisfy
+$x_d-x_c=x_b-x_a$, then $u(c)+(\beta-u(d))=0$, a sum of two positive numbers. So such $A,B$ have independent
+normals. The group needs $48$ pairs: the end-vertex facets of each of the $46$ distinct base edges of the three $T$
+(eighteen per $T$, shared edges counted once), and the opposite vertical edge facets of the two shared squares
+($84,350$ and $168,380$). Each is an exact identity $x_d-x_c-x_b+x_a=\sum_k c_k\rho_k$ between two actual
+edges; the file holds $48$ of them, with $576$ product-row terms in all. The shortest take one row. For the
+pair of vertex facets $A=83$, $B=88$, with $a=161$, $b=163$, $c=20$, $d=22$:
+\[
+x_{22}-x_{20}-x_{163}+x_{161}\;=\;-\rho_{31}(20,22;120,122) - \rho_{93}(160,162;161,163) - \rho_{130}(120,160;122,162)
+\]
+(the right-hand side telescopes through the vertices $120,122,160,162$).
+
+\paragraph{Step 2: one direction plane for each six-point class.}
+For a hexagon facet $Q$ with six-point cell $C$ the cap polygon $Q\cap g$ is a $12$-gon whose six alternating
+rungs lie in the six edge facets of $Q$, one for each five-point subset of $C$. Three edges of a convex
+polygon are never all parallel, so these rungs span a plane $D_C$. \emph{Zone identities} state that two
+edge facets with the same five-point cell have rungs equal up to sign, so $D_C$ is the same plane for every
+hexagon facet of class $C$ (the six reference rungs are common). The file holds $52$ zone records
+($16$ classes, $36$ non-reference identities, $467$ terms); an example, for the edge facets $20$ and $18$ of
+the cell $\{0,1,4,5,7\}$, with rungs $x_{17}-x_{13}$ and $x_{18}-x_{14}$, is
+\[
+(x_{17}-x_{13})-(x_{18}-x_{14})\;=\;-\rho_{20}(13,17;15,19) + \rho_{22}(14,18;15,19)
+\]
+The program verifies that the twelve caps of the six hexagon facets of the group are $12$-cycles of
+actual edges with six distinct rungs, each a rung of its edge facet, and that the hexagon of each seed
+cap of Step~3 has the same six reference classes as the group's hexagons. Put $N_C=D_C^\perp$.
+
+\paragraph{Step 3: cap seeds.}
+For each complementary pair $\{a,b\}$ the file holds one cap certificate: three distinct edges of one
+$12$-gon cap of that class, each with two exact identities showing that it is annihilated by $\ell_a$ and
+by $\ell_b$. The three edges span $D_C$, hence $\operatorname{span}(\ell_a,\ell_b)\subseteq N_C$, also
+when the two normals happen to be parallel. For the edge $(1056,1064)$ of the cap of facets $626,630$
+(class $\{1,3\}$), the two identities are
+\[
+\begin{gathered}x_{1064}-x_{1056}\;=\;-\rho_{626}(1056,1512;1064,1520) - e_{1512} + e_{1520} \qquad(\text{annihilated by }\ell_{1})\\ x_{1064}-x_{1056}\;=\;-e_{1056} + e_{1064} \qquad(\text{annihilated by }\ell_{3})\end{gathered}
+\]
+Five caps are included (pairs $23,03,01$ for the group, $13$ and $02$ for Step~6; $253$ terms in all).
+
+\paragraph{Step 4: one apex line for each base facet $T$.}
+Let $Q$ be a hexagon cap of $T$ with class $C$. The normals $n_Q,n_T$ are independent (distinct facets that
+meet) and annihilate $D_C$, so $N_C=\operatorname{span}(n_Q,n_T)$. For a vertical edge facet $E$ with end
+vertex facets $v,w$, the affine prism of $E$ and the independent end normals of Step~1 give
+$n_E\in L_E=\operatorname{span}(z_v,z_w)$. If $v$ lies on $Q$, the vertex facet $v$ is a lateral facet of
+the prism $Q$ (checked), so $z_v$ annihilates the rung of $Q$. The only line of $N_C$ with this property is
+$\operatorname{span}(n_Q)$, because $n_T$ pairs nontrivially with that rung, and $z_v\not\parallel n_Q$; hence
+$z_v\notin N_C$. The edge lying on $v,E,Q,T$ is not a flag edge (the program finds it: $36$ such edges in
+the group), so the four normals have rank at most three, and $L_E\cap N_C$ is exactly one line $X_E$. Two
+adjacent vertical edge facets lie in a vertical square $S$, a parallelepiped (checked: eight vertices, six
+ridges, opposite lateral pairs disjoint) whose axes make $W_S=\operatorname{span}(n_S,n_E,n_H)$
+three-dimensional and exclude $n_T$; the $72$ corner edges of these squares (checked) place the end normals
+in $W_S$. Then $N_C\cap W_S$ is one line containing both $X_E$, so adjacent vertical edges have the same
+line, and the six-cycle gives a single nonzero line $X_T$.
+
+\paragraph{Step 5: the three base facets share a line.}
+Two base facets $T,T'$ sharing a square $S$ with opposite vertical edge facets $E,E'$ have $L_E\ne L_{E'}$.
+Otherwise a plane $U$ would contain the independent $n_E,n_{E'}$, hence $n_S$ (prism relation of the cube),
+and, for a horizontal edge facet $H$ of the square, $n_H$, contradicting that $n_S,n_E,n_H$ are independent.
+This uses Step~1 for both the end-vertex pairs and the opposite pair. Two distinct planes meet in at most
+a line, and both contain $X_T$ and $X_{T'}$, so these coincide. The group is linked through $610$ and $622$
+(checked), so there is one nonzero line $X\subset N_{23}\cap N_{03}\cap N_{01}$.
+
+\paragraph{Step 6: closing the moment case.}
+\emph{Parallel pairs.} The file holds three line certificates for the pairs $03$, $13$, $02$: the
+normals $\ell_a,\ell_b$ of $F_a,F_b$ cannot be parallel, since a third facet
+(facet $157$ for $03$ and for $13$, facet $151$ for $02$, each a base cube with eight vertices) would then lie
+in a hyperplane perpendicular to them, so that three distinct facets would have parallel normals, and
+at most two facets have normals on a line. For every vertex $v$ of the third facet other than a chosen
+origin $o$ the file gives an exact identity $x_v-x_o=\dots$ in product rows, zero-slack rows of $F_a$ and,
+under the parallel hypothesis, rows $x_{v'}-x_{v''}$ for two vertices of $F_b$ (which $\ell_a$ then annihilates),
+so that $\ell_a\cdot(x_v-x_o)=0$ for all vertices of the third facet ($7$ per pair; $230$ terms in all).
+In particular $N_{03}=\operatorname{span}(\ell_0,\ell_3)$ is a plane.
+
+\emph{Polygon-shadow stars.} Suppose several facet normals lie in a $2$-plane $W$. Projecting along
+$W^\perp$ sends those facets to edges of a convex polygon, and intersecting facets to intersecting edges. An
+edge meets only two others, so no facet that meets three others can have all four normals in $W$.
+\emph{Suppose $N_{01}=N_{03}=:W$.} Then $\ell_1\in W$, so $N_{13}=\operatorname{span}(\ell_1,\ell_3)=W$ and the
+cap directions of all three classes $01,03,13$ lie in $W^\perp$. The facet $702=F_1$ has normal $\ell_1\in W$.
+Each of the facets $206$, $562$, $626$ contains two incident edges whose directions are exact rational
+combinations of product rows and of \emph{conditional rows} $x_b-x_a$ for two vertices $a,b$ of a cap
+polygon of the three classes (such a difference lies in $W^\perp$ by the hypothesis); two independent
+directions in $W^\perp$ force $n_f\in W$. The facet $702$ meets each of $206,562,626$, so the star
+contradicts the shadow lemma. Hence $N_{01}\ne N_{03}$ and $N_{01}\cap N_{03}=\operatorname{span}(\ell_0)$.
+The same argument with the star $630=F_3,130,398,613$ for the triple $023$ gives
+$N_{23}\cap N_{03}=\operatorname{span}(\ell_3)$. The line $X$ would equal both $\operatorname{span}(\ell_0)$
+and $\operatorname{span}(\ell_3)$, which are distinct. This is the contradiction.
+
+The linear algebra of this last step also has a five-row exact certificate. Write $r$ for rank and take
+vectors $a=\ell_0$, $b=\ell_3$, $c,d$ spanning the other two planes with $x\ne0$ the common line: then
+$r(abx)=r(acx)=r(bdx)=2$, $r(abc)=r(abd)=3$, $r(x)=1$. The sum of the five nonnegative expressions
+\begin{align*}
+&r(abx)+r(acx)-r(abcx)-r(ax),\quad r(abcx)-r(abc),\quad r(abx)+r(bdx)-r(abdx)-r(bx),\\
+&r(abdx)-r(abd),\quad r(ax)+r(bx)-r(abx)-r(x)
+\end{align*}
+equals $r(abx)+r(acx)+r(bdx)-r(abc)-r(abd)-r(x)=-1$ after substitution (monotonicity and
+submodularity of rank are recalled). The program adds the five rows and checks the cancellation.
+
+\paragraph{Sphere and interior.}
+The sphere and interior inputs ($1{,}648$ and $2{,}080$ vertices, $672$ and $996$ facets)
+use only the products of the paper's list for them (no base cubes). Their binding groups and triples, and the
+data of the three files, are:
+\begin{center}\small
+\begin{tabular}{@{}l c c c@{}}
+\toprule
+ & moment & sphere & interior\\
+\midrule
+binding group $T$ & $615,629,698$ & $80,128,344$ & $305,939,988$\\
+class pairs of the group & $23,03,01$ & $56,36,45$ & $36,03,02$\\
+triples with the shadow stars & $013$, $023$ & $356$, $456$ & $023$, $036$\\
+star cases & $2$ & $8$ & $8$\\
+line certificates (pairs) & $03,13,02$ & $45$ & none\\
+translated-edge identities & $48$ & $48$ & $48$\\
+zone records & $52$ & $35$ & $55$\\
+cap certificates & $5$ & $5$ & $5$\\
+product rows used & $314$ & $248$ & $412$\\
+exact identities checked & $147$ & $162$ & $165$\\
+\bottomrule
+\end{tabular}
+\end{center}
+For the sphere the common line lies in $N_{56}\cap N_{36}=\operatorname{span}(\ell_6)$, which misses
+$N_{45}$ because the triple $456$ has rank three; for the interior it lies in
+$N_{36}\cap N_{03}=\operatorname{span}(\ell_3)$, which misses $N_{02}$ because the triple $023$ has rank three.
+Rank at most two for a triple means that no pair is parallel and the three normals share a plane, or
+that one named pair is parallel. For sphere and interior each such case of each of the two triples is
+closed by a star, except $\{4,5,6\}$ with $4\parallel5$ for the sphere, which is closed by the line
+certificate for the pair $45$.
+
+\paragraph{What is and is not covered.}
+The three files check the finite premises of one binding group each, and the program rebuilds every
+structural fact it uses from the lattice. It does not check the convex-geometric implications, which are
+the written argument of Proof candidate~\ref{prop:noaffine}. The \texttt{k22} subfolder supplies exact
+finite-premise certificates for all 217 class exclusions of Section~\ref{sec:realizations}, checked by
+\texttt{python3 verify\_certificates.py k22 k22} from the \texttt{certificates} folder; again the
+geometric implications are the written ones. The \texttt{affine4d} subfolder holds the four
+all-affine realizations in $\R^4$ of Section~\ref{sec:realizations} (the eight points, the labelled
+lattice and the facet planes of each), checked by \texttt{python3 verify\_affine4d.py}, which rebuilds the
+prescribed products from the lattice and solves every vertex exactly.
+

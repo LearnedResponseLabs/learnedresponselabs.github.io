@@ -1,0 +1,983 @@
+\documentclass[11pt]{article}
+% claims-sync: status=AUTHOR_REVIEW manifest=CLAIMS.md
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{graphicx}
+\usepackage{tikz}
+\usepackage{booktabs,array}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage{enumitem}
+\usepackage[colorlinks=true,linkcolor=blue,citecolor=blue]{hyperref}
+\hypersetup{
+  pdftitle={Boundary compatibility of the critical Gr--OG shift, and exact finite atlases},
+  pdfauthor={Adam Guetz},
+  pdfsubject={Boundary compatibility and exact finite atlases for the critical Gr--OG shift of loopless positroid cells},
+  pdfkeywords={critical varieties, orthogonal Grassmannians, compactification, finite atlases, positroids}
+}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{conjecture}[theorem]{Conjecture}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{remark}[theorem]{Remark}
+
+\DeclareMathOperator{\Gr}{Gr}
+\DeclareMathOperator{\Meas}{Meas}
+\DeclareMathOperator{\Crit}{Crit}
+\DeclareMathOperator{\Span}{Span}
+\DeclareMathOperator{\rank}{rank}
+\DeclareMathOperator{\im}{im}
+\DeclareMathOperator{\Hess}{Hess}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\Thef}{\Theta_f^{>0}}
+\newcommand{\Theadm}{\Theta_f^{\mathrm{adm}}}
+\newcommand{\Critf}{\Crit_f^{>0}}
+\newcommand{\ba}{\bar f}
+\newcommand{\PaperDOI}{\href{https://doi.org/10.5281/zenodo.25234863}{\nolinkurl{10.5281/zenodo.25234863}}}
+\newcommand{\CLHDOI}{\href{https://doi.org/10.5281/zenodo.25139932}{\nolinkurl{10.5281/zenodo.25139932}}}
+\newcommand{\CertDOI}{\href{https://doi.org/10.5281/zenodo.25234887}{\nolinkurl{10.5281/zenodo.25234887}}}
+\newcommand{\CertSHA}{\texttt{90bb1c86\allowbreak{}a8e1c916\allowbreak{}aed3a5cf\allowbreak{}
+972444da\allowbreak{}fe26ac78\allowbreak{}981e61b8\allowbreak{}
+a63c2e0b\allowbreak{}3a244737}}
+
+\title{Boundary compatibility of the critical Gr--OG shift,\\
+and exact finite atlases}
+\author{Adam Guetz\thanks{Learned Response Labs. External-review preprint;
+the headline results are proof candidates pending human mathematical review.
+See ``A note on process'' at the end of this document.}}
+\date{December 15, 2026\\Preprint DOI: \PaperDOI}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+This supplement develops the boundary and quantitative consequences of the convex-gradient homeomorphism
+theorem of the companion paper \cite{GuetzGradient}, which presents a proof candidate, pending external
+review, for Conjecture~4.3 of \cite{Galashin} for every loopless bounded affine permutation $f$;
+granting it, Proposition~8.9 of \cite{Galashin} becomes unconditional: there is a constructive
+homeomorphism
+$\mathcal H_f:\Crit_f^{>0}\to\widehat\Crit_{f^\downarrow}^{>0}$ in every rank.
+
+We show three things about the closure of that map. First, the componentwise affine-poset cyclohedron
+$\mathcal C_f$ carries a canonical compatible pair of source and shifted limits whose image is exactly the
+closure of $\operatorname{Graph}(\mathcal H_f)$; the pair descends to a continuous map on a closed face
+precisely when source fibers refine target fibers, and no boundary point has the source value of an
+interior point. For every top cell the condition holds globally, giving a homeomorphism of compactified
+critical loci through the hypersimplex model of \cite{GalashinTNN}. Whether it holds on every open
+proper-tubing stratum of a non-top cell is left as a conjecture; we explain why a fixed-kernel convexity
+argument does not settle it. Second, at the exact finite tier, fiber refinement holds on the full
+compactification of every connected loopless non-top cell at $n=5$, and on the full one-skeleton of
+every connected loopless cell at $n=6$. Third, on the dense
+cyclic five-cell we determine the sharp \emph{partition-independent} full-Hessian convexity modulus on the
+entire angular-margin simplex, together with its equality configurations.
+
+The results of Sections~\ref{sec:finite-atlas} and~\ref{sec:dense-five-modulus} are exact
+\emph{computer-assisted} theorems: they are proved by finite enumeration and exact symbolic certificates
+rather than by uniform argument, and the corresponding archives are cited at the point of use. Nothing in
+this supplement is used in the proof of the homeomorphism theorem of \cite{GuetzGradient}, which is
+entirely symbolic.
+\end{abstract}
+
+\section{Introduction and statements}\label{sec:intro}
+
+Throughout, $f$ is a loopless bounded affine permutation of rank $k$ on $[n]$ with induced permutation
+$\ba$, $G_f^{\,x}$ is its crossing graph with $c_f$ connected components, $\Theadm$ is the ambient
+admissible angle chamber, and $\Thef\subseteq\Theadm$ is Galashin's gauge slice; we follow the conventions
+of \cite[\S1,\S4,\S5]{Galashin} and of \cite{GuetzGradient} without further comment. We write
+$g=f^\downarrow$ for Galashin's shift, $f^\downarrow(p)=f(p-1)$.
+
+\subsection*{Imported results}
+
+Two results of the companion paper are used as black boxes.
+
+\begin{theorem}[{\cite[Thm.~1]{GuetzGradient}}]\label{thm:imported-homeo}
+For every loopless $f$, the critical measurement map $\Meas_f\colon\Thef\to\Critf$ is a homeomorphism,
+with constructive inverse $\Meas_f^{-1}=G_f^{-1}\circ R_f$. Here $R_f$ reads off logarithmic twisted
+Grassmann-necklace coordinates, $G_f=\nabla\Psi_f$ with $\Psi_f(\theta)=\sum_e L(\delta_e(\theta))$ and
+$L'(u)=\log\sin u$, and the sum is over the directed edges $e=(p,q)$ of $G_f^{\,x}$ with
+$\delta_e=\theta_q-\theta_p\in(0,\pi)$.
+\end{theorem}
+
+The Hessian of that potential,
+\begin{equation}\label{eq:hessian}
+   H_f(\theta)=\Hess\Psi_f=B\operatorname{diag}\bigl(\cot\delta_e(\theta)\bigr)B^{\mathsf T},
+\end{equation}
+with $B$ the directed vertex--edge incidence matrix of $G_f^{\,x}$, is positive semidefinite with kernel
+exactly the crossing-component shifts \cite[Prop.~14]{GuetzGradient}. Its proof runs through two
+combinatorial facts we also use below: the row-difference identity $P_fDM_N=B$
+\cite[Prop.~5]{GuetzGradient}, and the winding-one partition of the directed crossing edges
+\cite[Prop.~12]{GuetzGradient}, together with the cotangent cycle inequality
+\cite[Lem.~13]{GuetzGradient}.
+
+\begin{corollary}[{\cite[Cor.~26]{GuetzGradient}}]\label{cor:imported-shift}
+For every loopless $f$ there is a constructive homeomorphism (written $\Phi_f$ there)
+$\mathcal H_f:\Crit_f^{>0}\to\widehat\Crit_{g}^{>0}$,
+$\mathcal H_f(X)=\widehat\Meas_{g}(G_f^{-1}(R_f(X)))$. For any matching $\tau$ on $[2N]$,
+$(f_\tau^{\mathrm{elec}})^\downarrow=f_\tau^{\mathrm{Ising}}$, and restriction to the $\tau$-isotropic
+chamber identifies the critical electrical and critical Ising loci of the same generalized region.
+\end{corollary}
+
+\subsection*{Results of this supplement}
+
+\begin{theorem}[Boundary graph, descent criterion, and top-cell extension]\label{thm:boundary-main}
+Let $f$ be loopless, $g=f^\downarrow$, and let $\mathcal C_f$ be the componentwise affine-poset
+cyclohedron compactifying the common ordinary-$f$ and dual-$g$ angle chamber.  The map
+\[
+\overline\Gamma_f:\mathcal C_f\longrightarrow
+ \Crit_f^{\ge0}\times\widehat\Crit_g^{\ge0},\qquad
+ \xi\longmapsto
+ \bigl(\overline\Meas_f(\xi),\overline{\widehat\Meas}_g(\xi)\bigr)
+\]
+has image equal to the closure of the graph of $\mathcal H_f$.  In particular, it gives a canonical
+compatible pair of limits on every face.  No boundary point of $\mathcal C_f$ has the same source value $\overline\Meas_f$ as a point of the open
+chamber.
+
+This pair descends to a continuous map on a closed face $K\subseteq\mathcal C_f$ if and only if
+\begin{equation}\label{eq:fiber-refinement}
+ \overline\Meas_f(\xi)=\overline\Meas_f(\xi')
+ \quad\Longrightarrow\quad
+ \overline{\widehat\Meas}_g(\xi)=\overline{\widehat\Meas}_g(\xi')
+ \qquad(\xi,\xi'\in K).
+\end{equation}
+For the top cell $f=f_{k,n}$, $2\le k\le n-1$, this condition holds on all of $\mathcal C_f$, and
+$\mathcal H_f$ extends to a homeomorphism
+\[
+ \overline{\mathcal H}_{k,n}:\Crit_{k,n}^{\ge0}
+ \xrightarrow{\ \sim\ }\widehat\Crit_{k-1,n}^{\ge0}.
+\]
+\end{theorem}
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[>=stealth,auto]
+ \node (C) at (0,0) {$\mathcal C_f$};
+ \node (F) at (-3.4,-2) {$\Crit_f^{\ge0}$};
+ \node (G) at (3.4,-2) {$\widehat\Crit_g^{\ge0}$};
+ \draw[->] (C) to node[swap] {$\overline\Meas_f$} (F);
+ \draw[->] (C) to node {$\overline{\widehat\Meas}_g$} (G);
+ \draw[->,dashed] (F) to node[swap] {\small defined exactly when \eqref{eq:fiber-refinement} holds} (G);
+\end{tikzpicture}
+\caption{The ordinary and shifted-dual compactified measurements share the source $\mathcal C_f$, and
+together they give the closure of the graph of $\mathcal H_f$. The dashed map on the whole image exists and is continuous exactly when
+\eqref{eq:fiber-refinement} holds for $K=\mathcal C_f$. For a closed face $K$,
+the same criterion on $K$ gives descent to $\overline\Meas_f(K)$. This holds for top cells (Theorem~\ref{thm:boundary-main}) and for
+connected non-top cells at $n=5$ (Theorem~\ref{thm:finite-atlas}); on open non-top strata in general it
+is Conjecture~\ref{conj:open-strata}.}
+\label{fig:bfa-refinement}
+\end{figure}
+
+Theorem~\ref{thm:boundary-main} is proved in Section~\ref{sec:boundary-shift} and is entirely symbolic.
+Fiber refinement on non-top cells is not covered by it.  Section~\ref{sec:multitube} states the open-strata
+part as Conjecture~\ref{conj:open-strata} and gives two examples showing why a fixed-kernel convexity
+argument does not prove it.  The next statement is finite and exact rather than uniform.
+
+\begin{theorem}[Exact finite atlases]\label{thm:finite-atlas}
+Condition~\eqref{eq:fiber-refinement} holds on the full compactification $\mathcal C_f$ for every
+connected loopless non-top bounded affine permutation with $n=5$
+\textup{(Proposition~\ref{prop:finite-n5-compactification})}. For every connected loopless cell with
+$n=6$ it holds on the one-skeleton of $\mathcal C_f$; moreover every source collision class of vertices
+is connected in the source-equal flip graph, and every connecting one-face is constant on both source and
+paired target \textup{(Proposition~\ref{prop:finite-n6-vertices})}.
+\end{theorem}
+
+\begin{remark}[Computer-assisted status of Theorem~\ref{thm:finite-atlas}]\label{rem:finite-certificate}
+Both propositions are exact finite theorems, proved by exhaustive enumeration with exact symbolic
+certificates and exact real root isolation; no uniform argument in $n$ is claimed.
+Appendix~\ref{app:archive} describes the certificate archive.
+\end{remark}
+
+\begin{table}[t]
+\centering\small
+\renewcommand{\arraystretch}{1.25}
+\begin{tabular}{@{}>{\raggedright}p{2.9cm}>{\raggedright}p{3.2cm}>{\raggedright}p{4.9cm}>{\raggedright\arraybackslash}p{3.6cm}@{}}
+\toprule
+Cells & Scope & Established & Open\\
+\midrule
+Top cells, all $n$ & full compactification & homeomorphic extension; symbolic (Theorem~\ref{thm:boundary-main}) & ---\\
+Loopless cells, all $n$ & closed graph and criterion~\eqref{eq:fiber-refinement} & symbolic (Theorem~\ref{thm:boundary-main}) & descent on open non-top strata (Conjecture~\ref{conj:open-strata})\\
+Connected non-top, $n=5$ & full compactification & exact finite: $10$ cells, $5{,}670$ open boundary faces (Proposition~\ref{prop:finite-n5-compactification}) & a uniform statement in $n$\\
+Connected, $n=6$ & one-skeleton & exact finite: $74$ cells, $40{,}416$ vertices, $101{,}040$ edges (Proposition~\ref{prop:finite-n6-vertices}) & faces of dimension $\ge2$\\
+Dense cyclic cell, $n=5$ & Hessian on $\Delta_\eta$ & sharp modulus $\mu_5^\star(\eta)$; exact (Theorem~\ref{thm:dense-five-modulus}) & other cells and other $n$\\
+\bottomrule
+\end{tabular}
+\caption{What this supplement proves symbolically, what it establishes by exact finite computation, and
+what remains open.}
+\label{tab:bfa-scope}
+\end{table}
+
+Section~\ref{sec:dense-five-modulus} is independent of Sections~\ref{sec:boundary-shift}
+and~\ref{sec:finite-atlas}. It sharpens the convexity of \eqref{eq:hessian} itself on one cell. The companion paper bounds $H_f$ below
+by a minimum over the cycles of one chosen winding-one partition \cite[Cor.~20]{GuetzGradient}, and by
+the constant $\tfrac13\tan\eta$ for every crossing graph \cite[Cor.~23]{GuetzGradient}.
+Theorem~\ref{thm:dense-five-modulus} optimizes the entire Hessian at once for the dense cyclic five-cell;
+its constant is partition-independent and sharp on that cell.
+
+\section{Boundary compatibility of the shift}\label{sec:boundary-shift}
+
+We distinguish two assertions which are easy to conflate.  A boundary point of the angle
+compactification always determines a compatible \emph{pair} of source and shifted limits.  For that pair
+to define a map on the critical closure, the shifted limit must additionally be constant on every fiber
+of the source compactified measurement.  The first assertion holds uniformly.  The second is proved here
+for top cells; for non-top cells it is proved at $n=5$ in Section~\ref{sec:finite-atlas}, and on open
+proper-tubing strata in general it is Conjecture~\ref{conj:open-strata}.
+
+\subsection{A common compactification and the closed graph}
+
+Put $g=f^\downarrow$.  Galashin observes that a reduced strand diagram of $f$ is the dual reduced strand
+diagram of $g$; ordinary $f$-admissibility is therefore equivalent to dual $g$-admissibility
+\cite[\S8.4]{Galashin}.  Their affine crossing relations $p\prec q\prec p+n$ define the same affine
+poset.  Applying the construction componentwise when the crossing graph is disconnected, write
+$\mathcal C_f$ for the resulting product of affine-poset cyclohedra.
+
+Theorem~4.1 of \cite{GalashinTNN} extends the ordinary measurement continuously to
+\[
+ \overline\Meas_f:\mathcal C_f\longrightarrow\Crit_f^{\ge0}.
+\]
+There is a dual version on the same source.  Indeed, Proposition~3.4 of \cite{Galashin} writes a dual
+measurement as the alternating orthogonal complement of an ordinary measurement after relabeling by the
+dual bounded affine permutation.  The relabeling is an isomorphism of affine posets, so Theorem~4.1 of
+\cite{GalashinTNN} gives
+\[
+ \overline{\widehat\Meas}_g:\mathcal C_f\longrightarrow\widehat\Crit_g^{\ge0}.
+\]
+
+This common extension also has a direct network interpretation.  Choose a black-trivalent
+$G\in\mathcal G_{\mathrm{red}}(f)$.  Galashin's Proposition~8.3 produces a white-trivalent
+$G^\downarrow\in\mathcal G_{\mathrm{red}}(g)$ and an edge bijection $e\mapsto e^\downarrow$.
+Equation~(8.1) copies every interior edge weight and inverts every boundary edge weight.  Critical
+boundary weights on $G$ are normalized to $1$, so the latter inversion is harmless.  If
+$\theta^{(m)}\to\xi\in\mathcal C_f$, Lemma~3.10 of \cite{GalashinTNN} supplies the projective limits of
+the incident weights at every black vertex.  The corresponding gauges are precisely the allowed gauges
+at the paired white vertices of $G^\downarrow$.  Hence the shifted interior weights have the copied
+limits, their zero support is carried edge by edge, and Lemma~4.2 of \cite{GalashinTNN} evaluates the two
+limiting boundary measurements after the zero edges are deleted.
+
+This direct limiting construction agrees with the Proposition~3.4 construction above: both are
+continuous extensions of the same dual measurement on the dense interior of $\mathcal C_f$, and the
+Grassmannian target is Hausdorff, so the extension is unique.
+
+It follows that
+\[
+ \overline\Gamma_f(\xi)=
+ \bigl(\overline\Meas_f(\xi),\overline{\widehat\Meas}_g(\xi)\bigr)
+\]
+is continuous.  On the dense interior, Proposition~8.9 of \cite{Galashin} and
+Corollary~\ref{cor:imported-shift} identify it with
+$(X,\mathcal H_f(X))$.  Every point of the compact image
+$\overline\Gamma_f(\mathcal C_f)$ is therefore a limit of points of the graph of $\mathcal H_f$.
+Conversely that compact image is closed and contains the graph.  Thus
+\begin{equation}\label{eq:closed-graph}
+ \overline{\operatorname{Graph}(\mathcal H_f)}
+ =\overline\Gamma_f(\mathcal C_f).
+\end{equation}
+The argument is independent of face codimension; restricting \eqref{eq:closed-graph} to any open
+face gives the compatible pair of limits on that face.
+
+\subsection{When the pair descends}
+
+Let $K$ be a closed face of $\mathcal C_f$.  Necessity of
+\eqref{eq:fiber-refinement} for a descended map is immediate.  Conversely, if
+\eqref{eq:fiber-refinement} holds, assign to
+$X=\overline\Meas_f(\xi)$ the common value $\overline{\widehat\Meas}_g(\xi)$.
+This is well-defined.  The continuous surjection from compact $K$ to the Hausdorff space
+$\overline\Meas_f(K)$ is closed, hence a quotient map, so the descended map is continuous.  This also
+proves uniqueness.  Taking $K=\mathcal C_f$ gives the exact criterion for a global extension.
+
+This fiber condition concerns point fibers of the paired measurements. By comparison,
+Conjecture~4.10 of \cite{GalashinTNN} concerns whether the images of two open cyclohedron faces coincide
+or are disjoint.
+
+\begin{lemma}[Boundary and interior source values are distinct]\label{lem:interior-boundary}
+If $\xi\in\mathcal C_f$ is a boundary point and $\theta$ lies in the open chamber, then
+$\overline\Meas_f(\xi)\ne\Meas_f(\theta)$.
+\end{lemma}
+
+\begin{proof}
+Represent the open chamber by Galashin's gauge slice $\Thef$, which $\mathcal C_f$ compactifies, and
+suppose $\overline\Meas_f(\xi)=\Meas_f(\theta)$.  Choose $\theta_m\in\Thef$ converging to $\xi$ in
+$\mathcal C_f$.  Then $\Meas_f(\theta_m)\to\overline\Meas_f(\xi)=\Meas_f(\theta)$ in $\Critf$.  By
+Theorem~\ref{thm:imported-homeo} the inverse $\Meas_f^{-1}\colon\Critf\to\Thef$ is continuous, so
+$\theta_m\to\theta$.  Since $\mathcal C_f$ is Hausdorff, $\xi=\theta$, contradicting that $\xi$ lies on
+the boundary.
+\end{proof}
+
+Since $\Meas_f$ is injective on $\Thef$, condition~\eqref{eq:fiber-refinement} on a closed face $K$ is
+therefore a statement about pairs of boundary points of $K$ only.
+
+\subsection{Open strata: a conjecture and two examples}\label{sec:multitube}
+
+On a single open face the fiber question is local to that stratum.  We expect a positive answer.
+
+\begin{conjecture}[Open-stratum descent]\label{conj:open-strata}
+Let $f$ be loopless and let $\mathcal T$ be a proper tubing.  Condition~\eqref{eq:fiber-refinement}
+holds for any two points of the open face $\mathcal C_{f,\mathcal T}^{\circ}$, the descended map
+$\mathcal H_{f,\mathcal T}$ on $\overline\Meas_f(\mathcal C_{f,\mathcal T}^{\circ})$ is continuous, and
+these maps are compatible with refinements $\mathcal T\subset\mathcal T'$.
+\end{conjecture}
+
+An earlier version of this supplement stated Conjecture~\ref{conj:open-strata} as a theorem.  Its
+argument read the logarithmic Grassmann-necklace ratios of the induced boundary permutation $h$ of a face
+as the gradient of a face potential, took that potential to be convex with a kernel independent of the
+point and made of gauges, and concluded as in the injectivity proof of the companion paper.  The two
+exact examples below show that both steps fail as stated.  In both, the conclusion of the conjecture
+still holds.
+
+Write a one-tube face in its ordered-real chart as $\theta_p=\varepsilon u_p$ for $p$ in the tube $T$ and
+$\theta_p=y_p$ otherwise, and read necklace ratios through the untwisted recovery formula of the
+companion paper, $\rho_x=\Delta_{I_{s_x}}/\Delta_{I_{s_x+1}}$ with $s_x=\bar h^{-1}(x)$
+\cite[Rem.~10]{GuetzGradient}.  In the interior, $\log|\rho_x|$ is the $x$-th entry of $B\ell$, where
+$\ell_e=\log\sin\delta_e$ \cite[Prop.~9]{GuetzGradient}.
+
+\begin{remark}[The kernel moves]\label{ex:moving-kernel}
+Let $f=(3,6,5,7,9)$, so $n=5$, $k=3$ and the directed crossing edges are
+$1\to2$, $2\to3$, $2\to4$, $3\to1$, $4\to5$, $5\to2$.  Take the full tube $T=\{1,2,3,4,5\}$ with slopes
+$u=(0,a,b,c,1)$, $0<a<b<c<1$.  The leading source point lies in the open positroid cell of $f$ itself,
+and its necklace ratios at the free labels $2,3,4$ are
+\[
+ \frac{a(1-a)}{(b-a)(c-a)},\qquad \frac{b-a}{b},\qquad \frac{c-a}{1-c}.
+\]
+Their logarithms agree with the free entries of $B\log|c|$ for $c_{p\to q}=u_q-u_p$.  The edges $3\to1$ and $5\to2$, however, are
+wrapped: their angles tend to $\pi$, not to $0$, so in the face potential they carry the weight
+$-1/|u_q-u_p|$, not $+1/|u_q-u_p|$.  At $(a,b,c)=(\tfrac14,\tfrac12,\tfrac34)$ the Jacobian of the three
+logarithms is
+\[
+ J=\begin{pmatrix}26/3&-4&-2\\-4&2&0\\-2&0&6\end{pmatrix},
+\]
+of rank two, while the positive weighted Laplacian is $J+\operatorname{diag}(8/3,4,0)$, of rank three.
+For all $(a,b,c)$ the kernel of $J$ is spanned by $\bigl(1,\,b/a,\,(1-c)/(1-a)\bigr)$, which moves with the
+point.  Both the source and the shifted target are constant along this direction field: both factor
+through $b/a$ and $(1-c)/(1-a)$.  So fiber refinement holds on this face, but not for the stated reason.
+\end{remark}
+
+\begin{remark}[Labels move under reduction]\label{ex:label-transport}
+Let $f=(4,6,5,7,8)$, the tube $T=\{1,2,3,4\}$ with slopes $(0,1,a,b)$, $1<a<b$, and $\theta_5=\pi/2$.  The
+leading source coordinates are supported on $124,134,145,234,245$ and proportional to
+$(b-1,1,1,b,b)$.  The induced permutation is $h=(3,6,5,9,7)$; its crossing graph is the triangle
+$1\to2\to3\to1$ and $4$ is a coloop.  The third necklace ratio of $h$ is $(b-1)/b$.  Reading the edge
+weights with the labels of $f$ gives $(a-1)/a$ instead; at $(a,b)=(2,3)$ these are $2/3$ and $1/2$.  The
+third ratio of $h$ involves the slope $b$ of label $4$ of $f$, not the slope $a$ of label $3$, so an
+argument of this kind must transport labels and edge weights through the reduction.  Here source and target depend on $b$
+alone, and refinement again holds.
+\end{remark}
+
+The examples leave Conjecture~\ref{conj:open-strata} open; neither contradicts it.  For connected
+cells with $n=5$ it follows, with refinement on all of $\mathcal C_f$, from
+Theorem~\ref{thm:boundary-main} for the top cells and from Proposition~\ref{prop:finite-n5-compactification}
+for the others.  One possible repair replaces the fixed transverse slice by local
+potentials of the form $\sum_i d_i\log d_i-s\log s$ in positive gaps $d_i$ with span $s=\sum_i d_i$, which
+are convex with the scaling direction as kernel; we do not pursue it here.
+
+\subsection{Top cells}
+
+For $f=f_{k,n}$, Theorems~1.5 and~5.23 of \cite{GalashinTNN} give a factorization
+\[
+ \mathcal C_n\xrightarrow{\ \phi\ }\Delta_{2,n}
+ \xrightarrow{\ \psi_k\ }\Crit_{k,n}^{\ge0},
+\]
+where $\phi$ records normalized consecutive side lengths and $\psi_k$ is a
+stratification-preserving homeomorphism.  Here $g=f_{k-1,n}$ and its affine dual is
+$\widehat g=f_{n-k+1,n}$.  Proposition~3.4 of \cite{Galashin} identifies the dual target with the
+alternating orthogonal complement of the ordinary critical measurement for $\widehat g$; for a top
+permutation, its angle relabeling is cyclic.\footnote{Using affine lifts can add integer multiples of
+$\pi$ to individual angles.  The side-length map is expressed in the doubled points
+$e^{2i\theta_j}$, so $e^{2i(\theta_j+\pi)}=e^{2i\theta_j}$ and these additions disappear.}
+It therefore only cyclically relabels the coordinates of
+$\phi(\xi)$.  Applying the same hypersimplex theorem at rank $n-k+1$, followed by alternating orthogonal
+complement, shows that $\overline{\widehat\Meas}_g$ factors through $\phi$ as well.
+
+Thus every source fiber is contained in a shifted-target fiber, proving
+\eqref{eq:fiber-refinement} on all of $\mathcal C_n$.  The descended map is a composition of the two
+hypersimplex homeomorphisms, a cyclic coordinate relabeling, and alternating orthogonal complement; it is
+therefore a homeomorphism and restricts to $\mathcal H_{f_{k,n}}$ on the interior.  This proves
+Theorem~\ref{thm:boundary-main}.
+
+
+\section{Exact finite atlases}\label{sec:finite-atlas}
+
+One elementary fact enters the $n=5$ proof.
+
+\begin{lemma}[Cyclic quadrilaterals]\label{lem:cyclic-quadrilateral}
+Let $\Delta=\{g\in(0,\pi)^4:g_0+g_1+g_2+g_3=\pi\}$.  The map
+$g\mapsto[\sin g_0:\sin g_1:\sin g_2:\sin g_3]$ is injective on $\Delta$, and on $\Delta$ each $\sin g_i$
+is smaller than the sum of the other three.
+\end{lemma}
+
+\begin{proof}
+Put points $P_0,\dots,P_3$ on a circle of diameter one so that the arc from $P_i$ to $P_{i+1}$ (indices
+mod $4$) has central angle $2g_i$.  They span a convex inscribed quadrilateral with sides
+$|P_iP_{i+1}|=\sin g_i$.  A convex cyclic quadrilateral with sides $a,b,c,d$ in cyclic order is
+determined up to congruence: its opposite angles are supplementary, so computing the diagonal that
+separates the angles $\beta$ (between $a$ and $b$) and $\pi-\beta$ (between $c$ and $d$) in two ways gives
+$\cos\beta=(a^2+b^2-c^2-d^2)/(2(ab+cd))$, and then both triangles on that diagonal are determined.
+Proportional sides therefore give similar quadrilaterals, and similar inscribed quadrilaterals cut their
+circumcircles into arcs with the same central angles.  So $[\sin g_0:\dots:\sin g_3]$ determines $g$.
+For the inequality, $\sin(x+y)=\sin x\cos y+\cos x\sin y<\sin x+\sin y$ when $x,y>0$ and $x+y<\pi$; hence
+$\sin g_0=\sin(g_1+g_2+g_3)<\sin g_1+\sin g_2+\sin g_3$, and likewise for each index.
+\end{proof}
+
+\begin{proposition}[The full connected non-top compactification at $n=5$]
+\label{prop:finite-n5-compactification}
+Let $f$ be a connected loopless non-top bounded affine permutation with $n=5$.  For all
+$\xi,\xi'\in\mathcal C_f$,
+\[
+ \overline\Meas_f(\xi)=\overline\Meas_f(\xi')
+ \quad\Longrightarrow\quad
+ \overline{\widehat\Meas}_{f^\downarrow}(\xi)
+ =\overline{\widehat\Meas}_{f^\downarrow}(\xi').
+\]
+Thus the critical shift descends continuously on all of
+$\overline\Meas_f(\mathcal C_f)$.  This is an exact characteristic-zero finite theorem; no uniform claim
+in $n$ is made.
+\end{proposition}
+
+\begin{proof}
+The certificate enumerator lists tube classes using the minimal affine shift
+$h(p,q)=\min\{d:p\le q+dn\}$; convexity forces every comparable pair in a proper tube to occur at this
+minimal shift, which makes the enumeration finite and exhaustive.  Across the ten connected non-top
+cells at $n=5$ (all smaller connected cells are top cells), the boundary has $1{,}260$ vertices, $2{,}520$
+edges, $1{,}575$ two-faces and $315$ facets, $5{,}670$ open faces in all.
+
+\emph{Face maps.}  On an open face the labels of each tube collapse at rate $\varepsilon^{d}$, $d$ the depth of
+the tube.  If some tube contains every residue (a \emph{full root}), all angles tend to one value, and the
+atoms of each tube (its maximal subtubes and remaining labels) sit at relative positions
+$0,u_1,\dots,u_{m-2},1$ compatible with the affine poset.  Otherwise (a \emph{cyclic root}) the root
+atoms have angles modulo $\pi$, possibly coincident for incomparable atoms.  Locally choose lifts
+relative to one atom with finite $s_A=\tan(\theta_A/2)$.  Changing a lift by $\pi$ changes sine
+signs only, so absolute coordinate ratios are unchanged.  The tubes inside them are as before.  We use the trigonometric critical curve itself, column
+$r$ equal to $\varepsilon_r\prod_{p\in I_r\setminus r}\sin(t-\theta_p)$, and for the target the alternating
+complement of Proposition~3.4 of \cite{Galashin}.  The lowest nonzero $\varepsilon$-coefficients of the
+Pl\"ucker coordinates are then exact polynomials in the $u$'s and $s$'s divided by powers of $1+s_A^2$,
+and after division by the greatest common factor of each side they give $\overline\Meas_f$ and
+$\overline{\widehat\Meas}_{f^\downarrow}$ on the face: the continuous compactified maps and these nonzero
+reduced representatives agree on the dense set where the common factor is nonzero, hence by density
+everywhere on the face, even at common zeros.
+In every tube the two atoms placed at $0$ and $1$ are comparable, so these charts cover the open face.
+Every irreducible factor of a reduced coordinate is a difference of the positions of two comparable atoms
+of one tube, one of $s_A$, $s_A-s_B$, $1+s_As_B$ for root pairs forced apart by the affine order
+(pairing with the base for a single variable), or $1+s_A^2$; none vanishes on the open face.
+For root atoms $A,B$ use an arc of cost $t$ if some $x\in A$, $y\in B$ satisfy $x<y+tn$ in the affine
+order, $t=0,1$.  Thus $\theta_A-\theta_B<t\pi$ in the original lifts.  Shortest path bounds in
+opposite directions summing to one put the difference strictly between consecutive multiples of $\pi$.
+We check this for every root pair used by a reduced factor and every pair on each quadrilateral facet.
+So on each open face the supports of source and target are constant and every supported coordinate has
+constant sign in a consistent projective normalization, which we read off at an explicit point of the
+face; otherwise we use absolute ratios, as in the recovery equations below.  (Atoms that are not
+comparable may coincide inside an open face, and coordinates of the unreduced vectors can vanish there;
+this is why the common factor is removed first.)
+
+\emph{Reduction.}  By Lemma~\ref{lem:interior-boundary} and the injectivity of $\Meas_f$ on the interior, it
+suffices to compare boundary points.  Points with different source supports are different, so we group
+the $5{,}670$ open boundary faces of the ten cells by cell and source support.  There are $255$ groups,
+and it suffices to prove that within each group equal sources have equal targets.
+
+\emph{Monomial groups.}  In $240$ groups there are rational exponents $E_{JI}$ and constants $\gamma_J$ with
+\[
+ \Bigl|\frac{T_J}{T_{J_0}}\Bigr|=\gamma_J\prod_I\Bigl|\frac{S_I}{S_{I_0}}\Bigr|^{E_{JI}}
+\]
+identically on every face of the group, where $S$ and $T$ are the source and target coordinates.  They are
+found by exact linear algebra over $\mathbb Q$ on the irreducible factorizations of the coordinates.  Since a
+point of the nonnegative Grassmannian is determined by the absolute ratios of its Pl\"ucker coordinates,
+equal sources in such a group have equal targets.
+
+\emph{Six-facet groups.}  Five groups, one in each of the cells $(3,5,6,7,9)$, $(4,5,6,8,7)$,
+$(4,5,7,6,8)$, $(4,6,5,7,8)$ and $(5,4,6,7,8)$, consist of six full-root facets.  For each of the
+$105$ pairs of faces $(F,F')$ in them, $F=F'$ included, let $J$ be the ideal of the equations
+$S_I(x)/S_{I_0}(x)=S_I(y)/S_{I_0}(y)$, with $x$ on $F$, $y$ on $F'$ and denominators cleared, and let
+$h$ be the product of the irreducible factors of the reduced source coordinates, which do not vanish on
+the open faces.  A Gr\"obner basis computation over
+$\mathbb Q$ shows that $1\in J+(1-t\,g\,h)$ for every target equation $g$ of the same form.  So every
+complex solution of the source equations with $h\ne0$, and in particular every pair of points of the two
+open faces with equal source, has equal target.
+
+\emph{Quadrilateral groups.}  The remaining ten groups, two in each of the same cells, consist of one
+cyclic-root facet with four root atoms and the four full-root two-faces obtained from it by adding a
+tube that contains every residue.  The complex test of the previous paragraph does not succeed on these
+groups, and we argue over $\mathbb R$.  In each group the supported
+source coordinates take only four values, constant on four fixed classes of Pl\"ucker indices, and the
+following hold identically.
+\begin{enumerate}[label=(\roman*),nosep]
+\item On the facet the four values are proportional to $\sin g_0,\dots,\sin g_3$, where $g_i\in(0,\pi)$ are
+ the gaps between consecutive root atoms on $\mathbb R/\pi\mathbb Z$, so $g_0+g_1+g_2+g_3=\pi$.
+\item On each two-face one value is the sum of the other three, and those three are proportional to the
+ gaps $u_1,\,u_2-u_1,\,1-u_2$ of the full tube's atoms, $0<u_1<u_2<1$.
+\item The four two-faces have four different long classes.
+\end{enumerate}
+By (i) and Lemma~\ref{lem:cyclic-quadrilateral}, the facet maps injectively into the
+region where each value is smaller than the sum of the other three.  By (ii), each two-face maps
+injectively into the locus where its long value equals the sum of the others.  By (iii) and positivity,
+two such loci for different long classes do not meet, and none meets the facet's image.  So the source map is injective on
+the union of the five open faces, and the target is trivially a function of the source there.
+
+This exhausts all pairs of points and proves the proposition.  Items (i)--(iii), the monomial
+recoveries and the Gr\"obner certificates are checked by the scripts in \path{boundary_trig_checks/} of
+the certificate archive (Remark~\ref{rem:finite-certificate}).  The folder \path{finite_atlas_n5/} of the
+same archive holds an earlier computation of this proposition in a Laurent chart related to the angle
+coordinates by a complex change of variable.  It agrees on the face counts, but it settled thirty
+facet--two-face comparisons and the interior--boundary comparison by the open-strata argument now stated
+as Conjecture~\ref{conj:open-strata}, and is superseded by the argument above.
+\end{proof}
+
+\begin{proposition}[The one-skeleton at $n=6$]
+\label{prop:finite-n6-vertices}
+Let $f$ be any connected loopless bounded affine permutation with $n=6$, and let $\xi,\xi'$ lie in the
+one-skeleton of $\mathcal C_f$ (its vertices and closed edges).  Then
+\[
+ \overline\Meas_f(\xi)=\overline\Meas_f(\xi')
+ \quad\Longrightarrow\quad
+ \overline{\widehat\Meas}_{f^\downarrow}(\xi)
+ =\overline{\widehat\Meas}_{f^\downarrow}(\xi').
+\]
+Moreover every nontrivial source-collision class of maximal-tubing vertices is connected in the graph
+whose edges join source-equal maximal tubings sharing a codimension-one tubing face, and every such
+connecting one-face is constant under both $\overline\Meas_f$ and $\overline{\widehat\Meas}_{f^\downarrow}$.
+\end{proposition}
+
+\begin{proof}
+The tube enumerator of Proposition~\ref{prop:finite-n5-compactification} gives $74$ connected cells,
+$40{,}416$ maximal-tubing vertices and $101{,}040$ edges.  Source and target are computed in the
+trigonometric chart of the proof of Proposition~\ref{prop:finite-n5-compactification}: exact rational
+points at the vertices, and exact rational functions of the edge parameter on the edges.
+
+\emph{Vertices and source-equal edges.}  The $1{,}700$ nontrivial source classes of vertices have no
+split in the paired target.  Exactly $72{,}168$ edges join two vertices with equal source:
+$20{,}208$ with a cyclic root, whose parameter is the gap between the two root atoms, and $51{,}960$ with
+a full root.  On every one of them source and target are projectively constant, as identities of
+rational functions, and every nontrivial class is connected through them.  Points of these edges have the
+source and target of their endpoints.
+
+\emph{The other edges.}  The remaining $28{,}872$ edges all have a full root, and their source is not
+constant.  On each, one tube has three atoms and the others two; the position of the free atom ranges over an
+open interval, and after removing the common factor every irreducible factor of a source or target
+coordinate has no zero in that interval (by comparability, or by exact real root isolation).  So supports
+are constant on the open edge.  For each cell:
+\begin{enumerate}[label=(\alph*),nosep]
+\item no such edge has the source support of a vertex, so its points have source values different from
+ those of vertices and of the edges above;
+\item grouping these edges by source support gives $2{,}132$ groups.  Edges with the same normalized source
+ curve, up to reversing the parameter, have the same normalized target curve; there are $6{,}024$ distinct
+ source curves, and the groups carry one, two or three of them in $48$, $276$ and $1{,}808$ cases;
+\item each distinct source curve is injective: some ratio of two of its coordinates is strictly monotone,
+ since its derivative has no zero in the open interval;
+\item any two distinct source curves in one group, $5{,}700$ pairs in all, have disjoint images: for some
+ coordinates $I,J$ the sign of $S_I-S_J$ is constant on each open curve, and different on the two.
+\end{enumerate}
+Signs on an open interval are certified by exact real root isolation.  Together these exhaust all pairs
+of points of the one-skeleton.
+
+The folder \path{finite_atlas_n6_one_skeleton/} of the certificate archive holds an earlier computation
+by a different exact engine, which reproduces the vertex classes and the constancy of the $51{,}960$
+full-root source-equal edges.  Its treatment of the $20{,}208$ cyclic-root edges rested on the gauge
+argument withdrawn in Section~\ref{sec:multitube}; the direct computation above replaces it.
+\end{proof}
+
+\section{A partition-independent sharp modulus for the dense five-cell}
+\label{sec:dense-five-modulus}
+
+The cyclewise sandwich of \cite[Cor.~20]{GuetzGradient} uses one winding-one partition, and the
+partition-free sandwich of \cite[Cor.~23]{GuetzGradient} has the uniform constant $\tfrac13\tan\eta$,
+attained on a directed triangle.  On the dense cyclic five-cell the entire Hessian can instead be optimized
+at once.
+Index the five angular gaps cyclically and put
+\[
+ \Delta_\eta
+ =\left\{\alpha\in\R^5:
+   \alpha_i\geq\eta,\ \sum_{i\in\Z/5\Z}\alpha_i=\pi\right\},
+ \qquad 0<\eta<\frac{\pi}{5}.
+\]
+The crossing graph is \(K_5\).  Its ten crossing angles, in cyclic indexing,
+are
+\[
+ \delta_{i,i+1}=\alpha_i,\qquad
+ \delta_{i,i+2}=\alpha_i+\alpha_{i+1}
+ \qquad(i\in\Z/5\Z).
+\]
+For any choice of orientations let \(b_e\) be the corresponding incidence
+columns, and define
+\begin{equation}\label{eq:dense-five-hessian}
+ H_5(\alpha)=\sum_{e\in E(K_5)}\cot(\delta_e)b_eb_e^{\mathsf T},
+ \qquad
+ L_5=\sum_{e\in E(K_5)}b_eb_e^{\mathsf T}=5I-J.
+\end{equation}
+Thus \(H_5\) is the full Hessian from \eqref{eq:hessian}; no cycle
+decomposition occurs in its definition.
+
+For \(x=\tan\eta\), set
+\[
+ \mathcal A=x(x^2-1)(x^2-3),\qquad
+ \mathcal B=x^6+5x^2-10,\qquad
+ \mathcal C=4x^5-22x^3+30x
+\]
+and
+\begin{equation}\label{eq:dense-five-mu}
+ \mu_5^\star(\eta)
+ =\frac{-\mathcal B-
+ \sqrt{\mathcal B^2-4\mathcal A\mathcal C}}{10\mathcal A}.
+\end{equation}
+
+\begin{theorem}[Sharp dense-five full-Hessian modulus]
+\label{thm:dense-five-modulus}
+For every \(\alpha\in\Delta_\eta\),
+\begin{equation}\label{eq:dense-five-bound}
+ H_5(\alpha)\succeq\mu_5^\star(\eta)L_5.
+\end{equation}
+The constant is best possible.  The restriction of
+\(H_5(\alpha)-\mu_5^\star(\eta)L_5\) to
+\(\mathbf1^\perp\) has nonzero kernel exactly when \(\alpha\) is one of the
+five cyclic rotations of
+\begin{equation}\label{eq:dense-five-extremizers}
+ (\eta,\eta,\eta,\eta,\pi-4\eta).
+\end{equation}
+At each such point that quotient kernel is one-dimensional.
+\end{theorem}
+
+We give the proof in a form that separates its elementary reduction from the
+exact computer-assisted sign certificates.
+
+\begin{lemma}[Vertex branch and monotonicity]
+\label{lem:dense-five-vertex}
+At a cyclic rotation of
+\((a,a,a,a,\pi-4a)\), \(0<a<\pi/5\), the least eigenvalue of
+\(H_5\) relative to \(L_5\) is \(\mu_5^\star(a)\), and it is simple.
+Moreover \(a\mapsto\mu_5^\star(a)\) is strictly increasing.
+\end{lemma}
+
+\begin{proof}
+Write \(x=\tan a\) and \(\lambda=5\mu_5^\star(a)\).  Exact reduction of the
+quotient characteristic polynomial at the vertex gives two quadratic
+factors.  The factor containing \(\lambda\) is
+\[
+ q_2(\lambda)
+ =x(x^2-1)(x^2-3)\lambda^2
+ +(x^6+5x^2-10)\lambda
+ +(4x^5-22x^3+30x),
+\]
+while the other is
+\[
+ q_1(\lambda)
+ =2x^2(3-x^2)\lambda^2
+ -x(3x^4-10x^2+35)\lambda+5(9-x^4).
+\]
+On \(0<x<\tan(\pi/5)\), the root selected by
+\eqref{eq:dense-five-mu} is the smaller root of \(q_2\).  The identities
+\[
+ q_2(3/x)=\frac{(x^2-1)(7x^4-6x^2+3)}x<0,
+ \qquad q_1(3/x)=-2(7x^4-6x^2+3)<0
+\]
+and, modulo \(q_2(\lambda)=0\),
+\[
+ q_1(\lambda)
+ =-\frac{(x^2-3)(\lambda x-3)(x^4-10x^2+5)}{x^2-1}>0
+\]
+place \(\lambda\) strictly below both roots of \(q_1\).  Hence it is the
+least quotient eigenvalue and is simple.
+
+For monotonicity put
+\[
+ r=\tan^2a,\qquad s=\frac{\mu_5^\star(a)}{\tan a},
+ \qquad r_0=\tan^2(\pi/5)=5-2\sqrt5.
+\]
+The smaller root satisfies
+\begin{equation}\label{eq:dense-five-q}
+ q(r,s):=
+ 25r(r-1)(r-3)s^2+5(r^3+5r-10)s+4r^2-22r+30=0.
+\end{equation}
+With
+\[
+ \ell(r)=\frac35+\frac25r,\qquad
+ u(r)=\frac35+\frac25r+\frac7{25}r^2+\frac9{50}r^3
+\]
+one has
+\begin{equation}\label{eq:dense-five-bracket}
+ \ell(r)<s(r)<u(r)<1\qquad(0<r<r_0).
+\end{equation}
+Indeed \(q\) decreases in \(s\) on the indicated rectangle, and
+\[
+ q(r,\ell(r))=2r^2(2r^3-r^2-12r+7)>0,\qquad
+ q(r,u(r))=\frac{r^3}{100}U(r)<0,
+\]
+where
+\[
+ U(r)=81r^6-72r^5-209r^4-278r^3-1352r^2+190r-80.
+\]
+In addition, for \(c_0=(2+\sqrt5)/5\),
+\[
+ q(r,c_0)=(11+5\sqrt5)(r-2)(r-r_0)^2<0,
+\]
+so the smaller root satisfies \(3/5<s(r)<c_0\).
+Implicit differentiation gives
+\[
+ \frac{d\mu_5^\star}{dr}
+ =\frac{s+2rs'}{2\sqrt r},\qquad
+ s+2rs'=\frac{N(r,s)}{q_s(r,s)},
+\]
+where
+\[
+ N(r,s)=100r^2(2-r)s^2-25(r^3+r+2)s+4r(11-4r).
+\]
+The quadratic \(N\) is convex in \(s\), \(q_s<0\) at the smaller root, and
+exact Bernstein expansion after \(r=r_0z\) gives
+\[
+ N(r,3/5)<0,\qquad
+ N\!\left(r,\frac{2+\sqrt5}{5}\right)<0
+ \qquad(0<z<1).
+\]
+The same expansion verifies \eqref{eq:dense-five-bracket}; all coefficient
+signs lie in \(\mathbb Q(\sqrt5)\) and are decided by rational square
+comparisons.  Since \(3/5<s<(2+\sqrt5)/5\), it follows that \(N<0\) and
+\(d\mu_5^\star/dr>0\).
+\end{proof}
+
+\begin{lemma}[Exact transfer certificates]
+\label{lem:dense-five-transfers}
+Fix \(a\in(0,\pi/5)\), and put
+\[
+ A_a(\alpha)=H_5(\alpha)-\mu_5^\star(a)L_5.
+\]
+Suppose that at each endpoint the form \(A_a\), restricted to
+\(\mathbf1^\perp\), is either positive definite or positive semidefinite with a
+one-dimensional kernel.  Then \(A_a\) is positive definite on \(\mathbf1^\perp\) at every
+interior point of either of the following fixed-sum transfers:
+\begin{align}
+ (a,b,a,d,e)&\longleftrightarrow(a,a,b,d,e),
+ &2a+b+d+e&=\pi,\quad b>a,\ d,e\geq a,
+ \label{eq:dense-five-adjacent-transfer}\\
+ (a,a,a,\pi-4a,a)&\longleftrightarrow
+ (a,\pi-4a,a,a,a).
+ \label{eq:dense-five-separated-transfer}
+\end{align}
+\end{lemma}
+
+\begin{proof}
+Every crossing sine is positive.  Hence a grounded cofactor of \(A_a\) has
+the same sign as the pole-free Matrix--Tree expression
+\begin{equation}\label{eq:dense-five-tree}
+ F_a(\alpha)
+ =\sum_{T}
+ \prod_{e\in T}
+   \bigl(\cos\delta_e-\mu_5^\star(a)\sin\delta_e\bigr)
+ \prod_{e\notin T}\sin\delta_e,
+\end{equation}
+where \(T\) runs over the \(5^{5-2}=125\) spanning trees of \(K_5\).
+The projective fixed-sum coordinate makes \(F_a\) a quartic on
+\eqref{eq:dense-five-adjacent-transfer} and a sextic on
+\eqref{eq:dense-five-separated-transfer}.  It therefore suffices to prove
+positivity of the interior Bernstein controls; the endpoint values of
+\(F_a\) are nonnegative because the endpoint forms are positive semidefinite.
+
+For the adjacent transfer, normalize all cotangents by \(C_a=\cot a\), put
+\[
+ r=\tan^2a,\qquad B_c=\frac{\cot b}{C_a},\qquad
+ D_c=\frac{\cot d}{C_a},\qquad
+ \operatorname{comb}(X,Y)=\frac{XY-r}{X+Y},
+\]
+and row-clear the grounded matrix \(M\) of \(A_a/C_a\).  The exact identity
+\[
+ K(x)=\operatorname{diag}(d(x))M(x)
+\]
+has \(K\) affine in the projective coordinate \(x\) and every entry of
+\(d(x)\) positive on the physical interval.  The only nonsquared factors in
+the common denominator have fixed positive sign; the nonobvious one is
+\[
+ C_a^2(B_c+D_c+B_cD_c-r)
+ =(\cot b+\cot d)(\cot a+\cot(b+d))>0,
+\]
+while \(1+B_c>0\) because \(a+b<\pi\), and the remaining linear factor is a
+positive multiple of \(\sin(2a+b)\).
+
+Reducing the three interior quartic controls modulo
+\eqref{eq:dense-five-q} makes each affine in \(s\).  Evaluation at the two
+brackets in \eqref{eq:dense-five-bracket}, followed by the exact rational
+parametrization of the physical \((b,d,e)\)-triangle, gives six polynomials
+in \((\xi,\nu,z)\in[0,1]^3\).  Their multidegrees and coefficient counts are
+\[
+\begin{array}{c|c|c}
+ \text{control envelope}&\text{multidegree in }(\xi,\nu,z)
+   &\text{number of controls}\\ \hline
+ 1,\mathrm{low}&(11,4,33)&2040\\
+ 1,\mathrm{high}&(11,4,35)&2160\\
+ 2,\mathrm{low}&(12,4,36)&2405\\
+ 2,\mathrm{high}&(12,4,38)&2535\\
+ 3,\mathrm{low}&(11,4,33)&2040\\
+ 3,\mathrm{high}&(11,4,35)&2160
+\end{array}
+\]
+Exact de Casteljau subdivision at \(\xi=1/5\) makes every coefficient in
+both boxes nonnegative, with strict support on every physical boundary
+face.  Since the face \(\xi=1\) is precisely the trivial transfer, all three
+interior controls are strictly positive for every nontrivial transfer.
+
+For the separated transfer use \(h=\tan(a/2)\) and
+\(\ell=\tan((\pi-4a)/2)\).  The circle relation
+\[
+ h^4-6h^2+1+(4h^3-4h)\ell=0
+\]
+eliminates \(\ell\) from the 125-tree expression
+\eqref{eq:dense-five-tree}.  Reduction modulo
+\eqref{eq:dense-five-q} leaves three affine-in-\(s\) remainders.  At the
+lower and upper brackets their desired signs are univariate Bernstein
+certificates of degrees
+\[
+ (9,11),\qquad(11,13),\qquad(12,14),
+\]
+respectively.  Every coefficient is strictly positive.  Reflection of the
+five-cycle reverses the sextic control sequence, so the remaining two
+interior controls are positive as well.
+
+Thus the grounded determinant is positive throughout either open transfer.
+The four quotient eigenvalues of \(A_a\) depend continuously on the transfer
+parameter, and none of them vanishes on the open interval, since their product
+is a positive multiple of the grounded determinant.  So it suffices to show
+that all four are positive near one endpoint.  By hypothesis there are two
+alternatives there.  If the endpoint form is positive definite on
+\(\mathbf1^\perp\), all four eigenvalues are positive at the endpoint and hence
+nearby.  If it is positive semidefinite with a one-dimensional kernel, three
+eigenvalues are positive at the endpoint and stay positive nearby, while the
+fourth tends to zero; because the determinant is positive on the open
+interval, the fourth eigenvalue is positive there as well.  Hence the form is
+positive definite on \(\mathbf1^\perp\) throughout the open transfer.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:dense-five-modulus}]
+First fix the actual minimum
+\[
+ a=\min_i\alpha_i,\qquad
+ S(\alpha)=\{i:\alpha_i>a\},\qquad p=\lvert S(\alpha)\rvert.
+\]
+When \(a<\pi/5\), one has \(1\leq p\leq4\).  We argue by induction on \(p\)
+that
+\begin{equation}\label{eq:dense-five-actual-minimum}
+ H_5(\alpha)-\mu_5^\star(a)L_5\succeq0
+ \quad\text{on }\mathbf1^\perp,
+\end{equation}
+with positive definiteness unless \(p=1\).  The case \(p=1\) is the vertex
+statement of Lemma~\ref{lem:dense-five-vertex}.
+
+For \(p=2\), the two positive slacks are adjacent or separated.  In the
+adjacent case rotate so that a minimum gap immediately precedes them and use
+\eqref{eq:dense-five-adjacent-transfer}; in the separated case all other
+gaps equal \(a\), so cyclic symmetry gives
+\eqref{eq:dense-five-separated-transfer}.  If \(p\geq3\), the positive
+support in the five-cycle contains a pair of consecutive positive positions
+immediately preceded by a zero: the independence number of \(C_5\) is two,
+and a maximal positive run begins after a zero.  After rotation this is
+again \eqref{eq:dense-five-adjacent-transfer}.  In every case the original
+point lies in the open transfer and each endpoint has \(p-1\) positive
+slacks.  By the induction hypothesis each endpoint form is, on
+\(\mathbf1^\perp\), positive definite when \(p-1\geq2\), and positive
+semidefinite with a one-dimensional kernel when \(p-1=1\), by
+Lemma~\ref{lem:dense-five-vertex} (at a vertex the least eigenvalue of \(H_5\)
+relative to \(L_5\) is \(\mu_5^\star(a)\), and it is simple).  These are the two alternatives of
+Lemma~\ref{lem:dense-five-transfers}, which proves positive definiteness at the
+original point.  This closes the induction.  The finite support assertion
+has also been exhaustively checked on all thirty nonempty proper subsets of
+the five-cycle.
+
+Now \(a\geq\eta\), and Lemma~\ref{lem:dense-five-vertex} gives
+\[
+ H_5(\alpha)-\mu_5^\star(\eta)L_5
+ =
+ \bigl(H_5(\alpha)-\mu_5^\star(a)L_5\bigr)
+ +\bigl(\mu_5^\star(a)-\mu_5^\star(\eta)\bigr)L_5
+ \succeq0.
+\]
+If \(a=\pi/5\), the gap vector is uniform and the same conclusion follows
+by taking \(a\uparrow\pi/5\) in
+\eqref{eq:dense-five-actual-minimum}.  If \(a>\eta\), the second summand is
+positive definite on \(\mathbf1^\perp\).  If \(a=\eta\) and \(p\geq2\), the
+first summand is positive definite by the induction.  Equality can
+therefore occur exactly when \(a=\eta\) and \(p=1\), which gives the five
+rotations in \eqref{eq:dense-five-extremizers}; simplicity follows from
+Lemma~\ref{lem:dense-five-vertex}.
+\end{proof}
+
+\begin{corollary}[Dense-five inverse stability]
+\label{cor:dense-five-stability}
+On the component-shift quotient of the dense five-cell margin chamber,
+\[
+ \|[\theta]-[\theta']\|_{\rm quot}
+ \leq
+ \frac{\|G_5(\theta)-G_5(\theta')\|_2}
+ {5\mu_5^\star(\eta)}.
+\]
+Here \(G_5\) is the logarithmic necklace-gradient map and the target norm is
+the Euclidean norm in those explicit coordinates.
+\end{corollary}
+
+\begin{proof}
+The gap simplex is convex.  Integrate
+\eqref{eq:dense-five-bound} along the segment between the minimum-norm
+representatives of the two quotient classes.  Since
+\(L_5=5I-J\) acts as \(5I\) on \(\mathbf1^\perp\), the gradient is strongly
+monotone there with constant \(5\mu_5^\star(\eta)\).  Cauchy--Schwarz gives
+the displayed estimate.
+\end{proof}
+
+\begin{remark}[Certificate archive and scope]
+\label{rem:dense-five-certificate}
+The proof of Lemma~\ref{lem:dense-five-transfers} is computer-assisted but
+exact.  The certificate archive
+\CertDOI, in \path{dense_five_modulus/},
+contains the convention oracle, the \(\mathbb Q(\sqrt5)\) tensor-Bernstein arrays,
+the Wolfram construction gate, a byte-reproducible Singular regeneration of
+the separated 125-tree controls, exact FLINT/SymPy sign and identity checks,
+and the thirty-pattern support gate.  No sampled sign enters the proof.
+
+Theorem~\ref{thm:dense-five-modulus} concerns this dense \(n=5\) Hessian and
+this Euclidean angular quotient only.  It neither asserts the corresponding
+vertex-minimization theorem for arbitrary \(n\) or arbitrary loopless cells,
+nor supplies a raw-Pl\"ucker or intrinsic-Grassmannian metric bound.  It is a
+quantitative strengthening on one cell, not an additional premise in the
+proof of the homeomorphism theorem \cite[Thm.~1]{GuetzGradient}.
+\end{remark}
+
+\appendix
+\section{The certificate archive}\label{app:archive}
+The certificate archive \CertDOI{} has SHA-256
+\begin{center}\small\CertSHA\end{center}
+\noindent Its folder \path{boundary_trig_checks/}
+computes every face map in the trigonometric chart and carries the proofs of
+Propositions~\ref{prop:finite-n5-compactification} and~\ref{prop:finite-n6-vertices} and the check of
+the two examples of Section~\ref{sec:multitube}; it imports only the tube enumerator from
+\path{finite_atlas_n5/}.  No floating-point value enters either proof except to choose which sign to
+read at an explicit point.  The folders \path{finite_atlas_n5/} and \path{finite_atlas_n6_one_skeleton/}
+hold the earlier computations by a separate exact engine (in \path{engine/} and \path{common/}), with
+their negative controls; in full mode \path{replay.py} regenerates and compares their stored outputs.
+The folder \path{dense_five_modulus/} holds the certificates of Section~\ref{sec:dense-five-modulus}
+(Remark~\ref{rem:dense-five-certificate}); its Wolfram construction check is skipped when that kernel is
+unavailable.
+
+\section*{A note on process}
+Learned Response Labs is a research collaboration between the author and AI systems. The proofs, text,
+software and other artifacts of this program were primarily generated by AI coding harnesses (OpenAI
+Codex and Anthropic Claude Code) operating adversarially: results were reviewed in multi-model audits,
+each system checking work produced by the other. The author designed and directed the research program.
+\par
+The decision to circulate this document is the author's; the mathematics itself awaits external
+verification. Accordingly, the results are offered as \emph{proof candidates pending external review},
+and no claim in this document should be treated as established until that review has occurred.
+
+\begin{thebibliography}{9}
+\bibitem{GuetzGradient} A.~Guetz, \emph{Galashin's Conjecture 4.3 via a convex gradient}, companion
+  paper, version~3, December 11, 2026, DOI \CLHDOI.  Every locator cited here is the numbering of
+  this version.
+\bibitem{Galashin} P.~Galashin, \emph{Critical varieties in the Grassmannian}, Comm.\ Math.\
+  Phys.\ \textbf{401} (2023), no.~3, 3277--3333; arXiv:2102.13339v2.  Every locator cited here
+  is the numbering of arXiv v2.
+\bibitem{GalashinTNN} P.~Galashin, \emph{Totally nonnegative critical varieties}, Int.\ Math.\
+  Res.\ Not.\ IMRN \textbf{2024}, no.~5, 3649--3689; arXiv:2110.08548v2.  Every locator cited
+  here is the numbering of arXiv v2.
+\bibitem{MullerSpeyer} G.~Muller and D.~E.~Speyer, \emph{The twist for positroid varieties}, Proc.\ Lond.\
+  Math.\ Soc.\ (3) \textbf{115} (2017), no.~5, 1014--1071; arXiv:1606.08383v1.  The numbered
+  results cited here are those of arXiv v1.
+\end{thebibliography}
+
+\end{document}
+
+Disclosure of internal dependencies (transitive review debt): this paper rests on 2 results from 1 companion paper of the same program that has not received external mathematical review: \texttt{conj43\_loopless\_homeomorphism:CLH-1, conj43\_loopless\_homeomorphism:CLH-7}. The dependency is cited, not re-proved, here; its own status is stated in the companion paper.
+
+
