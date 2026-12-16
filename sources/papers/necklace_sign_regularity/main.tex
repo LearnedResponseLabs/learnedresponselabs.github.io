@@ -1,0 +1,873 @@
+\documentclass[11pt]{article}
+% claims-sync: status=AUTHOR_REVIEW manifest=CLAIMS.md
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{graphicx}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage[colorlinks=true,linkcolor=blue,citecolor=blue]{hyperref}
+\hypersetup{
+  pdftitle={Sign Regularity and Hall Conditions for Grassmann-Necklace Polynomials},
+  pdfauthor={Adam Guetz},
+  pdfsubject={External-review proof candidates on sign regularity and the critical-measurement differential},
+  pdfkeywords={positroids, Grassmann necklaces, sign regularity, critical varieties, GM-MDS}
+}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{remark}[theorem]{Remark}
+\newtheorem{example}[theorem]{Example}
+
+\DeclareMathOperator{\Gr}{Gr}
+\DeclareMathOperator{\Span}{Span}
+\DeclareMathOperator{\Meas}{Meas}
+\DeclareMathOperator{\rank}{rank}
+\DeclareMathOperator{\sgn}{sgn}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\ep}{\varepsilon}
+\newcommand{\Mf}{\mathcal{M}_f}
+\newcommand{\PaperDOI}{\href{https://doi.org/10.5281/zenodo.25216991}{\nolinkurl{10.5281/zenodo.25216991}}}
+\newcommand{\CLHDOI}{\href{https://doi.org/10.5281/zenodo.25250394}{\nolinkurl{10.5281/zenodo.25250394}}}
+\newcommand{\CertDOI}{\href{https://doi.org/10.5281/zenodo.21664478}{\nolinkurl{10.5281/zenodo.21664478}}}
+\newcommand{\CertSHA}{\texttt{3fcfbaad\allowbreak{}43f5196c\allowbreak{}
+5304bdb5\allowbreak{}7f407ea3\allowbreak{}94830cd4\allowbreak{}76b77805\allowbreak{}
+95882a3e\allowbreak{}f9a45529}}
+
+\title{Sign Regularity and Hall Conditions for\\
+Grassmann-Necklace Polynomials}
+\author{Adam Guetz\thanks{Learned Response Labs. External-review preprint;
+the headline results are proof candidates pending human mathematical review.
+See ``A note on process'' at the end of this document.}}
+\date{December 15, 2026 (v4)\\Preprint DOI: \PaperDOI}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Fix a loopless bounded affine permutation $f$ of rank $k$ on $[n]$ with Grassmann necklace $(I_r)_{r\in[n]}$. To
+strictly increasing real nodes $x_1<\dots<x_n$ attach the $k\times n$ coefficient matrix $C(x)$ whose $r$th column
+holds the coefficients of $P_r(X)=\prod_{p\in I_r\setminus\{r\}}(X-x_p)$, the polynomial whose roots are the nodes of
+the other labels in the necklace set $I_r$. We show that a maximal minor of $C(x)$ is nonzero exactly when its columns form a
+basis of the positroid of $f$, equivalently when the selected root sets satisfy Hall's condition, and that its sign is
+then constant throughout the ordered chamber and given explicitly. The support and the sign follow from Galashin's
+open-cell theorem for critical varieties \cite{Galashin} through an explicit change of coordinates, $x_p=\tan\theta_p$; an elementary
+necklace argument identifies the support with the Hall condition. Over any field and at any distinct nodes, we
+determine the span of the polynomials of each nonempty proper cyclic interval. It consists of the multiples of one explicit polynomial having total degree below $k$, and its dimension equals the rank of the interval. These interval ranks persist when the real nodes are reordered, although the full matroid can
+change. Hall's condition alone, without the necklace structure, does not give nonvanishing at ordered real nodes.
+A logically independent final part concerns the differential of Galashin's measurement map. After correcting
+a chart and gauge ambiguity, we record that at every real admissible tuple, collisions included, its kernel is exactly
+the span of the component shifts; this is a corollary of two results of a companion preprint \cite{GuetzGradient}
+that are pending external review.
+\end{abstract}
+
+\section{Introduction}\label{sec:intro}
+
+Fix a loopless bounded affine permutation $f$ of rank $k$ on $[n]$ and nodes $x_1,\dots,x_n$. To each label $r$
+attach the polynomial $P_r$ whose roots are the nodes of the other labels of the necklace set $I_r$ (defined below).
+The coefficient vectors of $P_1,\dots,P_n$ represent a matroid on $[n]$. Which parts of this matroid survive if the
+nodes are reordered? The answer has three parts, stated together below and derived in
+Sections~\ref{sec:setup}--\ref{sec:bridge}. At strictly increasing real nodes the matroid is the positroid of $f$, and
+every nonzero maximal minor has a sign that does not depend on the nodes (Corollaries~\ref{thm:main}
+and~\ref{thm:hall}). At pairwise distinct nodes, in any order and over any field, the polynomials of a nonempty proper cyclic interval span exactly those multiples of one explicit polynomial that have degree below $k$, so every cyclic interval keeps its rank
+(Proposition~\ref{prop:interval}). The rest of the matroid can change (Example~\ref{ex:unordered}).
+Appendix~\ref{sec:l1}, logically independent of the rest, treats the differential of Galashin's critical measurement
+map.
+
+\subsection*{Grassmann-necklace coefficient matrices}
+Let $f$ be a loopless bounded affine permutation of rank $k$ on $[n]$ in the sense of
+\cite[\S2.1, Def.~2.1]{Galashin} --- the notion introduced by Knutson--Lam--Speyer
+\cite{KnutsonLamSpeyer}, equivalent to Postnikov's decorated permutations
+\cite[Def.~13.3, Thm.~17.1]{Postnikov} --- and
+let $(I_r)_{r\in[n]}$ be its Grassmann necklace, with $J_r:=I_r\setminus\{r\}$, so $|J_r|=k-1$ and
+$r\notin J_r$ (we follow Galashin's conventions \cite[\S1.5]{Galashin}). To a tuple of strict ordered
+real nodes $x_1<\dots<x_n$ we associate the polynomials
+\[
+   P_r(X)=\prod_{p\in J_r}(X-x_p)\in W:=\{\text{polynomials of degree}\le k-1\},\qquad \dim W=k,
+\]
+and the $k\times n$ \emph{coefficient matrix} $C(x)$ whose $r$th column is the coordinate vector of
+$P_r$ in the monomial basis $1,X,\dots,X^{k-1}$. Its maximal minors are the $\binom{n}{k}$ Pl\"ucker
+coordinates $\Delta_Q(C(x))$, $Q\in\binom{[n]}{k}$.
+
+For $\theta_p=\arctan x_p$, let $H(\theta)$ be the Fourier-coefficient matrix of the curve
+$\gamma_{f,\theta}$ of \cite[Def.~1.15, eq.~(1.6)]{Galashin}; by \cite[Thm.~1.17]{Galashin} its row span is
+the critical measurement $\Meas_f(\theta)$. Section~\ref{sec:bridge} derives
+\[
+   H(\theta)=C(x)D(\theta)
+\]
+for an invertible diagonal matrix $D(\theta)$. (In the circle coordinate, and up to a change of basis,
+this Fourier matrix is Galashin's own matrix of elementary symmetric functions of the parameters
+\cite[\S6.2]{Galashin}.)  Thus the maximal minors of $C(x)$ have, up to the
+explicit column factors in $D(\theta)$, the same support as the Pl\"ucker coordinates of
+$\Meas_f(\theta)$.  That support is governed by the \emph{positroid} $\Mf$ of $f$: the matroid on $[n]$
+whose bases are the $k$-subsets $B$ satisfying the Gale/necklace inequalities against $(I_r)$
+\cite{Postnikov,Oh}.
+
+\subsection*{The statements}
+The result splits into two statements with different external inputs, and we keep them apart
+deliberately. The first --- the sign-regularity statement itself --- is a corollary of Galashin's
+Theorem~1.17. The second identifies the resulting support combinatorially, by an elementary argument with
+the necklace; no coding theory is used.
+
+\begin{corollary}[{of \cite[Thm.~1.17]{Galashin}}: positroid support and ordered-real sign regularity]\label{thm:main}
+Let $f$ be loopless of rank $k$ on $[n]$ with Grassmann necklace $(I_r)$, $J_r=I_r\setminus\{r\}$. For
+\emph{every} strict ordered real tuple $x_1<\dots<x_n$ and every $Q\in\binom{[n]}{k}$,
+\[
+   \Delta_Q\bigl(C(x)\bigr)\neq 0 \quad\Longleftrightarrow\quad Q\ \text{is a basis of the positroid }\Mf,
+\]
+and for such $Q$ the sign of $\Delta_Q(C(x))$ is independent of the tuple: with the rows of $C(x)$
+indexed by the increasing powers $1,X,\dots,X^{k-1}$, $\sgn\Delta_Q(C(x))=\prod_{r\in Q}\ep_r$, where
+$\ep_r\in\{\pm1\}$ is Galashin's sign \textup{(\S\ref{sec:setup})}. Thus each maximal minor is either identically zero or \emph{sign-definite}
+on the whole ordered chamber.
+\end{corollary}
+
+\begin{corollary}[{of Corollary~\ref{thm:main}}: Hall identification of the support]\label{thm:hall}
+Under the same hypotheses, $Q$ is a basis of $\Mf$ if and only if $Q$ is Hall-valid
+\textup{(Definition~\ref{def:hall})}. Consequently the nonzero maximal minors of $C(x)$ are exactly those
+indexed by the Hall-valid selections.
+\end{corollary}
+
+Equivalently, the family of deleted-minor determinants built from the necklace-source polynomials is
+\emph{ordered-real sign-regular}.\footnote{We use this phrase in the literal sense that \emph{each}
+maximal minor keeps a fixed sign (or is identically zero) throughout the ordered chamber
+$x_1<\dots<x_n$. This is a per-minor statement, and differs from the classical notion of a
+\emph{sign-regular} matrix, where all minors of a common order are required to share one sign.} This is
+uniform in the rank $k$: the proof does not depend on $k$
+beyond the standing conventions. Two features are worth emphasizing.
+
+First, the matroid is \emph{constant across the whole ordered chamber} --- no strict ordered tuple lands
+on a degeneration where an extra minor vanishes; in Galashin's terms, every ordered tuple is measured into
+the same open cell. This is what upgrades ``nonzero for generic $x$''
+(which is all that GM-MDS gives on its own) to ``nonzero and sign-definite for \emph{every} ordered
+$x$''. Second, the \emph{source} (necklace) structure of the root sets is essential and not cosmetic:
+for arbitrary Hall-nonzero root sets the analogous determinant is sign-\emph{indefinite} on the ordered
+chamber (\S\ref{sec:necessity}).
+
+Reordering the nodes keeps part of this structure. A \emph{cyclic interval} is a set $[a,b]=\{a,a+1,\dots,b\}$ of
+consecutive labels mod $n$; we write $<_a$ for the order $a<_a a+1<_a\dots<_a a-1$ and $r(A)$ for the rank of $A$ in
+$\Mf$. Write $W_{<m}\subseteq W$ for the polynomials of degree less than $m$.
+
+\begin{proposition}[the polynomials of a cyclic interval]\label{prop:interval}
+Let $\mathbb K$ be a field, let $x_1,\dots,x_n\in\mathbb K$ be pairwise distinct (in any order), and form
+$P_r$ and $W$ over $\mathbb K$ as in \S\ref{sec:setup}. Let $A=[a,b]$ be a cyclic interval with
+$\emptyset\ne A\ne[n]$, let $B=[n]\setminus A=[b+1,a-1]$, and put
+\[
+   D_A(X)=\prod_{p\in I_a\setminus A}(X-x_p),\qquad D_B(X)=\prod_{p\in I_{b+1}\setminus B}(X-x_p),\qquad
+   U_A=\operatorname{span}\{P_r:r\in A\}.
+\]
+Then
+\[
+   U_A=D_A\cdot W_{<r(A)}\qquad\text{and}\qquad U_A\cap U_B=D_AD_B\cdot W_{<\lambda(A)},\qquad
+   \lambda(A)=r(A)+r(B)-k .
+\]
+In particular every cyclic interval has the same rank in the column matroid of $C(x)$ as in $\Mf$.
+\end{proposition}
+
+The proposition uses neither Galashin's theorem nor the ordering (\S\ref{sec:interval}). What the ordering adds, by
+Corollary~\ref{thm:main}, is the rest of the matroid and the signs, and it is needed:
+
+\begin{example}[distinct nodes out of order]\label{ex:unordered}
+Take the top cell of $\Gr(3,6)$, $\bar f(r)=r+3$, so $J_r=\{r+1,r+2\}$ (mod $6$) and $\Mf$ is the uniform
+matroid, and take the distinct nodes $x=(1,6,2,5,3,4)$, not in increasing order. Then
+\[
+   P_6=X^2-7X+6,\qquad P_2=X^2-7X+10,\qquad P_4=X^2-7X+12
+\]
+span a space of dimension $2$, so the basis $\{2,4,6\}$ of $\Mf$ is lost, while every cyclic interval keeps
+its rank by Proposition~\ref{prop:interval}. Example~\ref{ex:counter} below relaxes the necklace and keeps
+the ordering; this example keeps the necklace and relaxes the ordering.
+\end{example}
+
+\subsection*{Sources, and what is added}\label{rem:source}
+The main statements are corollaries, labelled with their sources. The aim of this paper is to make two
+correspondences explicit: Galashin's boundary measurement formula read as a statement about the signs of coefficient
+determinants, and the gradient structure of a companion preprint read as the differential of the critical measurement
+map. Corollary~\ref{thm:main} is Galashin's boundary measurement formula for critical varieties
+\cite[Thm.~1.17]{Galashin} read in the real coordinate $x=\tan\theta$; the constancy of the support and of the signs on
+the open cell is his. What is added is the dictionary --- the elementary identity~\eqref{eq:HCD}, the
+factorization~\eqref{eq:factor} and Lemma~\ref{lem:admissible}, which together carry the whole ordered chamber into the
+domain of that theorem --- and the explicit sign $\prod_{r\in Q}\ep_r$. Its external inputs are
+\cite[Thm.~1.17, Def.~1.6/1.8/1.16, Prop.~4.2, \S1.5]{Galashin}.
+
+Corollary~\ref{thm:hall} adds only Oh's Gale description of the bases of $\Mf$ \cite[Thm.~6]{Oh}: a $k$-subset that
+is not a basis has a Hall defect on its intersection with a single cyclic interval. One direction is the common-root
+count; the other combines Oh's description with Lemma~\ref{lem:persist}, by which the labels of $I_a$ outside a cyclic
+interval starting at $a$ stay in the necklace along it. We have not found this identification stated in the
+literature. The Hall condition is the support condition of the GM-MDS theorem \cite[Conj.~1.3 and Thm.~1.7]{Lovett}
+(conjectured by Dau, Song and Yuen \cite{DauSongYuen}; see also \cite{YildizHassibi}), which for Hall-valid root sets
+gives nonvanishing at generic nodes; for necklace root sets Corollary~\ref{thm:hall} reaches the same support without
+it, and Corollary~\ref{thm:main} gives nonvanishing, with a fixed sign, at every ordered tuple. No coding-theoretic
+input is used. Proposition~\ref{prop:interval} rests on the same lemma and a triangular evaluation. None of these three
+statements uses the companion paper, and the arguments are uniform in $k$.
+
+Example~\ref{ex:counter} gives an exact Hall-valid family outside the necklace setting whose determinant vanishes at one
+strict ordered tuple and changes sign on the ordered chamber, showing that Hall-validity alone is not enough;
+Remark~\ref{rem:counter-scope} shows that the elementary necklace constraint $r\notin J_r$ does not repair this.
+
+Appendix~\ref{sec:l1} corrects the chart and gauge in the differential of Galashin's critical measurement map.
+Corollary~\ref{thm:l1} there, pointwise local immersion at every real admissible tuple including collisions, follows from
+the gradient identity and Hessian-kernel computation of the companion preprint \cite{GuetzGradient}, which are pending
+external review, by differentiating once. What the appendix adds is the check that the differentiation is legitimate at
+a collision: the intrinsic map is regular there by \cite[Prop.~5.1]{Galashin} and takes its values in the open cell,
+and no coefficient frame is used. Conjecture~4.3 of \cite{Galashin} asserts that $\Meas_f$ is a homeomorphism onto the
+open critical variety $\mathrm{Crit}_f^{>0}$; the companion preprint \cite{GuetzGradient} presents a proof candidate for
+this, for every loopless $f$, by the convex-gradient route (external review pending).
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[>=Stealth, node distance=6mm and 7mm,
+  box/.style={draw, rounded corners=2pt, inner sep=4pt, align=center},
+  lab/.style={font=\footnotesize, align=center}]
+ \node[box] (N) {$(I_r)_{r\in[n]}$\\[1pt]{\footnotesize necklace}};
+ \node[box, right=of N] (P) {$P_r(X)=\prod_{p\in J_r}(X-x_p)$\\[1pt]{\footnotesize roots: the rest of $I_r$}};
+ \node[box, right=of P] (C) {$C(x)$\\[1pt]{\footnotesize coefficients}};
+ \node[box, below=10mm of P] (M) {$\Meas_f(\theta)\in\Pi_f^{>0}$, the row span of $H(\theta)$};
+ \node[box, below=8mm of M] (C1) {Corollary~\ref{thm:main}: $\Delta_Q(C(x))\neq0\iff Q$ is a basis of $\Mf$,\\ with sign $\prod_{r\in Q}\ep_r$ on the whole chamber $x_1<\dots<x_n$};
+ \node[box, below=8mm of C1] (C2) {Corollary~\ref{thm:hall}: $Q$ is a basis of $\Mf\iff Q$ is Hall-valid};
+ \draw[->] (N) -- (P);
+ \draw[->] (P) -- (C);
+ \draw[->] (C.south) |- node[lab, right, pos=0.3] {$x_p=\tan\theta_p$, $H(\theta)=C(x)D(\theta)$\\ \cite[Thm.~1.17; Def.~1.8, Prop.~4.2]{Galashin}} (M.east);
+ \draw[->] (M) -- (C1);
+ \draw[->] (C1) -- node[lab, right] {necklace argument with Oh\textquoteright s Gale description \cite[Thm.~6]{Oh}} (C2);
+\end{tikzpicture}
+\caption{The dependency split in the sign-regularity corollary. Galashin's open-cell theorem, read through the elementary Vieta/Fourier factorization, gives positroid support and fixed sign on the whole ordered chamber. An elementary argument with the necklace identifies that support with the Hall-valid selections, the support condition of GM--MDS, which is not used.}
+\label{fig:nsr-bridge}
+\end{figure}
+\section{Setup}\label{sec:setup}
+
+\subsection{Grassmann necklaces and the positroid}
+We use the necklace conventions of \cite[\S1.5]{Galashin} (equivalently \cite{Postnikov,Oh}). For a
+loopless bounded affine permutation $f$ of rank $k$ on $[n]$, the Grassmann necklace $(I_r)_{r\in[n]}$ is
+a sequence of $k$-subsets with $I_{r+1}=(I_r\setminus\{r\})\cup\{f(r)\}$ (indices mod $n$), and
+$J_r:=I_r\setminus\{r\}$ has size $k-1$ with $r\notin J_r$. Following \cite[(1.5)]{Galashin} put
+\[
+   \ep_r:=(-1)^{\#\{p\in[n]\,:\,\bar f(p)\le p< r\}}\in\{\pm1\}.
+\]
+The positroid $\Mf$ is the matroid on $[n]$ whose bases are the $k$-subsets $B$ that are
+$\ge$ each $I_r$ in the shifted cyclic (Gale) order based at $r$, for all $r$ \cite{Postnikov,Oh}. All
+Pl\"ucker coordinates of a point of the open positive cell $\Pi_f^{>0}\subseteq\Gr_{\ge0}(k,n)$ indexed
+by a basis of $\Mf$ are strictly positive, and all others vanish.
+
+\subsection{The coefficient matrix and the moment curve}
+Let $W$ be the space of real polynomials of degree $\le k-1$, with monomial basis $1,X,\dots,X^{k-1}$,
+and let $C(x)$ be the $k\times n$ matrix whose column $r$ is the coordinate vector of $P_r$. The dual
+space $W^*$ contains the \emph{moment / rational normal curve} $v(x):=(1,x,\dots,x^{k-1})$, and
+$P_r(x)=\langle P_r,v(x)\rangle$. Because $k-1$ distinct points $v(x_p)$ span a hyperplane of $W^*$, the
+line $[P_r]\in\mathbb P(W)$ is the point dual to $\mathrm{span}\{v(x_p):p\in J_r\}$. In particular
+$\Delta_Q(C(x))$ is a polynomial in $x_1,\dots,x_n$; its vanishing loci are what
+Corollary~\ref{thm:main} controls.
+
+\begin{definition}[Hall-valid selections]\label{def:hall}
+A selection $Q\in\binom{[n]}{k}$ is \emph{Hall-valid} (for the necklace $(J_r)$) if
+\[
+   |T|+\Bigl|\bigcap_{r\in T}J_r\Bigr|\ \le\ k \qquad\text{for every nonempty }T\subseteq Q.
+\]
+\end{definition}
+This is the MDS condition of Dau, Song and Yuen \cite{DauSongYuen}, the support condition of the GM-MDS
+theorem \cite{Lovett,YildizHassibi}, for the root sets $(J_r)_{r\in Q}$: it fails exactly when some sub-collection of the $P_r$, $r\in T$, is forced to be
+linearly dependent by sharing too many common roots.
+
+Cyclic intervals, the orders $<_a$ and the ranks $r(A)$ are as in Section~\ref{sec:intro}.
+
+\begin{lemma}[forced roots on a cyclic interval]\label{lem:persist}
+Let $A=[a,b]$ be a cyclic interval with $\emptyset\ne A\ne[n]$. Then $I_a\setminus A\subseteq J_r$ for every
+$r\in A$, and $|I_a\cap A|=r(A)$.
+\end{lemma}
+\begin{proof}
+Passing from $I_r$ to $I_{r+1}$ removes only the label $r$. Stepping from $a$ to $r\in A$ therefore removes
+only labels of $[a,r-1]\subseteq A$, so every $p\in I_a\setminus A$ lies in $I_r$; since $p\notin A$ and
+$r\in A$, $p\ne r$, so $p\in J_r$. For the rank: $I_a$ is the lexicographically minimal basis of $\Mf$ in
+the order $<_a$ \cite[Lem.~16.3]{Postnikov}, that is, the basis built greedily along $<_a$, and a greedy
+basis meets every initial segment of the order in a maximal independent subset of that segment. The
+initial segments of $<_a$ are the cyclic intervals starting at $a$.
+\end{proof}
+
+\section{The dictionary, and proofs of Corollaries~\ref{thm:main} and~\ref{thm:hall} and Proposition~\ref{prop:interval}}\label{sec:bridge}
+
+\subsection{From Vieta coefficients to Galashin's curve}
+Galashin's curve is $\gamma_r(t)=\ep_r\prod_{p\in J_r}\sin(t-\theta_p)$
+(\cite[Def.~1.15, eq.~(1.6)]{Galashin}). Substitute $x_p=\tan\theta_p$ with
+$\theta_p\in(-\tfrac\pi2,\tfrac\pi2)$; the elementary identity
+\[
+   \sin(t-\theta_p)=\cos\theta_p\,\cos t\,(\tan t-x_p)
+\]
+gives, with $X=\tan t$ and $d:=k-1$,
+\begin{equation}\label{eq:HCD}
+   \gamma_r(t)=\ep_r\Bigl(\textstyle\prod_{p\in J_r}\cos\theta_p\Bigr)\,(\cos t)^{d}\,P_r(\tan t)
+             =\ep_r\Bigl(\textstyle\prod_{p\in J_r}\cos\theta_p\Bigr)\sum_{j=0}^{d}c_{j,r}\,(\sin t)^{j}(\cos t)^{d-j},
+\end{equation}
+where $c_{j,r}$ are the coefficients of $P_r$. The $d+1=k$ functions $(\sin t)^j(\cos t)^{d-j}$ are
+linearly independent (divide by $(\cos t)^d$ to get $1,\tan t,\dots,\tan^d t$), so in that common basis
+the Fourier-coefficient matrix of $(\gamma_r)$ is
+\begin{equation}\label{eq:factor}
+   H(\theta)=C(x)\,D(\theta),\qquad D(\theta)=\operatorname{diag}\Bigl(\ep_r\textstyle\prod_{p\in J_r}\cos\theta_p\Bigr)_{r\in[n]}.
+\end{equation}
+Every cosine is positive on $(-\tfrac\pi2,\tfrac\pi2)$, so $D(\theta)$ is invertible; $C(x)$ and
+$H(\theta)$ therefore have the \emph{same column matroid}, and $\Delta_Q(H(\theta))=\Delta_Q(C(x))\prod_{r\in
+Q}\bigl(\ep_r\prod_{p\in J_r}\cos\theta_p\bigr)$, where the scalar factor has sign $\prod_{r\in Q}\ep_r$ and
+strictly positive absolute value $\prod_{r\in Q}\prod_{p\in J_r}\cos\theta_p$.
+
+The Fourier matrix itself is Galashin's: in the circle coordinate $t_p=e^{i\theta_p}$ and the exponential
+basis he writes its entries, up to column scales and signs, as elementary symmetric functions of the
+$t_q^2$, $q\in J_r$, and shows that its rows form a basis of the measured point
+\cite[\S6.2, Prop.~6.8]{Galashin}. The factorization~\eqref{eq:factor} is that description after a change
+of basis of the trigonometric polynomials and the real change of coordinate $x_p=\tan\theta_p$, in which
+the nodes are ordered on the real line and the signs can be read off.
+
+\subsection{Every ordered tuple is generic \texorpdfstring{$f$}{f}-admissible}
+\begin{lemma}\label{lem:admissible}
+For every strict ordered real tuple $x_1<\dots<x_n$, the angles $\theta_p=\arctan(x_p)$ form a generic
+$f$-admissible tuple in the sense of \cite[Def.~1.6, Def.~1.16]{Galashin}, for \emph{every} loopless $f$.
+\end{lemma}
+\begin{proof}
+The $\theta_p$ are distinct and all lie in the open interval $(-\tfrac\pi2,\tfrac\pi2)$ of length $\pi$;
+distinct points of an interval of length $\pi$ are pairwise noncongruent modulo $\pi$, which is
+genericity (\cite[Def.~1.16]{Galashin}). For admissibility (\cite[Def.~1.6]{Galashin}) it suffices that
+$\theta_p<\theta_q<\theta_p+\pi$ whenever $p<q$ form an $f$-crossing; but $p<q\Rightarrow x_p<x_q
+\Rightarrow\theta_p<\theta_q$, and $\theta_q<\tfrac\pi2<\theta_p+\pi$ since $\theta_p>-\tfrac\pi2$. Both
+hold for \emph{all} $p<q$, a fortiori for crossings.
+\end{proof}
+
+\subsection{Positroid support and the proof}
+\begin{proof}[Proof of Corollary~\ref{thm:main}]
+By Lemma~\ref{lem:admissible} and \cite[Thm.~1.17]{Galashin}, for every ordered tuple the span
+$\Span(\gamma_{f,\theta})$ has dimension $k$ and equals $\Meas_f(\theta)$, a point of
+$\Gr_{\ge0}(k,n)$; by \cite[Def.~1.8 and Prop.~4.2]{Galashin} this point lies in the \emph{open}
+positive positroid cell $\Pi_f^{>0}$. On the open cell the matroid is exactly $\Mf$: the Pl\"ucker
+coordinate $\Delta_Q$ is strictly positive when $Q$ is a basis of $\Mf$ and zero otherwise
+\cite[eq.~(2.6)]{Galashin}. By~\eqref{eq:factor} the column matroid
+of $C(x)$ equals that of $H(\theta)=\Meas_f(\theta)$, namely $\Mf$; hence for \emph{every} ordered tuple
+\begin{equation}\label{eq:support}
+   \Delta_Q(C(x))\neq0\iff Q\text{ is a basis of }\Mf.
+\end{equation}
+Because this holds at every ordered $x$ with a fixed matroid, each $\Delta_Q(C(x))$ is either identically
+nonvanishing (basis) or identically zero (non-basis) on the connected chamber; the nonzero ones therefore
+have a constant sign there. The rows of $H(\theta)$ are a basis of a point of $\Pi_f^{>0}$, so its nonzero
+maximal minors share one sign $\sigma(x)$, and by the scalar factor after~\eqref{eq:factor},
+$\sgn\Delta_Q(C(x))=\sigma(x)\prod_{r\in Q}\ep_r$ for every basis $Q$.
+
+It remains to see that $\sigma(x)=+1$, which we check on the basis $I_1=\{s_1<\dots<s_k\}$. Let $V$ be the
+Vandermonde matrix with rows $(1,x_{s_i},\dots,x_{s_i}^{k-1})$, so that $\det V=\prod_{i<i'}(x_{s_{i'}}-x_{s_i})>0$
+and $V\,C(x)[:,I_1]=\bigl(P_{s_j}(x_{s_i})\bigr)_{i,j}$. For $i>j$, Lemma~\ref{lem:persist} with $A=[1,s_j]$
+gives $s_i\in J_{s_j}$, so this matrix is upper triangular, with diagonal entries
+$P_s(x_s)=\prod_{p\in J_s}(x_s-x_p)$, $s\in I_1$. The sign of $P_s(x_s)$ is $(-1)^{k-1-m_s}$, where $m_s$ is the
+number of labels of $J_s$ below $s$. Passing from $I_r$ to $I_{r+1}$ removes $r$ and adds $f(r)$ mod $n$; a label
+$q<s$ is removed at step $q$ and can return only at a step $r\in[q,s-1]$ with $f(r)=q+n$, that is, with
+$\bar f(r)=q\le r$. So the labels of $J_s$ below $s$ are the $\bar f(r)$ with $r<s$ and $\bar f(r)\le r$, and
+$(-1)^{m_s}=\ep_s$. Hence $\sgn\Delta_{I_1}(C(x))=\prod_{s\in I_1}(-1)^{k-1}\ep_s=\prod_{s\in I_1}\ep_s$, as
+$k(k-1)$ is even, and $\sigma(x)=+1$. An exhaustive exact check over all loopless $f$ with $n\le7$, at three
+ordered integer tuples for each $n$, agrees: every basis minor has the sign $\prod_{r\in Q}\ep_r$ and every
+other minor vanishes.
+\end{proof}
+
+\begin{proof}[Proof of Corollary~\ref{thm:hall}]
+If $Q$ has a Hall defect
+$|T|+|\bigcap_{r\in T}J_r|>k$ for some $T\subseteq Q$, then the $|T|$ polynomials $\{P_r:r\in T\}$ all lie
+in the space of degree-$\le k-1$ polynomials divisible by $\prod_{p\in\bigcap_{r\in T}J_r}(X-x_p)$, of
+dimension $k-|\bigcap J_r|<|T|$; they are dependent, so $\Delta_Q(C(x))\equiv0$ and, by~\eqref{eq:support},
+$Q$ is not a basis. This direction is elementary and uses no external input.
+
+Conversely, suppose $Q$ is not a basis. By Oh's theorem \cite[Thm.~6]{Oh} there is a label $a$ with
+$Q\not\ge_a I_a$ in the Gale order based at $a$: writing $Q=\{q_1<_a\dots<_a q_k\}$ and
+$I_a=\{s_1<_a\dots<_a s_k\}$, some $i$ has $q_i<_a s_i$. Let $A=[a,q_i]$. Then $|Q\cap A|\ge i$ and
+$|I_a\cap A|\le i-1$; in particular $A\ne[n]$. Put $T=Q\cap A\ne\emptyset$. By Lemma~\ref{lem:persist}
+every $J_r$ with $r\in T$ contains $I_a\setminus A$, which has $k-|I_a\cap A|\ge k-i+1$ elements, so
+\[
+   |T|+\Bigl|\bigcap_{r\in T}J_r\Bigr|\ \ge\ i+(k-i+1)\ >\ k,
+\]
+a Hall defect. Hence Hall-valid $\iff$ basis of $\Mf$, which with~\eqref{eq:support} is the assertion.
+\end{proof}
+
+\subsection{The polynomials of a cyclic interval}\label{sec:interval}
+The proof of Corollary~\ref{thm:hall} shows a little more: every $k$-subset that is not a basis has a Hall defect on its
+intersection with one cyclic interval. The same lemma gives Proposition~\ref{prop:interval}, on the spans of the
+polynomials indexed by a cyclic interval.
+
+\begin{proof}[Proof of Proposition~\ref{prop:interval}]
+Write $I_a\cap A=\{s_1<_a\dots<_a s_m\}$, so $m=r(A)$ by Lemma~\ref{lem:persist}. For $i>j$ the label
+$s_i$ is not removed on the way from $a$ to $s_j$, so $s_i\in J_{s_j}$ (as in the proof of
+Lemma~\ref{lem:persist}) and $P_{s_j}(x_{s_i})=0$; and $P_{s_i}(x_{s_i})=\prod_{p\in J_{s_i}}(x_{s_i}-x_p)\ne0$
+because $s_i\notin J_{s_i}$ and the nodes are distinct. The matrix $\bigl(P_{s_j}(x_{s_i})\bigr)_{i,j}$ is
+therefore triangular with nonzero diagonal, so $P_{s_1},\dots,P_{s_m}$ are independent and
+$\dim U_A\ge r(A)$. By Lemma~\ref{lem:persist} every $P_r$, $r\in A$, is divisible by $D_A$, of degree
+$k-r(A)$, so $U_A\subseteq D_A\cdot W_{<r(A)}$, a space of dimension $r(A)$; hence equality. The same
+evaluation along all of $I_a$ shows that $P_r$, $r\in I_a$, are $k$ independent polynomials, so the $P_r$
+span $W$ and $U_A+U_B=W$. The roots of $D_A$ lie in $B$ and those of $D_B$ in $A$, so the two are coprime,
+and $U_A\cap U_B\subseteq D_AD_B\cdot W_{<\lambda(A)}$; its dimension is
+$r(A)+r(B)-\dim(U_A+U_B)=\lambda(A)$, so again the inclusion is an equality.
+\end{proof}
+
+Thus the polynomials on either side of a cut $A\mid B$ share exactly the multiples of the fixed
+polynomial $D_AD_B$ by polynomials of degree less than $\lambda(A)$, where $\lambda(A)$ is the
+connectivity of $A$ in $\Mf$; the necklace supplies the fixed factor, and the nodes its roots. The
+proposition uses neither Galashin's theorem nor the ordering. Since a point of $\Gr(k,n)$ lies in the open
+positroid variety $\Pi_f^\circ$ exactly when its cyclic interval ranks are those of $\Mf$ (equivalently, its
+Grassmann necklace is $(I_r)$; \cite{KnutsonLamSpeyer}), the row span of $C(x)$ lies in $\Pi_f^\circ$ at any
+distinct complex nodes. Over $\mathbb C$, Galashin's Theorem~6.2 and Proposition~5.1 \cite{Galashin} give the
+same membership for the span of his complex curve at nondegenerate parameters; the argument here is
+elementary and works over any field. What the ordering adds, by Corollary~\ref{thm:main},
+is the rest of the matroid and the signs; Example~\ref{ex:unordered} shows that it is needed.
+
+\section{The Hall condition alone is insufficient}\label{sec:necessity}
+
+Corollary~\ref{thm:hall} identifies the support of $C(x)$ with the Hall-valid selections, but only because
+the root sets are the necklace sets $J_r$ of a loopless $f$. Hall-validity by itself does \emph{not}
+imply ordered-real nonvanishing, let alone a fixed sign.
+
+\begin{example}\label{ex:counter}
+Take $k=3$, $n=6$, and the (non-necklace) root sets $R_1=\{1,6\}$, $R_2=\{2,5\}$, $R_3=\{3,4\}$, each of
+size $k-1=2$. The single $3\times3$ coefficient determinant $\det C$ (columns $R_1,R_2,R_3$, in the
+monomial basis $1,X,X^2$) is Hall-nonzero, yet it \emph{vanishes} at the strict ordered point $x_i=i$ and
+equals $-96$ at $x_i=i^2$. At $x=(1,2,3,4,5,6+e)$ it equals $-2e$, so $e=\pm1/10$ gives values of opposite
+sign inside the ordered chamber. Hence there is no fixed-sign / nonvanishing statement for arbitrary
+ordered root sets: Hall-nonzero (GM-MDS generic) nonvanishing does not imply ordered-real pointwise
+nonvanishing, let alone a fixed sign.
+\end{example}
+
+What rescues the necklace case is precisely the positive-positroid support of \S\ref{sec:bridge}: it is a
+constant-matroid statement across the whole chamber, available only because the $J_r$ arise from a
+loopless $f$ and $\arctan$ maps every ordered tuple into Galashin's open cell (Lemma~\ref{lem:admissible}).
+There is no such rigidity for ad hoc root sets, and Example~\ref{ex:counter} exhibits the resulting
+sign change.
+
+\begin{remark}[Self-exclusion is not enough]\label{rem:counter-scope}
+In Example~\ref{ex:counter} the family $R_1=\{1,6\}$ violates the most elementary necklace constraint
+$r\notin J_r$. That constraint does not restore a fixed sign. Reorder the same root sets as
+$R_1=\{2,5\}$, $R_2=\{3,4\}$, $R_3=\{1,6\}$: the family is still Hall-valid, and now $r\notin R_r$ for
+every $r$. The reordering is a cyclic, hence even, permutation of the columns, so the determinant is the
+same polynomial: it equals $-2e$ at $x=(1,2,3,4,5,6+e)$ and changes sign inside the ordered chamber.
+Neither Hall-validity nor self-exclusion is therefore enough; Corollary~\ref{thm:main} uses the full
+necklace structure of a loopless $f$, through Galashin's open-cell theorem.
+\end{remark}
+
+\appendix
+\setcounter{theorem}{0}
+\renewcommand{\thetheorem}{A.\arabic{theorem}}
+\renewcommand{\theHtheorem}{A.\arabic{theorem}}
+\section{The differential of the critical measurement map}\label{sec:l1}
+
+This appendix is logically independent of Corollaries~\ref{thm:main} and~\ref{thm:hall}. Its result,
+Corollary~\ref{thm:l1}, is that $\Meas_f$ is a local immersion modulo its component-shift gauge at
+\emph{every} real $f$-admissible angle tuple, including every admissible collision. Let $G_f^x$ be the crossing graph
+of $f$ \cite{Galashin} and $c_f$ the number of its components; a component shift adds a common constant to the angles
+of the labels of one component.
+
+\begin{corollary}[{of the companion's gradient identity and Hessian-kernel computation \cite{GuetzGradient}}: pointwise local immersion on every real admissible stratum]\label{thm:l1}
+Let $f$ be loopless.  At every real $f$-admissible angle tuple, including every admissible collision,
+\[
+   \ker d\Meas_f
+   =\Span\{\mathbf1_C:C\text{ a component of }G_f^x\}
+   \quad\text{in angle velocities},
+   \qquad \rank d\Meas_f=n-c_f.
+\]
+Equivalently, on any finite tan chart, in the node velocities
+of~\eqref{eq:gauged-differential},
+\[
+   \ker d\Meas_f
+   =\Span\{(1+x^2)\mathbf1_C:C\text{ a component of }G_f^x\}.
+\]
+In particular the differential is injective on a gauge slice fixing one angle per component.  The
+statement is uniform in $k$ and pointwise, not merely generic or restricted to the strict chamber.
+\end{corollary}
+
+The corollary is a consequence of the convex-gradient structure of the companion paper \cite{GuetzGradient}: there
+the identity $R_f\circ\Meas_f=\nabla\Psi_f$ is proved on the whole admissible locus, and the Hessian of $\Psi_f$ is
+shown to have exactly the component shifts as its kernel, so differentiating the identity once gives the kernel of
+$d\Meas_f$ (\S\ref{sec:l1gradient}). Two further points are needed to read that consequence correctly: the gauge in the
+coordinate one actually computes in (\S\ref{sec:l1legs}), and the observation that at a collision the differential
+must be taken intrinsically, since the ordinary coefficient matrix can drop rank (\S\ref{sec:collision}). Ordinary
+coefficient frames at a collision are discussed in \S\ref{sec:frames}, and a closed-form identity in the circle
+coordinate in \S\ref{sec:circle}; neither is used in the proof.
+
+\subsection{The gauge in the real chart}\label{sec:l1legs}
+Keep the real coordinate $x_p=\tan\theta_p$ and put
+\[
+   d_r(\theta)=\ep_r\prod_{p\in J_r}\cos\theta_p,
+   \qquad H_r(\theta)=d_r(\theta)P_r.
+\]
+By~\eqref{eq:factor}, the coefficient matrix of the actual Fourier columns is $H(\theta)=C(x)D(\theta)$,
+not $C(x)$ itself.  Let $h_p=\dot\theta_p$ and $\delta_p=\dot x_p=(1+x_p^2)h_p$.  Then
+\begin{equation}\label{eq:gauged-differential}
+ \dot P_r=-\sum_{p\in J_r}\delta_p\frac{P_r}{X-x_p},
+ \qquad
+ \lambda_r:=\frac{\dot d_r}{d_r}
+ =-\sum_{p\in J_r}\frac{x_p\delta_p}{1+x_p^2},
+ \qquad
+ \dot H_r=d_r(\dot P_r+\lambda_rP_r).
+\end{equation}
+Since $H(\theta)$ has rank $k$ on the strict chamber, the tangent to
+$\Meas_f=\operatorname{rowspan}H(\theta)$ vanishes if and only if there is
+one linear operator $T$ on $W$ such that
+\begin{equation}\label{eq:gauged-kernel}
+   T(P_r)=\dot P_r+\lambda_rP_r\qquad\text{for every }r.
+\end{equation}
+The equation without $\lambda_r$ is a different, unscaled problem: for example
+$\delta_p\equiv1$ always solves it through $T=-d/dX$, although a common translation of the tan nodes is
+not a measurement symmetry.  In the actual angle gauge, Galashin's component shifts are
+\begin{equation}\label{eq:shift-charts}
+   h=\mathbf1_C,\qquad
+   \delta=(1+x^2)\mathbf1_C.
+\end{equation}
+For the global shift, direct substitution in~\eqref{eq:gauged-kernel} gives the common operator
+\[
+   T_mF=mXF-(1+X^2)F',\qquad m=k-1,
+\]
+whose apparent degree-$(m+1)$ term cancels.  Componentwise shifts are precisely the gauge directions of
+Galashin's source chamber \cite[eq.~(4.3)]{Galashin}.
+
+\begin{remark}[relation to Corollary~\ref{thm:main}]\label{rem:dleg}
+Corollary~\ref{thm:main} guarantees that every maximal minor of $C(x)$ indexed by a basis of $\Mf$ is
+nonzero and sign-definite throughout the ordered chamber, uniformly in $k$. That is exactly the input an
+elimination argument in the $x$-coordinates would need in order to solve~\eqref{eq:gauged-kernel} minor by
+minor. We do not pursue that route: the companion's gradient identity, differentiated in
+\S\ref{sec:l1gradient}, reaches the same conclusion in one step, uniformly in $k$, and additionally covers
+the collision strata, where the ordered chamber hypothesis is unavailable. Corollary~\ref{thm:main} is
+therefore recorded as a separate reading of Galashin's theorem, not as a lemma consumed below.
+\end{remark}
+
+\subsection{The intrinsic differential at an admissible collision}\label{sec:collision}
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[>=Stealth, node distance=6mm,
+  box/.style={draw, rounded corners=2pt, inner sep=4pt, align=center},
+  lab/.style={font=\footnotesize, align=center}]
+ \node[box] (T) {admissible collision: $\theta_p=\theta_q$, with $\{p,q\}$ not a crossing edge};
+ \node[box, dashed, below left=9mm and -22mm of T] (L1) {coefficient frame $H(\theta)$};
+ \node[box, dashed, below=of L1] (L2) {may lose rank:\\ no longer a local chart};
+ \node[box, below right=9mm and -22mm of T] (R1) {$\Meas_f$ is regular \cite[Prop.~5.1]{Galashin}};
+ \node[box, below=of R1] (R2) {$\Meas_f(\theta)\in\Pi_f^{>0}$ \cite[Def.~1.8, Prop.~4.2]{Galashin}};
+ \node[box, below=of R2] (R3) {differentiate the gradient identity\\ $R_f\circ\Meas_f=G_f$ \cite{GuetzGradient}};
+ \node[box, anchor=north] (K) at ([yshift=-8mm]R3.south -| T) {at every real admissible tuple:\\ $\ker d\Meas_f=\Span\{\mathbf 1_C: C\text{ a component of }G_f^x\}$,\quad $\rank d\Meas_f=n-c_f$};
+ \draw[->, dashed] (T) -- (L1);
+ \draw[->, dashed] (L1) -- (L2);
+ \draw[->] (T) -- (R1);
+ \draw[->] (R1) -- (R2);
+ \draw[->] (R2) -- (R3);
+ \draw[->] (R3) -- node[lab, right] {Hessian kernel \cite{GuetzGradient}} (R3 |- K.north);
+\end{tikzpicture}
+\caption{Why the collision argument is intrinsic. At a collision the ordinary coefficient frame can lose rank, and then it no longer defines a local chart of the Grassmannian. Galashin's regular measurement map, whose values at real admissible tuples lie in the open positroid cell, keeps the logarithmic necklace observable valid, so the companion's gradient identity computes the true differential and its component-shift kernel.}
+\label{fig:nsr-collision}
+\end{figure}
+
+An $f$-admissible tuple may have $\theta_p=\theta_q$ for a \emph{noncrossing} pair $\{p,q\}$. Such tuples
+are not generic in the sense of \cite[Def.~1.16]{Galashin}, and they are where the coefficient chart of
+\S\ref{sec:l1legs} can fail. At an admissible collision the Fourier coefficient matrix $H(\theta)$ of
+\eqref{eq:factor} \emph{can lose rank}. It continues to represent the measurement on the
+$f$-nondegenerate locus \cite[Def.~6.1, Cor.~6.3]{Galashin}; at the $f$-degenerate tuples the span of the
+curve has dimension less than $k$, as Galashin notes at the start of \cite[\S6.3]{Galashin}. For
+example, take $\bar f=(3,1,5,2,4)$ of rank $3$ and $x=(0,1,2,2,4)$. The only colliding pair, $\{3,4\}$, is
+an alignment \cite[\S2.1, Fig.~5]{Galashin}, so the tuple is admissible and $f$-nondegenerate. The
+minor $\Delta_{124}(C(x))=-4$, so $H(\theta)=C(x)D(\theta)$ has rank three and its row span is the
+measurement. The column scaling $D(\theta)$ preserves rank but not, in general, the row span: here
+$\Delta_{125}(C(x))=2$, whereas $\Delta_{124}(H(\theta))$ and $\Delta_{125}(H(\theta))$ are both positive,
+and the rows of $C(x)$ and $H(\theta)$ together span a space of dimension five. Remark~\ref{rem:collapsed-frame} gives a collision at which the frame loses rank. To cover all admissible tuples at once, we differentiate the
+regular measurement map itself. Its existence is already part of Galashin's construction, and no
+coefficient chart is used.
+
+Galashin's map is defined on a gauge slice, so we first normalize. For each component $C$ of the crossing graph
+$G_f^x$ fix an anchor label $\mathrm{anchor}(C)\in C$. An ambient angle tuple $\theta$ is
+sent to the slice point
+\[
+   t_p=e^{i(\theta_p-\theta_{\mathrm{anchor}(C)})},\qquad p\in C,
+\]
+which differs from $(e^{i\theta_p})_p$ by a component shift. The map $\theta\mapsto t$ is smooth, constant
+exactly along component shifts, and carries admissible tuples to admissible tuples, since admissibility
+constrains only crossing pairs, which lie in one component. Since $\Meas_f$ is invariant under component shifts
+\cite[discussion immediately before (4.3)]{Galashin}, the measurement of $\theta$ is the measurement of $t$; if the normalized
+coordinate of \cite[eq.~(5.2)]{Galashin} is a different label of $C$, the two normalizations differ by a
+component shift.
+
+\begin{proposition}[{\cite[Prop.~5.1]{Galashin}}]\label{prop:regular-meas}
+There is a unique \emph{regular} map $\Meas_f\colon\Theta_f^{\circ}\to\Pi_f^{\circ}$ with
+$\Meas_f(t)=\Meas_G(\mathrm{wt}_t)$ in $\Gr(k,n)$ for every $G\in\mathcal G_{\mathrm{red}}(f)$ and every
+$t\in\Theta_f^{\circ}$ at which $\Meas_G$ is defined.
+\end{proposition}
+
+Here $\Theta_f^{\circ}$ is the gauge-fixed admissible locus of \cite[eq.~(5.2)]{Galashin}, one coordinate
+normalized per crossing component. Proposition~\ref{prop:regular-meas} is exactly what is missing from
+\S\ref{sec:l1legs}: $\Meas_f$ is regular on all of $\Theta_f^{\circ}$, collisions included, so, composed with
+the normalization above, $d(\Meas_f)_\theta$ exists at every admissible ambient tuple as a map on ambient
+velocities, without any choice of coefficient frame.
+Combined with the gauge invariance of $\Meas_f$ under component shifts, injectivity of that differential
+on $\Theta_f^{\circ}$ is equivalent to the kernel statement of Corollary~\ref{thm:l1}.
+
+Open-cell membership at a collision does not need Theorem~\ref{thm:confluent}. At a real admissible
+tuple, collisions included, every interior edge weight of a reduced graph is strictly positive
+\cite[Prop.~4.2]{Galashin}, so $\Meas_f(\theta)$ is a boundary measurement with positive weights and lies
+in the \emph{open} positive cell $\Pi_f^{>0}$, as the definition of the critical cell records
+\cite[Def.~1.8]{Galashin}; by \cite[Lem.~5.13]{Galashin} it is the value at $t_p=e^{i\theta_p}$ of the map
+of Proposition~\ref{prop:regular-meas}, whose target is the open positroid variety $\Pi_f^{\circ}$, on
+which every necklace Pl\"ucker coordinate is nonzero \cite[eq.~(2.4)]{Galashin}. This is what keeps the
+observable $R_f$ of \S\ref{sec:l1gradient} smooth there. Galashin's confluent basis theorem
+(Theorem~\ref{thm:confluent} in \S\ref{sec:frames}) supplies the value of $\Meas_f$ at the collision, which need not equal
+the row span of $H(\theta)$; it serves only Remark~\ref{rem:collapsed-frame}, as the comparison chart for the finite
+checks.
+
+\subsection{Pointwise all-admissible rigidity from the gradient spine}\label{sec:l1gradient}
+We now use the companion convex-gradient analysis \cite{GuetzGradient}; the three facts below are its
+results, restated.  Its observable is constructed
+from the regular left twist, nonzero necklace Pl\"ucker coordinates, logarithms of their absolute values,
+and fixed linear differences.  For the directed crossing graph let $B$ be its vertex--edge incidence
+matrix and let
+$\alpha_e=\theta_q-\theta_p\in(0,\pi)$ for $e=(p,q)$, with the usual affine lift across the cut.  There is
+a smooth observable $R_f$ on the open positroid cell such that
+\begin{equation}\label{eq:gradient-observable}
+ R_f\circ\Meas_f=G_f,\qquad
+ dG_f=B\operatorname{diag}(\cot\alpha_e)B^{\mathsf T}.
+\end{equation}
+Moreover, the directed crossing edges partition into edge-disjoint winding-one cycles, each of length at
+least three.  Finally, if positive angles on such a cycle sum to $\pi$ and real numbers $d_i$ sum to
+zero, then
+\begin{equation}\label{eq:cot-cycle}
+   \sum_i\cot(\alpha_i)d_i^2\ge0,
+\end{equation}
+with equality only when all $d_i=0$.  The last inequality is the elementary weighted
+Cauchy--Schwarz/cotangent-cycle lemma; the winding-one statement supplies exactly its hypotheses.
+
+Version~3 of the companion proves that the identity holds at admissible collisions
+\cite[Prop.~9 and its last paragraph]{GuetzGradient}. For
+the derivative we need it as an identity of smooth functions near a collision, which holds for three
+separate reasons which it is worth keeping apart.
+
+First, the \emph{target} stays in the domain of $R_f$: $X=\Meas_f(\theta)$ lies in the open positroid
+cell at every admissible tuple (\S\ref{sec:collision}; \cite[Prop.~4.2, Def.~1.8, Lem.~5.13]{Galashin}),
+so the left twist and the necklace Pl\"ucker coordinates remain regular and nonzero there.
+
+Second, the \emph{formula} acquires no vanishing factor. The crossing-only necklace exponents, part of the
+row-difference proposition of the companion paper \cite{GuetzGradient}, say that, on necklace rows, every noncrossing pair has exponent zero while
+a directed crossing $p\to q$ contributes $-\mathbf1_{r\in(s_p,s_q]}$: a pair in neither Mis class nor the
+crossing class is absent from \cite[Prop.~5.12, eq.~(5.8)]{Galashin} outright, while the two Mis supports
+are empty on necklace rows. An admissible collision is necessarily between noncrossing labels, so the
+bracket it kills is not merely a common factor to be cancelled after specialization --- it does not occur
+in the necklace expression at all. Every crossing bracket still has absolute value $2\sin\alpha_e>0$.
+Hence both sides of \eqref{eq:gradient-observable} are smooth functions of the angles near the collision:
+the logarithms involved are logarithms of absolute values of nonvanishing quantities, which are smooth
+but not regular functions in the algebraic sense. The identity holds at the generic admissible tuples.
+These are dense in the open set of admissible ambient tuples, whose non-generic points lie on a locally finite
+family of hyperplanes $\theta_p-\theta_q\in\pi\mathbb Z$, so by continuity it holds on a whole neighbourhood of the
+collision in that ambient set, and it may be differentiated there; no rank-semicontinuity argument is used.
+The extension is made among ambient tuples, before normalizing: density of generic tuples in the ambient set
+does not by itself give their density in a gauge slice.
+
+Third, the \emph{source} differential exists: by Proposition~\ref{prop:regular-meas} the map $\Meas_f$ is
+regular on $\Theta_f^{\circ}$, collisions included, so differentiating \eqref{eq:gradient-observable} is
+legitimate and no velocity is lost. No coefficient frame is chosen at any point.
+
+\begin{proof}[Proof of Corollary~\ref{thm:l1}]
+Let $h$ be an angle velocity in the kernel of the intrinsic differential, which exists at every point of
+$\Theta_f^{\circ}$ by Proposition~\ref{prop:regular-meas}; on the strict locus it is the
+same differential represented by \eqref{eq:gauged-differential}--\eqref{eq:gauged-kernel}.  Since $R_f$
+is smooth at the resulting open-cell point, differentiating~\eqref{eq:gradient-observable} gives
+\[
+   0=B\operatorname{diag}(\cot\alpha_e)B^{\mathsf T}h.
+\]
+The rest is the companion's computation of the kernel of $B\operatorname{diag}(\cot\alpha_e)B^{\mathsf T}$
+\cite{GuetzGradient}, which we repeat. Taking the quadratic form and using the edge-disjoint winding-one
+partition yields
+\[
+ 0=\sum_{\text{cycles }Z}\ \sum_{e=(p,q)\in Z}
+     \cot(\alpha_e)(h_q-h_p)^2.
+\]
+On each lifted cycle the positive gaps $\alpha_e$ telescope to $\pi$, while the differences
+$h_q-h_p$ telescope to zero.  Equation~\eqref{eq:cot-cycle} makes every cycle sum nonnegative and says
+that equality forces $h_q=h_p$ on every edge of that cycle.  Since their total is zero, this holds on
+every crossing edge, so $h$ is constant on each connected component.  Conversely those component
+constants are exactly Galashin's source-gauge shifts.  Thus the kernel equality holds; its dimension is
+$c_f$, giving rank $n-c_f$.  The tan-coordinate statement follows from
+$\dot x_p=(1+x_p^2)h_p$.
+\end{proof}
+
+\begin{remark}[dependencies]\label{rem:gaps}
+Corollary~\ref{thm:l1} applies at every real admissible tuple, including admissible collisions, and is
+logically independent of Corollaries~\ref{thm:main} and~\ref{thm:hall}. Its external inputs are
+Galashin's Proposition~\ref{prop:regular-meas} and his construction of the critical cell
+\cite[Def.~1.8, Prop.~4.2, Lem.~5.13]{Galashin}. Its inputs from the companion paper
+\cite{GuetzGradient} are the gradient observable and identity~\eqref{eq:gradient-observable}, with the
+crossing-only necklace exponents and the row-difference identity behind them, and the kernel of the
+Hessian, with the winding-one partition and the cotangent-cycle inequality behind it; the corollary is
+these results differentiated once. They are proof candidates whose external review is still pending.
+Nothing in \S\ref{sec:collision} beyond Proposition~\ref{prop:regular-meas} and the open-cell membership is
+used, and nothing in \S\ref{sec:frames}: Theorem~\ref{thm:confluent} and Remark~\ref{rem:collapsed-frame} serve the
+finite illustration only, not the proof.
+
+The corollary does \emph{not} claim that every ordinary coefficient frame is regular at a collision --- and
+indeed $H(\theta)$ need not be. What is claimed is that no such presentation singularity can create an
+excess kernel, because the differential being computed is the intrinsic one.
+\end{remark}
+
+\subsection{Ordinary coefficient frames at a collision}\label{sec:frames}
+Galashin's confluent basis theorem gives the value of $\Meas_f$ at an $f$-degenerate tuple.
+
+\begin{theorem}[{\cite[Thm.~6.9]{Galashin}}]\label{thm:confluent}
+Let $f$ be loopless and let $t\in\Theta_f^{\circ}$. For $r\in[n]$ let
+$m_r=\#\{q\in J_r: v_q=v_r\}$ be the multiplicity with which $(t-v_r)$ divides $\Gamma_r$, and set
+$u^{(r)}_{f,t}=\Gamma^{(m_r)}_{f,t}(v_r)\big|_{\operatorname{supp}_f(r)}$. Then for each $r$ the vectors
+$\{u^{(p)}_{f,t}: p\in I_r\}$ form a basis of $\Meas_f(t)$.
+\end{theorem}
+
+Galashin's printed proof of Theorem~6.9 is one sentence: it says the proof is obtained by
+modifying the details of \cite[Proof of Thm.~6.1]{GalashinIsing} in a straightforward fashion,
+rather than writing out that modification. We use Theorem~\ref{thm:confluent} as a published
+input and claim no independent replacement proof.
+
+Theorem~\ref{thm:confluent} evaluates $\Meas_f$ at a fixed degenerate tuple, and does not by itself
+produce a frame varying differentiably in the ambient angle variables: the integer $m_r$ jumps as the
+collision pattern changes, so the formula for $u^{(r)}$ is discontinuous across the collision stratum.
+It is therefore natural to look for a normalized coefficient chart that is regular at the collision. That
+is not necessary, and we do not use one: the differential we need is the intrinsic one of
+\S\ref{sec:collision}.
+
+\begin{remark}[a bad presentation, and finite checks of it]\label{rem:collapsed-frame}
+It is worth recording concretely what happens if one ignores Proposition~\ref{prop:regular-meas} and
+works with a coefficient frame instead. Working in $t_p=e^{i\theta_p}$ with $B_r(t)=F(t)[:,I_r]$, one may
+form the normalized chart $A_r(t)=\operatorname{adj}(B_r(t))F(t)/\det B_r(t)$, reducing each entry as a
+rational function in the \emph{independent} variables $t_1,\dots,t_n$ \emph{before} any coordinates are
+set equal. Reducing before specializing keeps the ambient variables, so the chart can be differentiated in
+directions transverse to the collision stratum; imposing $\theta_p=\theta_q$ first leaves a function on
+the stratum only. For $\bar f=(3,5,2,1,4)$ of rank $3$ at $\tan(\theta/2)=(1/5,2/5,3/5,2/5,4/5)$, an
+admissible collision of the labels carrying $2/5$: all five necklace bases give a chart regular at the
+collision and agreeing with the normalized Theorem~\ref{thm:confluent} basis, the realified Jacobian is
+$12\times5$ of rank $4$ with kernel $\Span\{(1,1,1,1,1)\}$, and the transverse split velocity
+$h=(0,1,0,-1,0)$ has nonzero image.
+
+The ordinary frame fails at the same point, and an exact computation shows how. In the real chart
+$x=\tan\theta$ of \S\ref{sec:l1legs} the coefficient matrix $C(x)$ has rank $2<3$ there, so its row span
+is not a point of $\Gr(3,5)$ and \eqref{eq:gauged-kernel} no longer characterizes the kernel of
+$d\Meas_f$. The linear system \eqref{eq:gauged-kernel} in the joint unknowns $(T,\delta)$ has a
+$4$-dimensional solution space at the collision, against $1$ at the strict ordered tuple
+$x=(-5,-2,1,4,7)$ and at the four nearby tuples that move the colliding parameters to $2/5+\varepsilon$
+(label $2$) and $2/5-\varepsilon$ (label $4$), $\varepsilon\in\{\pm1/100,\pm1/50\}$. The excess is not a
+velocity: at the collision three of the four dimensions vary $T$ alone, on a complement of the column
+span of $C(x)$, and at all of these points the projection of the solution space to the node velocities
+$\delta$ is the line spanned by $(1+x^2)\mathbf 1$, the kernel of Corollary~\ref{thm:l1}. At this collision the rank drop of the frame therefore appears as
+non-uniqueness of $T$, not as a larger kernel: the count $4$ is not the dimension of a kernel of
+$d\Meas_f$.
+
+Separately, an exact census checks the reduced chart, not the collapsed system, at $10{,}503$ collision witnesses
+for the loopless $f$ on $[n]$, $2\le n\le6$, without coloops; every witness passed. Through $n=4$ the check covers every admissible lift and ordering, and for $n=5,6$ it uses one canonical witness per partition. Aggregate counts and the empty failure list are archived under DOI
+\CertDOI. The census is a \emph{finite} observation. It does not rule out exceptional points inside a
+positive-dimensional stratum, for cells with coloops, or for larger $n$, and consequently no uniform statement about
+the regularity of $A_r$ is claimed or used. Corollary~\ref{thm:l1} rests on Proposition~\ref{prop:regular-meas}, not
+on this chart.
+\end{remark}
+
+\subsection{The circle chart and the anchor identity}\label{sec:circle}
+The following identity is not used in the proof of Corollary~\ref{thm:l1}; we record it because it
+identifies, in closed form, exactly which projective vector fields solve the gauged
+equation~\eqref{eq:gauged-kernel} on a single necklace step, and because the natural coordinate for that
+computation is the circle coordinate rather than the tangent coordinate of \S\ref{sec:l1legs}.
+Write
+\[
+   z_p=e^{2i\theta_p}=\frac{1+ix_p}{1-ix_p},
+   \qquad Q_r(Z)=\prod_{p\in J_r}(Z-z_p),
+\]
+Up to the common $t$-basis factor, the $r$th Fourier
+column is $a_rQ_r$ (this is Galashin's Fourier basis \cite[\S6.2]{Galashin}), where
+\[
+   a_r=\ep_r(2i)^{-(k-1)}\prod_{p\in J_r}e^{-i\theta_p}.
+\]
+Since $\dot z_p=2iz_ph_p$ and $\dot a_r/a_r=-i\sum_{p\in J_r}h_p$, multiplication of the differentiated
+column by $i/a_r$ gives the gauged row formula
+\begin{equation}\label{eq:circle-gauged}
+   R_r=\left(\sum_{p\in J_r}h_p\right)Q_r
+       +2\sum_{p\in J_r}z_ph_p\frac{Q_r}{Z-z_p}.
+\end{equation}
+Thus the equation $TQ_r=R_r$ linearizes the gauged measurement differential in the $z$-chart.  The identity
+\[
+   (1+x^2)\frac{dz}{dx}=2iz
+\]
+shows explicitly that $\dot z\propto z$ and $\dot x\propto1+x^2$ are the same angle translation.
+
+Now restrict attention to angle velocities induced by an infinitesimal projective field on the circle,
+\[
+   v(z)=\alpha+\beta z+\gamma z^2,
+   \qquad h_p=\frac{v(z_p)}{2z_p},
+\]
+which is the class of velocities for which the derivative part of~\eqref{eq:circle-gauged} is one
+first-order operator common to all columns.
+For $Q=\prod_{p\in J}(Z-z_p)$, direct polynomial division in~\eqref{eq:circle-gauged} gives
+\begin{equation}\label{eq:rii-full}
+ R_Q=v(Z)Q'(Z)-(k-1)\gamma ZQ(Z)
+ +\frac{\alpha S^-_J-\gamma S^+_J-(k-1)\beta}{2}\,Q(Z),
+ \qquad S^\pm_J=\sum_{p\in J}z_p^{\pm1}.
+\end{equation}
+The first two terms are $T_0Q$ for the first-order operator $T_0F=vF'-(k-1)\gamma ZF$, the same for every
+column; the last is $c_rQ_r$, with a scalar $c_r=\tfrac12(\alpha S^-_{J_r}-\gamma S^+_{J_r}-(k-1)\beta)$ that
+depends on the column. A common first-order part is not yet a common linear operator. A linear operator $T$
+with $TQ_r=R_r$ for every $r$ exists exactly when $S=T-T_0$ satisfies $SQ_r=c_rQ_r$ for every $r$, and this
+forces $c_r$ to be constant on each connected component of the column matroid of $(Q_r)$, which is $\Mf$ at a
+generic admissible tuple: if $Q_{r_1},\dots,Q_{r_m}$ form a circuit, their dependence
+$\sum_i\mu_iQ_{r_i}=0$ is unique up to scale and has every $\mu_i\ne0$, and applying $S$ gives the dependence
+$\sum_i\mu_ic_{r_i}Q_{r_i}=0$, which must be a multiple of it, so $c_{r_1}=\dots=c_{r_m}$; two elements of one
+connected component lie on a common circuit. Conversely, constants on the components define $S$, since the
+spans of the components form a direct sum equal to $W$. So even an arbitrary residual operator gives nothing
+new: when $\Mf$ is connected, a common operator exists exactly when
+\begin{equation}\label{eq:rii-anchor}
+   E_r:\qquad \alpha S^-_{J_r}-\gamma S^+_{J_r}=d
+\end{equation}
+is independent of $r$, and then $T=T_0+c$ for the common value $c$.  If a necklace step replaces $b$ by $a$, subtracting consecutive equations gives
+\[
+   E_{r+1}-E_r=-\frac{(z_a-z_b)\,(\alpha+\gamma z_az_b)}{z_az_b},
+\]
+a nonzero node-difference times $\alpha+\gamma z_az_b$.  Hence two necklace steps with distinct anchor
+products $z_az_b$ force $\alpha=\gamma=0$, leaving $v(z)=\beta z$ and $h_p=\beta/2$: a genuine component
+angle shift. This is a closed-form rigidity statement for projective velocities when $\Mf$ is connected,
+but it is conditional on the existence of two distinct anchor products, and it says nothing at a
+collision. Corollary~\ref{thm:l1} supersedes it in both respects.
+
+\section*{A note on process}
+Learned Response Labs is a research collaboration between the author and AI systems. The proofs,
+text, software, atlases, and other artifacts of this program were primarily generated
+by AI coding harnesses (OpenAI Codex and Anthropic Claude Code) operating adversarially: results were reviewed in multi-model audits, each system checking work produced by the other. The author designed and directed the research program
+--- the choice of problems, the harness and adversarial-audit architecture, and the cross-domain
+references that shaped it. \par Before release, the author reviews each paper in
+a \emph{reading edition}, which sets every formal statement beside what checks it (a frozen
+Lean statement or a pinned exact certificate) and every step without one beside its source.
+An item is marked checked once it is confirmed to say what the paper says, and a mark lapses
+whenever either text changes. A release goes out only when every item carries a current
+mark, and it ships the edition's receipt, which records for each item who checked it and
+when, the versions of the texts it was checked against, and whether its proof was also read.
+\par The decision to circulate this document, and the judgment that the process behind
+it makes the results worth a referee's time, are the author's; the mathematics itself awaits
+external verification, which is exactly what this document requests. Accordingly, the headline
+results are offered as \emph{proof candidates pending external review}, and no claim
+in this document should be treated as established until that review has occurred. This external-review
+preprint is prepared for public circulation; it is not yet an arXiv version.
+
+\begin{thebibliography}{9}
+\bibitem{Galashin} P.~Galashin, \emph{Critical varieties in the Grassmannian}, Comm.\ Math.\ Phys.\
+  \textbf{401} (2023), 3277--3333; arXiv:2102.13339v2. (All numbered results cited here are those of
+  arXiv~v2.)
+\bibitem{GalashinIsing} P.~Galashin, \emph{A formula for boundary correlations of the critical
+  Ising model}, Probab.\ Theory Related Fields \textbf{182} (2022), no.~1--2, 615--640;
+  arXiv:2010.13345.
+\bibitem{Lovett} S.~Lovett, \emph{MDS matrices over small fields: A proof of the GM-MDS conjecture},
+  Proc.\ FOCS 2018, 194--199; arXiv:1803.02523v2. Published as \emph{Sparse MDS matrices over small
+  fields: a proof of the GM-MDS conjecture}, SIAM J.\ Comput.\ \textbf{50} (2021), 1248--1262. (The
+  numbered results cited here are those of arXiv~v2; Theorem 1.2 was added at v2.)
+\bibitem{DauSongYuen} S.~H.~Dau, W.~Song, and C.~Yuen, \emph{On the existence of MDS codes over small
+  fields with constrained generator matrices}, Proc.\ IEEE Int.\ Symp.\ Inform.\ Theory (ISIT) 2014,
+  1787--1791; arXiv:1401.3807.
+\bibitem{YildizHassibi} H.~Yildiz and B.~Hassibi, \emph{Optimum linear codes with support-constrained
+  generator matrices over small fields}, IEEE Trans.\ Inform.\ Theory \textbf{65} (2019), 7868--7875.
+\bibitem{Postnikov} A.~Postnikov, \emph{Total positivity, Grassmannians, and networks}, arXiv:math/0609764.
+\bibitem{KnutsonLamSpeyer} A.~Knutson, T.~Lam, and D.~E.~Speyer, \emph{Positroid varieties:
+  juggling and geometry}, Compos.\ Math.\ \textbf{149} (2013), no.~10, 1710--1752.
+\bibitem{Oh} S.~Oh, \emph{Positroids and Schubert matroids}, J.\ Combin.\ Theory Ser.\ A 118 (2011);
+  arXiv:0803.1018.
+\bibitem{GuetzGradient} A.~Guetz, \emph{Galashin's Conjecture~4.3 via a convex gradient}, companion
+  preprint, version~4, December 15, 2026, DOI \CLHDOI. (Earlier versions carry other titles; the numbered
+  results cited here are those of versions~3 and~4.)
+\end{thebibliography}
+
+\end{document}
+
+Disclosure of internal dependencies (transitive review debt): this paper rests on 3 results from 1 companion paper of the same program that has not received external mathematical review: \texttt{conj43\_loopless\_homeomorphism:CLH-2, conj43\_loopless\_homeomorphism:CLH-3, conj43\_loopless\_homeomorphism:CLH-5}. The dependency is cited, not re-proved, here; its own status is stated in the companion paper.
+
