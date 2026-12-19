@@ -1,0 +1,2922 @@
+\documentclass[11pt]{amsart}
+\usepackage[T1]{fontenc}
+\def\DoNotLoadEpstopdf{}
+\usepackage{lmodern,amsmath,amssymb,amsthm,booktabs,tikz}
+\usetikzlibrary{arrows.meta,calc}
+\usepackage[expansion=false]{microtype}
+\usepackage[letterpaper,margin=1.09in,top=1.12in,bottom=1.07in,headheight=14pt]{geometry}
+\usepackage{placeins}
+\definecolor{sea}{HTML}{134B5E}
+\definecolor{copper}{HTML}{913F21}
+\usepackage[colorlinks=true,linkcolor=sea,citecolor=sea,urlcolor=sea,bookmarksdepth=2]{hyperref}
+\usepackage{bookmark}
+% Supply Unicode for scalable mathematical delimiters and operators.
+\ifdefined\pdfglyphtounicode
+\begingroup
+\def\mathsizes#1#2{%
+  \pdfglyphtounicode{#1big}{#2}\pdfglyphtounicode{#1Big}{#2}%
+  \pdfglyphtounicode{#1bigg}{#2}\pdfglyphtounicode{#1Bigg}{#2}}
+\def\mathopsizes#1#2{\pdfglyphtounicode{#1display}{#2}\pdfglyphtounicode{#1text}{#2}}
+\mathsizes{parenleft}{0028}\mathsizes{parenright}{0029}
+\mathsizes{bracketleft}{005B}\mathsizes{bracketright}{005D}
+\mathsizes{braceleft}{007B}\mathsizes{braceright}{007D}
+\mathsizes{angbracketleft}{27E8}\mathsizes{angbracketright}{27E9}
+\mathsizes{floorleft}{230A}\mathsizes{floorright}{230B}
+\mathsizes{ceilingleft}{2308}\mathsizes{ceilingright}{2309}
+\mathsizes{radical}{221A}\mathsizes{slash}{002F}
+\mathopsizes{integral}{222B}\mathopsizes{summation}{2211}
+\mathopsizes{product}{220F}\mathopsizes{union}{22C3}
+\mathopsizes{logicaland}{22C0}\mathopsizes{circlemultiply}{2A02}
+\pdfglyphtounicode{vextendsingle}{007C}\pdfglyphtounicode{vextenddouble}{2016}
+\pdfglyphtounicode{hatwide}{005E}\pdfglyphtounicode{hatwider}{005E}
+\pdfglyphtounicode{tildewide}{007E}\pdfglyphtounicode{tildewider}{007E}
+\endgroup
+\fi
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{definition}
+\newtheorem{example}[theorem]{Example}
+\makeatletter
+\def\section{\@startsection{section}{1}\z@
+  {1.25\linespacing\@plus.4\linespacing}{.52\linespacing}%
+  {\normalfont\large\bfseries\color{sea}\raggedright}}
+\def\subsection{\@startsection{subsection}{2}\z@
+  {.85\linespacing\@plus.25\linespacing}{.26\linespacing}%
+  {\normalfont\bfseries\raggedright}}
+\def\subsubsection{\@startsection{subsubsection}{3}\z@
+  {.54\linespacing\@plus.3\linespacing}{-.5em}%
+  {\normalfont\itshape}}
+\makeatother
+\newcommand{\entryline}[2]{\noindent
+  \makebox[1.85em][l]{\color{copper}\textsf{\textbf{\ref*{#1}}}}%
+  \hyperref[#1]{#2}\nobreak\hspace{.55em}{\color{sea!42}\dotfill}\hspace{.55em}\pageref{#1}\par}
+\allowdisplaybreaks[1]
+\emergencystretch=1.25em
+\clubpenalty=6500
+\widowpenalty=6500
+\raggedbottom
+
+\newcommand{\R}{\mathbb R}
+\newcommand{\E}{\mathbb E}
+\newcommand{\PP}{\mathbb P}
+\newcommand{\ind}{\mathbf1}
+\newcommand{\KL}{D_{\rm KL}}
+\newcommand{\TV}{d_{\rm TV}}
+\newcommand{\ent}{\mathsf H}
+\newcommand{\dif}{\mathsf h}
+\newcommand{\mi}{\mathsf I}
+\newcommand{\calT}{\mathcal T}
+\newcommand{\calR}{\mathcal R}
+\newcommand{\dd}{\,\mathrm d}
+\newcommand{\Exp}{\operatorname{Exp}}
+\newcommand{\F}{\mathcal F}
+\newcommand{\J}{\mathcal J}
+\newcommand{\pos}[1]{(#1)_+}
+\definecolor{deep}{HTML}{184661}
+\definecolor{rust}{HTML}{AB431F}
+\definecolor{pine}{HTML}{126A61}
+\definecolor{fog}{HTML}{EDF3F5}
+\newcommand{\panel}[1]{{\color{deep}\sffamily\bfseries #1}}
+\newcommand{\Q}{\mathsf Q}
+\newcommand{\law}{\mathsf P}
+\newcommand{\cats}{\operatorname{Cat}}
+\newcommand{\HH}{\widehat{\ent}}
+\newcommand{\II}{\widehat{\mi}}
+\newcommand{\evid}{\mathcal E}
+\newcommand{\cost}{\mathcal D}
+\newcommand{\go}{\mathcal G}
+\newcommand{\est}{\widehat\pi}
+\newcommand{\Nat}{\mathbb N}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\ex}{\mathcal X}
+\newcommand{\prob}[1]{\PP\{#1\}}
+\newcommand{\subt}[1]{\par\medskip\noindent\textbf{#1.}\enspace}
+\newcommand{\Palt}{\mathsf P}
+\newcommand{\cB}{\mathcal B}
+
+\hypersetup{pdftitle={Predicting splits on a line from a folded tree},pdfauthor={Adam Guetz}}
+\title[Predicting splits from a folded tree]{Predicting splits on a line from a folded tree}
+\author{Adam Guetz}
+\thanks{Learned Response Labs.}
+\date{December 19, 2026}
+\begin{document}
+
+\begin{abstract}
+Two observers watch a line of labels separate as the slope of a
+Luce ranking increases. One sees the line. The other sees its
+two halves folded together. Both keep only the first split of
+each interval. Can they tell whether they saw the same clocks?
+For groups of two layers, we give a test based on 66 comparisons
+in the folded tree, each predicting two comparisons on the line.
+At every population of at least $4{,}757$ labels, the chance of
+a false alarm is below $4.55\%$ conditional on the fold. The
+chance of a miss, averaged over the shared clocks, is below
+$4.59\%$. We obtain these bounds by counting how many local
+answers would have to change to reverse the decision.
+\end{abstract}
+\maketitle
+
+Suppose group 10 opens before group 11 on the fold. Predict that
+10 also opens first on the left arm of the line and on the right.
+Group 10 is farther from the center on both arms. The prediction
+therefore points left in one comparison and right in the other.
+A preference for one physical direction helps one guess and hurts
+the other.
+
+\begin{figure}[h]
+\centering
+\begin{tikzpicture}[x=1cm,y=.8cm,font=\small]
+\foreach \x/\label in {0/Left,7/Right}{
+ \node[anchor=west] at (\x,3.93) {\panel{\label\ arm in physical order}};
+ \draw[deep!40,thick] (\x+.04,3.15)--(\x+5.71,3.15);}
+\foreach \x/\v/\c in {1/10/pine,2.3/11/rust,10.38/11/rust,11.68/10/pine}{
+ \fill[\c!10,rounded corners] (\x-.56,2.68) rectangle (\x+.56,3.62);
+ \node[\c] at (\x,3.15){$\v$};}
+\foreach \x/\txt in {4.16/{to center},8.54/{to center}}{
+ \node[fill=white,inner sep=2.6pt,text=deep!90] at (\x,3.15){\txt};}
+\foreach \x/\y/\col in {1/5.02/pine,11.68/5.02/pine,2.3/7.66/rust,10.38/7.66/rust}
+ \draw[thick,\col!70,-{Stealth[length=4pt]}] (\y,1.35)--(\x,2.61);
+\foreach \x/\v/\c in {5.02/10/pine,7.66/11/rust}{
+ \fill[\c!10,rounded corners] (\x-.75,.34) rectangle (\x+.75,1.27);
+ \node[\c] at (\x,.8){$\v$};}
+\node at (6.34,.8){$\prec$};
+\node[anchor=east] at (4.0,.8){\panel{Fold}};
+\node[anchor=west] at (8.73,.8){two predictions};
+\end{tikzpicture}
+\caption{The same prediction in two directions. Follow the green
+arrows for group 10. A hit on one arm earns one point, whatever
+happens on the other arm. Each box stands for two layers.}
+\label{pairs:picture}
+\end{figure}
+
+Compare $10$ with $11$, then $28$ with $29$, and so on through
+$1180$ with $1181$. Count both hits when both guesses are right.
+\textbf{Reject independence at 77 or more hits out of 132.}
+Choose the rule before seeing the trees. Increasing the sample
+size changes the trees, but leaves these indices fixed.
+
+\medskip
+\noindent\textbf{How to read the result.} Section~\ref{sec-1} specifies
+the data and gives the test. Sections~\ref{sec-3}--\ref{sec-offset}
+derive its two error bounds. The appendices compare different
+ways of protecting a comparison and ask what becomes possible
+with much longer records.
+\clearpage
+
+\section{Two predictions per pair of groups}\label{sec-1}
+
+\subsection{The two observations}\label{pairs-s1}
+
+Take independent unit exponentials $E_1,\ldots,E_n$. Hold
+$y_i=\log E_i$ fixed while increasing the slope $d$ from zero.
+Rank $y_i+i d$ from smallest to largest, giving the smaller
+label precedence at a tie. At each $d$ this is a Luce ranking
+with rates $e^{-i d}$. A gap $j$ is \emph{clean} when all
+labels through $j$ precede all later labels. The signed threshold
+$b_j$ and the observed opening $B_j$ are
+\begin{equation}\label{pairs:open}
+ b_j=\max_{a\le j<c}\frac{y_a-y_c}{c-a},\qquad B_j=\max(0,b_j).
+\end{equation}
+Write $D_j=\max(B_j,B_{n-j})$ for the opening on the fold.
+For example, if the times on one arm of a group are $1,6$
+and on the other are $5,2$ in matching layer order, the fold
+opens at $5$. The two arm minima, $1$ and $2$, belong to
+different layers.
+
+A layer pairs gap $j$ with gap $n-j$. Keep $q=\lfloor(n-1)/4\rfloor$
+groups of two layers each, beginning at the outside. For group
+$i$ take $j\in\{2i-1,2i\}$ and form
+\[
+ L_i=\min_j B_j,\quad W_i=\min_j B_{n-j},\quad
+ Z_i=\min_j D_j.
+\]
+Thus both gaps must be clean in the \emph{same} layer to open the
+fold. The two observations are the minimum Cartesian trees $T,U$
+of the respective lists
+\[
+             A=(L_1,\ldots,L_q,W_q,\ldots,W_1),
+                 \qquad C=(Z_1,\ldots,Z_q).
+\]
+The root is the position of the earliest entry. Repeat on each
+side, preserving the list as inorder. Break ties by the earlier
+position \emph{in that list}, including on the physical right.
+Any priorities respecting ancestry recover the earliest entry in
+every interval. In particular, every adjacent comparison is known.
+
+Under $\Palt$ the observers use the same clocks. Under $\Q$ the
+two trees are independent with their actual marginal laws. In
+particular the ordinary observer uses one complete line. Shared
+clocks allow every pair of tree shapes at this width
+\cite[Theorem~4.1]{grouping}. Detection must rely on frequencies.
+
+\subsection{A test from two trees}
+At each chosen pair of adjacent groups, ask which group wins
+on the fold. Give one point on each arm where the same group
+wins. Write $H$ for the total. Each comparison uses the
+\emph{full} tree, including when more labels are available.
+
+\begin{theorem}[Separated comparisons]\label{offset:main}
+Fix 66 integer indices $i_1<\dots<i_{66}$ in advance. Suppose
+\[
+ i_1\ge10,\qquad i_{b+1}-i_b\ge18,\qquad n\ge 4i_{66}+37 .
+\]
+At width two ask the fold to predict the earlier of $i_b,i_b+1$ on
+each arm, using both full trees. For the
+total $H$ of the 132 hits,
+\[
+ \Q(H\ge77\mid U)<0.0454645,\qquad
+ \Palt(H<77)<0.0458577 .
+\]
+The first bound holds for every admissible folded tree and also
+with the folded times given. The second averages over shared clocks.
+In particular $i_b=10+18(b-1)$ works for every $n\ge4{,}757$.
+\end{theorem}
+
+The first bound lets the folded observer fix the predictions
+and ask for a false alarm guarantee for that particular record.
+The second does not promise the same power on every folded tree.
+For the stated spacing $4\cdot1180+37=4757$ is sufficient.
+Determining the least possible population remains open.
+
+\subsubsection*{Using the rule}
+For $n\ge4{,}757$ take $i=10,28,\ldots,1180$
+(Theorem~\ref{offset:main}). Fix the indices before observing the trees. In each tree number the nodes in the given inorder,
+starting at 1. Assign distinct priorities by visiting parents
+before children. Call the resulting vectors $a,z$ in list order.
+For each chosen $i$, form the three bits
+\[
+  \ind_{\{z_i<z_{i+1}\}},\qquad
+  \ind_{\{a_i<a_{i+1}\}},\qquad
+  \ind_{\{a_{2q+1-i}<a_{2q-i}\}} .
+\]
+For each of the last two, add one if it agrees with the first.
+
+For instance, 33 pairs scoring twice and 11 scoring once, with
+zeros on the others, just reach 77. A traversal giving each
+node its depth works as well. Adjacent nodes are comparable
+by ancestry, even though other pairs at equal depths need not
+be. This uses linear work and storage in $q$. At the smallest
+population $q=1189$ and the two input lengths are $2378$ and
+$1189$. The test needs no split times or rankings.
+
+\subsection{Where the evidence comes from}
+The same exponential draws have two possible roles. A draw
+can help a group win a comparison on one arm, and it can
+complete the pair of openings that wins on the fold. Under
+sharing the two ordinary answers will often agree with the fold
+together. Under independence a bias to the left in physical
+order cancels when we add the two hit probabilities. Neither
+argument gives 132 independent fair coin tosses.
+
+\begin{center}
+\renewcommand{\arraystretch}{1.2}
+\begin{tabular}{@{}clp{8.1cm}@{}}
+\toprule
+ & Quantity & Role in the proof\\
+\midrule
+\S\ref{sec-3} & One pair & Compute the advantage from four sites
+on each of two independent infinite arms.\\
+\S\ref{sec-4} & The sum & Compare the two score tails over
+independent copies, allowing adverse changes to local hits.\\
+\S\ref{sec-offset} & The margin & Couple these copies to disjoint
+pieces of the line. Charge a disturbance only if enough hits
+can change to cross the cutoff.\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+The location of the probes matters. In \cite{cuts} each observed
+gap in a sparse layout contains many possible sites for its
+first cut. Here every group uses just two layers and runs
+from a fixed end of the line. We can read the comparison of
+two adjacent groups wherever it occurs in the tree. The error
+bounds below use the finite clock law, without a limit in the
+number of probes or an independent exponential approximation
+for the gaps.
+
+\FloatBarrier
+\section{Four sites and a stationary calculation}\label{sec-3}
+
+We isolate the effect of sharing before estimating interference
+from exterior labels. Take two independent doubly infinite
+sequences of log clocks in physical order. Read the second in
+reverse to align the layers. Write $s$ for the running slope in
+the integrals below, reserving $d$ locally for distances.
+
+Equation~\eqref{pairs:open} makes sense on each bilateral arm.
+At any positive slope the expected number of inverted pairs
+across a given gap is at most $\sum_{d\ge1} d e^{-ds}<\infty$.
+At zero, infinitely many disjoint pairs give an inversion almost
+surely. Thus the maximum is attained and positive. Distinct
+edges have distinct positive slopes almost surely by continuity.
+An edge attaining the opening time at two different gaps would
+force an intermediate height to equal both endpoint heights at the
+crossing, another null event. This also proves distinctness of
+positive times in the finite experiment.
+
+\subsection{The first two cuts among four}\label{block-s6}\label{block:arm}
+
+Each trial compares two groups on each arm. Use $k$ layers per
+group, with $k=2$ in Theorem~\ref{offset:main}. We include the
+case $k=1$ for comparison in Appendix~\ref{sec-2}. The two groups
+occupy $2k$ consecutive
+sites on each arm. Let $D_0\in\{0,1,2\}$ count how many
+ordinary predictions from the fold are correct. Put
+\[
+ a_*=\PP\{\text{arms pick the same group}\},\qquad
+ b_*=\PP\{D_0=2\}.
+\]
+Here both arms are compared in layer order. If they
+disagree, exactly one is correct. Thus
+\begin{equation}\label{block:raw}
+ \E D_0=1+2b_*-a_*,\qquad
+ \E z^{1-D_0}=1+(z-1)a_*-(z-1/z)b_*
+ \quad(z\ge1).
+\end{equation}
+
+\subsubsection*{A sufficient order event}
+At width one, $a_*=b_*=2c(1-c)$, where $c$ is the
+probability that the first physical site beats the second.
+At width two write $\alpha_i$ for the probability that site
+$i$ is first among four consecutive sites, numbered in
+physical order. Write $\tau_i$ for the probability that $i$
+is first and the other site of its half is second. The
+four directed events in order are $12,21,34,43$. Let
+$\sigma$ exchange positions 1 and 3, and 2 and 4.
+\begin{lemma}\label{block:pair}
+With $c=\alpha_1+\alpha_2$ at width two,
+\begin{align}
+ a_*&=2c(1-c),\nonumber\\
+ b_*&\ge 2(\alpha_1\alpha_4+\alpha_2\alpha_3)
+    +2\left(\sum_{i=1}^4\tau_i\alpha_{\sigma(i)}
+              -\tau_1\tau_3-\tau_2\tau_4\right).\label{block:two}
+\end{align}
+\end{lemma}
+\begin{proof}
+Reflect the second arm. Matching earliest layers give the
+first term. Now suppose the first two arrivals on the
+first arm are $1,2$ and the other arm starts at layer 2,
+that is, its physical site 3. On each arm the arrival at
+layer 2 beats both sites of the other half. Hence its
+pair is completed before either pair of that half.
+This works for each of the four initial pairs and also
+with the roles reversed. These events use distinct
+earliest layers. Intersections between the two choices
+of arm occur exactly when both specified initial pairs
+are present, with opposite first layers in the same half.
+Subtract their probabilities once. Independence gives
+\eqref{block:two}.
+\end{proof}
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[x=.91cm,y=.81cm,font=\small]
+\foreach \x/\a/\b/\c/\d/\e/\f/\g/\h/\lab in
+{0/1/4/5/7/8/2/3/6/{Two early neighbors},
+ 6.95/1/8/5/7/6/2/3/4/{A reversal}}{
+ \node at (\x+2.75,3.45) {\panel{\lab}};
+ \fill[deep!7,rounded corners] (\x+1.03,0) rectangle (\x+2.94,2.94);
+ \fill[fog,rounded corners] (\x+3.03,0) rectangle (\x+4.94,2.94);
+ \foreach \y/\p in {2.41/Left,1.55/Right,.48/Later}
+   \node[anchor=east] at (\x+1,\y) {\p};
+ \foreach \j/\u/\v in {1/\a/\e,2/\b/\f,3/\c/\g,4/\d/\h}{
+   \draw[deep!28,very thick] (\x+\j+.5,2.41)--(\x+\j+.5,1.55);
+   \foreach \y/\n in {2.41/\u,1.55/\v}
+    \node[circle,draw=deep,fill=white,minimum size=4.95mm,inner sep=1pt]
+     at (\x+\j+.5,\y) {\n};
+   \node at (\x+\j+.5,.48){\pgfmathparse{int(max(\u,\v))}\pgfmathresult};
+ }
+ \draw[pine,line width=1.1pt] (\x+1.5,2.41) circle[radius=3.35mm];
+ \draw[pine,line width=1.1pt] (\x+2.5,1.55) circle[radius=3.35mm];
+}
+\foreach \x in {2.5,10.45}
+ \draw[rust,line width=1.4pt] (\x-.21,.2)--(\x+.21,.2);
+\end{tikzpicture}
+\caption{Each panel gives one possible joint order. Both rows
+read in layer order. The leftmost two sites form one group.
+Both ordinary answers favor that group in each panel. On the
+left the second site beats sites 3 and 4 on each arm. On the
+right the third pair completes first.}\label{block:pairs}
+\end{figure}
+
+\subsubsection*{Numerical targets}
+All the following entries are lower bounds with common
+denominator $10^8$. The last row uses just two consecutive
+sites. Sections~\ref{block:flux} and \ref{block:integration} give the
+derivation.
+\begin{equation}\label{block:bounds}
+\begin{array}{c|rrrr}
+ &1&2&3&4\\ \hline
+ \alpha_i&32301423&23614516&21146406&21756210\\
+ \tau_i&17849842&6947248&9237637&7539833\\
+ \text{first of two}&57290039&42510491&&
+\end{array}
+\end{equation}
+Write $l_i,t_i$ for the first two rows after division.
+For the first term of \eqref{block:two} use
+\[
+ 2\left(l_1l_4+l_2l_3+
+                (1-\textstyle\sum_i l_i)\min_i l_i\right)
+\]
+by expanding in the nonnegative remainders. For the
+second term decrease each $\tau_i$ to $t_i$ first. Its
+partial derivative is $2(\alpha_{\sigma(i)}
+-\tau_{\sigma(i)})\ge0$. Now decrease the $\alpha_i$
+to $l_i$. The two terms give together $b_*\ge0.40297493$.
+Using $c\ge l_1+l_2>1/2$ gives an upper bound for $a_*$.
+At width one use the last row of \eqref{block:bounds} directly.
+In summary
+\begin{equation}\label{block:excess}
+ \E D_0-1\ge
+ \begin{cases}
+  0.48878145 & (k=1),\\
+  0.31294953 & (k=2).
+ \end{cases}
+\end{equation}
+We will use the unrounded formulas for the exponential
+moment. No assumption on the relative speeds of the two
+races is needed for the order event itself.
+
+\subsection{Counting the instant a gap opens}\label{block-s7}\label{block:flux}
+
+\subsubsection*{A crossing identity}
+On one bilateral physical arm number the gap of interest
+zero. At slope $s>0$ put
+\[
+ x=e^{-s},\qquad
+ T_i=E_i e^{is},\qquad
+ \lambda=\sum_{j\ge1}x^j=\frac{x}{1-x},\qquad
+ \eta=\frac1{1-x}.
+\]
+Here $i$ is a label. The tilted clocks are independent
+exponentials with rates $x^i$. Let $M$ now denote the
+last time on the left, at label $-d$, and $J$ the first
+label on the right in arrival order. Let $C_0$ be the
+event that gap zero is clean and set $p=\PP(C_0)$.
+The left maximum is finite and attained by summable tails.
+On $C_0$, conditionally on the left, the right clocks
+minus $M$ are fresh exponentials. In particular $J$ then
+has probabilities $(1-x)x^{j-1}$, $j\ge1$, with mean
+$\eta$. All questions about clean gaps strictly to
+the left now concern only the left order. Similarly
+the right order alone decides those strictly to the right.
+
+\begin{lemma}[Crossing measure]\label{block:fluxlem}
+Specify a pattern of clean and dirty gaps at finitely
+many other positions. Let $F$ denote its indicator at
+slope $s$. The probability that gap zero first opens
+in $\dd s$ with that pattern has density
+\begin{equation}\label{block:cross}
+       \E\big[\ind_{C_0} F\,\lambda M(d+J)\big].
+\end{equation}
+In particular the unrestricted density is $\dot p$,
+the derivative with respect to $s$.
+\end{lemma}
+\begin{proof}
+Fix the winning endpoints $-d,j$. At their crossing write
+$u=E_{-d}e^{-ds}=E_j e^{js}$. Changing their original
+exponentials to $(s,u)$ gives absolute Jacobian
+$(d+j)u e^{(d-j)s}$. Take the density of the left
+maximum at $u$ with its label, which already accounts
+for the factor $e^{ds}$ and the left endpoint density.
+The right contributes survival $e^{-\lambda u}$
+and the remaining endpoint factor $x^j$. The other
+right clocks, shifted by $u$, are independent exponentials.
+Thus the right order is that of a fresh race with first
+index $j$. This is also the conditional order given $J=j$
+on $C_0$, since the additional wait to the first arrival
+there has no effect on the order. At the tie the left
+index precedes the right one. On each side the prescribed
+clean gaps therefore use exactly these orders. The weight
+relative to $C_0$, with first index weight $x^j/\lambda$,
+is $(d+j)u\lambda$. Sum over endpoints. Positivity and
+finite attainment follow from the inversion bound at the start of this section. Simultaneous
+different crossings have probability zero. This proves
+the identity of measures, with the density understood
+almost everywhere.
+\end{proof}
+
+\subsubsection*{Excluding other early arrivals}
+For the residual right race let $u_h$ be the probability
+that its first $h$ physical labels arrive before the rest.
+The sum of rates is normalized to one. Write
+\[
+ r_i=(1-x)x^{i-1},\quad
+ R_j=x^h+\sum_{a=j}^h r_{\pi_a},\qquad
+ w(\pi)=\prod_{j=1}^h\frac{r_{\pi_j}}{R_j},\qquad
+ \mu(\pi)=x^h\sum_{j=1}^h R_j^{-1}
+\]
+for a permutation $\pi$ of these $h$ labels.
+The unused tail races at rate $x^h$. The conditional
+mean time spent on the $h$ arrivals, measured in units of
+the later total rate, is $\mu(\pi)$. Define five weights
+\begin{equation}\label{block:weights}
+ (u_h,m_h,d_h,f_h,v_h)=
+ \sum_{\pi} w(\pi)
+  \big(1,\mu(\pi),h-\pi_h,(h-\pi_h)\mu(\pi),\pi_1\big).
+\end{equation}
+In the flux calculation $h\le3$.
+
+Given one clean gap, the probability of specified additional
+clean gaps on the right is the product of the $u_h$ over
+successive distances. This follows from residual independence
+and geometric rates. The joint probability of clean gaps at
+any specified increasing list is therefore $p$ times that
+product. In particular the indicator process at this
+\emph{single slope} is reversible by inclusion and exclusion.
+The probability $G_l$ that none of the previous $l$ gaps
+is clean given the clean gap equals the analogous probability
+on the right, where the last additional clean gap gives
+\begin{equation}\label{block:void}
+ G_0=1,\qquad G_l=1-\sum_{h=1}^l u_hG_{l-h}.
+\end{equation}
+The reversal here does not extend to the order of arrivals
+as $s$ changes, as \eqref{block:bounds} already shows.
+
+Let $A_l,B_l$ be the expectations of $\lambda M$ and
+$d\lambda M$, multiplied by the indicator of $C_0$
+and of no clean gap in the preceding $l$ sites.
+Let $V_r$ be the expected first right index times the
+indicator of no clean gap in the next $r$ sites in the
+fresh race. Write $A=A_0$. The recursions are
+\begin{align}
+ B_0&=\dot p-\eta A,\qquad V_0=\eta,\nonumber\\
+ A_l&= A-\sum_{h=1}^l
+      \left(x^h u_h A_{l-h}+m_h pG_{l-h}\right),\label{block:mom}\\
+ B_l&= B_0-\sum_{h=1}^l
+      \left(x^h d_h A_{l-h}+f_h pG_{l-h}\right),\nonumber\\
+ V_r&=\eta-\sum_{h=1}^r v_hG_{r-h}.\nonumber
+\end{align}
+For the left subtractions choose the \emph{leftmost} clean
+gap among the previous $l$, at distance $h$. The preceding
+$l-h$ must be dirty. Between this chosen gap and zero
+require all $h$ labels to finish before the rest, allowing
+additional internal clean gaps. The earlier duration is
+rescaled by $x^h$, and the next $h$ arrivals add mean
+$\mu(\pi)$. The new last offset is $h-\pi_h$.
+This gives both left formulas. For the right subtraction
+choose the rightmost following clean gap. The first index
+is $\pi_1$ and the last $r-h$ gaps must be dirty.
+
+By \eqref{block:cross}, the density at site $l+1$ of being
+the first among $l+1+r$ is
+\begin{equation}\label{block:winner}
+                  V_r A_l+G_r B_l .
+\end{equation}
+The factors for the left include $p$, those for the right
+are under the fresh law. This distinction is needed for
+the normalization.
+
+\subsubsection*{One adjacent clean gap required}
+To count the first two sites in order $ij$, integrate the
+density of a crossing at $j$ with $i$ already clean and the
+other two dirty. At a specified clean predecessor one
+step away the added last offset is zero, $u_1=1-x$,
+$m_1=x(1-x)$. A specified clean successor one step away
+forces $J=1$. Hence the four integrands for
+$\tau_1,\ldots,\tau_4$ are
+\begin{equation}\label{block:directed}
+\begin{array}{c|l}
+12 & x(1-x)(A+p)V_2\\
+21 & (1-x)G_2(A+B_0)\\
+34 & x(A_2+pG_2)\\
+43 & (1-x)(A_2+B_2).
+\end{array}
+\end{equation}
+For example in order 34 the preceding two gaps before
+site 3 must be dirty. The crossing at 4 uses the first
+right index without constraints, of mean $\eta$.
+This cancels $1-x$. In order 21 it is the two sites
+after site 2 that must be dirty.
+
+\subsection{An enclosure by positive integrals}\label{block-s8}\label{block:integration}
+
+\subsubsection*{Endpoint products}
+Put $w_j=(1-x)x^{-j-1}$ for $j\ge0$ and
+\begin{equation}\label{block:products}
+ P_b(x)=\int_0^\infty z^b e^{-z}
+       \prod_{j\ge0}(1-e^{-w_j z})\dd z,\qquad b=0,1 .
+\end{equation}
+The product is the distribution function of $\lambda M$.
+Integration by parts gives $p=P_0$, $A=P_1-P_0$.
+Both $P_b$ decrease with $x$. We give details of the
+certification of \eqref{block:bounds} so that no extrapolation
+of a numerical derivative is needed.
+
+Retain $H=12$ factors. Inclusion and exclusion integrates
+them as signed terms
+$(1+\sum_{j\in S}w_j)^{-1-b}$. At a rational endpoint
+round each signed term down in units of $2^{-80}$ and
+allow $2^{12}-1$ units upward. At least the empty term
+is exact. Omitting factors increases the product. For
+terms omitted from $J\ge H$ onward bound their total
+loss by the least, over $0\le l\le H$, of
+\begin{equation}\label{block:omit}
+ \frac{(l+b)!\,\prod_{j<l}w_j}
+      {w_J^{\,l+b+1}(1-x^{l+b+1})}.
+\end{equation}
+Indeed use $\sum_{j\ge J}e^{-w_j z}$ for the omitted
+failure probability, keep $l$ initial factors bounded by
+$w_j z$ and integrate, even dropping $e^{-z}$. For
+$x>3/4$ also price $j=12,\ldots,18$ separately with
+$e^{-z}$ and the first six factors retained, by the same
+signed sum with $w_j$ added to each denominator before
+exponentiation. Round up and add \eqref{block:omit} at $J=19$.
+Use the smaller of the two error bounds.
+
+\subsubsection*{Telescoping the large term}
+Integrate only on
+\[
+              x_i=i/16384,\qquad 4\le i\le14336 .
+\]
+These are endpoints of 14,332 panels. The total densities
+are nonnegative, so omitting both tails gives lower bounds.
+The individual terms into which we split a density need
+not be positive. Write each density times $\dd s$ as
+\[
+                     D(x)\dd p(s)+K(x)\dd s .
+\]
+For \eqref{block:winner} the multiplier $D$ is $G_r$.
+Evaluate the remaining part as
+\[
+ (V_r-\eta G_r)A_l+G_r(B_l+\eta A_l-\dot p),
+\]
+where \eqref{block:mom} cancels $\dot p$ identically. For
+\eqref{block:directed} in displayed order the multipliers are
+$0,(1-x)G_2,0,1-x$. For the two-site winners they are
+$G_1,1$, with remaining parts $xA,-x(A+p)$.
+
+On the panel from $x_i$ to $x_{i+1}$ use the endpoint
+enclosures for both decreasing integrals in \eqref{block:products}.
+Enclose $K$ on the entire interval and multiply by
+$\log(x_{i+1}/x_i)$. For $D$ take lower step values
+$D_i$ by using $G_r(x_i)$ and $1-x_{i+1}$ wherever
+applicable. Indeed $G_r$ increases with $x$ by coupling
+the residual clocks, since decreasing the slope can
+only remove clean gaps. With $p_i=P_0(x_i)$ and
+$I=4$, $J=14336$, take a lower bound on
+\begin{equation}\label{block:tel}
+ \sum_{i=I}^{J-1}D_i(p_i-p_{i+1})
+ =D_I p_I+\sum_{i=I+1}^{J-1}(D_i-D_{i-1})p_i-D_{J-1}p_J .
+\end{equation}
+The direction of the increment is reversed because $s$
+decreases in $x$. For the four first positions the
+increments of $D_i$ are nonnegative. For the directed
+pairs we keep both signs by interval multiplication.
+The calculations use 128-bit Arb balls after the
+integer bounds. Rounding the resulting lower endpoints
+down gives \eqref{block:bounds}.
+
+The cancellation in \eqref{block:tel} occurs before interval
+rounding. Subtracting separate enclosures charges for each
+interior endpoint twice. Using its net multiplier leaves
+only the difference of two adjacent weights. This matters
+because the power bound depends on the small margin by
+which $\E D_0$ exceeds one.
+
+\FloatBarrier
+
+\section{Comparing counts under independence and sharing}\label{sec-4}
+
+For the moment suppose we have $t$ comparisons, each using
+a pair of disjoint physical pieces with independent extensions.
+Call one such pair a block. Under independence we seek an
+upper bound on the number of hits. Under sharing we seek a
+lower bound. Both comparisons allow a small set of changes to
+the answers. Section~\ref{sec-offset} accounts for the remaining
+dependence between blocks.
+
+\subsection{Two comparisons for counts}\label{pairs-s2}\label{pairs:counts}
+
+Start with pieces of the line containing the four central
+gaps on their respective arms. Use disjoint pieces for all $2t$
+arms. Keep the actual clocks inside each piece and extend
+that piece by fresh independent clocks at all other
+integer sites. Call this a \emph{virtual arm}. It has the stationary
+law on the bilateral line. Always extend in physical order, then
+reflect the right arm to pair the layers. The virtual pairs are
+independent. Under $\Q$ extend the ordinary record alone after
+fixing the fold. Under $\Palt$ form a virtual fold from each pair.
+
+\subsubsection*{Under independence}
+Suppose a virtual success is counted as usual except that
+an unsafe comparison gets a point whatever its outcome. The
+unsafe event is a function of the single physical arm, the
+same function on both arms, with probability at most $e\in[0,1]$.
+The virtual arms of a block are independent given the fold.
+The success chances $u,v$ therefore satisfy
+\[
+                 u+v=1+\PP(\text{unsafe})\le1+e .
+\]
+Indeed, on the safe event the two requested physical directions
+are complementary under the common arm law.
+
+\begin{lemma}[Upper count]\label{pairs:upper}
+Write a probability vector in order $0,1,2$ as the coefficients
+of its generating polynomial. Put
+\[
+ A_e(z)=\big((1-e)/2+(1+e)z/2\big)^2,\qquad
+ B_e(z)=z(1-e+ez).
+\]
+For any integer $h$, the chance of at least $h$ points over $t$
+independent pairs is at most the largest upper tail among
+$A_e^{t-j} B_e^j$, $0\le j\le t$.
+\end{lemma}
+\begin{proof}
+Increase the two probabilities to sum to $1+e$ without exceeding
+one. With that sum fixed the pair polynomial is affine in $uv$,
+which ranges between $e$ and $(1+e)^2/4$. These endpoints give
+$B_e,A_e$. The product of the mixtures is a mixture of products.
+\end{proof}
+
+\subsubsection*{Under sharing}
+For the stationary count $D_0$ of Section~\ref{block:arm} we use
+\begin{equation}\label{pairs:order}
+                  a_*\le a=0.493001,\qquad b_*\ge b=0.402974.
+\end{equation}
+Indeed, by Section~\ref{block-s6} the first half wins on
+a physical arm with probability $c\ge l_1+l_2=0.55915939$.
+Thus $a_*=2c(1-c)<0.493001$, and the same four-site calculation
+gives $b_*\ge0.40297493$. Rounding outwards leaves rational
+bounds that suffice for both tails.
+
+\begin{lemma}[Lower count]\label{pairs:lower}
+Let $D$ be obtained from $D_0$ by deleting points with
+$\E(D_0-D)\le L\le\min(b,1-a)$. Define
+\[
+ \begin{split}
+ A^L&=(a-b,\ 1-a+L,\ b-L),\\
+ B^L&=(a-b+L,\ 1-a-L,\ b).
+ \end{split}
+\]
+For independent such $D$'s the chance that their sum is below $h$
+is bounded by the largest lower tail at $h-1$ over products with
+$t-j$ factors $A^L$ and $j$ factors $B^L$, $0\le j\le t$.
+\end{lemma}
+\begin{proof}
+Let $p_i=\PP(D=i)$. A disagreement yields one hit, so the original
+masses at zero and two are $a_*-b_*$ and $b_*$. Each lost point
+increases the difference of the two masses by one in expectation.
+Thus
+\[
+ p_0\le a-b+L,\qquad p_2\ge b-L,\qquad p_0-p_2\le a-2b+L.
+\]
+Choose $\theta$ between $\max(0,p_0-a+b)$ and
+$\min(L,p_2-b+L)$. The law with masses $a-b+\theta$ at zero
+and $b-L+\theta$ at two is stochastically below $D$ and lies
+on the segment joining the displayed laws. Expand the product.
+\end{proof}
+
+The endpoints need not be ordered. At one trial, moving mass from
+one to zero hurts the chance of reaching one, while moving mass
+from two to one hurts the chance of reaching two. We check every
+product count in both lemmas.
+
+\subsection{Opening probabilities and a first bound}\label{pairs-s3}\label{pairs:opening}
+
+Fix $s>0$ and use $x=e^{-s}$. Increasing the slope decreases $x$.
+Let $p$ be the stationary probability that one gap is clean at $s$.
+For the residual race on labels $1,2,\ldots$ let $u_h$ be the
+probability that the first $h$ labels beat the tail, and $G_l$ the
+chance that the first $l$ gaps are all dirty. Write $u_0=G_0=1$.
+For $h\ge1$,
+\begin{equation}\label{pairs:product}
+ u_h=\int_0^\infty e^{-z}
+       \prod_{j=1}^h(1-e^{-(1-x)x^{-j}z})\dd z,\qquad
+                 p=\lim_{h\to\infty}u_h .
+\end{equation}
+Indeed the tilted exponentials $E_i e^{is}$ have rates $x^i$.
+Scale by the rate of the minimum of the entire tail, then condition
+on this minimum. Extending the left side gives the limit.
+
+Given a clean gap, at the last arrival to its left the right clocks
+are fresh exponentials. A further clean gap at distance $h$ thus
+has probability $u_h$. Iterating gives the probability of any
+specified set of clean gaps as $p$ times the product of the $u_h$
+over successive spacings. For a residual race include also the
+distance from the origin to the first specified gap.
+Decomposing at the last clean gap gives
+\[
+ G_l=1-\sum_{h=1}^l u_hG_{l-h},\qquad
+ F_l=\sum_{i=0}^{l-1}G_i,\qquad R_l=p F_l .
+\]
+Here $R_l$ is the probability of at least one clean gap among $l$
+stationary gaps. Write $S$ for the later of the two central
+group times on one virtual arm, and $C$ for its distribution
+function at $s$. Inclusion and exclusion give
+\begin{equation}\label{pairs:both}
+               C=2R_2-R_4 .
+\end{equation}
+We write $R_l(x), C(x)$ when using the inverse ratio. They decrease
+in $x$ by the common clock coupling. The $G_l$ increase in $x$.
+
+\FloatBarrier
+\section{How many changes can reverse the decision?}\label{sec-offset}
+A crossing can change an answer without changing the decision.
+If the score is three or more points from the other decision,
+one or two altered answers cannot suffice. We use this margin to
+shorten the spacing. Two facts make it possible. An intervening
+label reduces a crossing from outside on both sides to a crossing
+from one side. A pair of sufficiently separated disturbances
+then has a product bound.
+
+We now prove Theorem~\ref{offset:main}. Number the comparisons
+$b=1,\ldots,66$. In this section $i$ denotes any of their
+chosen indices $i_b$. An exterior edge has at least one
+endpoint outside the piece under consideration.
+
+\subsection{The two windows and the intervening label}
+For index $i$ keep 36 consecutive labels starting at
+$2i-14$ and $n-2i-15$, both in increasing physical order. Number
+each piece from 0 through 35. The four gaps follow local labels
+13 through 16 on both pieces, with reversed layer order on the
+second. Consecutive starts along an arm differ by at least 36.
+The first left start is at least 6, the outer right end is at
+most $n$ and the distance between the inner pieces, from last
+label to first, is $n-4i_{66}-36\ge1$. In particular all 132
+pieces are disjoint.
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[x=.89cm,y=.81cm,font=\small]
+\fill[deep!6,rounded corners] (1.12,.16) rectangle (10.52,2.82);
+\fill[pine!15] (3.63,.19) rectangle (5.23,2.78);
+\fill[rust!13] (5.23,.19) rectangle (6.83,2.78);
+\foreach \x/\a in {1.35/0,3.23/13,4.43/14,5.23/15,6.03/16,7.23/17,10.25/35}{
+ \fill[deep] (\x,.94) circle[radius=1.9pt];
+ \node[below] at (\x,.88) {\a};}
+\draw[deep] (1.35,.94)--(10.25,.94);
+\foreach \x/\a in {3.63/1,4.43/2,5.23/3,6.03/4}{
+ \draw[thick,rust] (\x+.40,.83)--(\x+.40,1.08);}
+\draw[deep,very thick] (5.23,.94) circle[radius=4pt];
+\node[pine] at (4.43,2.44) {first};
+\node[rust] at (6.03,2.44) {second};
+\draw[deep,thick,-{Stealth}] (.13,1.12) to[out=63,in=148] (5.16,1.14);
+\draw[deep,thick,-{Stealth}] (5.32,1.14) to[out=32,in=112] (11.46,1.12);
+\node at (.1,.74) {$i'$};
+\node at (11.5,.74) {$j'$};
+\node[deep] at (5.23,-.22) {intervening label};
+\end{tikzpicture}
+\caption{The two halves of a comparison in physical order. Label
+15 lies after every possible first-half opening and before every
+second-half opening. At one slope, if $i'$ ranks after $j'$ then
+at least one of the two indicated comparisons is inverted.
+Distances away from the four gaps are compressed.}\label{offset:pivot}
+\end{figure}
+
+Supply each piece with independent fresh exterior clocks as in
+Section~\ref{pairs:counts}. An assertion about a virtual arm refers
+to this extension. In this section set $x_0=13/16$, $s_0=-\log x_0$.
+Write $C_s$ for the event that at slope $s$ both halves have opened
+on a particular virtual arm. This means at least one clean gap
+in each of the pairs $(13,14)$ and $(15,16)$. Its probability is
+$C(x)$ of~\eqref{pairs:both} with $x=e^{-s}$. As before $S$ is the
+later of the two half opening times, so $C_s=\{S\le s\}$.
+
+Call an arm \emph{marked} if at some $s\ge s_0$ with $C_s$ a central
+gap first opens on an edge having an exterior endpoint. Say the
+mark is joint if at that same slope the partner also satisfies
+$C_s$. The partner always means the other arm of this one comparison.
+Under $\Q$ condition on the fold and give a point whenever $S\le s_0$
+or the arm is marked. Otherwise use its virtual answer against the
+given fold. Under $\Palt$ use the virtual pair and its own virtual
+fold. Delete a hit if $S\le s_0$ on its arm, its arm is marked, or
+the partner has a joint mark. The resulting block scores are
+independent across the 66 comparisons under the relevant law.
+
+\begin{lemma}[Contact]\label{offset:contact}
+A gain over the upper comparison under $\Q$ or a loss from the
+lower comparison under $\Palt$ requires an actual exterior edge of
+slope $s\ge s_0$ through a gap clean on the touched virtual arm at $s$,
+with $C_s$ on that arm. Two lost points in a block require contacts
+on both arms or a contact with $C_s$ also on the partner.
+\end{lemma}
+\begin{proof}
+Consider a point that changes adversely. Its scored arm has
+$S>s_0$ and no mark. Each gap of its virtual losing half therefore
+has an internal attaining edge, since at either opening $C_s$ holds.
+The loser cannot advance. For an ordinary decision to change,
+the first gap of the virtual winner must be delayed to at least $S$,
+so its attaining edge must use an exterior endpoint. At that
+edge's slope the winning gap was already clean on the virtual
+arm and its losing half had opened. This gives the asserted contact.
+
+For a retained match lost through a change of the fold, let $S_f$ be the
+virtual folded loser's time. It is at least both ordinary losing times.
+Every layer of this loser has some gap with opening at least $S_f$.
+Such a gap has an internal attaining edge since a mark at that slope
+would be joint. Thus the folded loser cannot advance either.
+Delay of the first completing layer of the virtual winner requires
+a contact at or above $S_f$, with both arms satisfying $C_s$.
+If two points are lost and the fold has not changed, both ordinary
+answers must change. Virtual comparisons are strict almost surely.
+The argument allows ties in the actual decisions.
+\end{proof}
+
+\subsection{Bounding a mark or a contact}
+Put $T_i=E_i e^{is}$ at slope $s$. A necessary event for a left
+entry, indexed by the exterior label $-d$ with $d\ge1$, will be
+\begin{equation}\label{offset:left}
+ E_k\le x_0^{k+d}E_{-d}
+ \quad\text{for }0\le k\le13\ \text{and for some }k\in\{14,15,16\}.
+\end{equation}
+For a right entry from an actual exterior label $j\ge36$, the
+necessary event at some $s\ge s_0$ is
+\begin{equation}\label{offset:right}
+ C_s,\qquad T_j\le \max_{14\le k\le g} T_k ,
+ \qquad g=\text{rightmost clean central gap}.
+\end{equation}
+Here $g$ equals 15 or 16. The actual exterior variable in each
+event is tested against only the indicated virtual piece.
+
+To see these alternatives, suppose the two endpoints are tied
+across a clean virtual gap at the contact slope. For a left
+exterior endpoint and an internal right endpoint, the prefix
+through 13 precedes that internal label. If the label is past
+16, replace it by label 15, which precedes it by cleanliness of a
+second-half gap. This gives~\eqref{offset:left} since $x\le x_0$.
+For an internal left endpoint and an exterior right endpoint the
+internal one is at most $g$. The maximum through $g$ is attained
+after a clean first-half gap, hence at some $k\ge14$.
+This proves~\eqref{offset:right}. If both endpoints are exterior,
+compare their common tilted time with $T_{15}$. For a common time
+at least $T_{15}$ use the clean first-half gap to obtain
+\eqref{offset:left} with $k=15$. Otherwise use~\eqref{offset:right}.
+This is the role of the intervening label in Figure~\ref{offset:pivot}.
+All these implications preserve the requirement on the partner
+when present.
+
+For a virtual mark, any attaining edge entering from the left
+satisfies~\eqref{offset:left} with its virtual exterior label, even
+if the other endpoint is exterior, since the gap is clean in
+that very sample. For a right attaining endpoint $j\ge36$ the
+opening gap must be $g=15$ or $16$. No later central gap can be
+clean at this crossing, since $j$ is the earliest label after
+the opening gap and lies beyond all four. The first half has
+already opened, so the left attaining index is at least 14.
+
+\subsubsection*{The left entry}
+Let $Y$ have density $y e^{-y}$ on the positive half-line and set
+\[
+ \Phi_d=\E\prod_{k=0}^{13}(1-e^{-x_0^{k+d}Y}),\qquad
+ A_* =x_0^{15}(1+x_0+x_0^2)
+ \left(\Phi_1+x_0\Phi_2+x_0^2\Phi_3+
+                  \frac{x_0^3\Phi_4}{1-x_0}\right).
+\]
+For either sample, the sum of the probabilities of~\eqref{offset:left}
+over $d$ is at most $A_*$. Condition on $E_{-d}=y$ and use the
+product for the fourteen prefix labels. A union bound on the last
+three labels contributes at most $y x_0^{14+d}(1+x_0+x_0^2)$,
+so the extra $y$ changes the exponential density to that of $Y$.
+The sequence $\Phi_d$ decreases. This proves the bound and also
+bounds the cost with a partner requirement.
+
+\subsubsection*{The right entry}
+Use $\lambda=x/(1-x)$ and $\eta=1/(1-x)$ as in
+Section~\ref{block:flux}. Put
+\[
+ M_g=\max_{k\le g} E_k x^{g-k},\qquad
+ H_g=\E\big[\lambda M_g\ind_{\{g\ {\rm clean}\}}
+       \ind_{\{13\ {\rm or}\ 14\ {\rm clean}\}}\big],\quad g=15,16,
+\]
+on the virtual arm. Define
+\begin{align}
+ W_*&=\int_0^{x_0} x^{18}(21+\eta)(H_{16}+xH_{15})\dd x ,
+ \label{offset:w}\\
+ F_*&=\int_0^{x_0} x^{18}(21+\eta)(H_{16}+xH_{15})C(x)\dd x ,
+ \qquad G_* =x_0^{36}(1+36/20)W_* .\label{offset:f}
+\end{align}
+
+\begin{lemma}\label{offset:variation}
+The probability of a virtual right mark and the sum over $j$ of
+the probabilities of~\eqref{offset:right} are each at most $W_*$.
+Imposing $C_s$ on the partner at the same slope gives $F_*$ for
+the virtual mark and for the sum restricted to actual $j$ outside
+the partner piece. For actual $j\ge72$ the sum without any partner
+requirement is at most $G_*$.
+\end{lemma}
+\begin{proof}
+For a virtual mark at $g$ with right attaining label $j$, the crossing
+formula~\eqref{block:cross} gives an upper density per unit slope
+\[
+              (j-14)x^{j-g} H_g/\lambda .
+\]
+Indeed the length is at most $j-14$, and given cleanliness at $g$
+the first right index has mass $x^{j-g}/\lambda$. Whether 13 or 14
+is clean then depends only on the order through $g$.
+
+For an actual exterior variable $E_j$ condition on the virtual arm.
+The threshold for $E_j$ in~\eqref{offset:right} is zero while $C_s$
+fails, and otherwise equals
+\[
+                   V(s)=\max_{14\le k\le g} E_k e^{-(j-k)s}.
+\]
+It has only upward jumps, is piecewise smooth and tends to zero.
+Its supremum for $s\ge s_0$ is bounded by its total decrease along
+the smooth pieces. This remains true if the threshold is set to
+zero until the partner has both halves open. The exponential
+distribution function is bounded by its argument. Wherever
+the threshold is positive its rate of decrease is at most
+$(j-14)V(s)$. On the piece with rightmost gap $g$ it is bounded
+in value by $x^{j-g}M_g$. Keeping cleanliness of $g$ and the
+first-half requirement, then taking expectations, gives the same
+integral upper bound as for a virtual mark. For the extra partner
+condition the expectation acquires a factor $C(x)$ by independence,
+provided the actual exterior variable is outside that partner.
+The virtual statement always has this independence.
+
+Sum over $j\ge36$. For $g=16$ the geometric sum of
+$(j-14)x^{j-g}/\lambda$ is $x^{19}(21+\eta)$.
+For $g=15$ there is one extra factor $x$.
+Use $\dd s=-\dd x/x$. Starting at $j=72$ instead multiplies the
+integrand by $x^{36}(1+36/(21+\eta))$, proving the last bound.
+\end{proof}
+
+\subsection{Paying for a reversal}
+We will verify the following bounds in units of $10^{-6}$.
+\begin{equation}\label{offset:num}
+\begin{array}{c|rrrrr}
+ & C(x_0)&A_*&W_*&F_*&G_*\\\hline
+\text{upper bound}&3631&23&1030&42&2
+\end{array}
+\end{equation}
+Write $a_0,w,f,g_0$ for these last four upper bounds, with the
+factor $10^{-6}$ included. Under $\Q$ the probability of awarding
+a point regardless of the answer is at most $C(x_0)+a_0+w$ on each
+arm. Under $\Palt$ the expected deletion from a block is at most
+$2(C(x_0)+2a_0+w+f)$. We may thus take $e=0.0048$ and $L=2e$ in
+Lemmas~\ref{pairs:upper} and~\ref{pairs:lower}.
+
+On the same space, independently for each block, couple the modified
+score to an integer $B_b$ above it under $\Q$ or below it under
+$\Palt$. Its law is a mixture of $A_e,B_e$ or $A^L,B^L$,
+respectively, in those lemmas. This is possible by the stochastic
+orders in their proofs, using an extra independent uniform within
+each atom of the score's distribution. In particular $B_b$ depends
+only on the virtual block and this extra uniform, given the fold in
+the null case. Put $B=\sum_b B_b$ and use the signed distances
+\[
+ d=77-B\quad(\Q),\qquad d=B-76\quad(\Palt).
+\]
+The comparison already pays the probability of $d\le0$.
+For $d>0$, an error requires at least $d$ adverse points relative to
+the block scores $B_b$. Only blocks with $B_b\le1$ under $\Q$
+or $B_b\ge1$ under $\Palt$ can supply them. Call these blocks eligible.
+
+\subsubsection*{Near entries.}
+Index the 132 physical pieces from left to right. For piece $i$
+let $X_i$ indicate that~\eqref{offset:right} holds for some actual
+$j\in[36,71]$ in local coordinates. Its probability is at most $w$.
+It depends on the virtual piece and at most the next 36 actual
+labels. These labels meet at most one other piece, the next in
+physical order. In particular $X_i,X_k$ are independent for
+$k\ge i+2$, since the fresh extensions are independent and the
+physical labels used are disjoint. This assertion is about the
+unrestricted indicators, before asking for eligibility. It holds
+under sharing too, since a single $X_i$ uses no partner condition.
+
+\subsubsection*{Other charges.}
+Use a sum of nonnegative indicators, counting repetitions if
+specified. Charge each actual left event~\eqref{offset:left} and
+each far right event~\eqref{offset:right} with $j\ge72$ once under
+$\Q$ and twice under $\Palt$. Under $\Palt$ also charge a near
+right event a second time when the partner has both halves open
+at the same slope. For this second charge take the union over
+the near labels. Only the innermost left piece can reach its own
+partner with a near right entry. Indeed the distance to the partner
+is at least $1+72k$ with $k$ comparisons closer to the center.
+For that one piece use $w$ instead of the joint bound. The expected
+sum of all these other charges, before eligibility, is at most
+\begin{equation}\label{offset:Y}
+ y_{\Q}=132(a_0+g_0),\qquad
+ y_{\Palt}=264(a_0+g_0)+132f+w .
+\end{equation}
+Each individual charge uses at most two blocks. For a distant
+label this counts the block of that label if any. For a near
+joint charge the partner is already in the touched block.
+
+Write $X'_i$ for $X_i$ restricted to an eligible host block,
+$X'=\sum_i X'_i$, and $Y'$ for the other charges with the same
+restriction. By Lemma~\ref{offset:contact} the adverse points are
+bounded by $X'+Y'$. In particular, loss of two points with just
+one near entry and no other contact requires the joint charge.
+On the ordered list of physical pieces let
+\[
+              Z'=\sum_{i+2\le k} X'_iX'_k.
+\]
+Then $X'\le2+Z'$, since the leftmost selected piece pairs with
+all but at most one of the other selected pieces. Define functions
+on the integers, assigning zero outside the indicated ranges,
+\[
+ v_1(d)=1/d\ (d=1,2),\qquad v_2(d)=1/(d-2)\ (d\ge3).
+\]
+An error on the side $d>0$ has indicator at most
+\begin{equation}\label{offset:weight}
+        X'v_1(d)+Y'(v_1+v_2)(d)+Z'v_2(d).
+\end{equation}
+Indeed an error needs $X'+Y'\ge d$ for $d=1,2$, and
+$Z'+Y'\ge d-2$ for $d\ge3$.
+
+\subsubsection*{The untouched scores.}
+For a nonnegative function $v$ and $k=2,4$ let $J_k(v)$ be
+the largest expectation of $v(d)$ when $k$ block scores are
+fixed with total in $[0,2k-1]$ under $\Q$ or $[1,2k]$ under
+$\Palt$, and the remaining scores have any product of the
+two corresponding endpoint laws. Compute $d$ including the
+fixed total. For any term of~\eqref{offset:weight}, condition
+on every block used in its indicator, including the eligibility
+check, and on any spare actual labels that enter. Pad this
+deterministic set to $k$ blocks, two for single charges and
+four for pairs. On the event being charged at least one fixed
+block is eligible. The other scores still have independent
+mixture laws. Expanding their product bounds the conditional
+expectation of the weight by $J_k(v)$.
+
+Let $P_0$ be the largest probability of $d\le0$ over 66 endpoint
+laws. Taking expectations and then dropping eligibility from
+indicator probabilities proves an error bound of
+\begin{equation}\label{offset:risk}
+ P_0 +132w J_2(v_1) + y J_2(v_1+v_2)+8515w^2 J_4(v_2),
+\end{equation}
+where $y$ is from~\eqref{offset:Y}. Here
+$8515=\binom{132}{2}-131$ counts the nonadjacent pairs. This
+argument uses no independence between a disturbance and the score
+in any block it touches.
+
+\subsection{Evaluation by rational inequalities}\label{offset:arithmetic}
+We detail the bounds so that the small remaining margin can be
+checked without simulating any clocks. Use $u_h$ of~\eqref{pairs:product},
+and let $\widetilde u_h$ in this subsection denote the same integral with one
+extra factor $z$. Set $p=u_\infty$, $m_h=\widetilde u_h-u_h$,
+$A=\widetilde u_\infty-p$. For a maximum over $h$ consecutive clocks just
+before the residual tail, $\lambda M$ has distribution function the
+product in~\eqref{pairs:product} in the corresponding gap units.
+Integrating $e^{-z}$ and $ze^{-z}$ from that maximum to infinity
+gives the clean probability and the sum of that probability and
+the clean first moment. This proves the formulas for $m_h$ and $A$.
+
+For a pair of required clean gaps distance $h$ apart put
+\[
+ D_h=x^h u_h A + m_h p .
+\]
+This is the expected scaled last time at the second gap times the
+joint indicator. At the first clean gap the residual race is fresh.
+Its elapsed time starts from the previous maximum, rescaled by
+$x^h$, which gives the first term. The fresh contribution gives
+the second. Thus for $h=2,3$,
+\begin{equation}\label{offset:mom}
+ H_{13+h}=D_h+D_{h-1}
+       -\big(x^{h-1}u_{h-1}D_1+m_{h-1}p u_1\big).
+\end{equation}
+The subtraction requires all three gaps $13,14,13+h$ clean.
+
+Expand the $h$ factors of~\eqref{pairs:product}. For an extra power
+$z^b$, $b=0,1$, each term has sign given by subset parity and
+denominator $(1+\sum_{i\in I}(1-x)x^{-i})^{1+b}$. Similarly
+$\Phi_d$ uses $b=1$ and weights $x_0^{k+d}$. Round each signed
+term outwards on the $10^{-22}$ grid. For the infinite products
+use $h=12$. Bound the omitted mass by a union bound over failures.
+For each of indices 13 through 19 retain the first five factors
+and the exponential $e^{-z}$, adding the failure rate to the
+denominator base before expansion. For all later indices replace
+the first five factors by their linear upper bounds and drop
+$e^{-z}$. Integration and geometric summation give the remaining
+bound
+\[
+     \frac{(5+b)!\,x^{20(6+b)-15}}
+          {(1-x)^{1+b}(1-x^{6+b})}.
+\]
+
+On $0<x\le1/2$, $H_g\le\exp(-1)$
+by conditioning on the prefix and using $z e^{-z}\le\exp(-1)$
+for $z\ge0$. Hence $H_{16}+xH_{15}\le1$ there.
+For both integrals use the upper bound $23(1/2)^{19}/19$
+on that part. On $[1/2,13/16]$ use panels of width $1/2048$.
+Each $u_h,\widetilde u_h$ decreases with $x$ by its integral representation,
+including the two limits. Bound each difference by subtracting
+opposite endpoints, clipping lower bounds for nonnegative moments
+at zero. Use ordinary interval operations in~\eqref{offset:mom}.
+Take $C$ at the left endpoint by~\eqref{pairs:both} with exact
+$u_1,u_2,u_3$ and an upper $p$. Use $\eta$ at the right endpoint
+and integrate $x^{18}$ exactly. Round each upper contribution
+up on the same grid. This gives~\eqref{offset:num}.
+
+For the count calculation, multiply integer polynomials after
+clearing denominators. For $k$ fixed blocks, check all $67-k$
+multiplicities of one endpoint law, and all $2k$ allowed totals
+if $k>0$. The following entries are rounded up. The last column
+uses the unrounded rational count calculations in~\eqref{offset:risk}
+and the rounded costs of~\eqref{offset:num}.
+\begin{center}\small
+\begin{tabular}{@{}lrrrrr@{}}
+\toprule
+Law & $P_0$ & $J_2(v_1)$ & $J_2(v_1+v_2)$ & $J_4(v_2)$ & Total\\
+\midrule
+$\Q$ & .03791594 & .03576988 & .20249912 & .22327574 & .04546443\\
+$\Palt$ & .03479606 & .04472538 & .23207176 & .21291987 & .04585766\\
+\bottomrule
+\end{tabular}\end{center}
+This proves Theorem~\ref{offset:main}. The argument gives a sufficient
+separation, and leaves open what can be gained by overlapping the
+retained pieces.
+
+\FloatBarrier
+
+\subsection*{What other comparisons can buy}
+The proof spends most of the line on distance between predictions.
+At the same time it ignores the sizes of the two subtrees and
+the order information implicit in their shapes. How much can we
+gain by using nearby comparisons? The alternatives below give two
+ways to change the test. One protects individual answers. The
+other learns a distribution on blocks, which is useful when the
+number of groups is large.
+
+\clearpage
+\appendix
+\section{Tests using blocks of consecutive groups}\label{sec-2}
+The four appendices treat alternative decisions. Appendix~\ref{sec-5}
+estimates the cost of exterior crossings without using the
+distance to the score cutoff. Appendix~\ref{sec-6} instead
+requires evidence that a losing group was shielded on both
+sides. Appendix~\ref{sec-7} uses the entire order visible in
+each block. Only its limiting rate and the asymptotic local test
+below use information estimates from \cite{grouping}.
+
+\subsection{Two ways to use the blocks}\label{block-s1}
+For general width $k$ use $q=\lfloor(n-1)/(2k)\rfloor\ge1$
+complete groups. In Section~\ref{pairs-s1} replace the two
+indices of group $i$ by $(i-1)k<j\le ik$ and omit the remaining
+layers near the center. Keep $A,C$ for the two lists and $T,U$
+for their trees. Write $R,S$ for the two within-list rankings.
+The line ranking pools both arms. All design choices are made
+before inspecting either record. Use natural logarithms.
+
+\subsubsection*{A finite comparison}
+Group into blocks of $m$ consecutive groups, with one
+unused group between successive blocks. Start at the outside.
+For now take $t=\lfloor q/(m+1)\rfloor$ blocks.
+With $m$ even, predict that the earlier of the two middle
+groups on the fold beats the other on each arm. Credit a
+correct prediction only if the later ordinary group has
+an earlier group on each side within its block on that arm.
+Write $H_{\rm p}$ for the number credited out of $2t$. Our test
+reports
+\begin{equation}\label{block:pv}
+ p_{\rm dir}=
+ \begin{cases}
+ 1,&H_{\rm p}\le t,\\
+ 4^{-t}\displaystyle\sum_{j=H_{\rm p}}^{2t}\binom{2t}{j},&H_{\rm p}>t .
+ \end{cases}
+\end{equation}
+
+\begin{theorem}[Paired directions]\label{block:dir}
+For every width $k$, even $m\ge4$ and $0\le u\le1$,
+\[
+ \Q\{p_{\rm dir}\le u\mid C\}\le u .
+\]
+The test at $u=1/20$ has power at least $19/20$ under
+$\law$ throughout the following ranges.
+\begin{center}
+\begin{tabular}{@{}rrrrr@{}}
+\toprule
+Width $k$ & Span $m$ & Blocks at least & Labels sufficient
+ & Required hits at first count\\
+\midrule
+1&198&60&$23{,}881$&70 of 120\\
+2&206&144&$119{,}233$&159 of 288\\
+\bottomrule
+\end{tabular}
+\end{center}
+\end{theorem}
+
+For width one the stronger support test in \cite{grouping} has
+no misses at the same size with just 253 labels. Already at
+width two every pair of trees has positive probability
+under $\law$ \cite{grouping}. The second row gives a sufficient
+size in this case. We expect the bounds to be conservative.
+
+\subsubsection*{A test that uses the whole block}
+For growing widths there is a test by rotation \cite{timing}.
+Can we attain the information rate at fixed width
+while retaining a finite conditional guarantee? We give a
+positive answer with a qualification about the sample sizes
+needed to learn a distribution on trees.
+
+\begin{theorem}[All fixed widths]\label{block:inf}
+For each of the five observations in the table, the
+statistic $\evid$ of Section~\ref{block:empirical} is positive
+and satisfies $\E_\Q(\evid\mid\text{fixed side})\le1$
+at every size. The same formula works for every width.
+\begin{center}
+\begin{tabular}{@{}llc@{}}
+\toprule
+Observation & Fixed side & Rate $f$\\
+\midrule
+$T,U$ & fold & $i_k$\\
+$T,S$ or $T,C$ & fold & $j_k$\\
+$R,U$ or $A,U$ & line & $l_k$\\
+\bottomrule
+\end{tabular}
+\end{center}
+At each fixed $k$ as $q\to\infty$,
+\[
+ \frac1q\log\evid\longrightarrow f\quad\text{in }L^1(\law),
+ \qquad
+ \law\{\log\evid<q(f-\eta)\}\le e^{-c q}
+\]
+for every fixed $\eta>0$ and all sufficiently large $q$,
+with $c=c(k,\eta)>0$. Here $f$ is the optimal negative log
+false-positive probability per group at any fixed power in
+$(0,1)$. The same rate is attainable by thresholding this
+one statistic when the allowed miss probability $\epsilon_q$
+is at most $1/2$ and $\log(1/\epsilon_q)=o(q)$.
+\end{theorem}
+
+In particular one may report $\min(1,1/\evid)$ as a
+conditional $p$-value without knowing $f$. Finding the
+threshold for a specified power is a separate question.
+The fixed side may include its full times even when the
+test uses only ranks or a tree from that side. The two
+tests require neither a new race nor a distributional
+table of tree shapes.
+
+The paths to the two ends of a block control both tests.
+For the protected count they imply the conditional guarantee
+directly. For the whole block they specify which extra
+comparisons suffice to reconstruct the tree. We use the
+information limits in \cite{grouping} only for
+the asymptotic arguments. Finite power estimates use the
+stationary probabilities of Section~\ref{block:arm} and
+bounds at the ends of a block.
+
+\subsection{What can the exterior change?}\label{block-s2}\label{block:protection}
+
+\subsubsection*{Disjoint labels}
+For each block retain, separately on each arm, the $mk+1$
+labels spanning its $mk$ gaps. A missing group gives disjoint
+sets of labels even at width one. The two innermost pieces
+also have disjoint labels. More precisely we may use
+\begin{equation}\label{block:budget}
+ t=\left\lfloor\frac{q+\xi}{m+1}\right\rfloor,\qquad
+ \xi=0\quad\text{or}\quad
+ \xi=\ind_{\{n\ge2kq+2\}} .
+\end{equation}
+In the second convention one extra gap suffices instead of
+a last guard group. If $n=2kq+1$ and the last group is used,
+the two innermost segments would share one label. We do
+not allow this. The results hold with either convention.
+
+Recompute \eqref{pairs:open} using only a block's retained labels
+on the same arm. Then apply the same clamping, grouping
+and folding. Denote these \emph{latent} times by a circle.
+When comparing an ordinary tree with its latent version,
+take a tree separately on each physical arm of the block.
+Every latent time is at most the corresponding actual time.
+The latent blocks on a given side are iid. Under $\Q$ they
+remain so given the entire opposite record.
+
+\subsubsection*{Two paths}
+In any one observed block row mark the positions that win a
+prefix or a suffix, including the endpoints. These are the
+paths in its tree from the root to the first and last
+positions. Let $M$ consist of the marked set and the root.
+For the line record the two such messages separately.
+
+\begin{lemma}[Protection]\label{block:keep}
+Almost surely, in each of the three rows every unmarked
+entry keeps its time when recomputed. The latent tree and
+$M$ determine the observed tree.
+\end{lemma}
+\begin{proof}
+Positive times in each list are almost surely distinct.
+For instance, conditional on the attaining edges, equality
+of two different slopes is on a null hyperplane. A single
+edge cannot attain at two gaps $j<j'$ at the same slope
+unless an intermediate label has the common tilted height.
+At that slope each gap would separate the entire left
+part from the right, pinning the intermediate height from
+both sides. The same argument works after restriction.
+
+Zeros are unchanged by monotonicity and clamping. For an
+unmarked entry of positive time $b$ there are winners
+strictly earlier on its left and right. Fix a slope $s<b$
+sufficiently close to $b$ for these two winners to be
+clean. On the line pick a clean gap in each winning
+group. Every gap in the intervening target group is
+dirty. An inverted edge across it cannot pass either
+clean gap. It therefore remains an inversion after
+restriction. On the fold pick a \emph{pair} of clean gaps
+in each flanking group. On each layer of the target at
+least one of its two gaps is dirty. The same reasoning on
+that arm preserves the inversion. This proves the lower
+bound $s$ on the latent time. Let $s$ increase to $b$.
+
+For reconstruction, the prefix minima run up to the root
+in decreasing priority, the suffix minima away from it in
+increasing priority. Each open interval between successive
+marked positions is later than both its endpoints and its
+tree is a restriction of the latent tree. Put these trees
+back in the slots of the two paths. Equivalently, give all
+marked positions earlier priority than the interiors,
+starting with the root and respecting both paths, then
+give each interior its latent order. This preserves the
+first position in every subinterval.
+\end{proof}
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[x=1.13cm,y=0.87cm,font=\small]
+\foreach \x in {2,4,5,7,8}{
+ \fill[pine!9,rounded corners] (\x-.43,-.39) rectangle (\x+.43,.38);}
+\foreach \x/\y in {1/2,2/1,3/3,4/1,5/2,6/4,7/2,8/1,9/3,10/2}
+ \coordinate (v\x) at (\x,\y);
+\foreach \x/\y in {1/2,3/5,5/4,9/7,7/8}
+ \draw[deep!58,thick] (v\x)--(v\y);
+\draw[rust,line width=1.4pt] (v1)--(v3)--(v6)--(v9)--(v10);
+\foreach \x in {1,3,6,9,10}
+ \node[circle,fill=rust!9,draw=rust,inner sep=1.4pt,
+       minimum size=5.7mm,text=rust] at (v\x) {\x};
+\foreach \x in {2,4,5,7,8}
+ \node[circle,fill=white,draw=pine,inner sep=1.4pt,
+       minimum size=5.7mm,text=pine] at (v\x) {\x};
+\foreach \x/\t in {1/6,2/9,3/3,4/8,5/7,6/1,7/4,8/10,9/2,10/5}
+ \node at (\x,0) {$\t$};
+\node[anchor=east,deep] at (.52,0) {Rank};
+\node[rust,anchor=west] at (1,4.03) {Two paths to the ends};
+\draw[pine,thick] (3,-.55)--(3,-.7)--(6,-.7)--(6,-.55);
+\node[pine] at (4.5,-1.04) {Protected interior};
+\end{tikzpicture}
+\caption{Nodes show positions. The bottom row gives one
+realizing order. Positions 3 and 6 beat both 4 and 5, so
+the entire comparison at 4 and 5 survives. The message is
+the set $\{1,3,6,9,10\}$ with root 6. The order between
+positions 3 and 9 need never be given.}\label{block:paths}
+\end{figure}
+
+The distinction between observed and latent paths matters.
+For example, in a three-entry restriction the
+actual times in common units can be
+$(420,18433800,202909980)$ and the recomputed times are
+$(0,553980,0)$. The middle entry changes even though
+it lies off both \emph{latent} paths. And the two-entry
+restriction $(0,45780)$ becoming $(0,0)$ shows why an
+earlier entry on just one side does not protect a time.
+
+\subsection{Small tests}\label{block-s3}
+
+\subsubsection*{Paired directions}
+If the ordinary loser is unmarked, it keeps its time and
+the winner can only get earlier. Thus every credited
+comparison agrees with its latent counterpart. In a tie
+the list order remains the same. This argument is valid
+even though which comparisons receive credit depends on
+the entire record.
+
+Under $\Q$ condition on the fold. Let $p$ be the probability
+that the physically first of the two central groups wins
+in a latent ordinary segment. It is the same on both sides
+because the physical segments have the same law. Each
+prediction points in opposite physical directions on the
+two arms. Consequently the latent number correct per block
+is a sum of two independent indicators with chances $p,1-p$.
+These sums are independent over blocks.
+
+\begin{lemma}\label{block:fair}
+For integer $h>t$, the chance that the total number of
+latent matches reaches $h$ is maximal at $p=1/2$.
+\end{lemma}
+\begin{proof}
+Subtract one per block. Each step is now $-1,0,1$ with
+probabilities $v,1-2v,v$ where $v=p(1-p)\le1/4$. The sum
+has a symmetric mass function decreasing away from zero.
+Indeed convolution preserves this property, by writing
+each such law as a mixture of uniform laws on centered
+integer intervals and counting overlaps. Differentiate
+the tail at $d=h-t\ge1$ in $v$. The result is $t$ times
+the mass at $d-1$ minus $t$ times the mass at $d$ for the
+other $t-1$ steps, hence nonnegative. At $v=1/4$ the
+uncentered count is fair binomial with $2t$ trials.
+\end{proof}
+
+Together with the pointwise bound on $H_{\rm p}$ this proves the
+finite level assertion of Theorem~\ref{block:dir}. Using identical
+physical predictions on both arms would be unsafe. With
+three blocks and a hypothetical bias of $9/10$ toward the
+prediction, the probability of six successes would be
+$(9/10)^6$, far above $1/64$. The bias illustrates what
+the comparison argument must allow.
+
+\begin{example}\label{block:small}
+Take $k=2$, $n=58$, $q=14$, $m=4$ and the second convention
+of \eqref{block:budget}. Give \emph{each} arm the same pattern from the
+outside in, with guards of priority 8.
+\[
+  (1,2,4,3),\ 8,\ (1,2,4,3),\ 8,\ (1,2,4,3).
+\]
+At each layer of a group set the raw gap time equal to its
+displayed value plus a distinct perturbation in $[0,1)$.
+Use 9 in the central gap. These orders are realizable.
+The inverse for signed slopes \cite[Theorem~1.1]{cuts} anchors one
+height and adjusts a translation between the two pieces
+at each least gap to produce its prescribed crossing.
+Strict comparisons persist on an open set of
+heights. The fold picks the second of each four. Both
+third positions lose and are protected, giving six
+credits and $p_{\rm dir}=1/64$. Omitting the extra gap
+allowance leaves only two trials per arm and $p=1/16$.
+The example establishes attainability, without a power
+assertion at this size.
+\end{example}
+
+\subsubsection{A binary test for any fixed width}\label{block:winners}
+An alternative asks about the first cut in a short interval.
+Choose an odd number $h\ge3$ and a positive integer $d$.
+Use span $m=h+2d$. In the middle $h$ groups put a target
+where the middle group wins on the fold, one question per
+block. In the same interval the latent ordinary answer
+is one if the middle group wins on \emph{both} arms. On
+an arm with the whole middle interval unmarked we know the
+answer on that arm. For other arms leave the answer unknown.
+Count an ordinary success as certain when both answers are
+known yes, and as possible when neither is known no.
+
+Of $t$ blocks suppose $y$ are targets. Let $a$ be the number
+of certain successes on targets, $b$ the number of possible
+successes among the other $t-y$ blocks. Report
+\begin{equation}\label{block:fisher}
+ p_{\rm win}=
+ \frac{\displaystyle\sum_{j\ge a}\binom yj
+                  \binom{t-y}{a+b-j}}{\binom t{a+b}},
+\end{equation}
+with out-of-range coefficients zero.
+
+\begin{proposition}\label{block:win}
+Formula \eqref{block:fisher} is valid conditionally on the entire
+fold at every size. For each fixed $k$ there are finite
+$h,d$ and $c>0$ such that
+$\law\{p_{\rm win}>e^{-c q}\}\le e^{-c q}$ for all
+sufficiently large $q$.
+\end{proposition}
+\begin{proof}
+Under $\Q$ given the fold the latent bits are iid. Given
+their sum the successful positions are uniform. The ordinary
+upper hypergeometric tail is valid for these bits. Adding a
+success on a target cannot increase that tail, and adding
+one elsewhere cannot decrease it. Couple consecutive totals
+by extending an initial segment of a uniform permutation.
+The number of target successes goes up by zero or one.
+Thus \eqref{block:fisher} takes the worst completion, requiring
+no hypothesis on the pattern of unknown bits.
+
+Use the stationary arms of Section~\ref{sec-3}. The three
+central wins have joint probability at least $1/(256kh^2)$
+for all sufficiently large odd $h$ \cite[Section~5.2]{grouping}.
+For clarity, take a slope where the one-gap clean
+probability is $1/(8kh)$. Given a specified clean gap
+the chance of any other one in the window is at most
+$1/2$ for large $h$ by the excess renewal bound of
+\cite[Section~5.1]{grouping}. Match the unique clean gaps of
+the two arms at any one of the $k$ central layers.
+The product of the ordinary and folded win probabilities
+is at most $8/h^3$. Indeed the two ordinary rows are
+independent, and two centered wins in one row must be
+separated by at least $(h+1)/2$ positions. This argument
+also applies when $k=1$.
+
+Choose $h$ so that there is a strict gap. At fixed $h$
+the probability of a marked site in either ordinary core
+tends to zero as $d$ increases. The stationary process is
+ergodic, with positive times and positive chance of a time
+below any positive bound. Thus lower values occur on
+both sides of each site. Increase $d$ until the strict gap
+persists with the pessimistic completion. More explicitly,
+in the limiting frequencies
+\[
+                a/t-(y/t)(a+b)/t>0.
+\]
+For fixed windows all these frequencies concentrate
+exponentially around their stationary values under $\law$,
+as recalled in Section~\ref{block:rates}. The upper
+hypergeometric tail is then exponentially small. To see
+this directly, reveal the $a+b$ sampled positions one by
+one. Conditional expectations of the final count given a
+hit or miss at the next draw differ by at most one.
+The exponential martingale bound for increments of conditional
+range one gives an upper tail at displacement $\Delta$ of at
+most $\exp(-2\Delta^2/(a+b))$ when $a+b>0$. Adjust $c$
+to cover both errors.
+\end{proof}
+
+This proof gives a choice in principle. It offers little
+guidance for a short record. With three central groups,
+one group on each side and eight blocks, four target
+successes and no possible control successes give $1/70$.
+At width two, 190 labels suffice to fit this pattern.
+
+\FloatBarrier
+\section{Bounds from exterior crossings}\label{sec-5}
+\subsection{Using all hits at a longer spacing}
+Here we compare the rule of Theorem~\ref{offset:main} with
+two estimates that control changes without using the score
+margin.
+
+Take the first $t$ successive blocks of $m$ groups, leaving a guard
+group after each one, with $m$ even and $n\ge4t(m+1)+1$. For
+$b=0,\ldots,t-1$, put $i=b(m+1)+m/2$. Ask whether $i$ or $i+1$
+is earlier in the fold. Predict this same group on the left and on
+the right. Score each correct answer. Call the sum $H$.
+
+\begin{theorem}[A fixed decision]\label{pairs:short}
+At width two, take $m=44$ and $t=66$. For all $n\ge11{,}881$,
+\[
+ \Q(H\ge77\mid U)\le0.04587938,\qquad
+ \Palt(H<77)\le0.04951932.
+\]
+The first bound holds for every folded tree of positive probability,
+and even given the complete folded times. The second averages over
+the shared clocks.
+\end{theorem}
+
+The theorem uses the three bits in Section~\ref{sec-1} at
+$i=22,67,\ldots,2947$. Its proof below gives a separate
+comparison bound. Theorem~\ref{offset:main} also applies
+at this spacing and, for example, at $22+35(b-1)$ when
+$n\ge9{,}261$. Use only one prespecified design.
+
+Number the $2m+1$ labels of each physical piece from $0$ through
+$2m$. These labels span the $2m$ gaps of that piece. The guard
+groups make all $2t$ pieces disjoint.
+
+Give these pieces the independent extensions of
+Section~\ref{pairs:counts}. The central gaps follow labels
+$m-2,\ldots,m+1$ in each piece.
+
+\subsubsection*{A longer buffer}
+For comparison we first discard the information about which
+exterior crossings matter. Fix a floor $s_0$ with $x_0=e^{-s_0}$.
+An inverted pair at distance $d$ has probability $x_0^d/(1+x_0^d)$.
+A pair entering these gaps from one end has distance $m+u+v$,
+$u,v\ge0$, indexed by the two endpoint distances from their nearest
+admissible positions. The sum of the upper bounds from that end is
+\begin{equation}\label{pairs:beta}
+                     \cB(x_0)=x_0^m/(1-x_0)^2 .
+\end{equation}
+With probability at least $1-8t\cB(x_0)$ there is no such inversion
+from either end of any actual or virtual piece at $s_0$. On that
+event actual and virtual central times agree after replacing times
+below the floor by the floor. This passes through minima and maxima.
+
+Under $\Q$ mark $S\le s_0$ unsafe on each arm. If $S>s_0$ the
+ordinary winner is unchanged, so Lemma~\ref{pairs:upper} applies with
+$e=C(x_0)$, plus the exterior error. Under $\Palt$ delete each
+virtual hit with $S\le s_0$ on the corresponding arm. For a retained
+hit, the folded losing group opens no earlier than $S$, since each
+layer must open on that arm. Clipping preserves the two decisions.
+Lemma~\ref{pairs:lower} therefore applies with $L=2C(x_0)$, again plus the
+exterior error. The two floors can differ as the statistic uses
+neither.
+
+\begin{proposition}\label{pairs:buffered}
+With $m=68$, $t=59$ and $n\ge16{,}285$, the rule $H\ge69$ has
+conditional size at most $0.04835606$ and average miss probability
+at most $0.04989713$.
+\end{proposition}
+\begin{proof}
+Use $x_0=204/256$ under independence and $206/256$ under sharing.
+For the former, $C\le0.006239$ and $8\cB\le0.0000382030$.
+For the latter, $C\le0.004807$ and $8\cB\le0.0000802202$.
+Checking the 60 products in each case gives upper tails at 69 of
+at most $0.04610208$ under independence and lower tails at 68
+of at most $0.04516414$ under sharing. Add the respective
+$8t\cB$ bounds, rounding only at the end. Section~\ref{pairs:arithmetic}
+gives the arithmetic.
+\end{proof}
+
+The first bound charges for every exterior inversion
+above a fixed slope. For shorter blocks this is too costly.
+An inversion that can affect a central decision must reach
+a gap which is already open in the comparison sample.
+We exploit that constraint at the very slope of the crossing.
+
+\subsection{When does an exterior edge matter?}\label{pairs-s4}\label{pairs:proofgeometry}
+
+An exterior edge has at least one endpoint outside a piece.
+Its slope $D$ is the quotient in \eqref{pairs:open}. We use $D$ for
+an edge only in this subsection and the next. An edge crosses a
+gap when its endpoints are on opposite sides of the gap. Call
+an arm \emph{witnessed} if some virtual central time above $s_0$
+is attained by an exterior edge. This is a property of that
+virtual arm alone.
+
+\begin{lemma}[A necessary contact]\label{pairs:touch}
+Under $\Q$, give a virtual answer a point whenever $S\le s_0$
+or its own arm is witnessed. Under $\Palt$, delete a correct
+virtual answer whenever its own $S\le s_0$ or \emph{either}
+arm is witnessed. If an actual answer gains a point over
+the upper comparison under $\Q$, or loses one from the lower
+comparison under $\Palt$, some actual exterior edge has the
+following properties.
+\begin{enumerate}
+\item Its slope $D$ is at least the virtual time $S>s_0$
+of the scored arm, so that both central groups on that arm have
+opened by $D$.
+\item It crosses a central gap that was already clean in the
+virtual arm it hits at a slope strictly below $D$.
+\end{enumerate}
+Under $\Q$ it hits the scored arm. Under $\Palt$ it can hit the
+opposite arm of the same block.
+\end{lemma}
+\begin{proof}
+In the absence of a witness, every virtual central gap opening
+above $s_0$ has an internal attaining edge. The actual opening
+there can only be later or equal. In particular a virtual
+ordinary loser at time $S>s_0$ cannot get earlier. If the
+ordinary decision changes, the gap first opening the virtual
+winning group is delayed until at least $S$. Its actual
+attaining edge must be exterior and satisfies both assertions.
+
+For a retained virtual hit under $\Palt$ the folded loser
+opens at a time $S_f\ge S$. Every layer of that loser has
+at least one gap with virtual time at least $S_f$. Both arms
+are unwitnessed, so this lower bound persists. If the fold
+decision changes, take the layer first completing the virtual
+winning group. Both gaps there opened strictly before $S_f$.
+At least one is now delayed until $S_f$ or later, providing
+the required edge. A lost point requires at least one of the
+two decisions to change.
+\end{proof}
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[x=.91cm,y=.76cm,font=\small]
+\foreach \shift/\f/\t/\name in {0/8/8/Before,7/1.5/2/After}{
+ \begin{scope}[xshift=\shift cm]
+ \node[anchor=west] at (-.25,3.53){\panel{\name}};
+ \fill[deep!7,rounded corners] (1.38,0) rectangle (3.34,3.08);
+ \fill[pine!9,rounded corners] (3.45,0) rectangle (5.41,3.08);
+ \foreach \y/\n in {2.58/Scored,1.64/Other,.54/Pair}
+     \node[anchor=east] at (1.34,\y){\n};
+ \foreach \x/\i/\j/\k in {1.86/1/5/5,2.87/10/6/10,3.94/2/\f/\t,4.94/3/9/9}{
+   \draw[deep!32,thick] (\x,2.58)--(\x,1.64);
+   \foreach \y/\z in {2.58/\i,1.64/\j}{
+     \node[draw=deep!55,fill=white,circle,minimum size=5mm,inner sep=.8pt]
+           at (\x,\y){\z};}
+   \node at (\x,.54){\k};
+ }
+ \draw[rust,very thick] (3.94,1.64) circle[radius=3.4mm];
+ \end{scope}
+}
+\draw[rust,line width=1.3pt] (1.62,.19)--(2.1,.19);
+\begin{scope}[xshift=7cm]
+ \draw[rust,line width=1.3pt] (3.70,.19)--(4.18,.19);
+\end{scope}
+\end{tikzpicture}
+\caption{Why protect both virtual arms? The entries are illustrative
+times in layer order. The scored arm picks the first group throughout,
+with $S=2$. Its match disappears when only the other arm changes.
+Initially the folded winner opens at 5 and the loser at 8. The
+ordinary value $S$ alone cannot keep those pairs in order.}
+\label{pairs:twosides}
+\end{figure}
+
+\subsubsection*{A crossing at its own slope}
+For an edge $(i,j)$ of length $d=j-i$ set $X=e^{-D}= (E_j/E_i)^{1/d}$.
+The change of variables from the two exponentials to $X$ and
+$Y=E_i+E_j$ gives
+\begin{equation}\label{pairs:gamma}
+ f_X(x)=\frac{d x^{d-1}}{(1+x^d)^2},\qquad
+ (E_i,E_j)=\frac{Y}{1+x^d}(1,x^d),\qquad Y\sim\mathrm{Gamma}(2,1),
+\end{equation}
+with $Y$ independent of $X$. The density of $Y$ is $y e^{-y}$
+for $y>0$. We use $0<x\le x_0$.
+
+\subsubsection*{From the left}
+Consider $i<0$ and $j\ge m-1$. For a virtual exterior witness,
+a central gap crossed by the edge is clean at its opening $D$.
+For an actual contact as in Lemma~\ref{pairs:touch}, suppose first
+that $j$ is internal. Again a crossed gap is clean in the virtual
+arm at $D$, and label $j$ there is the same. In either case
+the three labels $l=m-4,m-3,m-2$ must all precede $j$. Hence
+\[
+       E_l\le x^{l-j} E_j = \frac{x^{l-i}Y}{1+x^d}.
+\]
+Conditional on $X,Y$ the three exponentials are independent of
+the edge. Use $1-e^{-u}\le u$, $\E Y^3=24$ and
+$\sum_l(l-i)\ge3m-6$ to bound the conditional probability given
+$X=x$ by $24x^{3m-6}$. Integrating against \eqref{pairs:gamma} and
+summing over $d=m+u+v$ gives an upper bound per arm of
+\begin{equation}\label{pairs:left}
+                  A(x_0)=24x_0^{4m-6}/(1-x_0)^2 .
+\end{equation}
+This covers virtual left witnesses even with both endpoints
+exterior. For actual edges with both endpoints exterior the
+internal comparison with label $j$ is unavailable. Charge these
+separately by $x_0^{2m+2}/(1-x_0)^2$, from the minimum length.
+
+\subsubsection*{Virtual right witnesses}
+For $i\ge0,j>2m$ the crude bound \eqref{pairs:beta} suffices after
+one saving. For the pair $(m+1,2m+1)$ replace $x_0^m$ by
+$x_0^m/(1+x_0^m)$. At both floors in Theorem~\ref{pairs:short}
+the saving $x_0^{2m}/(1+x_0^m)$ exceeds $A(x_0)$.
+Thus one virtual arm is witnessed with probability at most
+$\cB(x_0)$. For both comparisons we may use
+\begin{equation}\label{pairs:eps}
+              e=C(x_0)+2\cB(x_0),\qquad L=2e ,
+\end{equation}
+using the appropriate floor in each experiment. A virtual error
+is included in an independent pair score. The cost of actual
+contacts will enter as a single union bound.
+
+\subsection{Right entries and the fold}\label{pairs-s5}\label{pairs:contact}
+
+For the remaining actual entries write $i=m+1-v\ge0$,
+$j=2m+1+u$, $u,v\ge0$, so $d=m+u+v$. At fixed $x$ the event
+of a virtual gap being clean across this edge is decreasing in
+the original exponential $E_i$ of the internal label, since
+that label lies on the left side of the gap. The same holds
+for unions and intersections of such events. Conditional on $X=x$,
+the chance of any such decreasing event is at most $1+x^d$
+times its ordinary chance at this slope. Indeed for each threshold $z$
+\[
+ \PP\{Y\le(1+x^d)z\}
+ \le 1-e^{-(1+x^d)z}\le(1+x^d)(1-e^{-z}).
+\]
+The first inequality drops one exponential summand of $Y$.
+Condition on the remaining virtual variables. The other actual
+endpoint $j$ is absent from this virtual arm, so the assertion
+follows. Against \eqref{pairs:gamma} we may therefore integrate the
+ordinary chance simply against $d x^{d-1}\dd x$.
+
+\subsubsection*{The five masses}
+For $v=0,1,2$ the edge reaches the last $v+1$ of the four
+central sites. A necessary condition is a clean gap in this set.
+For $v\ge3$ all four sites are reached. If the scored arm is
+hit, both central groups must have opened, at cost $C(x)$.
+If the opposite arm is hit, it must have at least one open gap
+while both groups are open on the scored arm. When $j$ is outside
+the partner piece, its clock does not enter the partner extension.
+Thus the latter cost is at most $R_4(x)C(x)$ after the preceding
+density comparison. These estimates also upper bound the null
+case, which uses only the scored arm.
+
+If $j$ belongs to the partner piece we cannot use that product.
+Add another cost of $R_4$ for this possibility. Such a contact
+requires an edge from a physical left piece into its reflected
+right piece. For a block with $a$ further used blocks closer to the
+center, those two label intervals are separated by distance
+at least $4+4a(m+1)$ from end to beginning. This follows by
+subtracting the endpoints, using $n-1\ge4t(m+1)$. Thus
+$u\ge3+4a(m+1)$, and for $v\ge3$ the length is at least
+$m+6+4a(m+1)$. The partial spans never used a product.
+
+Summing $x^d$ gives the following primitives and weights.
+The first four rows are per arm. The last sums over all
+$a\ge0$ and is used only once for the whole sample.
+\begin{equation}\label{pairs:five}
+\begin{array}{@{}lll@{}}
+\toprule
+\text{Right entry} & M_j(x) & w_j(x)\\
+\midrule
+v=0 & x^m/(1-x) & R_1\\
+v=1 & x^{m+1}/(1-x) & R_2\\
+v=2 & x^{m+2}/(1-x) & R_3\\
+v\ge3 & x^{m+3}/(1-x)^2 & C(1+R_4)\\
+\text{Extra at fold} &
+ x^{m+6}/\big((1-x)^2(1-x^{4(m+1)})\big) & R_4\\
+\bottomrule
+\end{array}
+\end{equation}
+The primitives include arbitrarily distant endpoints, allowing
+extra nonnegative terms. They account for individual actual
+edges reaching other blocks without any assumption of independence
+between errors.
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[x=.86cm,y=.81cm,font=\small]
+\fill[deep!6,rounded corners] (1.6,-.38) rectangle (10.65,3.68);
+\draw[deep,thick] (.3,0)--(14,0);
+\foreach \x in {.55,1.98,3,4,5,6,7,8,9,10.27,11.88,13.28}
+ \fill[deep] (\x,0) circle[radius=2pt];
+\foreach \x/\t in {4.5/1,5.5/2,6.5/3,7.5/4}{
+ \draw[pine,line width=1pt] (\x,-.23)--(\x,.3);
+ \node[pine] at (\x,-.65){$\t$};}
+\foreach \x/\n in {1.98/0,10.27/2m,11.88/2m+1}
+ \node[deep] at (\x,-.65){$\n$};
+\draw[deep!80,thick,-{Stealth}] (.55,.13)
+ to[out=74,in=110] (5,.13);
+\draw[rust,thick,-{Stealth}] (7,.13)
+ to[out=57,in=120] (11.88,.13);
+\draw[rust,thick,-{Stealth}] (4,.13)
+ to[out=75,in=118] (13.28,.13);
+\node[deep] at (2.65,2.31){Left entry};
+\node[rust] at (9.13,1.96){One gap};
+\node[rust] at (8.5,3.34){All four gaps};
+\node[anchor=west,deep,font=\footnotesize] at (1.81,3.35){Retained labels};
+\draw[thick,pine] (4.22,-.97)--(4.22,-1.14)--(7.78,-1.14)--(7.78,-.97);
+\node[below,pine] at (6,-1.14){Four central gaps};
+\end{tikzpicture}
+\caption{A physical piece, with distances outside the center
+compressed. The right entry starting just before gap 4 can only
+matter if gap 4 is already open. A full span permits the stronger
+two-group condition on the scored arm. The left entry has a fast
+internal endpoint and a different estimate.}\label{pairs:edges}
+\end{figure}
+
+\subsubsection*{Summing the bound}
+Put $\xi_i=i/256$ and take the floor ratio $x_0=\xi_J$. For each
+row of \eqref{pairs:five} sum
+\begin{equation}\label{pairs:integrate}
+ K_j=\ind_{\{j\le4\}}M_j(\xi_{144})+
+ \sum_{i=144}^{J-1} \overline w_j(\xi_i)
+             \big(M_j(\xi_{i+1})-M_j(\xi_i)\big).
+\end{equation}
+Here the bar denotes an upper bound. On the initial interval
+through $\xi_{144}$ we pay for all right entries, so no extra
+charge at the fold is needed. On every other interval the weights
+decrease with $x$, so the left endpoint suffices. The probability
+of any contact needed in Lemma~\ref{pairs:touch} is at most
+\begin{equation}\label{pairs:total}
+  U_{\rm ext}=2t\left(A(x_0)+\frac{x_0^{2m+2}}{(1-x_0)^2}
+                         +\sum_{j=1}^4 K_j\right)+K_5 .
+\end{equation}
+
+\begin{proof}[Proof of Theorem~\ref{pairs:short}]
+Use the following upper bounds at $m=44,t=66$, as verified in
+Section~\ref{pairs:arithmetic}. The column headed by $e$ uses
+\eqref{pairs:eps}. We deliberately round the last two costs up further
+for the tail calculation.
+\begin{center}
+\begin{tabular}{@{}lrrrrr@{}}
+\toprule
+Law & $J$ & $e$ & $U_{\rm ext}$ & $e$ used & exterior used\\
+\midrule
+$\Q$ &202&0.009291&0.00343768&0.0093&0.0035\\
+$\Palt$ &204&0.008461&0.00479003&0.0085&0.0048\\
+\bottomrule
+\end{tabular}
+\end{center}
+Under $\Q$ condition on the fold. Lemmas~\ref{pairs:upper} and
+\ref{pairs:touch} bound the rejection probability by the largest
+upper tail at 77 plus 0.0035. The largest of the 67 tails is
+at $j=0$ and is at most 0.04237938. Under $\Palt$ use
+Lemma~\ref{pairs:lower} with $L=0.017$. The largest lower tail
+at 76 is at $j=66$ and is at most 0.04471932. Add 0.0048
+using Lemma~\ref{pairs:touch}.
+\end{proof}
+
+With 76 as the cutoff, the upper fair binomial tail for 132
+trials is below 0.049. The balanced comparison in
+Lemma~\ref{pairs:upper} already gives more than 0.0607 at this
+cutoff. This rules out justifying 76 by this upper bound.
+The actual conditional probability at 76 remains a separate
+question.
+
+\subsubsection*{What the sample sizes mean}
+A \emph{protected} comparison counts a hit only when
+the losing group has an earlier neighbor on each side
+within the block, possibly at a distance.
+The following are separate choices to make before seeing data.
+Each label count is sufficient for conditional size at most
+$5\%$ and average power at least $95\%$. We give no lower bound on
+the number necessary.
+\begin{center}
+\begin{tabular}{@{}lrrrl@{}}
+\toprule
+Design & $m$ & first $t$ & labels & first cutoff\\
+\midrule
+Protected, fixed slope &206&144&119,233&159 of 288\\
+Protected, opening slope &206&62&51,337&72 of 124\\
+Shorter protected blocks &120&77&37,269&88 of 154\\
+All hits, longer buffer &68&59&16,285&69 of 118\\
+All hits, crossing bound &44&66&11,881&77 of 132\\
+All hits, separated pairs &---&66&4,757&77 of 132\\
+\bottomrule
+\end{tabular}
+\end{center}
+For the last three rows keep $t$ fixed. In the protected rows use
+all available blocks and recompute the critical count. The two
+types of test have different calibrations.
+
+\FloatBarrier
+\section{Protecting the losing group}\label{sec-6}
+
+Return to the protected count $H_{\rm p}$. Its rejection
+threshold is exact for the balanced binomial comparison.
+We still need to bound the probability of losing a hit under
+shared clocks. We first impose an empty-flank condition at a
+fixed slope and then integrate over the losing opening time.
+
+\subsection{From a stationary calculation to actual power}\label{block-s9}\label{block:actual}
+
+\subsubsection*{A bound on empty flanks}
+Fix $x$ and hence the slope $s$. Write $r_j$ for the
+probability that $j$ consecutive gaps on a stationary
+arm contain no clean gap. In this subsection $r_j$ no longer
+denotes a rate. With $G_j$ from \eqref{block:void} put
+$F_j=\sum_{i=0}^{j-1}G_i$. Conditioning on the last
+clean gap and then using \eqref{block:void} gives
+\begin{equation}\label{block:voidbound}
+ r_j=1-pF_j,\qquad
+ G_j=r_j-\sum_{h=1}^j(u_h-p)G_{j-h}.
+\end{equation}
+Here $u_h$ is the $h$-factor truncation of $P_0$ in
+\eqref{block:products}, by scaling the clocks of the $h$
+labels against the first of the tail. In particular
+$u_h\ge p$, so $G_j\le r_j$. Thus
+$r_{j+1}=r_j-pG_j\ge(1-p)r_j$.
+
+Use bounds $0<p_-\le p\le p_+<1$, set $z_0=1/(1-p_+)$
+and take
+\[
+ W\ge\sum_{h\ge1}(u_h-p)z_0^h,\qquad
+ W<1,\qquad 1-p_-(1-W)\le\gamma<1 .
+\]
+Then \eqref{block:voidbound} gives $G_j\ge(1-W)r_j$, hence
+$r_j\le\gamma^j$. The chance that both central ordinary
+groups on one arm contain a clean site is
+\begin{equation}\label{block:both}
+                1-2r_k+r_{2k}=p(2F_k-F_{2k}).
+\end{equation}
+
+For the numerical bounds use the endpoint method of
+Section~\ref{block:integration} for $p_\pm$ and the first
+twelve $u_h$. From $h=13$ on apply \eqref{block:omit} with
+$J=h$ and $b=0$ to $u_h-p$, retaining $l\le12$ factors.
+After multiplying the first bound at $h=13$ by $z_0^{13}$,
+sum a geometric series of ratio $z_0x^{l+1}<1$. Use the
+smallest of these upper bounds. The implementation only
+uses $x$ with $z_0 x<1$. Round $\gamma$ up to a multiple
+of $10^{-8}$.
+
+\subsubsection*{Independent extensions}
+Choose positive integers $r,g$ with
+$k(m/2-1)=r+g$. Thus each arm piece includes the two
+central groups and a flank of $r+g$ gaps on each side.
+Use $r$ gaps of each flank nearest the center and reserve
+the outer $g$ for protection against exterior inversions.
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[x=1cm,y=1cm,font=\small]
+\foreach \l/\w/\name/\col in
+ {0/1.45/{$g$}/deep,1.45/2.85/{$r$}/pine,4.3/1.3/{$k$}/rust,
+  5.6/1.3/{$k$}/rust,6.9/2.85/{$r$}/pine,9.75/1.45/{$g$}/deep}{
+ \fill[\col!10] (\l,0) rectangle ++(\w,.83);
+ \draw[white,thick] (\l,0)--(\l,.83);
+ \node[\col] at (\l+.5*\w,.42){\name};}
+\foreach \x in {2.53,8.83}{
+ \draw[thick,pine] (\x,-.09)--(\x,.91);
+ \fill[pine] (\x,.94) circle[radius=.06];}
+\draw[deep,thick] (0,-.13)--(0,-.29)--(11.2,-.29)--(11.2,-.13);
+\node[below,deep] at (5.6,-.32){One arm piece with $mk+1$ labels};
+\draw[rust,thick,-{Stealth}] (-.45,1.02)
+ to[out=49,in=131] (1.55,1.02);
+\node[anchor=west,rust] at (1.79,1.43) {An entering edge};
+\node[anchor=west,pine] at (6.45,1.43) {Clean gap in each flank};
+\end{tikzpicture}
+\caption{The paired central comparison uses the two groups
+of $k$ gaps. A clean gap on either side confines all later
+inversions through the center to the piece. An inversion
+entering the inner region from outside costs at least $g+2$
+in label distance. The diagram is schematic.}\label{block:flanks}
+\end{figure}
+
+Under $\law$ keep the actual labels on every piece.
+Complete each piece independently with new clocks on
+both sides to make a bilateral physical arm. This
+construction is only for the proof. Pair the arms in
+their reflected orientations. These pairs are iid by
+disjointness. For one such pair define $D$ as follows.
+\begin{enumerate}
+\item If any of the four inner flanks of length $r$
+has no clean site at $s$, put $D=0$.
+\item Otherwise start with $D_0$ and delete the credit
+on each arm for which both central groups contain a
+clean site at $s$.
+\end{enumerate}
+Thus $0\le D\le D_0$, and
+\begin{equation}\label{block:loss}
+                \E(D_0-D)\le
+     L:=2p_+(2F_k-F_{2k})+8\gamma^r .
+\end{equation}
+In particular, writing $\bar a,\underline b$ for an
+upper bound for $a_*$ and a lower bound for $b_*$ when
+$k=2$, we have
+\begin{equation}\label{block:mgf}
+ \E z^{1-D}\le M(z):=
+ 1+(z-1)(\bar a+L)-(z-1/z)\underline b \qquad (z>1).
+\end{equation}
+Indeed one lost credit increases the integrand by at most
+$z-1$. At $k=1$ set \emph{both} constants equal to the
+same lower bound for $b_*$ because $a_*=b_*$ and the
+combined coefficient is $1/z-1<0$.
+
+\begin{lemma}[Exterior error]\label{block:external}
+If $D_j$ are the scores from these independent extensions,
+then for all $\delta>0$ and $t\ge1$,
+\begin{equation}\label{block:externalerr}
+ \law\left\{H_{\rm p}<\sum_{j=1}^tD_j-\delta t\right\}
+       \le \frac{8x^{g+2}}{\delta(1-x)^2}.
+\end{equation}
+Here the probability includes the independent extensions.
+\end{lemma}
+\begin{proof}
+On either actual arm piece exclude inversions at slope $s$
+with an endpoint outside the piece which cross any gap in
+the inner region of $2r+2k$ gaps. On this event every clean
+site in the virtual inner region is also clean in the
+actual sample, since internal pairs are unchanged.
+
+Suppose all four virtual flanks succeed. Each central gap
+then has the same time in the two experiments after replacing
+every time below $s$ by $s$. In fact in both samples the
+same two clean flanking gaps exclude all exterior inversions
+at every slope at least $s$. This identity passes to group
+minima and folded minima of maxima. Whenever a point
+contributes to $D_j$, the ordinary loser's time is above
+$s$. Its predicted comparison on the fold also has loser
+above $s$, because at every layer of that group this arm's
+gap is still dirty. Both comparisons are therefore preserved
+with the same winners. Earlier groups on either side are
+supplied by the clean flanks. Thus the actual test credits
+the point. Requiring correctness of the order among two
+values below $s$ would not follow from this argument.
+
+For a pair at distance $d$ the inversion probability is
+$x^d/(1+x^d)\le x^d$. Number a piece's labels from 0 to
+$mk$. From the left the excluded pairs have first index
+at most $-1$ and last at least $g+1$. Sum the two geometric
+series to get $x^{g+2}/(1-x)^2$. There are two ends on
+each of two arms, and at most two points to lose per bad
+block. Take the expectation of the sum of these charges,
+then apply Markov's inequality. No independence of the
+bad blocks is needed.
+\end{proof}
+
+\subsubsection*{The threshold and two designs}
+For $t$ paired comparisons write $b_t$ for the largest
+integer surplus $H_{\rm p}-t$ that does not reject at level $1/20$.
+This also defines $b_t$ when full success does not reject.
+For all $t\ge T$ use
+\[
+ \frac{b_t}{t}\le u_T:=
+  \max\left(\frac1{20},
+       \max_{T\le j\le1200}\frac{b_j}{j}\right).
+\]
+Above 1200, a surplus of $t/20$ or more has fair tail at
+most $e^{-t/400}<1/20$ by the bounded independent sum
+inequality. Up to 1200 evaluate the binomial sums exactly.
+
+Combining \eqref{block:mgf} and \eqref{block:externalerr} bounds
+the miss probability by
+\begin{equation}\label{block:power}
+     \frac{8x^{g+2}}{\delta(1-x)^2}
+              +\big[M(z)z^{\delta+u_T}\big]^t .
+\end{equation}
+Indeed, apart from the first error, a miss requires
+$\sum_j(1-D_j)\ge-t(\delta+u_T)$. Apply exponential
+Markov to the independent scores.
+
+\begin{table}[ht]
+\centering
+\caption{Parameters and upward bounds for \eqref{block:power}.
+Displayed decimals for $x$-dependent upper bounds are
+rounded independently. Calculate $M(z)$ before rounding
+its inputs for display.}\label{block:tab}
+\begin{tabular}{@{}lrr@{}}
+\toprule
+ & Width 1 & Width 2\\
+\midrule
+$m$, $T$ & $198,\ 60$ & $206,\ 144$\\
+$r$, $g$ & $64,\ 34$ & $152,\ 52$\\
+$x$ & $171/256$ & $189/256$\\
+$\delta$, $z$ & $0.006,\ 1.577$ & $0.003,\ 1.331$\\
+$b_T$, $u_T$ & $9,\ 3/20$ & $14,\ 7/72$\\
+\midrule
+$p_+$ & 0.14851290 & 0.06515440\\
+$\gamma$ & 0.90152290 & 0.95698103\\
+$L$ & 0.10913185 & 0.06569542\\
+$M(z)$ & 0.88413148 & 0.95132969\\
+Exterior & 0.00594022 & 0.00298043\\
+Independent scores at $T$ & 0.04392540 & 0.04696874\\
+Total at $T$ & 0.04986561 & 0.04994916\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{proof}[Conclusion of the proof of Theorem~\ref{block:dir}]
+For width one take $\underline b=\bar a=2d(1-d)$
+where $d=0.42510491$. For width two take
+$\bar a=2(l_1+l_2)(1-l_1-l_2)$ and the lower expression
+in \eqref{block:two} as specified after \eqref{block:bounds}.
+Table~\ref{block:tab} gives sufficient designs. One can verify
+the final inequalities even with $M(z)$ rounded up to
+$0.884132$ and $0.951330$, respectively, and exterior
+charges bounded by $0.005941$ and $0.002981$. At $t=T$
+the exponents $T(\delta+u_T)$ are $234/25$ and $1804/125$.
+Raising the positive comparison to the denominator gives
+a rational check. In particular the bases in the second
+term of \eqref{block:power} are below one. The bound holds for
+all $t\ge T$, hence for all $n\ge2kT(m+1)+1$.
+\end{proof}
+
+\subsection{Keeping the protection check}\label{pairs-s6}\label{pairs:protected}
+
+Here we retain the procedure of Section~\ref{block-s3}. In each physical
+arm piece credit a correct comparison only if the losing group has
+an earlier group somewhere on each side within that arm piece.
+The winner already supplies one side. Read earlier according to
+the original list order at ties. Equivalently the loser must
+lie off both paths from the piece root to its two ends.
+Call the protected hit count $H_{\rm p}$. With $t$ available
+blocks, reject if $H_{\rm p}\ge h_t$, where
+\begin{equation}\label{pairs:crit}
+ h_t=\min\left\{h>t:\ 20\sum_{i=h}^{2t}\binom{2t}{i}\le4^t\right\}.
+\end{equation}
+One may always use $t=\lfloor q/(m+1)\rfloor$. The alternative
+convention allows the last block when a single spare central
+gap suffices. This means replacing $q$ in this floor by
+$q+\ind_{\{n\ge4q+2\}}$. In either convention all $2t$ pieces
+use disjoint sets of labels. Use the actual $t$ for the cutoff.
+
+\begin{theorem}\label{pairs:protectedthm}
+At each of the following prespecified spans the protected test has
+conditional size at most $1/20$ and average power at least $19/20$
+at all counts from $T$ onwards.
+\begin{center}
+\begin{tabular}{@{}rrrrl@{}}
+\toprule
+$m$ & $T$ & labels sufficient & $h_T$ & argument\\
+\midrule
+206&62&51,337&72&opening slope\\
+120&77&37,269&88&opening slope\\
+142&110&62,921&123&single floor\\
+\bottomrule
+\end{tabular}
+\end{center}
+\end{theorem}
+
+By the paired-direction argument of Section~\ref{block-s3}
+the upper tail is largest at the balanced comparison. This gives
+\eqref{pairs:crit} for either choice of $t$.
+
+\subsubsection*{Paying only for the exposed side}
+For power return to the virtual extensions. Write $m-2=r+g$.
+On each side of the four central gaps keep a flank of the nearest
+$r$ raw gaps and an outer buffer of $g$ gaps. Delete a virtual hit
+if $S\le s_0$. For the remaining hits ask for a gap already open
+at $S$ in the flank on the loser's outer side, the side away
+from the winner. Delete the hit if none is present. On either
+arm, write $L_\ell,L_r$ for upper bounds on the probabilities
+of failure for a left or right exposed flank, with $S>s_0$.
+Counting failures even on wrong predictions allows
+\begin{equation}\label{pairs:loss}
+                       L=2\big(C(x_0)+L_\ell+L_r\big).
+\end{equation}
+One choice for both bounds is $1-R_r(x_0)$ since the clean set
+grows. This gives the single-floor row.
+
+Call a block bad if, at the floor, any actual exterior inversion
+reaches the center or the two inner flanks, or any virtual
+exterior inversion reaches the center, on either arm. Its
+probability is at most
+\begin{equation}\label{pairs:charge}
+              U_b=4(x_0^{g+2}+x_0^m)/(1-x_0)^2 .
+\end{equation}
+The two distances are the nearest possible from an exterior
+label. Off this event the clipped central times agree. The
+virtual flank gap open before $S$ is also open in the actual
+arm before $S$, since the internal clocks agree and exterior
+inversions at or above the floor are excluded there. This
+supplies the second earlier group. Thus outside bad blocks
+each retained hit receives credit. This argument only needs
+one flank per hit. It uses no independence of the bad blocks.
+
+\subsubsection*{The slope of the later opening}
+To sharpen \eqref{pairs:loss}, let the losing half open at its true
+slope $s$. Center a stationary arm at its opening gap and write
+$M$ for the largest tilted time among labels through zero,
+attained at $-d$. Set $\lambda=x/(1-x)$. Conditional on the gap
+being clean and on the left, the first right index $J$ has mass
+$(1-x)x^{j-1}$ and mean $\eta=1/(1-x)$ in a fresh right race.
+For a pattern $F$ of clean and dirty gaps near the opening,
+the probability per unit slope of this crossing with that
+pattern is
+\begin{equation}\label{pairs:flux}
+                \E[\ind_{\{\text{gap clean}\}} F\lambda M(d+J)] .
+\end{equation}
+Here $F$ denotes the indicator. This is the crossing identity of
+Section~\ref{block-s7}. For fixed endpoints $-d,j$ substitute
+the slope and common time at equality in their joint density.
+The Jacobian contributes $(d+j)M e^{(d-j)s}$. Relative to the
+left maximum and right survival to time $M$ the remaining
+factor is $x^j M(d+j)$. The first right label under survival
+has probability $x^j/\lambda$, and after this arrival the
+remaining order is fresh. This yields \eqref{pairs:flux}. In particular,
+after fixing the left configuration the two right coefficients
+are nonnegative multiples of probabilities and first-index
+moments, respectively.
+
+\paragraph{Left flank.}
+In physical order call the central sites $1,2,3,4$.
+If site 2 (inner) opens the losing half, the first clean gap on its
+right is at distance 1 or 2. If site 1 (outer) opens that half,
+site 2 is dirty and the first clean gap on the right is at
+distance 2 or 3. In either case failure needs at least $r$
+preceding dirty gaps. The right probabilities sum to
+\[
+ c=(1-G_1)+2(G_1-G_2)+(G_2-G_3).
+\]
+Since $J$ is at most the distance to the first clean gap, the
+sum of the right moments is at most
+\[
+ d_0=(1-G_1)+4(G_1-G_2)+3(G_2-G_3).
+\]
+For a denominator use the rate of first opening among $r+1$
+sites. Sum over its $r+1$ possible positions. Requiring $r$
+preceding gaps dirty at every position only lowers this rate.
+Translation then supplies the same left restrictions as in the
+numerator. With $V_l=\E[J\ind_{\{\text{first }l\text{ dirty}\}}]$
+in the fresh race, the sums of the right coefficients are
+$F_{r+1}$ and $\sum_{l=0}^r V_l\ge2F_{r+1}-1$. Indeed $J=1$
+makes the first gap clean. Thus the charge for this flank is
+bounded by integrating
+\begin{equation}\label{pairs:leftflux}
+              \max\left(\frac{c}{F_{r+1}},
+                         \frac{d_0}{2F_{r+1}-1}\right)\dd R_{r+1}
+\end{equation}
+over increasing slopes above the floor. This comparison does
+not require reversing an opening order.
+
+\paragraph{Right flank.}
+At site 4 there is no requirement on the right before testing
+the flank. At site 3 one already knows that site 4 is dirty.
+Call the number of these required dirty gaps $h$, respectively
+0 and 1. In each case the left conditions of a later opening
+are the same before and after adding the flank constraint.
+The two right coefficients in \eqref{pairs:flux} go from $G_h,V_h$
+to $G_{h+r},V_{h+r}$. Thus charge at most
+\begin{equation}\label{pairs:rightflux}
+ \min\left(1,\max_{h\in\{0,1\}}
+       \max\left(\frac{G_{r+h}}{G_h},\frac{V_{r+h}}{V_h}\right)\right)
+                 \dd C .
+\end{equation}
+We can use the full $\dd C$ since the contributions of 3 and 4
+are nonnegative parts of this measure. Here $G_1=x$ and
+$V_1/\eta=x(2-x)$, since the first gap is clean precisely
+when $J=1$. Omitting the denominators at site 3 can undercharge
+the loss. For example at $x=1/2$ one has $G_2/G_1=2/3>G_1$.
+
+For the numerators with $l\ge1$ we use
+\begin{align}
+ G_l&\le1-R_l,\nonumber\\
+ V_l/\eta&\le (1-x)^2
+       \sum_{j=1}^l j x^{j-1}(1-R_{l-j+1})
+                   +x^l(1+l(1-x)).\label{pairs:tilt}
+\end{align}
+The first bound follows by appending the missing left clocks,
+which can only destroy clean gaps. For the second condition on
+$J=j\le l$. The remaining order is a fresh race excluding $j$.
+Reinsert $j$ with a fresh clock. Every clean gap at positions
+$j$ through $l$ in this new race is also clean when $j$ is forced
+first, since moving $j$ forward stays within the prefix at each
+such gap. Bound that vacancy by the stationary one as before.
+The last term is the exact normalized geometric tail moment
+for $j>l$.
+
+\subsubsection*{Numerical inputs}
+For \eqref{pairs:leftflux} and \eqref{pairs:rightflux} partition $x$ into
+steps of $1/256$ from $144/256$ to $x_0=J_0/256$. Bound each
+coefficient by interval endpoints and multiply by an upper
+increment of the relevant distribution in increasing $s$.
+Beyond the larger slope, failure on a specified flank costs at
+most $1-R_r(144/256)$. The following upper values use
+\eqref{pairs:tilt}, including both denominators for the inner site.
+\begin{center}
+\begin{tabular}{@{}rrrrrr@{}}
+\toprule
+$J_0$ & $r$ & $g$ & $C$ & $L_\ell$ & $L_r$\\
+\midrule
+204 &138&66&0.00623845&0.00133651&0.00065377\\
+198 &64&54&0.01235217&0.00447427&0.00283733\\
+\bottomrule
+\end{tabular}
+\end{center}
+For the single floor take $J_0=186$, $r=97$ and $g=43$.
+Section~\ref{pairs:arithmetic} describes the rounding rules.
+
+\begin{proof}[Completion of Theorem~\ref{pairs:protectedthm}]
+For $T\le t\le240$ use Lemma~\ref{pairs:lower} at $h_t-1$, adding $tU_b$
+for the union of the bad blocks. The tables below use the displayed
+roundings for $L,U_b$. They include every $t$ and every count
+of the two endpoint factors.
+\begin{center}
+\begin{tabular}{@{}rrrrrr@{}}
+\toprule
+$m$ & $L$ & $10^9 U_b$ upper & products & worst $t$ & miss upper\\
+\midrule
+206&0.019&19,102&27,208&62&0.04707961\\
+120&0.045&44,005&26,158&77&0.04994597\\
+142&0.082&30,594&23,056&110&0.04855607\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+For $t>240$, $h_t-1-t\le 2t/25$. This follows from the
+integer fair tails through 1200, then from the upper bound
+$\exp(-t/400)$ at excess $t/20$ by Hoeffding's inequality.
+Each bad block costs at most two points. Markov's inequality
+bounds the chance of losing more than $t/50$ points that way
+by $100U_b$. For an independent virtual score $D$ after deletions
+and $z=13/10$,
+\[
+ \E z^{1-D}\le M=1+(z-1)(a+L)-(z-1/z)b.
+\]
+Indeed the expression before deletions is exact with $a_*,b_*$
+and zero allowance. Each point deleted costs at most $z-1$.
+A miss outside the exceptional event requires
+$\sum(1-D)\ge-t/10$. Since $M^{10}z<1$ for each row, an upper
+bound on misses is
+\[
+                    100U_b+(M^{10}z)^{24}.
+\]
+It is at most $0.00208952,0.00570428,0.02439749$, respectively.
+This proves the all-larger-samples assertion.
+\end{proof}
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[x=.442cm,y=.82cm,font=\small]
+\begin{scope}[shift={(-75,-2)}]
+\foreach \i in {2,3,4,5,6}{
+  \draw[deep!16] (75,\i)--(101,\i);
+  \node[left,deep] at (74.9,\i){$\i\%$};}
+\draw[deep] (75,6.16)--(75,1.8)--(101.24,1.8);
+\foreach \i in {75,77,82,86,90,94,98,101}{
+ \draw[deep] (\i,1.80)--(\i,1.67);
+ \node[below,deep] at (\i,1.67){$\i$};}
+\draw[dashed,rust,thick] (75,5)--(101,5);
+\draw[pine,thick] plot[mark=*,mark size=1.4pt] coordinates {
+(75,5.675639) (76,5.323695) (77,4.994597) (78,4.686977)
+(79,4.399539) (80,4.131054) (81,3.880360) (82,4.989039)
+(83,4.689265) (84,4.408692) (85,4.146190) (86,3.900685)
+(87,3.671158) (88,3.456647) (89,3.256241) (90,3.069077)
+(91,2.894343) (92,2.731269) (93,2.579132) (94,2.437247)
+(95,2.304972) (96,2.181700) (97,2.066862) (98,2.611375)
+(99,2.471139) (100,2.340221) (101,2.218047)
+};
+\foreach \x/\y in {82/4.989039,98/2.611375}{
+ \draw[rust,thick] (\x,\y) circle[radius=2.9pt];}
+\draw[rust,-{Stealth}] (85,5.62)--(82.27,5.12);
+\node[anchor=west,rust] at (85,5.62){$92$ to $94$ hits};
+\draw[rust,-{Stealth}] (97.4,3.59)--(97.94,2.78);
+\node[anchor=east,rust] at (97.72,3.84){$109$ to $111$};
+\node[anchor=west] at (75,6.53){\panel{Upper bound on misses}};
+\node[deep] at (88,.59){Number of blocks $t$};
+\end{scope}
+\end{tikzpicture}
+\caption{Protected decisions at $m=120$. Each dot is the largest
+comparison tail plus the exterior charge, rounded up. Moving from
+81 to 82 blocks raises the critical count by two. The bound jumps
+back to almost five percent. These are deterministic upper bounds,
+not observed frequencies.}
+\label{pairs:steps}
+\end{figure}
+
+\subsection{Rational bounds for the tails and crossings}\label{pairs-s7}\label{pairs:arithmetic}
+
+\subsubsection*{The short rule alone}
+The calculation for Theorem~\ref{pairs:short}
+uses rational arithmetic and the eight lower bounds in
+\eqref{block:bounds}. For $R_1,\ldots,R_4$ only $u_1,u_2,u_3$
+and an upper bound on $p$ are needed. Expand \eqref{pairs:product}
+as the sum over all subsets $A$ of $\{1,\ldots,h\}$ of
+\[
+          \frac{(-1)^{|A|}}{1+\sum_{j\in A}(1-x)x^{-j}}.
+\]
+For $p$ use $u_{12}$ with each signed term rounded up to a
+multiple of $10^{-18}$. For $C$, combine $2F_2-F_4$ before
+multiplying by this upper endpoint. All remaining expressions
+in \eqref{pairs:integrate} are rational. Both left-witness
+charges in \eqref{pairs:left} are below $10^{-12}$, and even the smaller
+saving at the virtual right end exceeds $8\cdot10^{-10}$.
+For the tails multiply integer polynomials and divide by the
+product of their masses. For instance the two lower comparisons
+for $m=44$, in millionths, are exactly
+\[
+          (90027,523999,385974),\qquad
+          (107027,489999,402974).
+\]
+Each upper comparison sums two independent Bernoulli trials
+with chances $10093/20000$ each, or with chances $1,93/10000$.
+
+\subsubsection*{Longer vacant intervals}
+Here we also need lower bounds on $p$. Use the same signed
+expansion with outward rounding on a $2^{-80}$ grid. To bound
+$u_h-p$ for $h\ge12$, keep the first $l\le12$ product factors
+bounded by their linear terms, drop $e^{-z}$ and sum over the
+first omitted failures. Integrating gives the bound
+\begin{equation}\label{pairs:omitted}
+ \min_{0\le l\le12}
+ \frac{l!\,x^{(h+1)(l+1)-l(l+1)/2}}
+ {(1-x)(1-x^{l+1})}.
+\end{equation}
+At $h=12$ and $x>3/4$ also bound the failures for factors
+13 through 19 separately, retaining $e^{-z}$ and six initial
+factors in the signed expansion. Add \eqref{pairs:omitted} at $h=19$
+and use the smaller valid bound as in Section~\ref{block-s8}.
+
+To control the effect of rounding the $u_h$, set
+$G(z)=\sum_{l\ge0}G_l z^l$ and $U(z)=\sum_{h\ge0}u_h z^h$.
+Then
+\[
+ G(z)=\frac{1}{(1-z)U(z)},\qquad
+ \frac{\partial}{\partial u_h}\frac{G(z)}{1-z}
+                   =-z^h G(z)^2\qquad (h\ge1).
+\]
+For every decreasing nonnegative comparison sequence starting at
+one, $G(z)$ has nonnegative coefficients since
+$G_l=\sum_{h=1}^l(u_{h-1}-u_h)G_{l-h}$. Interpolate linearly
+between decreasing sequences. It follows that $F_l$ is decreasing
+in the componentwise order on these sequences.
+
+Bound the first twelve $u_h$ outwards and
+continue the upper sequence constantly at its last value, the
+lower sequence at a lower bound on $p$. Iterate the positive
+recursion with directed rounding to multiples of $10^{-10}$.
+For the single-floor bound sharpen the upper
+sequence through 32 with \eqref{pairs:omitted} and take successive
+minima before the constant continuation. To apply
+\eqref{pairs:leftflux}, use the smaller $x$ for lower bounds on $F_l$
+and on subtracted $G_i$, the larger for added $G_i$. In
+\eqref{pairs:tilt} bound the nonnegative factors separately by their
+endpoint maxima. For $h=1$ the normalizing denominators in
+\eqref{pairs:rightflux} take their lower endpoints. Round each panel
+cost up. All the charges in Figure~\ref{pairs:steps} are upper
+bounds. The jumps occur when the binomial cutoff changes.
+
+\FloatBarrier
+\section{Recovering the full rate at fixed width}\label{sec-7}
+
+A short score sacrifices most of the comparisons revealed
+by a tree. We now allow blocks of many lengths, retain all
+their internal comparisons, and learn the distribution of
+the observed pairs. The cost of the two boundary paths
+will be negligible per group. The price of learning a
+table of tree probabilities can still be large at finite
+sample sizes.
+
+\subsection{Paying for the missing order}\label{block-s4}\label{block:empirical}
+
+\subsubsection*{One length}
+We now use every comparison available inside each block.
+The entry $X$ below is always a tree or a pair of trees.
+Take $Y$ from the fixed side of Theorem~\ref{block:inf}.
+A rank on a block compares just the entries of that
+block, pooling both pieces for the ordinary rank. When
+times are available use their ranks.
+\begin{center}
+\begin{tabular}{@{}llll@{}}
+\toprule
+Data & $X$ & $Y$ & Alphabet size $D$ for $X$\\
+\midrule
+$T,U$ & two arm trees & folded tree & $\cats_m^2$\\
+$T,S$ or $T,C$ & two arm trees & folded rank & $\cats_m^2$\\
+$R,U$ or $A,U$ & folded tree & ordinary rank & $\cats_m$\\
+\bottomrule
+\end{tabular}
+\end{center}
+Here $\cats_m=\binom{2m}m/(m+1)$. Take $M$ from the
+$X$ side, with both ordinary messages when appropriate.
+Use hats for entropy and mutual information under the
+empirical law of the $t$ triples $(X,Y,M)$. This means
+sampling one of the $t$ positions uniformly with the data
+held fixed. Write $n_y$ for the frequency count of $y$.
+Define
+\begin{equation}\label{block:ev}
+ \evid_m=
+ \frac{\exp\{t[\II(X;Y)-\HH(M)]\}}
+ {\displaystyle\prod_{y:n_y>0}
+                 \binom{n_y+D-1}{D-1}} .
+\end{equation}
+Use one when there are no blocks. The product just
+counts how many tables of latent letters can be formed
+with the prescribed row totals.
+
+\begin{lemma}\label{block:table}
+Under $\Q$, $\evid_m$ has conditional mean at most one
+given the fixed side.
+\end{lemma}
+\begin{proof}
+Let $X^\circ$ be the latent version of $X$. By
+Lemma~\ref{block:keep}, the empirical variables satisfy
+\[
+ \II(X;Y)\le\II(X^\circ,M;Y)
+       \le \II(X^\circ;Y)+\HH(M).
+\]
+No independence was used. Under the conditional null law,
+the $X^\circ$ are iid with some distribution $\pi$ on
+$D$ letters. A table with row distributions $p_y$ has
+probability at most
+\[
+ \exp\bigg\{-\sum_y n_y\KL(p_y\Vert\pi)\bigg\}
+             \le \exp\{-t\,\II(X^\circ;Y)\}.
+\]
+For the first inequality replace $\pi$ in each row by
+$p_y$, then use the probability bound one. For the second
+subtract the divergence of the overall empirical distribution
+from $\pi$, multiplied by $t$. Multiplying by the numerator
+upper bound and summing the tables proves the claim.
+\end{proof}
+
+Both charges have a role. In an abstract binary example
+with two distinct target letters and two iid latent
+Bernoulli$(1/3)$ letters, $X=X^\circ$ and constant $M$,
+the mean of the numerator alone is $7/3$. Conversely,
+give 16 balanced binary targets and force $X=Y$ by
+sending $M=X$, ignoring $X^\circ$. Dropping the message
+charge but retaining the table divisor gives the constant
+$2^{16}/81$.
+
+\subsubsection*{One statistic}
+Without choosing a length from the observations, set
+\begin{equation}\label{block:mix}
+                 \evid=\sum_{j\ge1}2^{-j}\evid_{2^j}.
+\end{equation}
+The sum is finite to compute. At the first unused length
+$m$ add $2/m$ for the remaining terms. This also bounds
+$\evid$ away from zero by $1/(q+1)$. Lemma~\ref{block:table}
+gives the claimed finite property by taking a weighted
+average. Tests with different fixed sides cannot in
+general be mixed while retaining the same conditional
+assertion.
+
+Only integer counts enter. Put $F(V)=\prod_v n_v^{n_v}$
+over nonempty cells of an empirical variable $V$.
+The numerator of \eqref{block:ev} is exactly
+\[
+                      \frac{F(X,Y)F(M)}{F(X)F(Y)}.
+\]
+The implementation uses integer arithmetic and rational
+division. An alternating example at $k=2$ uses 4096
+blocks of four, with the first and last positions
+earliest and the two interior positions trading places
+on both records. The messages are constant and both
+records identify the alternating bit. On two trees
+\[
+              \evid_4=2^{4096}/\binom{2048+195}{195}^2
+                         >10^{660}.
+\]
+The table divisor can more than cancel all the observed
+information at smaller counts.
+
+\subsubsection*{Work}
+With index arithmetic, comparisons and real arithmetic
+charged one operation each, \eqref{block:mix} can be evaluated
+in $O(q\log^2(2q))$ work and $O(q)$ active words. At one
+length restrict compatible priorities and form local
+trees by a stack. Sort the ranks within each piece or
+pair as required. Index tree arrays, permutations and
+mark strings by a trie with balanced search among the
+children. There are $O(q)$ symbols to insert in total
+at that length, with $O(\log(2q))$ comparisons per symbol.
+The Catalan number costs $O(m)$ arithmetic operations and
+the binomial product costs $O(t)$ by using the lower
+indices $n_y$ in the equivalent binomial coefficients.
+Powers cost at most as many multiplications as their
+exponents. Sum over the dyadic lengths. The supplied
+implementation uses dictionaries and library operations
+on large integers. The work bound does not assert the same
+complexity in bits. The two small tests use only linear
+indexed work, including summing a tail by successive ratios.
+
+\subsection{Concentration and the optimal exponent}\label{block-s5}\label{block:rates}
+
+\subsubsection*{Inputs and limits}
+We use three facts about the experiment. We specify them
+since independence of the recomputed blocks alone does not
+give a power theorem.
+\begin{enumerate}
+\item For each of the observations in Theorem~\ref{block:inf},
+the actual information density
+$\imath_q=\log(\dd\law/\dd\Q)$ satisfies
+$\imath_q/q\to f$ in $L^1(\law)$. In the stationary
+experiment, with $X_m,Y_m$ as in the table for $m$
+successive groups,
+\begin{equation}\label{block:ratesid}
+               m^{-1}\mi(X_m;Y_m)\longrightarrow f>0.
+\end{equation}
+These are the fixed-width identifications of
+\cite{grouping}. At width one $l_1$ denotes the
+folded tree entropy rate. Splitting the ordinary tree
+into two trees in \eqref{block:ratesid} does not require
+discarding comparisons between the arms in the pooled
+rank.
+\item At each fixed length and stride, empirical averages
+of bounded functions of a block deviate by a fixed
+positive amount from their stationary means with
+probability exponentially small in $q$ under $\law$.
+This is the local comparison lemma of
+\cite[Section~5.1]{grouping}. Its proof uses the raw finite
+line estimate of \cite[Section~3.1]{grouping} before grouping,
+so includes width one. In brief, for a fixed truncation
+radius the block neighborhoods split into a bounded
+number of independent classes after omitting ends and
+seam. The raw estimate ensures that, except with
+exponentially small probability, the proportion of
+gaps with nonpositive slopes or with excessively long
+maximizing edges is arbitrarily small when the radius
+is sufficiently large. This permits the fixed-radius
+comparison even at exponentially small error probabilities.
+\item Each stationary row in a block of length $m$ has
+expected number of marked sites $O_k(\log^3(2m))$.
+For either end this is the spine estimate of
+\cite[Section~7.5]{grouping}. One can see the order by
+comparing a possible record at distance $b$ to a
+subset of order $b/\log^2(2b)$ independent restricted
+competitors, including itself. At a single raw gap
+the restriction to $h$ labels on either side fails
+with probability at most
+\begin{equation}\label{block:local}
+                   C\exp(-c\sqrt h)
+\end{equation}
+on either a finite or infinite line with room for
+the restriction. Use $\lfloor\sqrt h\rfloor$
+independent crossing pairs of lengths at most $2\sqrt h$
+at slope $1/\sqrt h$. If none wins its chance is
+exponentially small in $\sqrt h$. Above that slope
+sum $\ell e^{-\ell/\sqrt h}$ over omitted lengths
+$\ell\ge h$. Taking $h$ a sufficiently large multiple
+of $\log^2(2b)$ makes errors negligible. Sum the record
+probabilities over $b$. Reversing the scan proves the
+other end.
+\end{enumerate}
+
+Let $M_m$ denote the stationary message. Encoding its set
+by membership bits and the root by one index per row gives
+\[
+ \ent(M_m)=O_k(\log^4(2m)).
+\]
+Indeed for a set of expected size $s$ on $m$ positions the
+sum of individual entropies is at most $m$ times the
+binary entropy at $s/m$, by concavity.
+
+\begin{proof}[Proof of Theorem~\ref{block:inf}]
+At fixed $m$ the empirical law of $(X,Y,M)$ converges to
+the stationary block law with exponentially small
+probability of any fixed deviation, by the second input
+and a finite union bound. The table divisor has logarithm
+at most $|\mathcal Y_m|D\log(t+1)$, where
+$\mathcal Y_m$ is the alphabet of $Y$. Entropy is
+continuous on fixed finite alphabets. Thus, with
+exponential control of each fixed deviation,
+\begin{equation}\label{block:bm}
+ q^{-1}\log\evid_m\longrightarrow
+ B_m=\frac{\mi(X_m;Y_m)-\ent(M_m)}{m+1}.
+\end{equation}
+Here the denominator charges the missing group.
+By \eqref{block:ratesid} and the spine bound, $B_m\to f$.
+Choose a sufficiently large \emph{fixed} dyadic length.
+Its constant weight gives the asserted exponential lower
+tail for \eqref{block:mix}.
+
+For the other direction, $\E_\law[\evid\exp(-\imath_q)]
+\le1$. Thus the positive part of $\log\evid-\imath_q$
+has expectation at most one. The first input gives
+convergence of the normalized upper excess in mean.
+The lower deficit is bounded by $f+\log(q+1)/q$ and
+tends to zero in probability. This proves the $L^1$
+claim.
+
+Reject at $\log\evid\ge q(f-\eta)$. The false-positive
+probability is at most $e^{-q(f-\eta)}$ even conditionally,
+and the miss bound eventually beats every specified
+subexponential tolerance. Let $\eta$ decrease along a
+sufficiently slow sequence. Conversely the part of any
+test's power coming from $\imath_q>q(f+\eta)$ goes to
+zero. Its remaining power is at most $e^{q(f+\eta)}$
+times its size. This proves optimality to first order
+and also gives $B_m\le f$ at every fixed length.
+\end{proof}
+
+\subsubsection*{How slowly may the block alphabet grow?}
+Here is a quantitative one-sided bound. It measures a
+possible shortfall from the limiting rate, without
+requiring a finite-length bound on the true likelihood.
+
+\begin{proposition}\label{block:speed}
+At fixed width, as $q\to\infty$, with $u=\log\log q$,
+\[
+ \E_\law\left(f-\frac{\log\evid}{q}\right)_+
+ \ =\
+ \begin{cases}
+  O_k(u^6/\log q)&\text{two trees},\\
+  O_k(u^{9/2}/\sqrt{\log q})&\text{one tree and one rank or time list}.
+ \end{cases}
+\]
+\end{proposition}
+
+\begin{proof}
+First,
+\begin{equation}\label{block:blockloss}
+ 0\le f-B_m\le
+ \begin{cases}
+ O_k(\log^6(2m)/m)&\text{two trees},\\
+ O_k(\log^4(2m)/\sqrt m)&\text{the other cases}.
+ \end{cases}
+\end{equation}
+For two trees this follows from the block bounds in
+\cite[Section~7.5]{grouping}, adding message and guard costs.
+For a rank here are details of the histogram argument.
+Take $b=\lceil\sqrt m\log^2(2m)\rceil$ and $a=\lfloor
+m/b\rfloor$ for large $m$. Drop the last $m-ab$ groups.
+In each block of $b$ use the opposite tree and the times
+of the ranked side binned by $\lfloor b\,\cdot\rfloor$.
+Their mutual information is at least
+$bf-O_k(\log^6(2b))$, and dependence between $a$ such
+blocks costs at most $O_k(a\log^6(2b))$, by the marked
+entropy and total correlation bounds there. The tree on
+the whole stretch determines all these block trees.
+Cap the bins at $\lceil10b\log(2b)\rceil$, losing
+$O_k(b^{-8})$ entropy per time by the exponential tail
+of the slope. The ranks on the stretch and a \emph{single}
+histogram determine the capped bins. Charge
+$O(b\log(2b)\log(2m))$ for this histogram, valid also
+for pooled ranks. Add $O_k(b)$ for the discarded length
+in the benchmark, the message charge and one guard.
+Dividing by $m+1$ proves \eqref{block:blockloss}.
+
+Only to bound the sum, choose the largest dyadic $m$ below
+\[
+ \frac{\log q}{128}\quad\text{for two trees},
+ \qquad
+ \frac{\log q}{128\log\log q}\quad\text{for one rank}.
+\]
+For large $q$ the alphabet size $N$ of the triple, and
+also $|\mathcal Y_m|D$, are at most $q^{1/8}$. Indeed
+each tree has at most $4^m$ values, each rank at most
+$(2m)!$, and the message is a function of $X$.
+
+Use radius $h=\lceil C_0\log^2 q\rceil$ in \eqref{block:local}
+with a sufficiently large constant. Replace the repeated
+blocks by their truncated versions away from the ends
+and seam. Each replacement costs $O_k(mq^{-4})$ in
+probability and the same error compares its distribution
+with the stationary one. At most $O_k(h+1)$ blocks are
+discarded. The truncated block indicators are independent
+beyond $O_k(h+1)$ strides. The sum over letters of the
+variances of their empirical frequencies is
+$O_k((h+1)/t)$ because only neighboring indices matter
+in the double sum and the absolute covariances of the
+matching letter indicators sum to at most two. Cauchy--Schwarz gives mean total variation
+error at most
+\[
+ O_k\left(\sqrt{N(h+1)/t}+(h+1)/t+mq^{-4}\right).
+\]
+This is polynomially small. For mean variation $\delta$
+the mean entropy error on an alphabet of size $N$ is at
+most the binary entropy at $\delta$ plus $\delta\log N$,
+by coupling and concavity. Hence all empirical errors,
+the table charge divided by $q$, rounding the block count,
+and the mixture weight cost per group are negligible
+compared with \eqref{block:blockloss}. Substitute the chosen
+lengths there.
+\end{proof}
+
+\section*{Further questions}\label{sec-end}
+How many labels does one actually need for $5\%$ conditional
+size and $95\%$ average power? At width two our shortest
+guarantee uses just two predictions from each block. The
+whole-block test uses more comparisons but pays to learn
+their joint law. A lower bound for the pair of trees
+would make the potential gain from overlapping comparisons
+more precise.
+
+At larger fixed widths, can one combine a useful finite
+power bound with the optimal rate? For growing widths
+the rotation test of \cite{timing} uses a different
+source of local variation. It remains to quantify the
+power available from short records in that regime.
+
+\par\medskip\noindent\textbf{A note on process.}\enspace
+Learned Response Labs is a research collaboration between the author
+and AI systems. The author directed this work. OpenAI ChatGPT contributed
+ideas about permanent cuts. OpenAI Codex developed the arguments,
+drafted this article and wrote the computational checks. A separate
+Codex session checked the article against its source material. These
+reviews used the same model family. The results are proof candidates
+pending external mathematical review.\par
+
+\begin{thebibliography}{9}
+\raggedright
+
+\bibitem{cuts} A.~Guetz, \emph{Permanent cuts in Luce permutations and the information in two split trees}. Manuscript, 2026.
+
+\bibitem{grouping} A.~Guetz, \emph{Grouping permanent cuts in Luce permutations and the value of split ranks}. Manuscript, 2026.
+
+\bibitem{timing} A.~Guetz, \emph{Timing, ranking and the loss of order in folded Luce permutations}. Manuscript, 2026.
+\end{thebibliography}
+\end{document}
