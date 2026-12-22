@@ -14,7 +14,7 @@ const Motif=(()=>{
     return least(s=>{let q=0,r=0;for(let j=J;j>=2;j--){const e=Math.exp(lw[j]+2*j*Math.log(s));q+=e;r+=e*(d/s)**j}const m=r/q;let v=0;for(let j=J;j>=2;j--)v+=Math.exp(lw[j]+2*j*Math.log(s))*((d/s)**j-m)**2;return (s-c)**2/2+v},d,c)/8}
   const last=c=>Math.min(END,Math.ceil(c*c+12*c+30));
   function shares(truth,c,p,sizes){const all=evidence(truth,last(c),c,p);return {all,share:sizes.map(m=>Math.min(1,evidence(truth,m-2,c,p)/all))}}
-  // The nine-vertex pair at density 1/4, copying strength 1/2 and sharing 1/2.
+  // The nine-vertex pair at baseline link probability 1/4, copying strength 1/2 and sharing 1/2.
   const common=[[0,8],[1,7],[1,8],[2,6],[3,5],[3,6],[3,7],[4,5],[4,6],[4,7],[5,7],[5,8],[6,8]],extra=[[2,7],[0,7]];
   const matrix=x=>{const A=Array.from({length:9},()=>Array(9).fill(0));for(const [i,j] of [...common,extra[x]])A[i][j]=A[j][i]=1;return A};
   const pairs=[];for(let i=0;i<5;i++)for(let j=i+1;j<5;j++)pairs.push([i,j]);
