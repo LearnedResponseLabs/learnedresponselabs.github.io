@@ -1,0 +1,179 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="referrer" content="no-referrer">
+<title>A race of eight clocks · Learned Response Labs</title>
+<link rel="canonical" href="https://learnedresponselabs.github.io/explainers/eight-clocks/index.html">
+<meta name="description" content="Eight clocks race to finish. Change the bias and watch single swaps join and split the cycles.">
+<link rel="stylesheet" href="../../assets/v2/site.css">
+
+<link rel="icon" href="../../assets/v2/favicon.svg">
+<meta property="og:type" content="website">
+<meta property="og:title" content="A race of eight clocks">
+<meta property="og:description" content="Eight clocks race to finish. Change the bias and watch single swaps join and split the cycles.">
+<meta property="og:url" content="https://learnedresponselabs.github.io/explainers/eight-clocks/index.html">
+
+
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap"><link rel="stylesheet" href="../../assets/v2/play/eight-clocks.css"></head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site"><div class="wrap bar">
+<a class="brand" href="../../index.html"><svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true"><circle cx="13" cy="13" r="10" fill="none" stroke="currentColor" stroke-opacity=".45" stroke-width="1"/><polygon points="11.3,3.2 22.4,9.6 20.7,19.4 6.6,20.6 3.6,9.6" fill="none" stroke="currentColor" stroke-width="1.3"/><circle cx="11.3" cy="3.2" r="2" fill="var(--dot1)"/><circle cx="22.4" cy="9.6" r="2" fill="var(--dot2)"/><circle cx="20.7" cy="19.4" r="2" fill="var(--dot3)"/><circle cx="6.6" cy="20.6" r="2" fill="var(--dot4)"/><circle cx="3.6" cy="9.6" r="2" fill="var(--dot5)"/></svg> Learned Response Labs</a>
+<nav class="tabs" aria-label="Sections"><a href="../../index.html">Home</a><a href="../../projects.html">Series</a><a href="../../papers.html">Papers</a><a href="../../software.html">Software</a><a href="../../editions.html">Reading editions</a><a href="../../videos.html">Videos</a><a href="../../explainers.html" aria-current="page">Explainers</a><a href="../../about.html">About</a></nav>
+</div></header>
+<main class="wrap" id="main"><h1 style="position:absolute;left:-999px">A race of eight clocks</h1>
+<p class="label"><a href="../../explainers.html" style="color:inherit">Explainers</a> · <a href="../../projects/luce-permutations.html" style="color:inherit">Luce permutations</a></p>
+<div style="background:#fbfaf6;color-scheme:light;padding-inline:clamp(12px,3vw,30px);border:1px solid var(--rule);border-radius:6px"><section id="luce" data-luce="page" aria-labelledby="lc-heading">
+  <div class="lc-kicker">Luce permutations</div>
+  <h2 id="lc-heading">When do long cycles disappear?</h2>
+  <div class="lc-tabs" role="tablist" aria-label="Four linked Luce experiments">
+    <button id="lc-tab-swap" type="button" role="tab" aria-selected="true" aria-controls="lc-panel"><svg viewBox="0 0 128 68" aria-hidden="true"></svg><span>One swap</span></button>
+    <button id="lc-tab-path" type="button" role="tab" aria-selected="false" aria-controls="lc-panel"><svg viewBox="0 0 128 68" aria-hidden="true"></svg><span>Every swap</span></button>
+    <button id="lc-tab-pairs" type="button" role="tab" aria-selected="false" aria-controls="lc-panel"><svg viewBox="0 0 128 68" aria-hidden="true"></svg><span>Pick a pair</span></button>
+    <button id="lc-tab-scale" type="button" role="tab" aria-selected="false" aria-controls="lc-panel"><svg viewBox="0 0 128 68" aria-hidden="true"></svg><span>Many races</span></button>
+  </div>
+  <article id="lc-panel" role="tabpanel" aria-labelledby="lc-tab-swap" data-scene="swap">
+    <div class="lc-invite">
+  <div class="lc-kicker" id="lc-kind"></div>
+  <h3 id="lc-question"></h3>
+  <p id="lc-prompt"></p>
+</div>
+    <figure class="lc-instrument">
+      <div class="lc-line lc-top">
+        <span id="lc-what"></span>
+        <button type="button" class="lc-def lc-info" id="lc-clocks" hidden>Eight log clocks</button>
+        <div class="lc-row" id="lc-mode" role="group" aria-label="Which rankings to use" hidden>
+          <button type="button" id="lc-single" aria-pressed="true" data-tooltip="Use the eight clocks from Every swap. A colored square means its two labels are in the same cycle.">This race</button>
+          <button type="button" id="lc-all" aria-pressed="false" data-tooltip="Keep the bias and let the clocks run again. Each square averages the same pair over all 40,320 orders, weighted by how likely each order is.">All orders</button>
+        </div>
+        <strong id="lc-now"></strong>
+        <button type="button" class="lc-def lc-info" id="lc-match" hidden></button>
+      </div>
+      <div id="lc-focus" role="group" aria-label="Compare the full grid, followed cycle or selected pair" hidden>
+        <button type="button" data-scope="all" aria-pressed="true">All pairs</button>
+        <button type="button" data-scope="cycle" id="lc-cycle" aria-pressed="false">Cycle of 1</button>
+        <button type="button" data-scope="pair" id="lc-pair" aria-pressed="false">Pair 1 &amp; 8</button>
+      </div>
+      <div class="lc-graphic">
+        <div id="lc-axes" hidden>
+          <button type="button" class="lc-def lc-axis" id="lc-height">↑ Earlier finish</button>
+          <button type="button" class="lc-def lc-axis" id="lc-count">Count</button>
+        </div>
+        <svg id="lc-stage" role="img" aria-label="Cycles in the current ranking"></svg>
+        <div class="lc-draw" hidden>
+          <div id="lc-contrast"><span id="lc-cell"></span><span id="lc-counterpart"></span></div>
+          <label for="lc-u" class="lc-line">Column <strong id="lc-first"></strong></label>
+          <input type="range" id="lc-u" min="0" max="799" value="50">
+          <label for="lc-v" class="lc-line">Row <strong id="lc-second"></strong></label>
+          <input type="range" id="lc-v" min="0" max="799" value="750">
+          <button type="button" id="lc-group" aria-pressed="false">Group by cycle</button>
+        </div>
+      </div>
+      <div class="lc-caption" id="lc-caption"></div>
+      <div id="lc-key" class="lc-caption" hidden>
+        <button type="button" id="lc-orders"><span id="lc-orders-label" class="lc-key"></span><b id="lc-orders-number"></b></button>
+        <span id="lc-limit" class="lc-key lc-limit" hidden></span>
+        <button type="button" id="lc-example-grid"><span id="lc-example-label" class="lc-key lc-comparison"></span><b id="lc-example-number"></b></button>
+      </div>
+      <div class="lc-bias">
+        <label for="lc-control" class="lc-line"><span id="lc-axis"></span><strong id="lc-value"></strong></label>
+        <input type="range" id="lc-control" min="0" max="25000" step="1" value="1698">
+      </div>
+      <div class="lc-bottom">
+        <div class="lc-row" data-tool="swap">
+          <label for="lc-follow">Follow</label><select id="lc-follow" aria-label="Starting label for the cycle"></select>
+          <button type="button" id="lc-step">Step →</button>
+          <span class="lc-track" id="lc-track"></span>
+        </div>
+        <div class="lc-row" id="lc-moments" hidden>
+          <button type="button" id="lc-prev" aria-label="Previous crossing">← Previous</button>
+          <button type="button" id="lc-next" aria-label="Next crossing">Next →</button>
+        </div>
+        <div class="lc-row" data-tool="pairs" hidden><button type="button" class="lc-def" id="lc-draw-count"></button></div>
+        <button type="button" class="lc-main" id="lc-action">Swap 1 and 8 →</button>
+      </div>
+      <div id="lc-sizes" class="lc-row" data-tool="scale" role="group" aria-label="Size of the comparison races" hidden>
+          <span>Mean for</span>
+          <button type="button" data-n="8" aria-pressed="true">8</button>
+          <button type="button" data-n="32" aria-pressed="false">32</button>
+          <button type="button" data-n="128" aria-pressed="false">128</button>
+          <button type="button" data-n="512" aria-pressed="false">512</button>
+          <span>labels</span>
+          <span id="lc-scaled"></span>
+      </div>
+    </figure>
+    <div class="lc-result">
+      <div class="lc-figures">
+        <div><span id="lc-key-a"></span><b id="lc-val-a"></b></div>
+        <div><span id="lc-key-b"></span><b id="lc-val-b"></b></div>
+      </div>
+      <p id="lc-explain"></p>
+<div class="lc-cross"><span class="lc-kicker" id="lc-take"></span><p id="lc-message"></p></div>
+    </div>
+    <div id="lc-voice" class="lc-voice" aria-live="polite" aria-atomic="true"></div>
+  </article>
+  <details id="lc-method">
+  <summary id="lc-summary">How does a list turn into a cycle?</summary>
+  <div class="lc-notes" data-note="swap">
+    <div><h4>Use a place as the next label.</h4>
+      <p>Each label runs a clock. The first clock to ring wins place 1. For a label <i>i</i>, draw an arrow to its finishing place σ(<i>i</i>). Then read that place as a label and follow its arrow. Every place belongs to one label, so the arrows form closed loops.</p>
+      <p id="lc-example"></p>
+      <p><a href="https://learnedresponselabs.github.io/editions/luce/explore/index.html">Explore the paper’s interactive figures ↗</a></p>
+    </div>
+    <div><h4>Cut two arrows and reconnect them.</h4>
+      <p>When two clocks trade places, their arrows trade destinations. If they belonged to different loops, the two open paths now join. If they belonged to one loop, each open path closes on itself.</p>
+      <p>In the first swap, 1 → 5 and 8 → 4 become 1 → 4 and 8 → 5. Try tracing either new arrow around the loop.</p>
+    </div>
+  </div>
+  <div class="lc-notes" data-note="path" hidden>
+    <div><h4>Hold the randomness fixed.</h4>
+      <p>Start with independent exponential times Eᵢ of mean one. Give label <i>i</i> the rate exp(β(1 − i/n)). Its log finish time is log Eᵢ − β(1 − i/n). Smaller labels gain more time as β grows. The difference between two log times is a straight line in β, so it can cross zero at most once.</p>
+      <p>For this constructed race, the log times at β = 1, in label order, are 0, −2.25, −1.50, 0.86, −0.86, 1.50, 2.25 and 0. At a tie the smaller label goes first.</p>
+    </div>
+    <div><h4>Read the crossings.</h4>
+      <p>Each number along the side names a clock. Trace its line to the vertical cursor and count from the top to get its finishing rank. The blue step below counts labels in the longest cycle. The dashed step counts inversions, pairs where the larger label finishes earlier.</p>
+      <p>Earlier clocks run higher in the diagram. The horizontal coordinate is proportional to β/(β + 5). Subtract a shared trend from all the log times, then divide by 1 + β/5. The lines stay straight and cross in exactly the same order. The bias sliders use this spacing too.</p>
+      <p>Two disjoint pairs tie at each of three bias values. These simultaneous swaps come from the chosen numbers. With independent continuous draws they would almost surely occur at different times.</p>
+      <p><a href="https://learnedresponselabs.github.io/explainers/luce-temperature-path/index.html">Try giving the fast clocks to other labels ↗</a></p>
+    </div>
+  </div>
+  <div class="lc-notes" data-note="pairs" hidden>
+    <div><h4>What does one square mean?</h4>
+      <p>Column 1 and row 3 ask whether 1 and 3 share a cycle. Swapping the row and column asks the same question, so the two halves are mirror images. In This race the answer is yes or no. All orders adds the probabilities of the finish orders where the answer is yes.</p>
+      <p>Eight possible winners, seven choices for second place and so on give 8! = 40,320 orders. At zero bias they are equally likely. At positive bias, smaller labels are more likely to finish early. The grid weights each order by its probability.</p>
+      <p>Choose a label uniformly, replace it, then choose again independently. A cycle of length <i>L</i> accounts for <i>L</i> rows and <i>L</i> columns. That gives <i>L</i>² ordered pairs in its square, including a label paired with itself.</p>
+      <p id="lc-count-proof"></p>
+    </div>
+    <div><h4>One measure in two puzzles</h4>
+      <p>In the <a href="../../projects/regular-cyclic-point.html#experiment">six-pair puzzle</a>, each outcome is a tile and its probability is its share of the area. Here each outcome is a cycle and its probability is its share of the labels. In both cases the repeat probability is the sum of the squared shares.</p>
+      <p>Its reciprocal counts equally likely outcomes that would give the same repeat rate. It can be fractional. This identity applies to any list of probabilities. The geometric bound on six tiles has its own hypotheses.</p>
+    </div>
+  </div>
+  <div class="lc-notes" data-note="scale" hidden>
+    <div><h4>Read the steps.</h4>
+      <p>The upper plot repeats the eight clocks from Every swap. The vertical guides mark the same five crossings. At a crossing the hollow dot shows the old value and the filled dot the new one. Ties favor the smaller label. A swap can leave the selected pair or cycle unchanged.</p>
+      <p>With all pairs selected, two loops of four give 4² + 4² = 32 matching squares out of 64. At β = 1 they join. All 64 squares match until β = 2.72, when two swaps split the loop into lengths 3, 3 and 2. Now 3² + 3² + 2² = 22 squares match.</p>
+      <p>Follow a label in One swap to plot its cycle as a fraction of the field. That is the mean of one column of the grid. Pick two labels to plot one square. The copper line then records a yes or no for that pair. Choose All pairs to average the whole grid again.</p>
+      <p>For eight labels, the two legend links show the underlying example and weighted grid. Each successive label wins with probability equal to its rate divided by the sum of the remaining rates. Multiply those probabilities to weight each of the 40,320 orders.</p>
+    </div>
+    <div><h4>Change the comparison.</h4>
+      <p>The slider always sets β for the eight clocks. The larger races use the same κ = β/√8, so their bias is κ√n. Their blue curve averages 256 seeded races per size, reusing the clocks across bias settings. The shading spans one estimated standard error on either side. The cursor recomputes the average at your setting. Lines between sampled settings are guides.</p>
+      <p id="lc-sample-note"></p>
+      <p>With more labels, a chosen label keeps its number. Its cycle share uses the full field as denominator. The pair view keeps both numbers fixed. The dotted limiting prediction applies only to the average over all pairs.</p>
+      <p>The <a href="https://learnedresponselabs.github.io/papers/luce_cycles_temperature_path.html">cycles paper</a> gives proof candidates for a transition on the scale √n. Below it, normalized cycle lengths approach the uniform permutation law. When β/√n tends to a positive constant κ, long cycles can persist even as that law fails. When the ratio diverges, the largest cycle occupies a vanishing fraction in probability.</p>
+      <p>For smaller labels running faster, the <a href="https://learnedresponselabs.github.io/papers/luce_critical_window.html">critical-window paper</a> proposes a formula for the limiting mean. Put τ = 6κ²/π². The dotted curve is (2τ − 1 + exp(−2τ))/(4τ²), extended to ½ at κ = 0. Version 2 supplies a proposed proof of the averaging step. Matching the mean in a simulation still leaves open how the cycle lengths are distributed.</p>
+      <p>To go beyond the mean, <a href="https://learnedresponselabs.github.io/papers/fleming_viot_cycles.html">follow four labels</a> or <a href="https://learnedresponselabs.github.io/papers/extreme_cycles.html">look at the longest cycle</a>. These papers await external review. <a href="https://learnedresponselabs.github.io/editions/luce/index.html">Read the cycles paper one step at a time ↗</a></p>
+    </div>
+  </div>
+</details>
+<div class="lc-links">
+  <a id="lc-related" href="../../index.html#map/cycles-window">Map · Cycles and the critical window</a>
+  <a id="lc-link" href="#luce/swap">Link to this view</a>
+  <a id="lc-onward" href="#luce/path">Next · Every swap →</a>
+</div>
+</section>
+</div>
+<footer class="site"><span>Learned Response Labs</span><span>Software Apache-2.0 · papers CC BY 4.0</span><span>Results are proof candidates pending external review unless stated otherwise.</span></footer></main>
+<script src="../../assets/v2/play/eight-clocks.js"></script></body></html>
