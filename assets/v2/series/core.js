@@ -42,17 +42,44 @@
   function uncross(m, i, j) { const v = [...m[i], ...m[j]].sort((x, y) => x - y), rest = m.filter((_, k) => k !== i && k !== j), tidy = z => z.map(([x, y]) => x < y ? [x, y] : [y, x]).sort((x, y) => x[0] - y[0]); return [tidy([...rest, [v[0], v[1]], [v[2], v[3]]]), tidy([...rest, [v[1], v[2]], [v[0], v[3]]])]; }
   function pairings(pts) { if (!pts.length) return [[]]; const [x, ...r] = pts; return r.flatMap((y, i) => pairings(r.filter((_, j) => j !== i)).map(m => [[x, y], ...m])); }
 
-  // Cuts in the plane.
-  const side = (p, q, r) => (q[0] - p[0]) * (r[1] - p[1]) - (q[1] - p[1]) * (r[0] - p[0]);
-  function hull(ids, P) { const s = ids.slice().sort((i, j) => P[i][0] - P[j][0] || P[i][1] - P[j][1]), half = v => { const h = []; for (const i of v) { while (h.length > 1 && side(P[h[h.length - 2]], P[h[h.length - 1]], P[i]) <= 0) h.pop(); h.push(i); } h.pop(); return h; }; return [...half(s), ...half(s.slice().reverse())]; }
-  const area = (ids, P) => { const h = hull(ids, P); return Math.abs(sum(h.map((i, k) => { const [x, y] = P[i], [u, v] = P[h[(k + 1) % h.length]]; return x * v - u * y; }))) / 2; };
-  function cut(cell, i, j, P) { if (!cell.includes(i) || !cell.includes(j) || i === j) return null; const l = [i, j], r = [i, j]; for (const k of cell) if (k !== i && k !== j) (side(P[i], P[j], P[k]) > 0 ? l : r).push(k); return l.length > 2 && r.length > 2 ? [l, r] : null; }
+  // Cuts in space. Points are [x, y, z]; a plane is [a, b, c, d] with ax + by + cz + d > 0 on its inner side.
+  const minus = (a, b) => a.map((x, i) => x - b[i]), plus = (a, b, t = 1) => a.map((x, i) => x + t * b[i]), dot3 = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2], cross3 = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
+  const over = (h, p) => dot3(h, p) + h[3], turn = h => h.map(x => -x), mid3 = ps => ps.reduce((s, p) => plus(s, p, 1 / ps.length), [0, 0, 0]);
+  function plane(p, q, r) { const n = cross3(minus(q, p), minus(r, p)), l = Math.hypot(...n), u = n.map(x => x / l); return [...u, -dot3(u, p)]; }
+  // Outer triangles of a set of points in general position, each with its inward plane.
+  function hull3(ids, P) { const out = []; for (const t of subsets(ids.length, 3)) { const f = t.map(i => ids[i]), h = plane(...f.map(i => P[i])), v = ids.filter(i => !f.includes(i)).map(i => over(h, P[i])); if (v.every(x => x > 0)) out.push({ f, h }); else if (v.every(x => x < 0)) out.push({ f, h: turn(h) }); } return out; }
+  // The solid where every plane is nonnegative: its faces as lists of corners in order, or null when it is empty.
+  function solid(planes, eps = 1e-9) {
+    const at = [], key = p => at.findIndex(q => Math.hypot(...minus(p, q)) < 1e-7);
+    for (const [i, j, k] of subsets(planes.length, 3)) { const [a, b, c] = [planes[i], planes[j], planes[k]], n = cross3(b, c), D = dot3(a, n); if (Math.abs(D) < 1e-10) continue; const p = [0, 1, 2].map(x => -(a[3] * n[x] + b[3] * cross3(c, a)[x] + c[3] * cross3(a, b)[x]) / D); if (planes.every(h => over(h, p) > -eps) && key(p) < 0) at.push(p); }
+    if (at.length < 4) return null; const m = mid3(at), faces = [], seen = new Set();
+    for (const h of planes) { const on = at.map((_, i) => i).filter(i => Math.abs(over(h, at[i])) < 1e-7), id = on.join(); if (on.length < 3 || seen.has(id)) continue; seen.add(id); const c = mid3(on.map(i => at[i])), u = minus(at[on[0]], c), v = cross3(h, u); on.sort((i, j) => Math.atan2(dot3(minus(at[i], c), v), dot3(minus(at[i], c), u) * Math.hypot(...v) / Math.hypot(...u)) - Math.atan2(dot3(minus(at[j], c), v), dot3(minus(at[j], c), u) * Math.hypot(...v) / Math.hypot(...u))); faces.push({ at: on.map(i => at[i]), h }); }
+    const volume = sum(faces.map(({ at: q, h }) => { let s = [0, 0, 0]; for (let i = 1; i < q.length - 1; i++) s = plus(s, cross3(minus(q[i], q[0]), minus(q[i + 1], q[0]))); return Math.hypot(...s) / 6 * over(h, m); }));
+    return volume > 1e-10 ? { corners: at, faces, volume } : null;
+  }
+  const volume3 = (ids, P) => { const m = mid3(ids.map(i => P[i])); return sum(hull3(ids, P).map(({ f, h }) => { const [p, q, r] = f.map(i => P[i]); return Math.hypot(...cross3(minus(q, p), minus(r, p))) / 6 * over(h, m); })); };
+  function cut3(ids, t, P) { if (!t.every(i => ids.includes(i)) || new Set(t).size < 3) return null; const h = plane(...t.map(i => P[i])), rest = ids.filter(i => !t.includes(i)), l = rest.filter(i => over(h, P[i]) > 0), r = rest.filter(i => over(h, P[i]) < 0); return l.length && r.length ? [[...t, ...l], [...t, ...r], h] : null; }
+  const cuts3 = (ids, P) => ids.length < 5 ? [] : subsets(ids.length, 3).map(t => t.map(i => ids[i])).filter(t => cut3(ids, t, P));
+  // A corner with only three edges can be cut off without losing anything.
+  function cap(ids, P) { if (ids.length < 5) return null; const F = hull3(ids, P); for (const i of ids) { const f = F.filter(x => x.f.includes(i)); if (f.length === 3) { const t = [...new Set(f.flatMap(x => x.f))].filter(j => j !== i); if (cut3(ids, t, P)) return t; } } return null; }
+  function stacked(ids, P) { if (new Set(hull3(ids, P).flatMap(x => x.f)).size < ids.length) return false; let c = ids; while (c.length > 4) { const t = cap(c, P); if (!t) return false; const [l, r] = cut3(c, t, P); c = l.length > r.length ? l : r; } return true; }
+  // The scene as a tree of cutting planes. Its leaves are convex cells, each holding one tile.
+  function scene(cuts, P) {
+    const all = P.map((_, i) => i), outer = hull3(all, P).map(x => x.h), root = { ids: all, walls: outer }, cells = [root];
+    for (const [k, t] of cuts) { const c = cells[k], [l, r, h] = cut3(c.ids, t, P); c.h = h; c.kids = [{ ids: l, walls: [...c.walls, h] }, { ids: r, walls: [...c.walls, turn(h)] }]; cells.splice(k, 1, ...c.kids); }
+    // Around its tile, each cell keeps the pocket pieces of the paper. Of these, gold holds only the faces on the cell's own walls.
+    cells.forEach((c, k) => { let walls = c.walls; c.tile = k; c.loss = 0; c.gold = []; c.faces = hull3(c.ids, P); for (const { h } of c.faces) { const piece = solid([...walls, turn(h)]); walls = [...walls, h]; if (piece) { c.loss += piece.volume; c.gold.push(...piece.faces.filter(z => c.walls.includes(z.h))); } } const flat = h => c.walls.some(w => Math.abs(Math.abs(dot3(w, h)) - 1) < 1e-9 && Math.abs(Math.abs(w[3]) - Math.abs(h[3])) < 1e-9); c.sides = c.faces.map(({ f, h }) => ({ at: f.map(i => P[i]), h, inner: !flat(h) })); });
+    return { root, cells };
+  }
+  // One thread through a tetrahedron, in barycentric coordinates with the entry face first (coordinate 0 there). It runs
+  // straight away from (-1/2, 1/2, 1/2, 1/2) and leaves through the face whose coordinate was smallest on entry.
+  function thread(w) { const k = [1, 2, 3].reduce((a, b) => w[b] < w[a] ? b : a), E = 1 / (1 - 2 * w[k]), to = w.map((x, i) => { const c = i ? .5 : -.5; return i === k ? 0 : c + E * (x - c); }); return { to, out: k }; }
 
   // The sunrise integrand at momentum 1, and its integral over the plane, term by term.
   const H = (u, v) => (1 + Math.exp(u) + Math.exp(v)) * (1 + Math.exp(-u) + Math.exp(-v)), C3 = (u, v) => (Math.exp(u) - Math.exp(v)) * (Math.exp(v) - 1) * (1 - Math.exp(u)) * Math.exp(-u - v);
   function sunrise(terms, h = .2, R = 30) { const J = Array(terms).fill(0); for (let u = -R; u <= R; u += h) for (let v = -R; v <= R; v += h) { const r = Math.max(0, u, v) - Math.min(0, u, v); if (r > R) continue; const A = H(u, v) - 1, z = (C3(u, v) / A) ** 2; let w = h * h / A; for (let k = 0; k < terms; k++) { J[k] += w; w *= z; } } return J; }
   function deformed(t, h = .2, R = 30) { let s = 0; for (let u = -R; u <= R; u += h) for (let v = -R; v <= R; v += h) { const r = Math.max(0, u, v) - Math.min(0, u, v); if (r <= R) s += h * h / (H(u, v) - 1 + t * C3(u, v)); } return s; }
 
-  const api = { range, sum, subsets, det, L, bowl, slope, roll, quad, first, second, reading, league, possible, crosses, crossings, uncross, pairings, side, hull, area, cut, H, C3, sunrise, deformed };
+  const api = { range, sum, subsets, det, L, bowl, slope, roll, quad, first, second, reading, league, possible, crosses, crossings, uncross, pairings, minus, plus, dot3, cross3, over, mid3, hull3, solid, volume3, cut3, cuts3, cap, stacked, scene, thread, H, C3, sunrise, deformed };
   if (typeof module !== 'undefined') module.exports = api; else root.Core = api;
 })(typeof self !== 'undefined' ? self : this);
