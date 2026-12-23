@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="referrer" content="no-referrer">
+<title>What does stopping early do to a bell curve? · Learned Response Labs</title>
+<link rel="canonical" href="https://learnedresponselabs.github.io/explainers/stop-early/index.html">
+<meta name="description" content="Choose when to stop and bend the distribution of your predictions, while the part you have not seen stays normal.">
+<link rel="stylesheet" href="../../assets/v2/site.css">
+<link rel="stylesheet" href="../lab.css">
+<link rel="icon" href="../../assets/v2/favicon.svg">
+<meta property="og:type" content="website">
+<meta property="og:title" content="What does stopping early do to a bell curve?">
+<meta property="og:description" content="Choose when to stop and bend the distribution of your predictions, while the part you have not seen stays normal.">
+<meta property="og:url" content="https://learnedresponselabs.github.io/explainers/stop-early/index.html">
+<script src="core.js" defer></script>
+<script src="app.js" defer></script>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site"><div class="wrap bar">
+<a class="brand" href="../../index.html"><svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true"><circle cx="13" cy="13" r="10" fill="none" stroke="currentColor" stroke-opacity=".45" stroke-width="1"/><polygon points="11.3,3.2 22.4,9.6 20.7,19.4 6.6,20.6 3.6,9.6" fill="none" stroke="currentColor" stroke-width="1.3"/><circle cx="11.3" cy="3.2" r="2" fill="var(--dot1)"/><circle cx="22.4" cy="9.6" r="2" fill="var(--dot2)"/><circle cx="20.7" cy="19.4" r="2" fill="var(--dot3)"/><circle cx="6.6" cy="20.6" r="2" fill="var(--dot4)"/><circle cx="3.6" cy="9.6" r="2" fill="var(--dot5)"/></svg> Learned Response Labs</a>
+<nav class="tabs" aria-label="Sections"><a href="../../index.html">Home</a><a href="../../projects.html">Series</a><a href="../../papers.html">Papers</a><a href="../../software.html">Software</a><a href="../../editions.html">Reading editions</a><a href="../../videos.html">Videos</a><a href="../../explainers.html" aria-current="page">Explainers</a><a href="../../about.html">About</a></nav>
+</div></header>
+<main class="wrap lab-page" id="main">
+<div><p class="crumb"><a href="../../explainers.html">Explainers</a> · <a href="../../papers/gaussian_residuals.html">Read the paper</a></p>
+<h1>What does stopping early do to a bell curve?</h1><p class="intro">A game has two halves, and your final score is their sum. At half-time you may stop, and your score so far becomes your prediction of the final one. If you play on, you see the final score itself. How does your choice change the picture?</p>
+<noscript><p>The experiment needs JavaScript. The explanation below and the <a href="../../papers/gaussian_residuals.html">paper page</a> do not.</p></noscript>
+<section class="lab" aria-label="Experiment"><h2>Stop at half-time?</h2>
+<div class="choices" role="group" aria-label="When to stop"><button data-rule="ahead" aria-pressed="false">Stop if ahead</button><button data-rule="far" aria-pressed="false">Stop if far from zero</button><button data-rule="coin" aria-pressed="false">Let a coin decide</button></div>
+<div class="settings"><div class="setting"><label for="t"><span>Stopping line</span><output id="t-out" for="t"></output></label><input id="t" type="range" min="-1.5" max="1.5" step="0.05" value="0"><p id="t-note"></p></div></div>
+<div class="views"><figure class="view"><figcaption>Your predictions<span>Bars: simulated games. Line: the exact curve.</span></figcaption><svg id="score" viewBox="0 0 420 300" role="img" aria-label="Histogram and exact curve of the predicted final score."></svg></figure>
+<figure class="view"><figcaption>The second half you never saw<span><span id="stopped" style="display:inline"></span></span></figcaption><svg id="hidden" viewBox="0 0 420 300" role="img" aria-label="Histogram of the unseen second half in games that stopped early, with a normal curve."></svg></figure></div><p class="verdict" id="verdict" role="status"></p></section>
+<section class="lab" aria-label="Looking at coins"><h2>Look at one coin at a time</h2>
+<p style="margin:0 0 16px">Now the score is built from many fair coins, each worth plus or minus one. The total is rescaled so that its variance starts at 1. Look at as many as you like. Bar heights show relative probabilities on the displayed range. Tiny bars are omitted. The curve is the normal curve with the same mean and variance.</p>
+<div class="choices" role="group" aria-label="Number of coins"><button data-m="9" aria-pressed="false">9 coins</button><button data-m="101" aria-pressed="false">101 coins</button><button data-m="1001" aria-pressed="false">1,001 coins</button></div>
+<div class="choices"><button id="one">Look at 1</button><button id="many">Look at 11</button><button id="ask">Ask if the total is positive</button><button id="again">Deal again</button></div>
+<figure class="view"><figcaption>What the total could still be<span><span id="state" role="status" style="display:inline"></span></span></figcaption><svg id="total" viewBox="0 0 640 300" role="img" aria-label="Bars for the possible totals and a normal curve."></svg></figure><p class="verdict" id="coins" role="status"></p></section>
+<section class="reading"><div><h2>What you are seeing</h2><p>In the first experiment the two halves are independent bell curves. Whatever rule you use, it looks only at the first half, so it cannot disturb the second. Your prediction is another matter. It mixes games that stopped with games that went on, and your rule decides which is which.</p><p>In the second, before asking about the sign, each coin you see shifts the fitted curve and reduces the remaining variance. With many coins left, the bars approximate a bell. Asking one question about the total is different, because that single answer involves every coin at once.</p></div>
+<div><h2>What the paper proposes</h2><p>Many independent inputs feed one score. In the basic setting the inputs are bounded and the score is linear plus a constant in each input when the rest are fixed. The paper also bounds individual effects and interactions. You look at one input per step, perhaps through noise, and choose the next step from what you have seen. The paper proposes that the full score, given your record, stays close to normal at every step at once, for every such way of choosing.</p><p class="fine">The mismatch is the average distance that probability has to move to turn the bars into the curve. It is a simple measure for this page, and the paper bounds a related one. Nine coins show that small examples can fit poorly. The first experiment with its line at zero, and its coin version, are on page 1 of the paper. The paper also uses the sign of a sum of many fair coins, on page 10. Other thresholds, the two-sided rule and the many-coin game are extra illustrations. They do not prove the limits.</p></div></section>
+<p class="fine">This page illustrates a proof candidate. External mathematical review is pending. <a href="../../papers/gaussian_residuals.html">Paper, sources and checks</a></p></div>
+<footer class="site"><span>Learned Response Labs</span><span>Software Apache-2.0 · papers CC BY 4.0</span><span>Results are proof candidates pending external review unless stated otherwise.</span></footer>
+</main>
+</body>
+</html>
