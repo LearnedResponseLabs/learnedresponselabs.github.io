@@ -1,0 +1,1298 @@
+% One bit, five sites and the value of adaptive inspection
+% Adam Guetz, https://doi.org/10.5281/zenodo.25558177
+% The LaTeX source of the posted version in one file. The PDF is the version to cite: https://learnedresponselabs.github.io/sources/papers/adaptive_inspection_five_sites/adaptive_inspection_five_sites.pdf
+% Status: proof candidate, external mathematical review pending.
+% Notes such as "% Theorem 1.1, PDF page 2" were added by matching this text with the PDF, so they can be cited.
+
+\newcommand{\shorttitle}{One bit, five sites and the value of adaptive inspection}
+\documentclass[12pt,letterpaper]{article}
+\usepackage[T1]{fontenc}
+\pdfglyphtounicode{parenleftbig}{0028}
+\pdfglyphtounicode{parenrightbig}{0029}
+\pdfglyphtounicode{parenleftBig}{0028}
+\pdfglyphtounicode{parenrightBig}{0029}
+\pdfglyphtounicode{parenleftbigg}{0028}
+\pdfglyphtounicode{parenrightbigg}{0029}
+\pdfglyphtounicode{parenleftBigg}{0028}
+\pdfglyphtounicode{parenrightBigg}{0029}
+\pdfglyphtounicode{bracketleftbig}{005B}
+\pdfglyphtounicode{bracketleftBig}{005B}
+\pdfglyphtounicode{bracketleftbigg}{005B}
+\pdfglyphtounicode{bracketleftBigg}{005B}
+\pdfglyphtounicode{bracketrightbig}{005D}
+\pdfglyphtounicode{bracketrightBig}{005D}
+\pdfglyphtounicode{bracketrightbigg}{005D}
+\pdfglyphtounicode{bracketrightBigg}{005D}
+\usepackage{lmodern,microtype,amsmath,amssymb,amsthm,mathtools}
+\usepackage[left=1.04in,right=1.04in,top=1.00in,bottom=1.04in,headheight=15pt]{geometry}
+\usepackage{booktabs,array,fancyhdr,graphicx,enumitem,tikz,titlesec}
+\usetikzlibrary{calc,arrows.meta,positioning}
+\usepackage[colorlinks=true,linkcolor=teal!70!black,citecolor=teal!70!black,urlcolor=teal!70!black]{hyperref}
+\definecolor{ink}{HTML}{173047}
+\definecolor{sea}{HTML}{007468}
+\definecolor{hot}{HTML}{B2462F}
+\definecolor{fog}{HTML}{E5F1EF}
+\definecolor{line}{HTML}{9BAEB7}
+\definecolor{purple}{HTML}{5F4788}
+\pagestyle{fancy}\fancyhf{}\fancyhead[L]{\small\sffamily\color{ink}\shorttitle}
+\fancyhead[R]{\small\sffamily\color{sea}Proof candidate}
+\fancyfoot[C]{\small\sffamily\thepage}
+\renewcommand{\headrulewidth}{.25pt}
+\titleformat{\section}{\Large\bfseries\sffamily\color{ink}}{\color{sea}\thesection}{.65em}{}
+\titleformat{\subsection}{\large\bfseries\sffamily\color{ink}}{\thesubsection}{.5em}{}
+\setlist{topsep=3pt,itemsep=2pt,parsep=1pt}
+\setlength{\emergencystretch}{2em}
+\setlength{\parindent}{1em}
+\setlength{\parskip}{2.4pt}
+\raggedbottom
+\allowdisplaybreaks
+\newtheoremstyle{main}{9pt}{7pt}{\normalfont}{}{\color{sea}\sffamily\bfseries}{.}{.55em}{}
+\theoremstyle{main}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\newtheorem{prop}{Proposition}
+\newtheorem{cor}{Corollary}
+\newcommand{\R}{\mathbb R}
+\newcommand{\E}{\mathbb E}
+\newcommand{\Prb}{\mathbb P}
+\newcommand{\ind}{\mathbf 1}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\sgn}{\operatorname{sgn}}
+\newcommand{\Var}{\operatorname{Var}}
+\newcommand{\op}{\mathrm{op}}
+\newcommand{\ceil}[1]{\lceil #1\rceil}
+\newcommand{\floor}[1]{\lfloor #1\rfloor}
+\newcommand{\abs}[1]{\lvert #1\rvert}
+\newcommand{\norm}[1]{\lVert #1\rVert}
+\newcommand{\dd}{\,\mathrm d}
+\hypersetup{pdfauthor={Adam Guetz},pdfdisplaydoctitle=true,bookmarksnumbered=true}
+\author{Adam Guetz\thanks{Learned Response Labs. \href{https://orcid.org/0000-0003-0105-4628}{ORCID 0000-0003-0105-4628}.
+  \href{mailto:learnedresponselabs@gmail.com}{\texttt{learnedresponselabs@gmail.com}}.
+  See \hyperref[sec:process]{\emph{A note on process}} for authorship and review status.}}
+\date{\today}
+\makeatletter
+\newcommand{\paperheading}{
+  \thispagestyle{empty}
+  \begingroup
+  \let\thanks\footnote
+  \renewcommand{\thefootnote}{\fnsymbol{footnote}}
+  \noindent{\color{ink}\sffamily\bfseries\@author}\hfill
+  {\small\color{sea}\sffamily\bfseries PROOF CANDIDATE\quad\@date}\par
+  \endgroup
+  \setcounter{footnote}{0}
+  \vspace{5pt}\hrule height .7pt\vspace{10pt}}
+\newcommand{\guideheading}{
+  \thispagestyle{empty}
+  \noindent{\color{ink}\sffamily\bfseries Adam Guetz}\hfill
+  {\small\color{sea}\sffamily\bfseries READING GUIDE\enspace$\cdot$\enspace PROOF CANDIDATE\quad\@date}\par
+  \vspace{5pt}\hrule height .7pt\vspace{10pt}}
+\makeatother
+\newcommand{\blocktitle}[1]{\par\medskip\noindent\textbf{\color{ink}#1.}\enspace}
+\newcommand{\figtext}[2]{\par\vspace{3pt}\noindent\begin{minipage}{.96\linewidth}\small\textsf{\bfseries\color{sea}Figure #1.}\enspace #2\end{minipage}\par}
+
+\hypersetup{pdftitle={One bit, five sites and the value of adaptive inspection},pdfsubject={Exact communication and inspection costs in comparison of finite experiments}}
+\newcommand{\Bin}{\operatorname{Bin}}
+\newcommand{\TV}{\operatorname{TV}}
+\newcommand{\pp}[1]{[#1]_+}
+\newcommand{\DL}{D_{n,1}}
+\newcommand{\DB}{D_{n,2}}
+\newcommand{\Djoint}{D_{n,\infty}}
+\newcommand{\bx}{\mathbf x}
+\newcommand{\bb}{\mathbf b}
+\newcommand{\cc}{\mathbf c}
+\newcommand{\wt}{\boldsymbol\pi}
+\renewcommand{\arraystretch}{1.13}
+\linespread{1.012}
+\newcommand{\planchart}{
+\draw[hot,very thick] plot coordinates {
+(0.00000000,23.95520714)
+(0.35600246,16.64011608)
+(1.06235654,3.27494969)
+(1.18325255,1.02851281)
+(1.19191052,0.89505233)
+(1.22015237,0.46639025)
+(1.22932097,0.38832423)
+(1.24790654,0.28597272)
+(1.25053889,0.27502357)
+(1.26389460,0.22531329)
+(1.28149755,0.17444819)
+(1.33367389,0.13198050)
+(1.34064610,0.12809767)
+(1.41913316,0.10567432)
+(1.97412492,0.01184898)
+(2.15813743,0.00870460)
+(2.50000000,0.00309237)
+};}
+\newcommand{\seqchart}{
+\draw[sea,very thick] plot coordinates {
+(0.00000000,23.95520714)
+(0.46243181,11.76363645)
+(0.78813960,3.65087204)
+(0.79640414,3.45276027)
+(0.89518908,1.41553656)
+(0.91225519,1.07243725)
+(0.93295832,0.68138639)
+(0.93551719,0.65393944)
+(0.99198011,0.14040527)
+(0.99548883,0.12407145)
+(0.99670289,0.11890303)
+(1.01941276,0.10220317)
+(1.05952699,0.08038385)
+(1.08984876,0.06730969)
+(1.11172558,0.05874385)
+(1.14214435,0.04700836)
+(1.20197768,0.02419304)
+(1.21322861,0.01997307)
+(1.22270841,0.01666978)
+(1.24133535,0.01030272)
+(1.24247188,0.01016126)
+(1.25680634,0.00869940)
+(1.26718863,0.00784833)
+(1.28345777,0.00726994)
+(1.40623488,0.00335322)
+(1.78068397,-0.00717499)
+(1.79506361,-0.00753876)
+(1.80815136,-0.00785791)
+(1.92702992,-0.01020553)
+(2.02636987,-0.01185679)
+(2.50000000,-0.01185679)
+};}
+\newcommand{\capchart}{
+\draw[ink, thick,fill=white] (0,23.95520714) circle(2.6pt);
+\draw[ink, thick,fill=white] (1,12.51462998) circle(2.6pt);
+\draw[ink, thick,fill=white] (2,0.25405096) circle(2.6pt);
+}
+\newcommand{\detailchart}{
+\draw[purple,very thick] plot coordinates {
+(0.00000000,0.00000000)
+(1.70299191,0.00000000)
+(11.63698733,1.85191276)
+(12.89183448,0.00000000)
+(15.00000000,0.00000000)
+};}
+\newcommand{\threeplan}{
+\draw[sea,very thick] plot coordinates {
+(0.00000000,0.00000000)
+(0.75699870,0.00000000)
+(1.89160156,0.53421940)
+(2.06615585,0.00000000)
+(4.23936632,0.00000000)
+(10.00000000,0.00000000)
+};}
+\newcommand{\fourplan}{
+\draw[hot,very thick] plot coordinates {
+(0.00000000,0.00000000)
+(2.90756318,0.00000000)
+(4.87516213,0.00000000)
+(5.10261528,0.00000000)
+(5.62149277,1.27883206)
+(5.66295558,1.29341603)
+(6.25725590,1.89884482)
+(7.50906184,2.41731620)
+(8.57903463,1.20741915)
+(8.91288173,1.06300134)
+(9.54996318,0.00000000)
+(10.00000000,0.00000000)
+};}
+\newcommand{\fourorder}{
+\draw[purple,very thick] plot coordinates {
+(0.00000000,0.00000000)
+(2.90756318,0.00000000)
+(4.29443980,0.00000000)
+(4.89802606,0.53815640)
+(6.42738545,0.48825634)
+(6.49909215,0.42170469)
+(6.55003422,0.26079868)
+(6.64922513,0.13533662)
+(7.40910624,0.01681423)
+(7.41973450,0.00000000)
+(10.00000000,0.00000000)
+};}
+
+\newcommand{\overview}{
+\begin{center}
+[drawing: see the PDF]
+\end{center}}
+
+\newcommand{\locfigure}{
+\begin{center}
+[drawing: see the PDF]
+\end{center}}
+\newcommand{\zoomfigure}{
+\begin{center}
+[drawing: see the PDF]
+\end{center}}
+
+\begin{document}
+\paperheading
+\noindent{\LARGE\sffamily\bfseries\color{ink}One bit, five sites and the value\\of adaptive inspection}\par
+\medskip
+\noindent{\large\sffamily\color{sea}How much of a record must a sender see to coordinate a simulation?}\par
+\medskip
+
+\noindent\textbf{Abstract.}
+At each site two noisy readings of a bit agree or disagree. A sender may inspect these local observations and then broadcast one bit. The sites respond using their own observations, the broadcast and shared randomness. The task is to simulate a more accurate experiment in worst-case total variation.
+
+For a change from $3/4$ to $13/16$ per reading with partial disclosure of disagreements, one bit attains the unrestricted Le Cam deficiency up to four sites. At five, two messages first fall short above the threshold $\tau\simeq .9885321$. Three messages suffice at every rate. We give exact prices and optimal protocols, including the cost without communication.
+
+At five sites and full disclosure, exactly attaining the binary price takes five inspections on some paths. Choosing the count in advance requires $4.402$ inspections on average. Stopping in a fixed order brings this down to $2.039$, and choosing each next site brings it to $2.026$. We solve all budgets through five sites at full disclosure. Choosing locations adaptively first helps at three sites with a planned count and at four with early stopping. For arbitrary length and fixed message alphabet we obtain polynomial-size linear programs for adaptive inspection.
+\overview
+\figtext{1}{Five sites at full disclosure. A budget of one inspection gives TV $.177515$ under a hard cap, $.169455$ with a randomized count chosen in advance and $.165116$ with sequential stopping. The small extra gain from choosing the next site is resolved in Figure~2.}
+\newpage
+\section{What information can a common bit convey?}\label{sec:problem}
+An unknown truth $\theta\in\{-1,1\}^n$ contains one bit per site. Each site receives two independent signs, each correct with probability $p$. Equal signs give that sign. A disagreement gives a fresh fair sign and, independently with probability $r$, a visible flag. All pairs and all coins are independent across sites. A visible flag renders the accompanying fair sign ancillary. We drop it and generate fresh fair signs if the output requires them. Thus each symbol is a sign or a star.
+
+Write $P_\theta$ for the resulting source law and $Q_\theta$ for the target with accuracy $q$ and the same disclosure rule. Throughout the applications
+\[
+               p=3/4,\qquad q=13/16,\qquad 0\le r\le1 .
+\]
+The correct, wrong and flagged probabilities at a site are
+\[
+\begin{array}{llll}
+\toprule
+ &\text{Correct}&\text{Wrong}&\text{Flagged}\\
+\midrule
+P&A=p-u/2&B=1-p-u/2&u=3r/8\\
+Q&a=q-v/2&b=1-q-v/2&v=39r/128=qu\\
+\bottomrule
+\end{array}
+\]
+We call an unflagged input a \emph{native sign}. Put
+\[
+          h=\frac{A}{1-u},\quad h'=\frac{a}{1-v},\qquad
+          z=\frac BA,\quad w=\frac ba .
+\]
+In particular $1/2<h<h'<1$ and $w<z$ by substitution.
+
+\blocktitle{One record}
+The sender sees the whole source record unless we charge for inspection. It chooses a single message from $M$ possibilities. Each responder sees only its own source symbol, the message and randomness shared in advance. Coins are independent of truth and private to the simulator. Neither which sites were inspected nor the elapsed time is revealed to the responders. Messages and coins are absent from the target record. A responder may change its output even on an uninspected site. There are no later readings.
+\newpage
+
+\subsection{Three prices}
+For a simulated law $P_\theta K$ define
+\[
+   D_{n,M}(r)=\min_K \max_\theta \TV(P_\theta K,Q_\theta),
+   \qquad \TV(P,Q)=\tfrac12\sum_x |P(x)-Q(x)|.
+\]
+Here $K$ ranges over the protocols above. With no message use $M=1$. With $M=2$ the broadcast costs one bit. With $M=\infty$ allow all joint kernels, giving the directed deficiency from the source to the target. A sufficiently large alphabet realizes this case by sending the entire output. All these minima exist by finiteness and mixing. We use $M$ for alphabet size throughout.
+
+\begin{theorem}[First finite loss] % Theorem 1, PDF page 3
+\label{th:finite}
+For $r=0$ local replies attain the unrestricted price. For $r>0$ and $1\le n\le5$, the inequalities
+\[
+          \DL\ \ge\ \DB\ \ge\ D_{n,3}\ =\ \Djoint
+\]
+have the following strictness pattern.
+\begin{enumerate}
+\item The first is strict exactly when $n\ge2$.
+\item The second is strict exactly when $n=5$ and $r>\tau$, where
+$\tau=.98853210100846\ldots$ is defined by \eqref{eq:cutoff}.
+\end{enumerate}
+At five in the last interval the extra cost of one bit is $\lambda W$ in \eqref{eq:premium}. At $r=1$ it is exactly $37560051/20340965113856$.
+\end{theorem}
+
+\begin{center}
+\small
+\begin{tabular}{@{}rrrr@{}}
+\toprule
+$n$&No message&One bit&Joint\\\midrule
+1&$1/16$&$1/16$&$1/16$\\
+2&$3431/32768$&$25/256$&$25/256$\\
+3&$755507/5242880$&$2481479/20971520$&same\\
+4&$353042705/2147483648$&$19861091/134217728$&same\\
+5&$.1889552071$&$.1649881432$&$.1649862967$\\
+\bottomrule
+\end{tabular}
+\end{center}
+The table uses full disclosure. The final row is rounded. The formulas below include all intermediate rates. For small rates a different question is when a bit first fails arbitrarily close to zero. That first length is thirteen in the companion analysis \cite{precision}.
+\newpage
+
+\subsection{Charging for the observations}
+An inspection of one site reveals its source symbol to the sender. No benefit comes from querying the same site twice. The hard cap bounds every path. A mean budget bounds expected cost separately at each truth. We distinguish three mean budgets.
+\begin{enumerate}
+\item A \emph{planned count} is chosen before observing any symbols. Charge the entire chosen count. The sender can use the observations to choose locations. A fixed subset makes that choice in advance as well.
+\item With \emph{fixed order} the sender commits to a permutation before observing anything and can stop after any prefix, including the empty prefix.
+\item With \emph{sequential access} the sender can also choose the next site after seeing the inspected prefix.
+\end{enumerate}
+The seed may randomize every precommitted choice. At fixed order, skipping ahead without paying for intervening queries would change the problem.
+
+\begin{theorem}[Attaining the binary price] % Theorem 2, PDF page 4
+\label{th:inspect}
+Take $n=5$, $M=2$ and $\tau\le r\le1$. The least hard cap for attaining $D_{5,2}(r)$ is five. For that same objective let $P_*,O_*,S_*$ denote the least planned, ordered and sequential means. A fixed subset suffices for $P_*$. On the whole interval,
+\[
+  5>P_*>2O_*,\qquad 2<S_*<2.1,\qquad
+  \frac1{200}<O_*-S_*<\frac1{50}.
+\]
+Section~\ref{sec:inspect} gives their exact functions. At full disclosure
+\[
+ \begin{array}{lr@{\quad}l}
+ P_*&83075573/18874368 &\simeq4.40150224\\
+ O_*&17023778313787/8349416423424 &\simeq2.03891834\\
+ S_*&2114875737559/1043677052928 &\simeq2.02636987 .
+ \end{array}
+\]
+\end{theorem}
+
+Section~\ref{sec:curve} solves the entire budget problem at $r=1$. Stopping gives a strict improvement at all intermediate budgets. Adaptively choosing the next site yields an additional improvement only in a short interval around two inspections.
+\newpage
+
+\section{A count program with a fixed alphabet}\label{sec:type}
+We give a reduction for arbitrary length. It works for any two product experiments of the form in Section~\ref{sec:problem}, with flag probabilities independent of truth and $1/2\le h\le h'<1$. Write $F$ for the set of input flags, $f=|F|$, $U$ for the set of output flags and $g=|U|$. Let $e$ count mistakes on the $n-g$ output signs. The target probability of a cell is
+\begin{equation}\label{eq:target}
+ T_{ge}=\binom ng v^g\binom{n-g}{e}a^{n-g-e}b^e .
+\end{equation}
+
+\begin{lemma}[Honest signs suffice] % Lemma 1, PDF page 5
+\label{lem:honest}
+One may optimize over the following rules. Choose a layout and a deterministic inspection tree by a shared lottery. The layout gives two bits per site and message, specifying whether to output a star on a native input and on a flagged input. The sender's tree sees only flag indicators. It stops and chooses a message. A site asked to send a sign copies a native sign or uses an independent fair sign at a flag. Randomly permute roles before starting. The price of this lottery, with cell law $L$, is
+\[
+             \sum_{g,e}(T_{ge}-L_{ge})_+ .
+\]
+The statement holds with the access restrictions of Section~\ref{sec:problem}.
+\end{lemma}
+
+\begin{proof}
+Use uniform truth for a lower bound. Pre-generate independent potential signs at all sites, each uniform and independent of $F$. At a native site the truth agrees with its potential sign with probability $h$. At a flagged site the truth is fair. Conditional on the signs and $F$ the truth bits remain independent. This is exactly the source experiment under the prior. At flagged sites potential signs play no role.
+
+Freeze all coins of the original protocol and all potential signs. Thus the protocol specifies a layout and a flag tree. Any sign decisions depending on observations are now fixed once the flags are given. The inspection pattern under this freezing reproduces the prior mean cost after averaging. The hard cap and precommitments are preserved. Zero-probability branches can be completed by stopping.
+\newpage
+
+\noindent Run this lottery with independent artificial potential signs in the seed. Use them only to specify the layout and tree. Use the actual signs for the replies prescribed by the lemma. For each realization of the seed and $F$ this weakly improves the expected value of every cell reward nonincreasing in $e$ at fixed $g$. Indeed, the error probability of each reported sign under the prior has weakly decreased, and the conditional errors are independent. No responder needs a potential sign to reconstruct an actual reading elsewhere.
+
+Now randomly permute roles. At each fixed truth the law of the flag and mistake sets is uniform conditional on the two counts, both for this construction and for the target. This gives the stated cell formula for TV. Inspection cost has the same law at every truth.
+
+To see why the monotone comparison suffices, condition on $g$ and on $k$ of the $n-g$ outputs being native signs. The errors follow
+\begin{equation}\label{eq:sum}
+               \Bin(k,1-h)+\Bin(n-g-k,1/2)
+\end{equation}
+with independent terms. Relative to the target conditional law $\Bin(n-g,1-h')$ the likelihood ratio is nondecreasing in $e$. Up to one positive constant it is the average product of $e$ distinct error odds divided by $w^e$. Each odds is at least $w=(1-h')/h'$. Take subsets as the first $e$ sites of a random permutation to compare successive products. Mixing preserves monotonicity. At a count with zero target mass take the reward zero.
+
+Consequently the indicator $1_{\{T_{ge}>L_{ge}\}}$ can be chosen nonincreasing in errors. Apply the prior comparison to this reward. Its target expectation minus the original simulation expectation is at least the TV of the new simulation. The original worst-word TV bounds that difference above. This proves the reduction.
+\end{proof}
+
+\blocktitle{What the freezing argument buys}
+Optimizing only over subsets of flags to retain could exclude a useful reply. The two bits of a site table include deliberate erasure of a native sign. It is also essential that the sites respond using only their own observation and the shared information. The sender cannot identify its next query to the sites by a side channel.
+\newpage
+
+\subsection{A threshold on each report size}
+A reward $W_{ge}$ taking values in $[0,1]$ is a test of the output against the truth. We can use the target expectation of the identity action even if the target has a better action. Subtracting the largest source expectation under the allowed access and message rules gives a lower bound on the simulation error.
+
+\begin{lemma}[Common pivot] % Lemma 2, PDF page 7
+\label{lem:pivot}
+For all the restrictions under consideration, there is an optimal test that pays for at most a threshold number of mistakes separately at each $g$, with at most one fractional payment per $g$.
+\end{lemma}
+\begin{proof}
+For a lottery $L$ as in Lemma~\ref{lem:honest}, maximize $\langle T-L,W\rangle$ over the unit cube. This gives exactly TV. By finite linear programming duality we can maximize first over the test, then subtract the largest admissible lottery payoff. Indeed the feasible laws form a compact convex polytope, even with a mean budget.
+
+At $g$ keep the expectation of the test under $H_g=\Bin(n-g,1-h)$ fixed. Move payments to the smallest errors first, exhausting a cell before using the next. The target law divided by $H_g$ is nonincreasing. Every component in \eqref{eq:sum} divided by $H_g$ is nondecreasing. Thus the target payment weakly increases and all honest source payments weakly decrease. Do this independently at each $g$. The resulting monotone test is valid against arbitrary source rules by the same prior comparison as before.
+\end{proof}
+
+The pivot uses the native source confidence $h$. Although the available message shapes the possible reporting decisions, the position of the fractional payment never needs to depend on a common ordering of the different report sizes. The full-disclosure computation in Section~\ref{sec:curve} uses a particularly small set of pivots. Its verification also checks the cells outside that set.
+\newpage
+
+\subsection{Type counts as a state}
+\begin{theorem}[Polynomial size for fixed $M$] % Theorem 3, PDF page 8
+\label{th:lp}
+The full-access, hard-cap, planned-count and sequential prices have exact linear programs of polynomial size in $n$ for fixed $M$. For a fixed subset chosen in advance the same conclusion holds. With rational input probabilities and budget, the coefficients have polynomial bit lengths.
+\end{theorem}
+\begin{proof}
+There are $a_M=4^M$ site types. A type lists, for each message, the two output-flag instructions. For each type store counts of unread sites, observed native sites and observed flagged sites. Across all initial layouts this gives
+\[
+                      \binom{n+3a_M-1}{3a_M-1}
+\]
+possible states. Pick the initial counts by lottery. At a state the sender stops with a chosen message or asks an unread site of a chosen type. The two transitions have probabilities $1-u,u$. Independent unread flags justify both the transition and the terminal law. To compute that law, multiply the one-site probability polynomials in flag and error markers for all the sites, integrating the unread ones with probabilities $1-u,u$. A planned count can be appended to the state. For a fixed subset preselect the number of queries per type and require them all. These changes increase size by at most a polynomial factor for fixed $M$.
+
+Give each action nonnegative occupation mass. Its outgoing flow is split according to the specified transition probabilities. Require conservation of mass, total initial flow one, and forbid querying past a cap. Put the mean budget on total query flow or on the initial planned count. The output law is the sum of terminal laws weighted by stopping flow. Minimize $\sum d_{ge}$ with $d_{ge}\ge0$ and $d_{ge}\ge T_{ge}-L_{ge}$.
+
+Any labelled policy yields these flows by summation. Conversely divide by incoming mass to obtain randomized decisions at reached states. Randomly assign site labels at the start. The acyclic flow then implements the program. Rational products of at most $n$ site factors and their binomial sums have polynomial bit length.
+\end{proof}
+
+We use direct order enumeration for fixed-order stopping at five sites. The theorem makes no polynomial-size assertion for that restriction.
+\newpage
+
+\section{Without communication}\label{sec:local}
+When $M=1$, sharing a random seed can correlate local decisions. A lower bound from identical independent site rules alone could therefore be too large. At a fixed seed the site outputs are independent under uniform truth. Let a pair specify the probabilities of a correct sign and a star at a site. At fixed star probability, maximizing the first entry erases the least reliable inputs first. The upper boundary is the broken line joining
+\[
+           G=(p,0),\qquad C=(A,u),\qquad E=(0,1).
+\]
+The three actions fill all flags, copy, or always erase. A nonincreasing error test is nondecreasing in correct probability at fixed star probability. Its expectation is separately affine in the site pairs. Its best local value is therefore attained at a product of these actions. Mix such products and permute their sites to attain cell laws.
+
+For $j$ copies, $d$ forced erasures and $n-j-d$ fills, the law of $(g,e)$ is
+\[
+ L^{j,d}_{ge}=[Y^g x^e](A+Bx+uY)^j
+      \big(p+(1-p)x\big)^{n-j-d}Y^d .
+\]
+We will use the action numbers $0,\ldots,n$ for $(j,0)$ and $n+1$ for $(0,1)$. Other actions enter the lower-bound check.
+
+\blocktitle{Baseline}
+At $r=0$, copying has error counts $\Bin(n,1-p)$ and the target $\Bin(n,1-q)$. The likelihood ratio of target to copy is $(13/12)^{n-e}(3/4)^e$. The test paying one when this exceeds one is nonincreasing in $e$, with copying optimal at the source. This proves equality even for joint processing. The threshold is zero through length four, then one at five. At length five the initial value is
+\[
+      D_5^0=q^5+5q^4(1-q)-p^5-5p^4(1-p)=34039/262144 .
+\]
+\newpage
+
+\subsection{One or two sites}
+One site costs $q-p$. Keep each flag with probability $q$ and fill it otherwise. This matches the flag probability and leaves only the perfect sign short. Fair completion followed by guessing the truth proves the lower bound.
+
+For two sites put $c_*=77/1024$. The formulas are
+\[
+ D_{2,1}=25/256+\frac{c_* u^2}{4(p-u)},\qquad
+ D_{2,2}=D_{2,\infty}=25/256.
+\]
+To check them let $t$ equal zero for local play and $c_*/A$ for one bit. Set
+\[
+                 y=q^2+\frac{c_*-At}{p-u}.
+\]
+Choose roles uniformly. With probability $y$ copy both. With probability $1-y-t$ fill any flag at site two only. On the remaining branch inspect site one and broadcast if it is flagged. If so, fill any flag at site two. Otherwise copy both. The weights are nonnegative, $y\ge q^2$, and
+\[
+       2uAy+up(1-y-t)+t(2uA+u^2/2)=2va .
+\]
+This matches perfect single signs. Errors there are covered by the odds ordering. For full outputs containing errors, $AB\ge ab$ and $B\ge b$ suffice. As fair completion preserves whole-word guessing, the perfect full shortage equals $q^2-p^2+u^2(y-q^2)/4$. This proves both upper bounds.
+
+For arbitrary joint processing, whole-word guessing gives $q^2-p^2$. For local play pay one for perfect full reports and $w_2=A/(2(p-u))$ for perfect single signs, zero otherwise. The source maximum is
+\[
+              A^2+2w_2 Au=p(A+w_2u)
+\]
+at $CC$ and $CG$. The other products give at most $p^2$ or $w_2p$, both below or equal to this maximum. Subtract from $a^2+2w_2av$ for the local bound. The companion calculation \cite{long} gives the full mean tradeoff.
+\newpage
+
+\subsection{Exact local prices through five}
+The following compact formula gives both the optimizer and the price. Entries $ge$ denote cells. A row applies from the preceding endpoint to the listed endpoint. A decimal $d$ names the unique root of the specified expression in the interval from $d$ to $d$ plus one unit of its last place. Root brackets throughout this paper use this convention. At a tie either row works. Evaluate $r=0$ directly.
+\begin{center}
+\small
+\begin{tabular}{@{}rlllll@{}}
+\toprule
+$n$&Actions $I$&Pay one $J$&Pivots $K$&Right end&Zero\\\midrule
+3&2,3&00&10&.351189284756&$\pi_2$\\
+&3,4&00&10&.734013676289&$s_2$\\
+&2,3,4&00&10,20&.953328982341&$1-W_{10}$\\
+&2,3&00,10&20&1&\\\midrule
+4&4,5&00&10&.191410477531&$L_{01}-T_{01}$\\
+&4,5&00,10&01&.418938481802&$\pi_5$\\
+&3,4&00,10&01&.451347303245&$s_5$\\
+&3,4,5&00,10&01,20&.734013676289&$W_{01}$\\
+&3,4&00,10&20&1&\\\midrule
+5&0,4,5&00,01,10,20&11,30&.129987646941&$L_{01}-T_{01}$\\
+&0,4,5&00,10,20&01,11&.138075656649&$\pi_4$\\
+&0,5&00,10,20&01&.992812117918&$s_4$\\
+&4,5&00,10,20&01&1&\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Form the matrix $H$ with columns $(1,(L^i_k)_{k\in K})^\top$ for $i\in I$. Here $L^i$ is the indicated action's cell law. Put
+\[
+ \begin{split}
+ \wt &=H^{-1}(1,(T_k)_{k\in K})^\top,\quad L=\sum_{i\in I}\pi_i L^i,\\
+ (-S,(W_k)_{k\in K})^\top
+    &=-H^{-\top}\Big(\sum_{j\in J}L^i_j\Big)_{i\in I}.
+ \end{split}
+\]
+Complete $W$ with ones on $J$ and zeros elsewhere. Write $s_i=S-\langle W,L^i\rangle$. The local price is
+\[
+                  \boxed{\DL=\langle W,T\rangle-S .}
+\]
+\newpage
+
+\subsection{Why the table gives equality}
+The two linear systems match the pivot masses and give the same payment $S$ to each supported product. They have dimension at most three. For each row it remains to check the following inequalities.
+\begin{enumerate}
+\item The determinant is nonzero, all $\pi_i$ are nonnegative, and the test is in $[0,1]$ and nonincreasing in $e$ at every $g$.
+\item $S-\langle W,L^{j,d}\rangle\ge0$ for every $j,d\ge0$ with $j+d\le n$. This includes products with more than one forced erasure.
+\item $T-L\ge0$ on $J$ and $T-L\le0$ off $J\cup K$.
+\end{enumerate}
+These finite polynomial checks are given in Section~\ref{sec:checks}. The second condition is the bound against arbitrary shared randomness and local maps. The third makes the tested gap the actual TV of the lottery.
+
+\blocktitle{The first cost of losing the message}
+Subtracting the joint expressions below and expanding at zero gives
+\[
+\begin{array}{rl}
+D_{3,1}-D_{3,\infty}&=\frac{15921}{1048576}r^2+O(r^3),\\[3pt]
+D_{4,1}-D_{4,\infty}&=\frac{771147}{16777216}r^2+O(r^3),\\[3pt]
+D_{5,1}-D_{5,\infty}&=\frac{16708185}{1073741824}r^3+O(r^4).
+\end{array}
+\]
+At five, the leading excess from disclosure itself is quadratic. Local responses capture its coefficient. To see the first difference one must retain cubic terms,
+\[
+ \begin{aligned}
+ D_{5,1}&=D_5^0+\frac{1285245}{33554432}r^2
+                   -\frac{1285245}{134217728}r^3+O(r^4),\\
+ D_{5,\infty}&=D_5^0+\frac{1285245}{33554432}r^2
+                   -\frac{26990145}{1073741824}r^3+O(r^4).
+ \end{aligned}
+\]
+On all positive intervals the local cost is strictly above the binary cost, checked by comparing rational functions after refining the tables by all their endpoints.
+\newpage
+
+\section{Coordinating the transfers}\label{sec:transfers}
+We record the short-word joint prices from \cite{paired} with new implementations using at most two or three messages. We verify the formulas here. Use perfect mass units
+\[
+ \begin{aligned}
+ X_f&=\binom nf(u/2)^f A^{n-f},&
+ Y_f&=\binom nf(v/2)^f a^{n-f},\\
+ m_f&=X_f-Y_f,&\psi_f&=f+(n-f)z,\\
+ \Delta&=q^n-p^n,& L&=-\sum_{f=1}^n m_f=\Delta+A^n-a^n.
+ \end{aligned}
+\]
+Thus $X_f$ is the unconditional chance of seeing $f$ flags and guessing the complete word correctly after fair completion. A transfer of $x$ units from $f$ to $g<f$ means using a fraction $x/X_f$ of the \emph{original} inputs with $f$ flags, leaving $g$ flags and fairly filling the others. The transfer adds $2^g x$ to the perfect mass at $g$. A transfer to zero adds $\psi_f x$ to the mass of single errors there. Distinct transfers out of the same count must use disjoint inputs or disjoint random choices.
+
+\blocktitle{Menus}
+Always offer the copy response. The seed selects alternatives known to all responders. The sender selects one available response after seeing $F$.
+\begin{itemize}
+\item $G$ fills all flags.
+\item $B_s$ retains exactly the flags in a shared uniform subset of $s$ sites. Its intersection with $F$ has size $g$ with probability
+$\binom{s}{g}\binom{n-s}{f-g}/\binom nf$.
+\item $E_*$ forces a star at one uniformly marked site and fills flags elsewhere. On inputs with $f>0$ we use it only if the mark is flagged. At $f=0$ it deletes a native sign.
+\end{itemize}
+On any eligible event choose by independent thinning, dividing the desired transfer by the event's capacity in $X$-units. Copy otherwise. Uniform permutation of roles applies throughout.
+\newpage
+
+\subsection{Decision bounds}
+A useful family of tests pays $2^{-g}V_g$ on a perfect report with $g$ stars, with $V_0=1$, and $c$ for a single error at $g=0$. All other payments are zero. Normalize conditional expected utility on an input with $f$ flags by $2^{-f}h^{n-f}$. A full report earns at most
+\[
+           1+c\psi_f .
+\]
+A partial report with $g>0$ earns at most
+\[
+           V_g/(2h)^{(g-f)_+}.
+\]
+These are attained by using as many native signs as possible. If $g\le f$ and the response erases a native sign, its bound acquires at least one additional factor $1/(2h)$. All the tests below are nonincreasing in errors. The best unrestricted utility at $f$ thus follows by comparing at most $n+1$ numbers. If this maximum in normalized units is $U_f$, the decision lower bound is
+\begin{equation}\label{eq:dec}
+       \sum_{f=0}^n V_f Y_f+cnwY_0-\sum_{f=0}^n U_f X_f .
+\end{equation}
+
+\blocktitle{Which error cells still need checking?}
+When the perfect mass is exactly matched at a count, all higher errors are covered by the likelihood-ratio ordering in Lemma~\ref{lem:honest}. More generally once the simulated law covers any cell, it covers every subsequent error count there. We will often check only mass at zero and one error.
+
+\blocktitle{Charging for deletion}
+If a fraction $d$ of the unflagged inputs uses $E_*$, the perfect mass lost at zero flags is $dX_0$ and the gain at one flag in perfect units is $dX_0/(2h)$. Transferring downward from $f$ to $g<f$ with no native erasures conserves perfect units. This asymmetry makes deliberate erasure expensive, even when cheap enough to occur in an optimal protocol.
+\newpage
+
+\subsection{Three sites}
+With $c=0$ use either $V_f=1$ at all counts or $V_f=2h$ for $f>0$. Copying attains the conditional maximum in each case. By \eqref{eq:dec},
+\[
+          D_{3,\infty}\ge \Delta+(2h-1)L_+ .
+\]
+We write $x_+=\max(0,x)$. The change of test is the root of $L$ in the bracket $.723118096562$.
+
+For $r>0$, $0\le m_f/X_f\le f/3$ for $f=2,3$. The sign of $m_1$ changes at $.351189284756$, positive first. There are three cases.
+\begin{enumerate}
+\item For $m_1\ge0$ offer $G$ and send $m_f$ to zero from every $f\ge1$.
+\item For $m_1<0$ and $L\le0$ choose $E_*$ as alternative with probability $-m_1/(m_2+m_3)$, otherwise $G$. For $f=2,3$ transfer the fraction $m_f/X_f$ to one on $E_*$ seeds and to zero on $G$ seeds. On marked seeds use only flags at the mark, increasing the conditional probability by $3/f$. Copy $f=1$.
+\item For $L>0$ offer $E_*$, use the same marked procedure and delete at zero with probability $d=2hL/X_0\le1$.
+\end{enumerate}
+In every case all positive counts match their target perfect masses. At zero the remaining mass per single error already covers the target since
+\[
+                   (1-d)A^2 B\ge a^2 b ,
+\]
+with $d=0$ in the first two cases. The perfect full deficit is $\Delta$ when no sign is deleted, and $a^3-A^3+2hL$ otherwise. This proves equality and yields a one-bit simulator throughout.
+
+The difference between the initial switch for the \emph{rule} and the later switch for the \emph{price} matters. The sender first has to divert mass to a partial report while whole-word guessing is still the optimal test.
+\newpage
+
+\subsection{Four sites}
+Set $J=A^3 B-a^3 b$. The table lists the active tests. The first uses $V_f=2h$ for $f>0$. The other two use $V_1=V_2=V_3=2$ and $V_4=1+4c$.
+\[
+ \begin{array}{ccl}
+ \toprule
+ \text{Test}&c&\text{Bound}\\\midrule
+ A_h&0&\Delta+(2h-1)L\\
+ B&1/4&\Delta+L-J\\
+ C&1/(3+z)&\Delta+L-J+(4c-1)(-J-m_4)\\
+ \bottomrule
+ \end{array}
+\]
+Copying maximizes each score by the conditional comparisons above. The active order is $A_h,B,C,B$. The first transition is at the root of $(1-u)J-2BL$ with bracket $.216792113100$. The next two are the roots of $J+m_4$ with brackets $.423880078329$ and $.740663130863$.
+
+\blocktitle{Where $J\ge0$}
+Its two roots have brackets $.418938481802$ and $.804515364316$. Offer $E_*$. Copy single flags. For $f=2,3,4$ send $m_f$ to one when possible, with probability $4m_f/(fX_f)$ conditional on the mark being flagged. Delete at zero with probability
+\[
+                  d=\min\bigg\{\frac{2hL}{X_0},\frac{J}{A^3B}\bigg\}.
+\]
+Here both choices of the minimum are feasible when active. Higher positive counts are matched. The one-flag perfect shortage in perfect units is $L-dX_0/(2h)$. The single full error has surplus $J-dA^3B$ per site. Thus the two entries in the minimum impose different constraints. The first saturates the one-flag requirement. The second leaves just enough full single errors to attain the target.
+\newpage
+
+\noindent\textbf{\color{ink}Where $J<0$.}
+The sender now needs to supply full single errors. Define
+\[
+          y_0=\min(m_4,-J),\qquad y_1=4(-J-y_0)/(3+z).
+\]
+Use $G$ as alternative on seeds of probability $t=y_0/X_4$, and $B_2$ on the rest. Always copy single flags. No deletion at zero is needed. Set $d=0$.
+\begin{enumerate}
+\item On $G$ seeds send $y_0$ from four and $y_1$ from three to zero. The latter is at most $tX_3$.
+\item On $B_2$ seeds send $m_4-y_0$ from four to two, and $m_3-y_1$ from three split equally between one and two. These total transfers from each class are within $(1-t)X_f$. Uniform intersection supplies the stated split.
+\item Still on $B_2$ seeds send
+\[
+                 m_2+(m_4-y_0)+(m_3-y_1)/2
+\]
+from two to one. The capacity is $(1-t)(2/3)X_2$. The factor $2/3$ is the chance of a singleton intersection.
+\end{enumerate}
+This gives exact perfect mass at two, three and four. The surplus per single full error is $J+y_0+(3+z)y_1/4=0$.
+
+\blocktitle{Both cases}
+Take $y_0=y_1=0$ in the first case. The original one-flag inputs cover the one-flag error cell since $A^2Bu\ge a^2bv$. The only shortages are the following nonnegative quantities, now in actual probabilities,
+\[
+ \begin{split}
+             &a^4-A^4+dX_0-y_0-y_1,\\
+             &2\big(L-dX_0/(2h)+y_0+y_1\big).
+ \end{split}
+\]
+Their sum gives the corresponding entry in the table. This proves the entire four-site formula with one bit, including the return to test $B$.
+\newpage
+
+\section{Where a binary message first fails}\label{sec:five}
+Use five sites from now on. Define
+\[
+ \ell=X_1-Y_1 w/z,\qquad
+ G_j=5(a^4b-A^4B)-\sum_{f=j}^5 m_f\psi_f
+ \quad (1\le j\le6).
+\]
+Here $G_j$ is a signed single-error deficit after transferring $m_f$ to zero for all $f\ge j$. The expression makes sense even when a transfer by itself would be infeasible. Denote the following candidate prices by $D^A,D^1,\ldots,D^4$,
+\begin{align}
+ D^A&=D_5^0+\sum_{f=2}^4(5-f)(z-w)Y_f,\label{eq:A}\\
+ D^j&=\Delta-\sum_{f=1}^j m_f+G_{j+1}/\psi_j
+                 \qquad (1\le j\le4).\label{eq:j}
+\end{align}
+The active order for joint processing is $A,1,2,3,4$. The switching brackets and equations are
+\[
+\begin{array}{rcl}
+\toprule
+\text{Last test}&\text{Zero}&\text{Bracket start}\\\midrule
+ A&G_2-\psi_1\ell&.1443267594\\
+ 1&G_2&.7069071076\\
+ 2&G_3&.7330398982\\
+ 3&G_4&.9130667778\\
+\bottomrule
+\end{array}
+\]
+
+\blocktitle{The old reward}
+Fairly complete every star and pay one for at most one error. The identity is optimal at the source because each native sign is the best guess and a hidden sign can only be guessed fairly. At a partial output of size $5-g$, the conditional payment is $(1+g)/2^g$ for perfection and $1/2^g$ for exactly one error. The target gain is exactly $D_5^0$ for every $r$.
+\newpage
+
+\subsection{Which terms must be kept?}
+For $g\ge2$ replace the old payment with $(1+\psi_g)/2^g$ on perfect replies only. At most one unit is paid since $z\le1/3$. This preserves its expectation on $5-g$ native signs. Any use of fair guesses instead of native signs weakly reduces the effect of the change, by the increased one-error to perfect odds. Thus the source optimum is unchanged. The target improvement is the sum in \eqref{eq:A}. Its $f=2$ term is precisely
+\[
+                   \frac{15}{2h}v^2 a^2\big(a-h(1-v)\big).
+\]
+Changing three and four flags adds strictly positive terms at every $r>0$. The two-flag change already gives the exact second-order coefficient in Section~\ref{sec:local}, but misses $1285245r^3/268435456+O(r^4)$.
+
+For test $j$ use \eqref{eq:dec} with $c=1/\psi_j$ and
+\[
+                    V_g=\max(2,1+c\psi_g),\qquad g\ge1 .
+\]
+Copying is optimal. At positive counts the values $V_g$ are nondecreasing and $V_{g+1}\le2hV_g$ by $\psi_{g+1}-\psi_g=1-z$ and $\psi_j\ge1+z$. At zero use $1+5z/\psi_j\ge1/h$. The tested differences are \eqref{eq:j}.
+
+\blocktitle{The first two intervals}
+Offer copy and $G$. Send $m_f$ from $f\ge2$ to zero. From one send $\ell$ in the first interval or $G_2/\psi_1$ in the second. This is feasible since $0\le\ell\le X_1$ and the second amount is between zero and $\ell$ when used. Class one has a perfect shortage and enough single errors. The full report has a perfect shortage and single-error shortage $G_2-\psi_1\ell\ge0$ or zero, respectively. Two errors are already covered by $A^3B^2\ge a^3b^2$. The price is exactly the tested value.
+\newpage
+
+\subsection{The last switch concerns the message}
+For the remaining intervals $j=2,3,4$, put
+\[
+ R=q^5=Y_5/X_5,\qquad K=X_4/X_5=10A/u,\qquad x=G_{j+1}/\psi_j .
+\]
+At $j=4$ define
+\begin{equation}\label{eq:cutoff}
+       W=m_4-G_5/\psi_4-RX_4,\qquad
+       W(\tau)=0,\quad \tau\in[.98853210100846,.98853210100847].
+\end{equation}
+On this last interval $W$ is negative before $\tau$ and positive after it. The binary price agrees with the joint price until the crossing. It then has premium
+\begin{equation}\label{eq:premium}
+ \boxed{\displaystyle
+ D_{5,2}-D_{5,\infty}=\lambda W,\qquad
+ \lambda=\frac{5-\psi_4}{5+K\psi_4}=\frac{2r}{5(r-4)(3r-13)} .}
+\end{equation}
+
+\blocktitle{The capacity issue}
+Suppose a seed offers copy and only one alternative. To fill a five-flag input the alternative must fill all flags. A seed capable of producing a partial report from four flags has a different job. If $m_5$ goes to zero, the fraction available for that other job is at most $R$. In the proposed joint optimum, $m_4-x$ units at four must go to a positive lower count. The apparent excess over capacity is exactly $W$. This argument motivates a test. It does not rule out a different pair of proposals. The lower bound below covers arbitrary pairs.
+
+On the binary branch above $\tau$, shifting $\xi$ units from a full to a partial reply at five frees $K\xi$ units of four-flag capacity. It also requires sending $5\xi/\psi_4$ more units from four to zero to maintain the single-error total. The two changes remove the shortage when $(K+5/\psi_4)\xi=W$.
+\newpage
+
+\subsection{Attaining the price}
+For one bit above $\tau$ let $\xi=W/(K+5/\psi_4)$. Set $\xi=0$ in every other case. For one bit choose a seed offering $B_3$ with probability $P=R+\xi/X_5$ and $G$ otherwise. Copy is always offered. For unrestricted play above $\tau$ offer all three options on every seed and take $P=1$ for the partial capacities.
+
+\blocktitle{Full replies}
+Transfer $t_f$ from $f$ to zero, where
+\[
+ t_f=\begin{cases}
+     0& f<j,\\
+     x+5\xi/\psi_j& f=j,\\
+     m_f& j<f<5,\\
+     m_5-\xi&f=5 .
+ \end{cases}
+\]
+These transfers fit on $G$ seeds. With three options they can be chosen disjointly from the partial transfers below. At five, send $\xi$ to three via $B_3$.
+
+\blocktitle{Partial replies}
+Put
+\[
+ \begin{aligned}
+ T_4^*&=m_4-t_4,\\
+ T_3^*&=m_3-t_3+\xi+(2/5)T_4^*,\\
+ y&=\min\{(3/5)PX_3,T_3^*\},\\
+ T_2^*&=m_2-t_2+(3/5)T_4^*+y .
+ \end{aligned}
+\]
+Use $B_3$ on $T_4^*$ units from four. This sends $3/5$ to two and $2/5$ to three as proportions. From three send $y$ to two and $T_3^*-y$ to one. From two send $T_2^*$ to one. Leave the original single flags in place.
+
+All these instructions operate on original inputs. A later count in the list accounts for mass arriving from above, without sending the same input twice. If $j<4$ then $T_4^*=0$, and if $j=2$ then $T_3^*=0$ as well.
+\newpage
+
+\subsection{Checking the partial capacities}
+The needed inequalities are
+\[
+ \begin{array}{c|c|c}
+ f &\text{transfer to zero}&\text{partial transfer}\\\hline
+ 5&0\le t_5\le H X_5&0\le \xi\le PX_5\\
+ 4&0\le t_4\le H X_4&0\le T_4^*\le PX_4\\
+ 3&0\le t_3\le H X_3&0\le T_3^*\le(9/10)PX_3\\
+ 2&0\le t_2\le H X_2&0\le T_2^*\le(3/5)PX_2
+ \end{array}
+\]
+where $H=1-P$ for a bit and $H=1$ for the three-option case. At three, the probabilities of intersections of sizes two and one are $3/5$ and $3/10$. This gives exactly the split at $y$. For the three-option case only counts four and five have a full transfer. At four use constant thinning for the partial transfer independent of intersection size. Its sum with the full transfer is at most $X_4$. At five the partial transfer is zero.
+
+For clarity, if $D=m_2-t_2+(3/5)T_4^*$, the lower bound at two follows from both $D+T_3^*\ge0$ and $D+(3/5)PX_3\ge0$. For its upper bound it suffices to check $D+T_3^*\le(3/5)PX_2$. All the sign tests are covered by Section~\ref{sec:checks}.
+
+By construction all perfect masses at $g\ge2$ match. At $g=1$ the shortage in perfect units is $-m_1-D-T_3^*\ge0$. Since $\ell\ge0$ the native single errors already suffice. At zero single errors match by $\sum_f t_f\psi_f=G_6$, and two errors are covered as before. Only the perfect full and one-flag shortages remain. Thus the TV is
+\[
+              -m_0-\sum_f t_f +2(-m_1-D-T_3^*) .
+\]
+Substitution gives $D^j$ at $\xi=0$, and $D^4+\lambda W$ for the adjusted rule. Hence three messages always attain the joint price.
+\newpage
+
+\subsection{A separating reward for two messages}\label{sec:separate}
+Now take $\tau\le r\le1$. Use \eqref{eq:dec} with
+\[
+ c=\frac{1+K}{5+K\psi_4},\qquad
+ V_1=V_2=V_3=V_5=2,\qquad V_4=2-\lambda .
+\]
+Then $1-c\psi_4=\lambda>0$ and $5c-1=K\lambda$. With no restriction on the number of messages the source can earn
+\[
+         S=X_0(1+c\psi_0)+2\sum_{f=1}^4 X_f +(1+5c)X_5 .
+\]
+Indeed a full reply wins at zero and five and a partial reply leaving one through three flags wins at the other counts. Native erasure cannot improve these values.
+
+\begin{lemma}[Two-message penalty] % Lemma 3, PDF page 23
+\label{lem:penalty}
+A binary protocol earns at most $S-\lambda X_4$.
+\end{lemma}
+\begin{proof}
+Freeze the coins and hypothetical signs as in Lemma~\ref{lem:honest}. If neither message fills every flag on the all-flag input, the loss there alone is at least $(5c-1)X_5=\lambda X_4$.
+
+Otherwise one message fills every flagged site. If the other fails to retain a particular singleton, the loss on that singleton alone is at least
+\[
+             (X_1/5)\big(2-\max(1+c\psi_1,1/h)\big)>\lambda X_4 .
+\]
+The $1/h$ bound allows fabrication of a star by erasing a native sign. Thus the only remaining case pairs the all-fill instruction on flags with keeping every flag. On every four-flag input the first can earn at most $1+c\psi_4=2-\lambda$ or $1/h$ if erasing. The second can only leave four or five stars, worth at most $2-\lambda$ since $1/h<2-\lambda$. This proves the penalty.
+\end{proof}
+
+Subtracting the bound from the target reward gives exactly $D^4+\lambda W$. This proves \eqref{eq:premium} and finishes Theorem~\ref{th:finite}. The same test at equality will determine what has to be observed.
+\newpage
+
+\section{The inspection cost of exact attainment}\label{sec:inspect}
+For $\tau\le r\le1$ we determine exactly how much of the five-site record a binary sender must inspect. In this section take the binary $\xi$ from Section~\ref{sec:five}, including $\xi=0$ at $\tau$. Lemma~\ref{lem:honest} lets us study honest sign policies. Fixing all seeds leaves deterministic trees.
+
+\begin{lemma}[Structure at equality] % Lemma 4, PDF page 24
+\label{lem:face}
+An optimal policy may use only masks that retain a specified subset of flags and preserve all native signs. Up to null seeds it is a lottery of these two forms.
+\begin{enumerate}
+\item A \emph{fill pair} offers $G$ and copy. It copies at $f=1,2,3$, fills at $f=5$, and may do either at $f=4$.
+\item A \emph{partial pair} offers two nonempty masks whose union is all sites. It leaves one through three flags at $f=1,2,3,4$. At $f=5$ it leaves one through three flags or keeps all five. Call these last two possibilities diverting or retaining, respectively.
+\end{enumerate}
+Both forms preserve the unflagged input at $f=0$.
+\end{lemma}
+\begin{proof}
+Equality requires loss exactly $\lambda X_4$ on almost every seed in Lemma~\ref{lem:penalty}. Each $F$ occurs with positive probability. If one message fills all flags, its companion must retain all singleton inputs and all the loss must occur at four. Otherwise the loss must occur at five. Any missed singleton would make this impossible. This gives the two forms by the strict comparisons
+\[
+    1+c\psi_0>1/h,\qquad 1+c\psi_3<2,\qquad 1/h<2-\lambda .
+\]
+An output erasing a native sign would have to be partial and would earn at most $1/h$ in normalized units. Thus such an instruction is never used on a native sign. It may be changed to preserving that sign without affecting any path. At zero flags either modified mask gives the identity.
+\end{proof}
+\newpage
+
+\subsection{Four moments suffice for the partial pairs}
+Let $\gamma$ be the probability of a fill pair, and $\alpha$ the joint probability, conditional on $f=4$, that the pair is a fill pair and chooses $G$. The separating test has strictly intermediate payments at the full single error and perfect cells with $g=2,3,4,5$. Equality of tested gap and TV forces exact mass there. The cells at four and the full single error give respectively
+\begin{equation}\label{eq:gamma}
+        (\gamma-\alpha)X_4=Y_4,\qquad
+         5\gamma X_5+\psi_4\alpha X_4=G_6 .
+\end{equation}
+The unique solution is
+\[
+     \eta=\xi/X_5,\quad P=R+\eta,\qquad
+     \gamma=1-P,\quad \alpha=\frac{G_5+5\xi}{\psi_4 X_4}.
+\]
+Perfect mass at five forces retaining partial pairs to have total weight $R=Y_5/X_5$. Diverting pairs have weight $\eta$.
+
+For a deterministic partial pair with a decision tree, write $g(F)$ for its final count and $a_*=1_{\{g([5])=5\}}$. Its column is
+\[
+     \big(a_*,1-a_*,A_2,A_3\big)^\top,\qquad
+     A_i=\frac{1}{\binom5i}\sum_{F:g(F)=i}
+                         \left(\frac{u}{2A}\right)^{|F|-i}.
+\]
+Indeed $A_i$ is the perfect mass at $i$ divided by $X_i$ in perfect units. The weighted sum of columns must equal
+\begin{equation}\label{eq:moments}
+            \bb=(R,\eta,P-m_2/X_2,P-m_3/X_3)^\top .
+\end{equation}
+These conditions suffice together with \eqref{eq:gamma}. No native sign is erased. The full perfect mass is fixed by the fill pair choices and all others except one are fixed. Conservation determines the one-flag perfect mass. The unchanged one-flag inputs cover its single errors and the zero-flag inputs cover two errors at zero, as in Section~\ref{sec:five}. Thus every such lottery, after permutation, attains the binary price.
+\newpage
+
+\subsection{The cost of a fill pair}
+For each fill pair seed label the sites by the order in which they would be queried on the all-flag path. Complete any unused suffix arbitrarily. Let $I$ be the set of indices $i$ such that the rule fills on the four-flag input with the unique native at index $i$. The total weighted size of $I$ over these seeds is $5\alpha$. Put $\sigma=5\alpha-\gamma$. The signs in Section~\ref{sec:checks} give $0<5\alpha<2\gamma$.
+
+A planned count must be at least four to distinguish three flags from five. With four it forces $I=\{5\}$. This set costs four by filling exactly when the first four sites are flags. With five any set is possible. Moving from size one to five adds four successes at unit cost. Moving to zero removes one at unit cost. Thus the optimal planned contribution is
+\[
+                C_G^P=4\gamma+\sigma_+/4+(-\sigma)_+.
+\]
+
+For stopping, the first four queries on the all-flag path are unavoidable. Until a native appears their combined expected cost per seed is $1+u+u^2+u^3$. If $5\notin I$, the fifth query is also required on four initial flags, adding $u^4$. If $i\in I$ with $i\le4$, after that first native one must query until the second native or exhaustion. This costs
+\[
+        u^{i-1}(1-u)(1+u+\cdots+u^{4-i})=u^{i-1}-u^4 .
+\]
+Any early stop on the unique-native path would risk filling at three flags. Stopping at those bounds is feasible in a fixed order. The cheapest extra success is $i=4$. Mixing $\{5\}$ with $\{4,5\}$ or the empty set as needed gives the common ordered and sequential contribution
+\[
+ C_G^S=\gamma(1+u+u^2+u^3)
+                  +\sigma_+(u^3-u^4)+(-\sigma)_+u^4 .
+\]
+The switch $\sigma=0$ has bracket $.99069704780597$.
+\newpage
+
+\subsection{The cost of a planned partial pair}
+A retaining partial pair must inspect all five sites on the all-flag input. If it missed a site, changing that one site to native would give a four-flag input with the same reply, retaining four. This is forbidden. As $R>0$, the least hard cap is five. A planned retaining pair costs five regardless of the observations.
+
+A diverting pair costs at least two planned inspections. With at most one, follow a native first answer. Each unread singleton must be retained, so all four unread sites would be retained when all four are flags. This too is forbidden. A zero-query rule has the same obstruction.
+
+\blocktitle{Achievability with fixed subsets}
+Represent a pair of sizes $s\le t$ covering the five sites by the first $s$ and the last $t$ positions. Label those masks 0 and 1, respectively. Use integers to code subsets, with site $i$ contributing $2^{i-1}$. In the table, intersect the observed flag set with the inspected subset. Choose mask 1 exactly on the listed codes.
+\[
+\begin{array}{cclr}
+\toprule
+\text{Rule}&(s,t)&\text{Codes choosing 1}&\text{Inspected}\\\midrule
+\mathsf p&(2,5)&4,5,6,8,9,10,12,16,17,18,20,24,28,31&31\\
+\mathsf q&(3,5)&8,9,10,12,16,17,18,20,24,31&31\\
+\mathsf t&(3,5)&8,9,10,12,16,17,18,20,24,25,26,28,31&31\\
+\mathsf j&(3,3)&0&3\\
+\bottomrule
+\end{array}
+\]
+Use the four columns in the given order to form $M_P$. The weights $M_P^{-1}\bb$ are nonnegative on the entire interval. The first three are retaining and the last diverts. The partial contribution is $5R+2\eta$, proving
+\[
+                     P_*=C_G^P+5R+2\eta .
+\]
+The weights in this section are unconditional seed probabilities. Those for partial pairs sum to $P$, with the remaining $\gamma$ spent on fill pairs.
+\newpage
+
+\subsection{The two stopping problems}
+Use the same convention for the masks. Write $[i,L,H]$ for a query at site $i$, continuing to $L$ on a native and to $H$ on a flag. Leaves 0 and 1 select masks. The following subtrees abbreviate the table.
+\[
+\begin{array}{rlrl}
+ L&=[5,1,0],& H&=[4,1,L],\\
+ N&=[3,H,0],& T&=[2,1,N],\\
+ V&=[3,1,0],& Z&=[4,0,[5,0,[3,0,1]]],\\
+ J&=[3,H,[4,L,0]],& U&=[3,0,[4,0,[5,0,1]]].
+\end{array}
+\]
+\[
+\begin{array}{ccl}
+\toprule
+\text{Rule}&(s,t)&\text{Tree}\\\midrule
+\mathsf a&(3,5)&[1,T,[2,N,Z]]\\
+\mathsf b&(3,5)&[1,T,[4,0,[2,[5,V,0],[3,0,[5,0,1]]]]]\\
+\mathsf c&(3,5)&[1,[2,1,V],[2,V,Z]]\\
+\mathsf d&(2,5)&[1,[2,1,J],[2,J,U]]\\
+\mathsf e&(3,4)&[1,T,0]\\\midrule
+\mathsf A&(3,5)&[1,T,[2,N,U]]\\
+\mathsf B&(3,5)&[1,[2,1,0],[2,0,U]]\\
+\mathsf C&(3,5)&[1,[2,1,V],[2,V,U]]\\
+\mathsf F&(3,3)&[1,[2,1,0],[2,0,[3,0,1]]]\\
+\mathsf I&(3,3)&[1,[2,1,0],0]\\
+\bottomrule
+\end{array}
+\]
+All capital letters and $\mathsf d$ respect the fixed order $1,2,3,4,5$. The expected inspection cost of a tree $j$ of depth $d_j(F)$ on input $F$ is
+\[
+       c_j=\sum_{F\subseteq[5]}d_j(F)u^{|F|}(1-u)^{5-|F|}.
+\]
+For a string of four letters $B$ write $M_B$ for its matrix of columns from \eqref{eq:moments}, and define
+\[
+           \wt_B=M_B^{-1}\bb,\qquad C(B)=\cc_B^\top\wt_B .
+\]
+These are rational functions of $r$. Each formula enumerates just 32 flag sets per tree.
+\newpage
+
+\subsection{Three changes of inspection policy}
+Define $\rho_1$ by the zero of the $\mathsf d$ weight of $\mathsf{ABdF}$ in the bracket $.98947884673746$. Define $\rho_2$ by the zero of the $\mathsf d$ weight of $\mathsf{abde}$ in $.98968634123146$. Then
+\[
+\begin{array}{ccc}
+\toprule
+\text{Interval}&B_O&B_S\\\midrule
+{[\tau,\rho_1]}&\mathsf{ABdF}&\mathsf{abde}\\
+{[\rho_1,\rho_2]}&\mathsf{ABFI}&\mathsf{abde}\\
+{[\rho_2,1]}&\mathsf{ABCI}&\mathsf{abce}\\
+\bottomrule
+\end{array}
+\]
+With $C_G^S$ switching once more at the zero of $\sigma$, the exact means are
+\begin{equation}\label{eq:means}
+            O_*=C_G^S+C(B_O),\qquad S_*=C_G^S+C(B_S).
+\end{equation}
+Nonnegative weights, the moment equations and the inequalities of Theorem~\ref{th:inspect} are checked by polynomial signs. We next prove minimality.
+
+\blocktitle{A four-dimensional price}
+For either chosen basis $B$ define $d=M_B^{-\top}\cc_B$. If any permitted deterministic partial tree of cost $c'$ and column $a'$ satisfies
+\[
+                       c'-d^\top a'\ge0 ,
+\]
+its weighted sum gives the bound $d^\top\bb=C(B)$ for any feasible lottery. To prove all these inequalities first check all pairs of masks. Up to relabelling, a pair with union all sites is specified by $1\le s\le t\le5$, $s+t\ge5$. Specify also whether the tree retains at five. Testing the allowed counts for both replies on all 32 inputs leaves precisely the triples
+\[
+     (s,t,a_*)\ \in\ \{230,240,250,251,330,340,350,351\},
+\]
+with the three entries concatenated. We allow all trees satisfying these reply conditions.
+\newpage
+
+\subsection{One polynomial check for all stopping rules}\label{sec:bern}
+For each of the eight triples, multiply the gap $c'-d^\top a'$ by the positive polynomial $(4-r)^3(4+r)$. Expand in the degree-eight Bernstein basis on $[.9885,1]$. Each term below becomes a polynomial of degree at most eight after multiplication. For each coefficient separately minimize the sum over all trees.
+\begin{enumerate}
+\item At a node with $k$ observed sites, $l$ flagged, a query adds the coefficient of the scaled cost $u^l(1-u)^{k-l}$ and the two child minima. These costs already include the probability of the node.
+\item A stop with one mask is available if it gives legal counts for every completion. For each such completion $F$ leaving $i=2,3$ stars, add the coefficient of the scaled quantity
+\[
+                -\frac{d_{i+1}}{\binom5i}
+                         (u/(2A))^{|F|-i},
+\]
+where the four entries of $d$ are numbered from one. The other completions contribute zero.
+\item Minimize over the stops and all allowed next sites. At the root subtract the coefficient of the scaled $d_1$ for a retaining pair or $d_2$ for a diverting one. For fixed order repeat with each of the $120$ permutations and take the smallest coefficient.
+\end{enumerate}
+The result at every coefficient is nonnegative. The table gives triples with all nine minima zero. For every other triple all nine minima are positive.
+\[
+\begin{array}{ll}
+\toprule
+\text{Basis}&\text{Zeros}\\\midrule
+\mathsf{abde}&251,340,350,351\\
+\mathsf{abce}&340,350,351\\
+\mathsf{ABdF}&251,330,351\\
+\mathsf{ABFI},\mathsf{ABCI}&330,351\\
+\bottomrule
+\end{array}
+\]
+Different coefficients can have different minimizing trees. Since each minimum is nonnegative, every individual tree satisfies the polynomial inequality. Together with the feasible lotteries this proves \eqref{eq:means} and Theorem~\ref{th:inspect}.
+\newpage
+
+\section{All budgets at full disclosure}\label{sec:curve}
+Write $P(k),O(k),S(k)$ for the optimal TV with planned count, fixed order and sequential access respectively. The sender still has one bit. The following result uses the exact rational tables supplied with this paper. The procedure for verifying them is part of the proof.
+
+\begin{theorem}[Separating stopping from location] % Theorem 4, PDF page 31
+\label{th:frontier}
+At $r=1$, $P,O,S$ have respectively $19,29,29$ decreasing affine pieces followed by a constant. At every budget, a subset chosen in advance achieves the planned price. Such subsets also attain each hard-cap price. The TV saving $P(k)-O(k)$ from stopping early is positive exactly for $0<k<P_*$. The additional saving $O(k)-S(k)$ from choosing the next site is positive exactly for
+\[
+       L_*=\frac{1698455787816059}{881385271197696}<k<O_*.
+\]
+Here $O_*$ and $S_*$ are the exact values at one in Theorem~\ref{th:inspect}. In fact
+\begin{equation}\label{eq:triangle}
+  O(k)-S(k)=
+     \frac{314317239945}{1697257275925725184}
+         \max\left(0,\min\left(\frac{k-L_*}{S_*-L_*},
+                                  \frac{O_*-k}{O_*-S_*}\right)\right).
+\end{equation}
+\end{theorem}
+\zoomfigure
+\figtext{2}{The location effect. The last two slopes separate at $1.9270299\ldots$ inspections. The maximum TV saving is approximately $1.852\cdot10^{-7}$. By contrast, $P-O$ peaks near $.91226$ at about $.005043$.}
+\newpage
+
+\subsection{What an optimal sender does at low budgets}
+Here are explicit first pieces, also illustrating how to read the longer policy table. Put
+\[
+          D_0=\frac{42200934625}{223338299392},\qquad
+          z_1=\frac{256594085}{3312451584}.
+\]
+Choose the roles by a uniform permutation. With probability $z_1$ fill just the first site if flagged and copy the rest. With probability $t$ run the specified inspection rule. On the remaining mass copy all sites. In the inspected branch use two messages, copy or a special reply. The special reply forces a star at site five, copies site four, and fills any flags among the first three sites.
+
+\blocktitle{Planned}
+For $0\le k\le256594085/720764928$, set $t=k$. Inspect site four. Use the special reply if it is flagged and copy otherwise. The price is
+\[
+                       P(k)=D_0-\frac{10773}{524288}k .
+\]
+\blocktitle{Either stopping model}
+For $0\le k\le2149488650045/4648228356096$ set $t=4096k/8377$. Inspect site four and stop with copy on a native sign. Otherwise inspect site five. If it too is flagged, stop with the special reply. If it is native, inspect sites one, two, three in order until two flags or exhaustion. Choose the special reply unless exactly one of these three is flagged.
+
+The inspected branch costs $1+u+u(1-u)(3-u^2)=8377/4096$ in expectation. The price is
+\[
+                     O(k)=S(k)=D_0-\frac{28269}{1072256}k .
+\]
+Both bounds use the same test, paying one for perfect reports with zero, one or two stars and $9/13$ for a single error with zero stars. At $k=1/3$ the two rules see the same mean number of sites and differ strictly in price. A cap smaller than one precludes all inspection.
+\newpage
+
+\subsection{Exact data for the remaining pieces}
+The six cap prices are listed below. The other columns show rounded values for comparison. Under a cap of $i$ the sender can choose sites adaptively and stop freely on paths of length at most $i$.
+\begin{center}
+\small
+\begin{tabular}{@{}rrrrr@{}}
+\toprule
+$i$&Cap&$P(i)$&$O(i)$&$S(i)$\\\midrule
+0&$42200934625/223338299392$&.18895521&.18895521&.18895521\\
+1&$16395069580259/92358976733184$&.16945482&.16511648&.16511648\\
+2&$28572128527511/172898203467776$&.16501141&.16498872&.16498858\\
+3&$45377006323/274877906944$&.16499732&.16498814&.16498814\\
+4&$1179172342553/7146825580544$&.16499043&.16498814&.16498814\\
+5&$90703190951/549755813888$&.16498814&.16498814&.16498814\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+The supplied file \texttt{certificate.json} gives vertices $(k_i,D_i,\mu_i)$ with lotteries $\mu_i$ on 84 named menus, indexed from zero. Select a segment containing $k$ and mix its endpoint lotteries with respective probabilities
+\[
+             \frac{k_{i+1}-k}{k_{i+1}-k_i},
+                  \qquad \frac{k-k_i}{k_{i+1}-k_i}.
+\]
+Interpolate prices with the same weights. Beyond the final vertex use the final lottery. For a cap take the table entry directly. Each vertex needs at most six menus.
+
+A menu is a pair consisting of a protocol and the planned count, with null used when there is no charge for a precommitted count. A protocol contains four masks and a tree. Masks one and two give sites outputting stars on native and flagged inputs for message 0, and the next two do the same for message 1. Trees use the previous convention, now encoding the queried site by its binary place value $2^{i-1}$. At the planned vertices each seed specifies a fixed subset. Unused planned queries can be made and ignored. With a cap each tree visits a prefix of a preselected order of length at most the cap, which can likewise be padded.
+\newpage
+
+\subsection{Proof of the complete budget formulas}
+\begin{proof}[Proof of Theorem~\ref{th:frontier}]
+First verify the upper bounds. For every vertex run each menu on each of the 32 input masks $F$, tracing its access pattern. For an output flag set $U$ sum over all mistake sets disjoint from $U$. With denominator $16^5$ the site factors including input probability are as follows.
+\[
+ \begin{array}{crrr}
+ \toprule
+ &\text{Output star}&\text{Correct sign}&\text{Wrong sign}\\\midrule
+ \text{Native}&10&9&1\\
+ \text{Flag}&6&3&3\\
+ \bottomrule
+ \end{array}
+\]
+Mix before taking TV. Compare against all 21 target cells from site numerators $78,169,9$ in this column order over 256. Compute costs with mask probabilities
+\[
+             p_F=6^{|F|}10^{5-|F|}/16^5 .
+\]
+Uniformly assigned roles justify the cell comparison for every truth. For every vertex these calculations give exactly the indicated cost and TV. Convexity of TV gives the interpolated upper bound.
+
+\blocktitle{Supporting inequalities}
+Each segment has a certificate $(\beta,H,\omega)$, with charge $\beta\ge0$. Use a test paying one at $00,10$ and the five entries of $\omega$ respectively at $01,20,30,40,50$, zero elsewhere. All payments are in $[0,1]$. It suffices to verify for every allowed deterministic layout and tree
+\begin{equation}\label{eq:dual}
+       \E_{\rm source}[\text{test}]-\beta\,\E[\text{cost}]
+            \le \langle T,\text{test}\rangle-H .
+\end{equation}
+By the prior argument of Lemma~\ref{lem:honest} and linearity over seeds this proves $\TV\ge H-\beta k$, with $\beta=0$ on cap entries. In particular the lower bound allows variable locations even when proving the planned-count and cap values achieved by fixed subsets.
+\newpage
+
+\noindent\textbf{\color{ink}Testing all trees.}
+There are $\binom{20}{5}=15504$ multisets of five site types among $4^2=16$. Permuting sites only relabels trees, including their possible fixed orders. For each multiset form $a_j(F)$, the test expectation contributed by $F$ if message $j$ is chosen, including the factor $p_F$. At a partial observation with consistent masks $\mathcal B$ put
+\[
+        V_{\rm stop}(\mathcal B)=\max_{j=0,1}\sum_{F\in\mathcal B} a_j(F),
+        \qquad p(\mathcal B)=\sum_{F\in\mathcal B}p_F .
+\]
+These are unconditional contributions. For sequential access take the maximum of the stopping value and, over unread indices $i$,
+\[
+      V(\mathcal B_{i,0})+V(\mathcal B_{i,1})-\beta p(\mathcal B),
+\]
+where the children specify the next answer. At fixed order use only the next prescribed site and maximize the root over permutations. For a cap use zero charge and a remaining-depth index. For a planned count $d$ take the depth-$d$ value with zero internal charge and subtract $\beta d$ at the root. Maximize over $d=0,\ldots,5$. There are $3^5=243$ observation states before adding a depth index. These recurrences verify \eqref{eq:dual}.
+
+All 83 inequalities hold. Each mean support is tight at both ends, with strictly decreasing positive charges up to the constant regime given by the cap-five result. Thus interpolation is exact. Comparing the three price functions on their common refinement with endpoints zero and five gives 51 distinct knots. The first 28 supports of $O$ and $S$ have identical slopes and intercepts. Each has one remaining decreasing piece and the two end at the same height. Subtraction gives \eqref{eq:triangle}. The planned price is strictly larger than $O$ at every internal knot before $P_*$, and both prices agree from $P_*$ onward. The maximum saving from stopping is
+\[
+      \frac{32190207751125667089}{6383613218067474022400}
+      \quad\text{at}\quad k=\frac{102529982283785}{112391777943552} .
+\]
+\end{proof}
+\newpage
+
+\section{Where does the choice of location first help?}\label{sec:short}
+Return to variable length with $r=1$ and one common bit. Write $F_n(k)$ for the price with a random subset fixed before observing any symbols. Put subscripts on $P,O,S$ from Section~\ref{sec:curve} as well. For $F_n$ and $P_n$ the count must be planned. For $O_n$ and $S_n$ the sender can stop early.
+
+\begin{theorem}[First lengths] % Theorem 5, PDF page 36
+\label{th:first}
+Through length five, a fixed subset suffices at every hard cap. For a mean budget the ordering
+\[
+                  F_n\ge P_n\ge O_n\ge S_n
+\]
+holds at every budget. The middle comparison is a result about these experiments. The two policy classes there need not contain one another.
+
+With a planned count, choosing locations adaptively gives a strict improvement somewhere exactly at lengths three and four. With early stopping this holds exactly at lengths four and five.
+\end{theorem}
+\locfigure
+\figtext{3}{The three nonzero location savings through length four. The green and orange curves give $F_n-P_n$ and the purple curve gives $O_4-S_4$. The remaining nonzero comparison, $O_5-S_5$, uses a much smaller vertical scale in Figure~2.}
+
+This gives a reason to specify exactly what the controller can adapt. The first length exhibiting a strict location effect depends on whether the controller is also free to stop. The effect with a planned count disappears at five even though choosing the next site can still help a controller who can stop.
+\newpage
+
+\subsection{Breakpoints and verification}
+At one site the no-message price is already optimal. The other lengths use exactly the finite certificate method of Theorem~\ref{th:frontier}. The table gives counts of decreasing pieces, with the final constant piece omitted.
+\[
+ \begin{array}{rrrrrrrr}
+ \toprule
+ n&F_n&P_n&O_n&S_n&\text{Layouts}&\text{Checks}&\text{Menus}\\\midrule
+ 2&1&1&1&1&136&6&9\\
+ 3&3&3&3&3&816&16&18\\
+ 4&7&8&6&7&3876&33&39\\
+ 5&19&19&29&29&15504&83&84\\
+ \bottomrule
+ \end{array}
+\]
+\begin{proof}[Proof of Theorem~\ref{th:first}]
+Use the three files \texttt{table2.json}, \texttt{table3.json} and \texttt{table4.json}. Change the source and target denominators to $16^n$ and $256^n$. Use all $\binom{15+n}{n}$ layouts. Retain unit payment on $00$ and put the variable entries at $01$ followed by all perfect cells from one through $n$ flags. For a fixed subset $I$ the left side of \eqref{eq:dual} is maximized by summing the best stopping values over all observations on $I$ and subtracting $\beta|I|$. Maximize over all subsets. The planned bound still allows adaptive locations. Where the curves agree, one set of supports for the larger policy class and fixed-subset vertices verify both curves. This accounts for the saved checks at two and five. The cap inequalities always use adaptive bounds with fixed-subset attainment.
+
+Check each price ordering at the union of the knots, adjoining zero and $n$. For $n=2,3,4,5$ these lists have lengths $3,8,21,51$ respectively. The nonzero location differences at lengths three and four have the following open positivity intervals. All other cases through four give identical curves.
+\[
+\begin{array}{rcc}
+\toprule
+\text{Difference}&\text{Left}&\text{Right}\\\midrule
+F_3-P_3&8303/24576&32213/79872\\
+F_4-P_4&8595023/15482880&12381851/15925248\\
+O_4-S_4&1398967525/2717908992&1823680853/2717908992\\
+\bottomrule
+\end{array}
+\]
+Interpolation and Theorem~\ref{th:frontier} complete the proof.
+\end{proof}
+\newpage
+
+\subsection{A three-site example without the full tables}
+At the peak $k=8081/20480$ the two prices are
+\[
+        F_3(k)=\frac{1759727}{14680064},\qquad
+        P_3(k)=\frac{20102203}{167772160},\qquad
+        F_3(k)-P_3(k)=\frac{62739}{1174405120}.
+\]
+Randomly permute roles. A three-letter word of instructions uses $C$ for copy, $G$ for filling a flag, and $E$ for forcing a star even on a native sign. Mix the following rules with weights in the indicated order.
+\[
+\begin{array}{lrrr}
+\toprule
+&0\text{ queries}&1\text{ query}&2\text{ queries}\\\midrule
+\text{Fixed subset}&23441/35840&8525/28672&6971/143360\\
+\text{Planned count}&16273/24576&2159/7680&6971/122880\\
+\bottomrule
+\end{array}
+\]
+\begin{itemize}
+\item At zero queries copy all three symbols.
+\item At one query read site three. Use $GGC$ if it is flagged and $CCG$ otherwise.
+\item At two queries offer $GGE$ and $CCG$. For a fixed subset read sites one and two. Use $GGE$ only if both are native. For adaptive locations read site one. If it is native read site two, otherwise read site three. Use $GGE$ exactly when the two observed flag indicators are equal.
+\end{itemize}
+These policies have the same expected count. Each two-query branch always reads two sites. The adaptive branch asks whether site three is flagged precisely when site one is flagged.
+
+To calculate TV, for each of the eight input masks multiply the site factors from Section~\ref{sec:curve} for the reply chosen by that branch. Divide by $16^3$, mix with the weights above and sum positive shortages against the target. This gives the two fractions displayed. Here is a short converse with the same two budgets.
+\newpage
+
+\subsection{Two small separating rewards}
+Pay one for perfection with zero or one star, $t/d$ for perfection with two, zero otherwise. Use $13/28$ for fixed subsets and $11/24$ for planned counts. In units of $1/(4096d)$ the best source scores at the given number of queries are
+\[
+\begin{array}{rrrrrr}
+\toprule
+t/d&0&1&2\text{ fixed}&2\text{ adaptive}&3\\\midrule
+13/28&73872&76032&78192&78300&78300\\
+11/24&63180&65124&66960&67068&67068\\
+\bottomrule
+\end{array}
+\]
+For a direct check enumerate a single message by a triple of letters from $C,G,E$ and the fourth possibility, erasing a native while filling a flag. For each of the $4^3$ triples and each mask $F$ take the product of correct and star factors in the reply, multiplying by $d,d,t,0$ for respectively zero through three output stars. Sum these scores in blocks with the same observed flag indicators. For a pair of triples add the blockwise maxima. Maximizing over the $\binom{65}{2}$ unordered pairs gives the table. At two queries, up to relabelling, the second query is either fixed or reads site $2+1_{\{1\in F\}}$. At three all sites are known. This exhausts deterministic possibilities by the freezing argument, with unused slots padded.
+
+Thus a preselected subset of cardinality $i$ gives score at most $73872+2160i$ on the first scale. A planned count $i$ gives at most $63180+1944i$ on the second. Both bounds are affine and apply to the respective lotteries at mean $k$. The target score in ordinary units is
+\[
+       \frac{169^3+3\cdot169^2\cdot78+(t/d)3\cdot169\cdot78^2}{256^3}.
+\]
+Subtracting the scaled affine bounds gives exactly the two TV fractions on the preceding page. This calculation is reproduced by \texttt{three.py}, which reads no policy files. At an integer cap one optimizes over a different set of lotteries. Thus a benefit of flexible location under a planned mean is compatible with equality at every cap.
+\newpage
+
+\section{How to check the certificates}\label{sec:checks}
+All continuous-rate comparisons reduce to univariate polynomial signs over the rationals. The finite budget comparison uses inequalities on trees at $r=1$. We separate their verification from the numerical searches that suggested the policies.
+
+\blocktitle{Algebraic endpoints}
+The functions in Sections~\ref{sec:local}--\ref{sec:inspect} are rational on each indicated interval. For a bracket, cancel the defining expression and check that its denominator has no root there, and that the numerator has opposite endpoint signs and exactly one real root. Isolate the unique irreducible factor with that root and check multiplicity one. For each interval check that each endpoint factor has no other roots on the enlarged rational interval except possibly the other endpoint itself.
+
+For a nonnegative comparison cancel the expression to numerator and denominator. For an identity require zero numerator. Otherwise evaluate at one interior rational point, strip from the numerator allowable endpoint factors and count real roots of the remaining numerator and the denominator on the enlarged interval. Require a positive interior value and zero such roots. For strict comparisons keep all numerator factors except for the possible excluded endpoint $r=0$. Copy directly at $r=0$.
+
+\blocktitle{Finite lists}
+All program and table names below refer to the \texttt{checks} directory.
+The input laws, local systems and joint expressions are in \texttt{model.py}. The exact brackets, root counts and all local inequalities are in \texttt{signs.py}. The driver \texttt{kernels.py} verifies the decision comparisons, prices, strict local losses, transfer capacities and cell surpluses. This includes the binomial expression for the old test, the transfer at four flags on the binary branch and the strict comparisons for native erasure. The high-rate check is repeated for three messages and for two. The crossover has primitive numerator up to sign
+\[
+ \begin{aligned}
+ &-61962975r^6+759203442r^5-4120501032r^4\\
+ &\quad +12110453760r^3-18065735680r^2\\
+ &\quad +7401242624r+1914699776 .
+ \end{aligned}
+\]
+Use the root bracket in \eqref{eq:cutoff}. The sign of $W$ uses its denominator as well.
+\newpage
+
+\subsection{Decision trees and all-budget replay}
+\texttt{trees.py} contains the decision trees, weights and tests for Section~\ref{sec:inspect}. For each Bernstein coefficient first substitute $r=.9885+.0115x$. If $p_j$ are the resulting power coefficients, the degree-eight Bernstein coefficient of index $i$ is
+\[
+             \sum_{j=0}^i p_j\binom ij/\binom8j .
+\]
+Thus the minima on page~\pageref{sec:bern} can be checked with integer cost vectors after common scaling. For the tree bound we minimize over at most two stops and five possible next sites, repeated over all orders for the fixed-order dual.
+
+\blocktitle{Using the exact policies}
+From the \texttt{checks} directory the command
+\begin{center}
+\texttt{python3 -B budget.py seq 1/3}
+\end{center}
+returns the mixture, support and cost for the first sequential example. The other options are \texttt{plan}, \texttt{order} and \texttt{cap}. A budget can be a rational or decimal, with an integer required for a cap. Use \texttt{fixed} for preselected subsets. An optional final argument gives a length from two through five. Run \texttt{budget.py} without arguments for the strictness and interpolation checks. Run \texttt{verify.py} with assertions enabled to check all the lower bounds and vertex lotteries. It reads only the certificate, using standard-library integer and rational arithmetic. At a layout it can skip a recursion if even cost-free access cannot beat the bound. Fixed order can use a similar shortcut from the sequential bound. Every remaining case is checked by the stated recurrences.
+
+\blocktitle{Discovery and diagnostics}
+\texttt{curve.py} with \texttt{search.py} regenerates the certificates by column generation. Even an incorrect restriction on supports in discovery could not validate a wrong value if the upper and lower checks pass. The additional \texttt{direct.py} replay evaluates labelled flag masks at 93 length-rate pairs, including 12 binary comparisons over every layout on the final interval. The numerical column-generation checks in \texttt{numeric.py} are diagnostics only.
+\newpage
+
+\section{Interpretation and limits}
+\blocktitle{Which information is valuable?}
+Let $D^0$ be the unrestricted price with all ties hidden. At common rate $r$, write $D$ for the unrestricted price, $D_M$ for the price with $M$ messages and full access, and $D_M(k)$ for the price with a specified inspection budget. Then
+\[
+  D_M(k)-D^0
+   =\underbrace{D-D^0}_{\text{disclosure}}
+    +\underbrace{D_M-D}_{\text{communication}}
+    +\underbrace{D_M(k)-D_M}_{\text{access}}.
+\]
+Every term is nonnegative. Fair completion of the optimal hidden Hamming reward gives the first bound. Restricting the set of protocols gives the others.
+
+At five sites the disclosure term starts at order $r^2$. The communication term starts at order $r^3$ with no message and vanishes near zero with one bit. At full disclosure a single bit costs an extra $37560051/20340965113856$ even with full access. Holding that bit fixed, the access term measures the savings from more inspections. At a mean of one, stopping early helps but choosing the next location adds nothing. At a mean of two both choices help by Theorem~\ref{th:frontier}.
+
+\blocktitle{Context}
+The unrestricted quantity belongs to comparison of experiments \cite{lecam}. Exact remote sampling with shared randomness \cite{hjmr} and distributed channel synthesis \cite{cuff} also ask how communication produces a desired law. Here the encoder has access to a noisy source record, all responders have their own symbol, and the objective is a finite worst-word approximation. The sender can inspect a symbol but cannot change which observation was originally made.
+
+The comparison of adaptive with fixed inspection is a question about an adaptivity gap. Such gaps are studied for stochastic probing \cite{probing} and for evaluating threshold functions of independent bits \cite{kofn}, often as worst-case ratios. Here we compute the exact difference in TV at each budget. Costly actions that improve side information appear in source coding \cite{vending}. Li and Liu \cite{ranking} study the expected number of samples needed to reproduce one experiment from another. Our sender instead inspects parts of a record that has already been drawn.
+
+The unconstrained partial-disclosure problem and its Hamming thresholds are treated in \cite{paired}. The long-word calculation \cite{long} asks for a leading overlap coefficient with a growing expected number of flags. One bit suffices for that coefficient. Another companion \cite{precision} asks how the required alphabet scales with the requested power of a small disclosure rate. The two limits place different demands on the message.
+
+\blocktitle{Limits}
+We give all budgets at full disclosure through five sites with one bit. The least means for the binary price extend throughout the final rate interval. The exponent of the count program grows with alphabet size. Location choice at intermediate rates and a compact general program for fixed-order stopping remain open. We make no priority claim.
+
+\blocktitle{Guide to the proofs}
+For the first finite obstruction read Sections~\ref{sec:problem}, \ref{sec:type} and \ref{sec:five}, with the perfect-unit notation from Section~\ref{sec:transfers}. For optimal inspection, start at Lemma~\ref{lem:penalty} and follow the equality conditions in Section~\ref{sec:inspect}. Section~\ref{sec:curve} can also be read directly after the count reduction and the definition of the budgets. It obtains the full-disclosure prices from the certificate independently of the high-rate algebra.
+
+\section*{A note on process}
+\phantomsection\label{sec:process}\addcontentsline{toc}{section}{A note on process}
+{\small
+\noindent Learned Response Labs is a research collaboration between the author and AI systems.
+The proofs, text, software and other artifacts of this program were primarily generated by AI coding harnesses (OpenAI Codex and Anthropic Claude Code) operating adversarially: results were reviewed in multi-model audits, each system checking work produced by the other. The author designed and directed the research program.
+
+The all-budget argument uses the four supplied rational tables. A verifier separate from the search recomputes each lottery and checks all 138 supporting inequalities. The floating-point optimizer is used only for additional comparisons.
+
+The decision to circulate this paper, and the judgment that the process behind it makes the results worth a referee's time, are the author's. The results are offered as proof candidates pending external review.
+
+\smallskip
+\noindent\copyright\ 2026 Adam Guetz. Text and figures are licensed under
+\href{https://creativecommons.org/licenses/by/4.0/}{CC BY 4.0} and original software under
+\href{https://www.apache.org/licenses/LICENSE-2.0}{Apache 2.0}.\par}
+
+\begin{thebibliography}{99}
+\small\setlength{\itemsep}{.25em}
+\bibitem{lecam} L. Le Cam (1964).
+\href{https://doi.org/10.1214/aoms/1177700372}{Sufficiency and approximate sufficiency}.
+\emph{Annals of Mathematical Statistics} 35, 1419--1455.
+\bibitem{hjmr} P. Harsha, R. Jain, D. McAllester and J. Radhakrishnan (2007).
+\href{https://home.ttic.edu/~dmcallester/communication.pdf}{The communication complexity of correlation}. Manuscript dated March 4.
+\bibitem{cuff} P. Cuff (2012).
+\href{https://arxiv.org/abs/1208.4415}{Distributed channel synthesis}. arXiv:1208.4415.
+\bibitem{probing} A. Gupta, V. Nagarajan and S. Singla (2016).
+\href{https://arxiv.org/abs/1608.00673}{Adaptivity gaps for stochastic probing: Submodular and XOS functions}. arXiv:1608.00673.
+\bibitem{kofn} M. A. Nielsen, L. Rohwedder and K. Schewior (2025).
+\href{https://arxiv.org/abs/2507.05877}{Non-adaptive evaluation of $k$-of-$n$ functions: Tight gap and a unit-cost PTAS}. arXiv:2507.05877.
+\bibitem{vending} T. Weissman and H. H. Permuter (2009).
+\href{https://arxiv.org/abs/0904.2311}{Source coding with a side information ``vending machine''}. arXiv:0904.2311.
+\bibitem{ranking} Z. Li and T. Liu (2026).
+\href{https://arxiv.org/abs/2608.19897}{Ranking experiments under sequential sampling}. arXiv:2608.19897.
+\bibitem{paired} A. Guetz. \emph{Exact Deficiency of Repeated Binary Experiments with Partial Tie Disclosure}. \href{https://doi.org/10.5281/zenodo.25558174}{doi:10.5281/zenodo.25558174} (2026). Joint price, thresholds and general disclosure laws.
+\bibitem{long} A. Guetz. \emph{One bit to coordinate a simulated record}. \href{https://doi.org/10.5281/zenodo.25558180}{doi:10.5281/zenodo.25558180} (2026). Two-site costs and long-word asymptotics.
+\bibitem{precision} A. Guetz. \emph{How many messages preserve a rare signal?} \href{https://doi.org/10.5281/zenodo.25558184}{doi:10.5281/zenodo.25558184} (2026). Alphabet size, accuracy and small-rate losses.
+\end{thebibliography}
+
+\end{document}

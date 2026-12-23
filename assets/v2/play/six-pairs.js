@@ -61,14 +61,18 @@ const lessons=(()=>{
     return b;
   });
   const signs=pairs.map((_,k)=>btn('signed','',()=>selectPair(k)));
-  function onTile(e){
+  // A tap takes the tile under it, or else the closest one.
+  function onTile(p,e){
+    const all=[...e.currentTarget.querySelectorAll('[data-pair]')].map(t=>{const b=t.getBBox();return {k:Number(t.dataset.pair),at:[b.x+b.width/2,b.y+b.height/2]}});
     const tile=e.target.closest('[data-pair]');
-    if(tile)selectPair(Number(tile.dataset.pair));
+    selectPair(tile?Number(tile.dataset.pair):Direct.nearest(all,p).k);
   }
-  $('zone').onclick=e=>{
-    if(e.target.closest('[data-flip]'))$('flip').click();
-    else onTile(e);
-  };
+  // Pull the first arrow through the center to reverse it, or tap it.
+  const tipOne=()=>{const c=$('zone').querySelector('[data-flip] circle:last-of-type');return [Number(c.getAttribute('cx')),Number(c.getAttribute('cy'))]};
+  Direct.on($('zone'),{
+    tap:(p,e)=>{const t=tipOne();if(e.target.closest('[data-flip]')||Math.hypot(p[0]-t[0],p[1]-t[1])<24)$('flip').click();else onTile(p,e)},
+    drag:()=>p=>{const t=tipOne();if((p[0]-160)*(t[0]-160)+(p[1]-150)*(t[1]-150)<-300)$('flip').click()}
+  });
 
   // Each tile is a translated copy of the parallelogram spanned by its two
   // columns. Moving the centers apart is a translation of each intact tile.
@@ -209,24 +213,25 @@ const lessons=(()=>{
   $('apart').oninput=puzzle;
   $('angle').oninput=()=>{angles[selected]=num('angle');markStart();puzzle()};
   $('length').oninput=()=>{lengths[selected]=num('length');markStart();puzzle()};
-  let grab;
-  vectors.onpointerdown=e=>{
-    const id=e.target.dataset.i??e.target.dataset.handle;
-    if(e.button!==0||!e.isPrimary||id==null)return;
-    selected=Number(id);
-    const mouse=new DOMPoint(e.clientX,e.clientY).matrixTransform(vectors.getScreenCTM().inverse());
-    grab=add(screen(columns()[selected]),[-mouse.x,-mouse.y]);
-    vectors.setPointerCapture(e.pointerId);puzzle();
-  };
-  vectors.onpointermove=e=>{
-    if(!vectors.hasPointerCapture(e.pointerId))return;
-    const p=new DOMPoint(e.clientX,e.clientY).matrixTransform(vectors.getScreenCTM().inverse());
-    const x=p.x+grab[0]-center[0],y=center[1]-p.y-grab[1];
+  // A hand takes the closest arrowhead, by its tip or by its number. A tap points the closest arrow there.
+  const heads=()=>[...vectors.querySelectorAll('[data-i],[data-handle]')].map(c=>({i:Number(c.dataset.i??c.dataset.handle),at:[Number(c.getAttribute('cx')),Number(c.getAttribute('cy'))]}));
+  function point(p){
+    const x=p[0]-center[0],y=center[1]-p[1];
     let angle=Math.atan2(y,x)/rad;
     angle+=360*Math.round((angles[selected]-angle)/360);
     angles[selected]=clamp(angle,low(selected),high(selected));
     lengths[selected]=clamp(Math.hypot(x,y)/unit,.45,1.4);markStart();puzzle();
-  };
+  }
+  Direct.on(vectors,{
+    grab:p=>!!Direct.nearest(heads(),p,30),
+    drag:p=>{
+      const i=Direct.nearest(heads(),p).i,off=add(screen(columns()[i]),scale(p,-1));
+      return q=>{selected=i;point(add(q,off))};
+    },
+    tap:p=>{const near=Direct.nearest(heads(),p,20);selected=(near||Direct.nearest(heads(),p)).i;if(near)puzzle();else point(p)}
+  });
+  // The scale and the pair of shapes move together from the present arrows to the best ones.
+  for(const id of ['balance','equalShape'])Direct.turn($(id),$('towards'),{wide:360,tap:()=>Direct.set($('towards'),num('towards')<100?100:0)});
 
   // Choose orthonormal axes along the common line, the part perpendicular
   // to coordinate 1, and coordinate 1 itself. In that basis the two sheets
@@ -331,8 +336,8 @@ const lessons=(()=>{
   $('myArrows').onclick=()=>{clearComparison();signTest()};
   for(const id of ['stretch','column','viewAngle'])$(id).oninput=signTest;
 
-  scrub('mosaic','apart',null,target=>onTile({target}));
-  scrub('planes','viewAngle');
+  scrub('mosaic','apart',null,onTile);
+  scrub('planes','viewAngle',null,()=>$('endOn').click());
   scrub('plot','draws',x=>1+(x-43)*511/451);
 
 

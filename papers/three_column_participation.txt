@@ -1,0 +1,387 @@
+% Three Columns Suffice for Participation Recovery on the Positive Grassmannian
+% Adam Guetz, https://doi.org/10.5281/zenodo.25345277
+% The LaTeX source of the posted version in one file. The PDF is the version to cite: https://learnedresponselabs.github.io/sources/papers/three_column_participation/three_column_participation.pdf
+% Status: proof candidate, external mathematical review pending.
+% Notes such as "% Theorem 1.1, PDF page 2" were added by matching this text with the PDF, so they can be cited.
+
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,booktabs,microtype}
+\usepackage[margin=1in]{geometry}
+\usepackage{xcolor,fancyhdr,tikz}
+\definecolor{ink}{HTML}{155962}
+\definecolor{rust}{HTML}{AA4428}
+\usepackage[colorlinks,allcolors=ink,pdfauthor={Adam Guetz},pdftitle={Three Columns Suffice for Participation Recovery on the Positive Grassmannian}]{hyperref}
+\pagestyle{fancy}\fancyhf{}\setlength{\headheight}{14pt}
+\fancyhead[L]{\small\color{ink}Three columns suffice for participation recovery}
+\fancyhead[R]{\small Preprint}\fancyfoot[C]{\thepage}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{prop}[theorem]{Proposition}
+\newcommand{\pos}{\mathrm{Gr}_{>0}}
+\newcommand{\diag}{\operatorname{diag}}
+\newcommand{\R}{\mathbb R}
+\newcommand{\one}{\mathbf 1}
+\newcommand{\tr}{\mathsf T}
+\date{December 18, 2026}
+\begin{document}
+\thispagestyle{plain}
+\begin{center}
+{\LARGE\bfseries Three Columns Suffice for Participation\\[4pt]
+Recovery on the Positive Grassmannian}\\[10pt]
+Adam Guetz\quad $\cdot$\quad Learned Response Labs\\[3pt]
+{\small \href{https://orcid.org/0000-0003-0105-4628}{0000-0003-0105-4628}\quad $\cdot$\quad \csname @date\endcsname}
+\end{center}
+\begin{abstract}
+How many columns must we rescale at once to identify a positive
+Grassmannian point from the participation ratio of its maximal minors?
+Three suffice in every rank, with a fixed number of scalar measurements
+of order $k(n-k)$. Three are necessary on $2k$ labels for every $k\ge4$.
+The upper bound uses signed triangle products and a strict inequality
+that recovers a missing sign when a triangle degenerates. For the lower
+bound, alternating complementation preserves pair responses when two
+probability laws have uniform singleton marginals. An exact rational
+calculation gives a two-dimensional family of such collisions in rank
+four. In higher middle ranks an odd map on a sphere gives collisions
+arbitrarily close to the regular cyclic point.
+\end{abstract}
+
+\section{The experiment}
+Consider a real $k$ by $n$ matrix with positive increasing maximal minors
+$p_I$, where $1\le k<n$ and the labels are $0,\ldots,n-1$. Its row space
+is a point of $\pos(k,n)$. Multiplying column $i$ by $x_i>0$ multiplies
+$p_I$ by $x^I=\prod_{i\in I}x_i$. We observe just
+\[
+ R(x)=\frac{(\sum_I p_I x^I)^2}{\sum_I p_I^2 (x^I)^2}.
+\]
+This is the reciprocal probability that two independent draws from
+weights $p_I x^I$ coincide. A common factor in the minors cancels.
+A measurement has \emph{arity} at most $d$ if at most $d$ entries of
+$x$ differ from one. The labels and factors are known.
+
+\begin{theorem} % Theorem 1, PDF page 1
+\label{main}
+Three-column measurements determine every point of $\pos(k,n)$.
+A fixed design uses $O(k(n-k))$ scalars, optimal in order.
+On $\pos(k,2k)$ for $k\ge4$, even all measurements of arity at most
+two fail to determine every point.
+\end{theorem}
+
+The proof of the upper bound reconstructs a narrow band of the Gram
+matrix of an orthonormal row frame. It uses only triples containing
+two consecutive labels. The lower bound asks for two planes whose
+responses agree even when the experimenter is free to choose any pair
+and any positive factors. Sections~\ref{complement} and~\ref{eight}
+construct such planes by balancing two laws at once.
+
+The companion rank-three paper \cite{gram} gives sharp arity two for
+$n\ge6$. The change at $(4,8)$ is visible in one experiment. The exact
+balanced plane in Section~\ref{eight} and its alternating complement
+agree under every pair of positive rescalings. The printed matrix
+is the center of the enclosure for that plane. Doubling the first three columns gives responses in
+$(40.39400,40.39401)$ and $(40.39173,40.39174)$ respectively.
+
+\newpage
+\section{From a scalar to signed inner products}\label{signs}
+The \emph{ordinary} and \emph{squared} laws on $k$-sets have masses
+proportional to $p_I$ and $p_I^2$. Write $m_J,h_J$ for their respective
+probabilities of containing $J$. Normalize the two sums separately:
+\[
+ P(x)=\frac{\sum p_I x^I}{\sum p_I},\qquad
+ Q(x)=\frac{\sum p_I^2 (x^I)^2}{\sum p_I^2},\qquad
+ R(x)=R(\one)P(x)^2/Q(x).
+\]
+On a coordinate face with only the labels in $S$ free, the coefficients
+in $\prod_{i\in J}(x_i-1)$ for $P$ and $\prod_{i\in J}(x_i^2-1)$ for $Q$
+are precisely $m_J,h_J$ for $J\subseteq S$.
+
+\begin{lemma}[Scalar decoding {\cite{gram}}] % Lemma 2, PDF page 2
+\label{decode}
+The response on that face determines both arrays there and the baseline.
+\end{lemma}
+\begin{proof}
+On a coordinate line with all other factors fixed and positive the
+response is $(a+bt)^2/(c+et^2)$ with all four coefficients positive.
+Indeed, some bases contain the label and some omit it. The rational
+function is determined by its positive values. Its unique real zero
+$-a/b$ gives the ratio of $P$ at any two positive inputs. Moving one
+coordinate at a time from $\one$ recovers $P$, hence $Q$ by division.
+\end{proof}
+
+Take an oriented row-orthonormal frame $U$ with columns $u_i$, and write
+$K=U^\tr U$. Cauchy--Binet and the determinant lemma give
+\[
+ \sum_I \det(U_I)^2\prod_{i\in I}(1+z_i)
+ =\det(I_k+U\diag(z)U^\tr)=\det(I_n+\diag(z)K).
+\]
+Thus $h_J=\det K_{J,J}$. Singletons and pairs give $K_{ii}$ and
+$|K_{ij}|$. For three labels the only remaining term in the determinant
+is $2K_{ij}K_{j\ell}K_{\ell i}$. Cycle products also appear in learning
+determinantal processes from samples \cite{cycles}. Here the data are
+exact. The order of the columns supplies a further sign constraint.
+
+\begin{lemma} % Lemma 3, PDF page 2
+\label{mixed}
+If $2\le k\le n-2$, then $K_{i,i+1}>0$ and, for $j-i\ge3$,
+\begin{equation}\label{ineq}
+ K_{i,j-1}K_{i+1,j}-K_{ij}K_{i+1,j-1}>0.
+\end{equation}
+\end{lemma}
+\begin{proof}
+For increasing lists $I,J$ of length $s$, exterior Parseval gives
+\[
+ \det K_{I,J}=\sum_{|L|=k-s}\det[U_I,U_L]\det[U_J,U_L].
+\]
+Indeed the $(k-s)$th exterior power of $UU^\tr=I_k$ resolves the
+identity by the wedges of the columns. Apply it to the Hodge duals of
+the two $s$-wedges. For adjacent singletons the sorting signs agree,
+since no label lies between them. For disjoint consecutive pairs each
+pair moves past completion labels in a block of two. Disjoint
+completions exist in both cases, so the sums are strictly positive.
+\end{proof}
+
+\newpage
+\section{A fixed reconstruction design}\label{design}
+Put $r=\min(k,n-k)$. We may work at rank $r$. Indeed the
+\emph{alternating complement} $W^*=W^\perp D$, $D_{ii}=(-1)^i$,
+has coordinates $p_{I^c}$ up to common scale. The diagonal signs
+cancel the sorting sign of $I,I^c$ up to orientation. Hence
+$R_{W^*}(x)=R_W(1/x)$ by canceling a common monomial. For $r=1$
+the diagonal determines the positive line. Assume $r\ge2$.
+
+Recover the entries $K_{ij}$ with $0<j-i<r$ by increasing gap.
+Adjacent entries are positive. For larger gaps measure the triangle
+$\{i,i+1,j\}$. If $K_{i+1,j}\ne0$ the product determines $K_{ij}$.
+Otherwise $j-i\ge3$, and \eqref{ineq} says
+$-K_{ij}K_{i+1,j-1}>0$. The shorter interior entry is known and
+nonzero, so the sign is forced in this case too.
+
+\begin{center}
+[drawing: see the PDF]
+
+{\small The long edge in red takes its sign from a product on the left\\
+or the opposite sign to the interior edge on the right.}
+\end{center}
+
+Align the first $r$ columns by their known Gram matrix. Each new column
+has prescribed inner products with the preceding $r-1$ independent
+columns, hence a prescribed projection onto their span. Its norm fixes
+the absolute height. Positivity of the increasing determinant selects
+the side, giving the frame up to a common isometry.
+
+\paragraph{Counting settings.}
+Four distinct positive values of $t$ determine the line in
+Lemma~\ref{decode}. Cross multiplication for two candidates gives
+\[
+ (1+ut)^2(1+vt^2)-c(1+wt)^2(1+zt^2)
+\]
+with positive parameters. Four positive roots of a nonzero polynomial
+force degree four and alternating signs. Exchange candidates to make
+$1-c>0$. Then $u<cw<w$, $uv<cwz$, but $u^2v>cw^2z$, a contradiction.
+
+Measure the baseline and factors $2,3,4$ on the first $n-1$ singleton
+lines. Infer the last moments since both singleton sums are $r$.
+For each band pair, then each selected triple, set all but the last
+factor in that set to 2 and vary the last over $2,3,4$. The fourth reading, at 1, and the value of $P$ there follow from
+smaller faces. Subtracting
+lower-order terms at the all-2 setting gives both new moments. Every
+subpair of a selected triple is in the band. Use reciprocal factors
+when passing to the dual.
+With $M=\sum_{d=1}^{r-1}(n-d)$ there are $M$ pairs and $M-(n-1)$
+triples, hence $1+6M$ settings, including 109 at $(4,8)$.
+For $r=1$ stop after the singleton lines. Since $M\le rn\le2k(n-k)$,
+the claimed order follows. Invariance of domain requires at least
+$k(n-k)$ continuous scalar outputs on an open chart.
+
+\newpage
+\section{How two planes agree on every pair}\label{complement}
+Suppose $n=2k$. Under alternating complementation, either law has
+its singleton probabilities replaced by $1-m_i$ and its pair
+probabilities by $1-m_i-m_j+m_{ij}$, using $m$ here for either
+array. Permuting the minors preserves the baseline. By
+Lemma~\ref{decode}, $W$ and $W^*$ therefore have identical responses
+through arity two exactly when
+\begin{equation}\label{balance}
+ m_i=h_i=1/2\qquad(0\le i<2k).
+\end{equation}
+A fixed point has $p_I=p_{I^c}$ for every $I$, since the positive
+proportionality factor squares to one. The issue is to obtain
+\eqref{balance} away from the fixed locus.
+
+\subsection*{A sphere of deformations for $k\ge5$}
+Start at the regular cyclic point \cite{karp}. To specify the angle
+convention, use the complex rows
+\[
+ w_m(j)=\exp\!\left(\frac{\pi\mathrm i\,m j}{2k}\right),\qquad
+ m=1-k,3-k,\ldots,k-1,\quad 0\le j<2k .
+\]
+Conjugate frequencies give a real form. For $j_1<\cdots<j_k$ the
+Vandermonde formula gives the determinant
+\[
+ (2\mathrm i)^{\binom{k}{2}}
+ \prod_{a<b}\sin\!\left(\frac{\pi(j_b-j_a)}{2k}\right).
+\]
+Indeed the Vandermonde variables are $\exp(\pi\mathrm i j/k)$,
+and the initial frequency cancels the phase from their differences.
+All sines are positive. A common orientation thus gives strict positivity.
+Multiplication by $D$ adds $2k$ to each frequency modulo $4k$.
+The shifted modes are orthogonal to all original ones by geometric
+summation. The point is fixed by alternating complementation.
+
+Use the interleaved chart with even columns the identity and odd
+columns $O$. In this chart complementation sends the odd block $Z$
+to $Z^{-\tr}$, as follows by taking an orthogonal complement of
+$[I\ Z]$ in parity order and negating the odd columns. Thus $O$ is
+orthogonal. Shift by two labels with wrap sign $(-1)^{k-1}$ preserves
+the modes' span and acts by the same signed shift $T$ on both parities.
+It follows that $O$ commutes with $T$.
+
+Take a small sphere about zero in the span of the symmetric matrices
+\[
+ I,\qquad T+T^\tr,\qquad T^2+(T^\tr)^2 .
+\]
+Their supports are disjoint for $k\ge5$. Replace $O$ by $\exp(H)O$
+for $H$ on this sphere. Strict positivity persists. The shift still
+fixes each point, and complementation takes $H$ to $-H$, a distinct
+point by injectivity of the exponential on symmetric matrices.
+Both laws have constant marginals within each parity because the
+wrap sign cancels the sorting sign. The two even marginals minus
+$1/2$ define a continuous odd map $S^2\to\R^2$. By Borsuk--Ulam
+it has a zero, and the fixed total of $k$ forces the odd marginals to be
+halves as well. The radius can be arbitrarily small.
+
+\newpage
+\section{An exact collision in rank four}\label{eight}
+At $k=4$ the third generator vanishes since $T^4=-I$. Instead we
+locate a regular zero of the balance equations in a full affine chart.
+
+\begin{prop} % Proposition 4, PDF page 5
+\label{family}
+In $\pos(4,8)$ the solutions of \eqref{balance} near the point
+specified below form a smooth two-dimensional family. Every member
+has a distinct alternating complement with the same pair responses.
+\end{prop}
+
+\begin{proof}
+Use the consecutive chart $[I_4\mid\diag(-1,1,-1,1)A]$, and let
+$p_I(A)$ be its raw increasing minors. Write
+\[
+ F_{s,i}(A)=\sum_{|I|=4}(2\mathbf1_{i\in I}-1)p_I(A)^s,
+ \qquad s=1,2,\quad i=0,\ldots,6 .
+\]
+The eighth sum in each group is redundant since every basis has size
+four. Fix $A_{03}=16.023$ and $A_{11}=59.649$. Vary the other fourteen
+entries independently in row-major order, denoting them by $y$.
+The center $y_0$ comes from the matrix
+\[
+ A_0=\begin{pmatrix}
+ a&b&c&d\\ b&e&f&c\\ c&f&e&b\\ d&c&b&a
+ \end{pmatrix}.
+\]
+The decimals below are exact. The repeated entries at the center come
+from searching among symmetric matrices invariant under reversal of
+both indices. The derivative calculation imposes neither symmetry.
+\begin{center}
+\small
+\begin{tabular}{rl}
+$a$ & \texttt{10.014654592540517520544314850218948097653053}\\
+$b$ & \texttt{26.539691913853066934997907765073690929532831}\\
+$c$ & \texttt{29.318487251252773271490507738950903417792301}\\
+$d$ & \texttt{16.023}\\
+$e$ & \texttt{59.649}\\
+$f$ & \texttt{60.950806367216787190032537672362924824622474}\\
+\end{tabular}
+\end{center}
+Let $\rho=10^{-30}$ and take the closed box
+$\|y-y_0\|_\infty\le\rho$. The rational calculation detailed on the
+next page gives an inverse $B=DF(y_0)^{-1}$ and bounds
+\[
+ \|B\|_\infty<100,\qquad \|BF(y_0)\|_\infty<10^{-12}\rho.
+\]
+Throughout the box every minor exceeds $9/10$ and
+$p_{4567}>19/10$, whereas $p_{0123}=1$. In particular no point
+of the box is its own alternating complement.
+
+Each entry has modulus below 64. Each second partial derivative of
+each equation is bounded by $H=70\cdot24^2\cdot8\cdot7\cdot64^6$,
+by expanding squared determinants and differentiating two factors.
+This bound covers the first powers too. In the maximum row-sum norm,
+\[
+ \|I-BDF(y)\|_\infty\le100\cdot14^2H\rho<10^{-8}.
+\]
+One factor 14 bounds variation of a Jacobian entry, the other sums a
+row. Thus $y\mapsto y-BF(y)$ contracts and maps the box into its
+interior. Its fixed point satisfies \eqref{balance}. The derivative
+bound also gives invertibility of $DF$ at the root. The implicit
+function theorem allows the two frozen entries to vary locally, giving
+a smooth graph on which strictness and nonidentity persist.
+\end{proof}
+
+\newpage
+\section{Verifying the example}\label{checks}
+The accompanying \texttt{check.py} uses standard Python rational
+arithmetic. It enumerates the 70 increasing four-subsets and computes
+each determinant by permutations. A variable occurs at most once in
+each product, so omitting its factor and retaining its coefficient
+gives the derivative of that term. For a square use $2p_I\,dp_I$.
+The program evaluates $F$ and its Jacobian at the printed center,
+inverts the latter by rational elimination, and checks the inverse
+by multiplication before testing the two norm bounds.
+
+A product of four entries changes by at most $4\cdot64^3\rho$ on
+the box by telescoping. Subtracting
+$\delta=24\cdot4\cdot64^3\rho$ from each center minor gives the
+strict lower bounds in the proof. These tests locate an exact root
+without asserting that any displayed decimal matrix is a root.
+A second calculation, \texttt{verify.py}, obtains the squared sums
+by deleting one column. If $V$ is the frame and $v_i$ is its
+$i$th column, Cauchy--Binet gives
+\[
+ F_{2,i}=\det(VV^\tr)-2\det(VV^\tr-v_iv_i^\tr).
+\]
+
+\paragraph{A separating setting.}
+Double the columns in $J=\{0,1,2\}$. In the two lists indexed by
+the original subsets $I$, the multipliers are $2^{|I\cap J|}$ and
+$2^{3-|I\cap J|}$. For either choice $b_I$ put
+$w_I^\pm=b_I(p_I(A_0)\pm\delta)$. Then
+\[
+ \frac{(\sum w_I^-)^2}{\sum(w_I^+)^2}\le R(x)\le
+ \frac{(\sum w_I^+)^2}{\sum(w_I^-)^2}.
+\]
+The rational comparisons in \texttt{triple.py} give the disjoint
+intervals on page one. Each nearby balanced plane collides with its
+own complement on pairs. The dimension in Proposition~\ref{family}
+describes the set of these planes, not a single measurement fiber.
+
+\paragraph{Middle-rank obstruction conjecture.}
+For $r=\min(k,n-k)\ge3$, we conjecture that pair responses are
+injective on $\pos(k,n)$ except precisely when $n=2r$ and $r\ge4$.
+Theorem~\ref{main} gives the failures of injectivity. Even there,
+generic points are identifiable \cite[Proposition~7]{gram}.
+Rank three is settled by \cite[Theorem~1]{gram}, and rank four
+by the eight-label example here and the computer-assisted argument in
+\cite[Theorem~1]{four}. For each $r\ge5$ pairs suffice for large $n$
+\cite[Sec.~7.2]{gram}. The first open case with $n>2r$ is $\pos(5,11)$.
+Exact recovery alone gives no uniform stability near the boundary.
+
+{\small\paragraph{A note on process.} Learned Response Labs is a research collaboration between the author and AI systems. The author designed and directed the research program. The proofs, text and software were primarily generated by AI coding harnesses (OpenAI Codex and Anthropic Claude Code). Earlier work underwent multi-model audits. A separate OpenAI Codex session reviewed the final assembly. The author takes responsibility for the decision to circulate this work. The results are proof candidates pending external mathematical review. The accompanying ZIP contains the article source and checks.\par}
+
+\begin{thebibliography}{9}\footnotesize\setlength{\itemsep}{0pt}\setlength{\parskip}{0pt}
+\bibitem{gram} A. Guetz. \emph{Absolute Gram Rigidity and
+Linear-Time Participation Recovery in Rank Three}. Preprint, 2026.
+\href{https://doi.org/10.5281/zenodo.25322837}{doi:10.5281/zenodo.25322837}
+(reserved).
+\bibitem{four} A. Guetz. \emph{Pair Recovery in Rank Four Beyond
+Eight Labels}. Preprint, 2026.
+\href{https://doi.org/10.5281/zenodo.25410875}{doi:10.5281/zenodo.25410875}
+(reserved).
+\bibitem{karp} S. N. Karp. \emph{Moment curves and cyclic symmetry for
+positive Grassmannians}. \href{https://doi.org/10.1112/blms.12280}
+{Bull. London Math. Soc. 51 (2019), 900--916}.
+\bibitem{cycles} J. Urschel, V.-E. Brunel, A. Moitra and P. Rigollet.
+\emph{Learning Determinantal Point Processes with Moments and Cycles}.
+\href{https://proceedings.mlr.press/v70/urschel17a.html}
+{PMLR 70 (2017), 3511--3520}.
+\end{thebibliography}
+\end{document}

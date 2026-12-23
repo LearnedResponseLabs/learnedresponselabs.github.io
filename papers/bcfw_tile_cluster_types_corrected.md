@@ -1,0 +1,18 @@
+# Cluster Rank and Finite Type from the Endpoints of Standard BCFW Diagrams
+
+- Question: A picture of a few chords starts a process that keeps making new variables. Can you see from the picture whether it ever stops?
+- Proposed answer: For up to four chords, yes. It never stops exactly when four chords share one end and at least two of the three gaps between their starts equal one. The number of variables at the start can always be read from the chords’ end points, but from five chords on it no longer decides.
+- Exact statement: A standard BCFW diagram (m = 4 amplituhedron) is a set of k noncrossing chords (a_i, a_i+1, c_i, c_i+1) on markers 1, …, n, with distinct starts, a_i+1 < c_i and c_i+1 < n; it determines a cluster seed. Let A and C be the sets of starts a_i and ends c_i, s = #{a∈A : a+1∈A} and h = |A∩C|. Theorem 1: for every k the seed has 2(k−|C|)+s+h distinct mutable variables. For k ≤ 4 the cluster type is infinite exactly when k = 4, |C| = 1 and s ≥ 2: affine E_7 for s=2, that of Gr(4,8) for s=3. Proposition 1: for each k≥5 and n≥3k−2, two diagrams of equal rank can have finite and infinite type. Theorem 3: minimal sets of contacts forcing infinite type can be arbitrarily large.
+- Hypotheses:
+  - Standard BCFW tiles for m = 4, with the seeds and exchange rules of Even-Zohar, Lakrec, Parisi, Sherman-Bennett, Tessler and Williams
+  - k ≥ 0 chords on n ≥ k + 4 markers, pairwise noncrossing, with distinct starts
+  - The rank counts distinct mutable functions; two names of the same function count once
+  - The finite-type test covers at most four chords and uses 22 explicit mutation sequences
+  - Cluster type means the type of the mutable (principal) part of the seed
+- Limits: The finite-type test stops at four chords. The paper does not classify extended clusters with all frozen variables, gives no general theorem on flips between tiles, and does not treat tiles from non-standard recursions.
+- Useful for: deciding finite cluster type of a standard m = 4 BCFW tile with at most four chords; counting BCFW cells by their number of mutable variables; finding tiles whose cluster variables can be listed completely; refined enumeration of noncrossing partitions.
+- Where: [Theorem 1, p. 1](https://learnedresponselabs.github.io/sources/papers/bcfw_tile_cluster_types_corrected/bcfw_tile_cluster_types_corrected.pdf#page=1), [Proposition 1, p. 2](https://learnedresponselabs.github.io/sources/papers/bcfw_tile_cluster_types_corrected/bcfw_tile_cluster_types_corrected.pdf#page=2), [Theorem 2, p. 7](https://learnedresponselabs.github.io/sources/papers/bcfw_tile_cluster_types_corrected/bcfw_tile_cluster_types_corrected.pdf#page=7), [Theorem 3, p. 14](https://learnedresponselabs.github.io/sources/papers/bcfw_tile_cluster_types_corrected/bcfw_tile_cluster_types_corrected.pdf#page=14).
+- Checked: Archived programs check the 22 mutation sequences, the table of types through four chords and the counts; review of this revision remains incomplete, and nothing is checked in Lean.
+- Status: proof candidate, external mathematical review pending.
+- Paper: [page](https://learnedresponselabs.github.io/papers/bcfw_tile_cluster_types_corrected.html), [PDF](https://learnedresponselabs.github.io/sources/papers/bcfw_tile_cluster_types_corrected/bcfw_tile_cluster_types_corrected.pdf), [full text as LaTeX](https://learnedresponselabs.github.io/papers/bcfw_tile_cluster_types_corrected.txt), DOI [10.5281/zenodo.25445338](https://doi.org/10.5281/zenodo.25445338), 2026-12-20.
+- Keywords: amplituhedron, BCFW tiles, cluster algebras, finite type classification, quiver mutation, Grassmannian Gr(4, n), chord diagrams, noncrossing partitions, Narayana numbers, polygon dissections, affine E7.

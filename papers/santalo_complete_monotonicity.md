@@ -1,0 +1,20 @@
+# Complete Monotonicity of Weighted Santaló Functions
+
+- Question: Two functions on a flat-sided solid are positive mixtures of decaying exponentials. Does that stay true all the way along the path between them?
+- Proposed answer: On a cube, yes. Cut one corner off, as in the paper’s example, and it is true only at the two ends. In the plane, every convex polygon keeps it at the halfway point, and every convex pentagon all the way across.
+- Exact statement: Let P be a convex polytope with facet slacks s_F and adjoint α. Call α^(u0)/∏ s_F^(u_F), homogenized to the cone over P, CM if it is the Laplace transform of a positive measure on the dual cone. Theorem 3.3: on [−1,1]^d, d ≥ 2, with weights a_i, b_i > 0 on the i-th pair of opposite facets and u0 ≥ 0, it is CM exactly when (d−1)u0 ≤ Σ_i min{a_i, b_i, max(a_i+b_i−1, 0)}. Theorem B: if α(ζ) = 0, dα(ζ) ≠ 0 and Re ζ is interior to P, it is CM at no real u0 except possibly nonnegative integers. On [−1,1]^3 ∩ {x1+x2+x3 ≤ 5/2}, unit u_F, only u0 = 0, 1 remain. With unit u_F, every convex polygon is CM at u0 = 1/2, and a convex pentagon with u0 ≥ 0 exactly for u0 ≤ 3/2.
+- Hypotheses:
+  - P is a full-dimensional convex polytope; the property is that of the homogenized function on the open cone over P
+  - The path in the question has all face exponents equal to 1 and runs from u0 = 0, the exponential of the logarithmic barrier, to u0 = 1, the canonical function
+  - Exact range: a cube of dimension d ≥ 2, or a polytope projectively equivalent to one (so any quadrilateral), opposite-facet weights a_i, b_i > 0 and u0 ≥ 0
+  - Theorem B: any real face exponents; the zero of the adjoint is simple and its real part lies in the interior of P
+  - Cut cube: the stated cut and all face exponents equal to 1
+  - Polygons: convex, with all face exponents equal to 1
+  - Uses the Helton–Vinnikov theorem, the hyperbolicity of polygon adjoints (Kohn and coauthors) and the Lorentzian case of Scott and Sokal
+- Limits: Open away from u0 = 1/2 for polygons whose adjoint has an irreducible factor of degree three or more, and for general weights on polygons beyond quadrilaterals. In dimension three and higher only cubes, vertex rays and the zero obstruction are treated.
+- Useful for: deciding whether a function on a cone is the Laplace transform of a positive measure; complete monotonicity of canonical functions and scattering amplitudes; powers of hyperbolic polynomials with a numerator; sign patterns of mixed derivatives of products of powers of linear forms; exponential families attached to polytopes.
+- Where: [Theorem 3.3, p. 6](https://learnedresponselabs.github.io/sources/papers/santalo_complete_monotonicity/santalo_complete_monotonicity.pdf#page=6), [Theorem B, p. 10](https://learnedresponselabs.github.io/sources/papers/santalo_complete_monotonicity/santalo_complete_monotonicity.pdf#page=10), [Example 4.2, p. 10](https://learnedresponselabs.github.io/sources/papers/santalo_complete_monotonicity/santalo_complete_monotonicity.pdf#page=10), [Corollary E, p. 16](https://learnedresponselabs.github.io/sources/papers/santalo_complete_monotonicity/santalo_complete_monotonicity.pdf#page=16).
+- Checked: Nothing is checked in Lean; the orders of the first failing derivatives rest on exact finite calculations that the archived programs repeat, and the crease and density formulas were compared with separate floating-point kernels.
+- Status: proof candidate, external mathematical review pending.
+- Paper: [page](https://learnedresponselabs.github.io/papers/santalo_complete_monotonicity.html), [PDF](https://learnedresponselabs.github.io/sources/papers/santalo_complete_monotonicity/santalo_complete_monotonicity.pdf), [full text as LaTeX](https://learnedresponselabs.github.io/papers/santalo_complete_monotonicity.txt), DOI [10.5281/zenodo.25550266](https://doi.org/10.5281/zenodo.25550266), 2026-12-22, series Laminar bisections.
+- Keywords: complete monotonicity, Laplace transform, canonical function, adjoint polynomial, Santaló point, logarithmic barrier, hyperbolic polynomial, Riesz distribution, positive geometry, dual cone.

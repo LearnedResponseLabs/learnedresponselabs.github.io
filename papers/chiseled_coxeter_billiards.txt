@@ -1,0 +1,885 @@
+% Hyperbolic Coxeter Realizations of Chiseled Secondary Polytopes
+% Adam Guetz, https://doi.org/10.5281/zenodo.25214899
+% The LaTeX source of the posted version in one file. The PDF is the version to cite: https://learnedresponselabs.github.io/sources/papers/chiseled_coxeter_billiards/chiseled_coxeter_billiards.pdf
+% Status: proof candidate, external mathematical review pending.
+% Notes such as "% Theorem 1.1, PDF page 2" were added by matching this text with the PDF, so they can be cited.
+
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,graphicx,longtable,microtype}
+\usepackage[colorlinks=true,linkcolor=blue,citecolor=blue]{hyperref}
+\hypersetup{pdftitle={Hyperbolic Coxeter Realizations of Chiseled Secondary Polytopes},pdfauthor={Adam Guetz}}
+\newcommand{\R}{\mathbb R}
+\newcommand{\Hy}{\mathbb H^3}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\title{Hyperbolic Coxeter Realizations of\\Chiseled Secondary Polytopes}
+\author{Adam Guetz\thanks{Learned Response Labs; ORCID
+\href{https://orcid.org/0000-0003-0105-4628}{0000-0003-0105-4628};
+\texttt{\href{mailto:learnedresponselabs@gmail.com}{learnedresponselabs@gmail.com}}. See ``A note on process''
+for authorship and review status.}}
+\date{December 15, 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+The chiseled secondary polytope of a point configuration has the maximal nestings of regular subdivisions of the configuration as its vertices. Assign the dihedral angle $\pi/2$
+to every edge with an endpoint on four facets, and $\pi/3$ to every other edge. For $k+4$ points in general affine
+position in $\R^k$ whose nested poset is the face lattice of a $3$-polytope, we verify Andreev's conditions for this
+rule directly from the combinatorics of the subdivisions, using the companion paper's description of these
+polytopes, so it is realized by a finite-volume hyperbolic Coxeter
+polyhedron, unique up to isometry. Billiard trajectories in this polyhedron that avoid the edges unfold into
+geodesics of a reflection tiling. For the five three-dimensional models of the companion paper the realizations are
+also isolated by interval certificates, which accompany the paper. The five reflection groups have growth rates
+between 42 and 128 that are neither Salem nor Pisot numbers, their covolumes are enclosed to within $6\cdot10^{-31}$,
+and none is arithmetic. In dimension four, two chiseled polytopes admit no hyperbolic Coxeter realization. In every
+corank, the affine dependencies of the cells of every regular subdivision are independent as soon as this holds on
+the facets of the secondary polytope; we outline what happens beyond that condition.
+\end{abstract}
+
+\section{Introduction}\label{sec:intro}
+Let $A$ be $k+4$ points in general affine position spanning $\R^k$ whose whole recursive-family poset,
+the poset of nested regular subdivisions of $A$, is the face poset of a $3$-polytope; this polytope is
+a chiseled secondary polytope in the sense of the companion paper \cite{csp}. Assign to each edge $e$
+of it the dihedral angle
+\begin{equation}\label{eq:rule}
+ \theta_e=\begin{cases}\pi/2,&\text{an endpoint of $e$ lies on four facets},\\
+ \pi/3,&\text{otherwise}.\end{cases}
+\end{equation}
+We show that this angle rule satisfies Andreev's conditions, so that it is realized by a finite-volume
+hyperbolic Coxeter polyhedron, unique up to isometry (Theorem~\ref{thm:anglerule}). The same rule
+supplies labels 2 and 3 for the unlabelled edges in a worked example of Atkinson
+\cite[Figure~16]{atkinson11}; that example also has edges with other explicit labels.
+
+The chiseled secondary polytopes of the companion paper \cite{csp} have the maximal nestings of regular subdivisions of a point configuration as their vertices. (The word \emph{chiseled} comes from Ardila-Mantilla, Arkani-Hamed, Figueiredo
+and Vaz\~ao \cite{combinatorics}, who obtain the cosmohedron by chiseling a polytope at each vertex; the companion
+paper explains how the usage here differs.) This paper asks when the face lattice of such a polytope is that of a finite-volume hyperbolic Coxeter polyhedron,
+whose billiard trajectories avoiding the edges unfold into geodesics of a tiling of $\Hy$.
+
+The main results are these.
+\begin{itemize}
+\item The angle rule satisfies Andreev's conditions for every configuration of $k+4$ points in general affine
+ position whose nested poset is a $3$-polytope (Theorem~\ref{thm:anglerule}); the realizations are unique up to
+ isometry, also by rigidity (Theorem~\ref{thm:rigidity}).
+\item In dimension four the rule has no analogue: moment $n=8$ and the chiseled $P(3,6)$ admit no
+ hyperbolic Coxeter realization (Proposition~\ref{prop:obstruction}).
+\item For the five three-dimensional models of \cite{csp}, the angle rule~\eqref{eq:rule} is realized by a
+ finite-volume hyperbolic Coxeter polyhedron, isolated by an interval certificate (Theorem~\ref{thm:existence}).
+\item The five reflection groups have quintic growth denominators, with growth rates between 42 and 128 that are
+ neither Salem nor Pisot numbers (Theorem~\ref{thm:growth}); their covolumes are enclosed to within
+ $6\cdot10^{-31}$ (Theorem~\ref{thm:covolume}); none is arithmetic (Theorem~\ref{thm:nonarith}).
+\item In every corank, every regular subdivision has zero excess as soon as every facet subdivision does
+ (Proposition~\ref{prop:excess}), and under zero excess four readings of the nested order agree
+ (Proposition~\ref{prop:readings}).
+\end{itemize}
+Results beyond zero excess or general position are supported only by outlines and exact computations; they are
+marked \emph{outline only}.
+
+Section~\ref{sec:setting} recalls what is used from the companion paper, including its flag-contraction
+description of these polytopes, and treats excess. Section~\ref{sec:coxeter} proves the angle rule,
+contrasts the two four-dimensional obstructions, and treats the five models, their reflection groups and
+the billiards. Section~\ref{sec:data} says which computations ship with the paper, and
+Section~\ref{sec:open} collects the outline-only results and open questions.
+Appendix~\ref{app:certificates} describes the certificates.
+
+Exact computations, finite certificates, numerical comparisons and written arguments are kept apart throughout.
+Theorems of Andreev, Vinberg, Steinberg, Mostow and Prasad are used in the forms stated by the cited sources.
+
+\section{What is used from the chiseled paper}\label{sec:setting}
+The objects are those of the companion paper \cite{csp}, and twelve of its results are used as stated there. For a
+marked point configuration, a \emph{regular Matryoshka} recursively chooses a regular covering subdivision of a
+marked full-dimensional cell or stops; families are deduplicated, and the face order is reverse inclusion with an
+added empty face \cite[Definition~2.1]{csp}. The secondary polytope has the regular marked subdivisions as its
+nonempty faces \cite[Section~2]{csp}, recalled there from GKZ. The seven models used, with their face vectors from \cite[Table~2]{csp}, are the
+hexagon $(72,114,44)$; moment, sphere and interior $n=7$, $(120,198,80)$, $(120,198,80)$ and $(128,214,88)$;
+$C(8,4)$, $(184,312,130)$; and, in dimension four, moment $n=8$, $(1680,3936,2960,704)$, and the chiseled $P(3,6)$
+polytope, $(800,1740,1168,228)$.
+
+For $k+4$ points spanning $\R^k$ in general affine position whose whole recursive-family poset is the face poset of
+a $3$-polytope, \cite[Section~9]{csp} describes that polytope as a flag truncation of the secondary polytope with
+some edges contracted (recalled before Theorem~\ref{thm:anglerule}), and verifies the description on three planar
+configurations with interior points. The contraction theorem used for the existence certificates is also recalled
+there. These twelve results have not yet been externally reviewed.
+
+\paragraph{Excess.}
+Let $A$ be $n$ points affinely spanning $\R^k$, so that its secondary polytope has dimension $d=n-k-1$, the
+corank of $A$. Only the maximal cells of a regular marked subdivision $S$ are used, and a cell carries every point
+on its lower face, used or not. For a cell $C$ let $\Lambda(C)\subseteq\R^n$ be the space of affine dependencies
+among the points of $C$, and put
+\[
+ t(S)=\sum_C\dim\Lambda(C),\qquad e(S)=t(S)-\dim\Big(\sum_C\Lambda(C)\Big).
+\]
+The \emph{excess} $e(S)$ is zero exactly when the spaces $\Lambda(C)$ form a direct sum. The heights that are
+affine on every cell of $S$ form the orthogonal complement of $\sum_C\Lambda(C)$, which is the linear span of the
+normal cone of the face of the secondary polytope corresponding to $S$; so that face has dimension
+$\dim\sum_C\Lambda(C)=t(S)-e(S)$. Say that $A$ satisfies $T_d$ if every proper regular subdivision has
+$t(S)\le d-1$.
+
+\begin{proposition} % Proposition 2.1, PDF page 3
+\label{prop:excess}
+For every $A$, in every corank and with no general-position assumption, the following are equivalent: every
+regular subdivision has zero excess; every subdivision corresponding to a facet of the secondary polytope has zero
+excess; $A$ satisfies $T_d$.
+\end{proposition}
+\begin{proof}
+If every subdivision has zero excess, a proper subdivision $S$ has $t(S)$ equal to the dimension of its face, at
+most $d-1$. Under $T_d$, a facet subdivision has $d-1=\dim\sum_C\Lambda(C)\le t(S)\le d-1$, so its excess is zero.
+Conversely, suppose a proper subdivision $R$ has positive excess, and choose a relation $\sum_C\lambda_C=0$ with
+$\lambda_C\in\Lambda(C)$ whose set $I$ of nonzero terms is minimal; $I$ has at least two cells. Let $S$ be any facet
+subdivision whose face contains that of $R$. Each cell of $R$ lies in exactly one cell of $S$; grouping the relation
+by these cells gives one vector in each dependency space of $S$, and as $S$ has zero excess each group sums to zero.
+By minimality all cells of $I$ lie in one cell of $S$, so a height inducing $S$ is affine on their union $U$. The
+normal cone of the face of $R$ is spanned by the normals of the facets containing it, so a height inducing $R$ is
+also affine on $U$. Each cell of $I$ is full-dimensional, so its lower supporting hyperplane is the graph of that
+one affine function, and two distinct maximal cells of $R$ would share it, which is impossible.
+\end{proof}
+
+\paragraph{Four readings of the nested order.}
+The recursive-family order recalled above refines each cell independently; call this reading V. Three narrower
+readings are also in use: F keeps the families whose final cells meet face to face, with the same points on every
+common face; D2 keeps those whose independently stopped sections meet in this way; and D3 those whose sections
+are, in addition, regular subdivisions of $A$. A \emph{section} of a family is a covering by cells obtained by
+stopping each branch of the recursion somewhere.
+
+\begin{proposition} % Proposition 2.2, PDF page 3
+\label{prop:readings}
+\textup{(a)} If every regular subdivision of $A$ has zero excess, every section of every V family is a regular
+subdivision of $A$, and the four readings give the same order.
+\textup{(b)} If some regular subdivision $S$ of $A$ has excess $e>0$, the V order has a chain of $d+e$ strict
+inclusions among nonempty families, too long for the face lattice of a $d$-polytope.
+\end{proposition}
+\begin{proof}
+First a gluing step. Let $S$ be a regular subdivision with zero excess, and for each cell $C$ of $S$ let $R_C$ be a
+regular subdivision of $C$, possibly trivial. Heights on $C$ modulo affine functions form the dual of $\Lambda(C)$,
+and the restriction map $\R^A\to\bigoplus_C\R^C/\mathrm{Aff}(C)$ is dual to the sum map
+$\bigoplus_C\Lambda(C)\to\R^A$. Zero excess makes the sum map injective, so the restriction map is onto, and some
+$g\in\R^A$ induces $R_C$ on every cell $C$ at once. If $\omega$ induces $S$, then for small $\varepsilon>0$ the height
+$\omega+\varepsilon g$ induces the subdivision whose cells in $C$ are those of $R_C$, a standard fact. So the union of
+the $R_C$ is a regular subdivision of $A$.
+
+(a) A section is reached from $\{A\}$ by replacing one cell at a time by the cells of a regular subdivision of that
+cell. By induction, using the gluing step with trivial refinements on the other cells, each section is a regular
+subdivision of $A$, and so has zero excess by hypothesis. Cells of a regular subdivision meet face to face, each
+carrying the points of $A$ on its lower face, so every V family satisfies the conditions of F, D2 and D3. As these
+readings keep subsets of the V families with the same order, the four agree.
+
+(b) The face of $S$ has dimension $m=t(S)-e$. Choose faces $Q_{d-1}\supset Q_{d-2}\supset\dots\supset Q_m$ of the
+secondary polytope, of the indicated dimensions, with $Q_m$ the face of $S$, and let $S_j$ be the subdivision of
+$Q_j$. The families $\{A\}\cup S_{d-1}\cup\dots\cup S_j$, for $j=d-1,\dots,m$, are V families (each cell of $S_{j+1}$ is
+refined by the restriction of $S_j$, a regular subdivision of that cell), and give $d-m$ strict inclusions after
+$\{A\}$. Then refine the cells $C$ of $S$ one step at a time along a maximal flag of faces of the secondary polytope
+of $C$, which has dimension $\dim\Lambda(C)$; this adds $\sum_C\dim\Lambda(C)=t(S)$ strict inclusions. Every new cell is a proper marked subset of an earlier cell and was absent from the previous family, so each inclusion is strict, and the chain has $d-m+t(S)=d+e$ of them. A chain
+of nonempty faces of a $d$-polytope has at most $d$ strict inclusions.
+\end{proof}
+
+\begin{corollary} % Corollary 2.3, PDF page 4
+\label{cor:zeroexcess}
+Every configuration in the setting of \cite[Section~9]{csp}, whose whole recursive-family poset is a $3$-polytope,
+has zero excess. The results of Section~\ref{sec:coxeter} therefore hold under each of the four readings.
+\end{corollary}
+
+\section{Hyperbolic Coxeter realizations and billiards}\label{sec:coxeter}
+This section proves that the angle rule~\eqref{eq:rule} satisfies Andreev's conditions in the setting
+of the introduction, shows that the realizations are unique, contrasts the two four-dimensional
+obstructions, and then treats the five models, their reflection groups and the billiards.
+\paragraph{Andreev's conditions.}
+We use Andreev's theorem for finite-volume non-obtuse polyhedra \cite{andreev2} in the form stated by Kolpakov
+\cite[Theorem~4]{kolpakov}, with conditions (m0)--(m5); Kolpakov states it after the survey of Vinberg and
+Shvartsman \cite{vs}. For a polyhedron other than a simplex with three or four facets at every vertex, angles in $(0,\pi/2]$ are realized
+exactly when trivalent vertex sums are at least $\pi$, four-valent sums equal $2\pi$, prismatic 3- and 4-circuits
+have sums below $\pi$ and $2\pi$, two facets meeting only at an ideal vertex, with a third facet adjacent to both and
+not through it, have angle sum below $\pi$, and a triangular-prism clause holds. Kolpakov's prismatic circuit is a
+cycle of facets, each adjacent only to its two neighbours, no three through a common vertex; the checks below use the
+larger set of \cite{rhd}, whose crossed edges have pairwise distinct endpoints, which is conservative.
+
+\paragraph{The angle rule in general.}
+The five models are instances of one argument. Let $A$ be $k+4$ points spanning $\R^k$ in general affine position
+whose whole recursive-family poset is the face poset of a $3$-polytope. By \cite[Section~9]{csp}, the polytope is
+then the flag truncation of the secondary polytope with, for each \emph{marked square} $f$ (a square face whose
+subdivision has two corank-one cells) and each vertex $v$ of $f$, the edge between the two flags through $v$ and $f$
+contracted; its facets are the cuts of the proper regular subdivisions.
+
+\begin{theorem} % Theorem 3.1, PDF page 4
+\label{thm:anglerule}
+In this setting the angle rule~\eqref{eq:rule} satisfies Andreev's conditions, so it is realized by a finite-volume
+hyperbolic Coxeter polyhedron, unique up to isometry.
+\end{theorem}
+\begin{proof}
+The polyhedron is neither a simplex nor a triangular prism, so the simplex exception and the triangular-prism clause
+of Andreev's theorem do not arise. Indeed, the secondary polytope is three-dimensional, so it has at least four
+vertices, six edges and four $2$-faces; each of these at least fourteen proper nonempty faces is a proper regular
+subdivision, whose cut is a facet, while a simplex has four facets and a triangular prism five.
+The vertices are finite with angles $\pi/2,\pi/3,\pi/3$, ideal and trivalent with three angles $\pi/3$, or ideal and
+four-valent with four right angles. Two distinct vertices, edges or faces of the secondary polytope are never
+comparable in refinement order, so cuts of the same source dimension are never adjacent, and the dual graph is
+tripartite in vertex, edge and face cuts. There are no prismatic 3-circuits: three mutually adjacent cuts of a
+vertex $v$, an edge $e$ and a face $f$ force $v\subset e\subset f$, so they share the vertex of the flag $(v,e,f)$.
+A 4-circuit whose cuts alternate between two of the three kinds, other than vertex and face cuts, would need two
+vertices on two common edges or two faces sharing two edges; a 4-circuit using all three kinds has three of its
+cuts through one vertex. So a prismatic 4-circuit consists of the cuts of two vertices $v,v'$ and two faces $f,f'$
+with $f\cap f'$ the edge $vv'$. Both faces are unmarked, because the cut of a marked square is not adjacent to any
+vertex cut, and the four crossed edges have trivalent endpoints, so they carry four angles $\pi/3$. Condition (m5)
+has no instance: at a four-valent vertex $(v,f)$ the non-adjacent pairs are the cuts of $v$ and $f$ and the cuts of
+the two edges of $f$ at $v$, and a cut adjacent to both members of either pair passes through that vertex.
+Andreev's theorem gives a finite-volume realization, unique up to isometry; Theorem~\ref{thm:rigidity} gives
+uniqueness a second way, since each cut has a non-adjacent cut of its own kind.
+\end{proof}
+Interval certificates as in Theorem~\ref{thm:existence} also realize the angle rule on the three planar
+configurations with interior points of \cite[Section~9]{csp}: the pentagon with one interior point, the
+quadrilateral with two and the triangle with three.
+
+A finite-volume hyperbolic Coxeter polyhedron is a fundamental domain for the discrete group generated by the
+reflections in its facets, with the Coxeter presentation read off from its labelled face lattice
+\cite{vinberg85}; we use this reflection-group theorem in the form stated in \cite{nk,yukita}. (The general
+Poincar\'e polyhedron theorem in the form of \cite{ag} sets ideal cycles aside and is not the result used.)
+
+\paragraph{Uniqueness.}
+Uniqueness up to isometry for prescribed non-obtuse combinatorics and angles is part of Andreev's theorems
+\cite{andreev1,andreev2}; for finite-volume polyhedra with more than four vertices it is stated in Atkinson's
+restatement \cite[Theorem~2.1]{atkinson11}, where a realization preserves the labelled combinatorics, as here (see
+also \cite{rhd} for compact and \cite{atkinson} for equiangular polyhedra). For the polyhedra of this paper rigidity
+gives a second route.
+
+\begin{theorem} % Theorem 3.2, PDF page 5
+\label{thm:rigidity}
+Let $P_1,P_2\subset\Hy$ be finite-volume Coxeter polyhedra in which every facet has a non-adjacent facet, and let
+$\varphi$ be an isomorphism of their face lattices preserving the dihedral angles. Then an isometry of $\Hy$
+carries $P_1$ to $P_2$ and induces $\varphi$.
+\end{theorem}
+\begin{proof}
+By the reflection-group theorem the groups $\Gamma_1,\Gamma_2$ have the presentations read off from the labelled
+lattices, so $s_F\mapsto s_{\varphi(F)}$ extends to an isomorphism $\psi\colon\Gamma_1\to\Gamma_2$. Both are lattices
+in $\operatorname{Isom}(\Hy)$, which has two components. The orientation-preserving subgroups $\Gamma_i^+$ are the
+kernels of the characters sending every generating reflection to $-1$, so $\psi(\Gamma_1^+)=\Gamma_2^+$, and these are
+lattices of finite covolume in the connected group $\operatorname{Isom}^+(\Hy)$. By finite-volume Mostow--Prasad rigidity \cite{mostow,prasad}, $\psi$ is conjugation by an isometry $g$ on
+$\Gamma_1^+$. For a reflection $s\in\Gamma_1$, the element $\psi(s)^{-1}gsg^{-1}$ then centralizes $\Gamma_2^+$; such an isometry fixes the attracting fixed point of every loxodromic lattice element, hence fixes their closure, the whole sphere at infinity, pointwise, so it is the identity, and
+$\psi$ is conjugation by $g$ on all of $\Gamma_1$.
+
+Since $gs_Fg^{-1}=s_{\varphi(F)}$, the isometry $g$ carries the plane of each facet $F$ to the plane of $\varphi(F)$. So
+$g(P_1)$ is an intersection of half-spaces bounded by the facet planes of $P_2$, with a facet in each of these
+planes. Suppose one of the half-spaces, bounded by the plane $H$ of $\varphi(F)$, were the side of $H$ away from
+$P_2$. Choose a facet $F'$ of $P_2$ not adjacent to $\varphi(F)$. In a polyhedron whose dihedral angles are at most
+$\pi/2$ the planes of non-adjacent facets are disjoint, a theorem of Andreev \cite{andreev3}. (For finite-volume
+polyhedra in $\Hy$ an open-access proof combines two facts: the closures in $\Hy$ of two faces of a non-obtuse
+polyhedron meet exactly when their planes meet \cite[Lemma~4.4]{atkinson}; and, by the local argument of
+\cite[Proposition~1.1(a)]{rhd}, a finite vertex lies on exactly three faces, which are pairwise adjacent, so
+non-adjacent facets have disjoint closures in $\Hy$, and two facets meeting only at an ideal vertex have planes
+that meet only at infinity.) So the plane of $F'$ lies on the side of $H$ that contains $P_2$, while $g(P_1)$ has
+a facet in that plane on the other side, a contradiction. Hence $g(P_1)=P_2$, and $g$ induces $\varphi$.
+\end{proof}
+The hypothesis holds for every chiseled polyhedron, since cuts of the same source dimension are never adjacent (see
+the proof of Theorem~\ref{thm:anglerule}). It fails for tetrahedra, whose facets are pairwise adjacent.
+
+\paragraph{Dimension four.}
+In dimension three a vertex on four facets is no obstruction: it becomes ideal, with a Euclidean
+rectangular link. In dimension four an edge on four facets is excluded, because its transverse link is
+spherical even when its endpoints are ideal. Both four-dimensional models of Section~\ref{sec:setting}
+have such edges.
+\begin{proposition} % Proposition 3.3, PDF page 6
+\label{prop:obstruction}
+Moment $n=8$ and the chiseled $P(3,6)$ polytope admit no realization as a hyperbolic Coxeter $4$-polytope, even
+with ideal vertices.
+\end{proposition}
+\begin{proof}
+Each has an edge on four facets. At an interior point of that edge a
+hyperbolic Coxeter realization would have a spherical quadrilateral as transverse link, with all angles at most
+$\pi/2$. Its area, the angle sum minus $2\pi$, would be nonpositive, a contradiction. This is the two-dimensional
+case of the fact that non-obtuse spherical polyhedra are simplices; the transverse link at an interior point of an
+edge is spherical even if the edge's endpoints are ideal \cite[Theorem~8 and Corollary~12]{martelli}. Thus an edge
+of a hyperbolic Coxeter $4$-polytope lies on exactly three facets. (Links at ideal vertices are Euclidean and need
+not be simplices.)
+\end{proof}
+
+\paragraph{The five models.}
+\begin{theorem} % Theorem 3.4, PDF page 6
+\label{thm:existence}
+For each of the five three-dimensional models, there is a finite-volume hyperbolic Coxeter polyhedron with the
+model's face lattice and the angles~\eqref{eq:rule}. Its four-facet vertices are ideal with rectangular cusps,
+its trivalent vertices with three angles $\pi/3$ are ideal with triangular cusps, and its other vertices are
+finite. The ideal/finite vertex counts are $48/24$, $72/48$, $72/48$, $80/48$ and $104/80$ for the hexagon,
+moment, sphere, interior and $C(8,4)$ models.
+\end{theorem}
+\begin{proof}
+Use outward unit spacelike normals $N_i=(n_i,t_i)$ with Lorentz matrix $J=\operatorname{diag}(1,1,1,-1)$. Impose
+$N_i^tJN_i=1$, adjacent Gram values $0$ or $-1/2$, four-normal determinants zero at four-valent vertices, and six
+gauge equations: with $n_F$ facets, $n_E$ edges and $n_4$ four-valent vertices, these are
+$n_F+n_E+n_4+6=4n_F$ equations in $4n_F$ unknowns. For the resulting polynomial map $P$, a dyadic centre
+$z_0$ and an approximate inverse $Y$, the certificate bounds
+\[
+ \delta\geq\|YP(z_0)\|_\infty,\qquad
+ q\geq\sup_{z\in X}\|I-YDP(z)\|_\infty,
+ \quad X=z_0+[-r,r]^{4n_F},\quad r=2^{-160},
+\]
+in exact rational interval arithmetic with endpoints in $2^{-384}\mathbb Z$, rounded outward, and checks
+$q<1$ and $\delta+qr<r$. Then $z\mapsto z-YP(z)$ maps $X$ into itself as a contraction, and the contraction theorem
+recalled in \cite[Section~9]{csp} gives it a unique fixed point in $X$. Since $q<1$, the matrix $YDP(z)$ is
+invertible, so $Y$ is invertible, and the fixed point is an exact zero of $P$. Strict geometric margins certify the
+intended incidences, convexity and finite volume throughout the box, and exact Gram identities, not intervals
+containing zero, force the ideal vertices to be null; Appendix~\ref{app:certificates} gives this reduction. The vertex
+counts are read from the labelled incidences.
+\end{proof}
+
+\begin{figure}[htbp]\centering
+\includegraphics[width=\linewidth]{figures/viewer_hexagon.pdf}
+\caption{The hexagon in its chiseled, integer all-affine and hyperbolic realizations, with the same labelled face
+vector (72, 114, 44). Each Euclidean panel uses its own affine display map. The Klein-ball picture uses numerical
+coordinates and shows the prescribed edge angles; it illustrates Theorem~\ref{thm:existence} and is not a further
+certificate.}\label{fig:hex}
+\end{figure}
+
+\begin{proposition} % Proposition 3.5, PDF page 7
+\label{prop:andreev}
+On the five models and the three planar configurations after Theorem~\ref{thm:anglerule}, the angle
+rule~\eqref{eq:rule} satisfies conditions (m0)--(m5). The two definitions of prismatic circuit coincide there: there
+are no prismatic 3-circuits, and $9,9,9,9,8,10,9,9$ prismatic 4-circuits. The six-angle quadrilateral test of the
+compact theorem \cite{rhd} also holds, although it is not among Kolpakov's conditions.
+\end{proposition}
+This is an exact finite check, part of the certificates.
+
+\paragraph{Exclusions.}
+Compact Euclidean Coxeter polytopes are products of affine Coxeter simplices, hence simple. The seven types above
+are non-simple, so they have no such realization. The five three-dimensional types also fail exact
+finite-reflection-arrangement tests, including an exhaustive local check of the hexagon against $H_3$, and have no
+all-right-angle hyperbolic realization: their $9,9,9,9,8$ prismatic 4-circuits (Proposition~\ref{prop:andreev})
+would carry angle sum $2\pi$. The arrangement tests are exact computations not shipped with the paper.
+
+\paragraph{The reflection groups.}
+Steinberg's formula \cite{steinberg}, as stated in \cite{kp,yukita}, expresses the growth series of a Coxeter group
+in its standard generators through its finite parabolic subgroups. For the reflection groups of
+Theorem~\ref{thm:existence} these are generated by the empty set, single facets, adjacent pairs (of orders 2 and
+3), and the triples at the finite vertices, all of type $(2,3,3)$. There are no others: two non-adjacent facets
+satisfy no relation in the Coxeter presentation; three pairwise adjacent facets share a vertex, as there are no
+prismatic 3-circuits, and at an ideal vertex their three angles $\pi/3$ give the infinite Euclidean triangle group;
+and four facets would be pairwise adjacent with every three at a finite vertex, so their Coxeter diagram would be a
+4-cycle with labels 3, of the infinite affine type $\tilde A_3$.
+
+\begin{theorem} % Theorem 3.6, PDF page 8
+\label{thm:growth}
+With $N(t)=(1+t)(1+t+t^2)(1+t+t^2+t^3)$ the five growth series are
+\[
+ W(t)=\frac{N(t)}{(1-t)(1-at-bt^2-ct^3-dt^4-et^5)},
+\]
+with the coefficients of Table~\ref{tab:groups}. Each growth rate is the largest root of
+$x^5-ax^4-bx^3-cx^2-dx-e$, and none is a Salem or a Pisot number.
+\end{theorem}
+\begin{proof}
+The series follow from Steinberg's formula and the finite parabolic subgroups above; they also follow from Yukita's
+closed formula for non-compact Coxeter polyhedra with angles $\pi/2$ and $\pi/3$, in the numbers of facets and of
+vertices of each type \cite[Section~3.2]{yukita16}. Each quintic is irreducible, with one real root between 42 and
+128 and four roots of modulus below $1.2$. So no root is a root of unity, nothing cancels against $N$, and the poles
+of $W$ are $t=1$ and the reciprocals of the roots of the quintic; the growth rate, the reciprocal of the radius of
+convergence, is the largest root. It is a Perron number, as Yukita's theorem requires, and two further roots are
+nonreal of modulus greater than one, so it is neither a Salem nor a Pisot number under any of the conventions of
+the cited sources. These checks are part of the certificates (Appendix~\ref{app:certificates}).
+\end{proof}
+Parry's theorem that growth rates of cocompact Coxeter groups in dimensions two and three are Salem numbers
+\cite{parry}, after Floyd and Cannon--Wagreich in the planar case \cite{floyd,cannon}, does not apply: these groups
+are not cocompact.
+
+\begin{table}[htbp]\centering\small
+\begin{tabular}{lllll}\toprule
+Model & $(a,b,c,d,e)$ & Growth rate & Covolume & $(2G_{ij})^2$ lies in\\\midrule
+Hexagon & $(40,87,99,76,47)$ & $42.1222459$ & $81.8667020106$ & $(162,163)$\\
+Moment $n=7$ & $(76,135,171,112,71)$ & $77.7645271$ & $145.0393534214$ & $(347,348)$\\
+Sphere $n=7$ & $(76,135,171,112,71)$ & $77.7645271$ & $145.0393534214$ & $(347,348)$\\
+Interior $n=7$ & $(84,143,187,120,79)$ & $85.6943777$ & $159.0157383496$ & $(14150,14151)$\\
+$C(8,4)$ & $(126,197,269,158,103)$ & $127.5609677$ & $231.4360705156$ & $(11363,11364)$\\\bottomrule
+\end{tabular}
+\caption{The five reflection groups: growth-series coefficients, growth rates and covolumes (curvature $-1$),
+and one certified non-integral cyclic product each. The growth rates and covolumes are rounded display
+approximations; the certified covolume enclosures are those of Table~\ref{tab:volumes}.}\label{tab:groups}
+\end{table}
+
+\begin{theorem} % Theorem 3.7, PDF page 8
+\label{thm:covolume}
+The covolume of each of the five groups lies in the interval $[c-6\cdot10^{-31},\,c+6\cdot10^{-31}]$
+about the 30-place centre $c$ of Table~\ref{tab:volumes}; Table~\ref{tab:groups} rounds these centres
+for display.
+\end{theorem}
+\begin{proof}
+The chamber is cut into tetrahedra coned from one ideal vertex. After the hemisphere of a base face is normalized
+to the unit hemisphere, its tetrahedron has volume $\iint_\Delta dx\,dy/(2(1-x^2-y^2))$ over the projected base
+triangle $\Delta$, a formula obtained by integrating the volume form. It is evaluated in interval
+arithmetic through the boundary expression of Appendix~\ref{app:certificates}, starting from the normal
+boxes of Theorem~\ref{thm:existence}. The covolumes were first enclosed in ball arithmetic at a working
+precision of 320 bits, which gave the printed centres. The verifier that accompanies the paper
+recomputes every enclosure independently from the same normal boxes, in the outward-rounded arithmetic of
+Theorem~\ref{thm:existence}, whose interval endpoints lie in $2^{-384}\mathbb Z$, and accepts only if
+each recomputed enclosure lies strictly inside the interval of the theorem; the recomputed enclosures
+and their outward-rounded endpoints are in Table~\ref{tab:volumes}. The moment and sphere models have
+isomorphic incidence and angle data, so by Theorem~\ref{thm:rigidity} their chambers are isometric; their
+covolumes were also enclosed separately and agree. As a numerical cross-check, quadrature from a different ideal
+vertex agrees within $2.4\cdot10^{-48}$.
+\end{proof}
+
+Let $G$ be the Gram matrix of the unit outward normals. Vinberg's criterion \cite{vinberg67}, in the form of
+\cite[Theorem~2.8]{bk}, with the description of the ground field of noncompact arithmetic groups in
+\cite[Section~2]{bk}, implies that for a noncompact chamber of an arithmetic group every cyclic product of $2G$ is a
+rational integer. Cyclic products run over all index sequences, so the length-two products $(2G_{ij})^2$ of
+non-adjacent facets count.
+
+\begin{theorem} % Theorem 3.8, PDF page 9
+\label{thm:nonarith}
+None of the five reflection groups is arithmetic.
+\end{theorem}
+\begin{proof}
+Every chamber has ideal vertices. For each, one length-two product is certified, by exact rational bounds from its
+isolating box, to lie strictly between the consecutive integers of Table~\ref{tab:groups}. The criterion as recalled
+then excludes arithmeticity.
+\end{proof}
+
+\paragraph{Billiards.}
+Since each chamber is a fundamental domain for its reflection group, billiard trajectories that avoid
+the edges unfold into geodesics in the reflection tiling of $\Hy$;
+McMullen discusses this interpretation \cite{mcmullen}. No cluster-algebra identification is offered.
+
+\paragraph{Formal checks.}
+Parts of this section are also checked in the Lean~4 proof assistant (version~4.36) with Mathlib, with the inputs
+named here. From the combinatorial data of the five models the kernel computes the vertex counts of
+Theorem~\ref{thm:existence} and checks the bounds on $(2G_{ij})^2$ of Theorem~\ref{thm:nonarith}, with Vinberg's
+criterion as a hypothesis. It checks conditions (m0)--(m5) on the five models, with the prismatic circuits enumerated
+completely and Andreev's theorem as a hypothesis. Proposition~\ref{prop:obstruction} is derived from a certified
+four-facet edge with the spherical area formula as an input (that the edge belongs to each face lattice is read off
+outside the formal statement). The rigidity argument of Theorem~\ref{thm:rigidity} is checked in the Lorentz model,
+with the Coxeter presentation, Mostow--Prasad rigidity and the disjointness of non-adjacent facet planes as inputs.
+No formal statement yet ties a model's data to an actual chamber in $\Hy$, so none of these results is formalized in
+full.
+
+\section{Computations and data}\label{sec:data}
+The \texttt{certificates/} directory accompanies the paper. It holds the labelled models, the normal
+boxes, the volume inputs (ideal apex, tetrahedron count and enclosure interval), the growth and
+arithmeticity data, a standard-library verifier with its replay command, and deliberately corrupted
+controls that the verifier must reject. The verifier checks the finite content of
+Theorems~\ref{thm:existence}, \ref{thm:growth}, \ref{thm:covolume} and~\ref{thm:nonarith}, the three planar
+instances after Theorem~\ref{thm:anglerule}, and Proposition~\ref{prop:andreev} (Appendix~\ref{app:certificates}).
+The Klein-ball display of Figure~\ref{fig:hex} is numerical. The censuses and the alternative angle
+assignments of Section~\ref{sec:open}, and the reflection-arrangement tests, are exact computations, from complete enumerations of regular subdivisions in
+rational arithmetic, reported here without shipped data or checker; passing the screens is not a convex realization.
+
+\section{Beyond the setting: outlines and open questions}\label{sec:open}
+The results of this section go beyond zero excess or general position. The propositions marked
+\emph{outline only} are stated with outlines of their arguments; the step that each leaves unwritten
+is named in its outline.
+\paragraph{Beyond zero excess.}
+Here the readings differ. On exact censuses of 140 configurations with positive excess (89, 37 and 14 of coranks
+three, four and five), V, D2 and D3 fail the exact screens for the face lattice of a $d$-polytope (gradedness, the
+lattice property, Eulerian intervals and the homology of a sphere) on every configuration, while F passes them on
+82, 19 and 3; so F is the reading to study. Let $s(S)$ be the largest
+dimension of a dependency space shared by two cells of $S$, and $\eta(S)$ the dimension of the space of relations
+among the $\Lambda(C)$ that are not generated by these shared dependencies. On all 121 of these configurations in
+which two cells of some regular subdivision share a dependency, the F order passes the screens exactly when every
+regular subdivision has $\eta(S)=0$ and $s(S)\le1$. This is an observation on a finite census.
+
+It is not a criterion in general. The eight points $(0,0,0)$, $(0,0,6)$, $(6,0,3)$, $(0,10,5)$, $(-14,-14,-1)$,
+$(2,0,1)$, $(0,4,2)$ and $(-6,-6,3)$ in $\R^3$, of corank four, have $\eta(S)=0$ and $s(S)\le1$ on all 237 regular
+subdivisions, yet their F order contains six nested families with five strict inclusions among nonempty families,
+more than the face lattice of a $4$-polytope allows. Let $N(S)$ be the number of cells of $S$ with a nonzero
+dependency space, and $q(S)$ the number of connected components of the graph on these cells that joins two of them
+when they share a dependency.
+
+\begin{proposition}[outline only] % Proposition 5.1, PDF page 10
+\label{prop:necessity}
+In every corank, $e(S)\ge N(S)-q(S)$, strictly when $s(S)\ge2$ or $\eta(S)>0$. If the F order of $A$ passes every
+screen, then $e(S)=N(S)-q(S)$ on every regular subdivision $S$; in particular $\eta(S)=0$ and $s(S)\le1$.
+\end{proposition}
+\begin{proof}[Outline]
+For each edge of a spanning forest of the graph choose a shared dependency $\lambda$ of its two cells $C,C'$; the
+vector with $\lambda$ at $C$ and $-\lambda$ at $C'$ lies in the kernel of the sum map. These $N(S)-q(S)$ kernel
+vectors are independent (remove a leaf of the forest), so $e(S)\ge N(S)-q(S)$. A second independent shared vector
+on one edge, or a relation outside their span, adds one more, which gives the strict cases. For the second
+statement, refine the cells of $S$ to the triangulations induced by one generic height and insert local face flags
+in reverse order; this gives an F chain of $d+e(S)-N(S)+q(S)$ strict inclusions among nonempty families. We do not
+write out the verification that each member of this chain is an F family.
+\end{proof}
+In the eight-point counterexample one subdivision has three such cells, sharing dependencies pairwise, so
+$e(S)=3>N(S)-q(S)=2$. On 64 further configurations chosen in advance (of coranks four and five), F passes exactly
+when $e(S)=N(S)-q(S)$ on every regular subdivision; this too is an observation.
+
+\begin{proposition}[outline only] % Proposition 5.2, PDF page 10
+\label{prop:sufficiency}
+In every corank, the F order of $A$ passes the screens exactly when $e(S)=N(S)-q(S)$ on every regular
+subdivision $S$. It is then a graded lattice whose proper part is the face poset of a regular cell decomposition
+of the $(d-1)$-sphere, every interval being a PL sphere. For $d=3$ it is the face lattice of a $3$-polytope.
+\end{proposition}
+\begin{proof}[Outline]
+Necessity is Proposition~\ref{prop:necessity}. Under the condition, at every regular subdivision each shared
+dependency space is a line, and the cells with a dependency together with these lines form a forest; the condition
+passes to every full-dimensional subset of the configuration; and the refinements inside the cells of a first cut
+can be scheduled compatibly along the forest and glued to regular subdivisions of the whole configuration, so that
+every F family is the union of a chain of regular subdivisions. The families below a given one then correspond to
+the faces of a pointed order cone, which gives the sphere structure. For $d=3$, Steinitz's theorem applies. The
+compatible scheduling and gluing step is the part not written out here. For $d\ge4$ no convex realization is
+given (see the open questions below).
+\end{proof}
+
+\paragraph{Beyond general position.}
+For $k+4$ points the polytope premise can be replaced by a finite test.
+
+\begin{proposition}[outline only] % Proposition 5.3, PDF page 11
+\label{prop:beyondgp}
+Let $A$ be $k+4$ points with rational coordinates spanning $\R^k$, $k\ge2$, in any position. Its recursive-family
+poset is the face poset of a $3$-polytope exactly when every regular subdivision of $A$ has zero excess, that is,
+when $A$ satisfies $T_3$. The angle rule then gives a finite-volume hyperbolic Coxeter realization, unique up to
+isometry.
+\end{proposition}
+\begin{proof}[Outline]
+Necessity is Proposition~\ref{prop:readings}(b). For sufficiency, under $T_3$ each proper regular subdivision has
+no cell with a dependency, one cell of corank one or two, or two cells of corank one (a marked square). The step not
+written out here is that every family is recovered as the union of the regular subdivisions it contains. Granting
+it, the poset is the flag truncation of the secondary polytope with the edges at each marked square contracted, as
+above; the four readings agree on it by Proposition~\ref{prop:readings}(a), and the proof of
+Theorem~\ref{thm:anglerule} applies.
+\end{proof}
+An exact census of 232 configurations agrees: 128 of six points in the plane, and 64, 32 and 8 in dimensions three to
+five. The 143 with zero excess have $3$-polytope posets, each with a certified hyperbolic realization by the angle
+rule, in 18 combinatorial types; the other 89 fail the first screen, gradedness. Whether the poset is a polytope
+depends on the coordinates, not only on the order type, even in general position: the six points $(0,0)$, $(0,4)$,
+$(4,0)$, $(1,1)$, $(1,2)$, $(2,1)$ have positive excess and a poset that is not a $3$-polytope, while $(0,2)$,
+$(1,3)$, $(2,7)$, $(2,8)$, $(4,5)$, $(7,3)$, of the same order type, have zero excess.
+
+\paragraph{The face-to-face reading beyond zero excess.}
+In the face-to-face reading the polytope survives beyond zero excess. Call a $2$-face of the secondary polytope a
+\emph{marked square} when the cells of its subdivision that carry a dependency all have corank one and carry exactly
+two distinct dependency lines; under zero excess this is the notion above.
+
+\begin{proposition}[outline only] % Proposition 5.4, PDF page 11
+\label{prop:beyondzero}
+Let $A$ be $k+4$ points spanning $\R^k$, in any position, with $e(S)=N(S)-q(S)$ on every regular subdivision $S$.
+Then the F order of $A$ is the flag truncation of the secondary polytope with the edge labelled $(v,f)$ contracted
+for every marked square $f$ and every vertex $v$ of $f$, and it is the face lattice of a $3$-polytope. By
+Proposition~\ref{prop:necessity} the condition is also necessary.
+\end{proposition}
+\begin{proof}[Outline]
+The contracted edges form a matching, and the contracted complex is a polyhedral map on the $2$-sphere, so
+Steinitz's theorem applies. The identification of the F order with this complex rests on the gluing step of
+Proposition~\ref{prop:sufficiency}, which is not written out here.
+\end{proof}
+Exact computations agree on the 616 six-point configurations of the open questions below; on each of the 576 that
+satisfy the condition, the F order has $4f_1-4M$ vertices, $6f_1-4M$ edges and $f_0+f_1+f_2$ facets, with
+$(f_0,f_1,f_2)$ the secondary polytope's face numbers and $M$ its number of marked squares.
+
+\paragraph{Open questions.}
+Which other angle assignments are realizable? Does the angle rule extend to configurations with positive excess
+whose F order is still a $3$-polytope? What do the growth rates and covolumes of these non-arithmetic groups say about
+the billiards?
+
+For the first, a search of three families of alternative labels (by local edge type, on at most two symmetry
+orbits, and on at most two edges) on the eight models finds 171,055 realizable assignments, all non-arithmetic,
+with 6,073 distinct growth rates, 2,862 of them Pisot numbers and none a Salem number; the angle rule is neither the
+only realizable assignment nor extremal among them. For the second there is finite evidence: among 616
+configurations of six points in the plane with three on a line, the F order is a $3$-polytope on 576 (384 of them
+with positive excess, in 11 combinatorial types), exactly those with $e(S)=N(S)-q(S)$ on every regular subdivision,
+and on every one of them the angle rule passes with a certified realization.
+
+On the combinatorial side, Proposition~\ref{prop:sufficiency} describes the F order under $e(S)=N(S)-q(S)$ as a
+regular cell decomposition of a sphere. For $d\ge4$ it is open whether that order is then the face lattice of a
+convex $d$-polytope.
+
+\section*{A note on process}
+Learned Response Labs is a research collaboration between the author and AI systems. The proofs, text, software and
+other artifacts of this program were primarily generated by AI coding harnesses (OpenAI Codex and Anthropic Claude
+Code) operating adversarially: results were reviewed in multi-model audits, each system checking work produced by the other, with machine-checked Lean~4/Mathlib components where noted. The
+author designed and directed the research program. \par The finite certificates of
+Appendix~\ref{app:certificates} ship with the paper and run with the Python standard library. The results marked
+\emph{outline only} are stated with outlines of their arguments; complete written arguments are not included here.
+\par The decision to circulate this document is the author's; the mathematics itself awaits external verification.
+Accordingly, the results are offered as \emph{proof candidates pending external review}, and no claim in this
+document should be treated as established until that review has occurred.
+
+\appendix
+\section{Finite certificates and their verification}\label{app:certificates}
+
+The \texttt{certificates/} directory contains eight labelled models and a
+verifier that needs only the Python standard library:
+\texttt{python3 -B verify\_certificates.py all} recomputes the checks below,
+and \texttt{controls} runs deliberately corrupted examples. The data are
+facet--vertex incidences, rational normal boxes, six gauges per model,
+vertex-solving triples, and declared growth polynomials, root disks, cyclic
+products and volume intervals. No declared verdict or approximate residual is
+accepted as a certificate.
+
+\paragraph{Replay and corrupted controls.}
+In the \texttt{certificates/} directory, with Python 3.10 or later, the command
+\texttt{python3 -B verify\_certificates.py all} checks the eight models and
+prints one record per model, including the recomputed rational volume
+enclosure; it exits with a nonzero status on any rejection. The command
+\texttt{python3 -B verify\_certificates.py controls} first runs positive
+controls (the regular ideal tetrahedron and octahedron), then plants defects
+and requires each to be rejected for the intended reason: a normal box whose
+first centre coordinate is displaced by $2^{-10}$ fails the contraction
+inclusion; a volume interval translated by $10^{-9}$ fails containment of the
+recomputed enclosure, and one with its lower end moved inward by $10^{-9}$ is
+reversed; a displaced Rouch\'e disk, a wrong facet count in the growth data, a
+shifted Gram interval, and right angles on any prismatic four-circuit are each
+rejected. In \texttt{models.json.gz} the normal boxes are the field
+\texttt{box} of each model (rational centres, gauges and the radius exponent
+$-160$), and the volume inputs are the field \texttt{volume} (apex, tetrahedron
+count, centre and interval).
+
+\paragraph{Coverage and mathematical dependencies.}
+The checks support the existence and vertex counts of
+Theorem~\ref{thm:existence}, the growth series of Theorem~\ref{thm:growth},
+the volume enclosures of Theorem~\ref{thm:covolume}, the cyclic-product
+bounds of Theorem~\ref{thm:nonarith}, the three planar existence instances
+after Theorem~\ref{thm:anglerule}, and the Andreev checks of
+Proposition~\ref{prop:andreev}. They also reconstruct all Gram entries from
+the boxes; this concerns enclosures of exact realizations. The general statement
+of Theorem~\ref{thm:anglerule}, the rigidity argument of
+Theorem~\ref{thm:rigidity}, the reflection-group theorem and the recalled
+criteria are mathematical inputs, not conclusions of a finite enumeration.
+
+\paragraph{Outward rules and existence.}
+Arithmetic intervals have endpoints in $2^{-384}\mathbb Z$; addition and
+subtraction are exact, while products, quotients and integer square roots
+round outward. Every inclusion decision is thus an integer inequality. A
+floating elimination proposes an inverse $Y$ with exact dyadic entries; only
+the recomputed bounds $\|I-YDP(X)\|_\infty\leq q<1$ and
+$\|YP(z_0)\|_\infty+qr<r$ authorize acceptance.
+
+The supplied boxes have radius $r=2^{-160}$ and use the polynomial
+constraints of the proof of Theorem~\ref{thm:existence}. Their rational centres
+come from the computation at 320 bits of working precision that first enclosed
+the covolumes; acceptance does not depend on how they were found, only on the
+bounds recomputed on the grid $2^{-384}\mathbb Z$. A different inverse
+proposal is harmless if the strict bounds pass. The verifier reconstructs every edge and vertex type, checks
+strict nonincident slacks, independent vertex-solving planes, distinct
+vertices, noncollinear facet vertices, and positive spanning normals.
+Incidence identities and ideal nullity follow from the polynomial equations
+and the algebraic arguments below, rather than from intervals containing zero.
+
+At a trivalent ideal vertex the Gram matrix has diagonal $1$ and off-diagonal
+$-1/2$. The sum of its three normals is a nonzero null vector, since its time
+coordinate is positive. It spans the common orthogonal line. At a four-valent
+vertex, the determinant equation and an independent solving triple give a
+three-dimensional span of normals. Consecutive normals are orthogonal.
+Write $a,b<0$ for the opposite Gram entries. The determinant of their Gram
+matrix is $(1-a^2)(1-b^2)$, so at least one opposite pair has product $-1$.
+The sum of that pair is a nonzero null vector orthogonal to all four normals.
+Their common vertex is therefore null. In the positive definite quotient of
+its orthogonal space by that null line, the two opposite unit normals in each
+pair are antipodal; hence both opposite products equal $-1$.
+
+The listed feasible vertices are extreme points by their independent solving
+planes. Each listed facet is a genuine supporting polygon by strict slacks
+and noncollinearity. Every edge has exactly two listed facets, every vertex
+link is a cycle, and the boundary is connected with Euler characteristic two.
+These supporting polygons therefore comprise the boundary of their convex
+hull. Positive spanning normals make the half-space intersection bounded in
+the Klein affine chart. This supplies the geometric reduction from the
+checked inequalities to the intended polyhedron.
+
+\paragraph{Volumes.}
+Choose the declared ideal apex and project each facet not containing it to
+its normalized hemisphere. Internal edges of a fan triangulation cancel, so
+the verifier sums the boundary flux directly around each convex projected
+polygon. It checks the orientation and positive contribution of each such
+polygon. The equivalent tetrahedron counts are $127,221,227,243,347$.
+For an oriented side from $p$ to $q$, put
+\[
+ u=\frac{q-p}{\|q-p\|},\qquad h=\det(u,p),\qquad
+ d=|h|,\qquad \alpha=\arccos d,\qquad
+ \theta_p=\arctan\frac{p\cdot u}{d}.
+\]
+Its contribution is
+\[
+ \frac{\operatorname{sign}(h)}4\bigl(H(\theta_q)-H(\theta_p)\bigr),
+ \quad
+ H(\theta)=-\Lambda(\alpha+\theta)+\Lambda(\alpha-\theta)
+                         +2\Lambda(\pi/2+\theta).
+\]
+Here $\Lambda(x)=-\int_0^x\log|2\sin s|\,ds$.
+An ideal endpoint has $\theta=\pm\alpha$ exactly, so the zero argument is
+eliminated algebraically. If the interval for $h$ contains zero, the entire
+chord has absolute flux at most $2\sup|h|$, checked only for
+$\sup|h|<1/2$. Indeed, with $\beta=\arcsin d$, the full-chord flux is
+$\Lambda(\beta)-\Lambda(2\beta)/2$, whose derivative is
+$\log(2\cos\beta)$; integration bounds it by $\beta\log2<2d$.
+A subsegment has no greater absolute flux.
+
+For completeness, the integral formula follows from
+$\int_{\sqrt{1-x^2-y^2}}^\infty z^{-3}\,dz
+=1/(2(1-x^2-y^2))$ and the planar vector field
+$-\log(1-r^2)(x,y)/(4r^2)$. Its divergence is that integrand, and
+$H'(\theta)=\log(1-d^2\sec^2\theta)$ gives the boundary expression.
+At ideal endpoints it is understood by an integrable logarithmic limit.
+This derivation is part of the written argument, not of the finite check.
+
+No numerical quadrature is used for acceptance. Machin's identity supplies
+$\pi$ from alternating arctangent series. The logarithm uses
+$\log x=2\sum_{j\geq0}z^{2j+1}/(2j+1)$ with
+$z=(x-1)/(x+1)$ after scaling by a power of two.
+Periodicity and oddness reduce the Lobachevsky evaluation to
+\[
+ \Lambda(x)=x(1-\log(2x))+
+ \sum_{n=1}^{110}\frac{(-1)^{n+1}2^{2n-1}B_{2n}}
+                         {n(2n)!(2n+1)}x^{2n+1}+R_{110}(x).
+\]
+The rational Bernoulli coefficients follow from their defining recurrence.
+This is the integrated logarithmic sine series
+\cite[Eq.~4.19.7]{dlmf-certificates}.
+For $x>0$ and $\rho=(x/\pi)^2<3/10$, the remainder satisfies
+\[
+ 0<R_{110}(x)\leq
+ \frac{2x\rho^{111}}{111\cdot223(1-\rho)}.
+\]
+This follows from $\zeta(2n)<2$ and the geometric tail. An interval crossing
+zero uses $|\Lambda(x)|\leq e(1-\log(2e))+e^3$ for $|x|\leq e<1/4$.
+The resulting enclosures lie strictly within the printed values plus or minus
+$6\cdot10^{-31}$. Table~\ref{tab:volumes} gives, for each model, the ideal apex
+(a zero-based vertex label of the shipped model), the equivalent number of
+tetrahedra, the 30-place centre $c$ of Theorem~\ref{thm:covolume}, and the
+enclosure recomputed by the verifier, with its endpoints rounded outward to 36
+places. Each recomputed enclosure has width below $2\cdot10^{-40}$ and lies at
+distance more than $10^{-31}$ from both ends of $[c-6\cdot10^{-31},c+6\cdot10^{-31}]$.
+The moment and sphere models, computed from different apexes and boxes, give
+enclosures that agree to the printed places. These centres were first obtained
+in ball arithmetic at 320 bits of working precision, from the same boxes;
+the enclosures of Table~\ref{tab:volumes} are those of the shipped verifier,
+whose interval endpoints lie in $2^{-384}\mathbb Z$. That grid is only the
+rounding grid of the arithmetic: it is much finer than the box radius
+$2^{-160}\approx6.8\cdot10^{-49}$, which is in turn far below the stated
+tolerance $6\cdot10^{-31}$. The short decimals of Table~\ref{tab:groups} are display
+approximations of the centres.
+
+\begin{table}[htbp]\centering\small
+\begin{tabular}{llll}\toprule
+Model & Apex & Tetrahedra & Centre $c$; recomputed enclosure, rounded outward\\\midrule
+Hexagon & 2 & 127 & $\mathtt{81.866702010606457764303775533738}$\\
+ & & & $\mathtt{[81.866702010606457764303775533738244385,}$\\
+ & & & $\mathtt{\phantom{[}81.866702010606457764303775533738244386]}$\\[2pt]
+Moment $n=7$ & 1 & 221 & $\mathtt{145.039353421396973270672841680102}$\\
+ & & & $\mathtt{[145.039353421396973270672841680101576093,}$\\
+ & & & $\mathtt{\phantom{[}145.039353421396973270672841680101576094]}$\\[2pt]
+Sphere $n=7$ & 0 & 227 & $\mathtt{145.039353421396973270672841680102}$\\
+ & & & $\mathtt{[145.039353421396973270672841680101576093,}$\\
+ & & & $\mathtt{\phantom{[}145.039353421396973270672841680101576094]}$\\[2pt]
+Interior $n=7$ & 0 & 243 & $\mathtt{159.015738349617364348081367686096}$\\
+ & & & $\mathtt{[159.015738349617364348081367686096029650,}$\\
+ & & & $\mathtt{\phantom{[}159.015738349617364348081367686096029651]}$\\[2pt]
+$C(8,4)$ & 6 & 347 & $\mathtt{231.436070515585680237631311966751}$\\
+ & & & $\mathtt{[231.436070515585680237631311966751101651,}$\\
+ & & & $\mathtt{\phantom{[}231.436070515585680237631311966751101652]}$\\\bottomrule
+\end{tabular}
+\caption{Covolume enclosures (curvature $-1$). By Theorem~\ref{thm:covolume} each
+covolume lies in $[c-6\cdot10^{-31},c+6\cdot10^{-31}]$; the verifier's own
+enclosure, rounded outward to 36 places, is the bracketed interval. The file
+\texttt{certificates/VOLUMES.md} repeats these values.}\label{tab:volumes}
+\end{table}
+
+The regular ideal tetrahedron and octahedron provide positive
+controls with volumes $3\Lambda(\pi/3)$ and $8\Lambda(\pi/4)$.
+An explicit permutation of the $80$ facets and $120$ vertices of the moment
+and sphere models is checked to preserve every incidence and edge angle.
+Together with Theorem~\ref{thm:rigidity}, this gives their exact
+volume equality; overlap of numerical intervals alone would not give equality.
+
+\paragraph{Growth, arithmeticity and Andreev checks.}
+Every finite parabolic subset is reconstructed from the labelled adjacency
+graph. There are no four-cliques; the finite triples are exactly the
+$(2,3,3)$ vertices. The verifier compares the expanded Steinberg identity with
+the declared numerator and denominator. The quintics are irreducible modulo
+$5,5,5,5,7$, respectively: it checks
+$x^{p^5}\equiv x\pmod f$ and $\gcd(f,x^p-x)=1$ over the indicated prime field.
+Five disjoint rational complex disks each contain one root by the strict
+Rouch\'e inequality
+\[
+ |f(c)|+\sum_{k=2}^{5}\left|\frac{f^{(k)}(c)}{k!}\right|r^k
+ <|f'(c)|r.
+\]
+Exactly three disks lie outside the unit circle and two inside; the two
+outside disks other than the real growth root are nonreal. All four other
+roots have modulus below $1.2$. This verifies the exclusions of Salem and
+Pisot types and rules out cancellation with the numerator.
+
+For arithmeticity, the verifier recomputes each declared Gram interval from
+the same normal box and checks that $4G_{ij}^2$ lies strictly between the
+stated consecutive integers. Each model has ideal vertices. The
+non-arithmeticity conclusion is the specialization of the noncompact
+Vinberg criterion recalled before Theorem~\ref{thm:nonarith}.
+
+For Andreev's conditions all angles are exact fractions of $\pi$. Both
+prismatic-circuit definitions are enumerated and compared. Their counts are
+$0$ for length three and $9,9,9,9,8,10,9,9$ for length four. The ideal-vertex
+path clause has no instance; none of the eight models is a triangular prism.
+The supplementary six-angle quadrilateral test also passes. These checks
+concern these eight models only.
+
+{\small
+\begin{thebibliography}{99}
+\bibitem{csp}
+A.~Guetz, \emph{Nested Regular Subdivisions and the Limits of Polytopality}, preprint, 2026, Zenodo, \url{https://doi.org/10.5281/zenodo.25214904}.
+\bibitem{combinatorics} F. Ardila-Mantilla, N. Arkani-Hamed, C. Figueiredo and F. Vaz\~ao,
+\emph{Combinatorics of the cosmohedron}, arXiv:2603.03425v3 (20 March 2026).
+\bibitem{mcmullen} C. T. McMullen,
+\emph{Coxeter groups, Salem numbers and the Hilbert metric}, Publ. Math. Inst. Hautes \'Etudes
+Sci. 95 (2002), 151--183, Introduction.
+\bibitem{parry} W. Parry,
+\emph{Growth series of Coxeter groups and Salem numbers}, J. Algebra 154 (1993), 406--415.
+\bibitem{floyd} W. J. Floyd,
+\emph{Growth of planar Coxeter groups, P.V. numbers, and Salem numbers}, Math. Ann. 293 (1992),
+475--483.
+\bibitem{cannon} J. W. Cannon and P. Wagreich,
+\emph{Growth functions of surface groups}, Math. Ann. 293 (1992), 239--257.
+\bibitem{andreev1} E. M. Andreev,
+\emph{On convex polyhedra in Loba\v{c}evski\u{\i} spaces}, Math. USSR-Sb. 10 (1970), 413--440.
+\bibitem{andreev3} E. M. Andreev,
+\emph{Intersection of plane boundaries of a polytope with acute angles}, Math. Notes 8 (1970), 761--764.
+\bibitem{andreev2} E. M. Andreev,
+\emph{On convex polyhedra of finite volume in Loba\v{c}evski\u{\i} space}, Math. USSR-Sb. 12
+(1970), 255--259.
+\bibitem{vinberg67} E. B. Vinberg,
+\emph{Discrete groups generated by reflections in Loba\v{c}evski\u{\i} spaces}, Math. USSR-Sb. 1
+(1967), 429--444.
+\bibitem{vinberg85} E. B. Vinberg,
+\emph{Hyperbolic reflection groups}, Russian Math. Surveys 40 (1985), no.~1, 31--75.
+\bibitem{vs} E. B. Vinberg and O. V. Shvartsman,
+\emph{Discrete groups of motions of spaces of constant curvature}, in \emph{Geometry II},
+Encyclopaedia of Mathematical Sciences, Springer, 1993, 139--248.
+\bibitem{steinberg} R. Steinberg,
+\emph{Endomorphisms of linear algebraic groups}, Mem. Amer. Math. Soc. 80 (1968).
+\bibitem{mostow} G. D. Mostow,
+\emph{Quasi-conformal mappings in $n$-space and the rigidity of hyperbolic space forms},
+Publ. Math. Inst. Hautes \'Etudes Sci. 34 (1968), 53--104.
+\bibitem{prasad} G. Prasad,
+\emph{Strong rigidity of $\mathbb Q$-rank 1 lattices}, Invent. Math. 21 (1973), 255--286.
+\bibitem{kolpakov} A. Kolpakov,
+\emph{Deformation of finite-volume hyperbolic Coxeter polyhedra, limiting growth rates and Pisot
+numbers}, European J. Combin. 33 (2012), 1709--1724; cited from arXiv:1105.6267, version 5,
+Section 2 and Theorem 4.
+\bibitem{rhd} R. K. W. Roeder, J. H. Hubbard and W. D. Dunbar,
+\emph{Andreev's theorem on hyperbolic polyhedra}, Ann. Inst. Fourier (Grenoble) 57 (2007),
+825--882; cited from arXiv:math/0601146, version 2, Proposition 1.1, Theorem 1.4 and Proposition 1.5.
+\bibitem{atkinson} C. K. Atkinson,
+\emph{Volume estimates for equiangular hyperbolic Coxeter polyhedra}, Algebr. Geom. Topol. 9
+(2009), 1225--1254; cited from arXiv:0804.2682, version 3, Section 2 and Lemma 4.4.
+\bibitem{atkinson11} C. K. Atkinson,
+\emph{Two-sided combinatorial volume bounds for non-obtuse hyperbolic polyhedra}, Geom. Dedicata
+153 (2011), 177--211; cited from arXiv:1008.5396, version 1, Theorem 2.1 and Figure 16.
+\bibitem{bk} N. Bogachev and A. Kolpakov,
+\emph{On faces of quasi-arithmetic Coxeter polytopes}, Int. Math. Res. Not. IMRN 2021, no.~4,
+3078--3096; cited from arXiv:2002.11445, version 4, Section 2 and Theorem 2.8.
+\bibitem{kp} R. Kellerhals and G. Perren,
+\emph{On the growth of cocompact hyperbolic Coxeter groups}, European J. Combin. 32 (2011),
+1299--1316; cited from arXiv:0910.4103, version 2, Introduction.
+\bibitem{yukita} T. Yukita,
+\emph{Growth rates of 3-dimensional hyperbolic Coxeter groups are Perron numbers}, Canad. Math.
+Bull. 61 (2018), 405--422; cited from arXiv:1603.04987, version 4, Introduction and Section 2.
+\bibitem{nk} J. Nonaka and R. Kellerhals,
+\emph{The growth rates of ideal Coxeter polyhedra in hyperbolic 3-space}, Tokyo J. Math. 40
+(2017), 379--391; cited from arXiv:1504.06718, version 1, by J. Nonaka alone, Introduction.
+\bibitem{yukita16} T. Yukita,
+\emph{On the growth rates of cofinite 3-dimensional hyperbolic Coxeter groups whose dihedral angles
+are of the form $\pi/m$ for $m=2,3,4,5,6$}, preprint, arXiv:1603.04592, version 4, Section 3.2.
+\bibitem{martelli} B. Martelli,
+\emph{An introduction to Coxeter polyhedra}, preprint, arXiv:2601.07552; cited from version 1,
+Theorem 8 and Corollary 12.
+\bibitem{ag} S. Anan'in and C. H. Grossi,
+\emph{Yet another Poincar\'e polyhedron theorem}, Proc. Edinb. Math. Soc. 54 (2011), 297--308;
+cited from arXiv:0812.4161, version 3, Introduction.
+\bibitem{dlmf-certificates} NIST,
+\emph{Digital Library of Mathematical Functions}, Eq.~4.19.7,
+\url{https://dlmf.nist.gov/4.19.E7}, accessed 2026-10-22.
+\end{thebibliography}}
+\end{document}

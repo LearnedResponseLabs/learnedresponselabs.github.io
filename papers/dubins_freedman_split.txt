@@ -1,0 +1,979 @@
+% Recovering a Dubins–Freedman split from one random measure
+% Adam Guetz, https://doi.org/10.5281/zenodo.25417389
+% The LaTeX source of the posted version in one file. The PDF is the version to cite: https://learnedresponselabs.github.io/sources/papers/dubins_freedman_split/dubins_freedman_split.pdf
+% Status: proof candidate, external mathematical review pending.
+% Notes such as "% Theorem 1.1, PDF page 2" were added by matching this text with the PDF, so they can be cited.
+
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,booktabs,xcolor,fancyhdr}
+\usepackage[letterpaper,margin=1.00in,top=.93in,bottom=.92in,headheight=15pt]{geometry}
+\usepackage[expansion=false]{microtype}
+\definecolor{sea}{HTML}{134B5E}
+\definecolor{copper}{HTML}{913F21}
+\usepackage[colorlinks=true,linkcolor=sea,citecolor=sea,urlcolor=sea,
+pdftitle={Recovering a Dubins–Freedman split from one random measure},pdfauthor={Adam Guetz}]{hyperref}
+\usepackage{bookmark}
+\pagestyle{fancy}\fancyhf{}
+\lhead{\small\sffamily\color{sea}Recovering a Dubins--Freedman split}
+\rhead{\small\sffamily\color{sea}Vertical fibers}
+\cfoot{\small\sffamily\thepage}
+\renewcommand{\headrulewidth}{.3pt}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\newcommand{\topic}[1]{\section{\texorpdfstring{\textcolor{sea}{#1}}{#1}}}
+\newcommand{\para}[1]{\par\smallskip\noindent{\bfseries\color{sea}#1}\enspace}
+\newcommand{\E}{\mathbb E}
+\newcommand{\Var}{\operatorname{Var}}
+\newcommand{\Prb}{\mathbb P}
+\newcommand{\Law}{\mathcal L}
+\newcommand{\M}{\mathcal M}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\TV}{\mathrm{TV}}
+\newcommand{\BL}{\mathrm{BL}}
+\newcommand{\id}{\mathrm{id}}
+\newcommand{\ind}{\mathbf1}
+\newcommand{\Ber}{\operatorname{Ber}}
+\newcommand{\Leb}{\mathsf m}
+\newcommand{\dist}{d_{\BL}}
+\newcommand{\dd}{\,\mathrm d}
+\raggedbottom
+\emergencystretch=1.15em
+\clubpenalty=8000\widowpenalty=8000
+\date{19 December 2026}
+\makeatletter
+\newcommand{\paperdate}{\@date}
+\makeatother
+\begin{document}
+\setlength{\abovedisplayskip}{7pt plus 2pt minus 2pt}
+\setlength{\belowdisplayskip}{7pt plus 2pt minus 2pt}
+\thispagestyle{plain}
+\noindent{\small\bfseries\sffamily\color{copper}RANDOM DISTRIBUTIONS\hfill\normalfont\small\sffamily\paperdate}
+\par\vspace{9pt}
+\noindent{\LARGE\bfseries\color{sea}Recovering a Dubins--Freedman split\\[4pt]from one random measure}
+\par\vspace{7pt}
+\noindent{\sffamily\bfseries Adam Guetz}\enspace{\small\sffamily Learned Response Labs}
+\par\vspace{12pt}
+\noindent
+We give a direct argument for Allaart and Mauldin's Conjecture~4.2.
+In the Dubins--Freedman construction, distinct vertical fibers give
+mutually singular laws outside four cases of equality. Each interval
+splits at the same fraction of its length, while its mass splits in a fresh
+random proportion. Can one rule recover both the split and the law of
+the proportion from one random measure? If both children can receive
+positive mass together, one Borel rule works, with one answer for all
+models giving Lebesgue measure. If independent tosses of a coin with
+known bias in $(0,1)$ send all mass to one child at each step, any two
+splits can still be distinguished almost surely. Yet under any prior density
+even a countable list of guesses misses the split almost surely. We compute
+the local dimension of the posterior.
+
+\topic{What one observation determines}\label{sec:results}
+Let $\M$ denote the probability measures on $[0,1]$ with their weak topology.
+For $(a,\eta)\in(0,1)\times\M$ take independent $Y_v$ of law $\eta$ at the
+vertices of the infinite binary tree. A cell of length $l$ and mass $m$ has
+left child of length $al$ and mass $Y_vm$. Its right child takes the remaining
+length and mass. Starting with $[0,1]$ of mass one, these masses specify a
+measure on addresses. Map each address to the unique point in its nested cells.
+Write $M$ for the resulting random measure and $P_{a,\eta}$ for its law.
+This is the Dubins--Freedman construction with base measure $\delta_a\otimes\eta$
+on a vertical fiber. All observations here are of the full measure in the
+original spatial coordinates. No tree labels are supplied.
+
+\begin{theorem}[Pairwise classification] % Theorem 1.1, PDF page 1
+\label{thm:pair}
+For $0<a<b<1$ the laws $P_{a,\eta}$ and $P_{b,\zeta}$ are mutually singular
+except in the four rows below. Within a row the laws coincide.
+\begin{center}
+\renewcommand{\arraystretch}{1.12}
+\begin{tabular}{@{}lll@{}}
+\toprule
+$\eta$ & $\zeta$ & Observation under the common law\\ \midrule
+$\delta_0$ & $\delta_0$ & $\delta_1$\\
+$\delta_1$ & $\delta_1$ & $\delta_0$\\
+$\delta_a$ & $\delta_b$ & Lebesgue measure $\Leb$\\
+$\Ber(a)$ & $\Ber(b)$ & $\delta_U$, with $U$ uniform\\
+\bottomrule
+\end{tabular}
+\end{center}
+Here $\Ber(a)$ gives mass $a$ to one. On a prescribed fiber $a$, distinct
+mass laws always give mutually singular laws of the observation.
+\end{theorem}
+
+For a common, fixed split, Dubins and Freedman~\cite[Theorem 8.1]{DF}
+proved strict singularity for distinct laws on the open fiber.
+Freedman~\cite{F} allowed mass at the endpoints as well.
+Allaart and Mauldin~\cite[Theorems 3.1 and 4.1]{AM} gave a common recovery
+rule on a prescribed open fiber and classified equality across fibers.
+They asked whether different splits give mutually singular laws outside
+the four cases above. This is Conjecture~4.2 on page~4 of Allaart's copy
+and the question after Theorem~3.1 on page~4 of Mauldin's.
+We use Allaart's numbering.
+
+\para{A change of quantifiers.}
+A test for two proposed models may depend on both proposals. Can we
+choose one rule before any proposals are made, and recover the model
+from the measure alone?
+\newpage
+
+\begin{theorem}[One rule for the diffuse observations] % Theorem 1.2, PDF page 2
+\label{thm:all}
+There is a single Borel rule $D$ such that for each $(a,\eta)$ with $\eta((0,1))>0$, almost surely
+\[
+ D(M)=(a,\eta)\quad\text{if }\eta\ne\delta_a,\qquad
+ D(M)=\ast\quad\text{if }\eta=\delta_a .
+\]
+For fixed $a$, another Borel rule recovers $\eta$ for \emph{all} mass laws, including endpoint laws.
+\end{theorem}
+
+After identifying all models that give Lebesgue measure, the diffuse
+family is completely orthogonal in the sense of Mauldin, Preiss and
+von Weizs\"acker~\cite{MPW}. This answers the vertical-fiber case of
+\cite[Question 3.2]{AM} with the necessary identification of diagonal
+laws. Allowing the spatial split to vary from vertex to vertex remains
+a different problem.
+
+\begin{theorem}[The point-valued obstruction] % Theorem 1.3, PDF page 2
+\label{thm:obstruction}
+Fix $0<p<1$. Even on $\{(a,\Ber(p)):0<a<1,\ a\ne p\}$, there is no
+single Borel rule recovering $a$ almost surely for every member.
+In fact, mixtures obtained by choosing $a$ uniformly on any two nonempty
+open subintervals of $(0,1)$ are equivalent.
+\end{theorem}
+
+Now draw the split at random, keeping the left-step probability $p$ known.
+
+\begin{corollary}[Zero probability of an exact guess] % Corollary 1.4, PDF page 2
+\label{cor:guess}
+Let $0<p<1$ and draw $A$ from any probability density on $(0,1)$.
+Given $A=a$, observe $M\sim P_{a,\Ber(p)}$, a point mass $\delta_X$.
+The posterior law of $A$ given $X$ is almost surely atomless. For any
+sequence of Borel estimators $D_j$,
+\[
+       \Prb\{ A\in\{D_1(M),D_2(M),\ldots\}\}=0 .
+\]
+\end{corollary}
+
+\para{The geometry of uncertainty.}
+For a uniform prior on an open interval $I$, the posterior in
+\eqref{eq:posterior} charges every open subinterval of $I$ for every
+$0<x<1$. A set of length zero carries its entire mass. If $p\in\overline I$,
+every set of full posterior mass has Hausdorff dimension one. At a posterior-typical
+split $a$ the local dimension (Theorem~\ref{thm:dimension}) is
+\[
+ d_p(a)=\frac{H(p)}{\chi(a,p)}
+       =\left(1+\frac{D_{\mathrm{KL}}(\Ber(p)\Vert\Ber(a))}{H(p)}\right)^{-1}.
+\]
+Here $H$ is binary entropy and $D_{\mathrm{KL}}$ is relative entropy.
+The exponent is almost surely below one. Even with $x$ fixed, no single
+value of the exponent has positive posterior probability. In particular
+the posterior is not exact-dimensional.
+Changing the coin bias gives equivalent laws of $X$ but mutually singular
+posteriors at the same $x$ (Corollary~\ref{cor:bias}).
+
+The distinction between pairwise separation and one recovery rule is
+classical \cite[Example 1.4 and the following comment]{MPW}. Burgess and
+Mauldin~\cite[Theorem~1]{BM} imply recovery on \emph{some} perfect set.
+Proposition~\ref{prop:thin} gives a condition on a \emph{prescribed} set.
+
+The distribution function of a coded point in Section~\ref{sec:obs}
+is $S_{p,a}$ in the notation of~\cite[(4.1)]{AM}. The identity criterion
+on the whole interval is due to Dubins and Savage, as recorded in
+\cite[(4.2)]{AM}. Lemma~\ref{lem:rigid} needs rigidity on every subinterval.
+
+A diffuse measure either admits
+repeated rescalings at a fixed endpoint or supplies arbitrarily many
+different boundaries of its support. In the first case we compare the
+rescalings on two possibly incommensurable grids. In the second case we
+learn the split from many boundary locations. Only absolute continuity
+for each finite list of locations will be needed. A point mass supplies
+just one location.
+
+\newpage
+\topic{Addresses and visible mass fractions}\label{sec:obs}
+Write $S_{a,0}(x)=ax$ and $S_{a,1}(x)=a+(1-a)x$. For a word $v$,
+$S_{a,v}$ is the composition in address order, with the first symbol
+outermost, and $I_{a,v}=S_{a,v}([0,1])$. The address map is $\pi_a$.
+Write $B_{a,p}$ for the distribution of the coded point when the digits
+are independent with probability $p$ of going left. For $0<p<1$ this law
+is atomless and has full support. Indeed every cylinder has positive
+mass, the largest mass at depth $n$ tends to zero, and a point has at
+most two addresses. Also $B_{a,a}=\Leb$, $B_{a,1}=\delta_0$ and
+$B_{a,0}=\delta_1$.
+
+Write $r=\Prb(Y>0)$ and $s=\Prb(Y=1)$ for $Y\sim\eta$. Independence gives
+\begin{equation}\label{eq:means}
+ \E M=B_{a,\E Y},\qquad
+ \min\supp M\sim B_{a,r},\qquad
+ \max\supp M\sim B_{a,s}.
+\end{equation}
+For the minimum, always enter the leftmost child of positive mass. The
+next split is fresh. For the maximum, enter the rightmost such child.
+These paths give the extrema because all their neighborhoods have
+positive mass and every cell strictly beyond the path has zero mass.
+
+Write $m_v$ for the address mass of $v$. If $\eta((0,1))>0$, then
+\[
+ \E\sum_{|v|=n} m_v^2=\big(\E[Y^2+(1-Y)^2]\big)^n.
+\]
+This is summable, so the largest cylinder mass tends to zero almost surely
+and $M$ is diffuse. Otherwise there is one occupied path, and the observation
+is $\delta_X$ with $X\sim B_{a,\E Y}$. In every case the countably many
+internal boundaries of the true cells have zero mass almost surely, by
+the mean in~\eqref{eq:means}.
+
+\begin{lemma}[Known split] % Lemma 2.1, PDF page 3
+\label{lem:known}
+There is a jointly Borel function $H(a,M)$ recovering $\eta$ almost surely
+under $P_{a,\eta}$.
+\end{lemma}
+\begin{proof}
+Start at the root. On a visited cell read its left-child mass divided by
+its own mass. Enter the left child if the fraction is positive and the
+right one otherwise. Use an arbitrary default for an undefined ratio.
+On the true tree the ratios are the actual splits. The path always
+enters an occupied cell and its choice uses only previously revealed
+variables. The fractions are therefore independent with common law
+$\eta$. Their empirical weak limit gives $H$, with an arbitrary default
+when the limit fails to exist. Evaluation on intervals with moving
+endpoints is jointly Borel by integration of indicators. The finite
+choices and the limit are Borel as well.
+\end{proof}
+
+For later use, $(a,\eta)\mapsto P_{a,\eta}$ is continuous. Replace each
+depth-$n$ cell by a point at its left end carrying its address mass.
+The finite construction depends continuously in law on the parameters,
+and its error against any one-Lipschitz function is bounded by
+$\max(a,1-a)^n$, locally uniformly in $a$. This also proves continuity of
+$(a,p)\mapsto B_{a,p}$.
+
+\topic{Rigidity of a coded point}\label{sec:rigid}
+For an interval $J=[l,l+h]$ of positive mass and length, write
+$R_J\mu$ for its normalized restriction transported by $x\mapsto(x-l)/h$.
+The two branches of $B_{a,p}$ have exact self-similarity under this
+operation. We need a converse for intervals that need not be cells.
+
+\begin{lemma}[Interval rigidity] % Lemma 3.1, PDF page 3
+\label{lem:rigid}
+Suppose $a,b,p,q$ are interior parameters. If $R_J B_{a,p}=B_{b,q}$
+for a nondegenerate interval $J$, then either $p=a$ and $q=b$, or
+$(a,p)=(b,q)$.
+\end{lemma}
+\begin{proof}
+Put $\mu=B_{a,p}$. At every internal cell split, the one-sided limits
+of log mass divided by log radius, on the right and left respectively,
+are
+\[
+ \alpha=\frac{\log p}{\log a},\qquad
+ \beta=\frac{\log(1-p)}{\log(1-a)}.
+\]
+Indeed on the right one iterates a left branch, and on the left a right
+branch. Monotonicity fills the gaps between successive geometric radii.
+The two exponents coincide only for $p=a$, since
+$a^\alpha+(1-a)^\alpha=1$ forces $\alpha=1$ in that case.
+
+At a point of $(0,1)$ other than an internal cell boundary the address
+changes digit infinitely often. In the parent cell preceding a change
+$01$ or $10$, the relative position lies between $a^2$ and
+$1-(1-a)^2$. Take radii equal to
+$\frac12\min(a^2,(1-a)^2)$ times the lengths of those cells.
+At these radii both one-sided masses are comparable to the parent mass,
+since intervals of that fixed relative length have a uniform positive
+lower mass by compactness and full support. Distinct one-sided limiting
+exponents are impossible there.
+
+If $p=a$, the restriction is uniform and $q=b$. Otherwise choose an
+internal split strictly inside $J$. The ordered unequal exponents survive
+the affine rescaling, so its image must be an internal split of $B_{b,q}$
+with the same ordered pair of exponents. Both $x=a,b$ solve
+\[
+ x^\alpha+(1-x)^\beta=1.
+\]
+For $\alpha\ne1$ the function
+$\log(1-x^\alpha)/\log(1-x)$ is strictly monotone. It is the weighted
+average on $(0,x)$, with weight $(1-t)^{-1}$, of the ratio of derivatives
+\[
+ \frac{\alpha t^{\alpha-1}(1-t)}{1-t^\alpha}
+   =\alpha\,\frac{u-1}{u^\alpha-1},\qquad u=1/t.
+\]
+The ratio is strictly monotone by strict convexity or concavity of the power
+function. Hence the equation has at most one interior solution.
+This gives $a=b$ and then $p=q$.
+\end{proof}
+
+We use the bounded Lipschitz distance $\dist$ (test functions bounded by
+one with Lipschitz constant at most one). For probability vectors $u,v$
+write $A(u,v)=\sum_i\sqrt{u_iv_i}$ for their affinity. A separation
+estimate will serve both the singularity proof and the recovery rule.
+
+\begin{lemma}[Uniform loss of affinity] % Lemma 3.2, PDF page 4
+\label{lem:aff}
+Let the pairs $(a,p),(b,q)$ range over a compact subset $K$ of
+$(0,1)^2$. Put $\mu=B_{a,p}$ and $\nu=B_{b,q}$. Given $\epsilon>0$,
+restrict to pairs with $\dist(\mu,\nu)\ge\epsilon$. There are $D\ge1$
+and $0<\theta<1$, uniform over these pairs, with the following property.
+On the depth-$D$ spatial cells of $b$, the mass vectors of
+$R_J\mu$ and $\nu$ have affinity at most $\theta$ for every nondegenerate
+interval $J$. In particular, the depth-$k$ mass vectors of $\mu,\nu$
+on the $b$ grid have affinity at most $\theta^{\lfloor k/D\rfloor}$.
+\end{lemma}
+\begin{proof}
+If the first conclusion fails, take depths tending to infinity and
+pairs and intervals $J_i$ with affinities tending to one. Pass to a
+subsequence on which the pairs converge in $K$, writing $\mu,\nu$ for
+the limiting laws. The mass vectors have total variation tending to
+zero by Cauchy--Schwarz. Since the meshes tend uniformly to zero,
+$R_{J_i}\mu_i$ converges weakly to $\nu$.
+
+Choose a cell of the first grid containing the midpoint of $J_i$,
+stopping at the first generation at which the cell length is at most
+$|J_i|/4$. It lies inside $J_i$, and its length is at least
+$\kappa |J_i|/4$ if the contraction factors are bounded below by
+$\kappa>0$. In rescaled coordinates take a further subsequence on which
+these subintervals converge to a nondegenerate interval $I$. Normalized
+restriction to each such subinterval gives exactly $\mu_i$. Passing
+to the limit gives $R_I\nu=\mu$, since $\nu$ is atomless and has full
+support. Lemma~\ref{lem:rigid} contradicts the separation.
+
+Now apply the first conclusion on every $b$-cell, on which the second
+measure rescales to $\nu$. The affinity of a refinement is the sum
+over parents of the geometric means of the parent masses times the
+corresponding conditional affinities. Each group of $D$ levels gives
+a factor at most $\theta$. Additional levels cannot increase affinity.
+\end{proof}
+
+\begin{corollary} % Corollary 3.3, PDF page 4
+\label{cor:orth}
+Two different coded point laws are mutually singular.
+\end{corollary}
+\begin{proof}
+Any common submeasure has total mass bounded by the affinity on every
+finite partition. Lemma~\ref{lem:aff} makes this mass zero for distinct
+interior laws. Endpoint laws are point masses at zero or one.
+\end{proof}
+
+\topic{Singularity across vertical fibers}\label{sec:pair}
+\begin{proof}[Proof of Theorem~\ref{thm:pair}]
+The prescribed-fiber assertion follows from Lemma~\ref{lem:known}.
+Write $P=P_{a,\eta}$ and $Q=P_{b,\zeta}$, and suppose they admit
+a common absolutely continuous probability $R$, meaning $R\ll P$ and
+$R\ll Q$. Such a law exists exactly when they are not singular.
+The point-mass cases follow from Corollary~\ref{cor:orth} and
+Lemma~\ref{lem:rigid}, and point masses are distinguishable from diffuse
+observations. Hence suppose that both models are diffuse.
+
+The two laws of the minimum must coincide, and likewise those of the
+maximum, by~\eqref{eq:means} and Corollary~\ref{cor:orth}. If both
+extrema were random, each of their laws would be uniform by
+Lemma~\ref{lem:rigid}, which would force $r=s=a$. This contradicts
+$r-s=\Prb(0<Y<1)>0$. Thus either the minimum is zero or the maximum is
+one almost surely. Reflect if necessary so that the minimum is zero.
+Then every leftmost cell is occupied in both models.
+
+\para{Comparing endpoint views.}
+For $0<t\le1$ let $T_t=R_{[0,t]}$, with a fixed default in the zero-mass
+case. Under $P$, $T_{a^n}M$ is a fresh subtree with law $P$, independent
+of the splits in the first $n$ generations. Consequently
+\begin{equation}\label{eq:ac}
+ (T_{a^n})_\# R\longrightarrow P\quad\text{in total variation}.
+\end{equation}
+Indeed pull back the density $\mathrm dR/\mathrm dP$ to the split
+variables. Its conditional expectation given the first $n$ generations
+converges in $L^1$ to the density, and using that conditional expectation
+as the weight gives the exact subtree law. The same argument applies
+with $b,Q$.
+
+Choose $n,m\to\infty$ with $t=a^n/b^m\le1$ tending to one. For a
+rational log ratio take common powers. Otherwise take
+$m=\lfloor n\log a/\log b\rfloor$ along a subsequence with fractional part
+tending to zero. Then $T_{a^n}=T_t T_{b^m}$ almost surely under $R$.
+The right side has law approaching $Q$ weakly by~\eqref{eq:ac} for $b$,
+contraction of total variation and $T_t\mu\to\mu$ for $\mu\{1\}=0$.
+Thus $P=Q$.
+
+\para{Equality.}
+We include the calculation to specify exactly where the identity case enters.
+Return to the original orientation $a<b$. Equality of mean measures
+forces $\E Y=a$ and $\E Z=b$ for $Z\sim\zeta$. Let $F(x)=M([0,x])$.
+Compute the covariance of $F(a),F(b)$ by conditioning first at each
+of the two possible roots. The conditional means are
+$Y+(1-Y)(b-a)/(1-a)$ for $F(b)$ in the first model and $(a/b)Z$
+for $F(a)$ in the second. Hence
+\[
+ \frac{1-b}{1-a}\Var Y=\frac ab\Var Z,\qquad
+ c=\frac{\Var Y}{a(1-a)}=\frac{\Var Z}{b(1-b)}.
+\]
+The second moment of $F(a^n)$ is $(\E Y^2)^n$. Monotonicity between
+successive powers gives
+\[
+ \lim_{x\downarrow0}\frac{\log\E[F(x)^2]}{\log x}
+   =\frac{\log\E Y^2}{\log a}=\frac{\log\E Z^2}{\log b}=:w .
+\]
+If $0<c<1$, then $1<w<2$ and $c=1-(1-x^{w-1})/(1-x)$ for both
+$x=a,b$. The right side is strictly increasing by strict concavity
+of $x^{w-1}$. The case $c=1$ would require endpoint-valued fractions,
+so $c=0$ and the mass fractions equal the length fractions. Conversely
+the four rows have the displayed common laws by construction.
+\end{proof}
+
+\begin{corollary}[Horizontal fibers] % Corollary 4.1, PDF page 5
+\label{cor:horizontal}
+For distinct prescribed horizontal fibers the transposed four rows
+are again the only coincidences, with mutual singularity in all other cases.
+\end{corollary}
+\begin{proof}
+The reflection identity of \cite[\S4, before Corollary 4.3]{AM} sends the
+law for a base measure to that for its transpose by generalized inversion
+of the distribution function. This is a Borel operation, as can also be
+seen by computing the inverse from rational levels, using the right
+continuous convention. Pull back the separating event from the vertical
+case. Equality in the four cases follows by the same identity in reverse.
+\end{proof}
+
+\topic{A common rule at an occupied endpoint}\label{sec:zooms}
+The common law in~\eqref{eq:ac} depends on a particular pair of models.
+To construct a single decoder we need typical sets that cannot overlap
+even at an exceptional position chosen after seeing the data.
+For the moment restrict to diffuse models in which $\min\supp M=0$
+almost surely. In this section $P=P_{a,\eta}$ and $A=-\log a$.
+
+Take a countable uniformly dense family $\mathcal F$ of real continuous
+functions on the compact metric space $\M$, adjoining the functions
+\[
+ G_k(\mu)=\int (1-k(1-x))_+\,\mu(\mathrm dx),\qquad k=1,2,\ldots .
+\]
+Use the following test for typicality, for each $F\in\mathcal F$,
+writing $PF=\int F\dd P$.
+\begin{equation}\label{eq:fourier}
+ \lim_{N\to\infty}\sup_{\lambda\in[0,2\pi]}
+ \frac1N\left|\sum_{n=1}^N
+  \big(F(T_{e^{-nA}}\mu)-PF\big)e^{in\lambda}\right|=0.
+\end{equation}
+We also require $\mu$ diffuse with minimum of support zero.
+All these requirements are jointly Borel in $(a,\eta,\mu)$.
+The supremum uses only rational frequencies by continuity. Diffuseness
+can be tested by the largest mass on successive dyadic partitions.
+
+\begin{lemma} % Lemma 5.1, PDF page 6
+\label{lem:fourier}
+For each model under consideration, $P$-almost every observation satisfies
+the test.
+\end{lemma}
+\begin{proof}
+Replace each observed subtree by its depth-$l$ atomic approximation as in
+Section~\ref{sec:obs}, and center $F$ at the corresponding expectation.
+The error in the average is uniform in $N,\lambda$ and tends to zero
+as $l\to\infty$ by uniform continuity. At fixed $l$ the approximants
+indexed by $n$ in one residue class modulo $l$ use disjoint generations
+of splits. They are independent and identically distributed in this class.
+At each frequency, Hoeffding's inequality for the real and imaginary
+parts in each class bounds the probability of a deviation larger than
+$\varepsilon N$ in the full sum by $C_l e^{-c_{l,\varepsilon} N}$ for
+fixed $F$. A grid of mesh at most $N^{-2}$ costs $O(N^2)$ points.
+The normalized sum has Lipschitz constant $O_F(N)$ in frequency.
+Summability proves the test for each fixed approximation and then
+for the countable family.
+\end{proof}
+
+\begin{lemma}[Matching scales] % Lemma 5.2, PDF page 6
+\label{lem:match}
+If one observation passes the tests for $A,P$ and $B,Q$, then $P=Q$.
+\end{lemma}
+\begin{proof}
+Write $U_n=T_{e^{-nA}}\mu$ and $V_m=T_{e^{-mB}}\mu$.
+Take $0<\delta<\min(A,B)/3$ and weight pairs with
+$0<nA,mB\le T$ by
+\[
+ w_{nm}=\left(1-\frac{|nA-mB|}{\delta}\right)_+ .
+\]
+Let brackets denote the weighted mean, divided by the sum of all weights.
+Apart from a bounded number of boundary terms, the row sums are the
+values at $nA$ of the continuous $B$-periodic function
+$\sum_{h\in\mathbb Z}(1-|x-hB|/\delta)_+$. Its mean along $nA$ is
+positive. For a rational ratio the two grids meet periodically.
+For an irrational ratio the mean is $\delta/B$, by averaging each
+trigonometric polynomial as a geometric sum and using uniform approximation.
+Thus for fixed $\delta$ total weight is asymptotic to a positive constant
+times $T$. The column sums admit the analogous description. Applying
+\eqref{eq:fourier} to trigonometric approximations to these periodic
+weights gives
+\begin{equation}\label{eq:match}
+ \lim_{T\to\infty}\langle F(U_n)\rangle=PF,\qquad
+ \lim_{T\to\infty}\langle F(V_m)\rangle=QF .
+\end{equation}
+In particular no additional test indexed by the other model is required.
+
+On a positive-weight pair the smaller spatial interval is obtained from
+the larger by restricting to a proportion $t\ge e^{-\delta}$.
+For the view $\xi$ on the larger interval, restriction and rescaling cost
+\[
+ \dist(T_t\xi,\xi)\le 2\xi((t,1])+1-t.
+\]
+The first term bounds the cost of deleting and renormalizing the tail,
+and the second bounds the displacement of the surviving points.
+For $\delta<1/(2k)$ the tail is bounded by $2G_k(\xi)$. Hence
+\[
+ \limsup_{T\to\infty}\langle\dist(U_n,V_m)\rangle
+ \le \delta+4(PG_k+QG_k).
+\]
+As $k$ increases, the two expectations tend to zero because the models
+are diffuse. Taking $k$ large and then $\delta$ small in~\eqref{eq:match},
+uniform continuity gives $PF=QF$ for every $F$ in the family.
+\end{proof}
+
+\para{From a test to a statistic.}
+In the set of parameters with $\eta((0,1))>0$ and $\eta\{0\}=0$,
+retain only one representative, say $(1/2,\delta_{1/2})$, of the identity
+models. The graph of passing triples is Borel. Its projection
+$(a,\eta,\mu)\mapsto\mu$ is one-to-one by Lemma~\ref{lem:match} and
+Theorem~\ref{thm:pair}. The Lusin--Souslin theorem makes the image and
+the inverse Borel. Use this inverse on the image, labeling the identity
+by $\ast$, and give an arbitrary default elsewhere. Lemma~\ref{lem:fourier}
+gives probability one for every parameter separately. This argument
+does not intersect uncountably many events of probability one.
+
+Whenever only the right endpoint is occupied, reflect $x\mapsto1-x$,
+apply this rule and reflect the parameter back by $(a,Y)\mapsto(1-a,1-Y)$.
+Both endpoint conditions are Borel conditions on $\mu$.
+
+\topic{Reading the split from interior boundaries}\label{sec:interior}
+The remaining diffuse models have $0<s<r<1$ in~\eqref{eq:means}.
+The support avoids every prescribed point almost surely. For a fixed
+address, the probability its first $n$ cells are occupied is at most
+$\max(r,1-s)^n$. If the point belongs to the support, at least one of
+its at most two addresses has all its cells occupied. In particular
+almost surely the support misses every rational point.
+
+\begin{lemma}[Many boundary observations] % Lemma 6.1, PDF page 7
+\label{lem:window}
+For each $L\ge1$ one can choose, by the same Borel rule for all these
+models, $L$ locations $X_1,\ldots,X_L$ with joint distribution absolutely
+continuous with respect to $B_{a,r}^{\otimes L}$, and $L$ locations
+$Z_1,\ldots,Z_L$ with joint distribution absolutely continuous with
+respect to $B_{a,s}^{\otimes L}$.
+\end{lemma}
+\begin{proof}
+In a fixed enumeration take the first $L$-tuple of open rational intervals
+with disjoint closures in $(0,1)$ and positive mass in every interval.
+Such a tuple exists for diffuse observations. Take the first and last
+support points in each interval as $X_i,Z_i$. Equivalently use the
+infimum and supremum of the support of each restricted measure, so that
+these are Borel choices. The selected points lie inside the intervals
+almost surely by rational avoidance.
+
+For the minima choose, in the \emph{true} spatial grid, an occupied cell
+around each minimum small enough to lie inside its interval. Each
+minimum is the image of the minimum in that cell's own subtree.
+For any fixed tuple of such incomparable words, the corresponding
+subtrees, defined even if their cells are unoccupied, are independent.
+Their minima mapped into the cells have the product of the laws
+$B_{a,r}$ conditioned on the respective cells. This product is absolutely
+continuous with respect to $B_{a,r}^{\otimes L}$. The event that the
+selected vector lies in a product-law null set is contained, up to a
+null set, in a countable union of these fixed-tuple null events.
+The same reasoning applies to the maxima. Selection may bias the laws.
+\end{proof}
+
+To compare locations without knowing their spatial grid, we first
+convert the affinity estimate to ordinary binary digits.
+
+\newpage
+\begin{proposition}[Separation on a common grid] % Proposition 6.2, PDF page 8
+\label{prop:dyadic}
+Let $K_j=[1/j,1-1/j]^2$ with $j\ge3$. Denote the vector of masses on
+the $2^n$ equal intervals by $\mu^{[n]}$ (assign grid boundaries to
+the right, including $1$ in the last interval). For
+$\mu,\nu$ from $K_j$ with $\dist(\mu,\nu)\ge\epsilon>0$,
+\[
+ A(\mu^{[n]},\nu^{[n]})\le C e^{-c n}
+\]
+for constants $C,c>0$ depending only on $j,\epsilon$.
+\end{proposition}
+\begin{proof}
+There is a uniform interval estimate
+\begin{equation}\label{eq:frost}
+ \mu(I)\le C_j |I|^\gamma,\qquad
+ \gamma=\frac{-\log(1-1/j)}{\log j}>0 .
+\end{equation}
+Stop each address the first time its cell has length at most $|I|$.
+Such cells have length at least $|I|/j$, depth at least
+$\log(1/|I|)/\log j$ and mass at most $|I|^\gamma$.
+At most $j+2$ of them meet the interior of $I$ in positive length.
+
+Let $b$ be the spatial parameter of $\nu$. From each dyadic bin assign
+its midpoint to a depth-$k$ cell of the $b$ grid. Compared to observing
+that cell directly, each of the two error probabilities is at most
+$C'_j 2^k 2^{-\gamma n}$ by~\eqref{eq:frost} near the cell boundaries.
+The assigned distributions differ from the true cell distributions
+in total variation by at most these errors. The Euclidean distance
+between square-root mass vectors is at most the square root of twice
+total variation. Consequently coarsening, followed by Lemma~\ref{lem:aff},
+gives
+\[
+ A(\mu^{[n]},\nu^{[n]})
+ \le \theta^{\lfloor k/D\rfloor}+C''_j(2^{k-\gamma n})^{1/2}.
+\]
+Take $k=\lfloor\gamma n/2\rfloor$.
+\end{proof}
+
+\para{Precision before sample size.}
+The lists in Lemma~\ref{lem:window} can change completely with their length.
+Fix a tolerance and a sufficiently long list. As we read more digits of
+that same list, the event of exceeding the tolerance infinitely often has
+product probability zero. Absolute continuity transfers this null event
+regardless of selection bias. Only then do we let the list length grow.
+
+\begin{lemma}[Learning a coded law] % Lemma 6.3, PDF page 8
+\label{lem:learn}
+Suppose an array of points $(x_{L,i}:1\le i\le L,\ L\ge1)$ has, for
+each $L$, row law absolutely continuous with respect to $\mu^{\otimes L}$
+for one unknown $\mu=B_{a,p}$ with $a,p$ interior. There is one Borel
+statistic of the array that returns $\mu$ almost surely.
+\end{lemma}
+\begin{proof}
+Fix $j$ and suppose the parameters belong to $K_j$.
+Choose a rectangular parameter net in $K_j$ of mesh at most $2^{-Dn}$
+with cardinality at most $C_j2^{2Dn}$, for a sufficiently large fixed
+integer $D=D_j$. We first justify the precision required. If $\mu'$
+is a nearest grid law, then
+\begin{equation}\label{eq:net}
+ d_{\TV}(\mu^{[n]},(\mu')^{[n]})\le C_j e^{-c_j n}.
+\end{equation}
+Indeed, couple the first $h n$ digits using common uniforms, with $h$
+a positive integer. The probability of any mismatch is at most
+$h n\,2^{-Dn}$ using the sup norm in parameter space. On agreement,
+the two coded points are within $j2^{-Dn}+(1-1/j)^{h n}$.
+Changing one map changes its value by at most the parameter error,
+and the preceding maps contract this change geometrically.
+Take $D\gamma>2$ and $h\gamma\log_2(1/(1-1/j))>2$. The probability
+of crossing a dyadic boundary is then exponentially small by summing
+\eqref{eq:frost} over the boundaries, proving~\eqref{eq:net}.
+
+For row $L$ and resolution $n$ select the grid law
+$\widehat\mu_{j,L,n}$ maximizing the product of the $L$ observed bin
+probabilities, using a fixed order at ties. Under independent observations
+from $\mu'$, a given candidate $\nu$ at distance at least $1/j$ from
+$\mu$ beats or ties $\mu'$ with probability at most
+\[
+ A((\mu')^{[n]},\nu^{[n]})^L\le (C e^{-cn})^L.
+\]
+This is Markov's inequality for the square root of the likelihood ratio.
+For large $n$ the two candidate laws in the affinity are separated by
+at least $1/(2j)$ by uniform continuity, so Proposition~\ref{prop:dyadic}
+applies. A union bound costs $C_j2^{2Dn}$. Changing the product law
+back to $\mu^{\otimes L}$ costs at most $LC_j e^{-c_j n}$ by~\eqref{eq:net}.
+Thus for any sufficiently large \emph{fixed} $L$ the probability of an
+error of size at least $1/j$ is summable in $n$.
+
+Under $\mu^{\otimes L}$ almost every row therefore has eventual error
+less than $1/j$. This probability-one assertion transfers by absolute
+continuity, without transferring any finite error bound. Intersect over
+the countably many eligible $(j,L)$. For each positive integer $d$ take
+\[
+ m_d=\limsup_{j\to\infty}\ \limsup_{L\to\infty}\
+           \limsup_{n\to\infty}\int x^d\,\widehat\mu_{j,L,n}(\mathrm dx).
+\]
+For every sufficiently large $j$ the two inner limits superior differ
+from the true moment by at most $d/j$, since $x^d/d$ is an admissible
+test function. Thus $m_d$ is the true moment. The moment map on $\M$
+is continuous and injective by polynomial approximation. Its inverse
+on its compact image is continuous. Use a default for other sequences.
+\end{proof}
+
+\begin{proof}[Completion of Theorem~\ref{thm:all}]
+In the interior case apply Lemma~\ref{lem:learn} to the two arrays from
+Lemma~\ref{lem:window}. At least one of $B_{a,r}, B_{a,s}$ is nonuniform,
+since $r>s$. The map $(a,p)\mapsto B_{a,p}$ is continuous and injective
+off $a=p$ by Lemma~\ref{lem:rigid}. On this domain the inverse is Borel
+by Lusin--Souslin. Use the first nonuniform law to obtain $a$, and
+then apply Lemma~\ref{lem:known}. The endpoint rules in
+Section~\ref{sec:zooms} cover the other diffuse observations.
+Every selection or inverse can use a fixed Borel default outside its
+specified domain.
+\end{proof}
+
+\topic{Why one random point is different}\label{sec:dirac}
+Fix $0<p<1$. Write $\nu_p$ for the product law of the address $\omega$
+with probability $p$ of a zero. For a given split $a$ the observed
+location $X=\pi_a(\omega)$ has law $B_{a,p}$. We keep the address fixed
+and vary $a$.
+
+\para{Inverting an address.}
+Write $x_i(a)$ for the position coded by the tail after $i$ digits.
+On any compact subinterval of $(0,1)$ the function $a\mapsto x_0(a)$
+is continuously differentiable. Indeed the derivative of the $i$th
+increment in the series of left endpoints is bounded by $C i\rho^{i-1}$
+for some $\rho<1$ on this subinterval, uniformly in the address.
+Differentiating the recursion gives
+\[
+ J(a,\omega):=x'_0(a)=\sum_{i\ge1}
+ \left(\prod_{h<i} l_{\omega_h}(a)\right)
+ \begin{cases}
+  x_i(a)&\omega_i=0,\\
+  1-x_i(a)&\omega_i=1,
+ \end{cases}
+ \qquad l_0(a)=a,\quad l_1(a)=1-a .
+\]
+With $y=x_0(a)$, the first term is $y/a$ or $(1-y)/(1-a)$.
+Summing a geometric majorant gives the other bound in
+\begin{equation}\label{eq:slope}
+       \min(y,1-y)\le J(a,\omega)\le 1/\min(a,1-a).
+\end{equation}
+If both digits occur then $0<y<1$. The first zero, say at position $k$,
+gives $y\le k a$, and the first one at position $h$ gives
+$1-y\le h(1-a)$. Thus every such address gives an increasing $C^1$
+bijection of $(0,1)$ onto itself with positive derivative.
+
+For $0<x<1$ let $T_x(\omega)$ solve $\pi_{T_x(\omega)}(\omega)=x$
+and put $\Lambda_x=(T_x)_\#\nu_p$. Give $T_x$ the value $1/2$ on the
+two constant addresses of probability zero. On the remaining addresses,
+$T_x(\omega)\le a$ if and only if $\pi_a(\omega)\ge x$, proving joint
+Borel measurability. In particular
+\begin{equation}\label{eq:inverse}
+       \Lambda_x((0,a])=B_{a,p}([x,1]).
+\end{equation}
+Each fiber of $T_x$ outside the two exceptions consists of at most two
+addresses, so $\Lambda_x$ is atomless. It charges every open interval
+$(c,d)\subset(0,1)$. Indeed, code $x$ at any $a$ strictly between $c,d$.
+For interior endpoints the strict inequalities
+$\pi_c(\omega)<x<\pi_d(\omega)$ persist on a whole cylinder by continuity.
+Such a cylinder has positive probability. Smaller intervals handle
+the endpoints.
+
+\begin{proof}[Proofs of Theorem~\ref{thm:obstruction} and Corollary~\ref{cor:guess}]
+Draw the split independently of the address with Borel density $f$.
+Change variables from $a$ to $x=\pi_a(\omega)$ at fixed address.
+For every Borel set $E\subset(0,1)$ the joint law is
+\begin{equation}\label{eq:posterior}
+  \Prb(A\in E,X\in\mathrm dx)=N_x(E)\,\mathrm dx,\qquad
+  N_x(E)=\int_{\{T_x\in E\}}
+  \frac{f(T_x(\omega))}{J(T_x(\omega),\omega)}\,\nu_p(\mathrm d\omega).
+\end{equation}
+The integral omits the two constant addresses. Tonelli gives a Borel
+kernel, and $m(x)=N_x((0,1))$ integrates to one. Where $0<m(x)<\infty$,
+$Q_x=N_x/m(x)$ is a version of the posterior, completed by a fixed
+default elsewhere. Since $Q_x\ll\Lambda_x$ there, the posterior has no
+atoms almost surely. Conditional on $X=x$ the proposed guesses form a
+countable set and have total posterior probability zero.
+
+For $f=\ind_I/|I|$ on an open interval $I\subseteq(0,1)$, \eqref{eq:slope} bounds
+$m(x)$ by $1/(|I|\min(x,1-x))$ for every $0<x<1$. It is strictly positive
+because $\Lambda_x(I)>0$. Thus $X$ has a law equivalent to Lebesgue
+measure, and $Q_x$ is equivalent to $\Lambda_x$ restricted to $I$.
+Deleting $p$ from the possible splits leaves the mixture unchanged.
+A rule correct almost surely for every remaining split would have averaged
+success one, contradicting the zero probability just established.
+\end{proof}
+
+\para{How much uncertainty remains?}
+The posterior is continuous, yet it lives on a set of zero length.
+For a measure $\sigma$ write $U(z,r)=(z-r,z+r)$ and define the local
+dimension at $z$ by the limit of $\log\sigma(U(z,r))/\log r$ as $r\downarrow0$
+when this limit exists.
+
+\begin{theorem}[Posterior dimension] % Theorem 7.1, PDF page 10
+\label{thm:dimension}
+Under the assumptions of Corollary~\ref{cor:guess}, for almost every
+observation $x$ and $Q_x$-almost every $a$,
+\begin{equation}\label{eq:dimension}
+ \lim_{r\downarrow0}\frac{\log Q_x(U(a,r))}{\log r}
+   =\frac{H(p)}{\chi(a,p)}
+   :=\frac{-p\log p-(1-p)\log(1-p)}
+           {-p\log a-(1-p)\log(1-a)}.
+\end{equation}
+The posterior is almost surely singular continuous. For the uniform
+prior on an open interval $I$ these conclusions hold for the version
+above at \emph{every} $0<x<1$, and $Q_x$ gives positive mass to every
+open subinterval of $I$.
+\end{theorem}
+
+\begin{proof}
+Fix $x\in(0,1)$. First transfer small intervals between the two axes.
+For $a\in(0,1)$, $c=\min(x,1-x)/2$, $C=2/\min(a,1-a)$ and
+$0<r<1/C$ we have
+\begin{equation}\label{eq:balls}
+ B_{a,p}(U(x,cr))\ \le\ \Lambda_x(U(a,r))\
+                \le\ B_{a,p}(U(x,Cr)).
+\end{equation}
+If $|\pi_a(\omega)-x|<cr$, the ordinates between these two positions
+stay at distance at least $c$ from the endpoints. By \eqref{eq:slope}
+the parameter displacement to $T_x$ is less than $r$. Conversely, if
+$|T_x-a|<r$, then along that parameter segment $J\le C$.
+
+The address used below determines the parameter $a=T_x(\omega)$.
+We therefore need a single set of addresses that works for every $a$.
+For $\nu_p$-almost every address the frequency of zeros tends to $p$
+and the initial run length $k_n$ after digit $n$ is $o(n)$. The latter
+follows by summing $p^{\lceil\epsilon n\rceil}+(1-p)^{\lceil\epsilon n\rceil}$
+for each positive rational $\epsilon$. Fix such an address.
+For any $a$, the length $L_n$ and $B_{a,p}$-mass $W_n$ of its depth-$n$
+cell satisfy
+\[
+ \log L_n=-n\chi(a,p)+o(n),\qquad \log W_n=-nH(p)+o(n).
+\]
+The distance of $\pi_a(\omega)$ to either end of this cell is at least
+$L_n\min(a,1-a)^{k_n+1}$, by the first change in the tail. Thus the ball
+of this radius has mass at most $W_n$, while the ball of radius $L_n$
+has mass at least $W_n$. Both radii have logarithm $-n\chi(a,p)+o(n)$.
+Taking depths on either side of $|\log r|/\chi(a,p)$ by factors
+$1\pm\epsilon$ and letting $\epsilon\downarrow0$ gives local dimension
+$H(p)/\chi(a,p)$ at $\pi_a(\omega)$.
+
+Now set $a=T_x(\omega)$. By \eqref{eq:balls}, $\Lambda_x$ has the
+claimed dimension at $\Lambda_x$-almost every $a$. Wherever $Q_x$
+is defined by normalization it is absolutely continuous with respect
+to $\Lambda_x$. By the differentiation theorem for measures on the line,
+the ratio of their masses on $U(a,r)$ tends to the finite, positive
+density $\mathrm dQ_x/\mathrm d\Lambda_x$ at $Q_x$-almost every $a$.
+Thus the dimension is unchanged. Since $\chi(a,p)$ attains its minimum
+$H(p)$ only at $a=p$ and $Q_x$ has no atom there, this dimension is
+strictly below one $Q_x$-almost everywhere. That excludes an absolutely
+continuous part, on which differentiation would give dimension one.
+The interval assertion follows from the equivalence proved above.
+\end{proof}
+
+\para{Why the dimension varies.}
+Subtracting $H(p)$ from $\chi(a,p)$ in \eqref{eq:dimension} gives
+$p\log(p/a)+(1-p)\log((1-p)/(1-a))$, the relative entropy in Section~1.
+Since $\partial_a\chi(a,p)=(a-p)/(a(1-a))$, each value of $d_p$ has
+at most two preimages. The posterior is atomless, so the local dimension
+at a random draw from it also has an atomless law. Thus the posterior
+is not exact-dimensional. This holds almost surely for any prior density
+and at every interior $x$ for the specified uniform-interval posterior.
+
+\para{Dimension of a set carrying the posterior.}
+For the uniform prior on $I$ and every $0<x<1$,
+\begin{equation}\label{eq:full-dim}
+ \inf_{E\ {\rm Borel},\ Q_x(E)=1}\dim_{\rm H} E
+   = d_I := \sup_{a\in I} H(p)/\chi(a,p).
+\end{equation}
+Thus if $p\in\overline I$, every full set has dimension one, even though
+some have length zero. Indeed, for $0<s<d_I$ the local dimension exceeds
+$s$ on a set of positive mass by continuity and full support.
+Within any full set take a positive part where $Q_x(U(a,r))\le r^s$
+for all $r<1/k$ for one common $k$. In a cover by sufficiently short
+intervals, each interval meeting this part lies in a ball of twice its
+length centered on it. Hence the sum of the $s$th powers of the lengths
+is bounded below.
+
+Conversely, for $s>d_I$ almost every $a$ under $Q_x$ satisfies
+$Q_x(U(a,2^{-n}))\ge 2^{-ns}$ eventually. At depth $n$ at most
+$3\cdot2^{ns}$ dyadic bins contain such a point, since each bin and its
+two neighbors cover the ball and the triples overlap at most threefold.
+For each fixed onset the resulting covers give dimension at most $s$.
+Take the countable union over onsets and let $s$ decrease to $d_I$.
+
+\para{Which sets of splits permit recovery?}
+Corollary~\ref{cor:guess} excludes recovery on any Borel set of positive
+length. The general theory guarantees recovery on some nonempty perfect
+subset of this parameter interval \cite[comment after Example~1.4]{MPW}.
+Here we give a condition on a \emph{prescribed} set.
+
+\begin{proposition}[Thin parameter sets] % Proposition 7.2, PDF page 11
+\label{prop:thin}
+Fix $0<p<1$. Let $K\subset(0,1)$ be an increasing union of compact
+sets $F_j$ of lower box dimension zero. One Borel function of $X$
+equals $a$ almost surely under $B_{a,p}$ for every $a\in K$.
+\end{proposition}
+\begin{proof}
+Fix $j$ with $F_j\ne\varnothing$. Take $D$ large enough for
+\eqref{eq:net} on a compact interior square containing $F_j\times\{p\}$.
+Let $N(t)$ be the least size of a $t$-net in $F_j$. By assumption
+$\liminf_{t\downarrow0}\log N(t)/\log(1/t)=0$. Rounding $-\log_2(t)/D$
+down gives a subsequence of depths with $N(2^{-Dn})=\exp(o(n))$.
+
+On such a net maximize the observed dyadic bin probability with fixed
+tie breaking. Since $a\mapsto B_{a,p}$ is continuous and injective
+by Lemma~\ref{lem:rigid}, compactness gives uniform positive separation
+in $\dist$ for parameter distances at least $1/(2j)$ whenever such
+pairs exist. For large $n$ every net point at distance at least $1/j$
+from the truth has this separation from the nearest net point.
+As in Lemma~\ref{lem:learn}, under the latter law the chance of any
+such competitor winning or tying is at most $\exp(o(n))C_j e^{-c_j n}$
+by Proposition~\ref{prop:dyadic}. Switching to the true law costs
+uniformly $o(1)$ by \eqref{eq:net}. Choose a depth $n_j$ with total
+error at most $2^{-j}$. Each $a\in K$ lies in all sufficiently late
+$F_j$, so summability gives almost sure convergence to $a$. Take the
+limit with a fixed default off the Borel set of convergence.
+\end{proof}
+
+For instance, the splits $\tfrac14+\tfrac14\sum_{i\ge1}\epsilon_i2^{-i^2}$
+with $\epsilon_i\in\{0,1\}$ form an uncountable compact set.
+Keeping the first $\lceil\sqrt n\rceil$ digits gives a $2^{-n}$-net
+with at most $2^{\lceil\sqrt n\rceil}$ points.
+
+\newpage
+\begin{corollary}[Changing the coin bias] % Corollary 7.3, PDF page 12
+\label{cor:bias}
+Give $A$ the same uniform prior on a nonempty open interval
+$I\subseteq(0,1)$ for every $0<p<1$. The laws of $X$ are all equivalent
+to Lebesgue measure. For each fixed $0<x<1$, the posteriors $Q_{x,p}$
+obtained by normalizing \eqref{eq:posterior} are mutually singular for
+distinct biases. In fact one Borel function $R$ satisfies
+\[
+ Q_{x,p}\{a:R(x,a)=p\}=1\qquad(0<x<1,\ 0<p<1).
+\]
+\end{corollary}
+\begin{proof}
+The marginal assertion follows from \eqref{eq:posterior}. Read the address
+of $x$ in the grid of split $a$, going right at ties. Each digit is Borel
+in $(x,a)$ by iteration of the inverse branches. Let $R(x,a)$ be the limiting
+frequency of zeros, with value zero if the limit fails to exist. By the
+strong law, $\nu_p$-almost every $\omega$ has frequency $p$. Such a sequence
+has no constant tail. It is therefore the unique address of $\pi_a(\omega)$
+for every $a$, since a point with two addresses is a cell boundary.
+Thus $R(x,T_x(\omega))=p$ for every interior $x$ on this same event.
+Weighting the addresses as in \eqref{eq:posterior} preserves null sets.
+The level sets for distinct biases are disjoint.
+\end{proof}
+
+The rule uses \emph{both} the point and the split. From the point alone
+one cannot even distinguish two proposed biases almost surely under this
+prior. Once the split is given, the same rule works for every bias.
+
+\para{Scope.}
+The recovery rules use infinite precision. Proposition~\ref{prop:dyadic}
+gives no finite error bound after the data-dependent selection in
+Lemma~\ref{lem:window}. Even for a known split, locating a cell of
+very small positive mass may require high precision. In the point model,
+which other sets of splits allow one rule to work? Can a fixed finite
+number of independent draws from $B_{a,p}$ recover every $a$ in an
+interval at known $p$? In Lemma~\ref{lem:learn} the required list length
+can depend on the accuracy.
+
+\para{A note on process.}
+Learned Response Labs is a research collaboration between the author
+and AI systems. The author directed this work. OpenAI ChatGPT supplied
+an initial argument for pairwise singularity, the zero-success argument
+for a uniform interval prior and the comparison across coin biases.
+OpenAI Codex developed the common recovery
+rule and the posterior analysis, drafted the manuscript and wrote the
+finite checks. A separate Codex session reviewed the arguments. These
+reviews used models from the same family. The results are proof
+candidates pending external mathematical review.
+
+\begingroup\small
+\begin{thebibliography}{9}
+\bibitem{AM} P.~C.~Allaart and R.~D.~Mauldin,
+\href{https://doi.org/10.1090/conm/485/09489}{Injectivity of the Dubins--Freedman construction of random distributions},
+\emph{Contemporary Mathematics} \textbf{485} (2009), 1--6.
+\href{https://sites.math.unt.edu/~allaart/papers/DFfinal.pdf\#page=4}{Allaart's copy, p.~4, Conjecture~4.2}.
+\href{https://sites.math.unt.edu/~mauldin/papers/no145.pdf\#page=4}{Mauldin's copy, p.~4, after Theorem~3.1}.
+\bibitem{BM} J.~P.~Burgess and R.~D.~Mauldin,
+\href{https://doi.org/10.1214/aop/1176994320}{Conditional distributions and orthogonal measures},
+\emph{Annals of Probability} \textbf{9} (1981), 902--906.
+\bibitem{DF} L.~E.~Dubins and D.~A.~Freedman,
+\href{https://digicoll.lib.berkeley.edu/nanna/record/113050/files/math_s5_v2_p1_article-11.pdf?registerDownload=1&version=1&withMetadata=0&withWatermark=0\#page=23}{Random distribution functions},
+\emph{Proceedings of the Fifth Berkeley Symposium on Mathematical Statistics
+and Probability}, Vol.~II, Part~1 (1967), 183--214.
+\bibitem{F} D.~A.~Freedman,
+\href{https://doi.org/10.1214/aoms/1177699518}{A note on mutual singularity of priors},
+\emph{Annals of Mathematical Statistics} \textbf{37} (1966), 375--381.
+\bibitem{MPW} R.~D.~Mauldin, D.~Preiss and H.~von Weizs\"acker,
+\href{https://doi.org/10.1214/aop/1176993446}{Orthogonal transition kernels},
+\emph{Annals of Probability} \textbf{11} (1983), 970--988.
+\end{thebibliography}
+\endgroup
+\end{document}

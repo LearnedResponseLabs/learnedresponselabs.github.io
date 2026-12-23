@@ -663,28 +663,6 @@
       case 'align': update({u:0,v:0}); break;
     }
   }
-  function onPlot(event) {
-    if(state.tab==='orders') {
-      const graph=event.target.closest('svg');
-      if(graph) {
-        const pt=new DOMPoint(event.clientX,event.clientY).matrixTransform(graph.getScreenCTM().inverse());
-        act('order',clamp(round(6+(pt.x-56)*94/424),6,100));
-      }
-      return;
-    }
-    const group=event.target.closest('[data-bar],[data-mode],[data-col]');
-    if (!group) return;
-    const {bar,mode,col}=group.dataset;
-    if (bar!==undefined) {
-      const j=state.n<=7?triple(state.n,+bar):data.examples[+bar];
-      if(j && !equal(state.j,j)) update({j});
-    } else if (col!==undefined && !state.j.includes(+col)) {
-      const j=[...state.j.slice(1),+col].sort((u,v)=>u-v);
-      update({j});
-    } else if (mode!==undefined) {
-      const [r,s]=mode.split(',').map(Number); update({r,s});
-    }
-  }
   $('tabs').innerHTML=names.map(name=>`<button type="button" role="tab" id="tab-${name}" data-tab="${name}" aria-controls="view"></button>`).join('');
   $('tabs').addEventListener('keydown', e=>{
     let k=names.indexOf(state.tab);
@@ -700,12 +678,58 @@
   $('rotation').addEventListener('input',e=>update({v:+e.target.value}));
   $('lessRotation').onclick=()=>update({v:Math.ceil(state.v)-1});
   $('moreRotation').onclick=()=>update({v:floor(state.v)+1});
-  $('detail').addEventListener('click',event=>{
-    const graph=event.target.closest('svg.shift-map');
-    if(!graph) return;
-    const p=new DOMPoint(event.clientX,event.clientY).matrixTransform(graph.getScreenCTM().inverse());
-    update({u:trim(clamp((p.x-46)/2.22,0,100)),v:trim(clamp((236-p.y)/2.22,0,100))});
-  });
+  // Every picture is worked by hand. These read a place on a drawing back into the setting it stands for.
+  const apart=(x,y)=>{const d=turn(x-y); return min(d,1-d);};
+  const put=(slot,col)=>{ if(state.j[slot]===col || state.j.includes(col)) return slot; const j=[...state.j]; j[slot]=col; j.sort((x,y)=>x-y); update({j}); return j.indexOf(col); };
+  function bar([x]) {
+    const len=state.n>7?data.bins.length:data.values.length, i=clamp(floor((x-50)*len/446),0,len-1), j=state.n<=7?triple(state.n,i):data.examples[i];
+    if (j && !equal(state.j,j)) update({j});
+  }
+  const column=k=>[100+296*turn(state.a*k/state.n),314-296*turn(state.b*k/state.n)];
+  const nearColumn=(p,free)=>{let best=null,d=Infinity; for(let k=0;k<state.n;k++) if(!free || !state.j.includes(k) || k===free.keep) {const q=column(k),e=(q[0]-p[0])**2+(q[1]-p[1])**2; if(e<d) {d=e;best=k;}} return best;};
+  function pairAt([x,y]) {
+    const R=extent(state.n), cell=314/(2*R+1), r=clamp(round((x-245)/cell),-R,R), s=clamp(round((175-y)/cell),-R,R);
+    if ((r||s) && (r!==state.r || s!==state.s)) update({r,s});
+  }
+  Direct.on($('plot'),{inside:'svg',
+    drag:p=>{
+      if (state.tab==='orders') return ([x])=>act('order',clamp(round(6+(x-56)*94/424),6,100));
+      if (state.tab==='minors') return bar;
+      if (state.tab==='relations') return pairAt;
+      if (state.tab==='phases') {
+        // Take hold of the closest chosen dot and carry it to another column.
+        let slot=[0,1,2].reduce((b,t)=>{const f=u=>{const q=column(state.j[u]);return Math.hypot(q[0]-p[0],q[1]-p[1]);};return f(t)<f(b)?t:b;},0);
+        return q=>{ slot=put(slot,nearColumn(q,{keep:state.j[slot]})); };
+      }
+      // Turning a clock's grid through one vertex spacing runs its shift from 0 to 100%.
+      const key=p[0]<253?'u':'v', cx=key==='u'?125:382, angle=q=>Math.atan2(q[0]-cx,126-q[1])/TAU, rate=100*min(state.m,16);
+      let last=angle(p), at=state[key];
+      return q=>{ const now=angle(q); let d=now-last; d-=round(d); last=now; at+=rate*d; update({[key]:trim(at-100*floor(at/100))}); };
+    },
+    tap:(p,e)=>{
+      if (state.tab==='orders') act('order',clamp(round(6+(p[0]-56)*94/424),6,100));
+      else if (state.tab==='minors') bar(p);
+      else if (state.tab==='relations') pairAt(p);
+      else if (state.tab==='phases') { const k=nearColumn(p); if(!state.j.includes(k)) update({j:[...state.j.slice(1),k].sort((x,y)=>x-y)}); }
+      else { const key=p[0]<253?'u':'v'; update({[key]:trim((state[key]+12.5)%100)}); }
+    }});
+  function holdDetail(p) {
+    // The mean of the spokes turns with the last frequency. The three shares follow the number of columns.
+    if (state.tab==='relations') { const d=$('dial'), from=state.b; return ([x])=>Direct.set(d,from+(x-p[0])/300*(d.max-d.min)); }
+    if (state.tab==='orders') { const from=state.n; return ([x])=>act('order',clamp(round(from+(x-p[0])/3),6,100)); }
+    if (state.tab==='grid') return ([x,y])=>update({u:trim(clamp((x-46)/2.22,0,100)),v:trim(clamp((236-y)/2.22,0,100))});
+    // Two clocks. Carry a hand to another column.
+    const id=p[0]<162?0:1, f=id?state.b:state.a, cx=80+164*id, angle=q=>turn(Math.atan2(q[0]-cx,81-q[1])/TAU), start=angle(p);
+    let slot=[0,1,2].reduce((b,t)=>apart(turn(f*state.j[t]/state.n),start)<apart(turn(f*state.j[b]/state.n),start)-1e-9?t:b,0);
+    return q=>{ const x=angle(q), own=state.j[slot]; let best=own, d=apart(turn(f*own/state.n),x)-1e-9;
+      for (let k=0;k<state.n;k++) if (!state.j.includes(k) && apart(turn(f*k/state.n),x)<d) { d=apart(turn(f*k/state.n),x); best=k; }
+      slot=put(slot,best); };
+  }
+  Direct.on($('detail'),{inside:'svg',grab:()=>state.tab==='grid',drag:holdDetail,tap:p=>{
+    if (state.tab==='relations') { const d=$('dial'); if (state.b>=+d.max) update({b:+d.min}); else move(1); }
+    else if (state.tab==='orders') act('order',state.n<100?state.n+1:6);
+    else holdDetail(p)(p);
+  }});
   $('size').addEventListener('input',e=>act('order',+e.target.value));
   function move(delta) {
     const key=state.tab==='grid'?'u':'b';
@@ -717,7 +741,6 @@
   $('reset').onclick=()=>update(initial,true);
   $('next').onclick=()=>update({tab:names[(names.indexOf(state.tab)+1)%names.length]},true);
   $('steppers').addEventListener('change',e=>{ if (e.target.matches('input')) pairInput(); });
-  $('plot').addEventListener('click',onPlot);
   document.addEventListener('click',e=>{
     const b=e.target.closest('button');
     const term=b && b.closest('.term');

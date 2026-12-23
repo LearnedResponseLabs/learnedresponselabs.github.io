@@ -18,7 +18,11 @@ function draw(){
     :`<b>All eight reports are the same in both networks.</b>${same?'Several vertices still give the same report, so they cannot be told apart.':'No two vertices give the same report, so every vertex can be recognized.'} Yet the likelihood ratio is ${ratio[0].toFixed(4)} for network A and ${ratio[1].toFixed(4)} for network B. The two networks favor opposite rules, and no test based on these reports can tell them apart.`}
 $('reports').innerHTML=R[0].map((_,i)=>`<button data-row="${i}"><b>${i}</b><span></span><em></em></button>`).join('');
 document.querySelectorAll('#reports button').forEach((b,i)=>b.onclick=()=>{pick=i;draw()});
-$('net').onclick=e=>{const g=e.target.closest('[data-v]');if(g){pick=+g.dataset.v;draw()}};
+const mark=p=>{const i=Direct.nearest(at.map((q,i)=>({i,at:q})),p).i;if(i!==pick){pick=i;draw()}};
+// The curved link from 5 to 7 is a cubic. The others are straight. A tap on a dashed one lets the two links trade partners.
+const bend=[at[5],[425,-52],[210,-80],at[7]],cubic=Array.from({length:25},(_,k)=>{const t=k/24,u=1-t;return [0,1].map(j=>u**3*bend[0][j]+3*u*u*t*bend[1][j]+3*u*t*t*bend[2][j]+t**3*bend[3][j])});
+const off=([i,j],p)=>i===5&&j===7?Math.min(...cubic.slice(1).map((q,k)=>Direct.gap(p,cubic[k],q))):Direct.gap(p,at[i],at[j]);
+Direct.on($('net'),{drag:()=>mark,tap:p=>{if(!Direct.nearest(at.map(q=>({at:q})),p,22)&&Math.min(...Reports.swap[net].map(e=>off(e,p)))<13){net=1-net;return draw()}mark(p)}});
 document.querySelectorAll('[data-say]').forEach(b=>b.onclick=()=>{say=+b.dataset.say;draw()});
 document.querySelectorAll('[data-net]').forEach(b=>b.onclick=()=>{net=+b.dataset.net;draw()});
 
@@ -35,5 +39,8 @@ function code(){
   $('decoded').innerHTML=m.length?`<b>Five counts are not enough here.</b>${named(set)} and ${m.slice(0,2).map(named).join(' and ')} both produce ${c.join(', ')}. The listener cannot tell which it is.`.replace('both',m.length>1?'all':'both')
     :`<b>The counts ${c.join(', ')} point to ${named(set)} and nothing else.</b>${rounds===6?'That holds for all 256 possible sets of neighbors, so six rounds do the work of eight separate questions.':'This set survives without the last round, but some others do not. Try 0, 1, 4 and 6.'}`}
 document.querySelectorAll('[data-member]').forEach(b=>b.onclick=()=>{set^=1<<b.dataset.member;code()});
+// Tap a column to add or remove that neighbor, and drag to do the same to several. The last row, and the counts, switch the sixth round.
+Direct.on($('grid'),{drag:p=>{const v=Math.floor((p[0]-92)/37);if(v<0||v>7)return null;const add=!(set>>v&1);return ([x])=>{const u=Math.max(0,Math.min(7,Math.floor((x-92)/37)));if(!!(set>>u&1)!==add){set^=1<<u;code()}}},
+  tap:([x,y])=>{const v=Math.floor((x-92)/37);if(v<0||v>7||rounds===5&&y>206){rounds=11-rounds}else set^=1<<v;code()}});
 document.querySelectorAll('[data-rounds]').forEach(b=>b.onclick=()=>{rounds=+b.dataset.rounds;code()});
 draw();code();

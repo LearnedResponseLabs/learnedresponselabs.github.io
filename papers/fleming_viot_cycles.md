@@ -1,0 +1,18 @@
+# Fleming–Viot Limits for Cycles of Luce and Mallows Permutations
+
+- Question: At the critical bias, what random pattern do the sizes of all the large cycles in a ranking follow?
+- Proposed answer: Picture a population whose types drift at random (a stationary Fleming–Viot process). Average each type’s share over a time interval, then sort. In the limit, the ranked cycle sizes divided by n follow that list’s law, for Luce rankings with fast labels first and for ordinary Mallows permutations; the bias sets the interval’s length.
+- Exact statement: Take Luce permutations with rates exp(−d_n·i), nd_n²→κ², τ=6κ²/π², or Mallows permutations with q=exp(−δ_n), nδ_n²→κ², τ=3κ²/π². Let X be the stationary neutral Fleming–Viot process on [0,1] with uniform base and concentration one (each pair of lineages merges at rate 1, each lineage freezes at rate 1/2). Theorem 1.1: the ranked cycle lengths divided by n converge in law, in ℓ¹, to the ranked atom masses of (1/(4τ))∫₀^(4τ)X_t dt. Theorem 1.2: the partition by cycles of any fixed number of labels at distinct positions converges to a serial sampling rule: ordered pairs of open blocks ring at rate 2τ per unit distance, merging two blocks or freezing one, ending with a uniform permutation of the open blocks. Corollary 8.2: four labels separate this law from independent Poisson–Dirichlet(1) partitions between Poisson cuts.
+- Hypotheses:
+  - Luce: independent exponential clocks with rates exp(−d_n·i), d_n>0, and σ(i) the finishing position, so low labels tend to finish first
+  - Mallows: probability proportional to q^(number of inversions) with q=exp(−δ_n)<1 (not reversed)
+  - Critical window only: nd_n²→κ² or nδ_n²→κ² with 0<κ<∞, in the limit n→∞
+  - Both arguments use estimates from the companion paper on cycle correlations in the critical window
+  - Theorem 1.2: a fixed number of distinct positions in (0,1); for Mallows, uniform over distinct labels between εn and (1−ε)n, adjacent labels included
+- Limits: The reversed models are not covered. The theorem gives the law at one bias, not how cycles change as the bias varies. The large-window results take n to infinity first. No finite-n error bound is given.
+- Useful for: limit law of the cycle lengths of a random permutation near criticality; a scaling limit between Poisson–Dirichlet and microscopic cycles; occupation times or time averages of a Fleming–Viot process; joint cycle structure of several marked elements of a Mallows permutation.
+- Where: [Theorem 1.1, p. 2](https://learnedresponselabs.github.io/sources/papers/fleming_viot_cycles/fleming_viot_cycles.pdf#page=2), [Theorem 1.2, p. 2](https://learnedresponselabs.github.io/sources/papers/fleming_viot_cycles/fleming_viot_cycles.pdf#page=2), [Corollary 8.2, p. 13](https://learnedresponselabs.github.io/sources/papers/fleming_viot_cycles/fleming_viot_cycles.pdf#page=13).
+- Checked: The argument is on paper only: the paper reports no formalization and no numerical test of its own, and notes only that one consequence agrees in direction with simulations in the companion paper on cycle correlations.
+- Status: proof candidate, external mathematical review pending.
+- Paper: [page](https://learnedresponselabs.github.io/papers/fleming_viot_cycles.html), [PDF](https://learnedresponselabs.github.io/sources/papers/fleming_viot_cycles/fleming_viot_cycles.pdf), [full text as LaTeX](https://learnedresponselabs.github.io/papers/fleming_viot_cycles.txt), DOI [10.5281/zenodo.25315100](https://doi.org/10.5281/zenodo.25315100), 2026-12-19, series Luce permutations.
+- Keywords: Fleming–Viot process, Poisson–Dirichlet distribution, Mallows permutation, Plackett–Luce model, coalescent, duality, exchangeable partitions, random permutation, cycle structure, critical window.

@@ -1,0 +1,2104 @@
+% The Mullet Transform
+% Adam Guetz, https://doi.org/10.5281/zenodo.25503075
+% The LaTeX source of the posted version in one file. The PDF is the version to cite: https://learnedresponselabs.github.io/sources/papers/mullet_transform/mullet_transform.pdf
+% Status: proof candidate, external mathematical review pending.
+% Notes such as "% Theorem 1.1, PDF page 2" were added by matching this text with the PDF, so they can be cited.
+
+\documentclass[11pt,letterpaper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[margin=1.0in,headheight=14pt,headsep=18pt,footskip=27pt]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathpazo,booktabs,graphicx,xcolor}
+\usepackage[scaled=.92]{helvet}
+\usepackage{microtype,fancyhdr,titlesec,enumitem}
+\definecolor{ink}{HTML}{142F3B}
+\definecolor{teal}{HTML}{086B71}
+\definecolor{rust}{HTML}{A44024}
+\usepackage[colorlinks=true,linkcolor=teal,citecolor=teal,urlcolor=teal]{hyperref}
+\hypersetup{pdftitle={The Mullet Transform},pdfsubject={Birational reconstruction from unordered critical points and signed walls},pdfauthor={Adam Guetz}}
+\pdfinfoomitdate=1
+\pdftrailerid{}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\sffamily\small\color{teal}THE MULLET TRANSFORM}
+\fancyhead[R]{\sffamily\small\color{ink}A. Guetz}
+\fancyfoot[L]{\sffamily\footnotesize\color{ink}Learned Response Labs}
+\fancyfoot[R]{\sffamily\small\bfseries\color{teal}\thepage}
+\renewcommand{\headrulewidth}{.3pt}
+\titleformat{\section}{\sffamily\Large\bfseries\color{ink}}{\color{teal}\thesection}{.65em}{}
+\titleformat{\subsection}{\sffamily\large\bfseries\color{teal}}{\thesubsection}{.55em}{}
+\titlespacing*{\section}{0pt}{2.4ex}{1ex}
+\titlespacing*{\subsection}{0pt}{1.9ex}{.6ex}
+\setlength{\parindent}{1.1em}
+\setlength{\parskip}{1.6pt}
+\setlength{\abovedisplayskip}{7pt plus 2pt minus 2pt}
+\setlength{\belowdisplayskip}{7pt plus 2pt minus 2pt}
+\setlist{nosep,leftmargin=1.55em}
+\renewcommand{\arraystretch}{1.13}
+\newcommand{\Gr}{\mathrm{Gr}}
+\newcommand{\R}{\mathcal R}
+\newcommand{\B}{\mathcal B}
+\newcommand{\PP}{\mathbb P}
+\newcommand{\CC}{\mathbb C}
+\newcommand{\fr}{\mathcal F}
+\newcommand{\dl}{\mathrm d\log}
+\newcommand{\im}{\operatorname{im}}
+\newcommand{\st}{\mathrm i}
+\newcommand{\lab}[1]{\textcolor{teal}{\sffamily\bfseries #1}}
+\newcommand{\lead}[1]{\par\medskip\noindent\lab{#1}\quad}
+\newcommand{\notefig}[2]{\par\smallskip\noindent{\small\lab{Figure #1.} #2\par}}
+\newcommand{\w}{\widehat}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{prop}[theorem]{Proposition}
+\newtheorem{cor}[theorem]{Corollary}
+\renewcommand{\proofname}{\sffamily\color{teal}Proof}
+\raggedbottom
+\newtheorem*{matching}{Matching lemma}
+\date{21 December 2026}
+\begin{document}
+\fancypagestyle{titlepageinfo}{
+ \fancyhf{}\renewcommand{\headrulewidth}{0pt}
+ \fancyfoot[L]{\sffamily\footnotesize\color{teal}\textcopyright\ 2026 Adam Guetz\quad
+ Text and figures \href{https://creativecommons.org/licenses/by/4.0/}{CC BY 4.0}\quad
+ Software \href{https://www.apache.org/licenses/LICENSE-2.0}{Apache 2.0}}
+ \fancyfoot[R]{\sffamily\footnotesize\color{teal}Proof candidate}}
+\thispagestyle{titlepageinfo}
+\noindent{\sffamily\small\bfseries\color{teal}LEARNED RESPONSE LABS\hfill PREPRINT\quad / \quad 21 December 2026}\par
+\vspace{16pt}
+\noindent{\fontsize{32}{36}\selectfont\sffamily\bfseries\color{ink}The Mullet Transform\par}
+\smallskip
+\noindent{\Large\color{ink}Birational reconstruction from unordered\\[2pt]critical points and signed walls\par}
+\medskip
+\noindent{\large Adam Guetz}\par
+\vspace{9pt}\hrule height .5pt\vspace{10pt}
+\noindent\lab{Abstract.}
+Each of eight flags observes a plane in $\Gr(3,5)$ in two ways.
+One records the critical points of a quintic. The other records six
+signed walls and two logarithmic endpoints. Erase all labels and
+change coordinates independently on the two observing lines.
+Can we recover the six parameters of the plane and identify the flags?
+
+For consecutive moment rows and for a general known frame,
+104 of the 112 designs with distinct flags are generically birational
+onto their images. This gives a correspondence between pairs of
+critical sets and pairs of wall sets. The eight remaining designs have
+a quartic inverse with group $S_4$. Fixing the other five recovered
+parameters at general values, the Galois closure over the scale
+line has genus 13.
+
+A single critical set leaves sixty rational surfaces of possible planes.
+We compute the permutation group of these surfaces. Its smallest
+blocks let us replace 100,800 geometric assignments for two critical
+sets by 84 rational incidence tests and a comparison of eight
+quadratic extensions.
+\par\medskip
+\noindent\includegraphics[width=\linewidth]{placements.pdf}
+\notefig{1}{The mixed inverse and the positive domain. A row records the source
+flag and a column the wall flag. Dark squares keep one point free. Orange
+squares have four solutions. On the right, each teal edge represents an
+overlap of strict charts. The gray chords have algebraic meaning only.}
+
+\medskip\noindent\textbf{Scope.}
+Both observations concern one lower plane in $\Gr(3,5)$.
+They need not arise at the same point of a higher-dimensional physical
+space. The construction recovers a family of marked laws while leaving
+the choice of a phase and of transport between flags to further data.
+
+\newpage
+\section{Two observations on different lines}\label{setup}
+Why these two maps? A boundary calculation in positive geometry
+measures one six-form by a quintic and by two ordered maps per mark
+\cite{face}. We keep the critical points of the quintic and the poles
+of the signed trace \cite{face,signed}. Equations~\eqref{chart}--\eqref{walls}
+define the inverse problem independently of that interpretation.
+
+Use $z_j=(1,j+1,(j+1)^2,(j+1)^3,(j+1)^4)$ for $j=0,\ldots,7$,
+with cyclic indices. Section~\ref{frames} treats general known frames.
+At start $i$ write $Z_a=z_{i+a-1}$ for $a=1,\ldots,8$.
+A general $Y\in\Gr(3,5)$ has a unique presentation
+\begin{equation}\label{chart}
+ Y=\langle U,V,W\rangle,\quad
+ \begin{aligned}
+ U&=Z_1+q Z_2+h Z_3,\\
+ V&=Z_1+T Z_6+d Z_7,\\
+ W&=Z_1+e Z_7+f Z_8.
+ \end{aligned}
+\end{equation}
+Intersection with each indicated three-span recovers one line.
+Independence and nonzero normalizations hold on an open set by
+Section~\ref{real}. We retain the external representatives.
+All six coordinates depend on $i$.
+
+\lead{Source observation.}
+Use the determinant convention of \cite{face}.
+\[
+ [abc]=\det(V,W,Z_a,Z_b,Z_c),\qquad
+ \langle abc\rangle=\det(U,W,Z_a,Z_b,Z_c).
+\]
+Define
+\[
+ \begin{array}{lll}
+ N=[134],&D=[124],&E=N+q[234],\\
+ L=\langle156\rangle,&G=\langle157\rangle,&R=L+d\langle756\rangle.
+ \end{array}
+\]
+The first row depends linearly on $T$, the second on $h$.
+Fix the five spectators $(q,d,e,f,F)$, where $F=hN^2/(DE)$.
+Using $\tau$ for the moving coordinate, substitute
+\begin{equation}\label{measurement}
+ h(\tau)=F\,D(\tau)E(\tau)/N(\tau)^2,\qquad
+ M(\tau)=\frac{\tau L(h(\tau))^2}{d\,G(h(\tau))R(h(\tau))}.
+\end{equation}
+Generically this has degree five. The observation $\R_i$ consists of
+its eight simple ramification points on the \emph{source}, taken up to
+projectivity. Neither the actual point $T$ nor any target readings are
+supplied. A common critical value will be detectable.
+
+\lead{Wall observation.}
+With $b=1-A$, set
+\begin{equation}\label{walls}
+ A=\frac{qF}{(1+q)((1+q)^2+F)},\qquad
+ \alpha_a=\frac{1+a}{ba},\qquad
+ \beta_a=\frac{(1+a)^2}{b(1+Aa)}.
+\end{equation}
+The observation $\B_i$ is the unordered set of $0,\infty$ and
+$\alpha_a,\beta_a$ for $a\in\{d,e,f\}$ on a second projective line.
+Even the identities of its two endpoints are forgotten. Including them
+is essential to the input used here. The signed wall rule comes from
+the two ordered restrictions of
+\[
+ \Phi(a,c)=\frac{(1+a)^2(1+c)^2}{ba(1+a+c+Aac)} .
+\]
+In particular $\alpha_a=\Phi(a,0)$ and $\beta_a=\Phi(\infty,a)$.
+Here $R$ denotes a determinant and $\R_i$ a critical divisor.
+
+\newpage
+\section{What is recovered}\label{statements}
+Start with the consecutive frame, then a general known frame as
+in Section~\ref{frames}. Work at geometric generic points in
+characteristic zero. A profile is a reduced
+eight-point divisor on a projective line modulo projective transformations.
+Each type occupies a four-dimensional locus in the five-dimensional
+space $M_{0,8}/S_8$. A \emph{placement} assigns profiles to shifts.
+Images below mean irreducible closures on the indicated generic opens.
+
+\begin{theorem}[Reconstruction] % Theorem 1, PDF page 3
+\label{main}
+For two distinct shifts, the unordered pair of source profiles determines
+the placement and the common plane. The same holds for an unordered pair
+of wall profiles. In each case the 28 maps from $\Gr(3,5)$ to unordered
+pairs are birational onto pairwise distinct images.
+\end{theorem}
+
+\noindent We call the resulting correspondence the \emph{Mullet Transform}.
+On each component it is the composite of a birational inverse with a
+forward map,
+\[
+ \{\R_i,\R_j\}\ \longleftrightarrow\ (Y,\{i,j\})\
+                  \longleftrightarrow\ \{\B_i,\B_j\}.
+\]
+The nickname recalls \emph{business in the front, party in the back}.
+The front shows two unordered sets. Behind them lie the choices of
+pole pairs, sheets and signed terms. The correspondence need not
+pair individual points or identify analytic sheets.
+
+\begin{theorem}[Mixed observations] % Theorem 2, PDF page 3
+\label{mixedthm}
+From $\R_i,\B_j$ at distinct shifts, the placement is generically
+recoverable. If $j\ne i-3$, the common plane is unique. If $j=i-3$,
+the generic fiber has four points with geometric monodromy $S_4$.
+Within the separate same-flag design, the two observations determine
+the five spectators and leave $T$ free.
+\end{theorem}
+
+\begin{center}\small
+\begin{tabular}{@{}lrl@{}}
+\toprule
+Choice among sixteen observations & Count & Generic inverse\\\midrule
+Two sources or two walls & 56 & One plane\\
+Mixed, $j-i\in\{1,2,3,4,6,7\}$ &48& One plane\\
+Mixed, $j-i=5$ &8& Four planes\\
+Mixed, $i=j$ &8& One free point\\\bottomrule
+\end{tabular}
+\end{center}
+\noindent In particular any three distinct observations suffice. Two are of
+the same type at distinct flags. The types themselves are generically
+distinguishable by the tests below.
+
+\lead{Relation to the inverse Wronski problem.}
+Eight general critical points on a fixed line give
+$\frac15\binom84=14$ quintics up to postcomposition
+\cite[\S5.3]{scherbak}. See also \cite{purbhoo} on Wronski monodromy.
+Here a fiber of multiplicities $(2,2,1)$ selects a single quintic class.
+The sixty choices count ways to realize this class by families of
+planes. The mixed degree four counts points on one pencil.
+
+\lead{Reading guide.}
+Use \eqref{paratest} to calibrate a wall and \eqref{movecubic}
+to invert a source. \hyperlink{casepicture}{Figure~6} shows why two
+one-sided tests and a comparison of quadratic fields suffice.
+See Proposition~\ref{orbits}, the \hyperlink{matches}{matching lemma}
+and Lemma~\ref{indep}. Equations~\eqref{sextics}--\eqref{exception}
+recover the plane.
+
+\newpage
+\section{The group behind one observation}\label{group}
+Fix a start, and continue one generic source profile around branches of
+the inverse. We use the geometric group, equivalently the Galois group
+of the normal closure over the complex profile field. Each letter is a
+family of planes. One letter will be specified by a tuple of four numbers.
+
+\medskip
+\noindent\includegraphics[width=\linewidth]{families.pdf}
+\notefig{2}{Five possible completions of the pole fiber. Each has two
+square roots (teal) and two assignments of pole pairs (orange).
+A cubic then gives three choices (dark). Each dot at the bottom
+represents a rational surface.}
+
+\medskip
+Write $V_5=\ker(C_2^5\to C_2)$ for the even sign changes. Set
+\[
+ D_5^*=(V_5\times C_2^5)\rtimes S_5,\qquad |D_5^*|=61\,440.
+\]
+Here $S_5$ moves the completions. The two binary groups change the
+square roots and pole assignments, respectively. Denote the resulting
+twenty indices by $\mathcal J$.
+
+\begin{theorem}[Sixty surfaces] % Theorem 3, PDF page 4
+\label{sixty}
+For every strictly positive frame and for a general frame, the
+single-source inverse has sixty rational surfaces at each start.
+Its geometric group on them is $S_3^{\mathcal J}\rtimes D_5^*$.
+It is unchanged by naming all eight critical points.
+
+Use the \emph{same} profile in several inverse problems, possibly with
+different frames satisfying these hypotheses. Let $b$ be the number of distinct fractional
+linear functions $\mathcal E_i$ in \eqref{signature}. The group on
+the disjoint lists is
+\[
+ \left(S_3^{\mathcal J\times\{1,\ldots,b\}}\right)\rtimes D_5^* .
+\]
+Equal functions give diagonal actions on corresponding triples.
+For all eight starts $b=7$ at the consecutive frame and $b=8$ at a
+general frame.
+\end{theorem}
+
+\lead{The three possibilities in \hyperlink{casepicture}{Figure~6}.}
+Keep a native tuple on each side. If one can change while the other
+stays fixed, both its companions in the same cubic must
+work. If both must move together, their companions would have to
+be exchanged by exactly the same automorphisms. We will exclude
+these cases without assuming the two profile groups are independent.
+
+\newpage
+\section{An unordered wall profile calibrates itself}\label{wallparse}
+Suppose the parameter $A$ in \eqref{walls}, the order of the marks
+and the names of all eight points are erased. Put $b=1-A$. In the
+reciprocal measurement coordinate a directed wall pair satisfies
+\begin{equation}\label{parab}
+ x=\frac1{\alpha_a}=\frac{ba}{1+a},\qquad
+ y=\frac1{\beta_a}=(x-1)(x-b),\qquad a=\frac{x}{b-x}.
+\end{equation}
+The common parabola encodes both the missing unit and the direction
+of each pair.
+
+\begin{lemma} % Lemma 4, PDF page 5
+\label{calib}
+A general wall profile determines the two ordered logarithmic endpoints,
+the native output coordinate, $A$, and the three marks as an unordered set.
+\end{lemma}
+\begin{proof}
+Choose any affine presentation containing all eight points. Try two
+points $o,t$ as infinity and zero, in that order. In the coordinate
+$X(v)=(v-o)/(v-t)$ the correct choice gives a multiple $c$ of the
+reciprocal coordinate. Arrange the other six points into three directed
+pairs. Interpolate the unique polynomial $Y=P X^2+L X+K$ at their
+three distinct first entries. For a correct arrangement
+\begin{equation}\label{paratest}
+ P=1/c,\qquad L=-(1+b),\qquad K=cb,\qquad \boxed{L+1+PK=0}.
+\end{equation}
+Conversely, on the regular open, $x=PX$ and $y=PY$ restore
+\eqref{parab} with $b=PK$. A rescaling of $X$ changes $P,K$ inversely.
+The native output coordinate is $1/(PX)$ on the whole line.
+
+There are $8\cdot7\cdot6!/3!=6720$ trials. At $A=1/3$ with marks
+$3,7,11$, the projectivity $v\mapsto(2v+3)/(5v+11)$ gives the following
+scrambled list indexed from zero
+\[
+ (45/137,\ 3/11,\ 2/5,\ 69/211,\ 303/775,\ 27/71,\ 669/1697,\ 1/3).
+\]
+Only $o$ at index 2, $t$ at index 1 and pairs $(0,4),(3,6),(7,5)$ pass
+the boxed equality. Their coefficients are $(-5/11,-5/3,-22/15)$.
+Thus every wrong trial fails generically. The parameters $d,e,f,A$
+are independent in every chart since for fixed $q,T,d,e,f$ the last is a
+nonconstant fractional linear function of $h$.
+\end{proof}
+
+\noindent\includegraphics[width=\linewidth]{calibration.pdf}
+\notefig{3}{A real configuration with $A=1/3$ and marks $-1/4,3/5,5$.
+After calibration, pairing a wall from each ruling gives three points on
+the same parabola. This illustration uses a different triple from the
+arithmetic witness in Lemma~\ref{calib}.}
+
+\newpage
+\section{The incidence of two triples of marks}\label{walljoin}
+First give the flag labels and the order within each triple. Write $v_j$
+for the image of $z_j$ in the quotient by $Y$. Subscripts here are global,
+starting at zero. The last relation of \eqref{chart} gives
+$v_i=-e_i v_{i-2}-f_i v_{i-1}$. Substituting once gives
+\begin{equation}\label{rec}
+ \boxed{\ T_i=-e_{i-1} f_i,\quad d_i=e_i-f_{i-1}f_i,\quad
+ q_i=f_{i+2}/e_{i+2},\quad h_i=1/e_{i+2}.\ }
+\end{equation}
+These are ordinary two-vector recurrences. In particular the positive
+exchange $f_i f_{i+1}=e_{i+1}+(-d_{i+1})$ is a statement about marks.
+
+\lead{Non-neighbors.}
+Set $W_i=z_i+e_i z_{i-2}+f_i z_{i-1}$ and $X_i=z_i+d_i z_{i-2}$.
+The triples already determine the plane by
+\begin{equation}\label{meet}
+ H_i=\langle W_i,W_j,X_i,z_{i-3}\rangle,\quad
+ H_j=\langle W_i,W_j,X_j,z_{j-3}\rangle,\quad Y=H_i\cap H_j .
+\end{equation}
+Indeed $W_i$ and $X_i+T_i z_{i-3}$ span the intersection of $Y$ with
+the four-space on positions $i-3$ through $i$. The triple supporting
+$W_j$ has a row outside this four-space. Its intersection line with a
+general moving $Y$ ranges over a dense set of lines in that triple.
+Hence $W_j$ lies outside the four-space generically. Thus $H_i$ is
+$Y+\langle z_{i-3}\rangle$. The two added rows have independent images
+modulo $Y$ generically. This also shows that the six marks are independent.
+
+\lead{Neighbors.}
+For $j=i+1$ the triples satisfy $d_j=e_j-f_i f_j$. The entire generic
+fiber is the pencil
+\begin{equation}\label{pencil}
+ Y(T)=\langle W_i,W_j,X_i+T z_{i-3}\rangle .
+\end{equation}
+The first two rows also impose $T_j=-e_i f_j$. Conversely a general
+member has both triples and the freely chosen $T_i=T$. The five other
+marks are independent.
+
+\lead{The two wall scales.}
+In either measured chart use local brackets $p_{ab}$ obtained by placing
+the three rows in \eqref{pencil} before $Z_a,Z_b$ in a determinant.
+Set $p=p_{23}$, $x=-p_{13}$, $y=p_{12}$ so $q=x/p$, $h=y/p$.
+Writing $C=[234]$, we obtain
+\begin{equation}\label{scale}
+ A=\frac{x g}{(p+x)((p+x)^2 D(pN+xC)+g)},\qquad g=yN^2p^2.
+\end{equation}
+The brackets are affine in $T$. At the first shift $N,D,C$ are affine
+as well. At the second they are constant. The degrees are at most six
+and four respectively. The finite comparison on the next page shows
+both degrees are attained. A single scale generally leaves multiple
+planes. Alternatively, $q_i$ or $h_i$ alone suffices for ordered triples
+because each is nonconstant fractional linear in $T$.
+
+\newpage
+\subsection{Recovering the orders and shifts}
+Treat the two profiles in any input order. In the non-neighbor case
+there are $8\cdot5=40$ possible ordered shifts and $6^2=36$ orders of
+the two triples. Use \eqref{meet} and compute both scales for every
+assignment at the two sets
+\[
+ \{3,7,11\},\qquad\{13,17,19\}.
+\]
+All 1,440 planes return their assigned marks. All 1,440 pairs of scales
+are distinct. Hence the corresponding rational pairs of functions on
+the six independent marks are pairwise different. Removing their
+coincidence loci gives uniqueness.
+
+For neighbors, test $d_j=e_j-f_i f_j$ in both directions. The sample
+\begin{equation}\label{sampleB}
+ (d_i,e_i,f_i)=(3,7,11),\qquad(d_j,e_j,f_j)=(-174,13,17)
+\end{equation}
+passes only in the indicated direction, with just the two possibilities
+obtained by exchanging $d_i,e_i$. The relation never uses those two
+entries. All other matches thus fail generically. There remain sixteen
+pencils including the eight possible starts.
+
+Substitute \eqref{sampleB} into \eqref{scale}. In all sixteen pencils
+both fractions have coprime numerator and denominator of degrees six
+and four respectively. Both $q_i$ and $h_i$ change between $T=2$ and
+$T=3$. For each pencil, evaluate both scales at $T=2$. Equate them to
+the scales in each receiving pencil and clear denominators. All recipient
+equations keep their degrees. Among the $16^2$ comparisons the 240
+off-diagonal polynomial pairs are coprime, and the other sixteen have
+gcd $T-2$. Nonzero resultants persist generically. On the diagonal
+the first nonzero subresultant bounds the gcd degree by one, and the
+known point supplies a common root. The degree checks prevent an extra
+solution from escaping to infinity in the specialization.
+
+Both types of image have dimension six. Projection to the two triples has
+dimension five for neighbors and six otherwise. The closures cannot
+agree. A special non-neighbor sample may satisfy an accidental neighboring
+identity, so a pointwise solver should still test both cases. This
+establishes the wall half of Theorem~\ref{main}.
+
+\subsection{What the wall reconstruction gives}
+With $s=q/(1+q)$, $M=M(T)$ and
+$\Omega=\dl s\wedge\dl A\wedge\dl M\wedge\dl d\wedge\dl e\wedge\dl f$,
+the marked contribution in the original convention \cite{face,signed} is
+\[
+ -2\st\,\frac{s}{(s-1)(s-A)}
+ \sum_{a=d,e,f}\left(\frac{M}{M-\alpha_a}-\frac{M}{M-\beta_a}\right)\Omega .
+\]
+The coefficient $2$ counts two tail placements. The external $-\st$ and
+the ordered rule enter as conventions. Reconstruction gives the
+parameters of this expression and each directed pair. A change in which
+flag is being measured need not preserve this form.
+
+\newpage
+\section{Reading a source profile}\label{sourceparse}
+\subsection{The critical pair selects a quintic}
+Clearing $N^2$ from each of $L,G,R$ in \eqref{measurement} gives
+three quadratics. At a regular plane they are separable and pairwise
+coprime with nonzero constant and leading coefficients. Thus the zero
+fiber has two double points and a simple point, and the pole fiber has
+five simple points. We justify this open set and simplicity of the
+ramification below, starting with the physical map and passing to
+independent coefficients.
+
+Try a pair of ramification points as the two double zeros. Put them at
+$0,\infty$ in a coordinate $x$. The reciprocal map would have the
+form $Q(x)/(x^2(x-v))$ for a polynomial $Q$ of degree five.
+The six remaining critical points give a sextic $W$ up to scale.
+Differentiation requires
+\[
+ W=x(x-v)Q'-(3x-2v)Q,\qquad W=\sum_{j=0}^6 w_j x^j .
+\]
+Its coefficients impose
+\begin{equation}\label{pair}
+ w_2v^2+2w_1v+3w_0=0,\qquad
+ 3w_6v^2+2w_5v+w_4=0.
+\end{equation}
+Conversely a common root on the regular open gives $Q$ with coefficients
+in increasing order
+\[
+ \left(\frac{w_0}{2v},-\frac{w_2}{2},-w_3,0,
+                 -\frac{w_4}{2v},\frac{w_6}{2}\right).
+\]
+The missing cubic coefficient is a choice of translation of the reciprocal
+map. The remaining scale is immaterial. Exactly one unordered pair
+passes generically and the common root is simple, as shown in
+Section~\ref{pairproof}. In particular this identifies the simple
+point in the same fiber. No target coordinate has been fixed.
+
+The wall example of Lemma~\ref{calib} fails \eqref{pair} for all 56
+ordered pairs, including the homogeneous test at infinity. The existence
+of such a pair is a closed condition on the distinct-point locus, by
+taking the product of the binary resultants over the finite choices.
+The irreducible four-dimensional wall family is therefore different
+from the source family. The latter has at most four parameters by the
+next normalization, so the two types are generically distinguishable
+in either direction.
+
+\subsection{A finite list of possible pole fibers}
+Rescale the coordinate to place the simple zero at 1 and again
+translate and scale the reciprocal output. The normalized function is
+\begin{equation}\label{reciprocal}
+ \frac{\mathcal Q(X)}{X^2(X-1)},\qquad
+ \mathcal Q(X)=X^5+c_4X^4+c_2X^2+c_1X+c_0 .
+\end{equation}
+The auxiliary map $\tau\mapsto h(\tau)$ in \eqref{measurement} has
+degree two. Its involution exchanges the two double zeros. In the
+native pole fiber it exchanges two more pairs, leaving one residual
+point of that fiber outside the pairs. Call such a fiber and involution
+a \emph{completion}.
+
+\newpage
+\subsection{Five completions and two binary choices}
+Try a residual pole at $X=v$ and put $z=X/v$ and $Z=1/v$.
+The candidate fiber in \eqref{reciprocal} has value
+$\lambda=\mathcal Q(v)/(v^2(v-1))$. An involution exchanging zero and
+infinity must be $z\mapsto K/z$. Thus
+\[
+ v^{-5}\bigl(\mathcal Q(vz)-\lambda(vz)^2(vz-1)\bigr)
+ =(z-1)(z^4+Bz^3+Cz^2+BKz+K^2).
+\]
+Matching coefficients gives the equation and the parameters
+\begin{align}
+ &c_0 v^3(c_4+v)^2+(c_0+c_1v)^2=0,\label{five}\\
+ &K=-\frac{c_0+c_1 v}{v^4(c_4+v)},\quad B=\frac{c_4+v}{v},\quad
+ C=\frac{v(c_4+v)-\lambda}{v^2}.\nonumber
+\end{align}
+For example the constant and linear coefficients give $K^2=-c_0/v^5$
+and $K^2-BK=c_1/v^4$. These imply \eqref{five}. Conversely the displayed
+values give the factorization, using the known root $z=1$.
+The five roots correspond to possible pole fibers and have no prescribed
+order. They are different choices from the five sheets of a fixed map.
+
+Choose $\sigma^2=K$ and label the two roots of
+$S^2+BS+C-2K=0$ as $S_G,S_R$. They are the two pair sums. Define
+\begin{equation}\label{theta}
+ X_0=\frac{\sigma+1}{\sigma-1},\qquad
+ X_1=\frac{\sigma+Z}{\sigma-Z},\qquad
+ W_j=\frac{S_j/(2\sigma)-1}{2}\quad(j=G,R).
+\end{equation}
+These two signs and two labels are the binary choices. Reversing the
+initial double-point order inverts $z,\sigma,Z$, and sends $S_j$ to
+$S_j/K$. It negates $X_0,X_1$ and keeps $W_j$ fixed. The final
+candidate list will be unchanged.
+
+\subsection{External coefficients}\label{table}
+Use $u=e/f$, $x=1/d$, $y=1/f$, $Q=1/q$, $w=T/d$. For increasing
+indices let $[I]$ denote a five-row external minor and
+$[I,J]=u[I]+[J]$. These are computed in local order. In particular
+all minors within a shift use the \emph{actual} global abscissae.
+Expansion of the physical determinants gives
+\begin{align*}
+ N&=f(nd+\nu T),&D&=f(ld+\delta T),\\
+ E&=N+qf\{d(a_0+a_1y)+a_2+T(a_3+a_4y)\},\\
+ L&=f(qL_0+hL_1),&G&=f(qG_0+hG_1),\\
+ R&=L+df\{\zeta_0+q(\zeta_1+\zeta_2y)+h(\zeta_3+\zeta_4y)\}.
+\end{align*}
+The five scalar coefficients $\zeta_0,\ldots,\zeta_4$ are given on the next page.
+A common normalization of all five-row minors cancels.
+
+\newpage
+\begin{center}\small
+\begin{tabular}{@{}ll@{}}
+\toprule
+Coefficients & Ordered minors\\\midrule
+$n,\nu,l,\delta$ & $[13478],[13467,13468],[12478],[12467,12468]$\\
+$a_0,a_1,a_2$ & $[23478],[12347],-[12347,12348]$\\
+$a_3,a_4$ & $[23467,23468],[12346]$\\
+$L_0,L_1$ & $[12567,12568],[13567,13568]$\\
+$G_0,G_1$ & $[12578],[13578]$\\
+$-\zeta_0,-\zeta_1,-\zeta_2,-\zeta_3,-\zeta_4$ & $[15678],[25678],[12567],[35678],[13567]$\\
+\bottomrule
+\end{tabular}
+\end{center}
+\subsection{The cubic in the physical mark ratio}\label{cubic}
+Put $v_0=l/n$, $j_0=\delta/\nu$ and let $E_0,E_\infty$ be the endpoint
+values of $E/N$ at $T=0,\infty$. The roots of $L,G,R$ as functions
+of $h/q$ are $\lambda_L=-L_0/L_1$, $\lambda_G=-G_0/G_1$ and $\lambda_R$.
+Our four invariants are
+\[
+ (u,H,\lambda_R,\gamma),\qquad H=E_0/E_\infty,\qquad
+ \gamma=F E_\infty/q .
+\]
+To see how they enter \eqref{theta}, write $v=D/N$ and
+$E/N=c(v+2\ell)$. Then $h/q=(Fc/q)((v+\ell)^2-\ell^2)$.
+Let $a$ be the value of $v+\ell$ at the first double zero. The coordinate
+\[
+ z=\sigma\frac{v+\ell-a}{v+\ell+a},\qquad
+ \sigma=\frac{j_0+\ell+a}{j_0+\ell-a}
+\]
+sends the native pole endpoint to 1. Evaluating at zero gives
+$X_0=(j_0+\ell)/a$ and $X_1=(v_0+\ell)/a$. Thus
+\[
+ a=\frac{j_0-v_0}{X_0-X_1},\qquad
+ \ell=X_0a-j_0,\qquad J=\frac1{1-(\ell/a)^2}.
+\]
+At a pole pair write $v+\ell=\pm t$. The sum of the two $z$ values
+is $2\sigma(t^2+a^2)/(t^2-a^2)$. Therefore
+$W_j=J\lambda_L/(\lambda_j-\lambda_L)$. Clearing the equation at
+$j=G$ gives the cubic in $u$
+\begin{equation}\label{cubicEq}
+ \begin{aligned}
+ 0={}&W_G(L_0G_1-G_0L_1)
+ \bigl((n\delta-l\nu)^2-(X_1 n\delta-X_0l\nu)^2\bigr)\\
+ &+L_0G_1(n\delta-l\nu)^2 .
+ \end{aligned}
+\end{equation}
+For each root retain the tuple using
+\begin{equation}\label{tuple}
+ H=\frac{v_0+2\ell}{j_0+2\ell},\quad
+ \lambda_R=\lambda_L(1+J/W_R),\quad
+ \gamma=\frac{\lambda_L(j_0+2\ell)}{a^2-\ell^2}.
+\end{equation}
+The sign change of $a$ on reversing the initial order disappears here.
+We will show that the count $5\cdot2\cdot2\cdot3=60$ is attained.
+All divisions here and below are on regular opens. In particular
+$a_3=u[23467]+[23468]$ uses the entire last row of \eqref{chart}.
+
+\newpage
+\section{The space of candidate planes}\label{surface}
+For a fixed tuple there remain two free coordinates, $y=1/f$ and
+$w=T/d$. To exhibit them, solve the two linear equations
+\begin{equation}\label{affine}
+ \begin{aligned}
+ (1-H)Q+(a_2/n)x
+   &= H(a_3+a_4y)/\nu-(a_0+a_1y)/n,\\
+ \zeta_0 Q+(L_0+L_1\lambda_R)x
+   &=-\zeta_1-\lambda_R\zeta_3-(\zeta_2+\lambda_R\zeta_4)y .
+ \end{aligned}
+\end{equation}
+The first is the cleared endpoint ratio and the second the vanishing
+of $R$ at $h/q=\lambda_R$. Write $Q=Q_0+Q_1 y$ and $x=x_0+x_1y$.
+Equation \eqref{measurement} now gives
+\begin{equation}\label{response}
+ I(w)=h/q=\gamma\frac{(l+\delta w)(nH+\nu w)}{(n+\nu w)^2}.
+\end{equation}
+In the external five-space put
+\[
+ a_*=u Z_7+Z_8,\quad
+ B_*=x_0 Z_1+Z_7-x_1 a_*,\quad
+ D_*=Q_0 Z_1+Z_2-Q_1 a_* .
+\]
+By subtracting multiples of the last scaled row in \eqref{chart}, one obtains
+\begin{equation}\label{surf}
+ \boxed{\ Y(y,w)=\langle a_*+yZ_1,\ B_*+wZ_6,\ D_*+I(w)Z_3\rangle.\ }
+\end{equation}
+Conversely these formulas recover $q,h,T,d,e,f$ from the tuple and the
+two parameters. Varying $y,w$ leaves the source profile fixed. Indeed in moving coordinate $t=\tau/d$ the map
+\eqref{measurement} is proportional to
+\[
+ t\,\frac{(L_0+L_1 I(t))^2}
+ {(G_0+G_1 I(t))(I(t)-\lambda_R)} .
+\]
+The constant of proportionality may change, and the actual point $w$ is
+unobserved. We verify next that the two equations are invertible and
+that the regularity conditions hold on a dense open. For this
+lemma we work where the coefficient matrix is invertible.
+
+\begin{lemma} % Lemma 5, PDF page 11
+\label{hidden}
+Both $B_*$ and $D_*$ lie in the four-space $E_*=\langle Z_3,Z_4,Z_5,Z_6\rangle$.
+\end{lemma}
+\begin{proof}
+Let $\varphi$ kill $E_*$ and have $\varphi(Z_1)=1$. Take
+$y_*=-\varphi(a_*)$, $Q_*=-\varphi(Z_2)$, $x_*=-\varphi(Z_7)$.
+All three scaled rows then lie in $E_*$ regardless of $w$ and $h/q$.
+The determinant with rows $V,W,Z_1+qZ_2,Z_3,Z_4$ vanishes as a pencil,
+as does that with rows $U,W,Z_1+dZ_7,Z_5,Z_6$. These determinants
+are $E$ and $R$. Thus the two \emph{cleared} equations \eqref{affine}
+hold at these values for every $H,\lambda_R$. No endpoint ratio or root
+is evaluated at a zero pencil. The unique affine solution has
+$Q(y_*)=Q_*$ and $x(y_*)=x_*$. Applying $\varphi$ now gives the claim.
+\end{proof}
+
+\newpage
+\subsection{Why every positive frame works for one profile}\label{regular}
+Use $[A*]=u[A7]+[A8]$ for prefixes of length four. Start with four
+independent tuple entries and two free parameters $y,w$. We will
+recover the plane and read back all six. Assume first that every
+increasing five-row minor is positive. The identities below also give
+nonzero witnesses on a general external frame.
+
+\lead{The frame function.}
+Write $\xi=\xi_i(u)$ and express one ratio as a function of the other,
+\begin{equation}\label{signature}
+ \xi=\frac{n\delta}{n\delta-l\nu}=\frac{j_0}{j_0-v_0},\qquad
+ \mathcal E_i(\xi)=\frac{L_0G_1}{L_0G_1-L_1G_0}
+  =k\frac{\xi-p}{\xi-q_*}.
+\end{equation}
+The two fractional linear maps of $u$ are invertible. Indeed the
+three-term identities give
+\begin{align*}
+ n\delta-l\nu&=[14678][1234*],&
+ \delta'\nu-\delta\nu'&=[12346][14678],\\
+ L_0G_1-L_1G_0&=[15678][1235*],&
+ L_0'L_1-L_0L_1'&=[12356][15678].
+\end{align*}
+Here primes mean differentiation in $u$. At $\xi=\infty$ the function
+has a finite nonzero value $k$. In fact
+\[
+ \frac{[12348]}{[12347]}<\frac{[12358]}{[12357]}
+ <\frac{[12368]}{[12367]}<\frac{[12568]}{[12567]} .
+\]
+At each step only one row of the prefix changes. The three-term
+relation on the three common rows gives the strict sign.
+Thus $p,q_*$ are finite and distinct.
+
+\lead{Regularity of the inverse.}
+The determinant in \eqref{affine} is
+$(1-H)(L_0+L_1\lambda_R)-a_2\zeta_0/n\ne0$.
+Consider simultaneous vanishing of the two expressions
+\[
+ Q+(a_0+a_1y+a_2 x)/n,\qquad Q+(a_3+a_4y)/\nu .
+\]
+Indeed, multiplying their difference by $n\nu$ gives
+\[
+ [1234*]\big([34678]+[13467]y-x\nu\big)
+\]
+by expansion. This forces $x=([34678]+[13467]y)/\nu$.
+Both $x,Q$ would be independent of $\lambda_R$, so
+$L_1 x=[35678]+[13567]y$ by \eqref{affine}. This is impossible since
+$[13467]L_1-[13567]\nu=[13456][13678]\ne0$.
+Hence both endpoints are nonzero by their prescribed ratio.
+The slope of $R$ cannot vanish either. That would force the same
+last equation, fixing $x$ and then $Q$ independently of $H$, so both
+endpoints would vanish.
+
+If $Q=0$ or $x=0$, the second equation again fixes the other
+independently of $H$. This gives the same contradiction.
+Now $I$ in \eqref{response} recovers $h/q$ and all six chart entries
+are defined. The inverse identities recover all inputs. The rational
+change of six coordinates is therefore birational.
+
+\newpage
+\subsection{Degree sixty before naming the points}\label{degree}
+Order the double zeros. In the previous notation
+\[
+ \ell=\frac{Hj_0-v_0}{2(1-H)},\qquad
+ a^2=\ell^2+\frac{\lambda_L(j_0+2\ell)}{\gamma}.
+\]
+The right side for $a^2$ has a simple pole in the independent parameter
+$\gamma$. Choosing $a$ gives a genuine quadratic extension. Put
+$X=X_0$, $m=X_1-X_0$ temporarily. We have
+$\ell/a=X+m\xi$. The cubic equation \eqref{cubicEq} becomes
+\begin{equation}\label{movecubic}
+ \boxed{\quad W_G=g_i(\xi)=
+ \frac{\mathcal E_i(\xi)}{(X+m\xi)^2-1}.\quad}
+\end{equation}
+In particular the ordered tuple has independent coordinates
+$(X,m,\xi,W_R)$, by \eqref{signature} and \eqref{tuple} in one
+direction and the defining formulas in the other. The poles of
+$g_i$ are distinct generically and avoid the zeros $p,\infty$ of
+multiplicities one and two. Replacing $\xi$ by $W_G$ has degree three.
+
+The next change, from $(X,m,W_G,W_R)$ to $(v,\sigma,S_G,S_R)$,
+is birational by \eqref{theta}. These variables freely specify
+\[
+ (z-1)(z^2-S_G z+\sigma^2)(z^2-S_R z+\sigma^2).
+\]
+Substitute $z=X'/v$, multiply by $v^5$ and add the unique multiple
+of $(X')^2(X'-1)$ which erases the cubic coefficient. This gives
+$\mathcal Q(X')$ in \eqref{reciprocal}. Equivalently the new numerator
+comes from the physical poles by choosing a translation of the
+reciprocal map. Both pairs are simple and distinct, generically
+avoiding $0,1,Z,\infty$, by independence. The same coordinates
+give two distinct double zeros and a separate simple zero, since
+the change from the moving coordinate via $D/N$ to $z$ is projective.
+
+Conversely, the four coefficients recover these data up to the
+choices in \eqref{five} and \eqref{theta}. They are thus independent.
+There are five distinct roots generically, as seen at
+$(c_0,c_1,c_4)=(1,0,0)$, and the pair-sum equation has discriminant
+of nonzero slope in $c_2$. Equivalently its roots $S$ obey
+\begin{equation}\label{yline}
+ c_2=v^2\{(v-1)(B-2K+S^2+BS)-vB(1-K)\}.
+\end{equation}
+All five roots give both signs and both labelings. These twenty
+inversions are regular generically by the formulas and independence.
+A proper closed set of the four free coordinates cannot dominate the
+coefficient space. This proves degree sixty over the coefficients.
+
+\lead{Consequence for scalar readings.}
+After verifying the order issue in Section~\ref{pairproof} this gives
+the following bound on the unordered problem.
+\begin{cor} % Corollary 6, PDF page 13
+\label{minimum}
+Even with the shift supplied, adjoining any two rational scalar
+measurements of the plane to the source profile leaves either a
+positive-dimensional fiber or a generic degree divisible by sixty.
+\end{cor}
+\begin{proof}
+If the six readings have full dimension, the two scalars are algebraically
+independent over the profile field and hence over the finite tuple
+extension. Adjoining them preserves its degree. Take degrees up to
+the plane field. In smaller dimension the fiber has positive dimension.
+\end{proof}
+The bound is sharp by taking $y,w$. Three calibrated marks suffice
+at any ordinary mixed placement, even with their order and the
+observing shifts forgotten, by Sections~\ref{mixed}--\ref{rigid}.
+
+\newpage
+\section{The distinguished pair and its complement}\label{pairproof}
+At $(c_0,c_1,c_2,c_4)=(13,14,4,5)$ modulo 17, differentiation of
+\eqref{reciprocal} gives the eight distinct points
+$\infty,0,2,4,6,8,14,16$. Use representatives $(x,1)$ and $(1,0)$.
+For each pair $a,b$ in list order take the sextic
+$\prod_{r\ne a,b}\det(a+tb,r)$. The homogeneous resultants in
+\eqref{pair}, in lexicographic order of index pairs, are
+\[
+\begin{array}{rrrrrrr}
+0&8&14&9&5&11&13\\
+3&16&16&2&12&4\\
+16&1&6&1&1\\
+2&5&5&7\\
+13&3&16\\
+8&6\\
+8
+\end{array}
+\]
+The first gcd is $t-1$. The high quadratic has degree two even
+when the other drops degree. The six simple roots lift simultaneously
+in the completed local ring of the coefficients at this sample by
+simple-root lifting. Thus every wrong resultant is nonzero generically,
+and the true pair has just one simple common root, since one exists
+by construction.
+
+It follows that the ordered profile has field $\CC(c_0,c_1,c_2,c_4)$.
+Reversal uses $X\mapsto1/X$ in \eqref{reciprocal} and sends
+\[
+ (c_0,c_1,c_2,c_4)\ \longmapsto\
+ (1/c_0,c_4/c_0,c_2/c_0,c_1/c_0).
+\]
+It acts nontrivially. An automorphism fixing the pair in order also
+fixes the recovered simple point, hence is trivial. The order therefore
+costs degree two on both sides. The unordered inverse still has
+sixty tuples.
+
+\lead{The other six points.}
+Fix the three coefficients other than $c_2$. The remaining points
+satisfy $c_2=F_*(X)$ with
+\begin{align*}
+ F_*&=2X^3+(c_4-3)X^2-2c_4X-2c_1/X+(c_1-3c_0)/X^2+2c_0/X^3,\\
+ X^4F_*'&=2(X-1)(3X^5+c_4X^4+c_1X+3c_0).
+\end{align*}
+The finite critical points of $F_*$ are simple generically, already
+at $(c_0,c_1,c_4)=(1,0,0)$. Equalities between critical values would
+persist upon differentiation in $c_4,c_1$. The chain terms vanish,
+so distinct points would have sum and reciprocal sum two, forcing
+both to equal 1. The six finite branches are therefore simple.
+Their transpositions generate $S_6$ even over the algebraic closure of
+the three fixed coefficients. Indeed finite loops generate, the cover
+is connected, and the graph of these transpositions is connected.
+
+\newpage
+\section{Five completions with an even sign condition}\label{signedfive}
+We work first over $\CC(c_0,c_1,c_4)$. Adjoin $s$ with $s^2=-c_0$
+and set $b_0=c_1/s$. Write $P(v)$ for the monic polynomial in
+\eqref{five}, obtained by dividing by $c_0$. For each root $v_i$ put
+\[
+ t_i=\frac{c_0+c_1v_i}{sv_i(c_4+v_i)}.
+\]
+The equation gives $t_i^2=v_i$. Substitution yields
+\begin{equation}\label{signs}
+ t_i^5+c_4 t_i^3-b_0t_i^2+s=0,\qquad
+ K_i=-s/t_i^5,\qquad \prod_i K_i=1.
+\end{equation}
+Conversely the five roots square to the five completions. Opposite roots
+would require both $t^2=-c_4$ and $s=b_0 t^2$.
+
+Vary $s$ with $b_0,c_4$ fixed and general. This is a connected
+degree-five polynomial cover. At $s=0$ one double root joins three
+simple nonzero roots. The conjugates of the resulting transposition
+make a graph with components of equal size. Since five is prime the
+graph is connected. Thus the action is $S_5$ already after this
+extension of the base.
+
+Choose $\sigma_i^2=K_i$ with product one. Set $s=\tau^2$ near zero.
+The two coalescing roots now have order one in $\tau$ and the
+others order zero. Their five $K_i$ therefore have orders
+$-3,-3,2,2,2$. A loop in $\tau$ fixes every completion and flips
+exactly two signs. Conjugation gives every pair flip. The product
+relation holds over the original field. Hence the group of signed
+completions is exactly $V_5\rtimes S_5=W(D_5)$.
+
+\subsection{Which cubics stay irreducible?}\label{quarticconst}
+Let $L$ split all five $v_i,\sigma_i$ over the three coefficients.
+Every irreducible cubic over $\CC(v,\sigma)$ stays irreducible over
+$L$. To see this, take $B$ as a free variable over $\CC(v,\sigma)$,
+using $c_0=-v^5K^2,\ c_1=v^4(K^2-BK),\ c_4=v(B-1)$.
+For any other completion put $v'=vr^2$. Up to a scalar, $P(vr^2)$
+is $(r^2-1)$ times the product of
+\[
+ r^4+r^3+Br^2+Kr+K
+\]
+and its reflection in $r=0$. The odd terms $r(r^2+K)$ recover $r$
+from $r^2$ on the first quartic. Its map
+$B=-r^2-r-K/r-K/r^2$ has four simple finite critical points since
+$K=r^3(2r+1)/(r+2)$ is separable of degree four.
+A shared value would give equal $(r+1)/r^2$ by differentiation in
+$K$, then equal $r^2+r$. Distinct roots would have sum $-1$ and
+product one, impossible as $K$ varies.
+
+The finite loops of the quartic
+generate $S_4$ even over algebraically closed constants, as in
+Section~\ref{pairproof}. Equivalently the quotient by finite inertia
+cannot be a nontrivial connected cover of the line branched only at
+infinity, by Riemann--Hurwitz. The splitting degree cannot increase
+over $\CC(v,\sigma)(B)$. Thus adjoining the quartic splitting field
+is disjoint from extending the constants, by equality of degrees.
+The remaining square roots have degree a power of two. Hence no
+irreducible cubic over those original constants acquires a root.
+
+\newpage
+\subsection{A geometric interpretation of the signs}\label{pencilgeom}
+The parity condition has a geometric meaning. At the five singular
+members of one pencil of quadrics, the two signs represent a choice of
+ruling. The pencil is defined by the observed profile and requires no
+external frame.
+
+\lead{The pencil.}
+We apply the trace construction for degree-four del Pezzo surfaces
+\cite[\S2, (3)]{ms} to the particular square classes $1/K_i$.
+On polynomials $r$ of degree at most four, let $r_i=r(v_i)$ and set
+\begin{equation}\label{forms}
+ Q_0^*(r)=\sum_i\frac{r_i^2}{K_iP'(v_i)},\qquad
+ Q_1^*(r)=\sum_i\frac{v_i r_i^2}{K_iP'(v_i)} .
+\end{equation}
+The coefficients are symmetric in the roots in the power basis.
+The base intersection is smooth since dependent gradients would
+force support in a single coordinate. The singular forms are
+$Q_1^*-v_iQ_0^*$, each of rank four. Modulo the radical in the
+basis $1,X,X^2,X^3$ their determinants are
+\[
+ \prod_{\substack{j<l\\ j,l\ne i}}(v_l-v_j)^2
+ \prod_{j\ne i}\frac{v_j-v_i}{K_jP'(v_j)}
+ =\frac1{\prod_{j\ne i}K_j}=K_i .
+\]
+
+For a quotient matrix $G$ let $(\mathcal J_G u)\wedge w
+=(\wedge^2G)(u,w)\,{\rm vol}$ on bivectors, using this basis volume.
+In a diagonal basis $\mathcal J_G^2=\det G$ and the formula is
+basis-covariant with its stated volume. On decomposable bivectors it
+takes a plane to its orthogonal complement. Maximal isotropic planes
+are eigenlines with the two eigenvalues distinguishing the two rulings.
+Indeed on a split quadric $\det M=0$ in two-by-two matrices, lines
+fix the left or right rank-one factor. Transposition has determinant
+$-1$ and exchanges the eigenvalues.
+
+\lead{Sixteen simultaneous sign choices.}
+Each system $\sigma_i^2=K_i,\ \prod_i\sigma_i=1$ gives a line
+$r_i=\sigma_i(A+Bv_i)$ on the surface. Indeed
+$\sum_i v_i^j/P'(v_i)=0$ for $0\le j\le3$ by Lagrange interpolation.
+These sixteen lines are distinct. Two sign systems agree in at
+least three entries after an optional common negation. A shared
+point then forces the two linear polynomials to agree, and they must
+vanish wherever the signs differ. A nonzero linear polynomial has at
+most one zero. Thus distinct lines meet exactly when the original
+product-one systems differ at four entries, giving five neighbors
+per line.
+
+\medskip\noindent\includegraphics[width=\linewidth]{signs.pdf}
+\notefig{4}{Edges denote intersection. From one chosen line $L$, index
+a neighbor by the one unchanged sign. Each of the ten remaining lines
+changes exactly two signs and meets those two neighbors. Among these
+ten lines, disjoint pairs meet, giving the Petersen graph.}
+
+\newpage
+\subsection{Reversing the order and distinguishing the labels}
+
+Let $D_v=\prod_i v_i$. For $v_i'=1/v_i,\ K_i'=1/K_i$, use the
+involution $r_i'=r_i/(K_i v_i)$. Since
+$P_{\rm rev}'(1/v_i)=P'(v_i)/(v_i^3 D_v)$ the forms exchange up to
+$D_v$. The singular form scales by $-D_v/v_i$. On its quotient the
+determinant of the change is
+\[
+ \prod_{\substack{j<l\\j,l\ne i}}
+ \frac{v_l-v_j}{1/v_l-1/v_j}\prod_{j\ne i}(K_jv_j)^{-1}
+ = K_i(D_v/v_i)^2 .
+\]
+Each eigenvalue scales by the squared form multiplier divided by this
+determinant. Thus $\sigma_i$ goes to $1/\sigma_i$, exactly as in
+\eqref{theta}. The pencil and rulings descend with the signed choices.
+In the line formula the change simply exchanges $A,B$.
+
+\lead{Two orders of the pole pairs.}
+Now vary $c_2$ over the field $L$ of Section~\ref{quarticconst}. The
+discriminant of the pair-sum equation in $S$ has slope
+$4/(v^2(v-1))$ by \eqref{yline}. Its zero at completion $i$ is
+\[
+ b_i=v^2\{(v-1)(B-2K-B^2/4)-vB(1-K)\}.
+\]
+The five $b_i$ are distinct and avoid the six finite branch values of
+$F_*$ in Section~\ref{pairproof}. Indeed at $(c_0,c_1,c_4)=(1,0,0)$,
+$P(v)=v^5+1$, $B=K=1$ and $b_i=5v^2(1-v)/4$. The value $5/2$
+at $v=-1$ occurs only there. The other roots are primitive tenth roots
+and satisfy no cubic over the rationals. The six branch values are
+$-2$ and $5v^2(v-1)$ at those five roots, all different from $5/2$
+by the same test. No denominator vanishes here. The $S_5$ action
+is transitive both on completions and on distinct ordered pairs,
+so these two nonidentities suffice generically.
+
+A loop about $b_i$ exchanges just those two labels, fixing the
+six critical names. Conversely the critical transpositions at the
+six finite branch values act without moving any labels. We therefore
+have $D_5^*\times S_6$ on these data over the ordered coefficients.
+All five label flips are available individually.
+
+\lead{Orders within a pair.}
+The polynomial $z^2-Sz+K$ has a double root at $S=2\sigma$ for
+either sign. The ten corresponding $c_2$ values are distinct. At the
+same completion this follows from the term $BS$ in \eqref{yline}.
+Between two completions, reverse the first sign together with an
+unused third one to break a proposed equality. The ten form a single
+orbit, so they miss both invariant sets of sizes five and six above.
+The label extension is unramified there. A small loop upstairs exchanges
+just the two roots of the chosen pair among these pairs. It may move
+cubic roots. We next separate that action.
+
+\newpage
+\section{Moving branch values recover the frame function}\label{critical}
+The last stage is the cubic \eqref{movecubic}. Fix a signed completion
+and allow $X=X_0$ and $m=X_1-X_0$ to vary. These are independent
+coordinates for $\CC(v,\sigma)$. Put $z=\xi$, $A=X+mz$ for this
+calculation. The critical points over nonzero values satisfy
+\begin{equation}\label{criticalcubic}
+ (p-q_*)(A^2-1)-2mA(z-p)(z-q_*)=0 .
+\end{equation}
+It is primitive and linear in $m$ in the independent variables
+$A,z,m$, hence irreducible. Substitution $A=X+mz$ preserves this
+property. The result has degree three in $z$. The three roots are
+simple generically and away from poles and zeros. Their values
+are distinct since a cubic fiber cannot contain two double points.
+They form an irreducible triple, even over $L$ by
+Section~\ref{quarticconst}.
+
+\lead{A recovery formula.}
+Take one of these critical values $w_c$ as an algebraic function of
+$X,m$. Derivations extend uniquely in characteristic zero. The
+derivative through the critical point vanishes, so
+\begin{equation}\label{derivative}
+ \boxed{z=\frac{\partial_m w_c}{\partial_X w_c}},\qquad
+ \mathcal E_i(z)=w_c\big((X+mz)^2-1\big).
+\end{equation}
+Indeed $\partial_X w_c=-2A\mathcal E_i(z)/(A^2-1)^2\ne0$
+generically. The recovered argument is nonconstant by
+\eqref{criticalcubic}. Even one common nonzero critical value
+as a moving function forces the two frame functions to agree.
+
+\lead{Opposite signs.}
+Changing $\sigma$ to $-\sigma$ replaces $X,X+m$ by
+$1/X,1/(X+m)$. Keeping $S$ sends $w_c$ to $-1-w_c$.
+If the resulting triples shared an entry they would agree as sets by
+irreducibility. Let $m\to0$ with $X$ general. In the variable $A$
+the map is
+\[
+ k\frac{A-(X+mp)}{(A-(X+mq_*))(A^2-1)} .
+\]
+The critical points approach $0,X,X$. At the last two, $A-X$ has
+order $m^{1/2}$, since the lowest terms in the critical equation are
+$(p-q_*)m(X^2-1)-2X(A-X)^2$. The limiting values are
+\[
+ -k,\qquad k/(X^2-1),\qquad k/(X^2-1).
+\]
+If the other multiplier is $k'$, the simple limits require $k'=1-k$.
+The double ones require
+$k'/(X^{-2}-1)=-1-k/(X^2-1)$ identically. This gives $k'=k=1$,
+a contradiction.
+
+\newpage
+\subsection{Separating all the cubic permutations}\label{separation}
+Each sign, completion and distinct frame function gives three values
+$S=2\sigma+4\sigma w_c$. At one completion they are all distinct by
+the preceding tests. Passing to $c_2$ by \eqref{yline} can identify
+two different $S$ only if they sum to $-B$. This is impossible since
+$B$ is independent of $v,\sigma$ and the two values are algebraic
+over $\CC(v,\sigma)$. The triples in $c_2$ are still irreducible over
+$L$, as their three entries remain distinct. In particular they miss
+all the $L$-rational values, including the five label and ten pole
+collisions.
+
+If triples from different completions shared an entry, irreducibility
+over $L$ would identify the two sets. Flip the first sign together
+with a third unused sign. This would identify triples at opposite
+signs of the first completion, which we just excluded. Also, the six
+finite branch values of $F_*$ miss every triple. Otherwise that
+invariant set would contain an entire triple and, by reversal of a
+sign, a second disjoint triple. Yet the set already contains the
+$L$-rational value $F_*(1)$.
+
+\lead{One transposition at a time.}
+Adjoin the five completions, their square roots and their pair labels.
+Over $L(S)$ the chosen cubic is irreducible by the degree of
+\eqref{movecubic}. Indeed $c_2$ is quadratic in $S$ and $W_G$ is
+affine in $S$. The labels at the other four completions give an
+extension of degree a power of two. Thus every cubic still has
+transitive group over this common field.
+
+Over one of the three chosen branch values of $c_2$, take a place
+with the corresponding $S$ as the $G$ label. The map from $S$ to
+$c_2$ is unramified here. Neither the other root $-B-S$ nor any
+argument of another distinct triple is a branch input. This also
+excludes their shared zero value, which would impose a pole
+collision. A loop there interchanges just two roots of the one
+cubic, with the same action on its copies for equal frame functions.
+It fixes every critical order and every pole order.
+
+Conjugate by a label exchange to reach the other label. Conjugating
+within a transitive action on the three roots gives every transposition
+in that factor. We may use transitivity before imposing any orders on
+critical or pole points, since the subgroup fixing all these orders
+is normal. The isolated permutations stay isolated. We have therefore
+produced all the individual $S_3$ factors even with these orders fixed.
+This proves independence despite the common branching at $W_G=0$.
+
+The upper bound is the action on nested choices. Equal frame functions
+give literally the same cubic in $z$. All kernels have their full
+allowed sizes, so the group over the ordered coefficients fills the
+semidirect product in Theorem~\ref{sixty}. If orders within pole
+pairs are desired the normal subgroup acquires $C_2^{10}$ as a direct
+factor, with the ten coordinates permuted by completion and pair.
+
+\lead{An exact example of separation.}
+As a check, choose $t_i=4,15,24,-40,-3$ in \eqref{signs}. Their
+polynomial is $t^5-1213t^3+15588t^2-172800$.
+Vary $c_2$. For a fixed start and completion, take the union of the
+two triples of nonzero branch values in $c_2$, one triple for each
+sign. This gives a sextic. For each of the two frames on the next
+page all forty sextics are squarefree. Among the forty, the only
+shared factors are the five entire sextics for starts 0 and 7 at the
+first frame. All avoid the critical, label and pole collisions. This
+is an illustrative specialization. The derivative argument proves
+separation for every pair of distinct frame functions.
+
+\newpage
+\subsection{Descent and comparison across starts}\label{descent}
+Reversing the two distinguished points inverts $v,Z,\sigma$, sends
+$K$ to $1/K$, $S$ to $S/K$, and negates $X_0,X_1$. Both $W_G,W_R$
+and the coordinate $\xi$ are unchanged. In \eqref{tuple} the sign
+of $a$ reverses and $\ell$ is fixed. Thus reordering identifies the
+same sixty surfaces. The square roots with product one still have
+product one after inversion. The pole labels correspond by inversion
+as well. The unordered group on the surfaces cannot grow beyond the
+upper bound already attained.
+
+Including the critical names adds an independent $C_2\times S_6$.
+Indeed the ordered calculation attained the product with $S_6$ and
+reversing the two distinguished points acts on a separate two-element
+set. This proves the group assertion of Theorem~\ref{sixty}.
+
+\lead{Which functions agree?}
+The table gives $(k,p,q_*)$ of \eqref{signature} on the two moment
+frames with abscissae $1,\ldots,7,M_*$. It follows directly from
+five-row determinants.
+\begin{center}\small
+\begin{tabular}{@{}rll@{}}
+\toprule
+Start & $M_*=8$ & $M_*=9$\\\midrule
+0 & $(64,5/2,-38)$ & $(56,16/7,-32)$\\
+1 & $(32,1,-14)$ & $(22,10/11,-10)$\\
+2 & $(64/7,1/2,-34/7)$ & $(155/14,15/31,-45/7)$\\
+3 & $(256,3/8,-234)$ & $(156,8/13,-134)$\\
+4 & $(192/7,7/2,-38/7)$ & $(57/2,64/19,-13/2)$\\
+5 & $(96,1,-74)$ & $(58,20/29,-44)$\\
+6 & $(64/7,5/14,-38/7)$ & $(10,25/64,-95/16)$\\
+7 & $(64,5/2,-38)$ & $(64,5/2,-38)$\\\bottomrule
+\end{tabular}
+\end{center}
+The first column gives seven different functions. The second proves
+that all eight differ on a general known frame.
+
+\begin{cor} % Corollary 7, PDF page 20
+\label{transfer}
+Given a tuple or a plane producing it, a tuple for the same profile
+at another specified start can be chosen rationally exactly for equal
+frame functions. That choice is unique.
+\end{cor}
+\begin{proof}
+The stabilizer of the first letter fixes no letter on the second list
+when the triple factors are independent. For equal functions it fixes
+exactly the corresponding letter. Passing from the tuple to the plane
+adjoins two free variables and preserves this stabilizer.
+\end{proof}
+\noindent The correspondence keeps $X_0,X_1,\xi,W_R$.
+For the tie of starts 0 and 7 one obtains $u_7=3u_0/7$ by equating
+the two functions $\xi_0(u_0),\xi_7(u_7)$.
+In either direction write $\kappa=v'_0/v_0,\ \eta=\lambda'_L/\lambda_L$.
+Then $j'_0=\kappa j_0$, and
+\[
+ H'=H,\qquad\lambda'_R=\eta\lambda_R,\qquad
+ \gamma'=(\eta/\kappa)\gamma .
+\]
+
+\newpage
+\section{Which choices can remain together?}\label{blocks}
+A block of a permutation group is a subset whose translates are
+equal or disjoint. Fix a letter in the sixty-sheet inverse. We call
+it the native tuple when it comes from the generating plane. Its
+\emph{mates} are the other two roots of the same cubic.
+
+\begin{prop} % Proposition 8, PDF page 21
+\label{orbits}
+The stabilizer orbits on the sixty tuples have sizes
+$1,2,3,3,3,48$. Every nonsingleton block through the native tuple
+contains both mates. The intermediate fields from the source profile
+to one tuple have degrees over the profile
+\[
+ 1,\quad 5,\quad 10\ \text{(three fields)},\quad 20,\quad 60 .
+\]
+All but the indicated three are unique.
+\end{prop}
+\begin{proof}
+Inside a triple the group is $S_3$. A block meeting a second triple
+contains the first in full, because every permutation inside the first
+fixes the outside point. The same holds for each triple met. Among
+the twenty triples, translations at one completion can act independently
+of a second. For a sign change use a third completion for compensation.
+So a block meeting two completions includes both in full and projects
+to a block of $S_5$, hence the whole set.
+
+Inside one completion the regular four-group has exactly the subgroup
+blocks. Its three subgroups of order two record one of the two bits or
+their sum in compatible coordinates. This gives the list by
+Galois correspondence, since intermediate subgroups containing a
+point stabilizer correspond to blocks through that point
+\cite[Prop.~2.6]{alr}. With the native point fixed, its two mates
+are interchangeable. The other three triples at that completion
+each remain in place and have full internal action. At the remaining
+four completions all 48 letters can be exchanged transitively.
+\end{proof}
+
+\medskip\noindent\includegraphics[width=\linewidth]{orbits.pdf}
+\notefig{5}{The six orbits of a point stabilizer. Each group of three
+points is a cubic. At the native completion the two mates move together.
+For the other four completions all 48 points lie in a single orbit.}
+
+\lead{What this buys.}
+Over the field of the given plane the two free coordinates in
+\eqref{surf} do not change the tuple stabilizer. Thus the two mates
+define a genuine quadratic extension. No other tuple except the
+native one and its two mates is defined over this quadratic field.
+
+\newpage
+\subsection{One alternative root tests sixty possibilities}\label{rank}
+Let $\mathbb F=\CC(\Gr(3,5))$ be the plane field. Write
+$R_i\subset T_i\subset\mathbb F$ for the profile and tuple fields at
+start $i$. Let $B$ be the field of the supplied observations at
+specified starts. Work in an algebraic closure of $\mathbb F$.
+
+\hypertarget{matches}{}
+\begin{matching}
+Let $G_i,G_j$ act transitively on finite lists with native letters
+$x_i,x_j$. On each side suppose every nonsingleton block through
+the native letter contains its two mates, the unique size-two orbit
+of its stabilizer. Let $H\le\Gamma\le G_i\times G_j$ with $H$
+projecting onto both native stabilizers. Suppose the $\Gamma$-orbit
+of $(x_i,x_j)$ excludes a mate on each side with the opposite
+letter fixed. Then the orbit is a singleton unless the two mate
+pairs are isomorphic as $H$-sets.
+\end{matching}
+\begin{proof}
+The orbit of a letter under a subgroup containing its stabilizer
+is a block. Indeed $ghx=h'x$ for subgroup elements $h,h'$ puts
+$(h')^{-1}gh$ in the stabilizer, hence $g$ in the subgroup.
+Apply this to each projection of $\Gamma$, then to the projection
+of the subgroup fixing the opposite letter. All contain the
+respective image of $H$. The latter two blocks must be singletons
+by the exclusions. Thus no row or column repeats, by transitivity
+on the orbit. A nonsingleton orbit would give an equivariant
+bijection of two nonsingleton blocks. Their unique size-two
+$H$-orbits must correspond.
+\end{proof}
+
+\hypertarget{casepicture}{}\par\noindent\includegraphics[width=\linewidth]{matching.pdf}
+\notefig{6}{A second entry in the native row or column forces both
+mates. A matching would identify the two actions on the mates.}
+
+\lead{Two sources.}
+Put $B=R_i R_j$. Take $G_i,G_j$ from Theorem~\ref{sixty} and
+$\Gamma,H$ the joint images of automorphisms over $B,\mathbb F$
+respectively. Pure transcendence of $\mathbb F$ over either
+tuple field gives both stabilizers, even if $\mathbb F/B$ has
+positive transcendence degree. Proposition~\ref{orbits} supplies
+the blocks. The tests in Section~\ref{mixed} exclude the one-sided
+changes. Isomorphic mate pairs have the same kernel of the
+action over $\mathbb F$, hence the same quadratic field.
+Lemma~\ref{indep} and Section~\ref{frames} exclude this.
+By separability both tuples descend to $B$.
+
+\lead{One source and three wall marks.}
+Take $B$ generated by a source and the unordered numerical triple.
+The field $B'$ with the marks named is a normal splitting extension
+inside $\mathbb F$. Exclude one mate with the actual ordered marks.
+Then the tuple cannot move over $B'$ by the same block argument.
+If it moved over $B$, one of its conjugates would be a mate, and
+normality would put that mate in $B'\subset\mathbb F$. This contradicts
+the quadratic degree. Thus the tuple descends even before the marks
+are ordered. Now test the six orders on this tuple.
+
+At the same start the ordered marks give $u=e/f$ directly and
+exclude the two other cubic roots, since \eqref{signature} is invertible.
+The argument for unordered marks is unchanged.
+
+\newpage
+\section{Eight different quadratic extensions}\label{quadratic}
+Write $A_0=a^2$ for the square in Section~\ref{degree}, distinct
+from the wall scale $A$. In a native tuple set
+\[
+ c=j_0+\ell,\quad b=v_0-j_0,\quad z_0=\frac{j_0}{j_0-v_0},\qquad
+ W_G=\frac{A_0}{A_0-\ell^2}\frac{\lambda_L}{\lambda_G-\lambda_L}.
+\]
+Equation \eqref{movecubic} is equivalent to
+\begin{equation}\label{mate}
+ W_G(z-q_*)\big((c+bz)^2-A_0\big)-k A_0(z-p)=0 .
+\end{equation}
+All coefficients belong to $\mathbb F$. Divide by $z-z_0$ and let
+$\Delta_i$ be the discriminant of the remaining quadratic. Its splitting
+field is $\mathbb F(\sqrt{\Delta_i})$.
+
+\begin{lemma} % Lemma 9, PDF page 23
+\label{indep}
+For the consecutive moment frame the eight square classes of the
+$\Delta_i$ in $\mathbb F$ are independent.
+\end{lemma}
+\begin{proof}
+Take two planes, each given in start zero by
+\begin{equation}\label{witness}
+ (q,h,T,d,e,f)=(2,h,-1,-3,4,5),\qquad h=6,7 .
+\end{equation}
+Transform the same planes into each of the eight charts using the
+ratios in Section~\ref{real}, converting the signs of $T,d$ back.
+All $r_i=\Delta_i(6)/\Delta_i(7)$ are finite and nonzero, with unit
+numerators and denominators at the primes below. Each row records
+one for a nonsquare and zero for a square, in start order $0,\ldots,7$.
+\begin{center}
+\begin{tabular}{@{}rc@{\qquad}rc@{}}
+\toprule
+Prime & Bits & Prime & Bits\\\midrule
+41 & \texttt{00001010} & 139 & \texttt{01001010}\\
+61 & \texttt{11000010} & 149 & \texttt{11010111}\\
+109& \texttt{10011010} & 157 & \texttt{11000000}\\
+131& \texttt{10111010} & 193 & \texttt{01100110}\\\bottomrule
+\end{tabular}
+\end{center}
+These rows have rank eight over $\mathbb F_2$. No nonempty product of
+the $r_i$ can be a rational square.
+
+If a product of the $\Delta_i$ were a square over the complex
+function field, it would be a rational constant times a square over
+the rational function field defined over $\mathbb Q$. Indeed distinct
+rational irreducibles stay relatively prime and are geometrically
+squarefree in characteristic zero. Factor numerator and denominator
+to see that each exponent is even. At each evaluation point this
+square root after removing the constant must be a unit as well, by
+normality of the local ring. The constant cancels in the ratio.
+This contradicts the table.
+\end{proof}
+Only distinctness is needed to rule out a matching. Section~\ref{frames}
+extends independence to a general known frame.
+
+\newpage
+\subsection{A rational point on the quadratic cover}\label{make}
+To change the tuple at $i$, put $(2,h,-1,-3,4,5)$ in the chart
+at \emph{that} start. As $h$ varies, $\ell,j_0,v_0,z_0$ stay fixed
+and $A_0-\ell^2$ is proportional to $1/h$. Prescribe $u'=2$ and
+put $z_2=\xi_i(2)$. Since $c+bz_0=\ell$, requiring the same $W_G$
+at $z_0,z_2$ gives
+\begin{equation}\label{prescribe}
+ A_*=\frac{\mathcal E_i(z_0)(c+bz_2)^2-\mathcal E_i(z_2)\ell^2}
+ {\mathcal E_i(z_0)-\mathcal E_i(z_2)},\qquad
+ h=\frac{A_0|_{h=1}-\ell^2}{A_*-\ell^2}.
+\end{equation}
+Now $A_0=A_*$. For each of the eight starts the leading coefficient,
+residual discriminant and value of the residual quadratic at $z_0$ are
+nonzero. All denominators used here are units at the samples.
+Dividing the quadratic by its leading coefficient gives a monic
+irreducible equation over the function field. Over a localized chart
+ring the quotient embeds in that field extension by monic division.
+Thus one nonzero evaluation on this cover excludes an identity on
+either conjugate.
+
+\lead{Carrying the tuple.}
+With primes indicating the data at $u'=2$, put
+\[
+ \kappa=\frac{j_0'-v_0'}{j_0-v_0},\quad
+ \ell'=\kappa(j_0+\ell)-j_0',\qquad A_0'=\kappa^2 A_* .
+\]
+Indeed scaling $a$ by $\kappa$ keeps $X_0,X_1$ fixed. Equation
+\eqref{prescribe} keeps $W_G$ fixed. Keep $W_R$ also, and use
+\eqref{tuple} to get $H',\lambda_R',\gamma'$ without extracting any
+square root. The actual quintics are proportional upon replacing the
+moving coordinate $w$ by $(\nu/n)(n'/\nu')w$, as one can check by
+substitution in \eqref{response} and the formula after \eqref{surf}.
+
+\medskip\noindent\includegraphics[width=\linewidth]{mate.pdf}
+\notefig{7}{One horizontal level at start 4. We plot the right side of
+\eqref{movecubic} in the form
+$A_*\mathcal E_4(z)/((c+bz)^2-A_*)$, with different scales on the
+two panels. The native root is 8. Prescribing $u'=2$ places a mate at
+$76/11$. The other one is $-115867/7700$.}
+
+\newpage
+\section{Testing incidence without enumerating tuples}\label{mixed}
+Start with a candidate tuple at $i$. Put
+$P=(n+\nu w)^2,\ J_*=\gamma(l+\delta w)(nH+\nu w)$ in \eqref{surf}
+and write
+\[
+ p(U,V)=\det(a_*+yZ_1,\ B_*+wZ_6,\ P D_*+J_* Z_3,\ U,V).
+\]
+Every bracket has bidegree at most $(1,3)$ in $y,w$.
+
+\lead{Two sources.}
+Use primes for the second tuple and the local labels in the other
+chart. Three necessary equations are
+\[
+ p(Z'_1,a'_*)=p(B'_*,Z'_6)=p(D'_*,Z'_3)=0.
+\]
+Indeed the second version of \eqref{surf} has a row in each of
+these three spans. This test discards the constraint linking the
+moving coefficients on the second side.
+
+\lead{A source and three ordered wall marks.}
+Put $W'=Z'_1+e' Z'_7+f' Z'_8$ and let $e_1,e_5$ denote the first
+and last standard basis vectors of the ambient five-space, fixed
+independently of the shifts. We impose
+\[
+ p(W',e_1)=p(W',e_5)=p(Z'_1+d'Z'_7,Z'_6)=0 .
+\]
+The first two hold since $W'$ belongs to the plane. We omit the
+wall scale. We will take care of relative shift five separately
+and always order source pairs at separation three or five so that
+their directed difference is five.
+
+\lead{The two sextics.}
+For the remaining distinct shifts write the three equations as
+$a_k(w)+y b_k(w)=0$ and form $m_{jk}=a_jb_k-a_kb_j$.
+The polynomials
+\begin{equation}\label{sextics}
+ m_{12}+2m_{13}+3m_{23},\qquad
+ m_{12}+5m_{13}+7m_{23}
+\end{equation}
+must both vanish. In every use of this test the two polynomials
+have degree six at the samples specified below. In false cases their
+gcd is one. In true cases it is $w-T/d$, and some $b_k$ is nonzero
+at this root.
+
+Nonzero resultants persist generically. On the native locus a nonzero
+first subresultant gives the upper bound one for the gcd degree.
+Full degrees avoid losses at infinity. The generating plane supplies
+the common root, and the nonzero $b_k$ determines $y$. Thus necessary
+conditions suffice. The second calculation interpolates the three
+minors from seven values and checks their common gcd.
+
+For native comparisons we use \eqref{witness} with $h=6$ throughout.
+For an alternative at start $i$ we use \eqref{prescribe} there and
+transform the resulting plane to the other chart. We test one mate
+in each direction for sources, and one with the actual ordered
+marks for a mixed observation.
+
+\newpage
+\subsection{The four-space and the exceptional direction}\label{fivecase}
+At directed shift five the other flag starts at current position 6.
+Its positions $1,6,7,8$ become $6,3,4,5$. Recall
+$E_*=\langle Z_3,Z_4,Z_5,Z_6\rangle$ from Lemma~\ref{hidden}.
+At a generic plane,
+\begin{equation}\label{forget}
+ Y\cap E_*=\langle B_*+wZ_6,\ D_*+I(w)Z_3\rangle .
+\end{equation}
+Indeed the first row of \eqref{surf} lies outside $E_*$.
+Use coordinates $[a,b,c,d]$ in the basis $(B_*,Z_6,D_*,Z_3)$
+of $E_*$. Its determinant completed by $Z_1$ is nonzero in our tests.
+
+\begin{center}
+\begin{tabular}{@{}lll@{}}
+\toprule
+Second input & $P_*$ & $R_*$\\\midrule
+Source tuple & $B'_*$ & $a'_*$\\
+Wall marks & $Z_6+d' Z_4$ & $Z_6+e' Z_4+f' Z_5$\\\bottomrule
+\end{tabular}
+\end{center}
+In both rows $P_*$ plus a multiple of $Z_3$ lies in $Y$, as does
+$R_*$ plus a multiple of $Z_6$. Hence
+\begin{equation}\label{exception}
+ w=\frac{b(P_*)}{a(P_*)},\qquad d(R_*)=I(w)c(R_*) .
+\end{equation}
+All denominators are nonzero in the tests. Every false case violates
+the second identity. In native two-source cases $p(D'_*,Z'_3)=0$
+has a nonzero coefficient of $y$, giving the plane.
+
+The exclusion of planes contained in $E_*$ matters. For example
+applying \eqref{sextics} at the mate sample $i=0,j=5$ leaves a
+spurious cubic for each type of second observation. At $y=-7/5$
+the whole plane lies in $E_*$. A conjugate of the generic plane
+still has a two-dimensional intersection, so it must pass
+\eqref{exception}.
+
+For the wall input both $W_j=R_*$ and $V_j=P_*+T_jZ_3$
+are recovered from \eqref{forget} by intersecting with the fixed
+external triples. Thus the projected data for the correct choice
+recover five parameters. The remaining family is
+\begin{equation}\label{fourpencil}
+ Y(y)=\langle W_j,V_j,a_*+yZ_1\rangle .
+\end{equation}
+Varying $y$ preserves both the source profile and the three wall marks.
+The scale $A_j$ in \eqref{scale} is a rational function $g(y)/k(y)$ of
+degree at most four, since $T_j$ is fixed. Thus reinstating the scale
+has a different effect from the ordinary placements.
+
+\lead{Degree and branching.}
+For all eight starts the degrees of $g,k$ are four, the two polynomials
+are coprime and the binary discriminant
+\[
+ \operatorname{disc}_y\!\left(g(y)-z k(y)\right)
+\]
+is squarefree of degree six in $z$ at the rational witness in
+\eqref{witness} with $h=6$. Also $g$ has a double zero at $y=0$ with $k(0)\ne0$.
+These are open conditions with the indicated double factor forced by
+$p_{23}^2$ in the wall chart. Indeed at $y=0$ the last vector of
+\eqref{fourpencil} belongs to the span of wall positions 2 and 3.
+
+\newpage
+\subsection{The four sheets are genuine}
+There are six simple branch values and no hidden branching at infinity.
+A simple discriminant zero gives a single double point of the binary
+quartic fiber. Over the algebraic closure of the five-parameter base this
+is a connected degree-four map from a projective line. Over the complex
+numbers the small loops around the branch values generate its monodromy
+and act by transpositions. A transitive group generated by transpositions
+is symmetric, since the graph of the transpositions is connected.
+This gives geometric group $S_4$. The four points correspond to distinct
+planes, as the plane recovers $y=1/f_i$.
+
+\lead{Genus of the Galois closure.}
+For fixed general values of the five recovered parameters the smooth
+Galois closure has degree 24 and six branch values of inertia two.
+Riemann--Hurwitz gives $2g-2=24(-2+6/2)=24$, hence $g=13$.
+The sign quotient is a double cover of genus two. The three partitions
+into two pairs give a degree-three resolvent of genus one, since every
+transposition exchanges two partitions and fixes the third.
+
+\lead{Four real preimages.}
+At the common witness take $i=0,j=5$. The output scale on the pencil is
+\[
+ A_5(y)=\frac{1285625\,y^2(5y+16)(275y+64)}
+ {8(45y+8)(6428125y^3+28864400y^2+2949120y+262144)} .
+\]
+For $A_5=21175/56968$ the cleared equation, up to scale, is
+\[
+ (5y-1)(53411875y^3+131494000y^2+40140800y+1835008)=0 .
+\]
+The cubic changes sign on $(-3,-2)$, $(-3/10,-1/4)$ and
+$(-3/50,-1/20)$. The original rational point is $y=1/5$.
+In fact the source chart along the pencil is
+\[
+ \left(\frac{68}{35y+27},\frac{204}{35y+27},\frac{-17}{5y+16},
+ \frac{-51}{5y+16},\frac{4}{5y},\frac1y\right).
+\]
+At $\tau=d(y)t$ its quintic is the one at $y=1/5$ in the same $t$
+coordinate multiplied by $2(5y+16)/(25y+29)$. All four roots avoid
+the chart and measurement degeneracies by polynomial gcd. Thus the
+four real planes have identical observations.
+
+\smallskip
+\noindent\makebox[\linewidth]{\includegraphics[width=.94\linewidth]{quartic.pdf}}
+\notefig{8}{Two intervals of the same rational function. The horizontal
+line is the observed scale. The dashed vertical line on the right is the
+pole $y=-8/45$. Four real preimages of the scale do not imply four
+simultaneously positive physical charts.}
+
+\newpage
+\section{From the incidence tests to the inverse}\label{rigid}
+For specified starts, the following are the complete incidence
+counts. The middle column lists the number of geometric assignments
+in the direct enumeration. It is included to explain the reduction.
+The proof here uses the last two columns.
+\begin{center}\small
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+Observations & Assignments & Native tuples, all orders & One mate\\\midrule
+Two sources & 100,800 & 28 & 56\\
+Ordinary mixed & 17,280 & 288 & 48\\
+Offset five & 2,880 & 48 & 8\\
+Same start & 2,880 & 48 & by $u$\\\midrule
+Total & 123,840 & 412 & 112\\\bottomrule
+\end{tabular}
+\end{center}
+For each native source pair the sole surviving plane is the generating
+one. The 28 tests split into 20 by \eqref{sextics} and eight by
+\eqref{exception}. Of the 56 directed mate tests for two sources,
+40 and sixteen use these tests respectively. All fail. For the
+mixed tests the corresponding counts are 48 and eight. All fail
+as well. Section~\ref{rank} and Lemma~\ref{indep} now put the native
+tuples in the observation field, even with mark orders hidden.
+
+In every mixed list the native tuple accepts precisely the true
+mark order. Ordinary placements determine $w,y$. At offset five
+only $w$ is determined before the scale, with the four solutions
+above after restoring it. At the same start the order test is
+$e'/f'=u,\ 1/d'=x_0+x_1/f'$. This sets $y$ and $q$, hence
+$F=q\gamma/E_\infty$. The scale is already fixed and $w$ is free.
+
+\lead{Unknown placements.}
+If two image closures of the same kind agree, pulling the rational
+tuple inverses back to a generic plane gives a rational comparison
+over each source profile. By Corollary~\ref{transfer} its start is
+unchanged or transferred between 0 and 7. At \eqref{witness} with
+$h=6$ the resulting tests give
+\begin{center}\small
+\begin{tabular}{@{}lrrl@{}}
+\toprule
+Kind & True & False & Test\\\midrule
+Two sources & 28 & 13 & \eqref{sextics} or \eqref{exception}\\
+Ordinary mixed & 48 & 2,112 & \eqref{sextics}\\
+Offset five & 8 & 52 & \eqref{exception}\\
+Same start & 8 & 52 & Two mark equations\\\bottomrule
+\end{tabular}
+\end{center}
+Of the 2,229 false cases, $64\cdot5=320$ are incorrect orders at
+the native placement, already counted above. The remaining 1,909
+compare different placements.
+Among ordinary placements twelve have two possible receiving source
+starts, the rest one. Thus there are $(48+12)6\cdot6=2160$
+comparisons in that row. For source pairs twelve changes of one end
+and one exchange of both are possible. For an unordered input the
+inverse image under the swap quotient is the union of the two ordered
+images, so the same tests suffice.
+
+\newpage
+\lead{Separating the observation classes.}
+For ordinary, exceptional and same-start mixed observations the
+full image dimensions are six, six and five respectively. Dropping
+the scale gives six, five and five. Thus the full closures are
+distinguished. With only marks we compare within each specified
+class. Source and wall profile types were distinguished in
+Section~\ref{sourceparse}. This proves Theorems~\ref{main}
+and~\ref{mixedthm} for consecutive rows.
+
+\section{Changing the external frame}\label{frames}
+\begin{theorem} % Theorem 10, PDF page 29
+\label{variable}
+Theorems~\ref{main} and~\ref{mixedthm} hold for a general known
+ordered frame of eight rows in dimension five, including a relatively
+open dense subset of the strictly positive frames.
+\end{theorem}
+\begin{proof}
+The chart recurrences, affine equations, four-space lemma and
+degree bounds use the given rows as variables. The rational mate
+sample \eqref{prescribe} does too. Nonvanishing of all denominators,
+required determinants, subresultants and discriminants at the given
+witnesses persists on an open set of frames. This covers the wall
+tests as well as the quartic branching. In the comparison of placements
+even the tie of 0 and 7 disappears on a general frame by
+Section~\ref{descent}. The remaining tests with unchanged source
+start already occur in the table.
+
+We also need Lemma~\ref{indep} on each fixed general frame. For
+every nonempty product of the eight discriminants clear denominators
+in the six chart variables without cancelling under specialization.
+Write the result as $a/b$. A square rational function requires $ab$
+to be a square polynomial up to scalar over the algebraically closed
+coefficient field. Choose an even bound $2D$ for its total degree
+across frames. In the projective space of polynomials of degree at
+most $2D$ the square locus is closed, being the image of projective
+space of polynomials of degree at most $D$ under squaring. This
+includes drops of degree. At the original frame $ab$ is nonzero
+and outside this locus by the two evaluations in the lemma. Exclude
+the inverse images of these closed sets for all 255 products and
+the zero polynomials. This proves the claim.
+\end{proof}
+
+All statements use the given row representatives. The proof does
+not infer the frame from the observations. The single-profile group
+and the next real theorem apply on every strictly positive frame.
+The two-observation inverse may have special degeneracies there.
+
+\medskip
+\noindent\includegraphics[width=\linewidth]{translation.pdf}
+\notefig{9}{A different coincidence affects wall measurements.
+For the two placements starting at 3 in Section~\ref{deletions},
+the first scale uses seven abscissae. Shifting the start by one
+translates them all by one. Changing the last abscissa from 8 to 9
+breaks that translation.}
+
+\newpage
+\section{The positive real domain}\label{real}
+This section works for any eight real external rows with all increasing
+five-row minors positive. Cyclic shifts preserve that sign in rank five.
+Write $\mathcal U_i$ for the image of \eqref{chart} with
+$q,h,r=-T,k=-d,e,f$ all positive. Take the full chart before removing
+any special loci for the measurements.
+
+\begin{theorem} % Theorem 11, PDF page 30
+\label{atlas}
+The $\mathcal U_i$ are open six-cells. Only neighbors meet, each such
+overlap is an open six-cell, and there are no triple intersections.
+The union has the homotopy type of a circle.
+\end{theorem}
+
+\lead{The missing columns.}
+Orient $p_{ab}=-\det(U,V,W,Z_a,Z_b)$. The only nonzero ordered
+maximal minors of the coefficient matrix in \eqref{chart} are negative.
+Their negatives are
+\begin{center}\small
+\begin{tabular}{@{}ll@{\qquad}ll@{}}
+\toprule
+Triples&Values&Triples&Values\\\midrule
+$126,127,128$&$qr,q(e+k),qf$&$136,137,138$&$hr,h(e+k),hf$\\
+$167,168,178$&$re,rf,kf$&$267,268,278$&$qre,qrf,qkf$\\
+$367,368,378$&$hre,hrf,hkf$&&\\\bottomrule
+\end{tabular}
+\end{center}
+\noindent Expansion gives strictly positive consecutive brackets, including
+$p_{81}$, since a triple avoiding the given pair always occurs.
+Also $p_{35},p_{46}>0$ because the only intervening columns, 4 and 5,
+are missing. The inverse is
+\[
+ (q,h,r,k,e,f)=
+ \left(-\frac{p_{13}}{p_{23}},\frac{p_{12}}{p_{23}},
+ \frac{p_{17}}{p_{67}},-\frac{p_{16}}{p_{67}},
+ \frac{p_{81}}{p_{78}},\frac{p_{17}}{p_{78}}\right).
+\]
+Conversely positive ratios on this oriented open imply membership.
+They solve all three relations, and the expansion proves independence.
+Each chart requires negative two-step brackets starting at positions
+1 and 7. Shifts by 2, 3 and 4 contradict $p_{35}>0$, $p_{46}>0$ and
+$p_{35}>0$ respectively. Reversal excludes 5 and 6.
+
+\lead{The next chart.}
+The remaining tests there are $p_{24},p_{27}<0$, since
+$fp_{28}=p_{12}-e p_{27}$. Put $B_{abc}=[abc]$ as in Section~\ref{setup}.
+Expansion gives $p_{2j}=-B_{12j}+hB_{23j}$ and
+$B_{123},B_{124},B_{234}<0<B_{127}$. Thus with $x=1/h$ the interval is
+\[
+ \max(0,L_*)<x<H_*,\qquad L_*=\frac{B_{237}}{B_{127}},
+ \qquad H_*=\frac{B_{234}}{B_{124}}>0 .
+\]
+The Pl\"ucker relation modulo $V,W$ with row 2 fixed gives
+\[
+ (H_*-L_*)B_{124}B_{127}=-B_{123} B_{247},\qquad
+ B_{247}=-f[12478]+r[12467]+rf[24678].
+\]
+Hence one chooses $q,k,e,f$ freely positive, then
+$0<r<f[12478]/([12467]+f[24678])$, then $x$ in the displayed interval.
+This is an open six-cell. The nerve of this good cover is the
+eight-cycle, proving Theorem~\ref{atlas}.
+
+\newpage
+\subsection{Winding with regular marked evaluations}
+Normalize the brackets by one positive global consecutive bracket.
+With indices inside each shift and $b_+=\max(b,0)$ put
+\[
+ a_i=(-p_{13})_+(-p_{16})_+(p_{17})_+,\qquad
+ z_*=\sum_{i=0}^7 a_i\exp(2\pi\st i/8),\qquad
+ \rho=z_*/|z_*| .
+\]
+The supports are a vertex or an edge of the octagon, so $z_*\ne0$.
+Join successive overlap points inside each intervening chart. There
+$\arg\rho$ lifts within one step of that vertex angle. Consecutive
+lifts agree on the intervening edge and gain $2\pi$ after eight steps.
+This loop is a generator.
+
+One can require regularity of the ordered marked evaluations along
+each segment. Take $K_*$ to be the maximum over all shifts of
+\[
+ \frac{[12567]+[12568]}{[12578]},\quad
+ \frac{[13567]+[13568]}{[13578]},\qquad
+ \eta_*=\frac1{100(1+K_*)}.
+\]
+Use the logarithmically convex domains $0<e<f<1$, $0<k<1/4$,
+$0<r<\eta_* ke$, $q,h>0$. The determinant table gives $0<A<1$,
+$R>L>0$, $L/G\le K_*$ and hence $0<M<e/100$. For $a=-k,e,f$
+and $v=-k,e,f,r,0,1$ the two terms of
+\[
+ M(1-A)a(1+a+v+Aav)-(1+a)^2(1+v)^2
+\]
+have magnitudes at most $4M$ and at least $(3/4)^4$ respectively,
+also after exchange. The quadratic leading coefficients are nonzero
+by the same bounds. The discriminants in the two orders are
+\[
+ Ma^2(1-A)^2\{M(1+Aa)^2+4(1+a)^2\},\qquad
+ M(1-A)^2(M-4a)(1+a)^2 .
+\]
+Thus each has simple finite nonzero roots avoiding the fixed atoms.
+
+To meet the next domain take $k=\epsilon,e=\epsilon^2,r=\epsilon^5$,
+$f=1/2,h=1$ and choose $q$ so $p_{81}=2p_{28}$. Indeed
+\begin{align*}
+ p_{81}&=re(q[12678]+h[13678]),\\
+ p_{28}&=h(r[12368]+(e+k)[12378])+re([12678]-h[23678]),\\
+ p_{12}&=h(re[12367]+rf[12368]+kf[12378]).
+\end{align*}
+For small positive $\epsilon$ this gives $q>0$ and $p_{24}\to-f[12348]$.
+In the next chart $f'=1/2$, $e'/f'=p_{12}/p_{28}=f/(1+\epsilon)
++O(\epsilon^4)$, $k'=ff'-e'\sim\epsilon/4$ and $r'=ef'$. All required
+inequalities follow. Join the overlap points by straight segments in
+logarithms. This construction concerns individual marked evaluations.
+It need not avoid all coincidences among different channels.
+
+The fourth roots of $\rho$ and of $\rho^{-1}$ realize holonomies
+$+\st$ and $-\st$ on this generator. A rank-one local system can have
+any nonzero complex holonomy here. The topology selects neither the
+order nor the sign, and gives no identification with the phase of the
+signed differential.
+
+\newpage
+\section{How many measurements are needed?}\label{fewer}
+The results here apply both to the consecutive moment frame and to
+a general known frame. We count over an algebraically closed field
+of characteristic zero and restrict to the regular open throughout.
+
+\subsection{Two of the three marks}
+
+Give the source profile at $i$ and two named numerical marks at $j$.
+Give both shifts as well. One can compute the exact degrees in
+Corollary~\ref{minimum}. The table gives the degrees \emph{per tuple}.
+Multiply each finite entry by sixty for the observed profile. The
+symbol $\infty$ denotes a positive-dimensional fiber. The second column
+lists the marks that vary with $y$ at fixed $w$ in \eqref{surf}.
+\begin{center}
+\begin{tabular}{@{}ccccc@{}}
+\toprule
+$j-i$ & Vary with $y$ & $d_j,e_j$ & $d_j,f_j$ & $e_j,f_j$\\\midrule
+1 & $d,f$ & 3 & 6 & 3\\
+2 & $d,e$ & 3 & 2 & 2\\
+3 & $e,f$ & 2 & 2 & 3\\
+4 & $d$ & 3 & 1 & $\infty$\\
+5 & none & $\infty$ & $\infty$ & $\infty$\\
+6 & $d,e,f$ & 5 & 6 & 3\\
+7 & $d,e,f$ & 4 & 3 & 1\\\bottomrule
+\end{tabular}
+\end{center}
+For example, $e_{i-1},f_{i-1}$ give exactly one point in each family.
+At the next shift $d_{i+1},f_{i+1}$ give six in each.
+
+\lead{Elimination.}
+Write $P=(n+\nu w)^2$, $J_*=\gamma(l+\delta w)(nH+\nu w)$, so
+$I=J_*/P$. In local source labels the brackets
+\[
+ p_{rt}=\det(a_*+yZ_1,\ B_*+wZ_6,\ P D_*+J_*Z_3,\ Z_r,\ Z_t)
+\]
+are affine in $y$ and at most cubic in $w$. Let $a,b,c,d$ denote
+the four positions ending at the start of flag $j$. Then
+\[
+ d_j=p_{da}/p_{ab},\qquad e_j=p_{cd}/p_{bc},\qquad f_j=p_{db}/p_{bc}.
+\]
+Any mark moving in $y$ gives a projectivity over the field in $w$.
+If only one moves, the degree in $w$ of the other counts the solutions.
+If neither moves, $y$ is free. For two moving ratios $r=N/D$, $s=U/V$
+form the determinant of the coefficient vectors in $(1,y)$,
+\[
+ \det(N-rD,\ U-sV).
+\]
+Divide its four coefficients in $1,r,s,rs$ by their polynomial gcd in
+$w$. Over the field in $w$ this is the graph of a projectivity between
+the readings. It is irreducible, hence remains irreducible after making
+the coefficients primitive. Positive degree in $w$ gives dominance
+and counts the solutions, since $y$ is recovered rationally.
+The distinction between one and two moving marks matters. Clearing
+both equations in the first case can include spurious roots at a
+base point of the pencil.
+
+\newpage
+\subsection{Cancellations in the degree table}
+
+Use the basis $(Z_1,B_*,Z_6,D_*,Z_3)$. Quotient by the middle two
+rows in the determinant via
+\[
+ (\xi_1,\xi_B,\xi_6,\xi_D,\xi_3)
+ \longmapsto (\xi_1,\xi_6-w\xi_B,P\xi_3-J_*\xi_D).
+\]
+All three-row brackets here agree with the five-row brackets up to a
+common factor. Write $(z,A',B')$ for the first row, with $z$ a translate
+of $y$. The degrees of $A',B'$ in $w$ are at most one and two.
+By Lemma~\ref{hidden} and \eqref{surf} the eight rows become
+\[
+\begin{array}{c|ccc@{\qquad}c|ccc}
+ 1&1&0&0& 5&0&r_5&s_5\\
+ 2&h_2&k_2 A'&k_2 B'-J_*& 6&0&1&0\\
+ 3&0&0&P& 7&h_7&k_7 A'-w&k_7 B'\\
+ 4&0&r_4&s_4& 8&h_8&k_8 A'+uw&k_8 B'
+\end{array}
+\]
+with constants $h_m,k_m$ and polynomials $r_m,s_m$ of degrees at most
+one and two. A bracket with 1 is independent of $z$. A bracket of two
+rows in positions 3 through 6 is proportional to $z$.
+
+When $e,f$ both move, the last two components of $Z_d+eZ_b+fZ_c$
+must be proportional to $(A',B')$. This gives an affine equation in
+$e,f$ of degree at most three in $w$. It is nonzero by the displayed
+rows. The remaining upper bounds follow as below.
+\begin{enumerate}[label=\textcolor{teal}{\arabic*.}]
+\item $e$ is fixed in $z$ of degree at most three in $w$. The moving
+pair has the general bound six.
+\item $f=1/I$. For $d,e$ the positions are $8,1,2,3$. Both denominators
+use 1. Both numerators contain $P$, and $p_{23},p_{12}$ both contain
+$A'$. The determinant coefficients thus share $A'P$, leaving degree
+at most three.
+\item Expanding $U$ gives $d_j=p_{41}/p_{12}=(D/I+N)/[123]$ in
+the original determinants. Dividing $D,N,[123]$ by $d_i f_i$ gives
+$l+\delta w,n+\nu w$ and an affine polynomial. The first factor
+cancels from $D/I$, giving degree at most two.
+\item $e,f$ are fixed in $z$ with degrees at most three and one, since
+$f=p_{53}/p_{34}$ cancels $zP$.
+\item All four positions are in the hidden four-space.
+\item $e=p_{67}/p_{56}$ uses two brackets of degree at most two.
+Thus $d,e$ give at most five and $d,f$ at most six.
+\item Brackets among $6,7,8$ share $B'$. After division $e,f$ have
+degrees at most one and zero in $w$ at fixed $z$. For their joint
+condition the three coefficients share $B'$ and reduce to linear
+polynomials.
+\end{enumerate}
+
+\lead{Attainment.}
+For each shift at $(u,H,\lambda_R,\gamma)=(2,3,4,5)$, solving
+\eqref{affine} and taking the bracket gcds gives exactly the table.
+Degree after cancellation cannot increase under regular specialization.
+Indeed homogenize the coefficient list to degree six, or three for
+one ratio. A common divisor of specified homogeneous degree is a
+closed condition by projective multiplication, including at infinity.
+The script \texttt{observations.py} implements this test directly with
+the five-row brackets. The specializations are in the consecutive frame
+and also at the changed last abscissa of Section~\ref{frames}.
+
+\newpage
+\subsection{Which part of a wall observation was lost?}\label{deletions}
+
+\lead{Discarding one scale after calibration.}
+Take two unordered triples of numerical marks with the two sets
+distinguished. For non-neighbors the 1,440 choices of shifts and
+orders give distinct planes. Compare the normalized brackets in one
+five-row basis at the specialization of Section~\ref{walljoin}.
+For a general frame the scale of the first triple suffices to decide
+among them. At abscissae $(1,2,3,4,5,6,7,9)$ all 1,440 first scales
+are distinct.
+
+In the consecutive frame the first scale gives 1,296 singletons and
+72 doublets. The only ties are
+\[
+ (3,5)\longleftrightarrow(4,6),\qquad(3,6)\longleftrightarrow(4,7)
+\]
+with the same two mark orders. These hold identically. In each case
+the plane intersection and first scale use only local positions
+$1,2,3,4,6,7,8$ at the first shift. Their abscissae $4,5,6,7,1,2,3$
+all increase by one. Translation acts by the same invertible linear
+map on the seven rows, preserving the scale. The second scale
+separates them. For neighbors the sixteen pencils give six points
+each if only the earlier scale is supplied and four each for the
+later scale, counting placements and orders.
+
+\lead{Deleting endpoints before calibration.}
+Retain just the six poles on each uncalibrated line. Even with
+individual pole names, \emph{every} pair of distinct shifts maps
+dominantly to $M_{0,6}^2$. Thus a general pair of unordered six-pole
+configurations admits all 28 placements.
+
+For the differential test take the images of the first five external
+rows in the quotient by $Y$ to be $(1,0),(0,1),(2,3),(5,7),(11,13)$.
+The last six entries are free. Extrapolate the two quartic polynomials
+to the remaining rows. In the order
+$\alpha_d,\beta_d,\alpha_e,\beta_e,\alpha_f,\beta_f$ send the first
+three to $0,1,\infty$. For the six remaining coordinates across both
+flags, all 28 Jacobian determinants are nonzero modulo $p=1000003$.
+The supplement \texttt{observations.py} computes each derivative by
+a step $p$ modulo $p^2$ with unit denominators, followed by division
+by $p$. Full rank gives dominance in characteristic zero. Intersect
+the finitely many dense opens and then forget the labels.
+
+\lead{Calibration versus deletion.}
+Giving a triple of numbers on the native line, retaining the six
+poles up to projectivity, and giving the full eight-point profile are
+three different experiments. The last can be converted to the first
+two. Without the two endpoints, even naming the poles cannot replace
+the missing calibration in this two-line experiment. A separate manuscript \cite{seven} treats the intermediate
+experiment of deleting any one point on each line, even when the
+instrument types are hidden. Its restoration argument uses the
+intact reconstruction proved here.
+
+\lead{Transport.}
+The inverse recovers the common plane and hence each measurement law.
+Identification of individual sheets along paths requires additional
+transition data. The positive loop of Section~\ref{real} gives a test
+of that choice. The quartic permutations never occur on simultaneous
+strict positive overlaps of the source and exceptional wall chart,
+since the shifts differ by five. Thus the group $S_4$ supplies no
+phase for this loop.
+
+\newpage
+\section{Exact arithmetic and scope of verification}\label{audit}
+The accompanying directory contains a guide and a clean replay.
+Run \texttt{python -B reproduce.py} with assertions enabled, SymPy
+and python-flint. The command checks digests, makes a fresh copy
+and performs the following tests. Optional export retains the copy.
+The mathematical arguments for irreducibility, genericity and
+descent remain necessary.
+
+\lead{Direct wall tests.}
+\texttt{walls.py} fits the three pairs in Lemma~\ref{calib} and tries
+the critical pair test on the same eight points. It takes determinants
+of moment rows on the sixteen neighboring pencils and computes the 256
+polynomial gcds. On \eqref{fourpencil} it reconstructs all eight
+quartics from \eqref{witness} with $h=6$. It interpolates the binary
+discriminant in the scale from seven values, using the degree bound
+six and an eighth check. \texttt{four\_real.py} checks the rational
+example directly. \texttt{observations.py} handles the non-neighbor
+wall tests, degree table and Jacobians.
+
+\lead{One profile.}
+In \texttt{group/}, \texttt{check.py} verifies the 28 resultants
+of Section~\ref{pairproof}, intermediate identities and the block
+calculation for the abstract group. \texttt{endpoint.py} expands
+the six original scaled determinants in a general row basis.
+In particular the factor $a_3$ uses $u[23467]+[23468]$.
+The script \texttt{example.py} constructs both bases of the pencil in
+\eqref{forms} with $t_i=4,15,24,-40,-3$. It also takes the discriminants
+of the cubics in $u$ on two frames, checking that the shared factors
+are accounted for. These examples illustrate the general group argument.
+
+\lead{Two observations.}
+In \texttt{incidence/}, \texttt{check.py} uses Vandermonde minors,
+linear solves and the two sextics. It tests the 255 rational
+nonsquares by integer square roots. A separate implementation,
+\texttt{direct.py}, uses only the Python standard library. It
+reconstructs the affine equations from physical determinants,
+forms the residual quadratic in $u$, checks the character matrix and
+interpolates the cut minors. The prescribed mate comparisons are
+verified on the original quintics, including a change of coordinate.
+Both routes perform the placement tests.
+
+The control script \texttt{compare.py} compares the two sets of
+quadratics up to squares and the plane surfaces at 24 samples. It
+reintroduces a truncated endpoint coefficient, drops a necessary
+incidence equation and checks the spurious cubic at offset five.
+The two programs are distinct implementations from the same project.
+Their agreement tests the arithmetic and cannot by itself establish
+the field arguments.
+
+\lead{Earlier computation.}
+The first draft uses finite splitting fields to visit all 123,840
+geometric assignments at specified starts. Its archive remains a
+separate verification of that enumeration. The present argument
+requires none of those rank tables and makes no new assertions
+about their individual matrix entries.
+
+\newpage
+\section*{Three different loops}
+The same word, monodromy, appears in three places in this problem.
+The spaces along which one moves distinguish them.
+
+\begin{center}\small
+\begin{tabular}{@{}p{.295\linewidth}p{.34\linewidth}p{.275\linewidth}@{}}
+\toprule
+Move & What is followed & Result\\\midrule
+One complex profile & Its possible tuples & $S_3^{20}\rtimes D_5^*$\\[3pt]
+One exceptional scale & Four possible planes & $S_4$\\[3pt]
+One positive plane & Its chart on the nerve & Winding in $\mathbb Z$\\\bottomrule
+\end{tabular}
+\end{center}
+
+The first group is large enough to simplify the inverse problem.
+Any ambiguity must include two specific alternatives. Their fields
+are incompatible at different starts. The second group describes a
+genuine fourfold loss of information even after the source tuple and
+wall order are recovered. The last loop has no such ambiguity of
+algebraic recovery at adjacent starts. It concerns a comparison that
+has yet to be specified by the observer.
+
+The results concern the marked laws defined by \eqref{measurement}
+and \eqref{walls}. They neither force those choices from a canonical
+form nor derive a physical transport of the signed differential.
+
+\lead{Beyond general frames.}
+The companion \cite{uniform} treats each strictly positive frame.
+Its pages 51--53 separate the mate fields geometrically. For a
+fixed finite list of possible frames an ordered pair at distinct
+starts still determines the directed gap on a general plane.
+A cyclic symmetry can hide the absolute names. Recovering a
+continuously unknown frame requires another experiment, as in
+\cite{thirteen,wallsampling}. Those conclusions are separate
+from the proofs here.
+\begingroup\renewcommand{\baselinestretch}{1.0}\footnotesize
+\par\smallskip\noindent\lab{A note on process}\enspace
+Learned Response Labs is a research collaboration between the author and AI systems. The author chose the problems and directed the research and review. OpenAI Codex generated much of the mathematics, prose and software. A separate Codex session and Anthropic Claude Code checked the transfer argument and exceptional pencils. The calculations use SymPy and python-flint. ReportLab and pdfLaTeX produce the figures and paper. The author decides whether to circulate the work. This paper is a proof candidate pending external mathematical review.
+\par\endgroup
+\begingroup\footnotesize
+\begin{thebibliography}{10}
+\setlength{\itemsep}{1pt}
+\bibitem{alr} C. Am\'endola, J. Lindberg and J. I. Rodriguez,
+\emph{Solving parameterized polynomial systems with decomposable
+projections}, \href{https://arxiv.org/abs/1612.08807}{arXiv:1612.08807}.
+\bibitem{face} A. Guetz, \emph{From an eight-point physical residue to the
+signed worldsheet trace}, manuscript, 2026.
+\bibitem{signed} A. Guetz, \emph{A worldsheet for the signed half of $m=4$
+--- the twisted trace $-iH_{24}$ and a fixture $Z_*$ period pairing},
+manuscript, 2026.
+\bibitem{seven} A. Guetz, \emph{Two sevens. Recovering critical points
+and signed walls in the Mullet Transform}, manuscript, 2026.
+\bibitem{ms} A. Morgan and A. N. Skorobogatov, \emph{Hasse principle
+for intersections of two quadrics via Kummer surfaces},
+\href{https://arxiv.org/abs/2407.16459}{arXiv:2407.16459}.
+\bibitem{purbhoo} K. Purbhoo, \emph{Jeu de taquin and a monodromy problem
+for Wronskians of polynomials}, \href{https://arxiv.org/abs/0902.1321}{arXiv:0902.1321}.
+\bibitem{scherbak} I. Scherbak, \emph{Rational functions with prescribed
+critical points}, \href{https://arxiv.org/abs/math/0205168}{arXiv:math/0205168}.
+\bibitem{uniform} A. Guetz, \emph{The Mullet Transform on Every Positive Frame},
+manuscript, 2026.
+\bibitem{thirteen} A. Guetz, \emph{Thirteen Pairs}, manuscript, 2026.
+\bibitem{wallsampling} A. Guetz, \emph{Locating Two Walls}, manuscript, 2026.
+\end{thebibliography}
+\endgroup
+\end{document}

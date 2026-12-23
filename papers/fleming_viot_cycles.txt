@@ -1,0 +1,1301 @@
+% Fleming–Viot Limits for Cycles of Luce and Mallows Permutations
+% Adam Guetz, https://doi.org/10.5281/zenodo.25315100
+% The LaTeX source of the posted version in one file. The PDF is the version to cite: https://learnedresponselabs.github.io/sources/papers/fleming_viot_cycles/fleming_viot_cycles.pdf
+% Status: proof candidate, external mathematical review pending.
+% Notes such as "% Theorem 1.1, PDF page 2" were added by matching this text with the PDF, so they can be cited.
+
+\documentclass[11pt]{amsart}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[utf8]{inputenc}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{microtype,booktabs}
+\usepackage[margin=1.15in]{geometry}
+\usepackage[hidelinks]{hyperref}
+\hypersetup{pdftitle={Fleming-Viot limits for cycles of Luce and Mallows permutations},pdfauthor={Adam Guetz}}
+\setlength{\emergencystretch}{2em}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\numberwithin{equation}{section}
+\newcommand{\E}{\mathbb E}
+\renewcommand{\Pr}{\mathbb P}
+\newcommand{\F}{\mathcal F}
+\newcommand{\one}{\mathbf 1}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\Lip}{\operatorname{Lip}}
+\newcommand{\BL}{d_{\mathrm{BL}}}
+\newcommand{\id}{\mathrm{Id}}
+
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta}
+\definecolor{ocean}{HTML}{006B70}
+\definecolor{rust}{HTML}{A64217}
+\newcommand{\rank}{\operatorname{rank}}
+\newcommand{\dd}{\,\mathrm{d}}
+\title[Fleming--Viot limits for cycles]{Fleming--Viot limits for cycles of\\ Luce and Mallows permutations}
+\author{Adam Guetz}
+\thanks{Learned Response Labs; ORCID \href{https://orcid.org/0000-0003-0105-4628}{0000-0003-0105-4628}; \texttt{\href{mailto:learnedresponselabs@gmail.com}{learnedresponselabs@gmail.com}}. See ``A note on process'' for authorship and review status.}
+\date{December 19, 2026}
+
+\begin{document}
+
+\begin{abstract}
+How large are the cycles of a random ranking when typical displacements
+are of order $\sqrt n$? The ranked cycle proportions of two models,
+fast-first Luce and ordinary Mallows, have a common limit. The limit consists of the atom masses of a stationary
+Fleming--Viot process averaged over a finite time interval. The average
+retains the identity of each type across time. The argument follows
+any fixed number of labels. In Mallows only two endpoint ages need to
+mix at a time. In Luce a swap at a random cut turns a closing rate into
+a merger rate. Both arguments use estimates from a companion manuscript.
+The resulting sampling rule distinguishes the limit from independent
+Poisson--Dirichlet partitions on Poisson intervals. In a subsequent
+large-window limit, the mean-normalized size of a tagged cycle has
+a gamma mixture law indexed by the zeros of $J_0$. On a common
+diffusion path the scaled counting profile converges almost surely
+to the radial Dirichlet heat trace of a disk.
+\end{abstract}
+\maketitle
+
+\section{One law for two random rankings}
+
+Two labels a distance $u$ apart on the unit interval share a cycle
+with limiting probability $\frac12 e^{-2\tau u}$ in the two models
+below, according to the calculation in~\cite{W}. There is a simple
+way to obtain that answer. Cut the interval at the points of a
+Poisson process of rate $2\tau$. Within each piece sample from an
+independent Poisson--Dirichlet partition of parameter one. The two
+labels must escape a separating cut, then agree with probability
+one half. Even the probability that three labels agree comes out
+right. Four labels reveal what this description misses.
+
+Take four fixed interior positions in increasing order. Multiply
+their successive gaps by $2\tau$ to obtain $A,B,C$. Write $i\sim j$
+when the corresponding labels share a cycle. In the proposed limit,
+\[
+ \operatorname{Cov}(\one_{\{1\sim2\}},\one_{\{3\sim4\}})
+ =\frac{e^{-A-C-4B}}{24}
+ \qquad\text{(Corollary~\ref{cor:cov}).}
+\]
+The cut model gives $e^{-A-B-C}/24$. The two laws agree at zero
+middle gap but predict different rates of decay as that gap grows.
+
+We study permutations $\sigma$ of $[n]$. Write $L_1\ge L_2\ge\cdots$
+for the cycle lengths padded by zeros. The two parameter conventions are
+\begin{center}
+\begin{tabular}{lll}
+\toprule
+Law & Critical scaling & Window parameter\\
+\midrule
+Fast-first Luce & $nd_n^2\to\kappa^2$ & $\tau=6\kappa^2/\pi^2$\\
+Ordinary Mallows & $n\delta_n^2\to\kappa^2$ & $\tau=3\kappa^2/\pi^2$\\
+\bottomrule
+\end{tabular}
+\end{center}
+Here $\kappa\in(0,\infty)$ and the spacings are positive. In Luce,
+$\sigma(i)$ is the increasing rank of an independent exponential
+clock of rate $e^{-d_n i}$~\cite{Luce,Plackett}. In Mallows the
+probability of $\sigma$ is proportional to
+$q^{\mathrm{inv}(\sigma)}$, $q=e^{-\delta_n}$~\cite{Mallows}.
+The same value of $\tau$ thus corresponds to different spacings.
+
+Take a stationary neutral Fleming--Viot diffusion $X$ on probability
+measures on $[0,1]$ with uniform base, concentration one and the
+clock specified in Section~\ref{sec:dual}. Set
+\[
+ Y_\tau=\frac1{4\tau}\int_0^{4\tau}X_t\dd t,\qquad
+ \Lambda_\tau=\rank\bigl(Y_\tau\{z\}:Y_\tau\{z\}>0\bigr).
+\]
+Equivalently one can average $\widetilde X_t=X_{2t}$ over $[0,2\tau]$.
+The rate $2\tau$ below is per \emph{ordered} pair per unit label
+distance. One must average before ranking. A type that is largest at one time
+may be second largest later. It contributes both masses to its own
+time integral.
+
+\begin{theorem}[Ranked cycles] % Theorem 1.1, PDF page 2
+\label{th:rank}
+Under either scaling, $Y_\tau$ is almost surely purely atomic and
+\[
+ (L_i/n)_{i\ge1}\ \Longrightarrow\ \Lambda_\tau
+ \qquad\text{in }\ell^1 .
+\]
+\end{theorem}
+
+The proof rests on the original-law estimates of~\cite{W},
+listed in Sections~\ref{sec:inputs} and~\ref{sec:luce}. We give the
+stronger spatial statement first. An open block is a set of marks on
+a path that can still be joined to other paths. A frozen block has
+already closed into a cycle.
+
+\begin{theorem}[Serial sampling] % Theorem 1.2, PDF page 2
+\label{th:serial}
+Fix $m$ distinct positions in $(0,1)$ and mark their labels
+$\lfloor nx\rfloor$. The partition by cycles converges in distribution
+to the following random partition. Scan in increasing position for
+Mallows and decreasing position for Luce.
+\begin{enumerate}
+\item At each mark insert one open singleton.
+\item Between marks, every ordered pair of open blocks rings at rate
+$2\tau$ per unit distance. A diagonal ring freezes the block. A ring
+between distinct blocks merges them into one open block.
+\item At the last mark take a uniform permutation of the open blocks,
+conditionally on the state. Join blocks on each of its cycles. Keep
+all frozen blocks separate.
+\end{enumerate}
+For Mallows the approximation at the actual scaled positions holds
+uniformly for distinct labels in any fixed closed bulk interval
+$[\eps n,(1-\eps)n]$, $0<\eps<1/2$. More precisely, for fixed
+$m$ the supremum of the total variation error over such deterministic
+tuples tends to zero, even for adjacent labels.
+\end{theorem}
+
+\subsection*{Relation to earlier work}
+Gladkich and Peled~\cite{GP} identified the Mallows cycle scale and
+developed the square exposure used below. For the Luce temperature
+path see~\cite{Cycles}. The technical companion~\cite{W} gives the
+two-point kernel and proposes the marked-path dynamics. Its single-arc
+endpoint argument is extended in Sections~\ref{sec:inputs}--\ref{sec:completion}
+to the full partition of any fixed sample. In Luce the crucial
+additional step is Lemma~\ref{lem:switch}. Mallows requires
+mixing only the two endpoints in a specified interaction. In Luce
+we instead exchange origins while fixing the first landing and its
+time. Section~\ref{sec:bessel} converts the moment recursion into
+an explicit law for a tag and a counting formula for all large cycles. The diffusion and its
+sampling dual are classical~\cite{EK,EG}. The question here is
+whether the two permutation exposures lead to that dual.
+
+\section{From marked paths to a random mass partition}\label{sec:dual}
+
+\subsection*{A common convergence criterion}
+With a fixed set of introduced marks, write $z$ for their partition
+with open and frozen flags. Let $T_{UV}$ be the change caused by a
+ring of open blocks $U,V$. Define
+\[
+ (Qg)(z)=\sum_{U,V\ {\rm open\ in}\ z}
+ [g(T_{UV}z)-g(z)].
+\]
+There are $r^2$ terms for $r$ open blocks, including both orientations
+of each merger. Below we propagate \emph{unconditional} rows of state
+masses. A one-step projected Markov property at finite $n$ is unnecessary.
+
+\begin{lemma} % Lemma 2.1, PDF page 3
+\label{lem:mesh}
+Suppose introductions and final completion have the specified kernels
+up to $o(1)$ in joint masses with the current state. On each fixed
+mesh between introductions suppose that on a step of length $u$,
+for each starting state event $B$ and ordered open pair,
+\[
+ \Pr(B,\text{ first ring is this pair within the step})
+ =2\tau u\Pr(B)+O_m(u^2)+o_n(1).
+\]
+Suppose also that two or more rings cost $O_m(u^2)+o_n(1)$.
+The constants may depend on the bulk interval and scaling, uniformly
+over steps. Then the serial limit holds.
+\end{lemma}
+\begin{proof}
+Sum the changes over the finitely many states. Up to row $\ell^1$
+error $O_m(u^2)+o_n(1)$ the update is multiplication by
+$\id+2\tau uQ$, hence also by $\exp(2\tau uQ)$. The latter and all
+insertion and completion kernels contract row errors. Take $n$ to
+infinity on a fixed mesh containing the marks, then send the maximum
+step to zero, using $\sum u^2\le\max u$. The matrix exponentials
+compose exactly within each gap.
+\end{proof}
+
+\subsection*{The diffusion clock}
+Write $\mu f=\int f\dd\mu$ and let $\nu$ be uniform on $[0,1]$.
+We use the weakly continuous version of the neutral process
+of~\cite{EK,EG}, stationary with Dirichlet process law of base $\nu$.
+On products of continuous tests its generator is
+\begin{align*}
+ {\mathcal A}\prod_i\mu f_i
+ &=\sum_{i<j}\bigl[\mu(f_if_j)-\mu f_i\,\mu f_j\bigr]
+                 \prod_{l\ne i,j}\mu f_l\\
+ &\quad+\tfrac12\sum_i(\nu f_i-\mu f_i)\prod_{l\ne i}\mu f_l .
+\end{align*}
+Thus a live block carries the product of its tests. Each unordered
+pair merges at rate one and each live block freezes at rate $1/2$,
+integrating its product against $\nu$. This gives semigroup duality
+directly. All products obtained by merging or integrating blocks lie
+in a finite invariant span, on which the two evolutions solve the
+same linear system with the same initial data.
+
+Given $X$, sample types independently at times $4\tau(1-x)$ in
+Mallows and $4\tau x$ in Luce. Starting at the latest time, integrate
+backwards to the next sample and multiply in its test, by the Markov
+property. The order is precisely the scan in Theorem~\ref{th:serial}.
+Per unit distance an unordered pair therefore merges at rate $4\tau$
+and a lineage freezes at rate $2\tau$. At the earliest time the
+Dirichlet sampling rule gives a partition of the $r$ remaining
+factors with probabilities
+\[
+ \frac1{r!}\prod_{B} (|B|-1)! .
+\]
+Indeed a new draw has base weight one and each observed type has
+weight its multiplicity, by the Dirichlet mixed moments. These
+coefficients count cycles of uniform permutations. Independent base
+draws are distinct almost surely. Product tests determine the joint
+law on the compact cube and hence its equality patterns.
+
+\subsection*{A common countable support}
+Put $M_s=X_{4\tau s}$, $p_s(z)=M_s\{z\}$. At any fixed time the
+law is purely atomic almost surely, since the probability of a new
+type after $k$ draws is $1/(k+1)$ and bounds the expected diffuse
+mass. Two samples at different times agree with probability
+$e^{-2\tau|s-t|}/2$, by survival of one block followed by uniform
+completion of two. Consequently
+\[
+ \E\sum_z(p_s(z)-p_t(z))^2=1-e^{-2\tau|s-t|}.
+\]
+Let $D$ be the union of the atoms at dyadic times in $[0,1]$.
+Approximate each fixed $s$ by dyadic $t$. The expected squared mass
+sum at $s$ outside $D$ vanishes by this identity. Hence $M_s(D)=1$
+almost surely for each fixed $s$. Weak path continuity gives joint
+measurability of $M_s$. The map $(\mu,z)\mapsto\mu\{z\}$ is Borel
+by shrinking balls, so the random set $D$ has measurable graph by
+the countable union defining it. Integrating the graph indicator
+against the kernel $M_s$ gives jointly measurable $M_s(D)$.
+Tonelli now yields $Y_\tau(D)=1$ almost surely.
+
+\begin{proof}[Proof of Theorem~\ref{th:rank} given Theorem~\ref{th:serial}]
+Sample iid uniform positions. Rounding down with truncation at one
+costs at most $1/n$ in total variation per label compared with an
+iid uniform discrete label. Almost every fixed position vector is
+distinct and interior. Bounded convergence therefore gives convergence
+of the sampled partitions. Integrating out the positions in the
+diffusion description gives iid draws from $Y_\tau$ conditional on $X$.
+
+On decreasing nonnegative sequences of sum at most one with the
+compact coordinate topology, $S_j(p)=\sum_i p_i^j$ is continuous for
+$j\ge2$, by the tail bound $(N+1)^{1-j}$. Mixed moments are the
+probabilities that specified disjoint groups of labels each fall
+in one cycle, allowing different groups to agree. These moments
+therefore converge. The functions separate points since the measure
+$\sum_i p_i\delta_{p_i}+(1-\sum_i p_i)\delta_0$ has positive-order
+moments $S_{j+1}$ and recovers every positive multiplicity.
+Stone--Weierstrass gives weak convergence in the coordinate topology.
+At a vector of sum one the identity into $\ell^1$ is continuous
+by truncation of the tail. The preceding support argument gives
+the result by the continuous mapping theorem.
+\end{proof}
+\section{The cut and the two endpoint ages}\label{sec:inputs}
+
+In this section and the next two we use ordinary Mallows. Write
+$\delta=\delta_n$, and take $m$ labels $i_1<\cdots<i_m$ in the bulk.
+The argument follows several marked arcs at once. The central
+point is that the number of states grows with $m$, but each transition
+rate requires mixing only one head and one tail.
+
+Write $\F_t$ for the information in the exposed square $[t]^2$.
+The first vertex of an arc is its \emph{tail}, missing an incoming
+edge, and the last is its \emph{head}, missing an outgoing edge.
+There are $m_t$ arcs. At step $t+1$ an old head may feed the new
+vertex and an old tail may receive its image. Given $\F_t$ these
+choices are independent, even when both ends belong to one arc.
+For either list in increasing label order the probabilities are
+\begin{equation}\label{eq:choice}
+ d_t(j)=q^j\frac{1-q}{1-q^{n-t}}\quad(0\le j<m_t),\qquad
+ d_t(\varnothing)=\frac{q^{m_t}-q^{n-t}}{1-q^{n-t}}.
+\end{equation}
+Here $j$ is the rank starting at zero. The endpoint formula is
+\cite[Lemma~4.1, (52)]{GP}, with numbering from the second arXiv
+version. Summing the geometric series gives the null probability
+by subtraction, and independence extends to the null choices by
+complements.
+
+All estimates at deterministic cuts are uniform in the bulk, enlarged
+when needed to $[\eps n/2,(1-\eps/2)n]$. In this interval
+$q^{n-t}=o(1)$, so any specified endpoint has probability at most
+$2\delta$ for large $n$. For the probability that a new vertex $v$ is
+already in a closed cycle at its debut we have
+\[
+ \Pr(\max C_v=v)\le \frac{1-q}{1-q^{n-v+1}}\le 2\delta
+\]
+by \cite[Proposition~4.2]{GP}. This includes a fixed point and a
+closure through an old arc. Also $|m_{t+1}-m_t|\le1$ by
+\cite[Proposition~3.3]{GP}.
+
+\subsection*{Selection and replacement}
+The following inputs are the single-arc estimates from the proof of
+the Mallows window theorem in~\cite{W}. For a vertex $i\le t$ put
+$x_t(i)=\delta(t-i)$ and set $r(x)=(1+e^{-x})^{-1}$.
+Lemma~A.5 of~\cite{W} gives $\delta m_t\to\log 2$ in probability
+and, for either endpoint list with ranks $j(i)$,
+\begin{equation}\label{eq:rank}
+ \E\max_i\left|\delta^{-1}d_t(j(i))-r(x_t(i))\right|=o(1).
+\end{equation}
+Indeed the maximum, taken as zero for an empty list, tends to zero
+in probability and is bounded by the endpoint estimate above.
+
+If a specified head is chosen, the opposite choice determines the
+next head of its path unless the path closes. A null tail gives the
+new vertex, of age zero. Choosing the tail of another arc gives
+the head of that arc, one step older. Write $\Delta_x$ for unit mass
+at $x$ and form the probability measure
+\[
+ R_t^h=d_t(\varnothing)\Delta_0+
+ \sum_{P}d_t(j(\operatorname{tail}P))\,
+             \Delta_{x_t(\operatorname{head}P)+\delta},
+\]
+summing over all open arcs $P$. In particular the term for the
+chosen head's own arc stays in the sum, even though that choice
+would close it. Interchange heads and tails to define $R_t^\ell$.
+
+Let $\rho$ be the law of the position just before the first strict
+descent below zero of the walk from zero with independent increments
+of density $r'$ on $\mathbb R$, as in Lemma~A.7
+of~\cite{W}. For probability measures use the distance $\BL$ given
+by the supremum of absolute integral differences over tests bounded
+by one with Lipschitz constant at most one. Lemma~A.8 of~\cite{W} at
+a deterministic cut gives
+\begin{equation}\label{eq:replace}
+ \E\bigl[\BL(R_t^h,\rho)+\BL(R_t^\ell,\rho)\bigr]=o(1).
+\end{equation}
+
+\subsection*{Mixing of the two ages}
+For $0<\delta<1$ and $x\ge0$ put
+\[
+ P_\delta f(x)=(1-\delta r(x))f(x+\delta)+\delta r(x)\rho(f),
+ \qquad K=P_\delta\otimes P_\delta,
+\]
+where $\rho(f)=\int f\,d\rho$. Write $F(x,y)=r(x)r(y)$ and
+$\lambda=6/\pi^2$. Lemma~A.9 of~\cite{W}
+gives, for fixed $L>0$ and $H=\lfloor L/\delta\rfloor$,
+\begin{equation}\label{eq:mix}
+ \limsup_{n\to\infty}\|K^H F-\lambda\|_\infty\le 2e^{-L/2}.
+\end{equation}
+The two coordinates evolve independently in $K$. The argument below
+never assumes independence of the two actual ages.
+
+Put $\eta=\lambda\delta^2$, so $n\eta\to 2\tau$.
+
+\section{Mallows propagation between marks}\label{sec:rates}
+Take any gap $[u,v]=[i_j,i_{j+1}-1]$ between introductions.
+The state $Z_t$ partitions the marks so far according to their
+components, with each block flagged open or closed. Call the arc
+of an open block active. For an ordered pair $U,V$ of open blocks
+in state $z$, let $T_{UV}z$ close $U$ if $U=V$, and otherwise
+replace the two blocks by their open union. This is just the effect
+of choosing the head of $U$ and the tail of $V$ at step $t+1$.
+Every change of state is of this form. With $k\le m$ active arcs the
+conditional probability of a change is at most
+$4k^2\delta^2\le4m^2\delta^2$ by~\eqref{eq:choice}.
+
+Fix $G\in\F_u$, a state $z$, and $U,V$ open in $z$. We shall follow
+one head and one tail only, even if there are $m$ active arcs.
+Put
+\[
+ I_t=\one_G\one_{\{Z_t=z\}},\qquad w_t(z)=\E I_t.
+\]
+On this event let $X,Y$ be the ages of the head of $U$ and the tail
+of $V$ at cut $t$, with selection probabilities $\alpha,\beta$.
+Take arbitrary ages and zero probabilities elsewhere. Write
+$\mu_t(g)=\E[I_t g(X,Y)]$. The mass on $G$ moving from $z$ by this
+particular ordered choice is
+\begin{equation}\label{eq:flux}
+ f_t(z,U,V)=\E[I_t\alpha\beta]
+           =\delta^2\bigl(\mu_t(F)+o(1)\bigr).
+\end{equation}
+The first equality uses conditional independence at the cut.
+For the second, both scaled probabilities are bounded by two,
+and~\eqref{eq:rank} controls the error even for these randomly
+selected endpoints. Since $I_t\le1$, the error is uniform in $G$.
+
+The estimate needed over the whole gap is
+\begin{equation}\label{eq:sum}
+ \sum_{t=u}^{v-1}\bigl|f_t(z,U,V)-\eta w_t(z)\bigr|=o(1).
+\end{equation}
+A bound of order $\delta^2$ per step would be insufficient here.
+It will suffice for following the ages over $H$ steps, since
+$H\delta^2\le L\delta$.
+
+\subsection*{One step, allowing entry and exit}
+For $\|g\|_\infty\le1$ and $\Lip(g)\le D$ in the sum distance on
+$[0,\infty)^2$, the comparison is
+\begin{equation}\label{eq:step}
+ \bigl|\mu_{t+1}(g)-\mu_t(Kg)\bigr|=o_D(\delta)
+\end{equation}
+uniformly in the test, past event, state and ordered pair, for fixed
+$D$. First, the contribution to $\mu_{t+1}$ from paths entering
+$z$ from another state costs at most $4m^2\delta^2$. In particular
+there is no need to know the ages at which a merger enters $z$.
+
+On $G$ in state $z$, set $x'=X+\delta$, $y'=Y+\delta$.
+Consider the conditional mean
+\begin{equation}\label{eq:proxy}
+ \begin{aligned}
+ &(1-\alpha)(1-\beta)g(x',y')\\
+ &\qquad+\alpha\int g(h,y')\,R_t^h(dh)
+         +\beta\int g(x',l)\,R_t^\ell(dl).
+ \end{aligned}
+\end{equation}
+This counts the shifted test when neither tracked end is chosen.
+For each tracked end chosen it counts one replacement test using
+the actual opposite choice. Independence in~\eqref{eq:choice}
+allows the entire opposite list in each integral.
+
+On a step preserving $z$ the count is exact. If the tracked head
+alone of the two is chosen, the tail choice is null or belongs to
+an unmarked arc. The tracked tail stays at its vertex, even for
+$U=V$. If the tracked tail alone is chosen, a null head gives tail
+age zero and an unmarked head gives the age of its arc's tail
+plus $\delta$, leaving the tracked head in place. When neither is
+chosen, attachments at the other ends of their paths leave both
+tracked vertices in place. These descriptions include a one-vertex
+arc whose head and tail coincide. Choosing both tracked ends always
+changes state. On any departure from $z$ the count has absolute
+value at most two and the true contribution to $\mu_{t+1}$ is zero.
+The cost of departures is therefore at most $8m^2\delta^2$.
+
+After multiplication by $I_t$ and expectation, replacing the two
+measures in~\eqref{eq:proxy} by $\rho$ costs at most
+\[
+ 2\delta\max(1,D)\,\E\bigl[\BL(R_t^h,\rho)+\BL(R_t^\ell,\rho)\bigr]
+ =o_D(\delta).
+\]
+The supremum in the distance covers the random sections of the test
+before taking the expectation. Replacing $\alpha,\beta$ by
+$\delta r(X),\delta r(Y)$ costs $o(\delta)$ by~\eqref{eq:rank}.
+Finally each single replacement term still includes the simultaneous
+choice. Subtract its contribution from each term and insert the
+double replacement with law $\rho\otimes\rho$. The three corrections
+cost at most $3\delta^2$ in all and yield $K$.
+This gives~\eqref{eq:step}.
+
+\subsection*{From the short comparison to the whole gap}
+For $0\le j\le H$, $K^jF$ is the product of two copies of $P_\delta^j r$.
+Each is bounded by one and has Lipschitz constant at most
+$(1+2j\delta)\Lip(r)$. Indeed, for $|f|\le1$, comparing the shifts
+at a common coefficient costs at most $\Lip(f)$ in Lipschitz norm.
+The coefficient difference multiplies reset minus shift, adding at
+most $2\delta\Lip(r)$. The product has the same bound in sum
+distance. Thus a single $D$ depending on $L$ suffices for all these
+tests.
+
+For $t-u\ge H$, telescoping~\eqref{eq:step} gives
+\[
+ \begin{aligned}
+ \mu_t(F)-\mu_{t-H}(K^H F)
+ &=\sum_{j=0}^{H-1}
+  \bigl[\mu_{t-j}(K^jF)-\mu_{t-j-1}(K^{j+1}F)\bigr]\\
+ &=o_L(1).
+ \end{aligned}
+\]
+Also $|w_t(z)-w_{t-H}(z)|\le4m^2H\delta^2$ by a union bound on
+changes in either direction. Hence by~\eqref{eq:mix} the limsup
+of the supremum of $|\mu_t(F)-\lambda w_t(z)|$ over these later
+cuts is at most $2e^{-L/2}$. For the first at most $H$ steps,
+$\delta^2$ times the sum of these differences in absolute value is
+at most $(1+\lambda)H\delta^2$, even if this covers the whole gap.
+By~\eqref{eq:flux} and $n\delta^2\to\kappa^2$, the limsup of
+the sum in~\eqref{eq:sum} is at most $2\kappa^2 e^{-L/2}$.
+Let $L\to\infty$. All errors are in absolute mass, with no division
+by the probability of $G$ or of a state.
+
+\subsection*{Propagation}
+Define a matrix $Q$ on the states of the interval by its action on
+columns,
+\begin{equation}\label{eq:Q}
+ (Qg)(z)=\sum_{U,V\ \mathrm{open\ in}\ z}
+       \bigl[g(T_{UV}z)-g(z)\bigr].
+\end{equation}
+The sum is ordered and includes the diagonal. Write $w_t$ for the row
+of masses $w_t(z)$ on $G$. Moving the exact masses in~\eqref{eq:flux}
+and using~\eqref{eq:sum} gives
+\[
+ w_{t+1}=w_t(\id+\eta Q)+e_t,\qquad
+ \sum_{t=u}^{v-1}\|e_t\|_1=o(1).
+\]
+Each error enters with opposite signs at the source and destination,
+and there are only finitely many states and choices. Since exit
+rates are at most $m^2$, $\id+\eta Q$ is stochastic for large $n$
+and cannot increase the row $\ell^1$ error.
+
+In maximum absolute row sum norm the exponential series gives
+$\|\exp(\eta Q)-(\id+\eta Q)\|=O(\eta^2)$. The powers of the
+exponential through $n$ have norm at most $\exp(n\eta\|Q\|)=O(1)$.
+Telescoping the powers therefore costs $O(n\eta^2)=o(1)$. It follows
+that
+\[
+ w_v=w_u\exp\bigl(2\tau (v-u) Q/n\bigr)+o(1),
+\]
+since $n\eta\to2\tau$ and the exponential has bounded derivative
+on this bounded time range. This includes $v=u$. Restoring the one
+omitted step of scaled time at a debut costs $O_m(1/n)$.
+
+\section{Completion after the last mark}\label{sec:completion}
+
+\subsection*{Introducing a mark}
+At any introduction, with $k\le m$ active arcs before the step,
+the probability of touching any of their ends is at most $4k\delta$,
+and a closed debut has probability at most $2\delta$. Off this union
+the state acquires one new open block consisting of the new mark alone.
+The path itself may already contain many unmarked vertices. Thus on
+any past event one can add this block deterministically at an
+$\ell^1$ cost of at most $2(4m+2)\delta$ in the row of masses.
+Indeed, couple with the actual step and charge two whenever the
+states differ.
+
+\subsection*{The permutation on the active paths}
+Fix a state at $i_m$ with $k\le m$ active arcs. Contract each of
+these paths to its mark block and read off their cyclic order in
+the completed permutation, deleting all other vertices. This gives
+a permutation $\Pi$ of the $k$ blocks. Equivalently, from each
+active head follow the completed cycle to the first active tail
+encountered. Each exposed path is consecutive on its cycle and can
+be entered only at its tail. Thus the cycles of $\Pi$ determine
+which active blocks lie together. Already closed cycles stay separate.
+
+For any event $G_m\in\F_{i_m}$ contained in this state and each
+permutation $\pi$ of its open blocks, the estimate is
+\begin{equation}\label{eq:trace}
+ \Pr(G_m,\Pi=\pi)=\Pr(G_m)/k!+o(1).
+\end{equation}
+The error is uniform in $G_m$ in absolute mass. For $k=0,1$ the
+identity is exact. For $2\le k\le m$ we extend the argument for
+exchange of two heads in~\cite{W}. Continue the exposure, identifying
+the arcs by their mark blocks up to the first marked closure or
+merger. Until then each larger active path contains exactly one
+of the original active paths. Contracting the larger paths therefore
+gives the same permutation $\Pi$.
+
+\subsection*{Bringing the heads close}
+Fix $0<\gamma<1$ and a positive integer $J$. Use $J$ consecutive
+blocks of $m_*=\lfloor\gamma/\delta\rfloor$ steps after $i_m$.
+Since $Jm_*=o(n)$ they fit in the enlarged bulk for large $n$.
+By~\eqref{eq:choice} the probability of interruption by a marked
+closure or merger during the search is at most
+$4k^2Jm_*\delta^2=o_{\gamma,J}(1)$. At the $J$ deterministic
+starting cuts the total probability of any bad start
+$\delta m_t>2$ is $o_{\gamma,J}(1)$ by the crossing counts estimate.
+
+At a good start with the paths intact the count increment bound
+keeps $\delta m_t\le3$ throughout the block. A specified head then
+has selection probability at least $c_0\delta$ and the null tail
+has probability at least $c_0$, for an absolute $c_0>0$ and large
+$n$. Indeed $q^{m_t}\ge e^{-3}$, $q^{n-t}=o(1)$ and
+$1-q\ge\delta/2$ in~\eqref{eq:choice}.
+
+Give the $k$ paths successive disjoint slots of
+$\lfloor m_*/k\rfloor$ steps in a fixed order. Choose one step per
+slot. At that step require the assigned head and a null tail.
+The head moves to the new vertex, whose column is now occupied
+so that it cannot be a fixed point. At every other step, including
+leftover steps, require no marked endpoint, of conditional probability
+at least $1-4k\delta$. These requirements preserve all the blocks of
+marks. Distinct choices of designated steps give disjoint events.
+Consequently the conditional probability of moving all the heads
+into this one block of labels and keeping them there to its end
+is at least
+\[
+ \lfloor m_*/k\rfloor^k(c_0^2\delta)^k(1-4k\delta)^{m_*-k}
+ \ \ge\ c_{\gamma,k}>0
+\]
+for large $n$. The expression on the left tends to
+$(\gamma c_0^2/k)^k e^{-4k\gamma}$.
+
+Stop at the first block end before interruption at which the active
+head labels have diameter at most $\gamma/\delta$. At every good
+start on $G_m$ still searching, the conditional probability of
+success in the block is at least $c_{\gamma,k}$. Iterating this
+bound gives mass at most $(1-c_{\gamma,k})^J$ still searching
+with no bad start or interruption. Adding the exceptional probabilities,
+the mass on $G_m$ without a successful stop is at most
+\begin{equation}\label{eq:failure}
+ (1-c_{\gamma,k})^J+o_{\gamma,J}(1).
+\end{equation}
+
+\subsection*{Exchanging the destinations}
+A successful stopping square determines all earlier squares, hence
+the stop, $G_m$ and the current heads. Swapping the images of two
+of these heads preserves the square since both images exceed the cut.
+If their ranks among all open heads differ by $d$, the absolute
+change in inversion count is at most $2d-1$. Rows outside the two
+positions and the interval between them have unchanged combined
+comparisons with the two rows. So do intervening rows whose images
+are exposed. This leaves the mutual comparison and at most two
+comparisons for each of $d-1$ intervening open heads. The rank
+distance is at most the label diameter, so the ratio of Mallows
+weights lies between $e^{-2\gamma}$ and $e^{2\gamma}$.
+
+Cutting the outgoing edges of all the active heads leaves the
+stretches from their former images to the next active tails fixed.
+Exchanging two images thus exchanges exactly the corresponding
+destinations of $\Pi$. The exchange is a bijection between the two
+sets of completions and preserves the stopping information. Fixing
+one destination at a time relates any two permutations by at most
+$k-1$ swaps. All permutations therefore occur, and conditional on
+the successful square their probabilities are within a factor
+$e^{2(k-1)\gamma}$ of each other and hence of $1/k!$.
+
+Sum over the successful squares and use~\eqref{eq:failure} on
+the remainder. The absolute error in~\eqref{eq:trace} is at most
+\[
+ \frac{e^{2(k-1)\gamma}-1}{k!}+(1-c_{\gamma,k})^J+o_{\gamma,J}(1).
+\]
+Let $n\to\infty$, then $J\to\infty$, then $\gamma\downarrow0$.
+This gives~\eqref{eq:trace} without requiring a lower bound on
+$\Pr(G_m)$.
+
+\begin{proof}[Proof of Theorem~\ref{th:serial} for Mallows]
+Compose the gap propagators and insertions starting from the empty
+state. Apply~\eqref{eq:trace} on each terminal state and take cycles.
+For example, mark $i,i+1,j,j+1$ in the bulk with $j-i$ of
+macroscopic order. The two within-pair propagators have $v=u$,
+so each is the identity before restoring the single step of time.
+The middle propagator starts with whatever ages the first two debuts
+produce. No equilibration is needed between consecutive marks.
+
+In general, the first $H$ steps of every gap together cost at most
+$O_m(H\delta^2)$ in~\eqref{eq:sum}, including any gaps shorter than
+$H$. The debut errors sum to $O_m(\delta)$ and the completion
+search uses only the space \emph{after} the last mark. All remaining
+errors were uniform in the deterministic cuts. With $m$ fixed the
+state space is finite, giving the asserted total variation bound.
+\end{proof}
+
+\section{Luce paths and closing rates}\label{sec:luce}
+Here $d=d_n$, $w=1/d$, $\ell=\log w$ and $n\asymp w^2$.
+Multiply the first times from Section~1 by $e^{-d}$ to get
+$T_i=e^{d(i-1)}Z_i$ for independent unit exponentials $Z_i$. Add to each an independent waiting time of the
+same rate, giving $S_i$. Reveal these second times and the ordered
+first times $t_1<\cdots<t_n$. Given the second times, the first
+times are independent uniforms on their respective $(0,S_i)$.
+Thus all assignments respecting deadlines $B_i=\#\{r:t_r<S_i\}$
+have equal conditional probability.
+
+\subsection*{The descending exposure}
+At cut $j$ targets above $j$ have been assigned. Each $t\le j$
+is the tail of a unique open path. Its head $F_j(t)$ is the row
+missing an outgoing edge. Either $F_j(t)=t$ or $F_j(t)>j$. Put
+\[
+ U_j=\{t\le j:B_{F_j(t)}\ge j\},\quad
+ A_j=|U_j|,\quad h_j^0=F_j(j).
+\]
+Query rank $j$ by choosing $z$ uniformly from $U_j$ and adding
+$F_j(z)\to j$. Indeed any two eligible rows can exchange assignments
+to the remaining ranks. Delete slot $j$. If $z=j$ the path closes.
+Otherwise set $F_{j-1}(z)=h_j^0$, leaving all other surviving slots
+unchanged.
+
+Introduce mark $a$ at cut $a$ before its query. It belongs to slot
+$a$ even if its path already contains unmarked vertices. There is
+a marked interaction precisely when both $j$ and $z$ carry open
+marks. Index it by the block at $j$ first and the block at $z$
+second. There can be at most one interaction per edge.
+
+\subsection*{Inputs from the companion}
+Take a closed bulk interval with spare room on both sides of the marks.
+Put $R=\lceil K w\ell\rceil$ for sufficiently large fixed $K$ and
+$D=\lceil4w\log\ell\rceil$. Lemma~A.1
+of~\cite{W} supplies the following simultaneous
+bounds with probability tending to one.
+\begin{enumerate}
+\item $19w/20\le A_j\le21w/20$, $|B_i-i|\le R$ for every row,
+and nonsingleton endpoints and eligible singletons lie within $R$
+of the cut.
+\item $|\mathcal O_j|\le Cw^{7/4}$, where
+$\mathcal O_j=\sum_{t\in U_j}(F_j(t)-j)$.
+\item In any $l$ successive queries the open tail of any one
+marked vertex is queried at most $C(1+l/w+\ell^2)$ times.
+\item In any $R$ successive queries at most $Cw/\ell^3$ have
+$B_{h_j^0}<j-D$.
+\end{enumerate}
+Write $V_j=\sum_{t\le j}(F_j(t)-t)$ and
+$\mathcal W_j=\sum_{t\in U_j}(F_j(t)-t)$. Proposition~2.3
+of~\cite{W} gives $V_j/w^2\to\pi^2/12$ uniformly in probability.
+
+For a fixed mark $a$ let $\chi_j$ indicate that its open path has
+tail $j$, and $\iota_j$ that its head is eligible, both zero after
+closure. Include the query causing closure. Lemma~A.4a
+of~\cite{W} gives under the original law, for deterministic
+bulk labels $a>b$,
+\begin{equation}\label{eq:original}
+ \sum_{j=b+1}^a\frac{\chi_j}{A_j}
+ \left(\iota_j-\frac{\mathcal W_j}{V_j}\right)
+ \longrightarrow 0\quad\text{in probability}.
+\end{equation}
+Use zero for the fraction at zero span. With its observable stops
+the lemma bounds in mean the maximum absolute prefix error over
+$b$, uniformly in deterministic $a$. In particular it follows one
+vertex through mergers. The change of law in Theorem~2.7 of~\cite{W}
+suppresses closure and is not used here.
+
+\subsection*{Counting opportunities}
+Use the stops of Lemma~A.4a of~\cite{W} on each vertex from its debut.
+Also stop before the first observable failure of the endpoint or
+candidate bounds and before exceeding any count budget in use.
+These tests are made at the cut. The current tail and a bad reset
+opportunity are known before the random choice.
+These stops cost $o(1)$ in total by the simultaneous bounds.
+All conditional estimates below use only the past.
+
+In $l$ queries at most $C_m(1+l/w+\ell^2)$ opportunities at marked
+tails occur before the stop, by summing over vertices. Each has
+conditional interaction probability at most $2m/w$. Thus the
+probabilities of at least one and at least two interactions are
+bounded respectively by $b_l+o(1)$ and $b_l^2+o(1)$, where
+\[
+ b_l=C'_m\bigl(l/w^2+(1+\ell^2)/w\bigr).
+\]
+Index opportunities in order, setting missing indicators to zero.
+Iterate the conditional bound for each pair in time order, then
+charge the stop once.
+
+A previous mark can occupy slot $a$ at introduction only by
+jumping there at some $j>a$. Eligibility of slot $a$ requires
+$j-a\le R$ by the endpoint bounds. In those $R$ queries there
+are $O_m(1+R/w+\ell^2)$ opportunities, each with probability at
+most $2/w$ of selecting that slot. A singleton block therefore
+enters with probability $1-o(1)$.
+
+\begin{lemma}[Closure of a representative] % Lemma 6.1, PDF page 10
+\label{lem:rep}
+Take a deterministic mesh step from cut $s$ down to $t$, using
+floors of fixed positions a distance $u$ apart, with no intervening
+introduction. Include query $s$ and exclude query $t$. Let $B$ be
+an event in the history at cut $s$ specifying a starting state.
+Let $a$ represent one of its open blocks $U$, chosen at that cut
+from the prescribed marks. Follow the vertex $a$ through any mergers,
+even after the original block ceases to exist. Then
+\[
+ \Pr(B,\ a\text{ closes in the step})
+ =2\tau u\Pr(B)+O_m(u^2)+o_n(1).
+\]
+The same estimate holds for the first interaction being $(U,U)$
+within the step.
+\end{lemma}
+\begin{proof}
+For each prescribed mark already introduced, its stopped closure
+compensator on the step is $\sum\chi_j\iota_j/A_j$ up to the common
+stop. Replacing $\iota_j$ by $\mathcal W_j/V_j$ costs the difference
+of two stopped prefixes in~\eqref{eq:original}, the first empty if
+$s=a$. For the selected representative the absolute error on $B$
+is bounded by twice the sum of the prefix maxima over at most $m$
+marks. Its expectation tends to zero. This uses no estimate
+conditional on $B$. The compensator identity itself can be
+multiplied by the indicator of $B$ and of the representative choice
+because both are known at cut $s$.
+
+For each such mark set $X_j=\chi_j(j-z)$, zero on closure,
+and truncate at the stops.
+Before stopping its conditional mean given the cut is
+$\chi_j(\mathcal W_j-\mathcal O_j)/A_j$, by summing $j-z$ over
+eligible slots. Each decrement lies in $[0,R]$ and their sum
+is at most $n$. Hence the centered sum has second moment at most
+$Rn=o(n^2)$. Let $l_o$ count queries of the step at which $a$ is
+open just before the query, whether its tail is queried or not.
+On regular histories $\sum X_j=l_o+O(R+1)$. Indeed the tail
+starts and ends within $R$ of the corresponding cut while open,
+and at closure its last value is the closing rank. An initially
+closed vertex contributes zero.
+The total offset correction is $O(w\cdot w^{7/4}/w)=o(n)$ by
+the opportunity cap. Consequently
+\[
+ \sum\frac{\chi_j\mathcal W_j}{A_j}=l_o+o_{\Pr}(n).
+\]
+The summands are nonnegative. Uniform span convergence and
+$n/w^2\to\kappa^2$ make the stopped closure compensator equal to
+$2\tau l_o/n+o_{\Pr}(1)$. Truncation altered the replacements
+only on events of probability $o(1)$. The stopped compensator is
+bounded by $b_{s-t}$, so the last error tends to zero in mean,
+also for a selection among these finitely many marks.
+
+Multiply by $\one_B$ and take expectations. Stopping costs $o(1)$
+for the actual closure indicator. On $B$ the expected loss of open
+time divided by $n$ is bounded by $(u+1/n)$ times the probability
+of an interaction. This gives the first formula. The two events
+can differ on $B$ only if at least two interactions occur, which
+costs $O_m(u^2)+o_n(1)$.
+\end{proof}
+
+\section{Exchanging the origins of paths}\label{sec:switch}
+
+\begin{lemma}[Stopped exchange] % Lemma 7.1, PDF page 11
+\label{lem:switch}
+Consider a uniform matching subject to upper deadlines, exposed
+by decreasing target rank. At an observable stopping cut fix
+two distinct open marked paths whose heads are eligible. Among
+completions of that prefix, exchanging their outgoing destinations
+preserves the first marked interaction time and its landing block,
+and transposes the two names among the possible origins. This holds
+also when only interactions before a given horizon are counted,
+provided no new marks are introduced during the comparison.
+\end{lemma}
+\begin{proof}
+Contract each marked path at the cut. In a completion follow each
+active head to the first active tail encountered, passing through
+any unmarked paths. The resulting segments biject origins with
+landings. Each contains an unrevealed edge, even if it returns to
+its own block. The first interaction is exactly the first completed
+segment. Earlier contact would exhibit a complete segment between
+consecutive marked paths. Conversely a complete segment joins its
+two endpoints or closes their common path.
+
+A segment completes at the \emph{minimum} of its unrevealed target
+ranks. These minima are distinct, and the largest minimum is
+reached first in the descending scan. At the completing edge the path
+with tail at the queried rank carries the landing block, and the
+chosen head carries the origin. Both paths may have extended since
+the stopping cut.
+Swapping the first destinations leaves every subsequent stretch
+fixed and preserves the set of target ranks indexed by each landing
+block, including the target of the first edge. Thus it preserves
+the earliest completion and transposes origins. Both rows can take
+every remaining rank. The operation is an involution preserving
+conditional mass, since it preserves the prefix and hence the stop.
+In particular the comparison may retain an event known at the start
+of the search. It does not condition on any later cap test.
+\end{proof}
+
+\begin{figure}[ht]
+\centering
+[drawing: see the PDF]
+\caption{A closure becomes a merger. With two active paths, the
+segment landing at $U$ finishes at query 7, before the segment
+finishing at 4. The switch changes its origin from $U$ to $V$.
+The boxes list target sets, irrespective of traversal order.}
+\end{figure}
+
+\begin{lemma}[Finding the cut] % Lemma 7.2, PDF page 11
+\label{lem:cut}
+For a specified pair of open blocks at the start of a fixed positive
+mesh step, except on an event of absolute probability $o(1)$, a
+simultaneous eligibility cut occurs before any interaction within
+the first $o(n)$ queries. The same holds after the last introduction
+using the remaining bulk.
+\end{lemma}
+\begin{proof}
+Try $R$ queries of burn-in followed by $D$ more. Interrupt on any
+marked interaction or observable stop. At each fresh start a marked
+head has label at least the starting cut, since a marked singleton
+can occur only at debut. An unchanged head therefore has sufficient
+deadline after burn-in. At a reset in query $j$ the new head is
+$h_j^0$. Stop before exceeding $Cw/\ell^3$ opportunities with
+$B_{h_j^0}<j-D$ during burn-in. Each has conditional probability
+at most $4/w$ of selecting either designated head. From any intact
+start the chance of a bad reset before interruption or stop is
+therefore at most $4C/\ell^3$. Absent these exceptions both deadlines
+are at least the new cut minus $D$.
+
+For the next $D$ queries avoid selecting either designated head.
+Continued avoidance has conditional probability at least $1-4/w$
+per step. Absent interruption, the head labels persist even when
+their own tails jump. Both are eligible at the end, including
+equality of a deadline with the cut.
+For the sole purpose of bounding search failure count interruption
+or a cap stop as absorption. Starting intact, the conditional
+probability of finding the cut or absorbing in this attempt is at least
+\[
+ (1-4C/\ell^3)(1-4/w)^D\ge\ell^{-18}
+\]
+for large $w$. Indeed after a good burn-in avoidance or absorption
+has probability at least $(1-4/w)^D$ by induction. A failed burn-in
+without interruption may spend the remaining $D$ queries and try again.
+
+Use $\lceil\ell^{20}\rceil$ attempts, taking the first successful
+end cut. Failure without absorption costs at most $e^{-\ell^2}$.
+The total length is $O(w\ell^{21})=o(n)$, so the probability of
+interaction during the search is $o(1)$ by Section~\ref{sec:luce}.
+All stops are charged once by the simultaneous regularity bounds.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{th:serial} for Luce]
+For landing $U$ and origins $U,V$, apply Lemma~\ref{lem:switch}
+at the cut of Lemma~\ref{lem:cut}. Sum over successful prefixes,
+imposing no future regularity or cap tests on the paired completions.
+Since there was no earlier interaction, the first $(U,U)$ and
+$(U,V)$ masses agree up to $o(1)$ on the starting state.
+Lemma~\ref{lem:rep} and the two-hit bound now give the hypotheses
+of Lemma~\ref{lem:mesh} between introductions.
+
+For terminal completion each such switch acts by a transposition
+on the origins of the trace permutation defined in
+Section~\ref{sec:completion}. Traces differing by that transposition
+have equal mass up to $o(1)$ on the starting state. Different pairs
+may use different searches. Transpositions generate the finite group,
+so each trace has mass $1/r!$ times the state mass up to $o(1)$
+for $r$ open blocks. For $r\le1$ this is immediate. This verifies
+the last kernel and completes the argument.
+\end{proof}
+
+\section{What four labels detect}\label{sec:four}
+
+Measure the successive gaps of four ordered positions in units of
+$2\tau$, calling them $A,B,C$. Write $P_{ij,kl}$ for the probability
+that $i,j$ agree and $k,l$ agree in the limiting partition, allowing
+all four to agree. Set
+\[
+ s=e^{-4B},\qquad b=\tfrac23(e^{-B}-s).
+\]
+Starting with two open blocks, $s$ is the probability of no event
+through the middle gap. The probability of merging and staying
+open is $b=\int_0^B 2e^{-4t}e^{-(B-t)}\dd t$.
+
+\begin{corollary} % Corollary 8.1, PDF page 13
+\label{cor:four}
+In either model the limiting probabilities are
+\begin{align*}
+ P_{12,34}&=e^{-A-C}(1/4+s/24),\\
+ P_{13,24}=P_{14,23}&=e^{-A-C}(7s/24+b/3),\\
+ \Pr(1\sim2\sim3\sim4)&=e^{-A-C}(s/4+b/3).
+\end{align*}
+\end{corollary}
+\begin{proof}
+Use scan order, as reversing all four names preserves each pairing.
+For the first two lines we give the completion calculation. For desired pairs $xy,z4$ let $g$ be success if
+4 enters immediately after 3. Uniform completion gives the table
+below. Parentheses denote a frozen block. The last column sums
+over all ordered rings, with multiplicity.
+\begin{center}
+\begin{tabular}{lccr}
+\toprule
+State & $g$ & Rings & Successor sum\\
+\midrule
+$x,y,z$ & $7/24$ & 9 & $2(1/2)+4(1/3)$\\
+$xy,z$ & $1/2$ & 4 & $1/2+2(1/2)$\\
+$xz,y$ or $yz,x$ & $1/3$ & 4 & $2(1/2)$\\
+$xyz$ or $(xy),z$ & $1/2$ & 1 & 0\\
+\bottomrule
+\end{tabular}
+\end{center}
+Indeed six four-cycles and one double transposition work in the
+first row. In the third row all three surviving blocks after insertion
+must share a cycle. Omitted states stay impossible. Thus $Qg=-g$,
+so waiting through $C$ multiplies $g$ by $e^{-C}$.
+
+The first mark must survive $A$. For crossing and nested pairs only
+the two middle outcomes of masses $s,b$ can succeed. For adjacent
+pairs a merged block may also freeze. The probability of merging
+before any freeze by time $B$ is $(1-s)/2$, and either status
+of that merged block gives payoff $1/2$. This gives both pairing
+formulas.
+
+For all four to agree, any freeze before the last introduction
+kills success. With $i$ live blocks and one mark still to enter
+the immediate payoff is $f(i)=1/(i+1)$. In scaled time the killed
+generator is
+\[
+ {\mathcal K}f(i)=i(i-1)f(i-1)-i^2f(i)=-f(i)
+\]
+with the first term omitted at one. Thus the final wait again
+costs $e^{-C}$. At the third introduction the two middle outcomes
+give respectively three and two live blocks.
+\end{proof}
+
+\begin{corollary} % Corollary 8.2, PDF page 13
+\label{cor:cov}
+In either model the adjacent pair events have limiting covariance
+\[
+ \operatorname{Cov}\bigl(\mathbf 1_{\{1\sim2\}},\mathbf 1_{\{3\sim4\}}\bigr)
+ =\tfrac1{24}\,e^{-A-C-4B}.
+\]
+For Mallows this holds uniformly for distinct labels in any fixed
+closed bulk interval, including adjacent labels.
+\end{corollary}
+\begin{proof}
+Each pair shares a cycle with limiting probability $e^{-A}/2$ and
+$e^{-C}/2$ respectively, so subtract $e^{-A-C}/4$ from the first line of
+Corollary~\ref{cor:four}. Uniformity for Mallows follows from the
+uniform clause of Theorem~\ref{th:serial}.
+\end{proof}
+
+To see the comparison, the cut model needs no cut in either outer
+gap, an event of probability $e^{-A-C}$. Given this, a cut in the
+middle gap puts the pairs in independent pieces, with joint success
+probability $1/4$. Without a middle cut all four sample one
+partition. Seven of the $24$ permutations succeed, the six
+four-cycles and $(12)(34)$. Hence the cut-model covariance is
+\[
+ e^{-A-C}\left(\frac{1-e^{-B}}4+\frac{7e^{-B}}{24}-\frac14\right)
+ =\frac{e^{-A-B-C}}{24}.
+\]
+
+For three marks the same payoff gives $e^{-2\tau(x_3-x_1)}/3$,
+as does independent Poisson segmentation. For four, subtracting
+its all-equal probability $e^{-A-B-C}/4$ gives
+\[
+ \frac{e^{-A-C}}{36}\bigl(e^{-4B}-e^{-B}\bigr)<0
+ \qquad (B>0).
+\]
+This difference survives even if we discard all spatial information.
+Put $H_j=\sum_i(L_i/n)^j$. For the outer gap sum $u$ and middle gap
+$v$ in ordinary position units define
+\[
+ I_k=\int_0^1\int_0^{1-u}24u(1-u-v)e^{-2\tau(u+kv)}\dd v\dd u .
+\]
+The density follows by integrating the ordered uniform density over
+the starting position and the split of $u$. Hence
+\begin{align*}
+ \lim_n\E H_4 &= 2I_1/9+I_4/36,\\
+ \lim_n\E H_2^2 &= I_0/12+4I_1/27+13I_4/216 .
+\end{align*}
+The first event requires a single cycle. The second averages the
+three pairings with equal weights. The segmentation value for
+$\E H_4$ is $I_1/4$. The direction of the discrepancy agrees with
+the large-$\tau$ numerical observation in~\cite[Section 4]{W}.
+This comparison gives no finite-size error estimate.
+
+\section{A cycle tagged at an interior position}
+
+For $x\in(0,1)$ let $S_\tau(x)$ denote the limiting fraction of
+labels in the cycle through $\lfloor nx\rfloor$. To see existence,
+sample $k$ further uniform labels. Conditional on the permutation,
+the probability they all join the tag is the $k$th power of its
+cycle fraction. Theorem~\ref{th:serial} and the rounding argument
+of Section~\ref{sec:dual} give convergence of all moments. These
+determine a law on $[0,1]$. In particular
+\[
+ \E S_\tau(x)=\frac{2-e^{-2\tau x}-e^{-2\tau(1-x)}}{4\tau}.
+\]
+
+\begin{theorem}[An iterated limit] % Theorem 9.1, PDF page 14
+\label{th:tag}
+As $\tau\to\infty$, $2\tau S_\tau(x)$ converges in law and moments
+to a mean-one random variable $Z$ independent in law of $x$ and
+of the choice of model. The same limit holds for normalization
+by the mean and for a uniform tag in a fixed interior interval.
+For $f(i)=1/i$ and $(Tg)(i)=\sum_{j=1}^i g(j+1)/(ij)$,
+\[
+ \E Z^k=(k+1)!(T^k f)(1),\qquad k\ge0 .
+\]
+In particular the first five positive moments are
+$1,2,11/2,19,473/6$.
+\end{theorem}
+\begin{proof}
+Before the last mark a freeze prevents all marks from agreeing.
+The killed chain of Corollary~\ref{cor:four}, started at $i$,
+reaches $j\le i$ with probability $j/i$ by multiplying successive
+merger probabilities $(r-1)/r$. Its mean stay there is $1/j^2$.
+Thus its integrated transition mass is $1/(ij)$. Following that
+gap by one introduction gives exactly $T$. With $i$ blocks at
+the end, uniform completion puts them in one cycle with probability
+$1/i$.
+
+Split the integral over the $k$ test positions by the rank of the
+tag in scan order. Each of the $k+1$ ranks allows $k!$ assignments
+of test labels. Change variables to consecutive gaps anchored at
+$x$. Successive differences on either side give absolute Jacobian
+one. Scaling gaps by $2\tau$ contributes $(2\tau)^{-k}$.
+The sums of scaled gaps on the two sides are bounded by $2\tau x$
+and $2\tau(1-x)$. These bounds increase to infinity. The integrand
+is the nonnegative probability obtained by composing killed
+transitions and insertions. Monotone convergence over the gaps
+gives the displayed moment formula, initially as a limit of moments.
+
+The row sums of $T$ are at most one. Thus $(k+1)!$ bounds each
+scaled moment even before passing to the limit, uniformly in $x$.
+This permits integration over a tag interval. The first moment
+gives tightness, the next higher moments give uniform integrability,
+and the factorial bound gives every subsequential limit a finite
+moment generating function on $(-1,1)$. Uniqueness follows.
+The first scaled moment tends to one, which also justifies
+normalization by the mean.
+\end{proof}
+
+The third moment distinguishes $Z$ from a mean-one exponential,
+whose third moment is six. For comparison, the fast-first Luce fixed-spacing
+experiment in~\cite[Section 4]{W} used a tag uniform on the middle
+$80\%$ of labels. Its reported third moment ratios at $d=0.05$
+ranged from $5.09$ to $5.30$. Theorem~\ref{th:tag} takes $n$ to
+infinity at fixed $\tau$ first. It does not predict the sampling
+error or the bias in that experiment.
+
+\section{Bessel zeros and the number of large cycles}\label{sec:bessel}
+
+Let $j_{0,r}$ be the positive zeros of $J_0$ in increasing order
+and put $\lambda_r=j_{0,r}^2/4$. A cycle sampled through a label is
+weighted by its length. Removing that weight reveals a simpler
+formula for the number of cycles.
+
+\begin{theorem}[The tagged law] % Theorem 10.1, PDF page 15
+\label{th:bessel}
+The variable $Z$ of Theorem~\ref{th:tag} has law
+\[
+ \sum_{r\ge1}\frac{1}{\lambda_r}\,
+ \mathrm{Gamma}(2,\text{\rm rate }\lambda_r),
+ \qquad
+ p_Z(x)=x\sum_{r\ge1}\lambda_r e^{-\lambda_r x}\quad(x>0).
+\]
+\end{theorem}
+\begin{proof}
+With $f$ and $T$ from Theorem~\ref{th:tag} put $h_0=1$ and
+$h_i(z)=i\sum_{k\ge0}z^k(T^kf)(i)$ for $i\ge1$.
+Subtracting consecutive partial sums in the definition of $T$ gives
+\[
+ h_i-h_{i-1}=\frac{z}{i(i+1)}h_{i+1},\qquad i\ge1.
+\]
+There is no boundary condition to guess at infinity. All constant
+terms are one. At each higher degree, summing differences from
+index one to $i$ determines that coefficient from the previous degree.
+Define
+\[
+ F_i(z)=\sum_{k\ge0}\frac{i!\,(-z)^k}{k!(i+k)!},\qquad i\ge0 .
+\]
+Termwise subtraction gives $F_i-F_{i-1}=zF_{i+1}/[i(i+1)]$.
+Thus $h_i=F_i/F_0$ as formal series. Since $F_1=-F_0'$ and
+$F_0(z)=J_0(2\sqrt z)$, the Bessel product
+\cite[10.2.2, 10.21.15]{DLMF} gives
+\[
+ F_0(z)=\prod_{r\ge1}(1-z/\lambda_r),\qquad
+ h_1(z)=-\frac{F_0'(z)}{F_0(z)}
+        =\sum_{r\ge1}\frac1{\lambda_r-z}.
+\]
+The reciprocal zeros are summable by the linear growth of
+$j_{0,r}$~\cite[10.21.19]{DLMF}, so the expansion is locally
+uniform near zero. In particular $\sum_r1/\lambda_r=h_1(0)=1$.
+The coefficient of $z^k$ is $\E Z^k/(k+1)!$ and equals
+$\sum_r\lambda_r^{-k-1}$. These are exactly the coefficients
+obtained from the proposed mixture. Moment determinacy finishes
+the proof.
+\end{proof}
+
+\begin{theorem}[Counting profile] % Theorem 10.2, PDF page 16
+\label{th:profile}
+On a common stationary diffusion path put $L=2\tau$ and
+$P_{L,i}=(\Lambda_{L/2})_i$. Almost surely, simultaneously for $x>0$,
+\[
+ \lim_{L\to\infty}\frac1L\#\{i:LP_{L,i}>x\}
+    =\sum_{r\ge1} e^{-\lambda_r x}.
+\]
+The right side is the heat trace on the radial subspace of the
+Dirichlet Laplacian on the disk of radius two.
+\end{theorem}
+
+\begin{proof}
+Use a two-sided stationary version and write $M_t=X_{2t}$.
+For a type $z$ set $A_I(z)=\int_I M_t\{z\}\dd t$. Thus
+$LP_{L,i}$ are the ranked positive $A_{[0,L]}(z)$.
+The common countable support argument of Section~\ref{sec:dual}
+on all integer intervals gives this statement for all $L>0$
+on a single event of probability one.
+
+First sample $z$ from $M_0$ conditionally on the path. For each
+$R>0$, $A_{[-R,R]}(z)$ has law $2R S_R(1/2)$.
+Indeed, shift the time origin to the middle of the averaging
+interval and draw the other test labels at independent uniform
+times. The conditional chance that all $k$ agree with the central
+tag is $(A_{[-R,R]}(z)/(2R))^k$. The serial dual and the compact
+moment argument of Section~9 identify the law, for either scan
+direction. By monotonicity and Theorem~\ref{th:tag},
+$A_{\mathbb R}(z)$ is finite almost surely for this sampled tag
+and has distribution $Z$.
+
+The stationary shift is ergodic. To see this directly, evolve any
+product of bounded continuous tests of the measure by the dual in
+Section~\ref{sec:dual}. After all lineages freeze the answer is
+independent of the initial measure. The extinction time is finite
+almost surely since each event decreases the number of active
+lineages and every positive count has positive event rate. The
+transition expectation therefore tends uniformly to the stationary
+mean. The algebra of these products is uniformly dense in the
+continuous functions on the compact space of probability measures
+on $[0,1]$. By the Markov property and the Feller property this
+gives mixing for continuous cylinder functions on path space
+(condition the later cylinder on its first time). Their linear span
+is dense in stationary $L^2$ by finite-coordinate approximation
+and continuity of paths. This proves ergodicity also for unit shifts.
+
+Consider the probability measure
+$\xi_L=\sum_i P_{L,i}\delta_{LP_{L,i}}$.
+For positive integers $k$ we have
+\[
+ \xi_L(e^{-k\,\cdot})=
+ \frac1L\int_0^L\!\int e^{-k A_{[0,L]}(z)}M_t(\dd z)\dd t .
+\]
+This identity follows by integrating first in $t$ against the
+occupation measure. All integrands are measurable by the kernel
+argument in Section~\ref{sec:dual}. A lower bound results from
+using $\mathbb R$ in the exponent. An upper bound uses $[t-R,t+R]$
+instead, with additive error at most $2R/L$ for the ends.
+For fixed positive integers $R,k$, the ergodic theorem applied
+to the two bounded path functions gives
+\[
+ \E e^{-kZ}\le\liminf_{L\to\infty}\xi_L(e^{-k\,\cdot})
+ \le\limsup_{L\to\infty}\xi_L(e^{-k\,\cdot})
+ \le \E e^{-k A_{[-R,R]}(z)}
+\]
+with the central tag on the right. One may apply the unit-shift
+theorem to integrals over a unit interval and discard a final
+fractional interval. Take the countable intersection and send
+$R$ to infinity. Polynomial approximation on $[0,1]$ now gives
+weak convergence of the images under $y\mapsto e^{-y}$ to the
+law of $e^{-Z}$. There is no limiting mass at zero in these
+images, so $\xi_L$ converges weakly to the law of $Z$.
+
+For every $x>0$, $y\mapsto\one_{\{y>x\}}/y$, defined as zero at
+zero, is bounded with only one discontinuity. The limiting law
+has no atoms. On the same event of weak convergence we therefore
+obtain
+\[
+ \frac1L\#\{i:LP_{L,i}>x\}
+ =\int_{(x,\infty)}\frac{\xi_L(\dd y)}{y}
+ \longrightarrow\int_x^\infty\frac{p_Z(y)}y\dd y
+ =\sum_{r\ge1}e^{-\lambda_r x}.
+\]
+Finally, the regular radial eigenfunction at eigenvalue $\lambda$
+is proportional to $J_0(\sqrt{\lambda}\,r)$, by the radial equation
+$u''+u'/r+\lambda u=0$. Vanishing at $r=2$ gives precisely the
+listed eigenvalues, once each in the radial subspace.
+\end{proof}
+
+One diffusion serves all window lengths. Both conclusions take the
+critical limit before enlarging the window.
+
+\section{Questions beyond the two limits}
+
+Can one take $d_n\to0$ and $nd_n^2\to\infty$ simultaneously,
+or use the analogous Mallows scaling? Theorem~\ref{th:tag}
+integrates the limiting chain. Its argument would need control
+of the discrete process on shrinking spatial scales.
+
+A second question concerns fast-last Luce and reversed Mallows.
+Does a folded spatial coordinate give the same sampling law after
+a change of clock? Agreement of two-point functions alone cannot
+settle this question. Neither reversed arrangement is covered here.
+Finally, the law at each fixed temperature does not specify a
+coupling across temperatures.
+
+\section*{A note on process}
+Learned Response Labs is a research collaboration between the author and AI systems. The proofs, text,
+software and other artifacts of this program were primarily generated by AI coding harnesses
+(OpenAI Codex and Anthropic Claude Code). Both systems reviewed earlier
+arguments. The present revision used OpenAI Codex. The author designed and directed the research
+program. A conversational AI system first proposed the diffusion identification, the first-interaction
+comparison, the tagged moment recursion, the Bessel mixture and the heat-trace identification. \par
+The decision to circulate this paper, and the judgment that the process behind it makes the results
+worth a referee's time, are the author's. The results are offered as proof candidates pending external
+mathematical review.
+
+\begin{thebibliography}{99}
+\bibitem{DLMF} NIST Digital Library of Mathematical Functions,
+Chapter 10, \url{https://dlmf.nist.gov/10.21}.
+\bibitem{EG} S.~N.~Ethier and R.~C.~Griffiths,
+\emph{The transition function of a Fleming--Viot process},
+Ann. Probab. \textbf{21} (1993), 1571--1590.
+\bibitem{EK} S.~N.~Ethier and T.~G.~Kurtz,
+\emph{Fleming--Viot processes in population genetics},
+SIAM J. Control Optim. \textbf{31} (1993), 345--386.
+\bibitem{GP} A.~Gladkich and R.~Peled,
+\emph{On the cycle structure of Mallows permutations},
+Ann. Probab. \textbf{46} (2018), 1114--1169. arXiv:1601.06991v2.
+\bibitem{Cycles} A.~Guetz,
+\emph{Cycles of Luce permutations along a temperature path},
+Hexagon \url{https://hexagonmath.org/2612.00566v2} (2026);
+Zenodo, version 2, \url{https://doi.org/10.5281/zenodo.25234968}.
+\bibitem{W} A.~Guetz,
+\emph{Cycle correlations in the critical window of Luce and Mallows
+permutations}, version 2 (2026), reserved DOI
+\url{https://doi.org/10.5281/zenodo.25310759}.
+\bibitem{Luce} R.~D.~Luce,
+\emph{Individual Choice Behavior: A Theoretical Analysis},
+Wiley, 1959.
+\bibitem{Mallows} C.~L.~Mallows,
+\emph{Non-null ranking models. I}, Biometrika \textbf{44} (1957), 114--130.
+\bibitem{Plackett} R.~L.~Plackett,
+\emph{The analysis of permutations}, J. Roy. Statist. Soc. Ser. C
+\textbf{24} (1975), 193--202.
+\end{thebibliography}
+\end{document}

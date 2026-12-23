@@ -1,0 +1,21 @@
+# The Mullet Transform
+
+- Question: Two observers of one hidden plane each send eight unlabeled points on a line. Can you recover the plane and where each stood?
+- Proposed answer: Usually. For a typical plane and a known set of eight viewpoints, 104 of the 112 ways to combine two reports from different viewpoints fix the plane and both positions. In the other eight, the positions are still fixed but four planes, counted over the complex numbers, give the same reports.
+- Exact statement: Fix eight known vectors in C^5: consecutive moment rows (1, t, t², t³, t⁴), t = 1, ..., 8, or a general frame (Theorem 10). At each cyclic start i, a plane Y in Gr(3,5) gives two reports, each up to a projective change of coordinate: R_i, the eight ramification points of a degree-five map built from Y, and B_i, eight points made of two endpoints and three pairs of wall positions. For general Y and distinct starts: Theorem 1 (Reconstruction): the unordered pair {R_i, R_j} determines Y and both starts, and so does {B_i, B_j}. Theorem 2 (Mixed observations): R_i and B_j determine both starts, and determine Y unless j − i = 5 mod 8. Then exactly four planes fit, with geometric monodromy group S4. Theorem 3: one R_i alone leaves sixty rational surfaces of planes.
+- Hypotheses:
+  - one three-dimensional subspace Y of five-space, seen in both reports
+  - Y general: generic points in characteristic zero, over the complex numbers
+  - the ordered frame of eight vectors is known: the consecutive moment rows, or a general frame (including an open dense set of strictly positive ones)
+  - the two starts are distinct
+  - each report is exact and complete, with all eight points including the two wall endpoints
+  - points are unlabeled and known only up to a projective change of the line
+  - the reports are the two specific point sets defined by the paper’s equations (1) to (3)
+  - computer assisted for finite incidence tests at explicit examples, in exact arithmetic
+- Limits: Special planes and frames can behave differently. The count of four is over the complex numbers and does not count positive real planes. Two different reports from the same viewpoint leave a free parameter. The frame is not recovered, and noise is not treated.
+- Useful for: recovering a subspace from unordered point sets on a line; deciding whether lost labels can be restored from two partial measurements; computing the monodromy group of an inverse problem with several solutions; recovering a family of rational functions from critical points.
+- Where: [Theorem 1, p. 3](https://learnedresponselabs.github.io/sources/papers/mullet_transform/mullet_transform.pdf#page=3), [Theorem 2, p. 3](https://learnedresponselabs.github.io/sources/papers/mullet_transform/mullet_transform.pdf#page=3), [Theorem 3, p. 4](https://learnedresponselabs.github.io/sources/papers/mullet_transform/mullet_transform.pdf#page=4), [Theorem 10, p. 29](https://learnedresponselabs.github.io/sources/papers/mullet_transform/mullet_transform.pdf#page=29).
+- Checked: Exact computer algebra checks finite incidence tests, identities and specific examples used in the argument; the general arguments are not machine checked.
+- Status: proof candidate, external mathematical review pending.
+- Paper: [page](https://learnedresponselabs.github.io/papers/mullet_transform.html), [PDF](https://learnedresponselabs.github.io/sources/papers/mullet_transform/mullet_transform.pdf), [full text as LaTeX](https://learnedresponselabs.github.io/papers/mullet_transform.txt), DOI [10.5281/zenodo.25503075](https://doi.org/10.5281/zenodo.25503075), 2026-12-21, series The Mullet Transform.
+- Keywords: Grassmannian, birational map, inverse problem, monodromy group, Galois group, ramification points, critical points of rational functions, inverse Wronski problem, moment curve, blocks of a permutation group.

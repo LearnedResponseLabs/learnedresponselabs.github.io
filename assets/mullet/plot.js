@@ -102,6 +102,8 @@
       : counts + " = " + (a+b) + " intersections. " + explanation[a];
   }
   level.addEventListener("input", update);
+  // The dashed line goes to the pointer. A finger on the line moves it, and elsewhere it scrolls the page.
+  document.querySelectorAll(".plot").forEach((section, k) => { const { lower, upper } = windows[k], svg = section.querySelector("svg"), line = () => 221 - 203 * (Number(level.value) - lower) / (upper - lower); Direct.slide(svg, level, { pick: p => lower + (221 - p[1]) / 203 * (upper - lower), grab: p => Math.abs(p[1] - line()) < 24 }); });
   document.querySelector("#restore").addEventListener("click", () => {
     level.value = "315";
     update();

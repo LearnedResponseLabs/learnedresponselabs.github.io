@@ -1,0 +1,448 @@
+% What neighbor degrees reveal about network growth
+% Adam Guetz, https://doi.org/10.5281/zenodo.25523790
+% The LaTeX source of the posted version in one file. The PDF is the version to cite: https://learnedresponselabs.github.io/sources/papers/neighbor_colors/neighbor_colors.pdf
+% Status: proof candidate, external mathematical review pending.
+% Notes such as "% Theorem 1.1, PDF page 2" were added by matching this text with the PDF, so they can be cited.
+
+\documentclass[11pt,letterpaper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,microtype,amsmath,amsthm,amssymb,booktabs,graphicx,xcolor}
+\usepackage[letterpaper,margin=1in,headheight=15pt]{geometry}
+\usepackage{fancyhdr,titlesec}
+\definecolor{ink}{HTML}{16364D}
+\definecolor{teal}{HTML}{006F67}
+\definecolor{rust}{HTML}{AD451C}
+\usepackage[colorlinks,linkcolor=teal,citecolor=teal,urlcolor=teal,
+pdftitle={What neighbor degrees reveal about network growth}]{hyperref}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\sffamily\color{ink}NETWORK GROWTH\quad/\quad NEIGHBOR DEGREES}
+\fancyhead[R]{\small\sffamily\color{teal}Proof candidate}
+\fancyfoot[C]{\small\color{ink}\thepage}
+\renewcommand{\headrulewidth}{0.3pt}
+\titleformat{\section}{\large\bfseries\color{ink}}{\thesection}{.6em}{}
+\titlespacing*{\section}{0pt}{13pt plus 2pt}{6pt}
+\newtheorem{thm}{Theorem}
+\newtheorem{cor}{Corollary}
+\newcommand{\E}{\mathbb E}
+\newcommand{\PP}{\mathbb P}
+\newcommand{\op}{\mathrm{op}}
+\newcommand{\TV}{\operatorname{TV}}
+\newcommand{\BC}{\operatorname{BC}}
+\newcommand{\He}{\mathrm{He}}
+\newcommand{\norm}[1]{\left\|#1\right\|}
+\newcommand{\topic}[1]{\par\medskip\noindent{\bfseries\color{teal}#1}\enspace}
+\newcommand{\bb}{\mathcal B}
+\newcommand{\dS}{\mathcal D}
+\newcommand{\1}{\mathbf 1}
+\newcommand{\Var}{\operatorname{Var}}
+\setlength\parindent{1em}
+\setlength\parskip{2pt plus .4pt}
+\setlength\abovedisplayskip{6pt}
+\setlength\belowdisplayskip{6pt}
+\raggedbottom
+\author{Adam Guetz}
+\date{December 22, 2026}
+\makeatletter
+\newcommand{\byline}{\par\smallskip\noindent{\small\sffamily\color{teal}\@author\quad/\quad Learned Response Labs\quad/\quad\@date}\par}
+\makeatother
+\hypersetup{pdfauthor={Adam Guetz},bookmarksnumbered=true}
+\begin{document}
+\noindent{\fontsize{23}{27}\selectfont\bfseries\color{ink}
+What neighbor degrees reveal\\about network growth\par}
+\byline\smallskip
+\noindent A vertex lists its degree and those of its neighbors. In a dense random graph these reports typically name every vertex. Do they reveal how the graph grew?
+
+\begin{center}
+\includegraphics[width=.92\linewidth]{switch.pdf}
+\end{center}
+\noindent The colored links switch partners \cite{ndl}. Vertices 1 and 3 both have degree four. Vertices 2 and 4 both have degree two. Every report is preserved. Since all are distinct, an isomorphism would fix every vertex. Even the number of triangles through each vertex stays the same.
+
+The likelihood ratios above compare copying by arrival (H) with copying by link (E), at $q=r=\phi=1/2$ in the model on the next page. The two graphs favor opposite explanations. The centered $K_{2,3}$ sum, with edge values $2A_{ij}-1$, changes from $8$ to $-24$ while the ordinary count stays at two. Summing all $8!$ orders gives the same fractions as conditioning recursively on the last vertex. Section~\ref{fiber} counts the compatible graphs.
+
+\topic{The limiting question.}In a weak copying regime, the reports on \emph{all} vertices together retain only one normal observation of copying strength. Even a controller with a subcritical budget of noisy oscillator experiments cannot use them to identify the sharing law under the assumptions of Appendix~\ref{motion}. One more exchange of the names recovers the whole graph up to relabeling with high probability.
+
+\topic{How large must that last message be?}If senders use $k$ symbols per pass, exact neighbor histograms need order $n/[k\log(1+n/k)]$ further passes for positive limiting testing advantage. Binary broadcasts need order $n/\log n$ passes. One extra pass needs a linear alphabet. The same order suffices to recover the graph, with a distinction between the constants for testing and for reconstruction.
+
+\newpage
+\section{The experiment and the claims}\label{model}
+Begin with an edge. At each arrival, independently draw a uniform old vertex and a fresh propensity $p\sim\Lambda$ on $[0,1]$. Each old vertex $i$ uses that common template with probability $p$ and a fresh independent uniform old template otherwise. Given these choices $h_i$, the new links are independent, with probabilities
+\[
+               q(1-r)+r A_{i h_i},\qquad r=c/\sqrt n,\quad A_{ii}=0 .
+\]
+Uniformly permute the final $n$ vertices. We observe one such graph. The known $q=q_n$ stays in a compact subinterval of $(0,1)$ and $0\le c\le C<\infty$. Two examples, for $0<\phi<1$, are
+\[
+          \mathrm H:\ \Lambda=(1-\phi^2)\delta_0+\phi^2\delta_1,\qquad
+          \mathrm E:\ \Lambda=\delta_\phi .
+\]
+Here $\Lambda$ describes sharing at an arrival. A single draw of $p$ for the entire graph gives a different experiment.
+
+\topic{Colors.}Start with identical $C_0(i)$ and set $C_{t+1}(i)$ equal to the pair of $C_t(i)$ and the multiset of $C_t$ at its neighbors. Keep the actual keys across graphs. Write $W_t$ for the multiset of vertex keys. Thus $C_2(i)$ gives the degree and the neighbor-degree histogram. This is two iterations of ordinary color refinement (1-WL). With identical inputs, deterministic shared updates from a vertex state and the multiset of neighbor states, followed by an invariant multiset readout, give a function of $W_t$ by induction \cite{xu}. Initial degree features spend the first round.
+
+\topic{Further passes.}Keep all the second keys. In pass $s$, each vertex broadcasts one of $2\le k_s\le n$ symbols, the same to every neighbor. Each receiver returns an exact histogram of incoming symbols. Set
+\[
+        b_n(k)=\log\binom{n+k-1}{k-1},\qquad \bb=\sum_s b_n(k_s).
+\]
+Logs are natural. The observer uses the same rule at every parameter. A row of known degree $d\le n$ has at most $\exp b_n(k)$ histograms. Uniformly, $b_n(k)\asymp k\log(1+n/k)$ by the binomial bounds. The observer can retain everything. For lower bounds it can even see the labeled reports, every triangle count per vertex and independent coins, then choose all assignments, alphabets and stopping from the public record. No other graph access is implicit.
+
+\begin{thm}[Static observations] % Theorem 1, PDF page 2
+\label{static}
+Even with these extra data, $\E\bb=o(n)$ along any one parameter sequence gives an experiment asymptotically equivalent to one $N(c/\sqrt2,1)$, uniformly over $c,\Lambda$. This includes $W_2$ alone. For fixed $c>0$ and distinct fixed sharing laws, each predetermined list of alphabets with $\liminf\bb/n>0$ admits a design whose two record laws have total variation bounded away from zero. For any predetermined list with $\bb\ge C_* n$ for a sufficiently large absolute constant, there is a scheme recovering the unlabeled graph with probability tending to one. Both constructions can send functions of each sender's own $C_2$ and shared randomness alone.
+\end{thm}
+
+Equivalence means that parameter-independent randomized maps simulate the observation in each direction with vanishing total variation error. A pass is one simultaneous exchange on the whole graph. The quantity $\bb$ bounds the log number of possible replies per receiver. The scale for constant $k$ is $n/\log n$ passes. For $k=\lfloor n^\gamma\rfloor$ with $0<\gamma<1$, it is $n^{1-\gamma}/\log n$ up to constants depending on $\gamma$. The decision can pool all receiver reports. Section~\ref{local} distinguishes pooled and individual reconstruction.
+
+\newpage
+
+\section{The likelihood input}\label{likelihood}
+Use $R=G(n,q)$, $v=q(1-q)$ and $X_{ij}=(A_{ij}-q)/\sqrt v$. Let $Z_j$ sum the products of $X$ on distinct edge sets isomorphic to $K_{2,j}$, divided by $\sqrt{N_j}$, where $N_j=(n)_{j+2}/a_j$, $(n)_d$ is a falling factorial, $a_2=8$ and otherwise $a_j=2j!$. Thus $Z_1$ is the centered wedge. Let $U_m$ be the corresponding product sum on ordered, vertex-disjoint copies with $m_j$ slots of each type, divided by $\prod_j N_j^{m_j/2}$. Write
+\[
+ \alpha_1=1,\quad \alpha_j=\int p^j\,d\Lambda(p)\ (j\ge2),\qquad
+ \beta_j=\frac{(2+2\1_{\{j=2\}})c^j\alpha_j}{(j+1)\sqrt{a_j}} .
+\]
+We adapt the shuffled likelihood calculation of \cite{hier,dyn}. For $L=dP_{c,\Lambda}/dR$ it gives uniform boundedness of $\norm L_2$ and
+\begin{equation}\label{expansion}
+ \lim_{D\to\infty}\limsup_n \sup_{c,\Lambda}
+ \left\|L-\sum_{\sum j m_j\le D} U_m\prod_j\frac{\beta_j^{m_j}}{m_j!}\right\|_2=0 .
+\end{equation}
+For fixed $m$, $U_m-\prod_j\He_{m_j}(Z_j)\to0$ in second norm for probabilists' Hermite polynomials. Fixed lists of the $Z_j$ converge under $R$ in distribution and moments to independent standard normals.
+
+\topic{Interior backgrounds and fresh mixtures.}Here are details for using the two inputs together. Set the local density offset in \cite{hier} to zero. At old size $l$, the density on the new row $y$ of standardized entries is the average of $\prod_{i=1}^l(1+y_i B_{ih})$ over the column $h$ and $p$, with
+\[
+       B=\frac{c}{\sqrt n}X^{[l]}\left(pI+(1-p)\1\1^\top/l\right).
+\]
+This identity includes the diagonal $X_{ii}=-q/\sqrt v$. Work on $\norm{X^{[l]}}_{\op}^2\le D_0 l$ with $D_0\ge1$. For $c$ on any fixed complex disk the squared coefficient sum is $O(D_0/n)$ at degree one. At degree $j\ge2$ it is bounded by
+\[
+ \frac{\sum_{h,h'}|(B^*B)_{hh'}|^j}{l^2j!}
+ \le \frac{K^j D_0}{n j!}(l/n)^{j-1},
+\]
+before mixing, by including repeated row indices, bounding the maximum Gram entry by $O(l/n)$ and the squared Frobenius norm of the Gram matrix by $O(D_0 l^3/n^2)$. Convexity covers any mixture. For independent centered standardized bounded variables the fixed even $b$ norm squared of a multilinear polynomial is bounded by its coefficient squares weighted by $K_b^j$ at degree $j$. Iterate $\norm{u+Xw}_b^2\le |u|^2+K_b|w|^2$ and the triangle inequality in $L^{b/2}$. The scalar bound follows by expansion for $|w|\le |u|$ and boundedness otherwise.
+
+\newpage
+\noindent Thus the nonconstant increment has conditional $b$ norm $O_b(\sqrt{D_0/n})$. By conditional centering the row factor's absolute $b$th moment is at most $\exp(K_b' D_0/n)$. The chance that any old norm bound fails is $O(e^{-a D_0^2})$ for large $D_0$. Indeed a $1/4$-net of size $9^l$ and Hoeffding applied to a unit quadratic form give $O(e^{-a'D_0l})$ at each $l$, and failure requires $l\gtrsim D_0$ by bounded entries. Stop the product before the first violation. Its $2b$ moment costs at most $\exp(O_b(D_0))$. Summing over integer levels of the maximum using Cauchy--Schwarz bounds the unstopped $b$ moment uniformly. The seed $A_{12}/q$ is bounded. Cauchy's integral formula on a larger disk now controls the degree tail in $c$ geometrically in second norm.
+
+\topic{Fixed degree terms.}For $j\ge1$ retain the degree-$j$ term of the nonconstant row in the form
+\[
+  \frac{\alpha_j c^j}{l n^{j/2}}
+  \sum_{\substack{I\subseteq[l],\ |I|=j\\ h\in[l]\setminus I}}
+                  \prod_{i\in I}y_i X_{ih}.
+\]
+For one target the common and fresh averages agree. For more targets the coefficient on full sharing is exactly $\alpha_j$. Each other assignment has at least two averages of nonempty column products, counting each fresh target separately. Each average has every fixed even norm $O_j(l^{-1/2})$ by independence outside the target set and boundedness inside. Thus a discarded product, or the deletion of internal columns, costs $O_j(l^{-1})$ per target set before scaling. Summing against distinct fresh monomials using the multilinear bound gives a fourth norm $O_j((nl)^{-1/2})$ for the discarded row coefficient and $O_j(n^{-1/2})$ for the retained one.
+
+For clarity, prefix coefficients $P_{m,d}$ without the seed satisfy
+\[
+ P_{m,d}=\sum_{2\le l<m}\sum_{j=1}^d P_{l,d-j}R_{l,j},\qquad P_{m,0}=1
+\]
+for $d>0$ with $R_{l,j}$ the row coefficient. Distinct $l$ are orthogonal by centering. Prefix coefficients have edge degree at most $2d$ after multilinear reduction, so their fourth norms are bounded by a constant times their second norms. Cauchy--Schwarz and induction give bounded second norms. Applying the recursion to the difference, the maximum squared prefix error satisfies $e_d\le K_d(\sum_{i<d} e_i+\sum_l 1/(nl))$ with $e_0=0$. Removing rows $l<\eta n$ adds $O_d(\eta)$.
+
+At fixed $\eta>0$ a tuple with $w$ vertex slots has coefficient $O_{\eta,d}(n^{-w/2})$. In a second moment every edge must repeat. At most half of all slots are distinct vertices. Equality pairs whole connected copies, since every vertex occurs exactly twice and all its edges must repeat. Two copies in one tuple have distinct latest vertices and cannot be identical. Thus internal intersections lose a free label and vanish in second norm. Touching a fixed seed vertex also loses a label. The extra centered seed edge after shuffling has coefficient $O(n^{-2})$ per placement beyond the other factors and vanishes in second norm.
+
+\newpage
+\noindent On disjoint copies the rescaled ranks converge to independent uniforms. Each choice of opposite centers contributes $\int_\eta^1 2t^j\,dt$ from the latest rank and its inverse weight. There are two choices for the square. Divide by $\sqrt{a_j}$, divide by the multiplicity factorial for ordering equal types, then send $\eta$ to zero. This yields \eqref{expansion}. The same repeated-edge counting in joint moments gives only disjoint pairs at leading order. In products involving $U_m$ no pairing is allowed within its own slots. This gives the normal moments and the Hermite assertion by expanding the squared difference, using the Gaussian rule that Hermite factors exclude internal pairings. The argument is uniform since $|\alpha_j|\le1$.
+
+\section{Why the second reports lose the sharing law}\label{projection}
+First impose a hard cap $\bb=o(n)$. We show that for each fixed $m$ containing a copy of $K_{2,j}$ with $j\ge2$,
+\begin{equation}\label{goal}
+     \sup_{0\le V\le1}\big|\E_R[V U_m]\big|=o(1),
+\end{equation}
+where $V$ is any measurable decision from the observations in the static comparison. For just the second reports and triangle counts, a one-way message suffices for the proof. We need neither an oscillator approximation nor an interactive communication inequality in that case.
+
+\topic{Two private rectangles.}Use ordered vertex slots in $U_m$, dividing by the automorphism counts. In one selected copy fix centers $i,k$ and two leaves $j,l$. Randomly partition the vertices into four sets $A_1,A_2,B_1,B_2$ of size $h=\lfloor n/6\rfloor$ and a remainder $U$. Restrict these four slots in order $i,j,k,l$ to the respective sets and all remaining slots to $U$. Each injection survives with probability $h^4(|U|)_{w-4}/(n)_w$, bounded away from zero for fixed total $w$. Average over partitions independently of the decision.
+
+Expose as $\dS$ the partition and all edges except the rectangles $x=X_{A_1,A_2}$ and $y=X_{B_1,B_2}$, viewed as vectors. These are independent standardized product inputs under $R$. Up to a bounded deterministic factor the restricted sum is
+\[
+ x^\top K y,\qquad K_{ij,kl}=n^{-2} X_{il}X_{kj} Z^\circ_{ik}.
+\]
+Here $Z^\circ_{ik}$ sums the remaining products after deleting the four square edges and the two isolated leaves, with centers fixed and normalization $n^{-(w-4)/2}$. A single square gives one. Every free vertex still occurs in an edge. Distinct monomials are orthogonal and their multiplicities bounded solely in terms of $m$. Thus the array entries have bounded second and fourth norms, the latter by the multilinear inequality. They use neither private nor crossed rectangles.
+
+Clip $Z^\circ$ to $[-M,M]$ to obtain $K_M$. The error in root mean squared Frobenius norm is $O(1/M)$, also bounding the second norm of the bilinear error by independence. Viewing the input as a matrix, multiply by $X_{A_1,B_2}^{\top}$ on the right, transpose, multiply entrywise by the clipped array and then by $X_{B_1,A_2}$ on the right. Thus
+\[
+ \norm{K_M}_{\op}\le \frac{M}{n^2}\norm{X_{A_1,B_2}}_{\op}\norm{X_{B_1,A_2}}_{\op},
+ \qquad \E_R\norm{K_M}_{\op}^2=O(M^2/n^2).
+\]
+
+\newpage
+\noindent Each crossed norm has second moment $O(n)$ by the same net argument, this time with two unit vectors. The two crossed rectangles use independent edges. For the operator estimate we use the Frobenius norm on the input and output matrices.
+
+\topic{A one-way message.}The $y$ holder knows all degrees in $B=B_1\cup B_2$ from $y,\dS$. It sends these, and for each $B$ vertex the histogram by neighbor degree of its private incident edges. This uses only degrees inside $B$. The receiver, with $x,\dS$, now knows every degree and adds the missing histogram entries from nonprivate or $x$ edges. Each triangle uses at most one private rectangle, as four vertices would be needed to meet both. Send the partial sums for triples meeting $y$ as well.
+
+With probability $1-O(n^{-4})$ under $R$ all degrees lie within $2\sqrt{n\log n}$ of $(n-1)q$ by Hoeffding and a union bound. The sender checks only its own degrees and can send the whole private rectangle on failure. A flag and a fixed format within each case give expected length $O(n^{3/2}\log^{3/2}n)=o(n^2)$ bits. No conditioning on joint success is needed.
+
+Let $J$ be this message, $\mu=\E_R[y\mid\dS,J]$. By subadditivity of entropy and Pinsker's inequality applied to each Bernoulli coordinate,
+\[
+  \E_R\norm{\mu}^2\le (2v)^{-1} I_R(y;J\mid\dS)
+                      \le (2v)^{-1}(\log 2)\E_R |J| .
+\]
+The conditional independence of $x$ from $(y,J)$ given $\dS$ is essential. The decision is a function of $\dS,x,J$ and independent coins. Isotropy of $x$ and Cauchy--Schwarz give
+\[
+ \big|\E_R[Vx^\top K_M y]\big|
+ \le \E_R|x^\top K_M\mu|
+ \le \big(\E_R\norm{K_M}_{\op}^2\big)^{1/2}
+       \big(\E_R\norm\mu^2\big)^{1/2}=o(1)
+\]
+at fixed $M$. Send $M$ to infinity to get \eqref{goal}.
+
+\topic{Extra passes with feedback.}Now the one-way premise can fail. Exchange the degrees, the same partial histograms from both sides and the triangle sums. Both sides can compute every next assignment from the public record and coins. Each private row has known private degree after removing the public contributions. Its owner sends the rank of its partial histogram in $\lceil b_n(k_s)/\log 2\rceil$ bits or fewer. This simulates the public transcript with $o(n^2)$ expected bits under the stated cap.
+
+Here is the additional inequality used for interaction. For independent fair sign vectors $\xi,\zeta$, transcript $\Pi$, fixed real $K$ and $0\le V(\Pi)\le1$, the rectangular comparison of \cite{dyn} gives, in nats,
+\begin{equation}\label{int}
+ |\E[V\xi^\top K\zeta]|\le\frac{\pi}{2\sqrt2}\norm K_{\op}
+        \sqrt{I(\xi,\zeta;\Pi)} .
+\end{equation}
+
+\newpage
+\noindent One way to obtain \eqref{int} is to generate the two sign vectors by thresholding standard Gaussian vectors with cross covariance $uD$, $D=K/\norm K_{\op}$, taking the zero matrix case separately. Use coordinatewise $u$-correlated vectors $G,H$ of the row dimension and form $G,D^\top H+(I-D^\top D)^{1/2}G'$ with a fresh independent $G'$ on the second side. Conditional on public coins, Theorems 4 and 5 of \cite{hlps} bound the transcript divergence from independence by $u^2 I_u(G,H;\Pi)\le u^2 I_u(\xi,\zeta;\Pi)$. The protocol uses these Gaussian inputs only through the signs. Pinsker bounds the absolute derivative of $\E_u V$ at zero by $\sqrt{I_0(\xi,\zeta;\Pi)/2}$. Differentiating the Gaussian density at zero gives $(2/\pi)\E_0[V\xi^\top D\zeta]$ by conditioning on signs. The input and capped transcript alphabets are finite, so the information is continuous at zero. The protocols here have a finite worst-case bit bound at each $n$.
+
+For biased edges, each party privately keeps its input bit with probability $a=2\min(q,1-q)$, otherwise outputting the more probable bit, using independent masks. Apply the protocol to the standardized outputs $x,y$. The conditional expectations of the input signs given these outputs are $\lambda x,\lambda y$ with $\lambda=a/(2\sqrt v)$, by the scalar covariance and binary output. Thus \eqref{int} applies with factor $\lambda^{-2}=O(1)$ and information bounded by expected transcript bits times $\log 2$. Condition throughout on $\dS$ and protocol coins independent of the inputs, keeping the masks private. Senders and message lengths use public prefixes including flags. Average by Cauchy--Schwarz with the operator bound and then remove the clip. This gives \eqref{goal} with feedback.
+
+\topic{The experiment that remains.}Let $T$ denote the observed data including degrees or their multiset. The supremum in \eqref{goal} controls $\norm{\E_R[U_m\mid T]}_1$ since nonempty disjoint products have mean zero. Only wedges survive \eqref{expansion}. Their score is observed, because
+\[
+ Z_1=\frac{\sum_i\big[(\sum_{j\ne i} X_{ij})^2-\sum_{j\ne i}X_{ij}^2\big]}{2\sqrt{N_1}}
+\]
+depends only on degrees. Couple $Z_1$ under $R$ to $G\sim N(0,1)$ by randomizing uniformly inside its cdf jump and applying $\Phi^{-1}$. Quantile convergence and the moment bounds give $\norm{Z_1-G}_b\to0$ for fixed finite $b$. Enlarge the record by this independent randomization. Replacing its wedge polynomials by the corresponding Hermite polynomials in $G$ therefore gives
+\[
+       \sup_{c,\Lambda}\E_R\left|\E_R[L\mid T]-e^{cG/\sqrt2-c^2/4}\right|\to0 .
+\]
+Indeed the squared normal tail is $\sum_{j>D}(c^2/2)^j/j!$. Randomizing the observed wedge simulates the normal. In reverse, invert its reference quantile, then sample the reference graph conditional on that wedge and run the procedure. Both kernels are parameter independent given $q$ and both errors vanish in total variation.
+
+\topic{Stopping in mean.}Cap the passes just before exceeding a deterministic $o(n)$ bound that dominates their mean cost by a diverging factor. The overrun probability tends to zero under the specified law. Under $R$, every subsequence admits a further one on which $L$ converges in law to a strictly positive lognormal tilt. Indeed take convergent $c$ and propensity moments in \eqref{expansion} and use the Hermite series with $\sum_j\beta_j^2<\infty$. For an overrun $E$, $R(E)\le R(L\le u)+P(E)/u$ for $u>0$. Take $u$ down to zero after the limit to obtain $R(E)=o(1)$. The uniform second moment transfers this to every law, also with the shared coins.
+
+\newpage
+
+\section{How much can one broadcast buy?}\label{coding}
+Distinct names allow different codewords even with identical initial states. The identification phenomenon is classical \cite{akm}. Degree profiles also serve to match vertices across two correlated graphs \cite{match}. Here one graph supplies all the data, and the target is its growth law. We include the estimate for distinct names to specify which labels the code may use.
+
+\topic{Distinct names.}Fix $u,v$ and expose the remaining $n-2$ vertices under $R$. With probability $1-O(e^{-a\sqrt n})$ at least $b\sqrt n$ different degrees occur within the remainder. Indeed choose $m=\lfloor\sqrt n\rfloor$ of them and expose their mutual edges first. Their degrees are now fixed shifts of independent $\operatorname{Bin}(n-2-m,q)$ variables with largest atom $O(n^{-1/2})$ by Stirling. Until $b\sqrt n$ different values occur, each next value is new with probability at least $3/4$ for small enough $b<1/4$. Binomial domination gives the bound.
+
+If $C_2(u)=C_2(v)$ their mutual link and common neighbors cancel. In each occupied remainder degree class $d$, the sum of $A_{ui}-A_{vi}$ must vanish, since an exclusive neighbor contributes at degree $d+1$. The sums are conditionally independent across classes, each with largest atom at most $q^2+(1-q)^2<1$ uniformly. Take a union bound over pairs and transfer via $\norm L_2$. Thus except with probability $O(e^{-a'\sqrt n})$ the names are distinct. Then $W_3$ lists the neighbors of every name by name. It recovers the unlabeled graph, and uniform relabeling restores the full shuffled experiment. This already shows why retaining the names and forwarding them have different effects.
+
+\topic{A code for many histograms.}Suppose $m$ names are active. Independently for every possible name and pass, draw a uniform symbol among $k_s$ choices, using the shared tape. Inactive names always send the last symbol. Inspect only the first $k_s-1$ counts. This makes inactive neighbors harmless. The readout keeps the receiver's own second key. We claim that the lists of counts identify \emph{every} subset of the $m$ active names simultaneously with probability $1-o(1)$ as $m\to\infty$ if
+\begin{equation}\label{codeth}
+          \sum_s k_s\log(1+m/k_s)\ \ge\ C_1m
+\end{equation}
+for a sufficiently large absolute $C_1$. The case $k_s=2$ is the classical problem of determining a subset from intersection sizes \cite{cm}.
+
+Cancel two candidate subsets' intersection. Let $d\ge1$ be the larger remaining size. Given the symbols on the smaller side, a collision in one pass requires a specified multinomial count on $d$ items, as the omitted count is determined by $d$. Its probability is at most the largest atom $M(d,k)$ for uniform sampling into $k$ bins. For an absolute $a_0>0$,
+\[
+ -\log M(d,k)\ge a_0
+ \begin{cases}
+ d(1+\log(k/d)),&d\le k,\\
+ k\log(1+d/k),&d\ge k.
+ \end{cases}
+\]
+
+\newpage
+\noindent For $d\le k$ the atom is $d!/k^d$. For $d\ge2$ bound at least $\lfloor d/2\rfloor$ factors of $d!/d^d$ by $1/2$, and treat $d=1$ directly. For $d\ge k$ the maximizing occupancies differ by at most one. Put $l=\lfloor d/k\rfloor\ge1$. Stirling's bounds and convexity of $x\log x$ give
+\[
+ M(d,k)\le e^{1/12}\sqrt{2\pi d}\,(2\pi l)^{-k/2}
+            \le e^{1/12}\sqrt{2k}\,(2\pi l)^{-(k-1)/2}.
+\]
+At $k=2,l=1$ the last expression is below $0.87$. At fixed $l$ each increment of $k$ reduces it by a factor at most $\sqrt{1.5/(2\pi)}$. Together with $l^{-(k-1)/2}$ this gives the second bound.
+
+Uniformly for $1\le d\le m$ it follows that
+\[
+ -\log M(d,k)\ \gtrsim\ \frac{d\log(em/d)}{m}\ k\log(1+m/k) .
+\]
+For $k\le d$ put $z=\log(m/d)$ and use $\log(1+m/k)\le\log(1+d/k)+z$ and boundedness of $e^{-z}(1+z)^2$. For $d\le k\le m$, put $z=\log(m/k)$ and use the same bound with $\log(em/d)=1+z+\log(k/d)$. For $k\ge m$ use $k\log(1+m/k)\le m$. The number of ordered residual pairs at size $d$ is at most $(em/d)^{2d}$ by the binomial sum bound. Independence across passes and \eqref{codeth} bound failure by $\sum_{d=1}^m (em/d)^{-2d}=o(1)$ by dominated convergence. All receivers use the same code. This gives full recovery for the large constant in Theorem~\ref{static}.
+
+\topic{Every positive fraction suffices for testing.}Suppose $\sum_s k_s\log(1+n/k_s)\ge\delta n$, $\delta>0$. Choose a small fixed $\tau>0$ with $2 C_1\tau<\delta/2$. If all $k_s\le\epsilon n$ for sufficiently small $\epsilon>0$, then
+$\log(1+\tau n/(2k_s))\ge\frac12\log(1+n/k_s)$.
+Activate each name independently with probability $\tau$. With high probability $\tau n/2\le m\le 2\tau n$ and \eqref{codeth} applies. The assignments use a fresh part of the tape. On distinct names the selection is independent of the graph in distribution.
+
+If some $k_s\ge\epsilon n$, one pass suffices. Hash the names independently and uniformly into its bins. The expected number of names alone in their bin is $n(1-1/k_s)^{n-1}\gtrsim_\epsilon n$. Bounded differences give concentration since changing one assignment changes the count by at most two. Every receiver sees adjacency to each such name. Conditional on their number the singleton names are a uniform subset. In either case we can recover the graph induced by an independent Bernoulli sample of some fixed positive rate $\rho<1$. For the second construction draw an independent $\operatorname{Bin}(n,\rho)$ size and subsample uniformly from the singletons, declaring failure on overflow. Take $\rho$ small enough for overflow to vanish. All recovery claims allow a vanishing error probability.
+
+\newpage
+
+\section{Testing, fitting and reconstruction}\label{fit}
+\topic{Positive testing advantage.}For the ideal independent vertex sample, form
+\[
+   Y_j=\frac1{\sqrt{N_j}}\sum_{F\simeq K_{2,j}}
+      \prod_{e\in F}X_e\prod_{i\in V(F)}I_i,\qquad I_i\ \text{iid }\operatorname{Bernoulli}(\rho),
+\]
+with the full-size normalization. Its conditional mean given the graph is $\rho^{j+2} Z_j$. Its fourth moment under the reference is bounded by the multilinear inequality after fixing the indicators. Under growth, its second moment stays bounded by Cauchy--Schwarz. Equation \eqref{expansion} and orthogonality give $\E_{c,\Lambda} Z_j\to\beta_j$. Distinct laws on $[0,1]$ differ on some moment of order $j\ge2$, since the even moments give all moments of $p^2$ and $p$ is nonnegative. For fixed $c>0$, the corresponding $Y_j$ has a nonzero limiting mean difference. Clip it at a sufficiently large fixed level and rescale to $[0,1]$. This bounded decision transfers through the vanishing sampling error. This completes the argument for Theorem~\ref{static}. The advantage need not approach one, even with all edges.
+
+\topic{Fitting the other mechanism.}Fix H or E as truth, $c>0$, $0<\phi<1$ and $q_n\to q_0\in(0,1)$. In the other rule allow any baseline $p'$, contrast $r'$ with $p',r'\ge0$, $p'+r'\le1$, and sharing parameter $\psi\in[0,1]$. The rival uses link probability $p'+r'A_{ih_i}$. For the record $T$ let $B(T)$ be minus the logarithm of the largest affinity $\BC(P_T,Q_T)=\int\sqrt{dP_T\,dQ_T}$ against this family. Include the random design as part of the observation.
+
+Below the threshold the matched rival gives $B(T)\to0$ in either direction. For $W_3$, a singleton fiber preserves affinity. The increase on all other fibers together is at most the square root of their total truth mass, uniformly in the rival. Thus the optimized affinities for $W_3$ and the whole shape differ by $o(1)$. Assuming the finite positive full limit $B_\infty$ of \cite{hier}, which relies on its localization theorem, the fitted fractions $B(W_2)/B_\infty$ and $B(W_3)/B_\infty$ tend to zero and one, respectively. Graph size tends to infinity first.
+
+\topic{Can refitting erase the gain from a positive fraction?}No, for the designs above, conditional on the localization theorem of \cite{hier}. Suppose along a subsequence that $B(T)\to0$. Choose the corresponding rivals, so the record laws approach each other in TV. Since the full second keys are retained, distinctness holds with high probability also under these rivals. The probability of a decoding error tends to zero uniformly over graphs with distinct names. The recovered sample therefore agrees in law up to $o(1)$ in TV with independent Bernoulli sampling under either mechanism. In particular $Y_2$ is tight under the rivals. This step makes no assumption that their full graph likelihood ratios are bounded.
+
+\newpage
+\noindent For \emph{every} fixed graph, $Y_2$ is a multilinear polynomial of degree at most four of the independent selectors. Its conditional fourth norm is at most $K_\rho$ times its second norm by the same centered product inequality, applied to standardized selectors. Paley--Zygmund for $Y_2^2$ gives
+\[
+ \PP\left(|Y_2|\ge \rho^4|Z_2|/2\mid A\right)\ge 9/(16K_\rho^4),
+\]
+since the conditional second norm dominates the absolute mean. A zero norm causes no difficulty. Thus $Z_2$ is tight as well. The full degrees already give the centered edge and wedge statistics, tight by record closeness. These three tightness statements put the rival in the bounded window
+\[
+               \sqrt n\,r'+n|p'-(1-r')q|=O(1).
+\]
+Indeed, the proof of localization in \cite{hier} shows that if this expression diverges along a subsequence, every fixed typical set there for density, degree dispersion and centered squares has rival probability tending to zero. Tightness puts arbitrarily high mass on such a set. Equivalently, use the proof's final bounds on the intersection with that set.
+
+Pass to convergent local parameters $s=\lim\sqrt n\,r'$, $u=\lim n(p'/(1-r')-q)$ and $\psi=\lim\psi_n$. In this window the local likelihood calculation of \cite{hier} gives uniformly bounded second moments of the likelihood, wedge mean limit $s/\sqrt2$ and $Z_j$ mean limits $\beta_j$ evaluated at $s$ and the rival sharing law. The density offset affects only the edge coordinate. Consequently the wedge and $Y_2,Y_3$ are uniformly integrable under both laws. TV closeness of the ideal sampled records forces equality of those limiting means, hence $s=c$ and equality of the second and third propensity moments. The second forces $\psi=\phi$ and the third would require $\phi^2=\phi^3$. This gives $\liminf B(T)>0$ for the constructed lists in both directions. It gives no formula for that limit.
+
+\topic{When testing still leaves the graph hidden.}For static observations, write $H(q)=-q\log q-(1-q)\log(1-q)$. If a hard cap satisfies $\limsup\bb/n<H(q_0)/2$, every decoder of the unlabeled graph succeeds with probability at most $e^{-a n^2}$ for some $a>0$ and large $n$. This includes the observer with labeled keys and all vertex triangle counts. To see it, fix the coins. Except with probability $e^{-\Omega_\epsilon(n^2)}$ under $R$, at most $\epsilon n$ different degrees occur, for each fixed small $\epsilon>0$. Otherwise a linear number of vertices deviate from $(n-1)q$ by at least $\epsilon n/4$ on the same side. For any fixed such subset the sum of degree deviations is of order $n^2$ or larger, with edge coefficients at most two. Hoeffding and a union bound over at most $2^n$ subsets suffice.
+
+The initial degrees and triangle totals have $\exp(O(n\log n))$ possibilities. With the degree list fixed, neighbor profiles contribute at most $\exp(n b_n(\lceil\epsilon n\rceil))$ more. Each pass branches at most $\exp(n b_n(k_s))$ ways. In an adaptive tree the number of leaves is bounded by the maximum product of these bounds along a path, by induction from the leaves.
+
+\newpage
+\noindent One decoded shape covers at most $n!$ labeled graphs. Outside another event of probability $e^{-\Omega(n^2)}$, each graph has reference mass at most $\exp[-(H(q_0)-\xi)\binom n2]$ for arbitrarily small fixed $\xi>0$, by concentration of its edge count. Choose $\epsilon,\xi$ small enough to preserve the strict gap, then sum and transfer by the uniform second moment. Averaging the coins completes the argument. Thus a small positive fraction of the scale permits testing while exact recovery is exponentially unlikely. This counting argument alone would give no testing bound.
+
+\section{Recovery by individual receivers}\label{local}
+Fix $k\ge2$ and a hard cap of $t=\lceil K n/((k-1)\log n)\rceil$ further passes, $K>0$. Write $H=H(q_0)$. Consider two decoders.
+\begin{itemize}
+\item A pooled decoder can use all replies with adaptive assignments. For $K<H$ even reconstruction of the shape has success probability $O(e^{-an})$.
+\item An individual decoder at each vertex is given all initial labeled second reports, triangle totals and shared randomness, but subsequently sees only its own histograms. Assignments are fixed from the initial data and coins. All receivers must output their own labeled adjacency rows correctly. For $K<2H$ the probability of simultaneous success is $O(e^{-an})$. For $K>2H$ it tends to one for a suitable fixed random design, hence also with pooling.
+\end{itemize}
+These are strict inequalities. They leave the pooled recovery constant open. The same broadcasts reach every receiver. Counting the possible answers of a single receiver alone cannot determine the pooled constant.
+
+\topic{A uniform bound on all the replies.}Under $R$, outside an event of probability $O(e^{-an})$,
+$\norm{A-q(\1\1^\top-I)}_{\op}\le C\sqrt n$ by the net bound. Whatever assignment is made, subtract from each count its reference baseline $q$ times the number of possible senders in that bin, excluding the receiver. Each resulting column is this centered matrix times a bin indicator. The sum of all squared residuals in a pass is at most $C^2n^2$, since the bins partition the vertices. We can drop the last column using known degrees.
+
+A Euclidean ball of radius $r$ in dimension $D$ contains at most $[C'(1+r/\sqrt D)]^D$ lattice points for any center. Surround the points by unit cubes and bound the volume of the enlarged ball. For a pooled decoding tree, apply this at each prefix to $D=n(k-1)$ counts. Across $t$ passes this costs at most
+\[
+ t n(k-1)\big(\tfrac12\log n+O_k(1)\big)=(K/2+o(1))n^2
+\]
+in log branch count. The preceding counting proof with sufficiently small $\epsilon,\xi$ gives the pooled claim. The weaker exponential here reflects the spectral exception.
+
+\newpage
+\topic{A subset of individual receivers.}Fix the initial reports and coins. Use the same spectral bound summed over all $t$ passes. At least half the receivers have squared residual sum at most $2C^2nt$ each. Select $\lfloor\lambda n\rfloor$ of these receivers as $S$, with $0<\lambda<1/2$ so small that $K/2<(1-\lambda)H$. Because the assignments are fixed from the initial data, the baseline for each receiver is now fixed. The ball bound in dimension $t(k-1)$ limits each of their possible histories to $\exp((K/2+o(1))n)$ choices. The same bound applies to the list of candidate rows that an individual decoder can output.
+
+On simultaneous success, the edges from $S$ to its complement must be among the cross arrays described by those lists. Under the original product law, outside an event of probability $e^{-\Omega(n^2)}$, every such cut of this size has edge fraction within a fixed small tolerance of $q$. Use Hoeffding and a union bound over $S$. For fixed $S$ each typical cross array has unconditional probability at most
+$\exp(-(H-\xi)|S|(n-|S|))$. Bound the probability of each candidate by that number \emph{before} imposing the initial reports. The log list size is only $(K/2+o(1))n|S|$. The strict gap absorbs the $2^n$ choices of $S$ and the initial reports counted above with sufficiently small $\epsilon,\xi$. Transfer and average as before. If assignments could depend on all earlier histograms, a receiver's baseline could itself give it information from elsewhere. This argument deliberately excludes that case.
+
+\topic{An individual decoder above the threshold.}Hash each second key independently to one uniform symbol per pass, using independent passes and a common tape. The receiver decodes among adjacency rows with empirical fraction within a small fixed tolerance of $q$ and the known total degree. A fixed true graph with distinct keys and typical degrees gets independent symbols on the vertices. For a wrong row differing on $2d$ positions, a collision requires agreement of two independent histograms on $d$ positions each. Its probability per pass is at most $M(d,k)\le1/k$ by convolution. For $d\le n/\log^3 n$ the total log candidate count is $O(n\log\log n/\log^3 n)$, beaten by $t\log k$. For larger $d$ the Stirling estimate gives
+\[
+      \log M(d,k)\le -\tfrac{k-1}2\log n+O_k(\log\log n).
+\]
+The whole typical list has size at most $\exp((H+\xi)n)$ for small enough tolerance and large $n$. Take $H+\xi<K/2$. Both failure bounds sum to $o(1)$ even after a union over receivers. The graph meets the degree and distinctness conditions with high probability by the earlier estimates. This gives the individual threshold.
+
+The receiver knows the table of second keys in this argument. In the pooled scheme the same table is available as a multiset. On distinctness it indexes the reconstructed rows consistently without external labels.
+
+\newpage
+
+\section{What is still random inside a fixed set of reports?}\label{fiber}
+Take the labeled reports $T$ consisting of every degree and every list of
+neighbor degrees, with or without the local triangle counts. Under the
+reference law $R=G(n,q)$, all realizations of $T$ have the same number
+of edges. Their conditional probabilities are equal. Without triangles,
+this is the depth-two neighborhood model of \cite{nest}.
+
+\begin{cor}[A typical set of realizations] % Corollary 1, PDF page 14
+\label{typical}
+Fix $J\ge2$, put $Z=(Z_2,\ldots,Z_J)$ and let $\gamma=N(0,I_{J-1})$.
+For every fixed real polynomial $f$ in these coordinates,
+\[
+ \E_R\left|\E_R[f(Z)\mid T]-\int f\,d\gamma\right|\longrightarrow0.
+\]
+In particular the bounded Lipschitz distance between the conditional law
+of $Z$ and $\gamma$ tends to zero in probability over the reports.
+\end{cor}
+
+\topic{Argument.}
+For a nonzero multi-index $m$ on $2,\ldots,J$, the product
+$\prod_{j=2}^J\He_{m_j}(Z_j)$ differs from $U_m$ by $o(1)$ in
+second norm by Section~\ref{likelihood}. All slots are higher factors.
+Taking $V$ to be the indicator of a positive conditional mean in
+\eqref{goal} gives
+\[
+  \E_R|\E_R(U_m\mid T)|=2\E_R[V U_m]=o(1)
+\]
+because the unconditional mean is zero. Conditional expectation contracts
+the error in first norm. The product of Hermite polynomials has zero
+integral under $\gamma$, and the empty product is one. Finite linear
+combinations give every polynomial.
+
+From any subsequence choose a further one with almost sure convergence
+of all conditional monomial moments, by countability and a diagonal
+choice on a common product space. The second moments give tightness.
+Higher even moments give uniform integrability for each monomial.
+Every weak limit therefore has the Gaussian moments. Each linear
+projection is determined by those moments, so the only possible limit
+is $\gamma$. This subsequence argument gives the claimed convergence
+in probability. Only the one-way argument in Section~\ref{projection}
+is needed for these reports.
+
+\topic{Why typical matters.}
+The complete graph has a single realization. For the eight vertices on
+the first page, enumeration gives three graphs with the prescribed
+profiles and two with the triangle counts as well. The two have the
+same number of edges, hence equal conditional mass under $R$. At $q=1/2$
+their signed sums for $K_{2,3}$ differ by $32$. Normalizing by the square
+root of the $560$ possible copies gives conditional variance $16^2/560=16/35$.
+Even when the reports identify every vertex, substantial variation can
+remain. The wedge $Z_1$ behaves differently since it is known exactly.
+
+\newpage
+
+\section{Scope and reproducibility}
+The resource here is the alphabet of a broadcast, with exact multiset reception, retention of the previous keys, public randomness and unrestricted computation. A vector dimension alone does not bound this alphabet. Real numbers of unrestricted precision, initial identifiers, sender-specific messages to different receivers, extra input features and general neural architectures require separate analyses. No training or computational efficiency guarantee follows. The results concern dense weak copying, with graph size tending to infinity at bounded strength. Finite fitted comparisons at nine vertices address a different question.
+
+The accompanying \texttt{check.py} computes the two exact likelihood ratios, tests the one-way simulation on all $2^{15}$ graphs on six vertices, and checks finite codes. For eight senders, the binary words read down columns of the following array give distinct count patterns on all 256 subsets. Three weighted sums on the right separate all 495 nonnegative four-bin histograms of mass at most eight.
+\[
+ \begin{pmatrix}
+ 1&1&1&0&1&1&0&0\\
+ 1&0&1&1&1&0&0&1\\
+ 0&0&1&1&0&0&0&0\\
+ 0&1&1&0&1&0&1&1\\
+ 1&1&0&1&1&1&1&0\\
+ 1&1&1&1&0&1&0&0
+ \end{pmatrix}
+ \qquad\qquad
+ \begin{pmatrix}
+ 2&5&4&4\\
+ 1&6&1&5\\
+ 1&7&6&5
+ \end{pmatrix}
+\]
+Deleting the last row creates a collision in each check. These finite calculations are illustrations of the exact interfaces. The asymptotic arguments above are proof candidates.
+
+\topic{Checking the example.}
+The calculation in \texttt{fiber.py} enumerates the realizations by
+finishing one row at a time, then imposes the triangle counts.
+The two remaining likelihood ratios are on opposite sides of one.
+Every rule using only those reports must give the same distribution
+of decisions on both graphs.
+
+\section*{A note on process}
+Learned Response Labs is a research collaboration between the author and AI systems. The author chose the problems and directed the research and review process. OpenAI Codex generated much of the mathematics, text and software for this paper. OpenAI Codex and Anthropic Claude Code reviewed the argument, and corrections from those reviews are included. The accompanying programs compute the likelihood ratios of the opening example exactly, enumerate the graphs compatible with its reports, and check the small communication codes. They do not check the asymptotic arguments.
+
+The author decides whether to circulate the work. This document is a proof candidate pending external mathematical review.
+
+\smallskip
+\begingroup\small
+\begin{thebibliography}{9}
+\setlength{\itemsep}{2pt}
+\bibitem{ndl} M. D. Barrus and E. A. Donovan. \href{https://arxiv.org/abs/1507.08212}{Neighborhood degree lists of graphs}. Section 3.
+\bibitem{nest} F. I. Stamm, M. Scholkemper, M. Strohmaier and M. T. Schaub. \href{https://arxiv.org/abs/2210.06843}{Neighborhood structure configuration models}. Section 3.
+\bibitem{akm} M. Anastos, M. Kwan and B. Moore. \href{https://arxiv.org/abs/2410.06095}{Smoothed analysis for graph isomorphism}. See the history of color refinement on random graphs.
+\bibitem{cm} D. G. Cantor and W. H. Mills. \href{https://doi.org/10.4153/CJM-1966-007-2}{Determination of a subset from certain combinatorial properties}. Canadian Journal of Mathematics 18 (1966), 42--48.
+\bibitem{match} J. Ding, Z. Ma, Y. Wu and J. Xu. \href{https://arxiv.org/abs/1811.07821}{Efficient random graph matching via degree profiles}.
+\bibitem{hier} A. Guetz. \href{https://doi.org/10.5281/zenodo.25506614}{A Gaussian Motif Hierarchy for Distinguishing Network Growth Mechanisms}. Zenodo record 25506614, 2026. The local likelihood and localization sections.
+\bibitem{dyn} A. Guetz. \href{https://doi.org/10.5281/zenodo.25485528}{Testing Network Growth through Adaptive Oscillator Measurements}. Zenodo record 25485528, 2026. Theorem 1 and Lemmas 3--4.
+\bibitem{hlps} U. Hadar, J. Liu, Y. Polyanskiy and O. Shayevitz. \href{https://arxiv.org/abs/1901.09100}{Communication complexity of estimating correlations}. Theorems 4--5.
+\bibitem{xu} K. Xu, W. Hu, J. Leskovec and S. Jegelka. \href{https://arxiv.org/abs/1810.00826}{How powerful are graph neural networks?}
+\end{thebibliography}
+\endgroup
+\newpage
+\appendix
+
+\section{Adding noisy adaptive measurements}\label{motion}
+This section alone assumes the stopped-experiment theorem of \cite{dyn}. Set $q=1/2$. Use its single shuffled graph, at most two displaced oscillators at each reset, second displacement $a\le\pi/3$, elapsed time $0\le t\le3\log n$, and noisy smooth scalar sensors with its derivative bounds and fixed positive Gaussian noise floor. Keep its feedback and stopping rules. Its cost for the original readings and additional exact sums is
+\[
+        \sum_{\rm readings}\big[1+\min\{n,a(e^{t/2}-1)\}\big]^2
+                         + n^2\log(n+1)\,Q .
+\]
+An exact sum has polynomially many polynomially bounded integer terms, each on at most three specified vertices with instructions chosen from previous replies.
+
+\topic{The neighbor-degree corollary.}Obtain all degrees and per-vertex triangle counts in $2n$ sums. Now for every occurring degree $d$ and vertex $i$ ask
+\[
+             \sum_{j\ne i}\1_{\{\deg j=d\}} A_{ij}.
+\]
+The coefficients are fixed by prior answers. This order is essential. There are $O(\sqrt{n\log n})$ occupied degrees on the typical event of Section~\ref{projection} and at most $n$ otherwise. The uniform likelihood second moment bounds the exceptional growth probability by $O(n^{-2})$. Thus even the exact, untruncated protocol adds expected cost only $O(n^{7/2}\log^{3/2} n)=o(n^4)$.
+
+\topic{Packing an extra histogram.}One query per bin would lose a logarithm for large alphabets. For fixed degree $d$, there are $B=\binom{d+k-1}{k-1}$ count vectors. A row of independent uniform integers from $0$ to $n-1$ maps a given distinct pair to the same dot product with probability at most $1/n$, by conditioning on all but one differing coordinate. Hence there exists an injective map on all $B$ vectors with $\lceil(2\log B+\log 2)/\log n\rceil$ rows by a union bound. Fix one by exhaustive search. Every row is a legal sum of incident edge indicators weighted by the sender's assigned symbol coefficient. The receiver's degree and the assignments are already known. Decode before the next action.
+
+As $b_n(k)\ge\log(n+1)$ for $k\ge2$, the added cost per pass on all receivers is $O(n^3 b_n(k))$. The argument also allows a stopping rule for the passes. If the original mean cost is $o(n^4)$ and $\E\bb=o(n)$ under the \emph{same} parameter sequence, the enlarged stopped experiment is simulable uniformly from one $N(c/\sqrt2,1)$ by Theorem 1 of \cite{dyn}. Degrees give the reverse map. The controller can interleave the new passes with the noisy measurements, provided every assignment uses only available data and independent randomness. In particular there is no asymptotic testing advantage at common $c$ even using the neighbor profiles. The static positive designs use no oscillators.
+
+\topic{At time $2\log n$.}For a fixed positive bound on the second displacement the minimum reading order for positive limiting advantage remains $n^2$. With no second displacement it remains $n^4$. The extra data and subcritical broadcasts leave the converse intact. The existing positive designs can ignore them. These claims require the original accuracy, horizon and sensor hypotheses. They make no prediction for a free third exchange of unrestricted names.
+
+\end{document}

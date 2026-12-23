@@ -1,0 +1,665 @@
+% How many messages preserve a rare signal?
+% Adam Guetz, https://doi.org/10.5281/zenodo.25558184
+% The LaTeX source of the posted version in one file. The PDF is the version to cite: https://learnedresponselabs.github.io/sources/papers/rare_signal_message_complexity/rare_signal_message_complexity.pdf
+% Status: proof candidate, external mathematical review pending.
+% Notes such as "% Theorem 1.1, PDF page 2" were added by matching this text with the PDF, so they can be cited.
+
+\newcommand{\shorttitle}{How many messages preserve a rare signal?}
+\documentclass[12pt,letterpaper]{article}
+\usepackage[T1]{fontenc}
+\pdfglyphtounicode{parenleftbig}{0028}
+\pdfglyphtounicode{parenrightbig}{0029}
+\pdfglyphtounicode{parenleftBig}{0028}
+\pdfglyphtounicode{parenrightBig}{0029}
+\pdfglyphtounicode{parenleftbigg}{0028}
+\pdfglyphtounicode{parenrightbigg}{0029}
+\pdfglyphtounicode{parenleftBigg}{0028}
+\pdfglyphtounicode{parenrightBigg}{0029}
+\pdfglyphtounicode{bracketleftbig}{005B}
+\pdfglyphtounicode{bracketleftBig}{005B}
+\pdfglyphtounicode{bracketleftbigg}{005B}
+\pdfglyphtounicode{bracketleftBigg}{005B}
+\pdfglyphtounicode{bracketrightbig}{005D}
+\pdfglyphtounicode{bracketrightBig}{005D}
+\pdfglyphtounicode{bracketrightbigg}{005D}
+\pdfglyphtounicode{bracketrightBigg}{005D}
+\usepackage{lmodern,microtype,amsmath,amssymb,amsthm,mathtools}
+\usepackage[left=1.04in,right=1.04in,top=1.00in,bottom=1.04in,headheight=15pt]{geometry}
+\usepackage{booktabs,array,fancyhdr,graphicx,enumitem,tikz,titlesec}
+\usetikzlibrary{calc,arrows.meta,positioning}
+\usepackage[colorlinks=true,linkcolor=teal!70!black,citecolor=teal!70!black,urlcolor=teal!70!black]{hyperref}
+\definecolor{ink}{HTML}{173047}
+\definecolor{sea}{HTML}{007468}
+\definecolor{hot}{HTML}{B2462F}
+\definecolor{fog}{HTML}{E5F1EF}
+\definecolor{line}{HTML}{9BAEB7}
+\definecolor{purple}{HTML}{5F4788}
+\pagestyle{fancy}\fancyhf{}\fancyhead[L]{\small\sffamily\color{ink}\shorttitle}
+\fancyhead[R]{\small\sffamily\color{sea}Proof candidate}
+\fancyfoot[C]{\small\sffamily\thepage}
+\renewcommand{\headrulewidth}{.25pt}
+\titleformat{\section}{\Large\bfseries\sffamily\color{ink}}{\color{sea}\thesection}{.65em}{}
+\titleformat{\subsection}{\large\bfseries\sffamily\color{ink}}{\thesubsection}{.5em}{}
+\setlist{topsep=3pt,itemsep=2pt,parsep=1pt}
+\setlength{\emergencystretch}{2em}
+\setlength{\parindent}{1em}
+\setlength{\parskip}{2.4pt}
+\raggedbottom
+\allowdisplaybreaks
+\newtheoremstyle{main}{9pt}{7pt}{\normalfont}{}{\color{sea}\sffamily\bfseries}{.}{.55em}{}
+\theoremstyle{main}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\newtheorem{prop}{Proposition}
+\newtheorem{cor}{Corollary}
+\newcommand{\R}{\mathbb R}
+\newcommand{\E}{\mathbb E}
+\newcommand{\Prb}{\mathbb P}
+\newcommand{\ind}{\mathbf 1}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\sgn}{\operatorname{sgn}}
+\newcommand{\Var}{\operatorname{Var}}
+\newcommand{\op}{\mathrm{op}}
+\newcommand{\ceil}[1]{\lceil #1\rceil}
+\newcommand{\floor}[1]{\lfloor #1\rfloor}
+\newcommand{\abs}[1]{\lvert #1\rvert}
+\newcommand{\norm}[1]{\lVert #1\rVert}
+\newcommand{\dd}{\,\mathrm d}
+\hypersetup{pdfauthor={Adam Guetz},pdfdisplaydoctitle=true,bookmarksnumbered=true}
+\author{Adam Guetz\thanks{Learned Response Labs. \href{https://orcid.org/0000-0003-0105-4628}{ORCID 0000-0003-0105-4628}.
+  \href{mailto:learnedresponselabs@gmail.com}{\texttt{learnedresponselabs@gmail.com}}.
+  See \hyperref[sec:process]{\emph{A note on process}} for authorship and review status.}}
+\date{\today}
+\makeatletter
+\newcommand{\paperheading}{
+  \thispagestyle{empty}
+  \begingroup
+  \let\thanks\footnote
+  \renewcommand{\thefootnote}{\fnsymbol{footnote}}
+  \noindent{\color{ink}\sffamily\bfseries\@author}\hfill
+  {\small\color{sea}\sffamily\bfseries PROOF CANDIDATE\quad\@date}\par
+  \endgroup
+  \setcounter{footnote}{0}
+  \vspace{5pt}\hrule height .7pt\vspace{10pt}}
+\newcommand{\guideheading}{
+  \thispagestyle{empty}
+  \noindent{\color{ink}\sffamily\bfseries Adam Guetz}\hfill
+  {\small\color{sea}\sffamily\bfseries READING GUIDE\enspace$\cdot$\enspace PROOF CANDIDATE\quad\@date}\par
+  \vspace{5pt}\hrule height .7pt\vspace{10pt}}
+\makeatother
+\newcommand{\blocktitle}[1]{\par\medskip\noindent\textbf{\color{ink}#1.}\enspace}
+\newcommand{\figtext}[2]{\par\vspace{3pt}\noindent\begin{minipage}{.96\linewidth}\small\textsf{\bfseries\color{sea}Figure #1.}\enspace #2\end{minipage}\par}
+
+\hypersetup{pdftitle={How many messages preserve a rare signal?},pdfsubject={Precision, optimal decisions and the first loss from a one-bit broadcast}}
+\newcommand{\Bin}{\operatorname{Bin}}
+\newcommand{\TV}{\operatorname{TV}}
+\newcommand{\price}{\mathcal D}
+\newcommand{\mask}{\mathcal S}
+\newcommand{\mm}{\mathsf M}
+\newcommand{\oo}{\mathsf O}
+\newcommand{\pp}[1]{[#1]_+}
+\renewcommand{\arraystretch}{1.13}
+\linespread{1.012}
+\begin{document}
+\paperheading
+\noindent{\LARGE\sffamily\bfseries\color{ink}How many messages preserve a rare signal?}\par
+\medskip
+\noindent{\large\sffamily\color{sea}Precision and the first loss from one bit of coordination}\par
+\medskip
+
+\noindent\textbf{Abstract.}
+Each site sees its own noisy observation. A sender sees the whole record and can broadcast one common message before the sites answer. The aim is to simulate a better experiment within a specified excess over its unrestricted Le Cam deficiency. We study an accuracy upgrade from $3/4$ to $13/16$ for paired binary readings with rare disclosure of ties.
+
+With ties hidden, an optimal test accepts guesses in a Hamming ball around the truth. If its radius is unchanged at the next length, one bit attains the exact deficiency near zero. At lengths just before the radius increases, the minimum alphabet size for agreement through degree $d$ in the disclosure rate grows linearly in $d$, uniformly for $1\le d\le n$. For arbitrarily rare disclosure, one bit first loses at thirteen sites, at order $r^5$. On later jumps the first loss has order five or six. We give its coefficient.
+\begin{center}
+[drawing: see the PDF]
+\end{center}
+\figtext{1}{The hidden Hamming radius. On the marked steps the additional loss from one bit is zero near the origin (open), of order $r^5$ (orange), or of order $r^6$ (purple). Every unmarked length is exact near the origin.}
+\newpage
+\section{The accuracy being requested}
+At each position of an unknown $n$-bit word take two independent readings with accuracy $p=3/4$. On disagreement report a fair sign. Independently disclose each disagreement with probability $r$. A disclosed disagreement can be recorded as $*$, since its fair sign is independent. All noises and coins are independent across positions conditional on the truth. The target uses accuracy $q=13/16$ and the same disclosure rule. At the source the probabilities of a flag and of a correct unflagged sign are
+\[
+ u=3r/8,\qquad A=p-u/2,\qquad h=\Prb(\text{correct}\mid\text{unflagged})=\frac{A}{1-u}.
+\]
+At the target use $v=39r/128$, $a=q-v/2$, $h'=a/(1-v)>h$.
+
+\blocktitle{Information}
+Site $i$ sees its own source symbol. A sender reads the full record and chooses a private common message from $M$ possibilities. Each site replies from its symbol and the message. All parties may also use a shared random seed, independent of the record and truth. Only the replies reach the recipient. The sender may use all signs. The constructions use just the flag set.
+
+Write $D_{n,M}(r)$ for the infimal worst-word total variation to the target, normalized to lie in $[0,1]$. Let $D_n(r)$ allow any joint kernel, the directed deficiency from source to target. Our price of restricted coordination is
+\[
+        E_{n,M}(r)=D_{n,M}(r)-D_n(r).
+\]
+Throughout, $r\downarrow0$ with $n$ fixed. Let $M_d(n)$ be the least alphabet giving $E_{n,M}(r)=o(r^d)$. This means agreement through degree $d$. Indeed the optima are rational functions on a sufficiently small right interval. There are finitely many deterministic strategies, and the linear program over their lotteries has polynomial data. Each basis has rational solution and each comparison has eventually constant sign. Boundedness removes any pole at zero.
+\newpage
+
+\subsection{Two lengths determine the communication law}
+Set
+\[
+ \alpha=\frac{\log(13/12)}{\log(13/9)},\quad k_n=\floor{n\alpha},
+ \quad J=\{n:k_{n+1}=k_n+1\}.
+\]
+Call elements of $J$ jump lengths. They begin $4,9,13,18,22,27,32,36,41$. At $r=0$ the likelihood ratio in error cell $e$ is
+\[
+ R_e(n)=(13/12)^{n-e}(3/4)^e.
+\]
+It is strictly above one exactly through $e=k_n$. Equality is excluded by prime factorization. Thus copying attains the advantage of paying one for at most $k_n$ errors. Under uniform truth, copying is optimal for that payment by independence of the posterior errors and coordinatewise monotonicity.
+
+\begin{theorem}[Alphabet versus requested accuracy] % Theorem 1, PDF page 3
+\label{th:scale}
+For $n\notin J$, two messages suffice for exact equality for all sufficiently small $r$. For $n\in J$, $1\le d\le n$,
+\[
+ \boxed{\displaystyle
+ d\log_2\frac8{4+\sqrt{13}}-\log_2\frac{\sqrt{13}}3
+  \ \le\ M_d(n)\ \le\
+ 1+\left\lceil\frac{\log(4/3)}{-\log(1-1/\mathrm e)}d\right\rceil .}
+\]
+The upper construction is exact near zero when $d=n$. Thus on the jumps exact equality needs $\log_2 n+O(1)$ bits of fixed-length broadcast. Everywhere, even with no message, $E_{n,1}=O_n(r^2)$.
+\end{theorem}
+The numerical slopes in the bounds on the number of messages are $.07295$ and $.62720$, rounded. The neighborhood of validity may depend on length. Only the constants bounding the alphabet are uniform.
+
+\blocktitle{Why flags matter}
+On a jump the optimal joint rule often needs to retain exactly one of several flags. A shared seed gives the sender a list of candidate subsets, one for each message. A subset works when it intersects the actual flags in exactly one position. The required success probabilities depend on the flag count.
+\newpage
+
+\subsection{When one bit first loses}
+\begin{theorem}[The binary price] % Theorem 2, PDF page 4
+\label{th:binary}
+For $n\notin J$ and for $n=4,9$ one bit is exact for sufficiently small $r$. At every other jump,
+\[
+ \boxed{E_{n,2}(r)=C_n r^t+O_n(r^{t+1}),\qquad C_n>0,}
+\]
+where
+\[
+ \begin{array}{ccl}
+ \toprule
+ t& & n\\
+ \midrule
+ 5 &&13,18,22,27\\
+ 6 &&n\in J,\ n\ge32\\
+ \bottomrule
+ \end{array}
+\]
+Equation~\eqref{eq:coefficient} gives $C_n$ using at most two adjacent subset sizes. At $n=13$ it is
+\[
+       C_{13}=\frac{21828629015297619669}{23611832414348226068480}
+           =.000924478398\ldots .
+\]
+Three possible messages give exact equality there near zero.
+\end{theorem}
+
+\blocktitle{Two different questions about the first loss}
+At five sites, even an arbitrarily small positive rate raises the unrestricted deficiency above its hidden value. Its first increase is $1285245r^2/33554432$. One bit can implement that optimum on a full initial interval. It loses at five only at a high disclosure rate, above $.9885321010\ldots$ \cite{finite}. Thirteen is the first length where the one-bit restriction has a cost for \emph{arbitrarily rare} disclosure.
+
+\blocktitle{Plan of proof}
+We derive the conditional decisions and what equality forces. An averaging argument gives the general alphabet bound. With only two proposals, success on all inputs with at most four flags sharply restricts the possible pairs of subsets. The first unmet demand occurs at five or six flags. A second-best action retaining two flags prices precisely the part one flag cannot cover.
+\newpage
+
+\section{What equality forces}\label{sec:routes}
+Write $k=k_n$. Let $S_f=\binom nf u^f(1-u)^{n-f}$, and let $S_{f,e}$ be this mass times the probability of $e$ errors in $n-f$ signs of accuracy $h$. Define $T_f,T_{f,e}$ analogously with $v,h'$. At every fixed cell
+\begin{equation}
+ \frac{T_{f,e}}{S_{f,e}}=R_e(n)(3/4)^f+O_n(r).
+ \label{eq:ratio}
+\end{equation}
+
+\blocktitle{From sign-dependent rules to masks}
+Use a uniform prior on the true word. Conditional on the record, the true bits are independent, with confidence $h$ in the native signs and $1/2$ at flags. We may first generate a vector of possible native signs, independent and fair, then draw the flag set $F$. Freeze the possible signs and all coins. For each message $m$, the local responses now determine two subsets $S(m),A(m)$ of sites. The first gives the positions keeping a flag on flagged input, the second the positions erasing a native sign. Hence the output flag set is
+\[
+                (F\cap S(m))\cup (A(m)\setminus F).
+\]
+The law of the tuple of subsets is independent of $F$. This argument still allows the sender to choose a message based on every sign. Whenever a test pays less for more errors at a fixed flag count, its conditional expectation can only improve by reporting the native sign wherever one is available. Every guess on a flagged coordinate is fair under the posterior, even conditional on the seed and observations.
+
+\blocktitle{Replies}
+For $f\ge g$ let $K_{fg}$ be the distribution of
+\[
+               \Bin(n-f,1-h)+\Bin(f-g,1/2)
+\]
+with independent terms. It describes retaining $g$ flags and filling out the rest. For $g>f$ set $K_{fg}=K_{gg}$, retaining all the flags and dropping native signs. These choices maximize nonincreasing pay for given counts. For an error score $w$, write $Kw$ for its expectation.
+\newpage
+
+\subsection{A reward valid near zero}
+We give the argument behind the initial interval formula of \cite{paired}, including its strict comparisons. Take the full-report reward
+$w_0(e)=\ind\{e\le k\}$. Set $b=\ind\{n\in J\}$. On a jump, also set
+\[
+       w_1(e)=\ind\{e<k\}+h\ind\{e=k\}.
+\]
+For $f\ge b$, let $B_f(e)$ be the conditional reward from keeping $b$ flags, guessing the other $f-b$ fairly, and starting with $e$ native errors. Equivalently
+\[
+   B_f(e)=\E w_b(e+\Bin(f-b,1/2)).
+\]
+Put $V_f=K_{ff}B_f$, with $V_0=K_{00}w_0$ in either case. For $f>b$, form $w_f$ by paying from the lowest error count upward until $K_{ff}w_f=V_f$. It is a threshold with at most one fractional entry. Let $\ell_f$ be its last positive index.
+
+\begin{lemma}[Conditional optimum] % Lemma 1, PDF page 6
+\label{lem:strict}
+Copying attains $V_f$ on every input. Retaining $b$ flags and guessing the others ties it for $f\ge b$. On a jump, erasing one native sign ties at $f=0$. If $n$ is a jump with $k\ge1$ and $f\ge1$, the only optimal outputs preserve all native signs and retain either one flag or all $f$. The other choices have a strict loss already at the limiting confidence $h=p$.
+\end{lemma}
+
+\begin{proof}
+For $g\ge b$, replacing $B_g$ by $w_g$ preserves native expectation. On extension from $f>g$ it can only lower expectation. Indeed the ratio of $K_{fg}$ to $K_{gg}$ is increasing in the error count. After removing the ratio at zero, it is the average product over a uniform subset of error positions of the odds relative to native odds. Each factor is at least one and some are strictly greater. Nest uniform subsets to see strict increase when $n-g\ge1$.
+\newpage
+Consequently moving any positive payment mass from a larger to a smaller error count, using native probabilities as weights, strictly decreases the expectation on such an extension. The old score $B_g$ gives $V_f$ by independent filling. On a jump with $k\ge1$, for $2\le g<f$, $B_g$ has at least two strictly intermediate entries. In fact these occur for
+\[
+           \max(0,k-g+1)\le e\le \min(k,n-g).
+\]
+The interval contains at least two integers since $1\le k\le n-2$ and $g\ge2$. Thus thresholding is a strict change.
+
+For $g>f\ge b$, deleting a native sign before completion exchanges accuracy $h$ for $1/2$ in the decision at $b$. This strictly lowers the value, since the remaining signs can place the decision at a strict drop. On a jump $V_0=V_1$ by conditioning on the other $n-1$ signs. Filling every flag at $f\ge1$ pays the fair one-flag reward with $1/2$ at $k$ instead of $h$, which costs strictly in expectation. Finally for the tied output counts, losing or reversing any native sign strictly hurts. The threshold is nonconstant whenever a native sign can be lost, and the other errors have full support. All strict comparisons persist at $h=p$.
+\end{proof}
+
+\blocktitle{Continuity at a pivot}
+All the payments are continuous in $h$ locally around $p$ from the right. Each threshold entry is a residual divided by a positive mass and clipped to $[0,1]$. If the limiting mean lands exactly at a cumulative mass, the last positive index could move. We use a strictly positive payment for the necessary bounds, or verify strict interiority when a matched cell is needed.
+
+\blocktitle{An error budget}
+For any protocol let $P_{g,e}$ be its output probabilities averaged over the uniform prior. Worst-word variation dominates $\sum_{g,e}(T_{g,e}-P_{g,e})_+$. Its excess over $\sum T_{g,e}w_g(e)-\sum S_f V_f$ therefore pays for both the expected conditional regret and the slack in every cell.
+\newpage
+
+\subsection{The unrestricted price}
+For completeness we check the available mass in the threshold cells. For $f>b$ write $q_f(r)=T_{f,\ell_f}/S_{f,\ell_f}$. For all small positive $r$,
+\[
+                      (3/4)^f<q_f(r)<1.
+\]
+The strict lower bound follows from $\ell_f\le k$, $R_k(n)>1$ and \eqref{eq:ratio}. For $b=0$, $f=1$, the limiting ratio is $R_{k+1}(n+1)<1$. For $f\ge2$, except $(n,f)=(5,2)$,
+\begin{equation}
+     w_f(j_f)>0\ \text{at }h=p,\qquad
+     j_f=\max\{0,k-\floor{(f-1)/2}\}.
+     \label{eq:pivot}
+\end{equation}
+To see this, put $l=k-\ceil{f/2}$, $N=n-f$, and let $H$ be the CDF of $\Bin(N,1/4)$. When $l<0$ the assertion is automatic. Otherwise
+\[
+                    \E H(k-\Bin(f,1/2))>H(l).
+\]
+Indeed $N>4l+3$. This follows from $n\ge4k+1$, with the possible equality at $f=2$, $n=4k+1$ forcing $k=1$ by $\alpha<2/9$. The case $k=0$ has $l<0$. For the binomial masses $p_i$, $p_{l+1+i}>p_{l-i}$ for $0\le i\le l$, by the central ratio and the paired ratios
+\[
+       \frac{N-l}{3(l+1)},\qquad
+       \frac{(N-l)^2-i^2}{9((l+1)^2-i^2)}.
+\]
+Thus $H(l+a)+H(l-a)>2H(l)$ for all positive integers $a$. Pairing the fair counts proves the claim, using monotonicity for a half-integer center. The jump modification can only increase this mean. It exceeds the mass through $l$, proving \eqref{eq:pivot}.
+\newpage
+
+The limiting ratio at $j_f$ is bounded by
+\begin{equation}
+ R_{j_f}(n)(3/4)^f<
+ \frac{13}{9}(3/4)^f(13/9)^{\floor{(f-1)/2}}
+ \le\frac{\sqrt{13}}{3}\left(\frac{\sqrt{13}}4\right)^f .
+ \label{eq:cover}
+\end{equation}
+The middle expression is at most $13/16$ at two and $169/192$ at three, and shrinks by $13/16$ every two steps. The exceptional case at five has limiting ratio below one even at zero errors.
+
+\begin{prop}[Initial interval] % Proposition 1, PDF page 9
+\label{prop:initial}
+For all sufficiently small positive $r$,
+\[
+               D_n(r)=\sum_{g,e}T_{g,e}w_g(e)-\sum_f S_f V_f .
+\]
+\end{prop}
+\begin{proof}
+For $f>b$, copy a fraction $q_f(r)$ and reduce all other inputs to $b$ flags. Retain and fill uniformly, preserving all native signs. On jumps copy the one-flag inputs too. The target shortage at one flag and $k$ errors is then positive of order $r$, since $R_{k+1}(n+1)>1$ and the incoming transfers have mass $O_n(r^2)$. Fill this shortage by deleting a uniform sign at zero flags on a suitable $O_n(r)$ fraction of those inputs.
+
+Every positive flag row now matches at the stated pivot. The simulated to target probability ratio is increasing with error count, by the odds comparison in Lemma~\ref{lem:strict} applied with confidence $h'>h$. Thus all deficits have payment one and all surpluses payment zero. The strict hidden signs persist at zero flags. With uniform relabelling each output is uniform within its flag and error count for any truth, so these deficits sum to the variation. All moves tie the conditional optimum.
+\end{proof}
+The argument gives the following useful identity for an equivariant rule. Its excess over $D_n$ is expected regret plus the sum of
+\begin{equation}
+ (1-w_g(e))(T_{g,e}-P_{g,e})_+
+       +w_g(e)(P_{g,e}-T_{g,e})_+
+ \label{eq:slack}
+\end{equation}
+over cells. For an arbitrary rule this is a lower bound.
+\newpage
+
+\section{Precision determines the alphabet}\label{sec:alphabet}
+\begin{proof}[Proof of Theorem~\ref{th:scale}, constructions]
+For $b=0$ the only required actions are copying and filling every flag. A single common bit selects between them. For either $b$, a local rule alone suffices through first order. Off the jumps use the shared seed to select copying or filling with the one-flag probabilities. On a jump mix copying with erasing one uniform site at the probability required on a full input. These local rules can disagree with the optimal kernel only on a set of probability $O_n(r^2)$, by coupling on zero and one flags.
+
+\blocktitle{Isolating one flag}
+On a jump, the sender will choose either to copy or to retain the flags in a specified subset, filling all others. For $2\le f\le d$ such a subset must be able to isolate one flag with probability at least $1-q_f(r)$. The success probability includes the shared seed. A success can be thinned by an independent coin to achieve the prescribed rate.
+
+Suppose $d\ge2$. Use independent candidate subsets, each site included independently with probability $1/d$. For a fixed $f$-set the hit probability of one subset is
+\[
+          \frac fd(1-1/d)^{f-1}\ \ge\ x e^{-x},
+             \qquad x=f/d.
+\]
+Indeed $\log(1-1/d)\ge-1/(d-1)$ and $(f-1)/(d-1)\le x$. For $0<x\le1$, the function $-\log(1-x e^{-x})/x$ is nonincreasing. Setting $z=x e^{-x}$, this follows from
+\[
+          \frac{z(1-x)}{1-z}\le z\le-\log(1-z).
+\]
+With $m=\ceil{d\log(4/3)/[-\log(1-1/\mathrm e)]}$ candidates the probability of missing every time is at most $(3/4)^f$. This is strictly less than the required copy fraction, with slack persisting at zero.
+\newpage
+
+\blocktitle{Deletion without another message}
+Use a separate value of the seed of probability $O_n(r)$ for the deletion at zero flags. On that branch the two options copy or erase a marked site. Copy for every positive flag count on this branch. The strict margins just proved absorb this change after thinning on the other branch. At $d=1$ use copying and the marked deletion alone. Uniform relabelling makes the selected flag uniform. This reproduces Proposition~\ref{prop:initial} through $d$ flags. The ignored part has probability $O_n(r^{d+1})$ and is empty at $d=n$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{th:scale}, necessity]
+For $n=4$ the bound is trivial. Assume a jump with $k\ge1$. For each seed, including the hypothetical native signs, take the $M$ sets $S(m)$ from Section~\ref{sec:routes}. Denote by $b_f^{\rm miss}$ the probability that none of these sets intersects a uniform $f$-set in exactly one point. Native erasures cannot improve this event.
+
+If $E_{n,M}=o(r^d)$, take a minimizing rule at each $r$. For $1\le f\le d$, all but $o(1)$ of the conditional choices must be optimal by Lemma~\ref{lem:strict} and the regret bound. Hence $b_1^{\rm miss}=o(1)$. At larger $f\le d$, a miss requires copying, up to $o(1)$.
+
+\blocktitle{How much copying is possible?}
+If a fraction $\gamma_f$ of $f$-flag inputs is copied, they contribute $\gamma_f S_{f,j_f}$ at $(f,j_f)$. This still holds when the choice uses all signs, since the posterior distribution of native errors is unchanged. By \eqref{eq:pivot} and \eqref{eq:slack},
+\[
+ b_f^{\rm miss}\le\gamma_f+o(1)\le
+               R_{j_f}(n)(3/4)^f+o(1)
+     \qquad(2\le f\le d).
+\]
+\newpage
+
+\blocktitle{Averaging over a random subset}
+Choose a uniform $d$-set of sites. Retain a random subset $F$ by independent fair coins inside that set. Conditional on its size, $F$ is uniform. Conditional on the $d$-set and the seed, requiring all $M$ intersection counts to be even is a homogeneous linear system on $d$ fair bits. Its rank is at most $M$. The resulting event implies a miss, so with $\rho=\sqrt{13}/4$ we obtain
+\[
+ 2^{-M}\le 2^{-d}\sum_{f=0}^d\binom df b_f^{\rm miss}
+         \le\frac{\sqrt{13}}{3}
+             \left(\frac{1+\rho}{2}\right)^d+o(1).
+\]
+At zero flags use $b_0^{\rm miss}=1$. Taking the limit and then logarithms gives the result.
+\end{proof}
+
+\subsection{The small jumps}
+For $n=4,9$ one uniform marked site suffices. Offer copying and the rule which always raises a flag there and fills every other flag. Use the latter on positive inputs only when the site was already flagged. Its availability is $f/n$, which strictly exceeds $1-q_f(0+)$ for every $f\ge2$. At $n=13$ two distinct marked sites and three choices suffice by the same calculation. Here is the smallest surplus of availability, computed by the finite threshold recurrence.
+\[
+ \begin{array}{crl}
+ \toprule
+ n&\text{Marks }m&\min_{f\ge2}\left(q_f(0+)-\binom{n-f}m/\binom nm\right)\\
+ \midrule
+ 4&1&10129/36864\\
+ 9&1&23007265/1019215872\\
+ 13&2&1772245905841/30527553798144\\
+ \bottomrule
+ \end{array}
+\]
+For $n=9$, $f=3$ the pivot is at zero with limiting payment one. The payment to keep the mean is $7/4-h$, strictly below one for $r>0$. Every other listed pivot is interior at the limit. At zero flags either marked site can supply the required rare deletion.
+\newpage
+
+\section{The first coefficient one bit cannot preserve}\label{sec:binary}
+From now on take $n\in J$, $n\ge13$, and $t$ from Theorem~\ref{th:binary}. All unmarked conditional quantities in this section are evaluated at $h=p$. Put
+\[
+   q_f^*=R_{\ell_f}(n)(3/4)^f,\qquad
+   d_f=1-q_f^*,
+\]
+the limiting copy and isolation probabilities at $2\le f\le t$. For a uniform subset of size $s$, denote the probability of retaining exactly $j$ of $f$ flags by
+\[
+      H_{fj}(s)=\frac{\binom sj\binom{n-s}{f-j}}{\binom nf},
+             \qquad H_f(s)=H_{f1}(s).
+\]
+Use zero for out-of-range binomial coefficients. For a law $\lambda$ on sizes, $H_f(\lambda)$ denotes the average. Define
+\begin{equation}
+    H_*=\max_{\lambda}\left\{H_t(\lambda):
+           H_f(\lambda)\ge d_f,\quad 2\le f<t\right\}.
+    \label{eq:masklp}
+\end{equation}
+The reward loss for reducing $t$ flags to $j<t$ is $L_j=V_t-K_{tj}w_j$. We will prove
+\begin{equation}
+  \boxed{\displaystyle C_n=\binom nt(3/8)^t\,L_2\,(d_t-H_*).}
+  \label{eq:coefficient}
+\end{equation}
+
+\blocktitle{Reading the factors}
+The first gives the scale of a $t$-flag input. The last gives the fraction for which the ideal reduction to one flag is unavailable even after optimizing over shared randomness. In the middle is the cost of retaining two flags. This is cheaper than filling all the flags, which also ceases to be optimal on jumps. The argument below shows how the same masks can supply enough two-flag responses.
+\newpage
+
+\subsection{What four or fewer flags force}
+\begin{lemma}[Two subsets] % Lemma 2, PDF page 14
+\label{lem:pair}
+Suppose for every nonempty $F$ of size at most four, one of $S,T$ contains $F$ or meets it exactly once. On sizes $f\ge2$ the event that either subset isolates a flag can be realized by a single subset.
+\end{lemma}
+\begin{proof}
+The singleton tests force $S\cup T$ to be all sites. If both exclusive parts are nonempty, a site in the intersection together with one in each exclusive part violates the condition. Thus either one set is the entire word, or the sets are disjoint. In the latter case two sites in each set would violate the condition. So one set is a singleton. Its complement can isolate a flag in a set of size at least two only when that singleton does too. In the former case simply use the other set.
+\end{proof}
+
+Consider any family of binary rules with excess $O_n(r^t)$. Conditional on $1\le f<t$ the probability of positive regret is $O_n(r^{t-f})$ by Lemma~\ref{lem:strict}. Each individual $f$-set has conditional probability $1/\binom nf$. Hence the proportion of seeds violating the hypothesis of Lemma~\ref{lem:pair} is $O_n(r)$, by a finite union bound. The possibilities of using native signs and erasing them are covered by conditioning as in Section~\ref{sec:routes}.
+
+Let $\lambda_r$ be the law of the single subset size, choosing the empty set on the exceptional seeds. At $2\le f<t$, copying more than $q_f(r)$ costs at least the excess mass in the pivot cell times its positive payment. Section~\ref{sec:checks} shows that these payments are positive at zero, with $q_f(r)=q_f^*+O_n(r)$. Therefore
+\[
+                  H_f(\lambda_r)\ge d_f-O_n(r).
+\]
+A fixed strictly feasible lottery for \eqref{eq:masklp} exists by Section~\ref{sec:capacities}. Mixing in $O_n(r)$ of it removes all deficits. Thus at $t$ flags the actual probability of a singleton intersection, including exceptional seeds, is at most $H_*+O_n(r)$.
+\newpage
+
+\subsection{Pricing every missed isolation}\label{sec:second}
+The following strict comparisons are verified in Section~\ref{sec:checks}. With $\ell=\ell_t$,
+\begin{equation}
+   0<L_2<\min\left\{
+       w_t(\ell)K_{tt}(\ell),\quad L_j:\ 0\le j<t,\ j\ne1,2
+                \right\}.
+   \label{eq:second}
+\end{equation}
+Return temporarily to small $r>0$ and evaluate all tests and losses at $h=h(r)$. Reduce the payment $w_t(\ell)$ by $L_2(r)/K_{tt}(\ell)$ and set all payments at more than $t$ flags to zero. The modified row remains a nonincreasing score in $[0,1]$.
+
+\blocktitle{Conditional bound}
+On an input with $t$ flags, no response can now earn more than $V_t-L_2(r)$ unless a message isolates exactly one flag. Indeed the best reply with $t$ flags is copying and the new payment makes this tie the two-flag reply. Other counts except one are covered by \eqref{eq:second} and the zero payments. If outputting one flag without an intersection of size one, all $t$ flags must have been filled and one native sign erased. Its payoff is at most that of filling to zero. Conditional on the other reported errors, the erased native would have supplied confidence $h$ at the boundary, precisely the one-flag payment.
+
+All other inputs still have the old upper bound on utility. The change to the target value is $-S_t q_t(r)L_2(r)+O_n(r^{t+1})$. For an optimal binary rule, using the $O_n(r^t)$ construction below, we obtain
+\[
+ \begin{aligned}
+ E_{n,2}(r)
+ &\ge S_t L_2(r)\big(1-H_*-q_t(r)\big)-O_n(r^{t+1})\\
+ &=\binom nt(3/8)^t L_2(d_t-H_*)r^t-O_n(r^{t+1}).
+ \end{aligned}
+\]
+This also shows why a bound counting only the missed singletons would leave the coefficient undetermined.
+\newpage
+
+\subsection{A matching one-bit rule}
+\begin{proof}[Upper bound in Theorem~\ref{th:binary}]
+Use a maximizing law $\lambda$ from Section~\ref{sec:capacities}, where $H_*<d_t$ and $H_*+H_{t2}(\lambda)>d_t$. At ordinary seeds offer copying or keeping the flags in a uniform subset of the chosen size. For a fraction $C r$ of seeds instead offer copying and one marked deletion, used only at zero flags. Mix a further fraction $B r$ of seeds with the strictly feasible lottery of Section~\ref{sec:capacities}. Here $C,B$ are constants depending only on $n$.
+
+\blocktitle{At and above $t$}
+Above $t$ copy. At $t$ use every singleton intersection to reduce to one flag. Use enough double intersections to reduce a further fraction $d_t-H_*+O_n(r)$ to two, leaving fraction $q_t(r)$ to copy. This is feasible by both strict margins.
+
+\blocktitle{Below $t$}
+At $2\le f<t$ send each noncopied input to one. Copy fraction $q_f(r)$, with one correction. At two flags subtract the newly arriving mass at $(2,\ell_2)$ divided by $S_{2,\ell_2}$ from the copy fraction. This is $O_n(r^{t-2})$. The required isolation rates are $d_f+O_n(r)$ and the extra strictly feasible lottery covers them. Copy one-flag inputs. At zero flags supply the remaining shortage in the one-flag pivot by marked deletion as before. The leading required deletion probability is independent of the choices above, since they transfer only $O_n(r^2)$ there. Choose $C$ larger than its linear coefficient, then $B$ large enough to cover all linear changes in demand and availability. The two-flag correction is bounded by $S_t/S_{2,\ell_2}$, independently of both choices.
+
+All cells through $t$ have the required signs by the pivot matches and odds comparison. The total slack above $t$ is $O_n(r^{t+1})$. The only conditional regret is on the reductions from $t$ to two. Equation~\eqref{eq:slack} gives the matching upper bound.
+\end{proof}
+\newpage
+
+\section{Solving for the mask sizes}\label{sec:capacities}
+The following prescription finishes the proofs of the strict margins in \eqref{eq:masklp} and \eqref{eq:coefficient}. For $j\ge2$ let $s_j=\floor{(n+1)/j}$. This maximizes $H_j$ by the consecutive difference
+\begin{equation}
+ H_j(s+1)-H_j(s)
+   =\frac{\binom{n-s-1}{j-2}}{(j-1)\binom nj}
+         \big(n+1-j(s+1)\big).
+ \label{eq:difference}
+\end{equation}
+
+\blocktitle{The five-flag cases}
+Use $s=s_5$. The strict inequalities needed for feasibility and the two-flag correction follow directly from the threshold recurrence. For reference the following numbers are rounded. Here $m$ is the smallest slack $H_f(s)-d_f$ over $2\le f<t$.
+\[
+ \begin{array}{rrrrrr}
+ \toprule
+ n&s&H_*& d_t-H_*&H_{t2}(s)& m\\
+ \midrule
+ 13&2&.51282&.02212&.12821&.04523\\
+ 18&3&.47794&.04164&.15931&.08250\\
+ 22&4&.46480&.07709&.18592&.05702\\
+ 27&5&.45305&.07371&.19076&.06973\\
+ \bottomrule
+ \end{array}
+\]
+At thirteen, $d_5=1-23298085122481/50096498540544$. A fixed pair identifies one member of five flags with probability $20/39$. Even the best pair misses too often. The cost of a two-flag alternative is $45927/10485760$ per affected occurrence.
+
+\blocktitle{The six-flag cases}
+Start at $s_6$. If $H_4(s_6)\ge d_4$, use this single size. Otherwise mix the two consecutive sizes between $s_6$ and $s_4$ whose four-flag probabilities bracket $d_4$. Choose the probabilities to give mean exactly $d_4$. In both cases $H_*$ is the resulting average at six flags.
+\newpage
+
+\subsection{Why only the four-flag constraint can bind}
+Section~\ref{sec:checks} proves
+\[
+ k-\ell_f=0,1,1,2,2\quad (f=2,\ldots,6)
+\]
+when $n\ge32$ is a jump. As $4/3<R_k(n)<13/9$, this gives
+\[
+ d_2<1/4,\quad d_3<3/16,\quad d_4<25/64,\quad d_5<87/256,
+ \qquad \frac{1899}{4096}< d_6<\frac{517}{1024}.
+\]
+All the earlier constraints, including $d_4$, are strictly feasible by a random subset of independent density $1/4$. Its isolation probability at $f$ is $(f/4)(3/4)^{f-1}$. This also supplies a strictly feasible lottery in the five-flag cases. In particular $H_4(s_4)>d_4$.
+
+For $n\ge32$ and $s_6\le s\le s_4$ we need the bounds below.
+\begin{align*}
+ H_2(s)&>1/4,& H_3(s)&>3/16,& H_5(s)&>87/256,\\
+ H_6(s_6)&<1899/4096,&&& H_6(s)+H_{62}(s)&>517/1024.
+\end{align*}
+Here and below $H_{62}$ means two retained out of six. To check the first three and last bounds expand the positive differences, with
+\[
+ n=32+X,\qquad s=\frac{(n-4)/6+Y(n+1)/4}{1+Y},\qquad X,Y\ge0.
+\]
+Use $H_{fj}(s)=\binom fj s^{\underline j}(n-s)^{\underline{f-j}}/n^{\underline f}$, where the underline denotes a falling factorial. Clear denominators. The numerators have respectively $9,16,36,49$ strictly positive coefficients including the leading coefficients in $Y$. For the other bound substitute $s_6=(n+1-i)/6$ for each $i=0,\ldots,5$. All six numerators have six positive coefficients. This proves $H_*<d_6$ and the required availability of two-flag responses.
+\newpage
+
+\subsection{The optimal interpolation}
+Outside $[s_6,s_4]$ the nearer endpoint weakly improves both $H_4$ and $H_6$, by \eqref{eq:difference}. On this interval the polygonal graph of $H_6$ as a function of $H_4$ is nonincreasing and concave. Indeed the negative of the successive slope is a positive constant depending only on $n$ times
+\[
+      (n-x-2)(n-x-3)\frac{6x-(n+1)}{n+1-4x},
+             \qquad x=s+1.
+\]
+Omit a terminal step with zero horizontal increment. Its endpoint is dominated by its predecessor. The logarithmic derivative on the open range $(n+1)/6<x<(n+1)/4$ is at least
+\[
+                   \frac{12}{n+1}-\frac2{3n/4-13/4}>0.
+\]
+Thus the rule on page~\pageref{sec:capacities} optimizes even with only the four-flag constraint. All other constraints follow from the previous page.
+
+\blocktitle{A switch far beyond the first failure}
+At $n=316$ the unconstrained size $52$ and its neighbor $53$ both miss the four-flag demand. The optimal mixture uses sizes $53,54$ with respective probabilities about $.79649,.20351$. This is the first jump at which the constraint strictly lowers the unconstrained maximum. The finite comparison through 316 uses the exact integer test $13^{n-e}3^e>12^{n-e}4^e$ to find each radius. In particular the constraint would be missed by checking only the first few switches.
+
+\blocktitle{Computing the coefficient}
+For a jump past 27, evaluate $H_4(s_6)$, then if needed find the bracketing sizes by binary search. Only the ratios of the binomial masses within five cells of the Hamming boundary are needed to compute $L_2$ after factoring out the probability of $k$ errors. The next section gives that calculation.
+\newpage
+
+\section{Checking pivots and the second-best decision}\label{sec:checks}
+Let $m_f=k-\ell_f$. The needed indices are
+\[
+\begin{array}{crrrrr}
+\toprule
+   & f=2 &3&4&5&6\\
+\midrule
+ n=13,18,22,27 &0&1&1&1&\\
+ n\in J,\ n\ge32&0&1&1&2&2\\
+\bottomrule
+\end{array}
+\]
+For $k=2,\ldots,6$ the finite cases give the following boundary payments by directly filling the threshold. The last column is the minimum of the upper bounds in \eqref{eq:second} divided by $L_2$. Entries are rounded.
+\[
+\begin{array}{rrrrrrr}
+\toprule
+ n& w_2(\ell_2)&w_3(\ell_3)&w_4(\ell_4)&w_5(\ell_5)&w_6(\ell_6)&\text{Ratio}\\
+\midrule
+ 13&.30000&.88750&.45833&.15234&&1.50794\\
+ 18&.29464&.86905&.42720&.08974&&1.36566\\
+ 22&.28676&.84191&.39419&.03219&&1.25945\\
+ 27&.28571&.83929&.38571&.01288&&1.13223\\
+ 32&.28500&.83750&.37995&.99962&.52698&1.75142\\
+\bottomrule
+\end{array}
+\]
+
+\blocktitle{All remaining lengths}
+Put $N=n-k$ and define
+\[
+ P_{fj}=\frac{3^j k^{\underline j}}{(N-f+1)^{\overline j}},
+ \qquad b_{fj}=2^{1-f}\left(\sum_{i=0}^{j-1}\binom{f-1}i+
+                   \frac34\binom{f-1}j\right).
+\]
+The overline indicates a rising factorial. The first expression is the native probability of $k-j$ errors at $f$ flags relative to that of $k$ errors. The second is $B_f(k-j)$. With the proposed $m_f$ the fractional payment must be
+\[
+     c_f=\frac{\sum_{j=0}^{f-1}P_{fj}\left(b_{fj}-\ind\{j>m_f\}\right)}
+                        {P_{f,m_f}}.
+\]
+Proving $0<c_f<1$ verifies the proposed index.
+\newpage
+
+\subsection{A finite coefficient certificate}
+Write $A_g(i)=\ind\{i>m_g\}+c_g\ind\{i=m_g\}$. For $g=2,3,4,5$ the loss $L_g$ at $t=6$ divided by the native six-flag probability of $k$ errors is
+\[
+ U_g=\sum_{j=0}^5P_{6j}\left(
+       b_{6j}-2^{g-6}\sum_{i=0}^{6-g}\binom{6-g}{i} A_g(j-i)
+                     \right).
+\]
+For $g=0$ use $U_0=\sum_{j=0}^5P_{6j}\binom5j/128$, by the change at one flag. All terms outside these ranges cancel. The desired positive expressions are
+\[
+ c_f,\quad 1-c_f,\quad U_2,\quad U_g-U_2\ (g=0,3,4,5),
+                  \quad P_{6,m_6}c_6-U_2.
+\]
+Use $9/2<1/\alpha<23/5$, checked by raising to integer powers, and $n=\floor{(k+1)/\alpha}$. For $k\ge7$ the actual pair occurs in
+\[
+        k=7+X,\qquad
+        N=\frac{7(k+1)/2+(18k/5+23/5)Y}{1+Y},
+                    \quad X,Y\ge0.
+\]
+For each expression reduce to a rational function with coprime integer numerator and denominator, positive denominator at the lower corner. In each polynomial of $N$-degree $d$, substitute and multiply by $(1+Y)^d$. Every coefficient is positive. These are the counts of numerator and denominator coefficients.
+\[
+ \begin{array}{c|ccccc}
+ f&2&3&4&5&6\\\midrule
+ c_f,\ 1-c_f&4/4&9/6&16/12&25/15&36/24\\
+ \end{array}
+\]
+\[
+ \begin{array}{c|rrrrrr}
+ &U_2&U_0-U_2&U_3-U_2&U_4-U_2&U_5-U_2&P_{6,2}c_6-U_2\\\midrule
+ &20/36&36/36&25/36&36/36&36/36&36/36
+ \end{array}
+\]
+This proves the remaining strict comparisons and completes Theorem~\ref{th:binary}.
+\newpage
+
+\section{Checks, context and limits}
+\blocktitle{Checks at positive rates}
+As a test of the expansion, one can bound the binary cost before passing to the limit. For the lower bound enumerate ordered pairs of subsets up to position permutations and swapping messages. A pair is determined by the two exclusive sizes and their overlap. Conditional on the intersection with the actual flags, even allow any number of native erasures for that reply. Use the modified test from Section~\ref{sec:second}. For the upper bound implement the masks, reserving probability $2nr$ for a marked deletion branch. The following are bounds on $E_{n,2}(r)/(C_nr^t)$ at $r=10^{-8}$, rounded out.
+\[
+ \begin{array}{rrrr}
+ \toprule n&\text{Pairs}&\text{Lower}&\text{Upper}\\\midrule
+ 13&308&.9999970&1.0000088\\
+ 18&715&.9999953&1.0000074\\
+ 32&3417&.9999743&1.0000258\\
+ \bottomrule
+ \end{array}
+\]
+The small numerical differences call for rational arithmetic. The bounds compare policies at these rates. The uniform-in-length statements follow from the inequalities proved above, with length held fixed during each expansion.
+
+\blocktitle{Relation to earlier work}
+We constrain the randomization in comparison of experiments \cite{lecam} by requiring local responses after a common message. The singleton condition is that of selective families \cite{selector}, which also arise in broadcasting on radio networks of unknown topology \cite{radio}. Here successful isolation is required with a particular averaged probability for each size. Misses have different prices depending on the other intersections available to the sender. This feature yields the two-flag correction in \eqref{eq:coefficient}.
+
+Simulation with a limited number of messages is also studied for receivers without observations of their own. There shared randomness attains at least a fraction $1-1/\mathrm e$ of the best success probability with non-signaling assistance \cite{rounding}. Here the number of messages is set by the power of $r$ that must be matched.
+
+\blocktitle{Which limit?}
+For long words with $r\to0$ and $nu\to\infty$, a binary message recovers the leading overlap coefficient \cite{long}. Here agreement through increasing powers of $r$ at each fixed length can require a growing alphabet. The two limits price different guarantees. Determining sharp alphabet constants and controlling the remainder jointly in length and rate remain open. We make no priority claim.
+
+\blocktitle{Guide to the calculations}
+In \texttt{checks}, use \texttt{pivot.py} for finite coefficients, \texttt{proof.py} for symbolic signs and \texttt{replay.py} for rational bounds at selected rates. To compute a coefficient, determine $k$ and $t$, take the neighboring sizes in Section~\ref{sec:capacities} and evaluate $L_2$ at $h=3/4$.
+\[
+ L_2=\frac18\left(
+ \frac{3k}{n-k-1}K_{t2}(k)-K_{t2}(k-1)
+ \right).
+\]
+Indeed the move from $B_2$ to $w_2$ raises payment by $1/8$ at $k-1$ and moves exactly that native expected payment from $k$. This last expression avoids subtracting two full conditional means.
+
+\section*{A note on process}
+\phantomsection\label{sec:process}\addcontentsline{toc}{section}{A note on process}
+{\small
+\noindent Learned Response Labs is a research collaboration between the author and AI systems.
+The proofs, text, software and other artifacts of this program were primarily generated by AI coding harnesses (OpenAI Codex and Anthropic Claude Code) operating adversarially: results were reviewed in multi-model audits, each system checking work produced by the other. The author designed and directed the research program.
+
+The supplied calculations check signs symbolically, compare capacities at finite lengths and evaluate positive rates with rational arithmetic. The classification for arbitrarily long words uses the analytic bounds as well as the sign checks.
+
+The decision to circulate this paper, and the judgment that the process behind it makes the results worth a referee's time, are the author's. The results are offered as proof candidates pending external review.
+
+\smallskip
+\noindent\copyright\ 2026 Adam Guetz. Text and figures are licensed under
+\href{https://creativecommons.org/licenses/by/4.0/}{CC BY 4.0} and original software under
+\href{https://www.apache.org/licenses/LICENSE-2.0}{Apache 2.0}.\par}
+
+\begin{thebibliography}{9}
+\small\setlength{\itemsep}{.25em}
+\bibitem{lecam} L. Le Cam (1964).
+\href{https://doi.org/10.1214/aoms/1177700372}{Sufficiency and approximate sufficiency}.
+\emph{Annals of Mathematical Statistics} 35, 1419--1455.
+\bibitem{selector} A. E. F. Clementi, P. Crescenzi, A. Monti, P. Penna and R. Silvestri (2001).
+\href{https://doi.org/10.1007/3-540-44666-4_24}{On computing ad-hoc selective families}. APPROX--RANDOM, 211--222.
+\bibitem{radio} A. E. F. Clementi, A. Monti and R. Silvestri (2001).
+\href{https://arxiv.org/abs/cs/0107011}{Distributed broadcast in wireless networks with unknown topology}. arXiv:cs/0107011.
+\bibitem{rounding} A. Oufkir, O. Fawzi and M. Berta (2024).
+\href{https://arxiv.org/abs/2410.08140}{Optimality of meta-converse for channel simulation}. arXiv:2410.08140.
+\bibitem{paired} A. Guetz. \emph{Exact Deficiency of Repeated Binary Experiments with Partial Tie Disclosure}. \href{https://doi.org/10.5281/zenodo.25558174}{doi:10.5281/zenodo.25558174} (2026). Count program and initial interval.
+\bibitem{long} A. Guetz. \emph{One bit to coordinate a simulated record}. \href{https://doi.org/10.5281/zenodo.25558180}{doi:10.5281/zenodo.25558180} (2026). Long-word overlap with full access.
+\bibitem{finite} A. Guetz. \emph{One bit, five sites and the value of adaptive inspection}. \href{https://doi.org/10.5281/zenodo.25558177}{doi:10.5281/zenodo.25558177} (2026). Exact finite thresholds and inspection prices.
+\end{thebibliography}
+
+\end{document}

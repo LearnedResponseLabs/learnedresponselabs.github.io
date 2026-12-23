@@ -1,0 +1,1660 @@
+% Adaptive Precision and Stopping for Network Growth Decisions
+% Adam Guetz, https://doi.org/10.5281/zenodo.25485536
+% The LaTeX source of the posted version in one file. The PDF is the version to cite: https://learnedresponselabs.github.io/sources/papers/adaptive_link_allocation/adaptive_link_allocation.pdf
+% Status: proof candidate, external mathematical review pending.
+% Notes such as "% Theorem 1.1, PDF page 2" were added by matching this text with the PDF, so they can be cited.
+
+\documentclass[11pt,letterpaper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,microtype,amsmath,amsthm,amssymb,booktabs,graphicx,xcolor}
+\usepackage[letterpaper,margin=1.04in,headheight=14pt]{geometry}
+\usepackage{fancyhdr,tikz}
+\usetikzlibrary{arrows.meta,calc,positioning}
+\definecolor{ink}{HTML}{10364F}
+\definecolor{sea}{HTML}{036F69}
+\definecolor{rust}{HTML}{B04B2E}
+\definecolor{pale}{HTML}{D5E4E8}
+\usepackage[colorlinks,linkcolor=sea,citecolor=sea,urlcolor=sea,pdfauthor={Adam Guetz}]{hyperref}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\color{ink}\shortname}
+\fancyhead[R]{\small\color{ink}Adam Guetz}\fancyfoot[C]{\thepage}
+\renewcommand{\headrulewidth}{0.3pt}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{prop}[theorem]{Proposition}
+\newtheorem{cor}[theorem]{Corollary}
+\newcommand{\E}{\mathbb E}
+\newcommand{\R}{\mathbb R}
+\newcommand{\PP}{\mathbb P}
+\newcommand{\op}{\mathrm{op}}
+\newcommand{\TV}{\operatorname{TV}}
+\newcommand{\KL}{\operatorname{KL}}
+\newcommand{\Var}{\operatorname{Var}}
+\newcommand{\Cov}{\operatorname{Cov}}
+\newcommand{\He}{\operatorname{He}}
+\newcommand{\norm}[1]{\lVert #1\rVert}
+\newcommand{\one}{\mathbf{1}}
+\newcommand{\dd}{\,\mathrm{d}}
+\newcommand{\arx}[1]{\href{https://arxiv.org/abs/#1}{arXiv:#1}}
+\setlength{\emergencystretch}{1.4em}
+\allowdisplaybreaks[2]
+\author{Adam Guetz\\ \small Learned Response Labs}
+\date{December 21, 2026}
+
+\newcommand{\shortname}{Adaptive precision and stopping}
+\hypersetup{pdftitle={Adaptive Precision and Stopping for Network Growth Decisions}}
+\title{\color{ink}\bfseries Adaptive Precision and Stopping\\for Network Growth Decisions}
+\widowpenalty=5000
+\clubpenalty=5000
+\newcommand{\curvenarrow}{
+  (0.000000,-0.482020) (0.031250,-0.482020) (0.062500,-0.482020) (0.093750,-0.482020) (0.125000,-0.482020)
+  (0.156250,-0.482020) (0.187500,-0.482020) (0.218750,-0.482020) (0.250000,-0.482020) (0.281250,-0.482020)
+  (0.312500,-0.482020) (0.343750,-0.482020) (0.375000,-0.482020) (0.406250,-0.482020) (0.437500,-0.482020)
+  (0.468750,-0.482020) (0.472367,-0.482020) (0.500000,-0.425167) (0.531250,-0.364542) (0.562500,-0.307384)
+  (0.593750,-0.253317) (0.625000,-0.202023) (0.656250,-0.153233) (0.687500,-0.106713) (0.718750,-0.062261)
+  (0.750000,-0.019702) (0.781250,0.021120) (0.812500,0.060341) (0.843750,0.098081) (0.875000,0.134449)
+  (0.906250,0.169540) (0.937500,0.203442) (0.968750,0.236232) (1.000000,0.267980) (1.031250,0.298752)
+  (1.062500,0.328605) (1.093750,0.357592) (1.125000,0.385763) (1.156250,0.413162) (1.187500,0.439831)
+  (1.218750,0.465806) (1.250000,0.491124) (1.281250,0.515816) (1.312500,0.539914) (1.343750,0.563444)
+  (1.375000,0.586434) (1.406250,0.608907) (1.437500,0.630886) (1.468750,0.652392) (1.500000,0.673445)
+  (1.531250,0.694065) (1.562500,0.714267) (1.593750,0.734070) (1.625000,0.753488) (1.656250,0.772536)
+  (1.687500,0.791228) (1.718750,0.809578) (1.750000,0.827596) (1.781250,0.845296) (1.812500,0.862687)
+  (1.843750,0.879782) (1.875000,0.896589) (1.906250,0.913118) (1.937500,0.929379) (1.968750,0.945379)
+  (2.000000,0.961127) (2.031250,0.976632) (2.062500,0.991899) (2.093750,1.006937) (2.117000,1.017980)
+  (2.125000,1.017980) (2.156250,1.017980) (2.187500,1.017980) (2.218750,1.017980) (2.250000,1.017980)
+  (2.281250,1.017980) (2.312500,1.017980) (2.343750,1.017980) (2.375000,1.017980) (2.406250,1.017980)
+  (2.437500,1.017980) (2.468750,1.017980) (2.500000,1.017980) (2.531250,1.017980) (2.562500,1.017980)
+  (2.593750,1.017980) (2.625000,1.017980) (2.656250,1.017980) (2.687500,1.017980) (2.718750,1.017980)
+  (2.750000,1.017980) (2.781250,1.017980) (2.812500,1.017980) (2.843750,1.017980) (2.875000,1.017980)
+  (2.906250,1.017980) (2.937500,1.017980) (2.968750,1.017980) (3.000000,1.017980)
+}
+\newcommand{\curvewide}{
+  (0.000000,-1.472691) (0.031250,-1.472691) (0.062500,-1.472691) (0.093750,-1.472691) (0.125000,-1.472691)
+  (0.135335,-1.472691) (0.156250,-1.328989) (0.187500,-1.146667) (0.218750,-0.992517) (0.250000,-0.858985)
+  (0.281250,-0.741202) (0.312500,-0.635842) (0.343750,-0.540531) (0.375000,-0.453520) (0.406250,-0.373477)
+  (0.437500,-0.299369) (0.468750,-0.230377) (0.500000,-0.165838) (0.531250,-0.105213) (0.562500,-0.048055)
+  (0.593750,0.006012) (0.625000,0.057306) (0.656250,0.106096) (0.687500,0.152616) (0.718750,0.197067)
+  (0.750000,0.239627) (0.781250,0.280449) (0.812500,0.319670) (0.843750,0.357410) (0.875000,0.393778)
+  (0.906250,0.428869) (0.937500,0.462771) (0.968750,0.495560) (1.000000,0.527309) (1.031250,0.558081)
+  (1.062500,0.587934) (1.093750,0.616921) (1.125000,0.645092) (1.156250,0.672491) (1.187500,0.699159)
+  (1.218750,0.725135) (1.250000,0.750453) (1.281250,0.775145) (1.312500,0.799243) (1.343750,0.822773)
+  (1.375000,0.845763) (1.406250,0.868236) (1.437500,0.890215) (1.468750,0.911721) (1.500000,0.932774)
+  (1.531250,0.953394) (1.562500,0.973596) (1.593750,0.993399) (1.625000,1.012817) (1.656250,1.031865)
+  (1.687500,1.050557) (1.718750,1.068906) (1.750000,1.086925) (1.781250,1.104625) (1.812500,1.122016)
+  (1.843750,1.139111) (1.875000,1.155918) (1.906250,1.172447) (1.937500,1.188708) (1.968750,1.204708)
+  (2.000000,1.220456) (2.031250,1.235961) (2.062500,1.251228) (2.093750,1.266266) (2.125000,1.281081)
+  (2.156250,1.295680) (2.187500,1.310069) (2.218750,1.324253) (2.250000,1.338239) (2.281250,1.352033)
+  (2.312500,1.365638) (2.343750,1.379061) (2.375000,1.392307) (2.406250,1.405379) (2.437500,1.418282)
+  (2.468750,1.431021) (2.500000,1.443600) (2.531250,1.456022) (2.562500,1.468293) (2.593750,1.480414)
+  (2.625000,1.492390) (2.656250,1.504225) (2.687500,1.515921) (2.718750,1.527481) (2.750000,1.538910)
+  (2.781250,1.550210) (2.812500,1.561383) (2.843750,1.572433) (2.875000,1.583362) (2.906250,1.594173)
+  (2.937500,1.604868) (2.968750,1.615450) (3.000000,1.625921)
+}
+\newcommand{\curvesmall}{
+  (0.000000,0.000000) (0.041667,0.004885) (0.083333,0.010155) (0.125000,0.015769) (0.166667,0.021692)
+  (0.208333,0.027897) (0.250000,0.034357) (0.291667,0.041050) (0.333333,0.047954) (0.375000,0.055053)
+  (0.416667,0.062327) (0.458333,0.069762) (0.500000,0.077344) (0.541667,0.085058) (0.583333,0.092892)
+  (0.625000,0.100834) (0.666667,0.108874) (0.708333,0.117001) (0.750000,0.125207) (0.791667,0.133481)
+  (0.833333,0.141816) (0.875000,0.150205) (0.916667,0.158639) (0.958333,0.167112) (1.000000,0.175618)
+  (1.041667,0.184151) (1.083333,0.192706) (1.125000,0.201277) (1.166667,0.209859) (1.208333,0.218448)
+  (1.250000,0.227041) (1.291667,0.235632) (1.333333,0.244218) (1.375000,0.252797) (1.416667,0.261364)
+  (1.458333,0.269918) (1.500000,0.278455) (1.541667,0.286972) (1.583333,0.295469) (1.625000,0.303941)
+  (1.666667,0.312388) (1.708333,0.320808) (1.750000,0.329198) (1.791667,0.337558) (1.833333,0.345886)
+  (1.875000,0.354181) (1.916667,0.362441) (1.958333,0.370666) (2.000000,0.378854)
+}
+\newcommand{\curvemedium}{
+  (0.000000,0.000000) (0.041667,0.014186) (0.083333,0.028418) (0.125000,0.042670) (0.166667,0.056920)
+  (0.208333,0.071148) (0.250000,0.085336) (0.291667,0.099471) (0.333333,0.113538) (0.375000,0.127528)
+  (0.416667,0.141430) (0.458333,0.155236) (0.500000,0.168940) (0.541667,0.182536) (0.583333,0.196019)
+  (0.625000,0.209384) (0.666667,0.222630) (0.708333,0.235752) (0.750000,0.248749) (0.791667,0.261620)
+  (0.833333,0.274364) (0.875000,0.286979) (0.916667,0.299466) (0.958333,0.311824) (1.000000,0.324054)
+  (1.041667,0.336157) (1.083333,0.348131) (1.125000,0.359980) (1.166667,0.371702) (1.208333,0.383301)
+  (1.250000,0.394776) (1.291667,0.406129) (1.333333,0.417361) (1.375000,0.428474) (1.416667,0.439469)
+  (1.458333,0.450348) (1.500000,0.461112) (1.541667,0.471763) (1.583333,0.482303) (1.625000,0.492732)
+  (1.666667,0.503053) (1.708333,0.513267) (1.750000,0.523376) (1.791667,0.533381) (1.833333,0.543284)
+  (1.875000,0.553087) (1.916667,0.562791) (1.958333,0.572397) (2.000000,0.581908)
+}
+\newcommand{\curvelarge}{
+  (0.000000,0.000000) (0.041667,0.025981) (0.083333,0.051101) (0.125000,0.075416) (0.166667,0.098977)
+  (0.208333,0.121830) (0.250000,0.144016) (0.291667,0.165574) (0.333333,0.186538) (0.375000,0.206941)
+  (0.416667,0.226811) (0.458333,0.246178) (0.500000,0.265065) (0.541667,0.283496) (0.583333,0.301492)
+  (0.625000,0.319075) (0.666667,0.336262) (0.708333,0.353071) (0.750000,0.369520) (0.791667,0.385622)
+  (0.833333,0.401393) (0.875000,0.416845) (0.916667,0.431993) (0.958333,0.446847) (1.000000,0.461419)
+  (1.041667,0.475720) (1.083333,0.489760) (1.125000,0.503548) (1.166667,0.517093) (1.208333,0.530404)
+  (1.250000,0.543488) (1.291667,0.556354) (1.333333,0.569009) (1.375000,0.581460) (1.416667,0.593713)
+  (1.458333,0.605774) (1.500000,0.617650) (1.541667,0.629347) (1.583333,0.640869) (1.625000,0.652222)
+  (1.666667,0.663411) (1.708333,0.674440) (1.750000,0.685315) (1.791667,0.696040) (1.833333,0.706618)
+  (1.875000,0.717054) (1.916667,0.727351) (1.958333,0.737514) (2.000000,0.747545)
+}
+\newcommand{\curvefree}{
+  (0.000000,0.000000) (0.041667,0.032408) (0.083333,0.063257) (0.125000,0.092698) (0.166667,0.120861)
+  (0.208333,0.147861) (0.250000,0.173795) (0.291667,0.198748) (0.333333,0.222797) (0.375000,0.246009)
+  (0.416667,0.268442) (0.458333,0.290152) (0.500000,0.311185) (0.541667,0.331585) (0.583333,0.351391)
+  (0.625000,0.370639) (0.666667,0.389360) (0.708333,0.407585) (0.750000,0.425341) (0.791667,0.442652)
+  (0.833333,0.459542) (0.875000,0.476031) (0.916667,0.492139) (0.958333,0.507884) (1.000000,0.523283)
+  (1.041667,0.538353) (1.083333,0.553106) (1.125000,0.567557) (1.166667,0.581720) (1.208333,0.595604)
+  (1.250000,0.609223) (1.291667,0.622586) (1.333333,0.635703) (1.375000,0.648584) (1.416667,0.661237)
+  (1.458333,0.673671) (1.500000,0.685894) (1.541667,0.697912) (1.583333,0.709734) (1.625000,0.721365)
+  (1.666667,0.732812) (1.708333,0.744081) (1.750000,0.755177) (1.791667,0.766107) (1.833333,0.776875)
+  (1.875000,0.787487) (1.916667,0.797946) (1.958333,0.808258) (2.000000,0.818426)
+}
+
+\begin{document}
+\maketitle
+\begin{abstract}
+A noisy velocity reading can isolate one link in a hidden network. How
+should an observer distribute repetitions among links to decide how the
+network grew? We study two fixed laws of weak template copying on one
+randomly relabeled graph. Under a hard cap at high precision, feedback from other links
+multiplies the leading gap to full-graph success under local stopping
+by $e^{-\gamma}/2$. A single revision of relative precision after a pilot
+attains the bound against arbitrary adaptive choices. At target gap $e^{-x}$
+the same procedure can attain a mean price growing as $(\log x)/2$ and
+a maximum growing as $x/2$. For all price quantiles above a fixed positive percentile,
+including the hard cap, the least common allowance above their
+individual optima converges to a universal constant between
+$0.3739119$ and $0.3747837$. We give a proof candidate
+conditional on a shuffled-graph likelihood expansion. Graph size tends to
+infinity before precision increases.
+\end{abstract}
+
+\section{Which links merit another measurement?}
+Suppose a growing network chooses examples to copy. One rule decides once per arrival
+whether to share an example. Another lets each new link decide whether
+to share. These rules can agree on the probability of sharing in pairs.
+An observer can distinguish them by estimating how often larger groups
+share. A noisy reading of a single link is useful to the extent that it
+changes the evidence from all the groups containing it.
+
+There are three decisions. How accurately should each link be measured?
+When is the evidence strong enough to end the entire test? How often can
+the test run past a promised budget? Their answers differ even when every
+reading uses exactly the same instrument. In a high-precision test, earlier
+readings of a link tell us how uncertain its sign remains. Earlier readings
+of \emph{other} links tell us the price of making a mistake about that
+sign. At the level of the whole graph a few close calls account for most
+of the difference between mean and maximum budget.
+
+The term \emph{price} will mean a normalized count of readings. A deadline
+is a price the procedure can exceed with a specified probability. We compare
+with the best decision available from the entire graph. This benchmark
+leaves irreducible uncertainty about the mechanism even with perfect link
+measurements.
+
+\subsection{The graph and the measurement}
+Start with an edge and grow a simple graph to $n$ vertices. At old size
+$k$ choose one uniform old template $l$ and an independent propensity
+$p\sim\Lambda$ on $[0,1]$. For each old target $i$, set $h_i=l$ with
+probability $p$ and otherwise draw $h_i$ uniformly among all old vertices.
+Make these choices independently given $(l,p)$. Given the choices, add
+the links independently with probabilities
+\[
+ (1-c/\sqrt n)/2+(c/\sqrt n)A_{ih_i},\qquad A_{ii}=0,
+\]
+using the old adjacency matrix. Draw new variables at every arrival and
+uniformly relabel the final graph. The two simple hypotheses $P,Q$ use
+different laws $\Lambda_P,\Lambda_Q$ at the same fixed $c>0$, with equal
+priors. For example,
+\[
+ \Lambda_P=(1-\phi^2)\delta_0+\phi^2\delta_1,\qquad
+ \Lambda_Q=\delta_\phi,\qquad 0<\phi<1 .
+\]
+For two targets, the probability of both opting in is $\phi^2$ for either
+law. For three it is $\phi^2$ versus $\phi^3$. We price the decision for
+a specified pair of laws. We write $\delta$ without a subscript for a probability gap.
+
+At each reading choose an unordered pair $e=\{i,j\}$ and observe
+\[
+ Y=A_{ij}/n+\sigma G,\qquad G\sim N(0,1).
+\]
+The noise is fresh and independent and $\sigma>0$ is fixed and known.
+For oscillators with $\dot\theta_i=n^{-1}\sum_j A_{ij}\sin(\theta_j-\theta_i)$
+this is a noisy initial velocity at $i$ with $j$ a quarter turn ahead
+of the aligned population. The same clean graph persists. There are no
+free graph summaries or other measurements. Choices, stopping and the
+verdict can use the whole past and independent randomization.
+
+Write $X_e=2A_{ij}-1$, $M=\binom n2$, $\Delta_n=1/(4\sigma^2 n^2)$.
+Multiplying $Y-1/(2n)$ by $1/(2n\sigma^2)$ gives a half log likelihood
+increment $X_e\Delta_n+\sqrt{\Delta_n}G$. The price after $N$ readings is
+\[
+ B_n=N\Delta_n/M .
+\]
+One price unit is $4\sigma^2 n^2M\sim2\sigma^2 n^4$ readings. Impose a hard
+cap $b$ by rounding the count down. The cost measures observations alone.
+
+\subsection{Signal and order of limits}
+For each $j\ge1$ put $a_2=8$ and $a_j=2\cdot j!$ otherwise, and define
+\[
+ N_j=(n)_{j+2}/a_j,\qquad
+ Z_j(X)=\frac1{\sqrt{N_j}}\sum_{S\simeq K_{2,j}}\prod_{e\in S}X_e .
+\]
+Here $(n)_k$ is the falling factorial. Count distinct edge sets, so each
+square appears just once. Only $j\le n-2$ occur in finite graphs. For
+$a=P,Q$ define
+\[
+ \beta_{a1}=c/\sqrt2,\qquad
+ \beta_{aj}=\frac{(2+2\one_{\{j=2\}})c^j}{(j+1)\sqrt{a_j}}
+                   \int p^j\dd\Lambda_a(p)\quad(j\ge2),\qquad
+ d_j=\beta_{Pj}-\beta_{Qj}.
+\]
+Write $\varphi,\Phi$ for the standard normal density and distribution.
+Our constants are
+\begin{align*}
+ I&=\sum_j d_j^2,\quad L=\sum_j 2j d_j^2,\quad
+ S_*=\Phi(\sqrt I/2),\quad h=\varphi(\sqrt I/2)/\sqrt I,\\
+ \kappa&=\exp(\E\log G^2)=e^{-\gamma}/2,\quad
+ A=4\kappa L,\quad C=hA/4,\quad m_*=\E\log|N(-I/2,I)|.
+\end{align*}
+All are finite, with $I>0$ since equality of the moments from order two
+onward determines $p^2\Lambda$ on $[0,1]$ and then $\Lambda$ by total
+mass. The value of $\kappa$ follows by differentiating
+$\E|G|^{2s}=2^s\Gamma(s+1/2)/\sqrt\pi$ at zero and using the gamma
+duplication identity, with $\gamma$ Euler's constant. By the full-graph
+input \eqref{eq:input}, $S_*$ is the limiting optimal success with exact
+access to all signs.
+
+Take $n\to\infty$ first at each fixed price or accuracy target and each
+fixed finite schedule. Success is equal-prior probability of a correct
+decision. Upper bounds apply to all subsequential limiting successes.
+Constructions attain the stated lower limits with arbitrarily small
+fixed price slack when necessary. For target gap $\delta=e^{-x}$ require
+limiting lower success at least $S_*-\delta$. Use limiting upper means
+and overrun probabilities for attainment. Lower price bounds hold even
+along subsequences reaching the target. Only then let $b$ or $x$ tend
+to infinity. Throughout, $o(1)$ in a price is additive.
+
+\subsection{Results}
+\begin{theorem}[Value of revising link precisions] % Theorem 1, PDF page 3
+\label{thm:price}
+As the hard price $b$ grows, the gap between $S_*$ and the best limiting
+success has the following equivalents, for either graph-size envelope.
+\[
+\begin{array}{ll}
+\toprule
+\text{Allocation of readings} & \text{Leading gap}\\
+\midrule
+\text{List chosen before the first reading}
+  &(hL/4)\sqrt{\pi/(2b)}\,e^{-b/2}\\
+\text{Local stopping at each link}
+  &hL e^{-2b}\\
+\text{Local stopping with one joint revision after a pilot}
+  &C e^{-2b}\\
+\text{Unrestricted adaptive choice and stopping}
+  &C e^{-2b}\\
+\bottomrule
+\end{array}
+\]
+\end{theorem}
+The first two classes may use a public random list and stop the whole
+experiment at any earlier point using all the data. In the second, a
+finite ordered list of opportunities is chosen beforehand. At each
+opportunity the buy or skip decision uses the given opportunity index,
+that link's own past and local coins. The remaining total budget enters
+only through global termination. In the third, the pilot informs a single
+revision of the relative precision of all links. After that, purchases
+within each stage are local. The verdict and global stopping decisions
+can combine evidence across links throughout.
+
+A revision multiplies the leading gap of local stopping by
+$\kappa=0.28073\ldots$. Equivalently it saves $-\tfrac12\log\kappa
+=0.63518\ldots$ price units at a small common gap. The gain concerns the
+remaining distance to the full decision.
+
+\begin{theorem}[Mean and maximum] % Theorem 2, PDF page 3
+\label{thm:time}
+As $x\to\infty$ the minimum mean price and minimum hard price are respectively
+\[
+ \tfrac12\log(2Ax)-m_*+o(1),\qquad b_H+o(1),
+ \qquad b_H=\tfrac12(x+\log C).
+\]
+The mean lower bound holds under either law alone. One policy with a single
+revision attains both means and the hard price simultaneously.
+\end{theorem}
+
+\begin{theorem}[One price allowance for all deadlines] % Theorem 3, PDF page 3
+\label{thm:all}
+Fix $0<p_0<1$. For each $p\in[0,p_0]$ let $b(p)$ be the individual price
+in \eqref{eq:hp}, optimal up to uniform $o(1)$ if only this overrun bound
+is requested. Require \emph{one} policy reaching the target with
+\[
+ \limsup_{n\to\infty}\PP(B_n>b(p)+\eta)\le p
+ \quad\text{for every }0<p\le p_0 ,
+ \qquad B_n\le b_H+\eta\quad\text{deterministically}.
+\]
+The infimum common extra price tends to $\eta_*$ in \eqref{eq:star}, with
+\[
+                 0.3739119<\eta_*<0.3747837 .
+\]
+Every fixed $\eta>\eta_*$ suffices eventually, even with a single revision
+and both optimal means. Every $\eta<\eta_*$ fails eventually even with
+arbitrary feedback. The same constant applies under mixture probabilities
+or the two separate probability bounds.
+\end{theorem}
+The price in Theorem~\ref{thm:all} is measured from each individual optimum.
+The hard cap participates in this comparison. Theorem~\ref{thm:time} asks
+for fewer simultaneous guarantees. No assertion at the exact endpoint
+$\eta=\eta_*$ is needed.
+
+\paragraph{Relation to earlier work.}
+The sequential probability ratio test \cite{wald} provides the classical
+setting for local binary stopping. Adaptive choice of experiments goes
+back to Chernoff \cite{chernoff}. Discrete sequential monitoring also has
+a long history of assigning boundaries to successive looks \cite{lan}.
+Here each action remeasures part of a shared latent graph, and at each
+deadline we constrain the probability of buying more information.
+The companion analysis \cite{dynamics} studies how a choice of phase
+perturbation changes the order of the number of readings. We restrict
+the physical instrument and resolve differences in decision quality
+at that order.
+
+\section{Evidence in a stopped record}\label{sec:clock}
+A record can be selected precisely because its apparent evidence is unusual.
+The following argument locates the randomness in the part of the evidence
+still to come.
+
+\subsection{The full-graph input}
+Let $R$ be the independent fair law on the $M$ signs, extended by the
+observer's randomness. Define $F_a=\sum_{j\le n-2}\beta_{aj}Z_j$ for
+$a\in\{P,Q\}$ and $\Gamma_{ab}=\sum_j\beta_{aj}\beta_{bj}$. We use the
+following input from the shuffled likelihood lemma of \cite{dynamics}.
+Under $R$, the full scores and full densities converge jointly to
+\begin{equation}\label{eq:input}
+ S\sim N(0,\Gamma),\qquad D_a=\exp(S_a-\Gamma_{aa}/2).
+\end{equation}
+The densities are bounded in second norm. We specify the input because a
+central limit theorem for a few motifs would allow additional information in
+other parts of the record. In \cite{dynamics} the density is approximated in
+second norm by sums on vertex-disjoint copies. At fixed weighted degree, these
+sums become products of the corresponding Hermite polynomials in independent
+normal coordinates. Removing the cutoff gives \eqref{eq:input} by the Hermite
+generating function and $\sum_j\beta_{aj}^2<\infty$. The score tails have
+second moments bounded by the coefficient tails by orthogonality. We use
+the exponential only after passing to the limit. All graph conclusions here
+take this input as a hypothesis. In particular the full log likelihood ratio
+$U_*=\log(D_P/D_Q)$ has law $N(\pm I/2,I)$, with plus under $P$.
+
+\subsection{Predictable variance}
+For this section allow a polynomial number of arbitrary single-link reports.
+Given the past, the new report depends on the graph only through the selected
+sign. Include independent controller coins, and use common rules under both
+hypotheses. Pad stops with null reports and append reveals of every sign
+for analysis. Under $R$ the conditional signs remain independent since each
+report multiplies the density by a one-coordinate factor. Write $\E_t$
+for conditional expectation after update $t$, $m=\E_t X$ and
+$Y_t=\E_t(F_P,F_Q)^\top$. Only position $e_t$ changes in $m$, by $z_t$
+with $\E_{t-1} z_t=0$, $|z_t|\le2$, $v_t=\E_{t-1}z_t^2\le1$. Multilinearity
+gives
+\[
+ \Delta Y_t=z_t g_t,\qquad
+ g_t=\E_{t-1}\partial_{e_t}(F_P,F_Q)^\top,\qquad
+ K_t=\sum_{s\le t}v_s g_s g_s^\top .
+\]
+For $\ell=(1,-1)^\top$ call $T_t=\ell^\top K_t\ell$ the clock. It measures
+the predictable variance of the evidence acquired so far.
+
+\begin{theorem}[Completion of selected prefixes] % Theorem 4, PDF page 5
+\label{thm:clock}
+Uniformly up to the last reveal,
+\[
+ \max_t\norm{g_t}=o_R(1),\qquad
+ \Cov_t((F_P,F_Q)^\top)=\Gamma-K_t+o_R(1)
+\]
+in probability. At any fixed finite list of ordered stopping times, take
+a joint subsequential limit of their predictions, clocks, stopped densities,
+the full variables of \eqref{eq:input} and any tight, finite collection of
+prefix statistics. Condition only on the included variables known by the
+chosen stop, denoted by $\mathcal H$. In that limit
+\[
+ \mathcal L_R(S\mid\mathcal H)=N(Y,\Gamma-K),\qquad
+ D_a^{\mathcal H}=\exp(Y_a-K_{aa}/2).
+\]
+With $U=Y_P-Y_Q-(K_{PP}-K_{QQ})/2$ and $D=I-T$,
+\begin{equation}\label{eq:complete}
+ \mathcal L_{P,Q}(U_*\mid\mathcal H)=N(U\pm D/2,D).
+\end{equation}
+In particular $U$ is the log likelihood of the included prefix in the
+limiting experiment. Its own marginal law need not be normal.
+\end{theorem}
+
+\begin{proof}
+We prove the variance assertion for a scalar score $F$ at fixed cutoff
+and use polarization. Write $g_t=\E_{t-1}\partial_{e_t} F$ in this proof,
+$K_t=\sum_{s\le t}v_s g_s^2$, $H=\nabla^2 F(X)$. Three estimates are needed.
+
+\paragraph{A small Hessian.}
+We have $\big\|\norm{H}_{\op}\big\|_4=O(n^{-1/4})$. By the triangle
+inequality consider one normalized connected motif on $q$ vertices.
+Bound the fourth moment by $\E_R\operatorname{tr}H^4$. Each of four copies
+shares a differentiated edge with each neighboring slot of the trace.
+Those edges are distinct within a slot. Every undifferentiated edge
+must occur at least twice by centering. Thus every vertex occurs at least
+twice. In equality each vertex has a unique partner slot, and each edge
+forces both its vertices to have the same partner, by differentiation or
+centering. Connectivity forces one partner for the whole copy, impossible
+for the two prescribed neighbors. At most $2q-1$ free labels remain
+against normalization $O(n^{-2q})$. There are finitely many identifications.
+
+For fixed degree $d$ and positive integer $r$, a sign polynomial $B$ obeys
+$\|B\|_{2r}\le(2r-1)^{d/2}\|B\|_2$. Expand $B=B_0+X_i B_1$ using
+$\binom{2r}{2k}\le\binom rk(2r-1)^k$ by successive ratios, take the
+$r$-norm triangle inequality and induct in the variables. As
+$\|\partial_i F\|_2^2=O(1/M)$ by symmetry, the martingale maximal
+inequality gives, for every fixed $p\ge2$,
+\begin{equation}\label{eq:derbound}
+ \Big\|\max_t|\E_t\partial_i F|\Big\|_p=O_p(M^{-1/2}),\qquad
+ \Big\|\max_t\E_t(\partial_i F)^2\Big\|_p=O_p(M^{-1}).
+\end{equation}
+Here the subscripts on the deterministic bounds indicate dependence on
+the moment order. A union bound gives the small maximum increment.
+
+\paragraph{Repeated visits.}
+Put $V_i=\sum_{t:e_t=i}v_t$ through the appended reveals and
+$V_{\max}=\max_i V_i$. From any prefix the conditional expected future
+sum at $i$ equals $1-m_i^2\le1$ by martingale isometry. Each crossing
+of another two units has conditional probability at most $1/2$ and
+overshoot at most one. Hence $\PP_R(V_i\ge3k)\le2^{-k}$ and
+$\|V_{\max}\|_p=O_p(\log n)$. Also $K_{\rm end}$ has bounded moments
+of every fixed order by summing $V_i\max_t|\E_t\partial_i F|^2$.
+For a consecutive interval $J$ and predictable scalars $\xi_t$,
+\[
+ W_J(\xi)=\sum_{t\in J}v_t\xi_t\,\mathbf e_{e_t},\qquad
+ \norm{W_J(\xi)}^2\le V_{\max}\sum_{t\in J}v_t\xi_t^2 .
+\]
+Here $\mathbf e_i$ denotes a coordinate vector.
+
+\paragraph{Ordered covariance.}
+Let $c_t=\Cov_{t-1}(F,\partial_{e_t}F)$. Isometry on all future increments
+and $H_{ii}=0$ give
+\[
+ \E_R\sum_t v_t\xi_t c_t
+ =\E_R\sum_{t<s}v_t\xi_t v_s g_s H_{e_te_s}.
+\]
+For fixed $t$ the old index stays fixed in later derivatives. All factors
+other than $H$ are known before report $s$, so the full Hessian may replace
+its conditional expectation under the outer expectation.
+Pad to a power of two. Assign each ordered pair to the smallest dyadic
+interval containing it. Its two child intervals $J,J'$ give a bilinear
+form on $W_J(\xi),W_{J'}(g)$. Cauchy--Schwarz over the disjoint intervals
+at a scale bounds their sum in absolute value by
+\[
+ \norm H_{\op} V_{\max}
+      \left(\sum_t v_t\xi_t^2\right)^{1/2}K_{\rm end}^{1/2}.
+\]
+For $\E_R\sum v_t\xi_t^2\le1$, H\"older with exponents $4,8,2,8$ and
+$O(\log n)$ scales bounds the expectation by $O(n^{-1/4}\log^2 n)$.
+Take $\xi$ proportional to $c$ with deterministic normalization. This gives
+$\E_R\sum v_t c_t^2=o(1)$.
+
+For $i=e_t$ the exact variance change is
+\begin{equation}\label{eq:update}
+ \Delta\Var_t F
+ =2z_t\{c_t-m_{i,t-1}\E_{t-1}(\partial_i F)^2\}-z_t^2g_t^2 .
+\end{equation}
+Indeed $F=B+X_i\partial_i F$ with $B,\partial_i F$ independent of $X_i$
+given the prefix, so the second moment changes by $2z_t\E_{t-1}(B\partial_i F)$.
+After adding $v_tg_t^2$ the remainder is a martingale difference. Its summed
+second moments vanish by the covariance estimate, $\E_{t-1}z_t^4\le4v_t$
+and \eqref{eq:derbound}. In particular summing $v_t$ times the squared
+second maximum in \eqref{eq:derbound} costs $O(M^{-1})$ in expectation
+by the moments of $V_i$. The maximal inequality proves the variance assertion.
+At the end the conditional variance vanishes.
+
+\paragraph{Removing the cutoff and identifying the law.}
+The expected sum of squared discarded prediction increments is at most
+the squared coefficient tail by isometry. Cauchy--Schwarz bounds the
+uniform clock error in first norm. Conditional second moments of the
+discarded score are a nonnegative martingale with small initial value,
+which also controls the uniform error of conditional covariances in
+probability. For the maximum derivative use
+$3^{(2j-1)/2}\sqrt{2j/M}$ as the fourth-norm bound at a fixed position for
+$Z_j$. It is summable against the factorially decreasing coefficients after
+removing $M^{-1/2}$. Apply the maximal inequality before the union bound.
+
+For any real projected direction $l$ write $x_t=l^\top g_t$ in vector
+notation. The conditional expectation of
+$\exp(i z_t x_t+v_t x_t^2/2)$ differs from one by at most
+$K'v_t|x_t|^3$ when $|x_t|\le1$. Halt predictably before the projected
+clock would exceed $l^\top\Gamma l+1$ or $|x_t|$ would exceed a slowly
+vanishing threshold. The halt probability tends to zero. Telescope the
+compensated factors from the selected stop to the last reveal against any
+bounded continuous test of the included prefix. The product is bounded
+on the halted path and the accumulated error tends to zero. Returning to
+the original path with the exponential compensation clipped at the same
+bound gives the asserted conditional characteristic function since
+$K_{\rm end}\to\Gamma$. This proves the conditional normal law, including
+singular covariances. Conditional expectations of the full densities give
+the stopped ones by testing against the same prefix variables and using
+uniform integrability. Gaussian integration gives $D_a^{\mathcal H}$.
+Tilting the remaining normal by the appropriate full density proves
+\eqref{eq:complete}.
+\end{proof}
+
+If $T\le V\le I$ almost surely for a deterministic $V$, append an independent
+Gaussian increment of variance $V-T$ and mean $-(V-T)/2$ under $Q$.
+The enlarged log likelihood has law $N(-V/2,V)$ under $Q$ by division of
+the full characteristic function by the remaining Gaussian factor.
+Exponential tilting gives $N(V/2,V)$ under $P$. The prefix can therefore
+achieve at most $\Phi(\sqrt V/2)$. This uses a deterministic upper envelope
+of the clock. Substituting a data-dependent time in the normal success
+formula would be unjustified.
+
+\section{The minimum remaining variance}\label{sec:residual}
+Write $F=F_P-F_Q=\sum d_j Z_j$. The role of an edge in this score depends
+on its neighbors. We first calculate how uneven these roles are and then
+let an adversary spend precision unequally in response to the data.
+
+\begin{lemma}[Sensitivities] % Lemma 5, PDF page 7
+\label{lem:gradient}
+Under $R$, for every Lipschitz function $\psi$ on $[0,\infty)$,
+\[
+ \frac1M\sum_e\psi\big(M(\partial_e F(X))^2\big)
+       \longrightarrow \E\psi(LG^2),\qquad
+ \sum_{e\ne f}(\partial_e\partial_f F(X))^2\longrightarrow
+ L_2:=\sum_j 2j(2j-1)d_j^2
+\]
+in first norm, where $G$ is standard normal. Both statements persist after
+conditional expectation at an arbitrary stopped prefix.
+\end{lemma}
+\begin{proof}
+At fixed cutoff consider $\sqrt M\,\partial_e Z_j$ for one fixed root
+edge $e$. In the mixed moments both root vertices are fixed, and the
+root edge is removed. Each free vertex has a remaining incidence. The
+free vertices form a connected star or a single vertex. Each free label
+outside the fixed roots must repeat. Equality in the leading label count
+requires all free positions to avoid the fixed vertices and each free
+label to occur twice. Its repeated incidences force the same partner
+throughout the free component by connectivity. The partner has identical
+incidences to the roots and cannot extend the component since its first
+extra edge would fail to repeat. This also works for one free vertex,
+whose root incidence determines its orientation. Thus only identical
+pairings survive. The variances are $2j$ by symmetry, with a square counted
+once per edge set. Different orders have independent normal limits. So do
+the vectors at two vertex-disjoint roots, since every copy has a remaining
+incidence to a root. The same counts bound all fixed even moments.
+
+This argument applies jointly to several centered bounded variables at a
+link, independent as vectors over links. In a pair of matched copies the
+weight is the product of the respective covariances on the $2j-1$ remaining
+edges. We will use this version for the pilot. Higher moments give uniform
+integrability, and root pairs sharing a vertex form a vanishing fraction.
+The two-root calculation gives a law of large numbers also for almost
+everywhere continuous functions of polynomial growth under the limiting
+normal law.
+
+For the squared Hessian norm, orthogonality gives the mean. In its variance,
+four copies have the same two differentiated edges in slots 1 and 2 and
+another such pair in slots 3 and 4. Every label must repeat. Equality
+forces identical disjoint pairs by connectivity, with partners prescribed
+by differentiation. These terms cancel in the covariance. The remaining
+patterns lose at least one free label. This works also for mixed orders.
+The expected squared norms of the gradient and Hessian tails are bounded
+by the tails of $L$ and $L_2$. Cauchy--Schwarz on differences of squares
+and the Lipschitz bound remove the cutoff. Conditional contraction proves
+the last assertion. In particular the derivatives here are evaluated at
+the full signs, even though those signs need never be observed.
+\end{proof}
+
+\subsection{Paying for a posterior}
+Let $H_e$ be the running half log likelihood of one sign against its
+negative under the reference. Each paid report adds
+$X_e\Delta_n+\sqrt{\Delta_n}G$ and $m_e=\tanh H_e$. Put
+\[
+ s_e=m_e\operatorname{atanh}m_e,\qquad
+ w(s)=\operatorname{sech}^2 y\quad\text{where }\ y\tanh y=s,\ y\ge0.
+\]
+Then $w_e=1-m_e^2=w(s_e)$. At a purchase the conditional expected change
+of $s_e$ is $\E_{t-1}[X_e\Delta H_e]=\Delta_n$ by conditioning on the
+new posterior. The derivative of $y\tanh y$ is bounded by two in absolute
+value. The conditional second moment of a change is thus at most
+$4(\Delta_n+\Delta_n^2)$. The maximal inequality at any fixed finite
+price cap gives, uniformly over all paid prefixes of length $N$,
+\begin{equation}\label{eq:payment}
+ \frac1M\sum_e s_e=N\Delta_n/M+o_R(1).
+\end{equation}
+
+\begin{prop}[Residual under arbitrary feedback] % Proposition 6, PDF page 8
+\label{prop:min}
+For each $\epsilon>0$ there exists $b_0<\infty$ such that in any stopped
+limit of Theorem~\ref{thm:clock} for paid Gaussian readings alone, before
+appended reveals, with fixed finite cap and actual price $B$ included,
+\begin{equation}\label{eq:residual}
+ D=I-T\ \ge\ (1-\epsilon)A e^{-2\max(B,b_0)}
+ \qquad\text{almost surely}.
+\end{equation}
+The threshold $b_0$ is independent of the cap and the sensing rule.
+\end{prop}
+
+\begin{proof}
+For any prefix-measurable $0\le t_e\le w_e$ the product posterior gives
+\begin{equation}\label{eq:clip}
+ \Var(F\mid\mathcal F)\ge
+ \E_R\!\left[\sum_e t_e(\partial_e F)^2-
+   \tfrac12\sum_{e\ne f}t_et_f(\partial_e\partial_f F)^2
+       \ \bigg|\ \mathcal F\right].
+\end{equation}
+Expand in products of $X_e-m_e$. The variance weight of each nonempty
+support is its squared coefficient times $\prod_{e\in S}w_e$. On the right
+the multiplier of this weight is
+$\sum_{e\in S}u_e-\sum_{e<f\in S}u_e u_f$ for $u_e=t_e/w_e$,
+discarding coordinates with zero variance. It is at most one by taking
+expectations of $N-\binom N2\le1$ for the count of independent Bernoulli
+events with probabilities $u_e$. Without the second term, this reasoning
+would give the opposite bound at $t_e=w_e$.
+
+As $s\to\infty$, $w(s)\sim4e^{-2s}$ since $y-s\to0$. Thus for small
+$\tau>0$ there is $\rho_\tau\le1$ tending to one with
+$\min(w(s),\tau)\ge\rho_\tau\min(4e^{-2s},\tau)$ for all $s\ge0$.
+Use $t_e=\min(w_e,\tau)$. For fixed $\lambda>0$ define
+\[
+ \psi(a)=\inf_{s\ge0}\{a\min(4e^{-2s},\tau)+2\lambda s\}
+ =\min\left\{a\tau,\
+ \begin{cases}4a & 4a\le\lambda,\\
+ \lambda(1+\log(4a/\lambda))&4a>\lambda.\end{cases}\right\}
+\]
+It is Lipschitz as an infimum of affine functions of slopes in $[0,\tau]$.
+Apply this scalar inequality at the true $a_e=M(\partial_e F)^2$ and
+$s_e$ before conditioning. By \eqref{eq:payment}, Lemma~\ref{lem:gradient}
+and the conditional variance assertion of Theorem~\ref{thm:clock},
+\[
+ D\ge \rho_\tau\{\E\psi(LG^2)-2\lambda B\}-\tau^2 L_2/2
+\]
+in each joint limit. No oracle supplies the sensitivities to the controller.
+
+On $B\le b$ choose $\tau=e^{-3b/2}$, $g=L\kappa$,
+$\lambda=4g e^{-2b}$. For $a\ge e^{-b/4}$ and large $b$ the logarithmic
+branch wins. At the left endpoint $a\tau/\lambda$ grows exponentially
+and dominates $1+\log(4a/\lambda)$, and its derivative dominates thereafter.
+On this range $\psi(a)/\lambda-2b=1+\log(a/g)$. Below it the centered
+quantity lies between $-2b$ and zero. The omitted normal-square probability
+is $O(e^{-b/8})$ and $\log(LG^2)$ is integrable. Hence
+$\E\psi(LG^2)/\lambda-2b\to1$ by the definition of $\kappa$.
+Since $\tau^2=o(\lambda)$ this proves the required bound on $B\le b$.
+Take all rational $b\ge b_0$ simultaneously and decrease to $\max(B,b_0)$.
+The limit was taken before restricting to the event of a low realized
+price, so no conditional concentration estimate on a selected population
+was assumed.
+\end{proof}
+
+\section{Spending the precision}\label{sec:allocation}
+The scalar price relation is attainable by a first exit. A pilot made
+from these exits can also forecast which links deserve more effort. We
+first check how well any strategy confined to separate links can do.
+
+\subsection{Thresholds and the physical count}
+Couple each link's increments to endpoints of $X_e t+B_e(t)$ spaced by
+$\Delta_n$, with independent Brownian motions. For effort $s$ choose
+$y\tanh y=s$. Stop on first reaching $\pm y$. At the exit the likelihood
+ratio between the sign laws is $e^{\pm2y}$ by the Gaussian increment
+ratio on bounded horizons and exhaustion by paths already exited.
+The duration has a geometric tail at integer times because there is a
+fixed positive chance to move more than $2y$ in one time unit under either
+drift. The exit sign gives posterior mean $\pm\tanh y$ under $R$, with
+squared mean $v_{\rm stop}(s)=1-w(s)$. The expected duration is $s$ by
+stopping the compensated drift, first at bounded times and using the
+bounded position up to exit. For zero effort make no purchase.
+
+At a larger barrier the last signed exit determines the new posterior.
+Conditional on the old signed exit, the expected additional duration is
+the difference of the two efforts. Indeed the product of the true sign
+and the new exit position has conditional expectation equal to the new
+effort, by first conditioning on both signs of exit. The old product has
+expectation equal to the old effort. The conditional variance of the
+change in posterior mean equals the difference of the two squared
+magnitudes by the martingale property.
+
+For physical observations, purchase the endpoint of each needed interval
+and simulate the intervening Brownian bridge with fresh coins. The bridge
+law conditional on the endpoints is independent of the drift. A subsequent
+barrier may be crossed within an already purchased interval. Keep the
+simulated unused portion for continuation and charge the whole endpoint
+when first bought. The cumulative rounding cost per link is at most
+$\Delta_n$. Only signed exits enter future barrier choices and the
+statistical calculations. This is an existence construction for a
+randomized rule, with no charge for simulating conditional paths.
+
+\subsection{Two benchmarks with no information from other links}
+Define
+\[
+ v_{\rm fix}(s)=\E\tanh^2(s+\sqrt s\,G),\qquad
+ J(v)=\sum_j d_j^2 v^{2j}.
+\]
+For either benchmark of Theorem~\ref{thm:price}, its optimal limiting success
+at all sufficiently high hard prices $b$ is
+$\Phi(\sqrt{J(v(b))}/2)$ using the respective curve $v$.
+
+\paragraph{Separate records.}
+Condition on a public random list. Suppose first the available records
+are produced independently across links given the signs, each from its
+own sign. Under $R$ the posterior means $m_e$ are centered independent
+variables, $|m_e|\le1$, with $r_e=\E_R m_e^2=\E_R m_e X_e$. Give one whole
+record as a single report per link. The predicted contrast is $F(m)$,
+with variance
+\begin{equation}\label{eq:sep}
+ V_n=\sum_{j\le n-2}d_j^2
+    \frac1{N_j}\sum_{S\simeq K_{2,j}}\prod_{e\in S}r_e .
+\end{equation}
+Take a subsequence where $V_n\to V$. Under $R$, $(F(X),F(m))$ tends to
+a centered normal pair with variances $I,V$ and covariance $V$.
+For fixed orders, in each mixed moment all edges repeat and so do
+all labels. Equality in the leading label count forces identical pairs
+by connectivity. Their weights are products of the relevant second
+moments. Overlaps of different pairs lose a label and cost $O(1/n)$
+for each fixed pattern, uniformly over the bounded weights. This is
+the Gaussian pairing formula, taking a further subsequence for the
+individual order variances if needed. Orthogonality removes the cutoff.
+By Theorem~\ref{thm:clock}, the limiting difference of the two contrasts
+is also a mixture of centered normals with variance $I-T$. Its marginal
+is $N(0,I-V)$, so uniqueness of the Laplace transform forces $T=V$
+almost surely. The deterministic completion identity then gives optimal
+limiting success $\Phi(\sqrt V/2)$.
+
+For a fixed list, $r_e=v_{\rm fix}(s_e)$ where $s_e$ is its effort.
+For any bounded local stopping count at a link of expected reference
+effort $s_e$,
+\[
+ s_e=\E_R[m_e\operatorname{atanh}m_e]\ge
+        \sqrt{r_e}\operatorname{atanh}\sqrt{r_e}
+\]
+by convexity from the positive power series in $m_e^2$. Thus
+$r_e\le v_{\rm stop}(s_e)$. H\"older on a uniform injective motif embedding
+bounds the inner average of \eqref{eq:sep} by $M^{-1}\sum_e r_e^{2j}$
+since each individual edge is uniform. Consequently
+$V_n\le M^{-1}\sum_e J(v(s_e))$.
+
+\paragraph{A cap even when the entire test may stop.}
+For a fixed list give all answers up to the cap. For separate stopping
+rules fix their deterministic opportunity list and temporarily ignore
+global termination. Truncate each potential local count at
+$\lfloor K/\Delta_n\rfloor$, with $K$ a large fixed constant. At any
+truncation grant the true sign to the comparison experiment, so it can
+simulate subsequent data. Use the first deterministic prefix at which the
+sum of expected truncated efforts reaches $M(b+\epsilon)$, or the end if
+there is no such crossing. The sum is at most $M(b+\epsilon)+\Delta_n$.
+At a crossing the actual truncated sum has variance at most $MK^2$ under
+$R$ by independence. Thus the original test must have stopped within the
+prefix with probability tending to one, since the actual untruncated
+spending without global termination dominates this sum. The same holds
+under both alternatives by the bounded second moments in \eqref{eq:input}.
+Replaying this prefix with the grants therefore suffices up to vanishing
+error. The enhanced local records are independent under $R$. The grants
+can increase their $r_e$ by at most the respective truncation probabilities.
+The average increase is at most $(b+\epsilon+o(1))/(K-\Delta_n)$ by the
+effort bound. Its effect on the H\"older bound is at most $L$ times that
+increase since $J'\le L$. This comparison allows arbitrarily long finite
+opportunity lists. The estimates are uniform by subsequence selection
+and hence also apply when a public random list is chosen.
+
+\paragraph{Uniform effort at large price.}
+For either $v$, the tangent to $J(v(s))$ at a sufficiently large $b$
+majorizes this function on the whole half-line. To verify this, write
+$w_v=1-v$. For local exits, differentiation of $s=y\tanh y$ gives
+$w_v\sim4e^{-2s}$, $w_v'/w_v\to-2$, $w_v''/w_v\to4$. For a fixed list,
+symmetrizing the density of $s+\sqrt{s}G$ gives
+\[
+ w_v(s)=\frac{e^{-s/2}}{\sqrt{2\pi s}}\int_{\R}
+                 e^{-u^2/(2s)}\operatorname{sech}u\dd u .
+\]
+The integral tends to $\pi$ by $t=e^u$, with first and second derivatives
+$O(s^{-2})$ and $O(s^{-3})$ by integrability of all polynomial moments
+of the hyperbolic secant. Thus $w_v\sim\sqrt{\pi/(2s)}e^{-s/2}$, with
+derivative ratios tending to $-1/2,1/4$. Since $J$ has bounded second
+derivative and $J'(1)=L>0$, both composites are eventually strictly
+concave with $s(J\circ v)'(s)\to0$. Their tangents approach $I$ uniformly
+on each fixed initial interval, where the functions are strictly below $I$.
+
+Apply the tangent at $b$ to the average effort bound. Let $K\to\infty$
+and then $\epsilon\downarrow0$. Uniform fixed counts attain the first
+bound. For the second, give every link the same exit effort just below
+$b$, using finitely many opportunities per link up to the whole cap.
+Independence and the duration bound give concentration at the prescribed
+price under $R$, hence under either alternative. Abort at the cap if
+necessary. Let the slack vanish. Finally $I-J(v(b))\sim L w_v(b)$ and
+the derivative of $\Phi(\sqrt I/2)$ in $I$ is $h/4$. This proves the two
+benchmark gaps in Theorem~\ref{thm:price}.
+
+\subsection{One revision using the other links}
+For the pair in Section 1 the first nonzero contrast multiplies $Z_3$.
+Imagine that each pilot produces a signed estimate $m_e$ of the corresponding
+link, all of the same magnitude. The coefficient of $m_{uv}$ in the
+unnormalized $K_{2,3}$ sum is
+\[
+ \sqrt{N_3}\,\partial_{uv} Z_3(m)
+ =\sum_{(a,b)\in\{(u,v),(v,u)\}}\
+   \sum_{w\notin\{u,v\}} m_{wb}
+   \sum_{\{i,j\}\subseteq [n]\setminus\{u,v,w\}} m_{ai}m_{wi}m_{aj}m_{wj}.
+\]
+Here $a,w$ are the two centers. The inner sum is
+$((\sum_i z_i)^2-\sum_i z_i^2)/2$ for $z_i=m_{ai}m_{wi}$ over the indicated
+vertices. The sign at $uv$ never appears. A small example shows why this
+matters before any normal approximation.
+
+\begin{figure}[htbp]
+\centering
+[drawing: see the PDF]
+\caption{The six copies containing link $01$ on five vertices. Remove its
+dotted factor in every product. With positive pilot signs all six remaining
+products agree. Change just $02$ to negative. The three copies containing
+that link, drawn in orange, change sign. The labels below give the products
+after dividing by the common fifth power of the pilot magnitude.}
+\label{fig:pilot}
+\end{figure}
+
+Among the $2^{10}$ possible pilot sign patterns, the rescaled coefficient
+in Figure~\ref{fig:pilot} vanishes on $512$. It is $+2$ or $-2$ on $192$
+patterns each and $+6$ or $-6$ on $64$ each. This counts patterns equally.
+Zero sensitivity here concerns the displayed score alone. The best decision
+on the graph can still use other terms of the likelihood.
+
+\newpage
+\begin{prop}[A schedule with saved evidence] % Proposition 7, PDF page 12
+\label{prop:save}
+For each $a>A$ a single pilot and one adjustment of the relative
+precisions suffice for every finite increasing grid of prices $s\ge s_0(a)$.
+The cumulative price at each potential checkpoint tends in probability
+to $s$. The observer can save statistics there with joint limits
+\[
+ U_s=B(V_s)\pm V_s/2,\qquad V_s=I-a e^{-2s},\qquad
+ U_*=B(I)\pm I/2 ,
+\]
+where $B$ is one standard Brownian motion. Potential checkpoints describe
+the schedule if allowed to continue regardless of earlier global decisions.
+Any fixed positive extra slack permits a deterministic final cap with
+vanishing probability of abort.
+\end{prop}
+
+\begin{proof}
+Use pilot effort $p_{\rm pil}>0$ on every link, retaining the exit means
+$m_e=\pm\sqrt r$ with $r=v_{\rm stop}(p_{\rm pil})$. At a fixed cutoff
+$J_0$ containing a nonzero contrast define
+\[
+ F^{(0)}=\sum_{j\le J_0}d_j Z_j,\quad
+ H_0=\sum_{j\le J_0}2j d_j^2 r^{2j-1},\qquad
+ L_e=\sqrt M\,\partial_e F^{(0)}(m)/\sqrt{H_0}.
+\]
+The derivative uses only the other pilot signs. At each $s$ continue
+link $e$ to total effort $s+u(L_e)$, for a bounded continuous $u$ with
+$\E u(G)=0$. Choose $s_0>p_{\rm pil}+\|u\|_\infty$. This one vector
+of offsets serves the whole schedule. See Figure~\ref{fig:offset}.
+
+\begin{figure}[hb]
+\centering
+[drawing: see the PDF]
+\caption{The same offset applies at every subsequent checkpoint. The forecast
+uses all relevant pilot signs except that of the link receiving the offset.
+Clipping $\log |L_e|$ at $\pm K$ before centering limits the transfer of
+effort. The offsets have zero mean under the limiting forecast distribution.}
+\label{fig:offset}
+\end{figure}
+
+Under $R$, conditional on the pilot signs, continuing paths are independent
+over links. The conditional expected additional durations are
+$s+u(L_e)-p_{\rm pil}$ with uniformly bounded variances at each fixed
+checkpoint. The pilot durations themselves obey a law of large numbers.
+The paired version of Lemma~\ref{lem:gradient} applies to $(X_e,m_e)$
+with variances $1,r$ and covariance $r$. It gives the empirical limit
+\begin{equation}\label{eq:root}
+ \left(L_e,\sqrt M\,\partial_e F(X)\right)
+ \ \Longrightarrow\ \left(G,\sqrt{H_0}G+\sqrt{L-H_0}G'\right)
+\end{equation}
+for independent standard normals $G,G'$. Use a finite full cutoff first.
+The covariance is $\sqrt{H_0}$ since the $2j-1$ matched edge factors
+have covariance $r$ each. The gradient tail bound then removes the full
+cutoff for the weighted second moments below. In particular the average
+offset tends to zero. The duration estimates, bridge accounting and a
+finite union give convergence of all potential prices under $R$, hence
+under both alternatives.
+
+Process only ideal signed exits in a fixed link order at each stage.
+Their reference posterior is a product at every prefix, even though
+the thresholds use all pilot signs. At completion of a checkpoint,
+$w_e=w(s+u(L_e))$. By the centered expansion of \eqref{eq:clip},
+\[
+ \Var(F\mid\mathcal F_s)\le
+ \E_R\!\left[\sum_e w_e(\partial_e F(X))^2\mid\mathcal F_s\right].
+\]
+The right side counts each nonempty support with its cardinality as
+multiplier. By \eqref{eq:root} the inner sum converges in first norm to
+\[
+ D^+(s)=\E[(L-H_0+H_0G^2)w(s+u(G))].
+\]
+The conditional expectation preserves this limit. In particular the
+correlation between forecast and squared derivative has been retained.
+
+As $s$ grows the leading coefficient of $D^+(s)$ in units of $e^{-2s}$
+is $4\E[(L-H_0+H_0G^2)e^{-2u(G)}]$. First take $u$ to be $\log|G|$
+clipped at $\pm K$ and centered, interpreted as a function of its
+argument with the clipped value at zero. As $K\to\infty$,
+$\E G^2e^{-2u(G)}\to\kappa$ by log integrability and domination before
+centering by $1+G^2$. Then choose large finite $p_{\rm pil},J_0$ to
+make $H_0$ close to $L$ with the clipping held fixed. These choices
+make the coefficient strictly less than $a$. Increase $s_0$ until
+$D^+(s)<ae^{-2s}<I$ for every $s\ge s_0$.
+
+The predictions and covariance clock of Theorem~\ref{thm:clock} are
+observable in the signed records. For a continuation, $v_t$ is the
+difference of the two squared exit magnitudes. Use all motif products
+at the current posterior, including products of multiple updates.
+At each potential checkpoint the clock has crossed $V_s$ with probability
+tending to one by the strict residual bound, and its largest jump vanishes.
+Save $Y_P-Y_Q-(K_{PP}-K_{QQ})/2$ at the first crossing, using the checkpoint
+itself on a miss. Keep collecting exits as scheduled. These ordered
+internal stops change no purchases and have deterministic limiting
+clocks. Include all earlier saved statistics in \eqref{eq:complete}.
+Divide the conditional full-margin characteristic functions at successive
+stops by the nonzero Gaussian factor for the remaining variance, using
+iterated conditioning. This gives independent normal increments of
+variance $V_{s'}-V_s$ and drift $\pm(V_{s'}-V_s)/2$, starting at zero.
+The last increment is already given by \eqref{eq:complete}.
+\end{proof}
+
+For a hard cap use $s=b-\alpha$ with fixed positive $\alpha$ and the
+sign of the saved statistic. Let $a\downarrow A$ and $\alpha\downarrow0$
+after taking the large-price comparison. Proposition~\ref{prop:min} and
+the deterministic upper envelope at the end of Section~\ref{sec:clock}
+give the matching converse with coefficient $hA/4$. This finishes
+Theorem~\ref{thm:price}.
+
+\section{Why most decisions can stop early}\label{sec:mean}
+The full-graph decision itself makes errors. To approach its success, it
+is expensive to disagree on a clear case and cheap to disagree close to
+a tie. The converse below accounts for both the magnitude of that loss
+and the rarity of a sign reversal.
+
+\begin{proof}[Lower bounds for Theorem~\ref{thm:time}]
+The hard maximum follows by inverting Theorem~\ref{thm:price}.
+For the mean, price only under $Q$. Pass to a subsequence attaining the
+finite lower limiting mean $b$ at fixed $x$. Truncate at price
+$(1+b)e^{2x}$ for this graph limit. At truncation on a path requesting
+more, decide $P$. The additional loss is bounded by the $Q$ probability
+of that branch, hence by $e^{-2x}$ in the limit by Markov's inequality.
+This works even when the mean under $P$ is unrestricted. Take a further
+joint limit including the truncated price $B$ and the decision.
+Then $\E_Q B\le b$.
+
+For $Z=U+T/2$, equation \eqref{eq:complete} and the full normal law give
+$\E_Q\exp(tZ-t^2T/2)=1$ for every real $t$. Since $T\le I$, $Z$ has
+uniformly sub-Gaussian tails. The best truncated decision has gap
+\begin{equation}\label{eq:excess}
+ \tfrac12\E_Q R_0(U,D),\qquad
+ R_0(u,d)=\E[(e^{u-d/2+\sqrt d\,G}-1)_+]-(e^u-1)_+ .
+\end{equation}
+Indeed subtract the two positive likelihood contrasts under $R$ and
+use uniform integrability. This is half the mean of $|1-e^{U_*}|$
+on outcomes where the full sign disagrees with the prefix decision,
+with a fixed tie convention. In particular it is at most
+$e^{-x}+e^{-2x}$.
+
+Write $w=\max(|U|,x^{-2})$ and $\rho=x^{-1/4}$. Except on a set of $Q$
+probability $o(1/\log x)$,
+\begin{equation}\label{eq:necessary}
+ |U|\le x^{1/8},\qquad D< w^2/[2(1-\rho)x].
+\end{equation}
+The first bound follows from the uniform tails. If the second fails
+in that range then $D\ge x^{-5}/2$. For $u=U,d=D$ integrate the normal
+in \eqref{eq:complete} on the other side of zero at distances from $d/x$
+to $2d/x$. The payoff there is at least $c_1 d/x$ and the density is
+at least $(2\pi d)^{-1/2}\exp[-u^2/(2d)-c_2(|u|+1)]$ since $d\le I$.
+Thus the conditional excess is at least
+\[
+ c_3 d^{3/2}x^{-2}\exp[-(1-\rho)x-c_2(x^{1/8}+1)].
+\]
+The mean constraint in \eqref{eq:excess} and $\rho x=x^{3/4}$ bound the
+exceptional probability by less than any inverse power eventually.
+
+On \eqref{eq:necessary}, $D=O(x^{-3/4})$, so Proposition~\ref{prop:min}
+forces $B>b_0$ for large $x$ and
+\[
+ B\ge\tfrac12\log\big(2A(1-\epsilon)(1-\rho)x\big)-\log w .
+\]
+Also $U-U_*\to0$ in $Q$ probability by \eqref{eq:complete}. For a lower
+bound on the mean replace $\log w$ upwards by $\log\max(|U|,\zeta)$
+for fixed small $\zeta>0$ and large $x$. This has bounded negative part
+and uniformly integrable positive tail. Its expectation on the good event
+tends to $\E_Q\log\max(|U_*|,\zeta)$. The lost probability times $\log x$
+vanishes. Send $x$ to infinity and then $\zeta,\epsilon$ to zero.
+Interchange the two laws to obtain the other bound.
+\end{proof}
+
+The condition suggests continuing when the current absolute margin is small
+compared with $\sqrt{2xD}$. We will use a varying threshold to make one rule
+attain both bounds and control its whole price distribution. The construction
+is in Section~\ref{sec:achieve}. First we need the exact decision at finitely
+many chances to stop.
+
+\section{Optimal decisions at several deadlines}\label{sec:bands}
+At each price $b_1<\dots<b_k$ the observer must decide whether to pay
+for a further reading. Impose upper bounds $1\ge p_1\ge\dots\ge p_k=0$
+on the fractions that go further, with a deterministic last cap. Each
+$p_i$ is a fraction of the \emph{original} population. We require the
+bounds either under the prior mixture or separately under both laws.
+
+Consider Gaussian margins $U_i=B(V_i)\pm V_i/2$ at
+$0<V_1<\cdots<V_k\le I$. Here $B$ is standard Brownian motion with the
+plus sign under $P$. Start with all cases. Among cases still active, keep
+$|U_i|<z_i$ with width chosen so the surviving fraction is $p_i$. Decide
+by the current sign on all other paths, and on every path left at the last
+stage. Reflection gives the same survival probabilities under both laws.
+The positive continuous densities after any nonempty continuation determine
+the cutoffs, allowing zero and infinity. Denote this success by $S(V,p)$.
+
+\begin{theorem}[Finite deadlines] % Theorem 8, PDF page 15
+\label{thm:bands}
+For $0<\epsilon<1$ and all sufficiently large first prices $b_1$, put
+$V_i^\pm=I-(1\mp\epsilon)A e^{-2b_i}$. The optimal limiting success satisfies
+\[
+ S(V^-,p)\ \le\ S_{\rm opt}\ \le\ S(V^+,p).
+\]
+The upper bound holds for every limiting upper success under the limiting
+upper probability constraints. The lower bound is attainable in limiting
+lower success. The threshold on $b_1$ depends on the pair and $\epsilon$.
+The list is finite and fixed in each graph limit.
+\end{theorem}
+
+\begin{proof}
+Use $Q$ likelihood units and suppress the factor $1/2$. With
+$g(u)=\max(1,e^u)$ and
+$\mathcal P_v f(u)=\E f(u-v/2+\sqrt v\,G)$, assign nonnegative prices
+$\lambda_i$ to continuation under the mixture. The Gaussian recursion is
+\begin{equation}\label{eq:bellman}
+ f_k=g,\qquad
+ f_i(u)=\max\{g(u),\mathcal P_{V_{i+1}-V_i}f_{i+1}(u)
+                          -\lambda_i(1+e^u)\}.
+\end{equation}
+Compute the band widths forward, then choose prices backward. The gain before
+paying the current price, expressed per unit of mixture mass, is
+\[
+ [\mathcal P_{V_{i+1}-V_i}f_{i+1}(u)-g(u)]/(1+e^u).
+\]
+It is symmetric and nonincreasing in $|u|$. In the posterior probability
+$\pi=e^u/(1+e^u)$ the continuation value is a supremum of affine functions,
+one for each fixed rule on the future increments. It is symmetric in the
+hypotheses and lies between current success and one since the observer may
+stop at the next occasion. Subtracting current success on $[1/2,1]$ gives
+a nonnegative convex function vanishing at one. Take its value at $z_i$
+as the price, using zero at infinity and following the bands on ties.
+The resulting penalized optimum is $\mathcal P_{V_1}f_1(0)/2$. Adding back
+$\sum_{i<k}\lambda_i p_i$ proves constrained optimality under the mixture.
+The same rule satisfies the separate constraints.
+
+For arbitrary sensing, include in the prefix at each deadline the activity
+and continuation indicators, any decision already made and all earlier
+selected variables. After stopping append null observations. In a joint
+subsequential limit let $\mathcal H_i$ be the resulting nested information,
+$u_i$ the prefix log likelihood and $T_i$ its clock. Proposition~\ref{prop:min}
+gives $T_i\le V_i^+$ almost surely. For $i<j$ and deterministic $V\ge V_j^+$,
+\begin{equation}\label{eq:interpolate}
+ \E_Q[\mathcal P_{V-T_j}f(u_j)\mid\mathcal H_i]
+              =\mathcal P_{V-T_i}f(u_i)
+\end{equation}
+for nonnegative measurable $f$, including the trivial start $T_0=u_0=0$.
+For $V=I$ use conditional completion \eqref{eq:complete} and iterated
+conditioning. For smaller $V$ divide the conditional characteristic functions
+by the nonzero deterministic Gaussian multiplier of the last $I-V$. For
+larger $V$ add the independent increment. This identity preserves the
+dependence of the accumulated evidence on its observation time.
+
+Use \eqref{eq:bellman} with $V_i=V_i^+$. Conditional on any reached prefix,
+the penalized value in $Q$ units is at most $\mathcal P_{V_i-T_i}f_i(u_i)$.
+For a stop this follows from convexity of the payoff in the likelihood and
+$f_i\ge g$. For continuation, backward induction using
+\eqref{eq:interpolate} gives at most
+\[
+ \mathcal P_{V_{i+1}-T_i}f_{i+1}(u_i)-\lambda_i(1+e^{u_i})
+ \ \le\ \mathcal P_{V_i-T_i}f_i(u_i)
+\]
+because the operators preserve $1+e^u$. The paid indicator is known at
+the prefix. Apply \eqref{eq:interpolate} at the start and restore the
+penalties. Bounded second moments of the likelihoods justify passing
+rewards and costs to the limit.
+
+For attainment choose $A<a<(1+\epsilon)A$ in Proposition~\ref{prop:save}.
+Use the saved statistics at prices
+$s_i=b_i-\tfrac12\log((1+\epsilon)A/a)$, which give the times $V_i^-$.
+The positive slack lets the observer abort on reaching an actual ceiling
+before completing its checkpoint. The probability of any such abort tends
+to zero. Continue directly to the next checkpoint without padding the
+reading count. Crossing $b_i$ requires having continued past checkpoint $i$,
+apart from the negligible exceptions. Joint convergence and continuity of
+the band events give the desired limits.
+\end{proof}
+
+\paragraph{Conditional widths in practice.}
+At $V=(0.32,0.70,1.50,2.40)$ and $p=(0.55,0.18,0.06,0)$ the first three
+half-widths are $0.44463,0.29703,0.43462$. The widths need not decrease.
+At the second stage, using the unconditional $18\%$ band leaves only about
+$12.78\%$ of the original population. Numerical forward integration gives
+success $0.68712122$, also obtained by adding back the prices in
+\eqref{eq:bellman}.
+
+\section{How much does one exception buy?}\label{sec:transition}
+Let $z(V,p)$ be the absolute $p$ quantile of $N(-V/2,V)$ and put
+$z_0(p)=z(I,p)$. For one deadline with unrestricted continuation, give the
+full graph to the exceptional fraction for the converse. For attainment,
+add a second finite deadline as large as needed, and then let it increase.
+Its unconditional excess bounds the excess on the selected fraction by
+nonnegativity given the graph and the observer's noise. Thus we may use
+Theorem~\ref{thm:bands} with Gaussian last time $I$ in the sense of an
+infimum of gaps. No physical observer receives a free exact graph.
+
+\subsection{A positive expression for the loss}
+At partial time $V=I-d$, the two-price comparison with full continuation
+has gap $B_I(d,p)$. Under $Q$ write the partial margin density as $q_V$.
+For positive $u$ the conditional excess in likelihood units is
+\[
+ \E_Q[(1-e^{U_*})_+\mid U=u]
+ =\Phi(-u/\sqrt d+\sqrt d/2)-e^u\Phi(-u/\sqrt d-\sqrt d/2).
+\]
+Integrate this against $q_V(u)$ from $z=z(V,p)$ to infinity. The negative
+side contributes equally and cancels the prior factor. To avoid cancellation
+in the displayed difference, write the full negative margin as $-w$ and
+use $(1-e^{-w})e^{(w+u)/2}=2\sinh(w/2)e^{u/2}$. The last exponential
+cancels the tilt in $q_V$. Substitute $u=z+\sqrt d\,t$, $w=\sqrt d\,y$,
+$a=z/\sqrt d$. This gives exactly
+\begin{equation}\label{eq:bandloss}
+ B_I(d,p)=dh\sqrt{I/V}\int_{t,y\ge0}
+ e^{-(z+\sqrt d\,t)^2/(2V)}
+ \frac{2\sinh(\sqrt d\,y/2)}{\sqrt d}\,\varphi(a+t+y)\dd t\dd y.
+\end{equation}
+Dropping the first exponential and replacing the hyperbolic factor by $y$
+gives, by integration at fixed $t+y$,
+\begin{equation}\label{eq:H}
+ H(a)=\tfrac12\int_0^\infty u^2\varphi(a+u)\dd u
+ =\tfrac12\big[(1+a^2)\Phi(-a)-a\varphi(a)\big].
+\end{equation}
+It decreases strictly from $1/4$ to zero, with
+$H(a)\sim\varphi(a)/a^3$ at infinity.
+
+\begin{prop}[Individual prices] % Proposition 9, PDF page 16
+\label{prop:single}
+Fix $0<p_0<1$. Define $d_p$ and $b(p)$ by
+\begin{equation}\label{eq:hp}
+ h d_p H(z_0(p)/\sqrt{d_p})=\delta,\qquad
+ b(p)=\tfrac12\log(A/d_p).
+\end{equation}
+For a target gap $\delta=e^{-x}$ and an overrun allowance $0\le p\le p_0$,
+the individual minimum price is $b(p)+o(1)$ uniformly in $p$.
+\end{prop}
+
+\begin{proof}
+The left side of \eqref{eq:hp} increases continuously from zero to infinity
+with $d_p$, and $d_p\to0$ uniformly by boundedness of $z_0(p)$. We have
+$z(I-d,p)=z_0(p)(1+O(d))$ uniformly, including zero. The derivative of
+the band mass in its width is bounded below on this compact range, and
+its variance derivative is $O(z)$ by integration.
+
+When $a$ stays bounded, apply dominated convergence in \eqref{eq:bandloss}.
+The bound $2\sinh(\sqrt d\,y/2)/\sqrt d\le y e^{y/2}$ for $d\le1$
+gives $B_I(d,p)/(dh H(a))\to1$.
+For $a\to\infty$ set $t=T/a$, $y=Y/a$ and remove the factor
+$\varphi(a)/a^3$. The integrand is dominated by $Y e^{-T-Y/2}$ for large
+$a$. Its integral is $e^{-z^2/(2V)}+o(1)$ by boundedness of $z$. In particular
+$\log(B_I(d,p)/(dh))=-a^2/2-3\log a+O(1)$ in this regime.
+
+Fix $r'>0$ different from one and put $d=r'd_p$. For bounded
+$a_0=z_0(p)/\sqrt{d_p}$ the gap ratio to $\delta$ is
+$r'H(a_0/\sqrt{r'})/H(a_0)+o(1)$, separated from one in the direction
+of $r'-1$. For diverging $a_0$ its logarithm is
+$(1-1/r')a_0^2/2+O(1)$ since $d_p a_0^2$ is bounded. These comparisons
+bracket the target uniformly by subsequences. Apply Theorem~\ref{thm:bands}
+at the proposed price plus and minus any fixed positive offset with
+$\epsilon$ small enough to preserve the separation. Feasibility is monotone
+in price.
+\end{proof}
+
+At $p=0$ this gives $d_p=D_H=4\delta/h$, hence $b(0)=b_H$. For fixed
+$0<p<1$ it gives $b(p)=\tfrac12\log(2Ax)-\log z_0(p)+o(1)$.
+At $p=e^{-\xi x}$ with $0<\xi<1/2$, use $z_0(p)\sim p/(2h)$ and
+$a_0^2\sim 2(1-2\xi)x$ to obtain
+\[
+ b(p)=\xi x+\tfrac12\log x+\log(2h\sqrt{2A(1-2\xi)})+o(1).
+\]
+
+\subsection{The transition and the cost of a hard maximum}
+Suppose $r_x(p)=p/(4\sqrt{h\delta})\to r<\infty$. For fixed
+$t_1\ge t_2>0$ and prices with $A e^{-2b_i}=D_Ht_i$, the optimal gap
+divided by $\delta$ converges to
+\begin{equation}\label{eq:twoloss}
+ t_2+F_r(t_1-t_2),\qquad
+ F_r(t)=4t H(r/\sqrt t)\quad(t>0),\qquad F_r(0)=0 .
+\end{equation}
+Indeed the Gaussian gap for times $V_1<V_2$ equals
+$\Phi(\sqrt I/2)-\Phi(\sqrt{V_2}/2)+B_{V_2}(V_2-V_1,p)$.
+The first term charges the final residual, the second just the increment
+lost on early decisions. Apply the bounded-$a$ comparison with $V_2\to I$,
+$z_0(p)\sim p/(2h)$ for positive $p$, then let the variance slack vanish.
+The same formula at equal times is the hard-price result.
+
+Give the maximum extra price $\eta>0$ and put $\lambda=e^{-2\eta}$. The
+saving from $b_H$ at the first deadline converges to
+\begin{equation}\label{eq:saving}
+ \tfrac12\log T_\lambda(r),\qquad
+ T_\lambda(r)=\lambda+F_r^{-1}(1-\lambda).
+\end{equation}
+Unrestricted continuation corresponds to $\lambda=0$ by
+Proposition~\ref{prop:single}. For $r>0$, $F'_r(t)=2\Phi(-r/\sqrt t)$
+lies strictly between zero and one. Thus $1<T_\lambda(r)<T_0(r)$ for
+$0<\lambda<1$, with $T_\lambda(r)\to1$ as $\lambda\uparrow1$.
+A maximum optimal up to $o(1)$ precludes any fixed positive saving on
+every bounded $r_x(p)$, by relaxing to each fixed positive $\eta$ and
+taking subsequences. The individual saving at $r=1$ is over half a price
+unit. This incompatibility motivates the next question.
+
+\begin{figure}[htbp]
+\centering
+[drawing: see the PDF]
+\caption{What a more generous maximum buys. At $r=1$, allowing an extra
+$0.1$ at the maximum saves $0.32405$ at the first deadline. With unrestricted
+continuation the saving is $0.52328$. The horizontal axis at zero saving
+is the case of an optimal maximum with no slack. Curves use \eqref{eq:saving}.}
+\label{fig:saving}
+\end{figure}
+
+\section{One policy for every deadline}\label{sec:all}
+The two-deadline conflict occurs on a shrinking set of hard decisions. To price
+it, we can discard the graph parameters after rescaling this set. We must retain
+the effect of selection at all earlier deadlines.
+
+\subsection{A comparison with unit initial density}
+Write $u$ for the saving from $b_H$ at the \emph{individual} optimum. For $u\ge0$
+define $a(u)$ and $r(u)$ by
+\[
+ 4e^{2u} H(a(u))=1,\qquad r(u)=e^u a(u).
+\]
+Both increase continuously from zero to infinity. An allowance
+$p=4r(u)\sqrt{h\delta}$ has individual price $b_H-u+o(1)$, uniformly on
+each compact interval of savings, by Section~\ref{sec:transition}.
+
+Take any finite grid $u_1>\dots>u_m=0$ and any common extra price $\eta\ge0$.
+Put $t_i=e^{2(u_i-\eta)}$. For $y\ge0$ let
+\[
+ R(y,t)=\sqrt{t}\,\varphi(y/\sqrt{t})-y\Phi(-y/\sqrt{t}).
+\]
+This is the expected increase in the positive part upon adding $N(0,t)$
+to either $y$ or $-y$. Start with unit density $f_1(y)=1$ on the line.
+It has infinite total mass. Choose the retained half-widths $z_i$ successively by
+\begin{equation}\label{eq:unitbands}
+ \int_0^{z_i} f_i(y)\dd y=r(u_i),\qquad
+ f_{i+1}=(f_i\one_{[-z_i,z_i]})*\varphi_{t_i-t_{i+1}}\quad (i<m).
+\end{equation}
+Here $\varphi_v$ is the centered density with variance $v$, and $z_m=0$.
+These even densities stay between zero and one. The next half-mass is strictly
+smaller than the last and convolution gives strict positivity, so each cutoff
+is well defined. Define
+\begin{align}
+ {\cal L}(\eta;\mathbf u)
+  &=4\sum_{i=1}^m\int_{z_i}^\infty f_i(y) R(y,t_i)\dd y \label{eq:allloss}\\
+  &=t_1-4\sum_{i<m}\int_0^{z_i} f_i(y) R(y,t_i-t_{i+1})\dd y . \label{eq:tel}
+\end{align}
+To see the second equality, give every remaining case the next increment.
+Its expected gain in positive part adds to the gain from all subsequent
+increments by conditioning. The initial gain from using every increment is
+$4\int_0^\infty R(y,t_1)\dd y=t_1$. Subtract the gains actually used.
+The two expressions agree even at arbitrary trial cutoffs.
+
+The constant in Theorem~\ref{thm:all} is
+\begin{equation}\label{eq:star}
+ M_*(\eta)=\sup_{\mathbf u}{\cal L}(\eta;\mathbf u),\qquad
+ \boxed{\displaystyle \eta_*=\inf\{\eta\ge0:M_*(\eta)\le1\}.}
+\end{equation}
+Only finite grids occur in this supremum.
+
+\subsection{Why these are necessary tests}
+Use the Gaussian bands of Theorem~\ref{thm:bands} with residuals $D_Ht_i$ and
+allowances $4r(u_i)\sqrt{h\delta}$. Rescale the margin by $U=\sqrt{D_H}y$.
+Divide the active density under $Q$, evaluated in the original coordinate,
+by $h$. Initially it converges locally uniformly to one. Each increment in
+the new coordinate has variance $t_i-t_{i+1}$ and drift tending to zero.
+The retained mass in units of $h\sqrt{D_H}$ tends to $2r(u_i)$. Strict
+increase of each band integral and convolution now give \eqref{eq:unitbands}
+inductively, including convergence of every width.
+
+At a positive scaled margin $y$, the conditional loss in $Q$ likelihood units
+is the expectation of $(1-e^{U_*})_+$, where $U_*$ is the full margin.
+After division by $\sqrt{D_H}$ it tends to $R(y,t_i)$. The other side gives
+the same integrated loss by tilted reflection and cancels the prior factor
+$1/2$. The bound $1-e^{-w}\le w$ for $w\ge0$ gives an integrable Gaussian
+tail in $y$ for each fixed grid. Active densities are bounded by the corresponding
+unconditional ones. Since $hD_H/\delta=4$, the gap divided by $\delta$ tends
+to \eqref{eq:allloss}. This argument permits converging lists of times with
+distinct limits and assigned half-masses converging to a strictly decreasing
+list ending at zero. In particular it gives continuity in $\eta$ for a fixed
+grid. The two comparisons of Theorem~\ref{thm:bands} shift $\eta$ by
+$-\tfrac12\log(1\mp\epsilon)$. Letting $\epsilon$ decrease to zero proves the
+necessary inequality ${\cal L}(\eta;\mathbf u)\le1$ on each grid.
+
+Several comparisons survive this limit. Adding a deadline can only raise
+the minimum loss. Allowing a later deadline or more survivors can only
+lower it. These statements follow first in the finite Gaussian problem,
+then for the rescaled losses, allowing times and masses to be specified
+separately. Rescaling $y$ by $e^{-v}$ when increasing $\eta$ by $v$ pulls
+$e^{-2v}$ out of the loss and increases the assigned half-masses by $e^v$.
+Consequently, both grid by grid and at the supremum,
+\begin{equation}\label{eq:improve}
+ M_*(\eta+v)\le e^{-2v}M_*(\eta)\quad(v>0).
+\end{equation}
+A single strictly positive saving and the hard endpoint give loss strictly
+above one at $\eta=0$ by \eqref{eq:twoloss}. Continuity on that grid proves
+$\eta_*>0$.
+
+\subsection{Controlling arbitrarily early deadlines}\label{sec:round}
+Use a regular grid with step $\Delta$ through $U=N\Delta\ge10$ and denote
+its loss by $L_{\Delta,U}(\eta)$. For $\eta>0$ put $c_\eta=e^{2\eta}-1$. Then
+\begin{equation}\label{eq:round}
+ L_{\Delta,U}(\eta)\le M_*(\eta),\qquad
+ M_*(\eta+\Delta)\le L_{\Delta,U}(\eta)+
+ \frac{e^{-2\eta-3c_\eta(U+\Delta)/2}}{1-e^{-3c_\eta\Delta/2}}.
+\end{equation}
+Round each requested saving \emph{down} to a grid point and give the rounded
+grid the smaller extra price $\eta$. Its deadline is no later, and its permitted
+overrun probability is no larger. Fill the grid up to the largest required
+point or $U$, whichever is greater.
+
+Above $U$ retain a band of width $r(u)$ on each side, ignoring past
+selection. As the density is at most one, this respects the allowance.
+The extra loss at that stage is at most
+\[
+ 4e^{2(u-\eta)} H(e^\eta a(u))
+ \le e^{-2\eta-c_\eta a(u)^2/2}\le e^{-2\eta-3c_\eta u/2}.
+\]
+The first inequality follows by translation in the positive integral for
+$H$. For the last, $a(u)^2\ge3u$ for $u\ge10$. Indeed for $z>0$,
+\[
+ H(z)=\frac{\varphi(z)}{2z^3}\int_0^\infty w^2e^{-w-w^2/(2z^2)}\dd w
+ \ \ge\ \frac{\varphi(z)}{z^3}(1-6/z^2).
+\]
+At $z=\sqrt{3u}$ the resulting lower bound on $4e^{2u}H(z)$ is
+$4e^{u/2}(1-2/u)/[\sqrt{2\pi}(3u)^{3/2}]$, increasing from a value above
+one at ten. On the remaining finite grid use the original cutoffs unchanged.
+All active densities only decrease. This proves \eqref{eq:round} by summation.
+In particular $M_*(\eta)<\infty$ for every $\eta>0$ by using a smaller slack
+and step in \eqref{eq:round}. Equation~\eqref{eq:improve} gives $\eta_*<\infty$.
+
+\subsection{Attaining all the deadlines and the optimal mean}\label{sec:achieve}
+We give the construction, also proving the joint mean and maximum assertion
+of Theorem~\ref{thm:time}. First consider the allowances with
+$r_x(p)=p/(4\sqrt{h\delta})$ above a specified $g_x\uparrow\infty$, where
+$g_x\le x$. Use the schedule of Proposition~\ref{prop:save} with any
+$a>A$ close to $A$. For price $s$ put
+\[
+ d=a e^{-2s},\quad \ell=\log(hd/\delta),\quad
+ z(s)=\sqrt{2d(\ell+3\log\ell)} .
+\]
+Stop and decide by the saved sign if $|U_s|\ge z(s)$. For this early part set
+\[
+ \ell_{\min}=\inf_{g_x\le r_x(p),\ p\le p_0}\log(h d_p/\delta),\quad
+ \ell_{\rm end}=\left\lfloor\min(\log x,\sqrt{\ell_{\min}})\right\rfloor,
+ \qquad s_0=\tfrac12\log(2ax)-\log\log x .
+\]
+Here $d_p$ is the individual residual in \eqref{eq:hp}. We have
+$\ell_{\min}\to\infty$ since $z_0(p)$ is bounded below by a positive multiple
+of $p$, so bounded $d_p/\delta$ would force $H(z_0(p)/\sqrt{d_p})\to0$.
+Start at $s_0$ and decrease $\ell$ to $\ell_{\rm end}$. Split each unit
+interval $[j,j+1]$ in $\ell$ into $j$ equal parts, keeping the two endpoints
+of the entire range. The maximum price step vanishes. Allow a final jump to
+a hard price $b_H+O(1)$.
+
+On this early grid $d=o(1)$. The unconditional excess on the stopping
+region of a potential checkpoint is at most
+\[
+ K d e^{-z(s)^2/(2d)}\ \le\ K'\delta\ell^{-3}.
+\]
+Indeed in \eqref{eq:bandloss} bound the Gaussian factor at a positive shift
+$z/\sqrt d$ by $e^{-z^2/(2d)}$ times the unshifted factor, and use
+$2\sinh(\sqrt d\,y/2)/\sqrt d\le y e^{y/2}$. Conditional on the graph and
+the independent measurement noise, the excess over the full Bayes action
+is nonnegative under the mixture. Restricting to actual survivors can only
+decrease this bound. The total early loss is at most
+$O(\delta\sum_{j\ge\ell_{\rm end}}(j+1)j^{-3})=o(\delta)$.
+
+For the mean, upper bound the probability of continuing at each checkpoint
+by its unconditional band probability. Prices at reached checkpoints converge
+to their nominal values, with the deterministic cap controlling exceptions.
+The contribution from the last jump is
+$O((1+\ell_{\rm end})\sqrt{\delta e^{\ell_{\rm end}}\ell_{\rm end}})=o(1)$.
+On the fine grid replace the normal law at variance $I-d$ by the full one.
+The $L^1$ norm of its variance derivative is bounded near $I$, giving integrated
+error $O(\sum d\,\Delta s)=O(ae^{-2s_0})=o(1)$. For large $x$,
+\[
+ z(s)\le e^{H_x-s},\qquad H_x=\tfrac12\log(2a(x+3\log x)).
+\]
+The left sum for the decreasing full band probability differs from its
+integral by at most the maximum step. Extending to infinity bounds either
+mean by
+\[
+ \E\max\{s_0,H_x-\log|N(-I/2,I)|\}+o(1)
+ =\tfrac12\log(2ax)-m_*+o(1).
+\]
+Here $H_x-s_0\to\infty$ and the logarithm is integrable. Ending this rule
+alone at $b_H+\alpha$, $a/A<e^\alpha$, incurs final loss at most
+$((a/A)e^{-2\alpha}+o(1))\delta$. An arbitrarily small extra price slack
+covers the actual cap. Sending $\alpha$ to zero slowly gives jointly optimal
+mean and hard price.
+
+For every $r_x(p)\ge g_x$ in the prescribed range, write
+$\ell_p=\log(h d_p/\delta)$. Then $z_0(p)/\sqrt{d_p}\sim\sqrt{2\ell_p}$
+uniformly. Take the first grid price at least
+$b(p)+\tfrac12\log(a/A)+\beta$ with fixed $\beta>0$. It lies on the fine
+grid eventually, since $b(p_0)\ge\tfrac12\log x-O(1)$ and
+$\ell_p-2\beta-o(1)>\ell_{\rm end}$. Its residual is
+$d_p e^{-2\beta+o(1)}$, so $z(s)/z_0(p)=e^{-\beta}+o(1)$ uniformly.
+The actual absolute $p$ quantile at $I-d$ is $z_0(p)(1+o(1))$ by
+Section~\ref{sec:transition}. Thus the probability of continuing is at most
+$p$ under either law. Every physical checkpoint fits within arbitrarily
+small positive price slack with probability tending to one at fixed $x$.
+The continuum of constraints here uses only that finite list.
+
+Finally fix $\eta_*<\eta_1<\eta_2<\eta$. We have $M_*(\eta_1)<1$ by
+\eqref{eq:improve}. For fixed $R_0$ choose a finite grid in savings from
+zero through $r^{-1}(R_0)$ with mesh less than $(\eta-\eta_2)/3$.
+Use its nested Gaussian bands with residuals $D_H e^{2u-2\eta_1}$.
+They are available at potential prices $b_H-u+\eta_1+\tfrac12\log(a/A)$.
+Choose $a$ close enough to $A$ to leave positive physical slack below
+$b_H-u+\eta_2$. Impose the actual cap at $b_H+\eta_2$. For
+$r_x(p)\le R_0$ use the next smaller grid saving, hence a smaller allowance.
+Uniform convergence on this compact interval gives every required price
+inequality at excess $\eta$. The gap is at most $(M_*(\eta_1)+o(1))\delta$.
+
+Increase $R_0$ sufficiently slowly with $x$ by successive fixed grids, with
+$R_0\le x$. Use it as $g_x$ for the early part. Merge both finite lists
+in price order on the \emph{same} schedule. Stop at the first decision of
+either rule. The later rule uses its prescribed bands even if the other rule
+has removed some cases. Earlier stopping decreases all overrun probabilities,
+and adds at most the unconditional $o(\delta)$ early loss. The mean bound
+continues to hold, since the last possible jump changed by only a bounded
+amount. Choose $a\downarrow A$ sufficiently slowly. This proves
+Theorem~\ref{thm:all} without a passage to a continuous optimal stopping rule.
+
+\section{Scale, checks and limitations}
+For the example in Section 1 with $\phi=1/2$, the first differing coefficient
+is at $j=3$. Its entire contrast satisfies
+$d_j^2=2c^{2j}(1/4-2^{-j})^2/[(j+1)^2j!]$ for $j\ge3$. The table evaluates
+the limiting offsets for this pair. Add $\tfrac12\log x$ to the first
+four columns of prices and $x/2$ to the last. A percentile is the
+corresponding quantile of the reading cost, so the 95th percentile
+allows $p=0.05$.
+\[
+\begin{array}{rrrrrr}
+ \toprule
+ c & \text{Mean}&\text{Median}&\text{95th}&\text{99th}&\text{Maximum}\\
+ \midrule
+ 1&1.99344&1.75206&4.12754&5.73761&-2.05746\\
+ 2&2.14247&1.90106&4.27653&5.88660&-0.57187\\
+ \bottomrule
+\end{array}
+\]
+These values use terms through $j=100$ and numerical normal integration.
+The constants can matter for interpreting the asymptotics. At $c=1$,
+$I\approx0.0004684$, so the full graph gives success only about $0.5043$.
+A gap target larger than that advantage requires no readings at all.
+
+\paragraph{Using the schedule.}
+Choose a finite list of prices for the specified pair. The same
+observations have two uses. For allocation keep the original pilot signs
+and relative precision offsets unchanged throughout. For inference update the current
+posterior signs after each exit. Compute the two predicted motif scores
+and their predictable variances at each update, saving the margin at the
+first crossing of each desired variance. The record used for a later
+decision may thus contain additional exits that were deliberately ignored
+in an earlier decision. At each budget checkpoint, compare the saved
+absolute margin with the band computed for the remaining population.
+The global procedure stops on crossing a decision boundary or reaching
+the cap. This use of evidence does not require a new allocation of effort
+after each continuation.
+
+\paragraph{A finite check on repeated visits.}
+Take independent signs on four vertices and the sum of wedge products
+minus $1.75$ times the sum of square products. For eight binary replies
+let the observer revisit links, using both previous signs and the predicted
+score to choose locations. The reply agrees with the true sign with
+probability $0.70$ or $0.85$ according to the previous string. Append six
+exact reveals and enumerate all $16{,}384$ leaves. The terminal predictable
+variance ranges from $3.1231$ to $69.6964$ and averages $21.1875$, the
+full variance. Equation~\eqref{eq:update} holds within $2\cdot10^{-12}$
+in this calculation. Omitting the old posterior mean produces an error
+above $0.1$ at some node. This finite check exposes the correction term
+and the variability of the clock. Concentration at large size uses the
+motif proof.
+
+\paragraph{What changes the problem.}
+The hard-price comparison resolves a leading coefficient at high precision.
+At low price the supporting-tangent proof need not give the optimal layout.
+The physical count does not price computation of all the posterior
+polynomials. The constructions rely on a clean graph, independent errors,
+and a known pair of mechanisms. Delayed oscillator readings, supplied
+degrees, a new graph at each reading or unknown nuisance parameters change
+the likelihood calculation. The arbitrarily fine grids used to define
+the constant are taken after the graph limit. No finite-size error bar
+for the original growth experiment follows from the numerical enclosure.
+
+\section*{A note on process}
+{\small
+Learned Response Labs is a research collaboration between the author and AI systems. The author chose the problems and directed the research and review process. OpenAI Codex generated much of the mathematics, text and software for this paper. Anthropic Claude Code reviewed an earlier version. The computational checks cover selected examples and the numerical enclosure in Appendix A. Review of this revision remains incomplete.
+
+The author decides whether to circulate the work. This document is a proof candidate pending external mathematical review.\par}
+
+\appendix
+\section{Numerical enclosure of the common extra price}\label{sec:balls}
+We give the error analysis for the executable calculation in
+\texttt{enclose.py}. It uses Python-FLINT real balls for bounds on functions,
+nodes and weights \cite{flint,arb}. The argument also has to cover integration
+error, approximate cutoffs, intermediate density error and the infinite
+range of savings. The enclosure is conditional on the real ball operations
+honoring their inclusion guarantees.
+
+\paragraph{Work in units of the remaining standard deviation.}
+Take nominal savings $u_i=10,10-\Delta,\ldots,\Delta,0$ in that order.
+Set $a=e^{-\Delta}$, $s=\sqrt{1-a^2}$, $t_i=e^{2(u_i-\eta)}$. For each
+positive saving choose a positive binary rational width $z_i$ in units
+of $\sqrt{t_i}$. Put $F_i(x)=f_i(\sqrt{t_i}\,x)$ with $F_1=1$. Then
+\[
+ F_{i+1}(y)=\int_0^{z_i} F_i(x)
+ \big[\varphi_{s^2}(x-ay)+\varphi_{s^2}(x+ay)\big]\dd x .
+\]
+The retained half-mass is $\sqrt{t_i}B_i$ with $B_i=\int_0^{z_i}F_i(x)\dd x$.
+By \eqref{eq:tel} the loss of this trial rule is exactly
+\[
+ L_{\rm tr}=t_1-4\sum_{u_i>0}t_i\int_0^{z_i}F_i(x)R(x,s^2)\dd x .
+\]
+The last increment ends at zero saving. Its gain is included.
+
+\paragraph{Turn cutoff errors into price errors.}
+For $\xi=10^{-7}$ the calculation requires
+\begin{equation}\label{eq:jitter}
+ 4e^{2(u_i-\xi)}H(e^{\xi-\eta}B_i)<1
+       <4e^{2(u_i+\xi)}H(e^{-\xi-\eta}B_i).
+\end{equation}
+By monotonicity, $\sqrt{t_i}B_i=r(\bar u_i)$ at a saving with
+$|\bar u_i-u_i|<\xi$. These actual half-masses decrease strictly since
+$2\xi<\Delta$. The endpoint has saving exactly zero. By the band comparison
+the trial widths are optimal for the actual masses at the nominal times.
+The corresponding price excesses are $\eta+\bar u_i-u_i$. Thus the loss on
+the perturbed grid at common excess $\eta+\xi$ is at most $L_{\rm tr}$, and
+at $\eta-\xi$ is at least $L_{\rm tr}$. No conditioning estimate for a
+sequence of inverse distribution functions is needed.
+
+\paragraph{Bound each quadrature.}
+On $[0,z]$ take the ellipse $x=z/2+z(w+w^{-1})/4$ for
+$|w|=e^\ell$, $\ell=\operatorname{asinh}(14s/z)$. Its imaginary half-height
+is $Y=7s$, and $|\operatorname{Re}x|\le z+Y$. For $0.04<s<1$ and $0<z<12$
+the three integrands above are entire and bounded on it by $64e^{49}$.
+Indeed $|F_i(x)|\le e^{Y^2/(2s^2)}$ by the previous real truncated density
+being at most one and $a\le1$. The pair of kernels at real output $y$
+is bounded by $2e^{Y^2/(2s^2)}/(\sqrt{2\pi}s)$. Finally
+$R(x,s^2)=\int_0^\infty v\varphi_{s^2}(x+v)\dd v$ extends by domination on
+compact sets and has modulus at most
+$(s+|\operatorname{Re}x|)e^{Y^2/(2s^2)}$.
+
+For $N$ Legendre nodes the absolute integration error is at most
+\[
+ \frac{4z\cdot64\,\exp(49-2N\ell)}{1-e^{-\ell}} .
+\]
+The Laurent coefficients at indices $\pm j$ are bounded by
+$64e^{49-j\ell}$ by the circle bound and inversion symmetry. Pairing
+indices up through $2N-1$ gives a polynomial in $x$ of degree at most
+$2N-1$, integrated exactly by Gauss quadrature. This follows by division
+by the Legendre polynomial and orthogonality. The weights are positive
+by exactness on squared Lagrange basis polynomials and sum to $z$.
+Both the integral and weighted sum of the tail are bounded by $z$ times
+the sum of the omitted coefficient bounds, as asserted.
+
+Each interval must pass this bound at $10^{-26}$. Transfer only to the
+nodes needed next. Omit a kernel term only if its argument has absolute
+value greater than $13s$. Sorted endpoint comparisons verify this for both
+kernels. The sum of absolute quadrature masses is checked below 20 at each
+step, so omissions cost at most $40e^{-169/2}/(\sqrt{2\pi}s)<10^{-28}$
+per node. Add a radius of at least $10^{-24}$ to each transfer, mass and
+gain integral. Previous errors remain in the input node enclosures by
+interval evaluation. Ordinary floating point proposes cutoffs, node counts
+and ranges of summands. All acceptance inequalities use balls.
+
+\paragraph{Cover the remaining deadlines.}
+Set $v=\eta+\xi$ and append savings $10+j\Delta$ for all positive integers
+$j$. The maximal spacing is at most $\Delta+2\xi$. By the rounding argument
+of Section~\ref{sec:round},
+\[
+ M_*(\eta-\xi)\ge L_{\rm tr},\qquad
+ M_*(v+\Delta+2\xi)\le L_{\rm tr}+E,\qquad
+ E=\frac{e^{-2v-3c_v(10+\Delta)/2}}{1-e^{-3c_v\Delta/2}} .
+\]
+Applying \eqref{eq:improve} gives the two endpoints
+\[
+ \eta-\xi+\min(0,\tfrac12\log L_{\rm tr})\ \le\ \eta_*
+ \ \le\ v+\Delta+2\xi+\max(0,\tfrac12\log(L_{\rm tr}+E)).
+\]
+A smaller price than the left side forces loss strictly above one.
+The right side suffices by decreasing the upper loss bound to at most one.
+
+At $\Delta=1/1200$ and $\eta=0.37395$, the 112-bit calculation uses
+12,000 positive-saving intervals and at most 864 nodes per interval.
+It gives $|L_{\rm tr}-0.999924095488|<10^{-12}$ and
+$E<0.000019231$, yielding $0.3739119<\eta_*<0.3747837$.
+For a control, at one positive saving $0.5$ and excess $0.25$ the two-price
+formula at the actual retained mass and the telescoped loss agree
+within $10^{-20}$. Both are approximately $0.79429186756366077$. Reducing the mass by one
+part in a thousand must fail \eqref{eq:jitter}. These checks concern the
+limiting decision problem. They supply no graph size at which the price
+conversion is accurate.
+
+\small
+\begin{thebibliography}{9}
+\bibitem{chernoff} H. Chernoff.
+\href{https://doi.org/10.1214/aoms/1177706205}{Sequential Design of Experiments}.
+\emph{Annals of Mathematical Statistics} 30 (1959), 755--770.
+\bibitem{dynamics} A. Guetz. \emph{Testing Network Growth through Adaptive
+Oscillator Measurements}. 2026, Lemma 3. \url{https://doi.org/10.5281/zenodo.25485528}.
+\bibitem{arb} F. Johansson.
+Arb: Efficient Arbitrary-Precision Midpoint-Radius Interval Arithmetic.
+\arx{1611.02831}.
+\bibitem{lan} K. K. G. Lan and D. L. DeMets.
+\href{https://doi.org/10.1093/biomet/70.3.659}{Discrete sequential boundaries for clinical trials}.
+\emph{Biometrika} 70 (1983), 659--663.
+\bibitem{flint} Python-FLINT.
+\href{https://python-flint.readthedocs.io/en/stable/arb.html}{Real balls and Gauss--Legendre nodes}.
+The calculation uses version 0.8.0.
+\bibitem{wald} A. Wald and J. Wolfowitz.
+\href{https://doi.org/10.1214/aoms/1177730197}{Optimum Character of the Sequential Probability Ratio Test}.
+\emph{Annals of Mathematical Statistics} 19 (1948), 326--339.
+\end{thebibliography}
+
+\end{document}

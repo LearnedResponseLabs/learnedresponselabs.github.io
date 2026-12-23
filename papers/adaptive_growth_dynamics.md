@@ -1,0 +1,22 @@
+# Testing Network Growth through Adaptive Oscillator Measurements
+
+- Question: How many noisy readings of a network of oscillators do you need to beat a guess about which of two rules it grew by?
+- Proposed answer: For a large network of n oscillators with weak copying, it takes order n⁴ readings if one oscillator is displaced before each run. Displacing a second by a fixed angle and watching for time 2 log n lowers this to order n². Below that order, adaptive choices do no better than guessing in the limit.
+- Exact statement: An n-vertex graph grows by copying. Each arrival draws a uniform old template vertex and a propensity p from a law Λ on [0,1]. For each old vertex i let h be the template with probability p, otherwise a fresh uniform old vertex, and link to i with probability (1 − r)/2 + r·A(i,h), where A is the adjacency matrix and r = c/√n. Labels are then shuffled. An observer resets identical Kuramoto oscillators on the graph, displaces one freely and a second by at most ρ, and takes noisy scalar readings up to time T. Theorem 2: for fixed laws Λ ≠ Λ′ and the same c > 0, beating a guess needs order n⁴/g² readings, g = 1 + min{n, ρ(e^(T/2) − 1)}. A randomized list fixed in advance attains this order.
+- Hypotheses:
+  - a graph grown by template copying with a fresh propensity at each arrival, then randomly relabeled
+  - copying strength c/√n with the same fixed c > 0 under both laws
+  - two distinct propensity laws, fixed as n → ∞
+  - identical oscillators coupled with weight 1/n; time is scaled so that no angular speed exceeds one
+  - at each reset all phases agree, except one arbitrary displacement and an optional second of at most ρ ≤ π/3
+  - reading times at most T, with 1 ≤ T ≤ 3 log n
+  - each reading is a smooth function of phases and velocities with bounded derivative sums, plus fresh independent Gaussian noise with a fixed positive lower bound on its standard deviation
+  - lower bound: o(n⁴/g²) readings and o(n²/log(n+1)) exact graph queries on average under one of the two laws
+  - upper bound: accurate resets and fixed noise
+- Limits: The advantage can be small: even the whole graph leaves a substantial chance of error. Recovering the graph is a different problem. If the two copying strengths differ, the degrees alone carry evidence. Preparation error and computing cost are not counted.
+- Useful for: testing how a network formed from noisy measurements; lower bounds for adaptive experiments on random graphs; choosing where to perturb coupled oscillators to learn their connections; using communication complexity to bound a sequential test.
+- Where: [Theorem 2, p. 3](https://learnedresponselabs.github.io/sources/papers/adaptive_growth_dynamics/adaptive_growth_dynamics.pdf#page=3), [Theorem 1, p. 3](https://learnedresponselabs.github.io/sources/papers/adaptive_growth_dynamics/adaptive_growth_dynamics.pdf#page=3), [Lemma 3, p. 4](https://learnedresponselabs.github.io/sources/papers/adaptive_growth_dynamics/adaptive_growth_dynamics.pdf#page=4).
+- Checked: Exact enumeration checks a five-vertex likelihood example and numerical runs check selected oscillator trajectories; the asymptotic bounds are a written argument, and AI review covered an earlier version and is incomplete for this one.
+- Status: proof candidate, external mathematical review pending.
+- Paper: [page](https://learnedresponselabs.github.io/papers/adaptive_growth_dynamics.html), [PDF](https://learnedresponselabs.github.io/sources/papers/adaptive_growth_dynamics/adaptive_growth_dynamics.pdf), [full text as LaTeX](https://learnedresponselabs.github.io/papers/adaptive_growth_dynamics.txt), DOI [10.5281/zenodo.25485528](https://doi.org/10.5281/zenodo.25485528), 2026-12-21, series Network growth.
+- Keywords: Kuramoto model, network inference, random graph, copying model, adaptive experimental design, hypothesis testing, sample complexity, total variation distance, communication complexity, likelihood ratio, Bernoulli factory.

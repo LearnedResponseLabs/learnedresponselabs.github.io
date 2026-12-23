@@ -8,10 +8,10 @@ function arrow(p,i,far){const [x,y]=[X(p[0]),Y(p[1])],n=Math.hypot(p[0],p[1]),u=
 function draw(){
   const B=beta(),C=Four.columns(c,d,B),hit=Four.reached(c,d),g=Four.gap(c,d,B),t=Four.parameters(c,d,B);
   $('curve').innerHTML=`<path d="M0,${O}H420M${O},0V420" stroke="var(--rule)" stroke-width="1.5"/>${branches(B).map(p=>`<path d="${p}" fill="none" stroke="var(--ok)" stroke-width="2.5"/>`).join('')}
-  ${[[c,0],[0,d]].map(p=>`<circle cx="${X(p[0])}" cy="${Y(p[1])}" r="11" fill="none" stroke="var(--${hit?'accent':'inverse'})" stroke-width="2.5" ${hit?'':'stroke-dasharray="4 4"'}/>`).join('')}${C.map((p,i)=>arrow(p,i,!hit)).join('')}`;
+  ${[[c,0],[0,d]].map(p=>`<circle cx="${X(p[0])}" cy="${Y(p[1])}" r="11" fill="none" stroke="var(--${hit?'accent':'inverse'})" stroke-width="2.5" ${hit?'':'stroke-dasharray="4 4"'}/>`).join('')}${C.map((p,i)=>arrow(p,i,!hit)).join('')}${Direct.grip([X(c),O],20)}`;
   $('map').innerHTML=`<path d="M0,${O}H420M${O},0V420" stroke="var(--rule)"/><rect x="${X(-.5)}" width="${S}" height="420" fill="var(--rule)" fill-opacity=".28"/><rect y="${Y(.5)}" height="${S}" width="420" fill="var(--rule)" fill-opacity=".28"/>
   ${[[1,1],[1,-1],[-1,1],[-1,-1]].map(p=>`<circle cx="${X(p[0])}" cy="${Y(p[1])}" r="9" fill="var(--accent)"/>`).join('')}
-  <path d="M${X(c)},${O}V${Y(d)}H${O}" fill="none" stroke="var(--muted)" stroke-dasharray="4 5"/><circle cx="${X(c)}" cy="${Y(d)}" r="15" fill="var(--${hit?'accent':'inverse'})" fill-opacity=".25" stroke="var(--${hit?'accent':'inverse'})" stroke-width="3"/>
+  <path d="M${X(c)},${O}V${Y(d)}H${O}" fill="none" stroke="var(--muted)" stroke-dasharray="4 5"/><circle cx="${X(c)}" cy="${Y(d)}" r="15" fill="var(--${hit?'accent':'inverse'})" fill-opacity=".25" stroke="var(--${hit?'accent':'inverse'})" stroke-width="3"/>${Direct.grip([X(c),Y(d)],25)}
   <text x="410" y="${O-9}" text-anchor="end" font-size="15" class="soft">target for arrow 3</text><text x="${O+9}" y="20" font-size="15" class="soft">target for arrow 4</text>`;
   $('c').value=c;$('d').value=d;$('squeeze').value=s;$('c-out').textContent=say(c);$('d-out').textContent=say(d);$('squeeze-out').textContent=s===0?'open':s===1?'nearly shut':Math.round(s*100)+'%';
   const on3=c*c===1,on4=d*d===1,miss=on3?'Arrow 3 is on its target. Arrow 4 misses by':on4?'Arrow 4 is on its target. Arrow 3 misses by':'Both arrows miss. The larger miss is';
@@ -23,7 +23,12 @@ function draw(){
 // Arrow keys step across the gap between -0.5 and 0.5; a pointer goes to the nearer side.
 let keys=false;for(const k of ['c','d']){$(k).onkeydown=()=>{keys=true};$(k).onpointerdown=()=>{keys=false};$(k).oninput=e=>{let v=+e.target.value;const was=k==='c'?c:d;if(keys&&Math.abs(v)<.5)v=v<was?-.5:.5;v=fit(v);k==='c'?c=v:d=v;draw()}}
 $('squeeze').oninput=e=>{s=+e.target.value;draw()};
-const map=$('map');function move(e){const r=map.getBoundingClientRect();c=snap(((e.clientX-r.left)/r.width*420-O)/S);d=snap((O-(e.clientY-r.top)/r.height*420)/S);draw()}
-map.onpointerdown=e=>{map.setPointerCapture(e.pointerId);move(e)};map.onpointermove=e=>{if(map.hasPointerCapture(e.pointerId))move(e)};
+Direct.on($('map'),{grab:([x,y])=>Math.hypot(x-X(c),y-Y(d))<50,drag:()=>([x,y])=>{c=snap((x-O)/S);d=snap((O-y)/S);draw()}});
+// On the curve's own picture a hand moves whichever is closest: a target ring, or the curve itself, which squeezes.
+const N=50,bent=Array.from({length:N+1},(_,i)=>Four.branch(6*Math.pow(10,i/N*3)).flatMap(([x,y])=>[[X(x),Y(y)],[X(-x),Y(-y)]]));
+const far=(i,p)=>bent[i].reduce((m,q)=>Math.min(m,(q[0]-p[0])**2+(q[1]-p[1])**2),Infinity);
+const held=p=>{const u=Math.hypot(p[0]-X(c),p[1]-O),v=Math.hypot(p[0]-O,p[1]-Y(d)),w=Math.sqrt(far(Math.round(s*N),p));return Math.min(u,v)<w+16?u<v?'c':'d':'s'};
+Direct.on($('curve'),{grab:p=>Math.min(Math.hypot(p[0]-X(c),p[1]-O),Math.hypot(p[0]-O,p[1]-Y(d)),Math.sqrt(far(Math.round(s*N),p)))<34,
+  drag:p=>{const k=held(p);return ([x,y])=>{if(k==='c')c=snap((x-O)/S);else if(k==='d')d=snap((O-y)/S);else{let b=0;for(let i=1;i<=N;i++)if(far(i,[x,y])<far(b,[x,y]))b=i;s=b/N}draw()}}});
 document.querySelectorAll('[data-target]').forEach(b=>b.onclick=()=>{[c,d]=b.dataset.target.split(',').map(Number);draw()});
 const m=location.hash.match(/^#c=(-?[\d.]+)&d=(-?[\d.]+)&s=([\d.]+)$/);if(m){c=fit(+m[1]);d=fit(+m[2]);s=Math.min(1,+m[3])}draw();

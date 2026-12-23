@@ -1,0 +1,2047 @@
+% Polarized Hessians and Homaloidality of Persistent Symmetric Tensors
+% Adam Guetz, https://doi.org/10.5281/zenodo.25219541
+% The LaTeX source of the posted version in one file. The PDF is the version to cite: https://learnedresponselabs.github.io/sources/papers/normalized_hessian_kronecker_note/normalized_hessian_kronecker_note.pdf
+% Status: proof candidate, external mathematical review pending.
+% Notes such as "% Theorem 1.1, PDF page 2" were added by matching this text with the PDF, so they can be cited.
+
+\documentclass[11pt]{amsart}
+
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{microtype}
+\usepackage{booktabs}
+\usepackage{enumitem}
+\usepackage{xcolor}
+\usepackage[hidelinks]{hyperref}
+\hypersetup{pdftitle={Polarized Hessians and Homaloidality of Persistent Symmetric Tensors},pdfauthor={Adam Guetz}}
+
+\setlength{\emergencystretch}{2em}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{question}[theorem]{Question}
+\newtheorem{conjecture}[theorem]{Conjecture}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{example}[theorem]{Example}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\C}{\mathbb C}
+\newcommand{\PP}{\mathbb P}
+\newcommand{\Sym}{\operatorname{Sym}}
+\newcommand{\End}{\operatorname{End}}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\Hess}{\operatorname{Hess}}
+\newcommand{\Seg}{\operatorname{Seg}}
+\newcommand{\Span}{\operatorname{Span}}
+\newcommand{\boxt}{\mathbin{\boxtimes}}
+\newcommand{\Nsp}{\mathcal N}
+\newcommand{\Msp}{\mathcal M}
+\newcommand{\PaperDOI}{\href{https://doi.org/10.5281/zenodo.22004539}{\nolinkurl{10.5281/zenodo.22004539}}}
+\newcommand{\SoftwareDOI}{\href{https://doi.org/10.5281/zenodo.22004644}{\nolinkurl{10.5281/zenodo.22004644}}}
+
+\title[Polarized Hessians and Homaloidality]{Polarized Hessians and Homaloidality\\of Persistent Symmetric Tensors}
+\author[Adam Guetz]{Adam Guetz\textsuperscript{*}}
+\thanks{\textsuperscript{*}Learned Response Labs. External-review preprint. See ``A note on process'' at the end of this document for how the results were produced and checked.}
+\date{December 15, 2026\\Preprint DOI (all versions): \PaperDOI\\Software DOI (computations of the earlier version): \SoftwareDOI}
+
+\begin{document}
+
+\begin{abstract}
+Gharahi and Ottaviani characterized persistence of a symmetric tensor
+$f\in\Sym^n\C^d$ by a polarized Hessian identity
+$\det H_f(a_1,\ldots,a_{n-2})=P(a_1,\ldots,a_{n-2})^d$, with $P$ a nonzero
+multilinear form, and stated that the ordinary Hessian condition
+$\Hess f=\ell^{d(n-2)}$ is sufficient for persistence.  We show that the
+implication runs the other way.  Every polarized Hessian certificate of a
+persistent symmetric tensor of degree at least three over $\C$ is a nonzero
+scalar multiple of a tensor power of one linear form.  Consequently the
+Hessian of every persistent symmetric tensor is a power of a linear form,
+which answers a question of Gharahi and Ottaviani, and every persistent
+symmetric tensor is homaloidal, as they conjectured; for cubics this is
+Mammana's theorem.  For $n\ge3$ and $d\ge2$, a persistent form in suitable
+coordinates is $t^{n-1}s+t^ng(X/t)$ with $\det\nabla^2g$ a nonzero constant
+and $\nabla g$ a polynomial automorphism.  The ordinary Hessian condition
+alone does not imply persistence: a quartic in six variables has
+$\Hess f=9t^{12}$ and fails the polarized condition, so it is not
+persistent and the stated sufficiency fails.  We locate the error in the
+argument of arXiv:2510.07404v1.  The polarized hypothesis cannot be weakened to the
+ordinary one: homogenizing a recent five-variable counterexample of Meng and
+Yang to the Hessian conjecture gives a form in seven variables whose Hessian
+is a power of a linear form but which is not homaloidal.
+
+For Kronecker products, a single factor whose normalized Hessian space is
+simultaneously strictly triangularizable makes $f\boxt g$ persistent for every
+persistent $g$, in every degree; for cubics this is due to Gharahi.  Under the
+same triangularizability condition the normalized Hessian space of a form in
+$d$ variables has dimension at most $\lfloor d^2/4\rfloor$, and for every
+$d\ge2$ a persistent quartic attains this bound.
+\end{abstract}
+
+\maketitle
+
+\section{Introduction}
+
+Persistent tensors were introduced as a class adapted to the substitution
+method and tensor-rank lower bounds \cite{GL24}.  In the symmetric setting
+Gharahi and Ottaviani \cite{GO25} related persistence of
+$f\in\Sym^n\C^d$, $n\ge3$, to its Hessian. Write $\nabla^2 f$ for the matrix of second derivatives and $\Hess f=\det(\nabla^2 f)$. Write $r=n-2$ and let $H_f(A)$
+be the constant Hessian matrix of the quadric
+$\partial_{a_1}\cdots\partial_{a_r}f$, for $A=(a_1,\ldots,a_r)$.  Their
+Theorem~2 \cite{GO25} compares four conditions:
+\begin{itemize}[leftmargin=2.3em]
+\item[(a)] $\Hess f=\ell^{d(n-2)}$ for a nonzero linear form $\ell$;
+\item[(b)] $f$ is persistent;
+\item[(c)] $\det H_f(A)=P(A)^d$ for a nonzero multilinear form $P$ on
+           $(\C^d)^r$;
+\item[(d)] $\Hess f=g^d$ for a nonzero form $g$ of degree $n-2$,
+\end{itemize}
+and states $(a)\Rightarrow(b)\Leftrightarrow(c)\Rightarrow(d)$.  Remark~19
+of \cite{GO25} asks whether $(b)\Rightarrow(a)$ holds in general.
+
+This note shows that the implication between (a) and (b) runs the other
+way.
+
+\begin{enumerate}[label=(\Roman*),leftmargin=2.3em]
+\item \emph{A counterexample} (Theorem~\ref{thm:counterexample}).  The
+      quartic
+      \[
+       f=t^3z+t^2aw+\tfrac12\big((tx+ay)^2+t^2y^2\big)
+      \]
+      in six variables has $\Hess f=9t^{12}$, so it satisfies (a), but it is
+      not persistent.  Hence \cite[Proposition~18]{GO25} and the implication
+      $(a)\Rightarrow(b)$ of \cite[Theorem~2]{GO25} are false as stated.  The
+      step that fails is the rank-one inference following equation~(26)
+      of~\cite{GO25}.  Padding $f$ gives forms with the same properties for
+      every $n\ge4$ and $d\ge6$ (Proposition~\ref{prop:padding}).
+\item \emph{The fixed-form theorem} (Theorem~\ref{thm:fixed-form}).  Every
+      polarized Hessian certificate of a persistent symmetric tensor of degree
+      at least three over $\C$ is a nonzero scalar multiple of a tensor power
+      $\ell^{\otimes(n-2)}$ of one linear form.  By restitution
+      (Corollary~\ref{cor:hess-power}), $(b)\Rightarrow(a)$: the ordinary
+      Hessian of every persistent symmetric tensor is a power of a linear
+      form, which answers \cite[Remark~19]{GO25}.
+\item \emph{Homaloidality} (Theorem~\ref{thm:homaloidal}).  Every persistent
+      symmetric tensor is homaloidal: its polar map is birational.  This was
+      conjectured in \cite[\S V.D]{GO25}.  For $n\ge3$ and $d\ge2$, a
+      persistent form in suitable coordinates is $t^{n-1}s+t^ng(X/t)$, where $\det\nabla^2g$ is a
+      nonzero constant and $\nabla g$ is a polynomial automorphism
+      (Propositions~\ref{prop:normal-form} and~\ref{prop:normal-form-a}); for
+      $2\le d\le5$ this normal form characterizes persistence
+      (Theorem~\ref{thm:d-le-5}).  The polarized hypothesis cannot be
+      replaced by (a): a form in seven variables built from an example of
+      Meng and Yang \cite{MY26} satisfies (a) and is not homaloidal
+      (Example~\ref{ex:keller}), which answers negatively the weaker question
+      posed at the end of \cite[\S V.D]{GO25}.
+\item \emph{A one-sided Kronecker criterion in every degree}
+      (Theorem~\ref{thm:factorized}).  If the normalized Hessian space of $f$
+      is simultaneously strictly triangularizable at some admissible base,
+      then $f\boxt g$ is persistent for every persistent $g$ of the same
+      degree.  With theorems of de Bondt \cite{dB15,dB09} this applies
+      whenever one factor has dimension at most six, or at most seven for
+      cubics (Corollary~\ref{cor:d-le-5} and Proposition~\ref{prop:d67}).
+\end{enumerate}
+
+The normalized Hessian space behind (IV) is the subject of
+Sections~\ref{sec:jordan} and~\ref{sec:dimension}.  Jordan closure of this space can fail at
+every admissible base even for a triangularizable cubic in six variables
+(Proposition~\ref{prop:jc-fails}), and its dimension can exceed $d$: it is eight for a quartic
+in six variables (Proposition~\ref{prop:dim-example}).  Under the triangularizability condition
+of (IV) the dimension is at most $\lfloor d^2/4\rfloor$ (Theorem~\ref{thm:dim-bound}), so in
+particular for every persistent form in at most six variables, and for every $d\ge2$ a
+persistent quartic attains the bound (Proposition~\ref{prop:dim-sharp}).
+
+\subsection*{Relation to earlier work}
+Several cases were known.  For cubics a certificate is a linear form, so the
+fixed form is automatic, and (a) and (b) are equivalent
+\cite[Corollary~4]{GO25}.  For $d\le3$ in every degree, and for cubics with
+$d=4$, \cite[Theorem~5]{GO25} gives normal forms, isobaric of weight $d-1$; for
+these, the support condition (68) in the proof of \cite[Proposition~32]{G26}
+makes every polarized Hessian anti-triangular, and the fixed form can be read
+off.  Homaloidality of persistent cubics is Mammana's theorem
+\cite[Theorem~31]{GO25}, and \cite[Theorem~4.4]{CRS08} and
+\cite[\S V.D]{GO25} establish it for further families.  For Kronecker
+products, Gharahi \cite{G26} gives the one-sided triangularizability criterion
+for cubics \cite[Corollary~27]{G26}, the two-sided criterion in every degree
+\cite[Theorem~30]{G26}, and a persistent cubic on $\C^{12}$ whose Kronecker
+square is not persistent \cite[Proposition~35]{G26}, so Kronecker closure
+fails in general for symmetric tensors; for unrestricted tensors a
+counterexample is due to Shitov \cite{Sh26}.  Remark~34 of \cite{G26}
+explains why the cubic one-sided argument does not directly extend to higher
+degree; Theorem~\ref{thm:factorized} supplies that extension.  Beyond the
+cases noted, we did not locate (I)--(IV) in the sources we checked; a search
+does not establish absence.
+
+The implication $(a)\Rightarrow(b)$ is restated as
+\cite[Theorem~6(i)]{G26}, and is therefore false there as well.  The specific
+uses of it in \cite{GO25,G26} survive by polarized arguments: the example
+\cite[Example~28]{GO25} has polarized determinant $144\,p_2^4q_2^4$ in the
+coordinates of its two polarization vectors, so it is persistent by (c); and
+persistence of the isobaric forms of weight $d-1$ with nonvanishing Hessian,
+for which \cite[Proposition~33]{GO25} and the proof of
+\cite[Theorem~19]{G26} cite $(a)\Rightarrow(b)$, follows from
+the support calculation \cite[(68)]{G26} in the proof of Proposition~32. Only zero indices in the polarization slots contribute to the reverse diagonal, so the polarized determinant is a nonzero constant times the product of the $d$-th powers of the zeroth coordinates. For the product in \cite[Theorem~19]{G26}, Lemma~11 there gives the distinguished weight and Proposition~18 gives the nonzero Hessian. This proves persistence by (c) and recovers Corollary~20 as well; compare \cite[Remark~33]{G26}.
+
+\subsection*{Relation to the earlier version of this note}
+An earlier version, \emph{Normalized Hessian Spaces and Kronecker Products of
+Symmetric Persistent Tensors}, studied Kronecker products through the
+normalized Hessian space.  Its criteria are kept in
+Sections~\ref{sec:kronecker} and~\ref{sec:jordan}, and its questions are
+answered here: the quartic rank-one question by Theorem~\ref{thm:fixed-form},
+Jordan closure by Remark~\ref{rem:G2-JC}, which credits \cite{G26}, and
+Proposition~\ref{prop:jc-fails}, and the dimension question by
+Propositions~\ref{prop:dim-example}, \ref{prop:family}, \ref{prop:dim-small}
+and~\ref{prop:dim-sharp} and Theorem~\ref{thm:dim-bound}.
+
+\subsection*{Organization}
+Section~\ref{sec:setup} fixes notation and proves that persistent forms are
+exactly the certified ones.  Section~\ref{sec:counterexample}
+gives the counterexample, Section~\ref{sec:fixed-form} the fixed-form theorem,
+and Section~\ref{sec:homaloidal} homaloidality and the seven-variable example.
+Sections~\ref{sec:kronecker}--\ref{sec:dimension} treat Kronecker products,
+Jordan closure and the dimension of the normalized space.
+Section~\ref{sec:computations} describes the computations, and
+Appendix~\ref{app:small-d} gives the earlier proofs of two low-dimensional
+cases of the Kronecker criterion.
+
+\section{Polarized Hessians, certificates and normalized spaces}
+\label{sec:setup}
+
+Throughout, $V$ is a complex vector space of dimension $d$, $f\in\Sym^nV$ with
+$n\ge3$, and $r=n-2$.  For $x_1,\ldots,x_n\in V$ the iterated directional
+derivative $\Phi_f(x_1,\ldots,x_n)=\partial_{x_1}\cdots\partial_{x_n}f$ is a
+symmetric $n$-linear form.  For $A=(a_1,\ldots,a_r)\in V^r$ let $H_f(A)$ be
+the Hessian matrix of the quadric $\partial_{a_1}\cdots\partial_{a_r}f$; as a
+bilinear form,
+\[
+ H_f(A)(v,w)=\Phi_f(a_1,\ldots,a_r,v,w),
+\]
+so $H_f(A)$ is multilinear in the $r$ slots and symmetric in all $n$
+arguments.  Since $\partial_i\partial_jf$ is homogeneous of degree $r$,
+restitution gives
+\begin{equation}\label{eq:restitution}
+ H_f(x,\ldots,x)=r!\,\big(\partial_i\partial_jf(x)\big)_{i,j},
+ \qquad
+ \det H_f(x,\ldots,x)=(r!)^d\,\Hess f(x).
+\end{equation}
+
+We recall the recursive definition of \cite[Definition~1]{GO25}.  A quadratic
+form is \emph{persistent} if it is nonsingular.  For $n>2$, $f\in\Sym^nV$ is
+persistent if it is concise and there is a hyperplane $S$ such that
+$\partial_uf$ is persistent whenever $u\notin S$.
+
+\begin{definition}[Certificate] % Definition 2.1, PDF page 4
+\label{def:certificate}
+A \emph{certificate} for $f$ is a nonzero multilinear form
+$P:V^r\to\C$ such that
+\begin{equation}\label{eq:certificate-intro}
+ \det H_f(A)=P(A)^d,\qquad A\in V^r.
+\end{equation}
+We call $f$ \emph{certified} if it has a certificate.  A form is certified
+if and only if it is persistent; this is
+\cite[Theorem~2, (b)$\Leftrightarrow$(c)]{GO25}, and
+Proposition~\ref{prop:certified} below gives a proof from the recursive
+definition.  A certificate is determined by $f$ up to a $d$-th root of unity.
+\end{definition}
+
+\begin{definition}[Fixed-linear-form certificate] % Definition 2.2, PDF page 4
+
+We say that $f$ satisfies \emph{(a-multi)} if it has a certificate of the
+form
+\begin{equation}\label{eq:a-multi}
+ P(a_1,\ldots,a_r)=c\,\ell(a_1)\cdots\ell(a_r)
+\end{equation}
+for some $0\neq c\in\C$ and $0\neq\ell\in V^*$.
+\end{definition}
+
+By \eqref{eq:restitution}, (a-multi) gives
+$(r!)^d\Hess f=c^d\ell^{d(n-2)}$, which is condition (a) after absorbing the
+constant into $\ell$.  Section~\ref{sec:counterexample} shows that the
+converse fails, and Section~\ref{sec:fixed-form} that every persistent form
+satisfies (a-multi).
+
+\begin{definition}[Admissible base and normalized Hessian space] % Definition 2.3, PDF page 4
+
+Let $f$ be persistent with certificate $P_f$.  An \emph{admissible base tuple}
+is $B=(b_1,\ldots,b_r)\in V^r$ with $P_f(B)\neq0$; then $H_f(B)$ is
+invertible.  Set
+\[
+ G_f=H_f(B),\qquad
+ M_f(A)=G_f^{-1}H_f(A),\qquad
+ \lambda_f(A)=P_f(A)/P_f(B),
+\]
+\begin{equation}\label{eq:N-def}
+ N_f(A)=M_f(A)-\lambda_f(A)I,
+\end{equation}
+and let the \emph{normalized Hessian space} be
+$\Nsp_f(B)=\Span\{N_f(A):A\in V^r\}\subseteq\End(V)$.
+\end{definition}
+
+Since $H_f$ and $P_f$ are multilinear, so is $N_f$, and $\Nsp_f(B)$ is spanned
+by the $d^r$ values at tuples of basis vectors.  We use four conditions on
+$\Nsp_f(B)$:
+\begin{itemize}[leftmargin=2.3em]
+\item[(T)] $\Nsp_f(B)$ is simultaneously strictly triangularizable;
+\item[(Nil)] every element of $\Nsp_f(B)$ is nilpotent;
+\item[(TR)] every element of $\Nsp_f(B)$ has trace zero;
+\item[(JC)] $XY+YX\in\Nsp_f(B)$ for all $X,Y\in\Nsp_f(B)$.
+\end{itemize}
+We make no base-independence claim for these conditions; the criteria below
+are existential in the choice of an admissible base.
+
+The equivalence quoted in Definition~\ref{def:certificate} is used
+throughout, so we include a proof.  Write $D(A)=\det H_f(A)$; it is a
+polynomial on $V^r$, homogeneous of degree $d$ in each slot and symmetric
+under permutations of the slots.
+
+\begin{proposition}[Persistence and certificates] % Proposition 2.4, PDF page 5
+\label{prop:certified}
+A form $f\in\Sym^nV$, $n\ge3$, is persistent if and only if it is certified.
+\end{proposition}
+
+\begin{proof}
+\emph{Certified forms are persistent.}  We induct on $n$.  Let $P$ be a
+certificate and $P(A)\neq0$.  If $\partial_wf=0$ for some $w\neq0$, then
+$H_f(A)w=0$, contradicting $\det H_f(A)=P(A)^d\neq0$; so the partial
+derivatives of $f$ are linearly independent and $f$ is concise.  The linear
+map $u\mapsto P(u,-,\ldots,-)$ has a proper kernel $K$ because $P\neq0$;
+choose a hyperplane $S\supseteq K$.  For $u\notin S$, commutativity of
+directional derivatives gives
+$H_{\partial_uf}(a_2,\ldots,a_r)=H_f(u,a_2,\ldots,a_r)$, so
+\[
+ \det H_{\partial_uf}(a_2,\ldots,a_r)=P(u,a_2,\ldots,a_r)^d,
+ \qquad P(u,-,\ldots,-)\neq0.
+\]
+For $n=3$ this says that the quadric $\partial_uf$ is nonsingular; for
+$n\ge4$ it says that $\partial_uf$ is certified, hence persistent by
+induction.  So $f$ is persistent.
+
+\emph{Persistent forms are certified.}  If $d=1$, then $D$ is itself
+multilinear and nonzero by the argument of step~(i), so assume $d\ge2$.
+
+(i) \emph{Good tuples.}  By the recursive definition there is a hyperplane
+$S_1$ such that $\partial_{a_1}f$ is persistent for $a_1\notin S_1$; for each
+such $a_1$ a hyperplane $S_2(a_1)$ such that $\partial_{a_2}\partial_{a_1}f$
+is persistent for $a_2\notin S_2(a_1)$; and so on down to quadrics.  Call
+$(a_1,\ldots,a_k)$, $k\le r$, \emph{good} if
+$a_i\notin S_i(a_1,\ldots,a_{i-1})$ for all $i\le k$; then
+$\partial_{a_k}\cdots\partial_{a_1}f$ is persistent.  For a good $r$-tuple $A$ the quadric
+$\partial_{a_r}\cdots\partial_{a_1}f$ is nonsingular, so $D(A)\neq0$.  The
+good $k$-tuples are Zariski dense in $V^k$: if a polynomial $Q$ vanishes on
+them, then for every good $(k-1)$-tuple $a'$ the polynomial $Q(a',-)$
+vanishes off a hyperplane, hence identically, so the coefficients of $Q$ as
+a polynomial in the last slot vanish on the good $(k-1)$-tuples, and $Q=0$
+by induction on $k$.
+
+(ii) \emph{One slot at a good point.}  Let $a'=(a_1,\ldots,a_{r-1})$ be good.
+The cubic $g=\partial_{a_{r-1}}\cdots\partial_{a_1}f$ is persistent, so there
+is a nonzero linear form $\lambda$ with $D(a',x)=\det H_g(x)\neq0$ whenever
+$\lambda(x)\neq0$.  The zero set of the nonzero form $D(a',-)$ of degree $d$
+therefore lies in the hyperplane $\lambda=0$, so each irreducible factor of
+$D(a',-)$ is proportional to $\lambda$, and $D(a',-)=c\,\lambda^d$ with
+$c\neq0$.
+
+(iii) \emph{The generic point of the other slots.}  In coordinates
+$x_1,\ldots,x_d$ of the last slot let $D_j(a')$ be the coefficient of
+$x_j^d$ in $D(a',x)$ and, for $i\neq j$, let $c_{ij}(a')$ be that of
+$x_j^{d-1}x_i$; put $c_{jj}=d\,D_j$.  By (ii), at a good $a'$ we have
+$D_j=c\lambda_j^d$ and $c_{ij}=d\,c\,\lambda_j^{d-1}\lambda_i$ for all $i$, so
+some $D_j$ is not the zero polynomial; fix such a $j$.  At every good $a'$
+both sides of
+\[
+ d^d\,D_j(a')^{d-1}\,D(a',x)=L(a',x)^d,
+ \qquad L(a',x)=\sum_ic_{ij}(a')\,x_i,
+\]
+equal $d^dc^d\lambda_j^{d(d-1)}\lambda(x)^d$.  Both sides are polynomials, so
+by density the identity holds in $\C[a',x]$.
+
+(iv) \emph{Gauss's lemma.}  Put $R=\C[a']$.  Since $c_{jj}=dD_j\neq0$, we
+may write $L=e\,L_0$ with $0\neq e\in R$ and $L_0$ linear in $x$ with coprime
+coefficients in $R$.  Then $L_0$ is irreducible in $R[x]$, since in any
+factorization one factor has degree zero in $x$ and divides every
+coefficient of $L_0$.  It divides no nonzero element of $R$, so it is prime
+to $d^dD_j^{d-1}$, and the identity of (iii) gives $L_0^d\mid D$.  Comparing
+degrees in $x$, $D=u\,L_0^d$ with $u\in R$, and $L_0\nmid u$.  Thus $L_0$ is
+the only irreducible factor of $D$ that involves the last slot; it has
+multiplicity exactly $d$ and degree one in that slot.
+
+(v) \emph{Multilinearity.}  Since $D$ is symmetric in the slots, (iv) gives
+for each slot $i$ an irreducible factor $Q_i$ of $D$, of degree one in slot
+$i$ and of multiplicity $d$, which is the only irreducible factor of $D$
+involving slot $i$.  Every irreducible factor of $D$ involves some slot, so
+it is one of the $Q_i$ up to a scalar, and $D=P^d$, where $P$ is a scalar
+times the product of the distinct $Q_i$ (up to scalars).  The degree of $P$
+in slot $i$ is one, and $P$ is multihomogeneous because the factors of a
+multihomogeneous polynomial are multihomogeneous.  So $P$ is a nonzero
+multilinear form with $\det H_f=P^d$.
+\end{proof}
+
+The proof uses only the recursive definition.  Step~(iii) replaces the
+appeal to general choices of the other slots in the proof
+of~\cite[Theorem~2]{GO25} by an identity that holds on a dense set and hence
+everywhere.
+
+\section{A counterexample to the sufficiency of the Hessian condition}
+\label{sec:counterexample}
+
+\begin{theorem} % Theorem 3.1, PDF page 6
+\label{thm:counterexample}
+In the coordinates $(t,z,a,w,x,y)$ of $\C^6$ let
+\[
+ f=t^3z+t^2aw+\tfrac12\big((tx+ay)^2+t^2y^2\big)\in\Sym^4\C^6.
+\]
+Then $\Hess f=9t^{12}$, $f$ is concise, and $f$ is not persistent.  In
+particular $f$ satisfies condition (a) of \cite[Theorem~2]{GO25} and condition
+(a) of \cite[Proposition~18]{GO25}, but neither (b) of the theorem nor (a$'$)
+of the proposition.  Hence \cite[Proposition~18]{GO25} and the implication
+$(a)\Rightarrow(b)$ of \cite[Theorem~2]{GO25} are false as stated.
+\end{theorem}
+
+\begin{proof}
+\emph{The Hessian.}  Expand $\Hess f$ first along the row and column of
+$z$, which contribute the factor $-(3t^2)^2$, then along those of $w$, which
+contribute $-(t^2)^2$.  The remaining symmetric block in $(x,y)$ has entries
+$t^2$, $ta$ and $a^2+t^2$ and determinant $t^4$.  Hence
+$\Hess f=9t^{12}$.  Since $\Hess f\not\equiv0$, the partial derivatives of $f$
+are linearly independent, so $f$ is concise.  Over $\C$,
+$\Hess f=(9^{1/12}t)^{12}$ and $((n-2)!)^d\Hess f=576\,t^{12}=(576^{1/12}t)^{12}$,
+so (a) of \cite[Theorem~2]{GO25} and (a) of \cite[Proposition~18]{GO25} hold.
+
+\emph{The polarized determinant.}  For independent $u,v\in\C^6$ put
+\[
+ s=u_tv_t,\qquad \delta=u_av_t-u_tv_a.
+\]
+A direct expansion, organized as above (the paired entries in the $z$ and $w$
+rows become $6s$ and $2s$), gives
+\begin{equation}\label{eq:ce-det}
+ \det H_f(u,v)=144\,s^4\,(4s^2-\delta^2)
+ =144\,u_t^4v_t^4\,(2s-\delta)(2s+\delta).
+\end{equation}
+On the diagonal $\delta=0$ and $\det H_f(u,u)=576u_t^{12}=2^6\Hess f(u)$, in
+accordance with \eqref{eq:restitution}.
+
+\emph{Non-persistence.}  Fix $u$ with $u_t\neq0$.  As a polynomial in $v$,
+\eqref{eq:ce-det} is $144u_t^4\,v_t^4\,h_2(v)\,h_3(v)$ with
+\[
+ h_2(v)=(2u_t-u_a)v_t+u_tv_a,\qquad h_3(v)=(2u_t+u_a)v_t-u_tv_a.
+\]
+The normals of $v_t$, $h_2$ and $h_3$ in the $(v_t,v_a)$-plane have pairwise
+$2\times2$ minors $u_t$, $-u_t$ and $-4u_t^2$, all nonzero, so the quadric
+$\partial_v\partial_uf$ is singular on three distinct hyperplanes of $v$.  Their
+union lies in no single hyperplane, so there is no hyperplane $S'$ such that
+$\partial_v(\partial_uf)$ is nonsingular for all $v\notin S'$: the cubic
+$\partial_uf$ is not persistent.  The set $\{u:u_t\neq0\}$ lies in no
+hyperplane, so for every hyperplane $S$ some $u\notin S$ has $\partial_uf$ not
+persistent.  By \cite[Definition~1]{GO25}, $f$ is not persistent.  No
+characterization theorem is used.
+
+Finally, (a$'$) of \cite[Proposition~18]{GO25} would require
+$\det H_f(u,v)=(\ell(u)\ell(v))^6$ for a linear form $\ell$; but by
+\eqref{eq:ce-det} the irreducible factors of $\det H_f(u,v)$ occur with
+multiplicities $4,4,1,1$, so it is not a sixth power.  For the same reason (c)
+fails, in agreement with Proposition~\ref{prop:certified}.
+\end{proof}
+
+\begin{remark}[The inference after equation (26) of arXiv:2510.07404v1] % Remark 3.2, PDF page 7
+\label{rem:where}
+In the proof of \cite[Proposition~18]{GO25}, $G(u^{(1)},\ldots,u^{(n-2)})$ is
+the left side of (a$'$), and condition (a) gives
+$G(u,\ldots,u)=\ell(u)^{d(n-2)}$, equation~(26) there.  The next sentence
+infers that $G$, viewed as a symmetric tensor, has rank one.  Equation~(26)
+fixes only the image of $G$ under restitution, the multiplication map from
+$\Sym^{n-2}(\Sym^d\C^d)$ to $\Sym^{d(n-2)}\C^d$, and this map has a kernel.  In
+the example, $G-576\,s^6=-144\,s^4\delta^2$, and $\delta$ is alternating in
+$(u,v)$, so this difference vanishes on the diagonal.
+\end{remark}
+
+\section{The fixed-form theorem}
+\label{sec:fixed-form}
+
+The argument has three steps: a lemma on symmetric trilinear forms, the
+quartic case, and a contraction argument from quartics to all degrees.  The
+first step of the cubic lemma, the identity $F(x)-F(y)=S(x+y,x-y,-)$ for the
+quadratic map $F$, is the classical device behind injectivity of quadratic
+maps with invertible Jacobian \cite{Wang80}.
+
+\begin{lemma}[Cubic lemma] % Lemma 4.1, PDF page 8
+\label{lem:cubic}
+Let $S$ be a symmetric trilinear form on $V$ such that
+$\det S(x,-,-)=c\,\ell(x)^d$ with $c\neq0$ and $0\neq\ell\in V^*$.  Then there
+is a unique $z\in V$ with $S(z,-,-)=\ell\otimes\ell$.
+\end{lemma}
+
+\begin{proof}
+Let $F:V\to V^*$, $F(x)=S(x,x,-)$.  Its differential at $x$ is $2S(x,-,-)$,
+which is invertible where $\ell(x)\neq0$.  Hence $F$ is dominant and the
+coordinates of $F$ are algebraically independent.
+
+For $x,y\in V$, $F(x)-F(y)=S(x+y,x-y,-)$.  If $F(x)=F(y)$ and $x\neq y$, then
+$x-y$ is a nonzero kernel vector of $S(x+y,-,-)$, so $\ell(x+y)=0$.  In either
+case $\ell(x)^2=\ell(y)^2$.  These are polynomial identities, so the same
+holds for points with coordinates in any extension field of $\C$.
+
+Let $x$ be the generic point, so $\C(V)=\C(x)$, and let $K_0=\C(F(x))$, which
+is isomorphic to $\C(V^*)$.  Since $F$ is dominant between spaces of equal
+dimension, $\C(x)/K_0$ is algebraic and finitely generated, hence finite, and
+it is separable in characteristic zero.  Every $K_0$-embedding $\sigma$ of
+$\C(x)$ into an algebraic closure sends $x$ to a point $y=\sigma(x)$ with
+$F(y)=F(x)$, so $\sigma$ fixes $\ell(x)^2$.  An element of a finite separable
+extension fixed by every embedding lies in the base field, so
+$\ell^2=R\circ F$ with $R=A/B$, where $A,B\in\C[V^*]$ are coprime.  Thus
+\[
+ \ell^2\,B(F)=A(F)\quad\text{in }\C[V].
+\]
+
+Let $D$ be an irreducible component of $\{B(F)=0\}$.  If $D$ meets the open
+set $\{\ell\neq0\}$, then $F$ is \'etale there, so the image of
+$D\cap\{\ell\neq0\}$ has closure of dimension $d-1$; but $A(F)=\ell^2B(F)$
+vanishes on $D$, so this image lies in $\{A=B=0\}$, which has codimension at
+least two because $A$ and $B$ are coprime.  Hence every component of
+$\{B(F)=0\}$ lies in $\{\ell=0\}$, and $B(F)=b\,\ell^m$, $A(F)=b\,\ell^{m+2}$
+for some $b\in\C^\times$ and $m\ge0$.  If $m>0$, then
+$b^2A(F)^m=B(F)^{m+2}$, and since $F$ is dominant, $b^2A^m=B^{m+2}$ with $B$
+nonconstant; a prime factor of $B$ then divides $A$, contradicting
+coprimality.  So $m=0$, $B(F)$ is constant, and by dominance $B$ is constant.
+
+Now $A(F)=b\ell^2$.  Writing $A=\sum_kA_k$ in homogeneous components, $A_k(F)$
+is homogeneous of degree $2k$, so $A_k(F)=0$ and hence $A_k=0$ for $k\neq1$.
+Thus $A/b$ is linear on $V^*$: $(A/b)(\eta)=\eta(z)$ for a unique $z\in V$.
+Then $S(x,x,z)=F(x)(z)=\ell(x)^2$ for all $x$, and polarizing gives
+$S(z,-,-)=\ell\otimes\ell$.  For uniqueness, the map $z\mapsto S(z,-,-)$ is
+injective: if $S(z',-,-)=0$ with $z'\neq0$, then $z'$ lies in the kernel of
+every $S(x,-,-)$, and $\det S(x,-,-)\equiv0$, a contradiction.
+\end{proof}
+
+\begin{lemma}[Quartic step] % Lemma 4.2, PDF page 8
+\label{lem:quartic}
+Let $f\in\Sym^4V$ be certified, $\det H_f(u,v)=p(u,v)^d$ with $p$ a nonzero
+bilinear form.  Then $p=c\,\ell\otimes\ell$ for some $c\neq0$ and
+$0\neq\ell\in V^*$.
+\end{lemma}
+
+\begin{proof}
+Write $T=\Phi_f$, so $H_f(u,v)=T(u,v,-,-)$.
+
+\emph{Symmetry type.}  Since $H_f(u,v)=H_f(v,u)$, $p(v,u)^d=p(u,v)^d$.  In
+the polynomial ring, which is a domain, this forces $p(v,u)=\zeta p(u,v)$ for
+one $d$-th root of unity $\zeta$, and applying it twice gives $\zeta^2=1$.  So
+$p$ is symmetric or alternating.
+
+\emph{The vector $z(u)$.}  Let $K=\{u:p(u,-)=0\}$.  For $u\notin K$, the
+symmetric trilinear form $T(u,-,-,-)$ satisfies
+$\det T(u,v,-,-)=p(u,v)^d$, with $p(u,-)\neq0$.  By
+Lemma~\ref{lem:cubic} there is a unique $z(u)$ with
+\begin{equation}\label{eq:zu}
+ T(u,z(u),-,-)=p(u,-)\otimes p(u,-).
+\end{equation}
+
+\emph{Regularity.}  Evaluating one free slot of \eqref{eq:zu} at $v$ and using
+symmetry of $T$ gives $H_f(u,v)\,z(u)=p(u,v)\,p(u,-)$, regarding $p(u,-)$ as
+a vector via the standard pairing.  Where $p(u,v)\neq0$ the matrix $H_f(u,v)$
+is invertible, so
+\[
+ z(u)=p(u,v)\,H_f(u,v)^{-1}p(u,-)
+\]
+is regular on $\{u:p(u,v)\neq0\}$.  As $v$ varies these open sets cover
+$V\setminus K$, and by uniqueness the formulas agree; so $z$ is a regular map
+on $V\setminus K$.
+
+\emph{Rank at least two is impossible.}  Suppose $\operatorname{rank}p\ge2$.
+Then $K$ has codimension $\operatorname{rank}p\ge2$, so each coordinate of $z$
+extends to a polynomial on $V$, affine space being normal.  Uniqueness gives
+$z(\lambda u)=\lambda z(u)$ for $\lambda\neq0$, so $z$ is linear, and
+\eqref{eq:zu} holds for all $u$.  Replace $u$ by $u+v$ in \eqref{eq:zu},
+subtract the equations at $u$ and at $v$, and evaluate the two free slots at
+$(u,v)$:
+\[
+ T(u,z(v),u,v)+T(v,z(u),u,v)=p(u,u)p(v,v)+p(v,u)p(u,v).
+\]
+By full symmetry of $T$ and \eqref{eq:zu},
+$T(u,z(v),u,v)=T(v,z(v),u,u)=p(v,u)^2$ and
+$T(v,z(u),u,v)=T(u,z(u),v,v)=p(u,v)^2$.  Hence
+\[
+ p(v,u)^2+p(u,v)^2=p(u,u)p(v,v)+p(u,v)p(v,u).
+\]
+If $p$ is symmetric this reads $p(u,v)^2=p(u,u)p(v,v)$ for all $u,v$, which
+fails for a pair with $p(u,u)=p(v,v)=1$ and $p(u,v)=0$, available since
+$\operatorname{rank}p\ge2$.  If $p$ is alternating it reads $3p(u,v)^2=0$, so
+$p=0$.  Both contradict the assumptions.
+
+\emph{Conclusion.}  So $\operatorname{rank}p=1$, $p=\alpha\otimes\beta$, and
+$p^{T}=\pm p$ forces $\beta$ proportional to $\alpha$.  Thus
+$p=c\,\ell\otimes\ell$.
+\end{proof}
+
+To pass from quartics to all degrees we use a contraction argument from the
+earlier version of this note.
+
+\begin{theorem}[Veronese contraction lemma] % Theorem 4.3, PDF page 9
+\label{thm:veronese}
+Fix $d$.  Suppose every certified quartic in $\Sym^4\C^d$ satisfies
+(a-multi).  Then every certified form in $\Sym^m\C^d$, for every $m\ge3$,
+satisfies (a-multi).
+\end{theorem}
+
+\begin{proof}
+We induct on $m$.  The case $m=3$ is immediate because the certificate has one
+slot; $m=4$ is the hypothesis.  Assume $m\ge5$, set $r=m-2\ge3$, and write
+$P=P_f$.
+
+Define the linear contraction map
+\[
+ \Phi:V\longrightarrow(V^*)^{\otimes(r-1)},\qquad
+ \Phi(u)=\iota_uP=P(u,-,\ldots,-).
+\]
+Its kernel $K$ is a proper linear subspace because $P\neq0$.  For
+$u\notin K$, commutativity of directional derivatives gives the exact matrix
+identity
+\[
+ H_{\partial_u f}(v_2,\ldots,v_r)=H_f(u,v_2,\ldots,v_r).
+\]
+Hence $\partial_u f$ is certified and its certificate root is, up to a scalar
+$d$-th root of unity, $\Phi(u)$.  By induction,
+\begin{equation}\label{eq:Phi-veronese}
+ \Phi(u)=c_u\,\ell_u^{\otimes(r-1)},\qquad u\notin K,
+\end{equation}
+for some $c_u\neq0$ and $\ell_u\neq0$.
+
+We claim that all $\ell_u$ in \eqref{eq:Phi-veronese} are proportional.
+Otherwise choose $u_1,u_2\notin K$ with independent $\ell_1,\ell_2$.
+The affine line $u_1+t u_2$ meets the linear subspace $K$ in at most one point,
+so choose $t\neq0$ with $u_t=u_1+t u_2\notin K$.  By linearity of $\Phi$,
+\[
+ c_t\ell_t^{\otimes p}
+ =c_1\ell_1^{\otimes p}+t c_2\ell_2^{\otimes p},
+ \qquad p=r-1\ge2.
+\]
+Restricting to the diagonal gives
+\[
+ a\ell_1(x)^p+b\ell_2(x)^p=e\ell(x)^p,
+ \qquad abe\neq0.
+\]
+After absorbing $p$-th roots of $a,b$, the left side is $X^p+Y^p$ for
+independent linear forms $X,Y$.  Over $\C$ this factors into $p\ge2$ distinct,
+pairwise nonproportional linear factors, whereas the right side is a pure
+$p$-th power.  Unique factorization gives a contradiction.
+
+Thus the image of $\Phi$ is contained in the one-dimensional space
+$\C\ell^{\otimes(r-1)}$ for a fixed $\ell$.  Since $V\setminus K$ spans $V$,
+there is a linear form $c\in V^*$ with
+\begin{equation}\label{eq:P-c-ell}
+ P(u,v_2,\ldots,v_r)
+ =c(u)\ell(v_2)\cdots\ell(v_r)
+\end{equation}
+for all arguments.
+
+It remains to identify $c$ with $\ell$.  The determinant $\det H_f$ is symmetric
+in the $r$ polarization slots, so for every $\sigma\in S_r$,
+$(P\circ\sigma)^d=P^d$.  Since the polynomial ring is an integral domain,
+$P\circ\sigma=\chi(\sigma)P$ for a character
+$\chi:S_r\to\mu_d$.  Hence $P$ is either symmetric or alternating.  If it were
+alternating, then $\iota_uP$ would be alternating in its $r-1\ge2$ remaining
+slots, while \eqref{eq:P-c-ell} makes it symmetric; all contractions would
+vanish, contradicting $P\neq0$.  Thus $P$ is symmetric.  Swapping the first two
+slots in \eqref{eq:P-c-ell} gives
+\[
+ c(u)\ell(v)=c(v)\ell(u),
+\]
+so $c=\gamma\ell$ for some $\gamma\neq0$.  Therefore
+$P=\gamma\ell^{\otimes r}$, which is (a-multi).
+\end{proof}
+
+\begin{theorem}[Fixed-form theorem] % Theorem 4.4, PDF page 10
+\label{thm:fixed-form}
+Let $f\in\Sym^n\C^d$, $n\ge3$, be persistent.  Then every certificate of $f$
+is a nonzero scalar multiple of a tensor power of one linear form:
+\[
+ P(a_1,\ldots,a_{n-2})=c\,\ell(a_1)\cdots\ell(a_{n-2}),
+ \qquad c\neq0,\ 0\neq\ell\in(\C^d)^*.
+\]
+Equivalently, $f$ is persistent if and only if
+$\det H_f(A)=c\prod_{i}\ell(a_i)^d$ for some $c\neq0$ and some nonzero linear
+form $\ell$.
+\end{theorem}
+
+\begin{proof}
+By Proposition~\ref{prop:certified}, persistent forms are exactly the
+certified ones.  For $n=3$ a certificate is a nonzero linear
+form.  For $n=4$ this is Lemma~\ref{lem:quartic}.  Lemma~\ref{lem:quartic}
+holds for every $d$, so the hypothesis of Theorem~\ref{thm:veronese} holds in
+every dimension, and Theorem~\ref{thm:veronese} gives (a-multi) for all
+$n\ge3$.  Since a certificate is determined up to a $d$-th root of unity,
+every certificate has the stated form.  The converse direction is
+Proposition~\ref{prop:certified}.
+\end{proof}
+
+\begin{remark} % Remark 4.5, PDF page 11
+
+The passage from quartics to all degrees can also be made directly.  Fixing
+all but two slots of a certificate gives, where the slice is nonzero, a
+certificate of a quartic, so every two-slot slice of $P$ has rank at most one.
+Factor $P$ in the polynomial ring on all slots: its irreducible factors are
+multihomogeneous, each slot enters exactly one factor, and an irreducible
+factor involving two slots would, over the field of rational functions in the
+other slots, remain irreducible by Gauss's lemma while having a rank-one
+coefficient matrix in those two slots, which is impossible.  So $P$ is a
+product of linear forms in separate slots, and invariance of $P^d$ under slot
+permutations makes these forms proportional.
+\end{remark}
+
+\begin{corollary} % Corollary 4.6, PDF page 11
+\label{cor:hess-power}
+If $f\in\Sym^n\C^d$, $n\ge3$, is persistent, then
+$\Hess f=c'\ell^{d(n-2)}$ for some $c'\neq0$ and a nonzero linear form
+$\ell$.  Thus $(b)\Rightarrow(a)$ in \cite[Theorem~2]{GO25}, which answers
+\cite[Remark~19]{GO25}, while $(a)\not\Rightarrow(b)$ by
+Theorem~\ref{thm:counterexample}.
+\end{corollary}
+
+\begin{proof}
+By Theorem~\ref{thm:fixed-form},
+$\det H_f(A)=c^d\prod_i\ell(a_i)^d$.  Setting all slots equal to $x$ and using
+\eqref{eq:restitution} gives $(r!)^d\Hess f(x)=c^d\ell(x)^{dr}$.
+\end{proof}
+
+The fixed form also extends Theorem~\ref{thm:counterexample} to all degrees
+$n\ge4$ in all dimensions $d\ge6$.
+
+\begin{proposition} % Proposition 4.7, PDF page 11
+\label{prop:padding}
+Let $n\ge4$ and $d\ge6$, put $r=n-2$, let $f_4$ be the quartic of
+Theorem~\ref{thm:counterexample}, and let $h_1,\ldots,h_{d-6}$ be further
+coordinates.  Then
+\[
+ F=t^{n-4}f_4+\tfrac12\,t^{n-2}\sum_{j=1}^{d-6}h_j^2\in\Sym^n\C^d
+\]
+has $\Hess F=(n-1)^2t^{dr}$ and is not persistent.  Hence condition (a) of
+\cite[Theorem~2]{GO25} does not imply persistence for any $n\ge4$ and
+$d\ge6$.
+\end{proposition}
+
+\begin{proof}
+Since $\partial_zF=t^{n-1}$, the $z$-row and $z$-column of $\nabla^2F$ have
+the single nonzero entry $(n-1)t^{r}$, in the $t$-position; expanding along
+them contributes $-(n-1)^2t^{2r}$ and deletes the $t$-row and $t$-column.
+Since $\partial_wF=t^{r}a$, the $w$-row and $w$-column then have the single
+entry $t^r$, in the $a$-position; expanding contributes $-t^{2r}$ and deletes
+$a$.  What remains is block diagonal: the $(x,y)$-block
+$t^{n-4}\left(\begin{smallmatrix}t^2&ta\\ ta&a^2+t^2\end{smallmatrix}\right)$,
+of determinant $t^{2r}$, and $t^rI_{d-6}$.  Hence
+$\Hess F=(n-1)^2t^{2r}\,t^{2r}\,t^{2r}\,t^{r(d-6)}=(n-1)^2t^{dr}$.
+
+Suppose $F$ were persistent.  By Corollary~\ref{cor:hess-power} and unique
+factorization its fixed linear form is a multiple of $t$, so by
+Theorem~\ref{thm:fixed-form} $\det H_F(A)=c\prod_it(a_i)^d$ with $c\neq0$.
+Take $A=(e_t,\ldots,e_t,e_t+se_a,e_t-se_a)$, with $r-2$ copies of $e_t$.
+Every $t$-coordinate in $A$ equals one, so $\det H_F(A)=c\neq0$ for every
+$s$.  On the other hand
+$\partial_{a_1}\cdots\partial_{a_r}=\partial_t^{r-2}(\partial_t^2-s^2\partial_a^2)$,
+and $H_F(A)$ is obtained by applying this operator to the entries of
+$\nabla^2F$, which are forms of degree $r$.  It sends $t^r$ to $r!$,
+$t^{r-2}a^2$ to $-2(r-2)!\,s^2$, and every other monomial of degree $r$ to
+zero.  So the $z$-row and $z$-column of $H_F(A)$ have the single entry
+$(n-1)r!$, in the $t$-position; after deleting $t$, the $w$-row and
+$w$-column have the single entry $r!$, in the $a$-position; and the remaining
+block is diagonal with entries $r!$ (for $x$), $r!-2(r-2)!\,s^2$ (for $y$,
+whose entry in $\nabla^2F$ is $t^r+t^{r-2}a^2$) and $r!$ (for each $h_j$),
+the $(x,y)$-entry $t^{r-1}a$ being sent to zero.  So
+\[
+ \det H_F(A)=(n-1)^2(r!)^{d-1}\big(r!-2(r-2)!\,s^2\big),
+\]
+which vanishes at $s^2=r(r-1)/2$, a contradiction.
+\end{proof}
+
+For $n=4$ and $d=6$, $F=f_4$, and Theorem~\ref{thm:counterexample} proves
+non-persistence directly from the definition.  Question~\ref{q:smallest}
+remains open for $d=4$ and $d=5$.
+
+\section{Homaloidality}\label{sec:homaloidal}
+
+A form $f$ is \emph{homaloidal} if its polar map
+$\nabla f:\PP(V)\dashrightarrow\PP(V^*)$ is birational
+\cite[Definition~13]{GO25}.
+
+\begin{theorem} % Theorem 5.1, PDF page 12
+\label{thm:homaloidal}
+Every persistent $f\in\Sym^n\C^d$, $n\ge3$, is homaloidal.
+\end{theorem}
+
+\begin{proof}
+Let $m=n-1$ and $F(x)=\Phi_f(x,\ldots,x,-)\in V^*$, with $m$ copies of $x$.
+Then $F=(n-1)!\,\nabla f$, so $F$ and $\nabla f$ define the same projective
+map, and $F$ is dominant because its Jacobian matrix is a multiple of the
+Hessian matrix and $\Hess f\not\equiv0$ (Corollary~\ref{cor:hess-power}).  By
+Theorem~\ref{thm:fixed-form} let $\det H_f(A)=c\prod_i\ell(a_i)^d$.
+
+The form $\Phi_f(x_1,\ldots,x_m,-)$ is symmetric in its $m$ arguments, so it
+factors through $\Sym^mV$.  In this commutative algebra
+$x^m-y^m=(x-y)\prod_{\zeta}(x-\zeta y)$, the product over the $m$-th roots of
+unity $\zeta\neq1$, of which there are $m-1=r$.  Hence
+\[
+ F(x)-F(y)=H_f\big(x-\zeta_1y,\ldots,x-\zeta_ry\big)\,(x-y).
+\]
+
+Let $\ell(x)\neq0$ and suppose $F(y)=F(x)$ with $y\neq x$.  The matrix above
+is singular, so $\prod_i\ell(x-\zeta_iy)=0$, and $\ell(x)=\zeta\ell(y)$ for some
+$\zeta\neq1$.  Put $y'=\zeta y$; then $F(y')=\zeta^mF(y)=F(x)$ and
+$\ell(y')=\ell(x)$.  If $y'\neq x$, the same argument gives $\zeta'\neq1$
+with $\ell(x)=\zeta'\ell(y')=\zeta'\ell(x)$, so $\ell(x)=0$, a contradiction.
+Thus $y=\zeta^{-1}x$, and the fibre of $F$ through $x$ is $\{\zeta x:\zeta^m=1\}$.
+If instead $F(y)=\kappa F(x)$ with $\kappa\neq0$, then $F(\kappa^{-1/m}y)=F(x)$,
+so $y$ is proportional to $x$.  Hence the projective polar map is injective on
+the dense open set $\{\ell\neq0\}$, so its generic fibre is one point; in
+characteristic zero a dominant rational map $\PP^{d-1}\dashrightarrow\PP^{d-1}$
+with this property is birational.
+\end{proof}
+
+For cubics this is Mammana's theorem \cite[Theorem~31]{GO25}, whose argument
+is different.  The proof above uses the polarized fixed form, not only
+condition (a), and the following shows that (a) alone does not suffice.  The
+example answers negatively the question at the end of \cite[\S V.D]{GO25}:
+\emph{if the Hessian of a homogeneous polynomial is a power of a linear form,
+does it follow that the polynomial is homaloidal?}
+
+\begin{proposition} % Proposition 5.2, PDF page 13
+\label{prop:keller-homog}
+Let $g\in\C[x_1,\ldots,x_k]$ with $\Hess g=c\in\C^\times$ constant, let
+$n\ge\max(3,\deg g)$, and let
+\[
+ F(z,t,x)=t^{n-1}z+t^n g(x/t)\in\Sym^n\C^{k+2}.
+\]
+Then $\Hess F=-(n-1)^2c\,t^{(k+2)(n-2)}$, and $F$ is homaloidal if and only if
+$\nabla g:\C^k\to\C^k$ is birational.
+\end{proposition}
+
+\begin{proof}
+In the variable order $(z,t,x)$ the $z$-row of the Hessian matrix is
+$(0,(n-1)t^{n-2},0,\ldots,0)$, and the $x$-block is
+$\nabla_x^2\big(t^ng(x/t)\big)=t^{n-2}(\nabla^2 g)(x/t)$.  Expanding along the
+$z$-row and then the $z$-column gives
+$\Hess F=-(n-1)^2t^{2(n-2)}\cdot t^{k(n-2)}c$.
+
+On the dense open chart $t=1$ we have $\partial_zF=1$, and the polar map in the
+affine chart of the target where the $z$-coordinate is $1$ is
+\[
+ (z,x)\longmapsto\big((n-1)z+h(x),\ \nabla g(x)\big),\qquad
+ h(x)=\partial_t\big(t^ng(x/t)\big)\big|_{t=1}.
+\]
+Put $w=(n-1)z+h(x)$.  Then $\C(z,x)=\C(w,x)$, and $w$ is transcendental over
+$\C(x)$, so the degree of the polar map, $[\C(w,x):\C(w,\nabla g(x))]$, equals
+$[\C(x):\C(\nabla g(x))]$, the degree of $\nabla g$ (which is dominant since
+$c\neq0$).  So $F$ is homaloidal if and only if $\nabla g$ is birational.
+\end{proof}
+
+\begin{example} % Example 5.3, PDF page 13
+\label{ex:keller}
+Meng and Yang \cite[Theorem~6.1]{MY26} give the following integer polynomial
+in $(x_1,x_2,y_1,y_2,y_3)$, of degree $14$.  With $u=1+x_1x_2$, let
+\[
+\begin{aligned}
+ A&=y_1u^3+3x_1y_2u^2-x_1^3y_3,\\
+ B&=y_1x_2^2u(4+3x_1x_2)+y_2\big(x_2+3x_1x_2^2(4+3x_1x_2)\big)
+    +y_3(2x_1-3x_1^2x_2),\\
+ \Psi&=A^2+13A+2B.
+\end{aligned}
+\]
+Then $\Hess\Psi=128$ identically, and
+\[
+ \nabla\Psi(1,-\tfrac32,0,0,0)=\nabla\Psi(-1,\tfrac32,0,0,0)=(0,0,-\tfrac12,0,0).
+\]  Take $g=\Psi$ and $n=14$ in
+Proposition~\ref{prop:keller-homog}.  The form $F\in\Sym^{14}\C^7$ has
+$\Hess F=-21632\,t^{84}$, a power of a linear form over $\C$.  The map
+$\nabla\Psi:\C^5\to\C^5$ is \'etale, its Jacobian determinant being the
+constant $128$.  A birational \'etale endomorphism of affine space is an open
+immersion by Zariski's Main Theorem, hence injective; $\nabla\Psi$ is not
+injective, so it is not birational, and $F$ is not homaloidal.  Both added
+variables matter: $t$ homogenizes $\Psi$, while $z$, which enters only
+through $t^{n-1}z$, gives $\Hess F=-(n-1)^2t^{84}\Hess\Psi$ and, in the chart $t=1$ after the
+triangular change $w=(n-1)z+h(x)$ above, gives the polar map
+$(w,x)\mapsto(w,\nabla\Psi(x))$, so that the ordinary Hessian condition holds while the
+failure of injectivity of $\nabla\Psi$ survives in the polar map.
+
+The quartic of Theorem~\ref{thm:counterexample} has the same shape:
+$f=t^3z+t^4g_1(x/t)$ with $g_1=aw+\frac12\big((x+ay)^2+y^2\big)$ and
+$\Hess g_1=-1$.  Here $\nabla g_1$ is invertible: writing
+$(g_a,g_w,g_x,g_y)=\nabla g_1$, one recovers $a=g_w$, $y=g_y-ag_x$,
+$x=g_x-ay$ and $w=g_a-yg_x$.  So that quartic is homaloidal, although it is not
+persistent.
+\end{example}
+
+By Proposition~\ref{prop:keller-homog}, within this class of forms the
+question of \cite[\S V.D]{GO25} becomes a question about gradients of
+polynomials with constant nonzero Hessian determinant, the setting of the
+Hessian conjecture; see \cite{MY26} for its status.
+
+Every persistent form lies in this class.  The proof combines the fibres
+found in the proof of Theorem~\ref{thm:homaloidal} with the argument of
+Lemma~\ref{lem:cubic}.
+
+\begin{proposition}[Normal form] % Proposition 5.4, PDF page 14
+\label{prop:normal-form}
+Let $f\in\Sym^n\C^d$ be persistent, $n\ge3$, $d\ge2$, with fixed linear form
+$\ell$ as in Theorem~\ref{thm:fixed-form}.  Then there is $z\in V$ with
+$\ell(z)=0$ and $\partial_zf=\ell^{n-1}$.  Consequently, in linear
+coordinates $(s,t,X)$, $X\in\C^{d-2}$, with $t=\ell$ and
+$\partial_s=\partial_z$,
+\[
+ f=t^{n-1}s+t^n g(X/t)
+\]
+for a polynomial $g$ of degree at most $n$ with $\det\nabla^2g$ a nonzero
+constant, and $\nabla g:\C^{d-2}\to\C^{d-2}$ is birational.
+\end{proposition}
+
+\begin{proof}
+Let $m=n-1$, $t=\ell$ and $F(x)=\Phi_f(x,\ldots,x,-)$, as in the proof of
+Theorem~\ref{thm:homaloidal}.
+
+\emph{$t^m$ is a function of $F$.}  The proof of Theorem~\ref{thm:homaloidal}
+shows that if $t(x)\neq0$ and $F(y)=F(x)$, then $y=\zeta x$ with $\zeta^m=1$.
+It uses only polynomial identities and the vanishing of a determinant, so it
+holds for points with coordinates in any field containing $\C$.  Let $x$ be
+the generic point and $K_0=\C(F(x))$.  As in the proof of
+Lemma~\ref{lem:cubic}, $F$ is dominant, $\C(x)/K_0$ is finite and separable,
+and every $K_0$-embedding $\sigma$ of $\C(x)$ sends $x$ to a point $y$ with
+$F(y)=F(x)$; since $t(x)\neq0$, $y=\zeta x$ and $\sigma$ fixes
+$t(x)^m$.  Hence $t^m=R\circ F$ with $R=A/B$ and $A,B\in\C[V^*]$ coprime, and
+$t^m\,B(F)=A(F)$ in $\C[V]$.
+
+\emph{$R$ is linear.}  The Jacobian matrix of $F$ is a multiple of
+$\nabla^2f$, whose determinant is a nonzero multiple of $t^{d(n-2)}$ by
+Corollary~\ref{cor:hess-power}, so $F$ is \'etale on $\{t\neq0\}$.  The
+argument of Lemma~\ref{lem:cubic}, with $\ell^2$ replaced by $t^m$, applies
+verbatim: a component of $\{B(F)=0\}$ meeting $\{t\neq0\}$ would map into
+$\{A=B=0\}$, which has codimension at least two, while $F$ is \'etale along
+it; so $B(F)=b\,t^a$ and $A(F)=b\,t^{a+m}$ with $b\neq0$.  If $a>0$, then
+$b^mA(F)^a=B(F)^{a+m}$, so $b^mA^a=B^{a+m}$ by dominance with $B$
+nonconstant, and a prime factor of $B$ divides $A$, contradicting
+coprimality.  So $a=0$ and $B$ is the constant $b$.  Since $A_k(F)$ is
+homogeneous of degree $mk$ for each homogeneous component $A_k$ of $A$,
+dominance gives $A_k=0$ for $k\neq1$, so $(A/b)(\eta)=\eta(z_0)$ for some
+$z_0\in V$.  Then $t(x)^m=F(x)(z_0)=m!\,\partial_{z_0}f(x)$, and $z=m!\,z_0$
+satisfies $\partial_zf=t^{n-1}$.
+
+\emph{$t(z)=0$.}  Suppose $t(z)=\alpha\neq0$.  In coordinates $x=sz+y$ with
+$y\in\ker t$ we have $t(x)=\alpha s$ and
+$\partial_sf=\alpha^{n-1}s^{n-1}$, so $f=\alpha^{n-1}s^n/n+g_0(y)$ for a form
+$g_0$ of degree $n$ on $\ker t$.  The Hessian matrix is block diagonal, and
+its $y$-block $\nabla^2g_0$ is nonempty because $d\ge2$ and vanishes at $y=0$
+because $n\ge3$.  So $\Hess f$ vanishes at $z$, whereas $\Hess f(z)$ is a
+nonzero multiple of $t(z)^{d(n-2)}\neq0$.  Hence $t(z)=0$.
+
+\emph{The normal form.}  Complete $z$ to a basis
+$z,e,w_1,\ldots,w_{d-2}$ of $V$ with $t(e)=1$ and $t(w_i)=0$, and write
+$x=sz+te+\sum_iX_iw_i$.  Then $\partial_sf=t^{n-1}$, so
+$f=t^{n-1}s+h(t,X)$ for a form $h$ of degree $n$, and $h(t,X)=t^ng(X/t)$
+with $g(X)=h(1,X)$.  The determinant expansion in the proof of
+Proposition~\ref{prop:keller-homog}, which does not use the hypothesis on
+$g$, gives $\Hess f=-(n-1)^2t^{d(n-2)}(\det\nabla^2g)(X/t)$ in these
+coordinates.  By Corollary~\ref{cor:hess-power}, $\Hess f$ is a nonzero
+constant times $t^{d(n-2)}$, so $\det\nabla^2g$ is a nonzero constant.
+Finally $f$ is homaloidal by Theorem~\ref{thm:homaloidal}, so $\nabla g$ is
+birational by Proposition~\ref{prop:keller-homog}.
+\end{proof}
+
+The converse fails: the quartic of Theorem~\ref{thm:counterexample} has this
+form, with $\nabla g_1$ invertible (Example~\ref{ex:keller}), and is not
+persistent.
+
+The map $\nabla g$ of Proposition~\ref{prop:normal-form} is in fact a
+polynomial automorphism, and the normal form can be characterized without
+persistence.  The first step is Keller's theorem \cite{Kel39}; see also
+\cite{BCW82}.  We include the short proof.  It needs no case of the Jacobian
+conjecture, because birationality is assumed.
+
+\begin{lemma}[Keller] % Lemma 5.5, PDF page 15
+\label{lem:keller-birational}
+Let $\Phi:\C^k\to\C^k$ be a polynomial map with $\det J\Phi\in\C^\times$.  If $\Phi$ is
+birational, it is a polynomial automorphism.
+\end{lemma}
+
+\begin{proof}
+For $k=0$ there is nothing to prove.  Let $\psi=(A_1/B_1,\ldots,A_k/B_k)$ be the rational inverse,
+with $A_i,B_i$ coprime.  Then $A_i(\Phi)=X_i\,B_i(\Phi)$ in $\C[X]$.  If $B_i$ is not constant, then
+$B_i(\Phi)$ is not constant, because $\Phi$ is dominant; let $Z$ be an irreducible component of
+its zero set, a hypersurface.  On $Z$ also $A_i(\Phi)=0$, so $\Phi(Z)\subseteq\{A_i=B_i=0\}$, which has
+codimension at least two because $A_i,B_i$ are coprime.  But $\Phi$ is \'etale, hence has finite
+fibres, so the closure of $\Phi(Z)$ has dimension $k-1$.  This contradiction shows that every $B_i$ is
+constant, so $\psi$ is polynomial.  The identity $\psi\circ\Phi=\mathrm{id}$ holds on a dense open set,
+hence identically, and $(\Phi\circ\psi-\mathrm{id})\circ\Phi=0$ with $\Phi$ dominant gives
+$\Phi\circ\psi=\mathrm{id}$.
+\end{proof}
+
+\begin{proposition}[Normal form without persistence] % Proposition 5.6, PDF page 15
+\label{prop:normal-form-a}
+Let $f\in\Sym^n\C^d$, $n\ge3$, $d\ge2$.  The following are equivalent.
+\begin{enumerate}
+\item[(i)] $\Hess f=c\,t^{d(n-2)}$ with $c\neq0$ and $0\neq t\in V^*$, and $f$ is homaloidal.
+\item[(ii)] There are linear coordinates $(s,t,X)$, $X\in\C^{d-2}$, in which
+ $f=t^{n-1}s+t^ng(X/t)$ with $\deg g\le n$ and $\nabla g:\C^{d-2}\to\C^{d-2}$ a polynomial
+ automorphism.
+\end{enumerate}
+In particular, in Proposition~\ref{prop:normal-form} the map $\nabla g$ is a polynomial automorphism.
+\end{proposition}
+
+\begin{proof}
+(ii)$\Rightarrow$(i).  The Jacobian determinant of a polynomial automorphism is a unit of
+$\C[X]$, hence a nonzero constant, so $\det\nabla^2g=c_0\in\C^\times$.  Proposition~\ref{prop:keller-homog}
+gives $\Hess f=-(n-1)^2c_0\,t^{d(n-2)}$, and $f$ is homaloidal because $\nabla g$ is birational.
+
+(i)$\Rightarrow$(ii).  Let $m=n-1$ and $F=\Phi_f(x,\ldots,x,-)=(n-1)!\,\nabla f$.  Its Jacobian
+matrix is a nonzero multiple of $\nabla^2f$, so $F$ is dominant and \'etale on $\{t\neq0\}$.
+
+\emph{$t^m$ is a function of $F$.}  Since $[F]$ is birational, there are forms $\psi_0,\ldots,\psi_{d-1}$
+on $V^*$ with $\psi(F(x))=\mu(x)\,x$ for a nonzero polynomial $\mu$.  Let $x$ be the generic point and
+$K_0=\C(F(x))$; the extension $\C(x)/K_0$ is finite and separable.  A $K_0$-embedding $\sigma$ of
+$\C(x)$ into an algebraic closure sends $x$ to $y$ with $F(y)=F(x)$; applying $\sigma$ to
+$\psi_i(F(x))x_j=\psi_j(F(x))x_i$ gives $\mu(x)(x_iy_j-x_jy_i)=0$, so $y=\kappa x$, and
+$F(y)=\kappa^mF(x)=F(x)\neq0$ gives $\kappa^m=1$.  Hence $\sigma$ fixes $t(x)^m$, and
+$t^m=A(F)/B(F)$ with $A,B$ coprime.
+
+\emph{The direction $z$.}  The rest of the proof of Proposition~\ref{prop:normal-form} uses only
+condition~(a): the divisor argument (which uses that $F$ is \'etale on $\{t\neq0\}$) makes $B$
+constant and $A$ linear, giving $z$ with $\partial_zf=t^{n-1}$; the splitting argument
+gives $t(z)=0$, because $\Hess f(z)$ is a nonzero multiple of $t(z)^{d(n-2)}$; and the block
+expansion gives $f=t^{n-1}s+t^ng(X/t)$ with $\det\nabla^2g\in\C^\times$.  Since $f$ is homaloidal,
+$\nabla g$ is birational by Proposition~\ref{prop:keller-homog}, and Lemma~\ref{lem:keller-birational}
+makes it an automorphism.  For the last sentence, persistent forms satisfy (i) by
+Corollary~\ref{cor:hess-power} and Theorem~\ref{thm:homaloidal}.
+\end{proof}
+
+For $d=2$ the map $\nabla g$ is the identity of $\C^0$.  The quartic of
+Theorem~\ref{thm:counterexample}, and every padded form of Proposition~\ref{prop:padding}, satisfy
+(i) and (ii) without being persistent: in the latter $g=g_1+\tfrac12\sum_jh_j^2$, whose gradient
+is $(\nabla g_1,h)$.  In at most five variables, however, the normal form characterizes persistence.
+
+\begin{theorem}[Dimensions at most five] % Theorem 5.7, PDF page 16
+\label{thm:d-le-5}
+Let $f\in\Sym^n\C^d$ with $n\ge3$ and $2\le d\le5$.  The following are equivalent.
+\begin{enumerate}
+\item $f$ is persistent.
+\item $\Hess f=c\,t^{d(n-2)}$ with $c\neq0$, $t\neq0$, and $f$ is homaloidal.
+\item In some linear coordinates $f=t^{n-1}s+t^ng(X/t)$ with $\det\nabla^2g\in\C^\times$.
+\item $\Hess f=c\,t^{d(n-2)}$ with $c\neq0$, $t\neq0$, and $\partial_zf=t^{n-1}$ for some $z\in V$.
+\end{enumerate}
+In that case there are coordinates, ordered $(t,X,s)$, in which $\nabla^2f$ and every polarized
+Hessian $H_f(A)$ vanish below the antidiagonal, and at every admissible base $B$ every element of
+$\Nsp_f(B)$ is strictly lower triangular.  In particular (T) holds at every admissible base.
+\end{theorem}
+
+\begin{proof}
+(1)$\Rightarrow$(2) is Corollary~\ref{cor:hess-power} with Theorem~\ref{thm:homaloidal};
+(2)$\Rightarrow$(3) is Proposition~\ref{prop:normal-form-a}.  (3)$\Rightarrow$(4): $\partial_sf=t^{n-1}$
+and Proposition~\ref{prop:keller-homog}.  (4)$\Rightarrow$(3): the splitting argument in the proof of
+Proposition~\ref{prop:normal-form} gives $t(z)=0$ from (a) alone, and the block expansion gives the
+normal form with $\det\nabla^2g$ a nonzero constant.
+
+(3)$\Rightarrow$(1).  Put $k=d-2\le3$ and $r=n-2$.  If $\deg g\ge3$ (so $k\ge2$), de Bondt's theorem
+\cite[Theorem~2.1]{dB15} gives $T\in\mathrm{GL}_k(\C)$ such that $\nabla^2(g(TX))$ vanishes below the
+antidiagonal.  If $\deg g\le2$, $\nabla^2g$ is a constant nonsingular symmetric matrix, and a
+congruence makes it antidiagonal.  Replace $X$ by $TX$, a linear change of the coordinates of $f$.
+The product of the antidiagonal entries of $\nabla^2g$ is $\pm\det\nabla^2g$, a nonzero constant, so
+each antidiagonal entry is a nonzero constant $c_i$.  In the order $(t,X,s)$ the $s$-row of
+$\nabla^2f$ is $((n-1)t^r,0,\ldots,0)$, the $X$-rows vanish in the $s$-column, and the $X$-block is
+$t^r(\nabla^2g)(X/t)$; so $\nabla^2f$ vanishes below the antidiagonal and its antidiagonal entries are
+$(n-1)t^r$, $c_1t^r,\ldots,c_kt^r$, $(n-1)t^r$.  Polarization sends the zero form to zero and $t^r$
+to $r!\prod_jt(a_j)$, so $H_f(A)$ vanishes below the antidiagonal with antidiagonal entries
+$(n-1)r!\prod_jt(a_j)$, $c_ir!\prod_jt(a_j)$, $(n-1)r!\prod_jt(a_j)$.  Hence
+$\det H_f(A)=\pm(n-1)^2(r!)^d\big(\prod_ic_i\big)\prod_jt(a_j)^d$, which is the $d$-th power of a
+nonzero multiple of $\prod_jt(a_j)$, and $f$ is persistent by Proposition~\ref{prop:certified}.
+
+For the last statement let $J$ reverse the order of the rows.  Then $JH_f(A)$ is lower triangular
+with diagonal entries $\kappa_i\prod_jt(a_j)$, where the $\kappa_i\neq0$ do not depend on $A$.  For an
+admissible base $B$, $H_f(B)^{-1}H_f(A)=(JH_f(B))^{-1}(JH_f(A))$ is lower triangular with every
+diagonal entry $\prod_jt(a_j)/\prod_jt(b_j)=\lambda_f(A)$, so $N_f(A)$ is strictly lower triangular.
+\end{proof}
+
+\begin{remark}[Range and explicit forms] % Remark 5.8, PDF page 17
+\label{rem:d-le-5-range}
+For $n=3$, condition (a) alone already implies persistence in every dimension
+\cite[Corollary~4]{GO25}.  For $n\ge4$ and $d\ge6$ the padded forms of
+Proposition~\ref{prop:padding} satisfy condition (2) of Theorem~\ref{thm:d-le-5} and are not
+persistent, so the equivalence of (1) and (2) fails there.  For $d=4,5$,
+Question~\ref{q:smallest} asks exactly whether (a) forces homaloidality, equivalently a direction
+$z$ with $\partial_zf=t^{n-1}$.  Integrating the antidiagonal shape and absorbing affine terms by a
+shear of $s$ and quadratic cross terms by shears of $X$, every persistent form with $d=4$ or $d=5$
+is equivalent to, respectively,
+\[
+\begin{aligned}
+ &t^{n-1}s+t^{n-2}xy+t^np(x/t)\quad\text{or}\\
+ &t^{n-1}s+t^{n-2}\big(xz+\tfrac12y^2\big)+t^{n-1}y\,q(x/t)+t^np(x/t),
+\end{aligned}
+\]
+with $p$ of degree at most $n$ starting in degree three and $q$ of degree at most $n-1$ starting in
+degree two; conversely all such forms are persistent.  No uniqueness of orbits is claimed.
+\end{remark}
+
+\section{Kronecker products and a one-sided criterion}\label{sec:kronecker}
+
+For $f\in\Sym^nV$ and $g\in\Sym^nW$, the Kronecker product
+$f\boxt g\in\Sym^n(V\otimes W)$ is defined as in \cite[Definition~9]{G26}.
+For decomposable polarization vectors $U^{(i)}=v^{(i)}\otimes w^{(i)}$,
+$1\le i\le r$, one has \cite[Lemma~29]{G26}
+\begin{equation}\label{eq:decomp-H}
+ H_{f\boxt g}(U^{(1)},\ldots,U^{(r)})
+ =\frac1{n!}\,H_f(v^{(1)},\ldots,v^{(r)})
+        \boxt H_g(w^{(1)},\ldots,w^{(r)}),
+\end{equation}
+where the right-hand side is an ordinary matrix Kronecker product.  For
+persistent $f$ and $g$ this gives
+\begin{equation}\label{eq:decomp-det}
+ \det H_{f\boxt g}(U^{(1)},\ldots,U^{(r)})
+ =\Big[\frac1{n!}P_f(v^{(1)},\ldots,v^{(r)})P_g(w^{(1)},\ldots,w^{(r)})\Big]^{d_1d_2},
+\end{equation}
+and the bracket extends by the universal property of the tensor product to a
+unique multilinear form
+\begin{equation}\label{eq:Ph-def}
+ P_{f\boxt g}:(V\otimes W)^r\longrightarrow\C,
+\end{equation}
+the \emph{candidate root}.  The universal property extends the candidate
+root, not the determinant identity: the two sides of
+\eqref{eq:decomp-det} are equal on the Segre variety in each slot, and their
+difference may lie in its ideal.  Proposition~10 of \cite{G26v1} deduced the global identity from the decomposable one; that
+argument extends only the root.  The second version of \cite{G26} shows that
+the global identity fails for a persistent cubic on $\C^{12}$, the
+obstruction occurring at a nondecomposable tensor \cite[Proposition~35 and
+Remark~37]{G26}.  What does extend is the matrix identity.
+
+\begin{lemma}[Global matrix expansion] % Lemma 6.1, PDF page 18
+\label{lem:matrix-expansion}
+Let $h=f\boxt g$.  For arbitrary
+$U^{(i)}\in V\otimes W$, choose finite decompositions
+\[
+ U^{(i)}=\sum_{a_i}v^{(i)}_{a_i}\otimes w^{(i)}_{a_i}.
+\]
+For a multi-index $\alpha=(a_1,\ldots,a_r)$ put
+\[
+ A_\alpha=(v^{(1)}_{a_1},\ldots,v^{(r)}_{a_r}),\qquad
+ C_\alpha=(w^{(1)}_{a_1},\ldots,w^{(r)}_{a_r}).
+\]
+Then
+\begin{equation}\label{eq:global-matrix-expansion}
+ H_h(U^{(1)},\ldots,U^{(r)})
+ =\frac1{n!}\sum_\alpha H_f(A_\alpha)\boxt H_g(C_\alpha).
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+Equation \eqref{eq:decomp-H} holds on a decomposable choice in each slot.
+Both sides of \eqref{eq:global-matrix-expansion} are multilinear separately in
+each $U^{(i)}$, so expanding each chosen decomposition gives the result.
+No determinant is taken in this step.
+\end{proof}
+
+The next lemma shows that triangularizability of one factor already forces
+the fixed form, independently of Section~\ref{sec:fixed-form}.
+
+\begin{lemma}[One triangular factor] % Lemma 6.2, PDF page 18
+\label{lem:one-triangular}
+Let $f\in\Sym^nV$ be persistent and suppose $\Nsp_f(B)$ satisfies (T) at an
+admissible base $B$.  Then $f$ satisfies (a-multi).
+\end{lemma}
+
+\begin{proof}
+In a basis in which every $N_f(A)$ is strictly upper triangular, the first
+basis vector $x$ satisfies $N_f(A)x=0$ for all $A$, that is,
+$H_f(A)x=\lambda_f(A)\,G_fx$.  Pairing with $v\in V$ gives
+\[
+ \Phi_f(a_1,\ldots,a_r,v,x)=\lambda_f(A)\,L(v),\qquad L(v)=v^{T}G_fx,
+\]
+and $L\neq0$ because $G_f$ is invertible and $x\neq0$.  The left side is
+symmetric in $a_1,\ldots,a_r,v$.  Exchanging $v$ and $a_i$ gives
+$\lambda_f(\ldots,a_i,\ldots)L(v)=\lambda_f(\ldots,v,\ldots)L(a_i)$.  Choose
+$e$ with $L(e)=1$, put $v=e$, and repeat for $i=1,\ldots,r$:
+$\lambda_f(A)=\lambda_f(e,\ldots,e)\prod_iL(a_i)$.  Here
+$\lambda_f(e,\ldots,e)\neq0$, since otherwise $\lambda_f\equiv0$, contradicting
+$\lambda_f(B)=1$.  So $P_f=P_f(B)\lambda_f=c\prod_iL(a_i)$ with $c\neq0$.
+\end{proof}
+
+\begin{theorem}[One-sided criterion] % Theorem 6.3, PDF page 18
+\label{thm:factorized}
+Let $f\in\Sym^nV$ and $g\in\Sym^nW$ be persistent, $n\ge3$.  If, at some
+admissible base $B$, $\Nsp_f(B)$ is simultaneously strictly triangularizable,
+then $f\boxt g$ is persistent.  No hypothesis is placed on $g$ beyond
+persistence.
+\end{theorem}
+
+\begin{proof}
+Write $d_1=\dim V$, $d_2=\dim W$, $D=d_1d_2$; fix an admissible base $C$ for
+$g$, and let $U^{(1)},\ldots,U^{(r)}\in V\otimes W$ be arbitrary, with
+decompositions as in Lemma~\ref{lem:matrix-expansion}.  Factoring the base
+Hessians in \eqref{eq:global-matrix-expansion} gives
+\begin{equation}\label{eq:Xi-factor}
+ H_{f\boxt g}(U)=\frac1{n!}(G_f\boxt G_g)\,\Xi(U),\qquad
+ \Xi(U)=\sum_\alpha M_f(A_\alpha)\boxt M_g(C_\alpha).
+\end{equation}
+In a basis of $V$ in which every $N_f(A)$ is strictly upper triangular,
+$M_f(A)=\lambda_f(A)I+N_f(A)$ is upper triangular with diagonal entries
+$\lambda_f(A)$, so $\Xi(U)$ is block upper triangular with $d_1$ identical
+diagonal blocks
+\begin{equation}\label{eq:Y-def}
+ Y=\sum_\alpha \lambda_f(A_\alpha)M_g(C_\alpha),
+ \qquad \det\Xi(U)=\det(Y)^{d_1}.
+\end{equation}
+
+By Lemma~\ref{lem:one-triangular}, $P_f=c\,\ell^{\otimes r}$.  Since $B$ is
+admissible, $\ell(b_i)\neq0$; define $\widehat\ell_i(v)=\ell(v)/\ell(b_i)$, so
+that $\lambda_f(a_1,\ldots,a_r)=\prod_i\widehat\ell_i(a_i)$, and set
+\begin{equation}\label{eq:Wi}
+ W^{(i)}=\sum_{a_i}\widehat\ell_i(v^{(i)}_{a_i})w^{(i)}_{a_i}\in W.
+\end{equation}
+By multilinearity of $M_g$, $Y=M_g(W^{(1)},\ldots,W^{(r)})$.  Since $P_g$ is a
+certificate, $\det Y=\lambda_g(W^{(1)},\ldots,W^{(r)})^{d_2}$, and therefore
+$\det\Xi(U)=\lambda_g(W)^D$.
+
+On the other hand, by the multilinear extension defining $P_{f\boxt g}$,
+\[
+\begin{aligned}
+ P_{f\boxt g}(U)&=\frac1{n!}\sum_\alpha P_f(A_\alpha)P_g(C_\alpha)
+ =\frac{P_f(B)}{n!}\sum_\alpha\lambda_f(A_\alpha)P_g(C_\alpha)\\
+ &=\frac{P_f(B)P_g(C)}{n!}\,\lambda_g(W^{(1)},\ldots,W^{(r)}).
+\end{aligned}
+\]
+Finally $\det(G_f\boxt G_g)=\det(G_f)^{d_2}\det(G_g)^{d_1}=(P_f(B)P_g(C))^D$.
+Taking determinants in \eqref{eq:Xi-factor},
+\[
+ \det H_{f\boxt g}(U)=\Big(\frac{P_f(B)P_g(C)}{n!}\Big)^D\lambda_g(W)^D
+ =P_{f\boxt g}(U)^D
+\]
+for arbitrary $U$.  The maps $U^{(i)}\mapsto W^{(i)}$ are surjective, so
+$P_{f\boxt g}\neq0$, and $f\boxt g$ is persistent by
+Proposition~\ref{prop:certified}.
+\end{proof}
+
+For $n=3$ this is \cite[Corollary~27]{G26}; \cite[Theorem~30]{G26} gives the
+two-sided version in every degree.  The earlier version of this note gave
+Theorem~\ref{thm:factorized} under the additional hypothesis (a-multi), which
+Lemma~\ref{lem:one-triangular} (or Theorem~\ref{thm:fixed-form}) makes
+automatic.
+
+With results of de Bondt, Theorem~\ref{thm:factorized} applies whenever one factor has dimension at
+most six, or at most seven for cubics.
+
+\begin{corollary}[One factor of dimension at most six] % Corollary 6.4, PDF page 19
+\label{cor:d-le-5}
+Let $f\in\Sym^n\C^{d_1}$ and $g\in\Sym^n\C^{d_2}$ be persistent, $n\ge3$.  If
+$\min(d_1,d_2)\le6$, or $\min(d_1,d_2)=7$ and $n=3$, then $f\boxt g$ is persistent.
+\end{corollary}
+
+\begin{proof}
+By symmetry of the Kronecker product we may take $d_1=\min(d_1,d_2)$.  For $d_1=1$, $f=cx^n$ and
+$\Nsp_f=0$.  For $2\le d_1\le5$, Theorem~\ref{thm:d-le-5} gives (T) at every admissible base; for
+$d_1=6$, and for $d_1=7$ with $n=3$, Proposition~\ref{prop:d67} gives (T) at $(e_t,\ldots,e_t)$.
+Apply Theorem~\ref{thm:factorized}.
+\end{proof}
+
+The case $d\le5$ rests on de Bondt's theorem on constant Hessian determinants \cite{dB15}, through
+Theorem~\ref{thm:d-le-5}; the cases $d=6$ and $d=7$ rest on a second theorem of de Bondt, as follows.
+
+\begin{proposition}[Six variables, and seven for cubics] % Proposition 6.5, PDF page 19
+\label{prop:d67}
+Let $f\in\Sym^n\C^d$ be persistent with $d=6$, or with $d=7$ and $n=3$.  Then, in the
+coordinates of the proof, $\Nsp_f(B)$ is simultaneously strictly triangularizable at
+$B=(e_t,\ldots,e_t)$.  Consequently $f\boxt g$ is persistent for every persistent $g$ of the
+same degree.
+\end{proposition}
+
+\begin{proof}
+Let $k=d-2$, $r=n-2$.  By Proposition~\ref{prop:normal-form}, a shear of $s$ removing the affine part
+of $g$, and a linear change of $X$ making the quadratic part $\tfrac12X^{T}X$,
+\[
+ f=t^{n-1}s+t^ng(X/t),\qquad g=\tfrac12X^{T}X+h,\qquad
+ \nabla^2h=\textstyle\sum_{j=1}^rK_j,
+\]
+with $h$ of order at least three and $K_j$ homogeneous of degree $j$.  The $X$-block of $\nabla^2f$
+is $t^rI+\sum_jt^{r-j}K_j(X)$, and the $s$-row of $H_f(A)$ is $((n-1)r!\prod_it(a_i),0,\ldots,0)$.
+
+\emph{Nilpotence.}  For $X\in\C^k$ and $u\in\C^r$ take $a_i=e_t+u_iX$.  The fixed form is $t$, so
+$\det H_f(A)=\det H_f(e_t,\ldots,e_t)$ by Theorem~\ref{thm:fixed-form}.  Expanding along the $s$-row
+and $s$-column leaves the $X$-block of $H_f(A)$, which equals
+$r!\big(I+\sum_j\binom rj^{-1}e_j(u)K_j(X)\big)$, since the polarization of $t^{r-j}K_j(X)$ at these
+slots is $(r-j)!\,j!\,e_j(u)K_j(X)$.  Hence
+$\det\big(I+\sum_j\binom rj^{-1}e_j(u)K_j(X)\big)=1$.  Choosing $u$ with $e_j(u)=\lambda\binom rj$
+for all $j$ (the roots of $\prod_j(z+u_j)$ are arbitrary) gives $\det(I+\lambda\nabla^2h(X))=1$ for all
+$\lambda$, so $\nabla^2h(X)$ is nilpotent for every $X$.
+
+\emph{Triangularization.}  Here $k\le4$, or $k=5$ with $h$ a cubic form (if $n=3$, then $r=1$).
+By de Bondt \cite[Theorem~5.8.6 (i), (ii)]{dB09}, $\nabla h$ is linearly triangularizable: there is
+$S\in\mathrm{GL}_k(\C)$ with $S\,\nabla^2h(X)\,S^{-1}$ lower triangular, hence strictly so, for every
+$X$.  Taking coefficients, $SK_j(X)S^{-1}$ is strictly lower
+triangular for each $j$, and so are all multilinear polarizations of $K_j$.
+
+\emph{Return to the polarized Hessian.}  $G=H_f(e_t,\ldots,e_t)$ pairs $t$ with $s$ with coefficient
+$(n-1)r!$ and has $X$-block $r!I$, and no other entries.  So in the order $(t,X,s)$,
+$G^{-1}H_f(A)$ is block lower triangular with diagonal blocks $\lambda_f(A)$,
+$\lambda_f(A)I+\frac1{r!}\sum_j(\text{polarized }t^{r-j}K_j)$ and $\lambda_f(A)$.  Hence in the
+ordered basis $(e_t,S^{-1}e_1,\ldots,S^{-1}e_k,e_s)$ every $N_f(A)=G^{-1}H_f(A)-\lambda_f(A)I$ is
+strictly lower triangular.  The last sentence is Theorem~\ref{thm:factorized}.
+\end{proof}
+
+The nilpotence step uses no bound on $d$: for every persistent form, written as
+in the proof with $d\ge2$, $\nabla^2h(X)$ is nilpotent for every $X$.
+
+\begin{remark}[Earlier proofs in low dimension] % Remark 6.6, PDF page 20
+\label{rem:small-d-history}
+The cases $\min(d_1,d_2)\le3$ in every degree, and $\min(d_1,d_2)\le4$ for cubics, of
+Corollary~\ref{cor:d-le-5} were obtained in the earlier version of this note from the classification
+\cite[Theorem~5]{GO25}, by computing the normalized Hessian space of each normal form.  Those proofs
+need neither Theorem~\ref{thm:fixed-form} nor de Bondt's theorems, and are given in
+Appendix~\ref{app:small-d} (Corollaries~\ref{cor:small-d} and~\ref{cor:cubic-d4}).  When both
+factors lie in the classified range these cases are \cite[Corollary~25]{G26}; for cubics with one factor
+of dimension four they also follow from \cite[Corollary~27 and Proposition~32]{G26}.
+\end{remark}
+
+\section{Jordan closure}\label{sec:jordan}
+
+Condition (T) is a normal-form condition.  The following criterion replaces
+it by polynomial membership identities.
+
+\begin{proposition}[Trace plus Jordan closure implies nilpotence] % Proposition 7.1, PDF page 21
+
+\label{prop:TRJCNil}
+Let $\Nsp\subseteq\End(V)$ be a linear space over a field of characteristic
+zero.  Assume
+\[
+ \tr X=0\quad\text{for all }X\in\Nsp,
+ \qquad
+ XY+YX\in\Nsp\quad\text{for all }X,Y\in\Nsp.
+\]
+Then every $X\in\Nsp$ is nilpotent.
+\end{proposition}
+
+\begin{proof}
+Jordan closure is equivalent to closure under squaring, since
+\[
+ XY+YX=(X+Y)^2-X^2-Y^2.
+\]
+Hence $X^k\in\Nsp$ for every $k\ge1$: from $X^k\in\Nsp$ we obtain
+$2X^{k+1}=XX^k+X^kX\in\Nsp$.  Therefore
+$\tr(X^k)=0$ for all $k\ge1$.  Newton's identities imply that all non-leading
+coefficients of the characteristic polynomial of $X$ vanish, so
+$\chi_X(t)=t^{\dim V}$.  Thus $X$ is nilpotent.
+\end{proof}
+
+The passage from pointwise nilpotence to simultaneous strict
+triangularizability is false for arbitrary linear spaces of matrices.  Jordan
+closure supplies the multiplicative closure needed for a classical theorem of
+Jacobson.
+
+\begin{theorem}[Trace--Jordan criterion] % Theorem 7.2, PDF page 21
+\label{thm:jacobson}
+Let $\Nsp\subseteq\End(V)$ be a finite-dimensional linear space over $\C$.
+If $\Nsp$ is trace zero and Jordan closed, then $\Nsp$ is simultaneously
+strictly triangularizable.
+\end{theorem}
+
+\begin{proof}
+By Proposition~\ref{prop:TRJCNil}, every element of $\Nsp$ is nilpotent.  Moreover
+$\Nsp$ is a \emph{weakly closed} set in Jacobson's sense: for every
+$X,Y\in\Nsp$,
+\[
+ XY+1\cdot YX\in\Nsp.
+\]
+Jacobson's generalized Engel theorem \cite{J52,J62} states that the associative
+enveloping algebra $\mathcal A$ generated by a weakly closed set of nilpotent
+linear transformations on a finite-dimensional vector space is nilpotent.
+Thus $\mathcal A^m=0$ for some $m$.
+
+For completeness, a nilpotent associative algebra of transformations is
+simultaneously strictly triangularizable.  If $\mathcal A\neq0$, choose the
+largest $k$ with $\mathcal A^kV\neq0$; then any nonzero
+$v\in\mathcal A^kV$ satisfies $\mathcal A v=0$.  The induced algebra on
+$V/\C v$ is again nilpotent.  Induction on $\dim V$ gives a complete invariant
+flag on which every element of $\mathcal A$, hence every element of $\Nsp$,
+acts strictly triangularly.
+\end{proof}
+
+\begin{corollary} % Corollary 7.3, PDF page 21
+\label{cor:TRJC-product}
+Let $f$ and $g$ be persistent.  If, for some admissible base, $\Nsp_f$
+satisfies (TR)+(JC), then $f\boxt g$ is persistent.
+\end{corollary}
+
+\begin{proof}
+Combine Theorems~\ref{thm:jacobson} and~\ref{thm:factorized}.
+\end{proof}
+
+Neither hypothesis can be dropped from Theorem~\ref{thm:jacobson}, and (T)
+does not imply (JC) for matrix spaces.  The strictly triangular space
+$\Span\{E_{12},E_{23}\}$ is not Jordan closed, since
+$E_{12}E_{23}+E_{23}E_{12}=E_{13}$.  Conversely, (JC) alone is not
+sufficient, even for a family satisfying the certificate identity.  On
+$\C^2$ let $H(u,v)=uv^{T}+vu^{T}$.  Then
+$\det H(u,v)=-(u_1v_2-u_2v_1)^2=P(u,v)^2$ with $P(u,v)=i\det(u,v)$.  At the
+base $(e_1,e_2)$, where $H=E_{12}+E_{21}$ and $P=i$, the normalized matrices
+$H(e_1,e_2)^{-1}H(A)-\big(P(A)/P(e_1,e_2)\big)I$ at the four basis tuples
+are $2E_{21}$, $0$, $2I$ and $2E_{12}$, so the normalized span is
+$\langle I,E_{12},E_{21}\rangle$.  It is Jordan closed, since
+$E_{12}E_{21}+E_{21}E_{12}=I$ and $E_{12}^2=E_{21}^2=0$, but it contains $I$,
+of trace $2$.  This $H$ is not a polarized Hessian: $w^{T}H(u,v)w'$ is not
+symmetric under exchanging $u$ and $w$, and its certificate is alternating,
+which Theorem~\ref{thm:fixed-form} excludes for symmetric tensors.
+
+\subsection*{A cubic algebra}
+For cubics Jordan closure has a rigid interpretation.  Let $f\in\Sym^3V$ be
+persistent, choose $b\in V$ with $H_f(b)$ nonsingular, and set
+\[
+ G=H_f(b),\qquad M(u)=G^{-1}H_f(u).
+\]
+Then $M(b)=I$.  Full symmetry of the cubic tensor implies
+\begin{equation}\label{eq:comm-prod}
+ M(u)v=M(v)u\qquad (u,v\in V).
+\end{equation}
+Indeed, pairing both sides with an arbitrary $w$ using the nondegenerate form
+$G$ reduces \eqref{eq:comm-prod} to symmetry of the associated trilinear form.
+Thus
+\[
+ u*v:=M(u)v
+\]
+defines a commutative bilinear product on $V$ with unit $b$.
+
+\begin{proposition} % Proposition 7.4, PDF page 22
+\label{prop:cubic-assoc}
+Assume the cubic normalized Hessian space is Jordan closed.  Then the product
+$*$ above is associative.  Equivalently, $M(V)$ is a unital commutative
+associative subalgebra of $\End(V)$ and $M(u)$ is left multiplication by $u$.
+\end{proposition}
+
+\begin{proof}
+Since $M(b)=I$, $M(V)=\C I+\Nsp_f$, and Jordan closure of $\Nsp_f$ implies
+Jordan closure of $M(V)$.  Since persistence implies conciseness by definition
+\cite[Definition~1]{GO25}, the linear map
+$M:V\to\End(V)$ is injective.  Hence for $u,v\in V$ there is a unique element
+$q(u,v)$ with
+\[
+ M(q(u,v))=\frac12\big(M(u)M(v)+M(v)M(u)\big).
+\]
+Apply both sides to the unit $b$.  By \eqref{eq:comm-prod},
+$q(u,v)=u*v$, so
+\begin{equation}\label{eq:Jordan-L}
+ M(u*v)=\frac12\big(M(u)M(v)+M(v)M(u)\big).
+\end{equation}
+Applying \eqref{eq:Jordan-L} to $w$ gives
+\[
+ 2(u*v)*w=u*(v*w)+v*(u*w).
+\]
+Cyclically permuting $u,v,w$ yields three equations.  Subtracting any two shows
+$(u*v)*w=u*(v*w)$ (over characteristic zero), hence associativity.
+\end{proof}
+
+\begin{proposition} % Proposition 7.5, PDF page 22
+\label{prop:jc-fails}
+In the coordinates $(t,x,y,v,u,z)$ of $\C^6$ let
+\[
+ f=t^2z+t(xu+yv)+x^2v+y^3\in\Sym^3\C^6.
+\]
+Then $f$ is persistent, with $\det H_f(a)=-4a_t^6$.  At the admissible base
+$b=e_t$, every $M(a)$ is lower triangular with all diagonal entries equal to
+$a_t$, so $\Nsp_f(e_t)$ satisfies (T) and (TR).  But at no admissible base is
+the normalized Hessian space of $f$ Jordan closed.
+\end{proposition}
+
+\begin{proof}
+The determinant and the triangular form are direct computations; $\det G=-4$
+at $b=e_t$.  For the product $*_b$ of $b=e_t$ one finds
+\[
+ e_x*e_x=2e_y,\qquad e_y*e_y=6e_v,\qquad e_x*e_y=0,
+\]
+so $(e_x*e_x)*e_y-e_x*(e_x*e_y)=12e_v\neq0$, and $*_b$ is not associative.
+
+Suppose $\Nsp_f$ were Jordan closed at an admissible base $c$.  By
+Proposition~\ref{prop:cubic-assoc}, $\mathcal A=M_c(V)$ is a unital commutative
+associative subalgebra of $\End(V)$.  The element $M_c(b)=H_f(c)^{-1}H_f(b)$ of
+$\mathcal A$ is invertible, and by the Cayley--Hamilton theorem its inverse is
+a polynomial in it, hence lies in $\mathcal A$.  So
+$M_b(u)=M_c(b)^{-1}M_c(u)\in\mathcal A$ for all $u$; both $M_b$ and $M_c$ are
+injective by conciseness, so $M_b(V)=\mathcal A$ by dimension count.
+
+Since $\mathcal A$ is closed under products, for $u,v\in V$ there is $w$ with
+$M_b(u)M_b(v)=M_b(w)$.  By \eqref{eq:comm-prod} for the base $b$,
+$M_b(p)b=M_b(b)p=p$ for all $p$, so evaluating at $b$ gives
+$w=M_b(u)M_b(v)b=M_b(u)v=u*_bv$.  Hence $M_b(u*_bv)=M_b(u)M_b(v)$, which
+makes $*_b$ associative, a contradiction.
+\end{proof}
+
+\begin{remark} % Remark 7.6, PDF page 23
+\label{rem:G2-JC}
+That persistence does not imply (TR)+(JC) at any admissible base already
+follows from \cite{G26}: if the cubic of \cite[Proposition~35]{G26} had such a
+base, Theorem~\ref{thm:jacobson} and \cite[Corollary~27]{G26} would make its
+Kronecker square persistent; compare \cite[Remark~33]{G26}.
+Proposition~\ref{prop:jc-fails} adds that Jordan closure can fail at every
+admissible base even when (T) holds, in six variables.
+\end{remark}
+
+\section{The dimension of the normalized space}\label{sec:dimension}
+
+For cubics $\dim\Nsp_f\le d-1$, since $\Nsp_f(b)$ is the image of the
+hyperplane $\ker\ell$.  In higher degree the bound $\dim\Nsp_f\le d$ fails.
+We first note that the dimension does not depend on the base.  Extend $P_f$
+and $H_f$ linearly to $V^{\otimes r}$.
+
+\begin{lemma} % Lemma 8.1, PDF page 23
+\label{lem:base-independent}
+For every admissible base $B$,
+$\Nsp_f(B)=G_B^{-1}H_f(\ker P_f)$, where $G_B=H_f(B)$.  In particular
+$\dim\Nsp_f(B)=\dim H_f(\ker P_f)$ does not depend on $B$.
+\end{lemma}
+
+\begin{proof}
+Decomposable tensors span $V^{\otimes r}$, so $\Nsp_f(B)$ is the image of the
+linear extension $N(\tau)=G_B^{-1}H_f(\tau)-\frac{P_f(\tau)}{P_f(B)}I$.  Put
+$\beta=b_1\otimes\cdots\otimes b_r$; then $G_B^{-1}H_f(\beta)=I$, so
+$N(\tau)=G_B^{-1}H_f\big(\tau-\tfrac{P_f(\tau)}{P_f(B)}\beta\big)$, and
+$\tau-\frac{P_f(\tau)}{P_f(B)}\beta\in\ker P_f$.  Conversely
+$N(\tau)=G_B^{-1}H_f(\tau)$ for $\tau\in\ker P_f$.
+\end{proof}
+
+\begin{proposition} % Proposition 8.2, PDF page 23
+\label{prop:dim-example}
+In the coordinates $(t,x,y,u,v,z)$ of $\C^6$ let
+\[
+ f=t^3z+t^2(xu+yv)+x^2y^2\in\Sym^4\C^6.
+\]
+Then $\det H_f(a,b)=-576\,a_t^6b_t^6$, so $f$ is persistent, and
+$\dim\Nsp_f(B)=8>6$ at every admissible base $B$.
+\end{proposition}
+
+\begin{proof}
+The determinant is a direct computation; at $B=(e_t,e_t)$, $\det G=-576$ and
+every $M_f(a,b)$ is lower triangular with diagonal $a_tb_t$.  Here
+$P_f(a,b)$ is a multiple of $a_tb_t$, so $\ker P_f$ is spanned by the
+$e_i\otimes e_j$ with $(i,j)\neq(t,t)$, and $H_f(e_i,e_j)$ is the Hessian
+matrix of the quadric $\partial_i\partial_jf$.  For $(i,j)\neq(t,t)$ these
+quadrics are multiples of $t^2$ (for $(t,z)$, $(x,u)$, $(y,v)$), the products
+$2tu$, $2tx$, $2tv$, $2ty$ (for $(t,x)$, $(t,u)$, $(t,y)$, $(t,v)$), the
+quadrics $2y^2$, $4xy$, $2x^2$ coming from $x^2y^2$ (for $(x,x)$, $(x,y)$,
+$(y,y)$), and zero otherwise.  Their Hessian matrices span a space of
+dimension $1+4+3=8$, as an exact rank computation confirms.  By
+Lemma~\ref{lem:base-independent}, $\dim\Nsp_f(B)=8$ at every admissible base.
+\end{proof}
+
+The same construction in more variables gives quadratic growth.  For
+$d=2m+2$ and coordinates $(t,X,U,z)$ with $X,U\in\C^m$ let
+\[
+ f_m=t^3z+t^2X^{T}U+(X^{T}X)^2.
+\]
+
+\begin{proposition} % Proposition 8.3, PDF page 24
+\label{prop:family}
+For every $m\ge1$, $\det H_{f_m}(a,b)=(-1)^{m+1}\,36\cdot4^m\,(a_tb_t)^{2m+2}$,
+so $f_m$ is persistent, and $\dim\Nsp_{f_m}(B)=2m+1+m(m+1)/2$ at every
+admissible base $B$.
+\end{proposition}
+
+\begin{proof}
+Since $\partial_zf_m=t^3$ and $\partial_{U_k}f_m=t^2X_k$, the $z$-row of
+$H_{f_m}(a,b)$ is nonzero only in the $t$-column, the $U$-rows only in the
+$t$- and $X$-columns, and the $X$-rows vanish in the $z$-column.  With rows
+ordered $(z,U,X,t)$ and columns $(t,X,U,z)$ the matrix is therefore block
+lower triangular, with diagonal blocks $6a_tb_t$, $2a_tb_tI_m$, $2a_tb_tI_m$
+and $6a_tb_t$.  The row permutation has $m^2+4m+1$ inversions, which gives
+the determinant.  So $f_m$ is persistent by
+Proposition~\ref{prop:certified}, with certificate a multiple of $a_tb_t$,
+and $\ker P_{f_m}$ is spanned by the $e_i\otimes e_j$ with
+$(i,j)\neq(t,t)$.
+
+By Lemma~\ref{lem:base-independent}, and since a quadric is determined by its
+Hessian matrix, $\dim\Nsp_{f_m}(B)$ is the dimension of the span of the
+quadrics $\partial_i\partial_jf_m$ with $(i,j)\neq(t,t)$.  These are $3t^2$
+for $(t,z)$; $t^2$ for $(X_k,U_k)$; $2tU_k$ for $(t,X_k)$; $2tX_k$ for
+$(t,U_k)$;
+\[
+ 8X_kX_l+4\delta_{kl}\,X^{T}X\qquad\text{for }(X_k,X_l);
+\]
+and zero for every other pair.  For a symmetric matrix $A$,
+$\sum_{k,l}A_{kl}\big(8X_kX_l+4\delta_{kl}X^{T}X\big)=4X^{T}\big(2A+\tr(A)I\big)X$,
+and $A\mapsto2A+\tr(A)I$ is invertible on symmetric matrices, with
+eigenvalue $2$ on trace-free matrices and $m+2$ on scalars.  So the last
+group spans all $m(m+1)/2$ quadrics in $X$.  The four groups have disjoint
+monomial supports, and the dimension is $1+m+m+m(m+1)/2$.
+\end{proof}
+
+For $m=1,2,3,4$ this gives $4,8,13,19$, in agreement with exact computation
+of the normalized spaces at $(e_t,e_t)$.
+
+In at most five variables the dimension is bounded, and five variables
+already suffice for it to exceed $d$.
+
+\begin{proposition}[Dimension of the normalized space for $d\le5$] % Proposition 8.4, PDF page 24
+\label{prop:dim-small}
+Let $f\in\Sym^n\C^d$ be persistent, $n\ge3$.  Then $\dim\Nsp_f(B)\ge d-1$.  If $d\le5$, then
+$\dim\Nsp_f(B)\le\lfloor d^2/4\rfloor$; hence $\dim\Nsp_f(B)\in\{d-1,d\}$ for $d\le4$.  The quartic
+\[
+ f=t^3s+t^2\big(xz+\tfrac12y^2\big)+x^3y\in\Sym^4\C^5
+\]
+is persistent with $\det H_f(a,b)=288\,(a_tb_t)^5$ and $\dim\Nsp_f(B)=6$ at every admissible base.
+So $d=5$ is the smallest dimension with $\dim\Nsp_f>d$.
+\end{proposition}
+
+\begin{proof}
+By Lemma~\ref{lem:base-independent} we may take $B=(b,\ldots,b)$ with $t(b)=1$.  For $v\in\ker t$ the
+tuple $A_v=(v,b,\ldots,b)$ has $\lambda_f(A_v)=0$, and full symmetry gives
+$H_f(A_v)b=H_f(B)v$, so $N_f(A_v)b=v$.  Thus $v\mapsto N_f(A_v)$ is injective on $\ker t$, and
+$\dim\Nsp_f\ge d-1$.
+
+For $d=1$ the space is zero.  For $2\le d\le5$ take the coordinates of Theorem~\ref{thm:d-le-5}
+with the shears of Remark~\ref{rem:d-le-5-range}, so that $g$ has no affine part and its quadratic
+part has antidiagonal Hessian, and take $b=e_t$.  Then $G=H_f(B)$ is antidiagonal and invertible,
+and each generator $N_f(A)$ is strictly lower triangular with $GN_f(A)=H_f(A)-\lambda_f(A)G$
+symmetric; these two linear conditions pass to the span $\Nsp_f(B)$.  Reflection across the
+antidiagonal pairs the strictly lower triangular positions, up to nonzero scalars fixed by $G$; the
+$\lfloor d/2\rfloor$ positions on the antidiagonal are fixed.  So $\Nsp_f(B)$ lies in a space of
+dimension $\big(\binom d2+\lfloor d/2\rfloor\big)/2=\lfloor d^2/4\rfloor$.
+
+For the example, the polarized Hessian is antidiagonal-triangular as in Theorem~\ref{thm:d-le-5}
+with antidiagonal $(6,2,2,2,6)\,a_tb_t$, giving $288\,(a_tb_t)^5$.  The certificate is a multiple of
+$a_tb_t$, so $\ker P_f$ is spanned by the $e_i\otimes e_j$ with $(i,j)\neq(t,t)$, and $H_f(e_i,e_j)$ is
+the Hessian matrix of the quadric $\partial_i\partial_jf$.  By Lemma~\ref{lem:base-independent},
+$\dim\Nsp_f$ is therefore the dimension of the span of these Hessian matrices, equivalently of the
+quadrics $\partial_i\partial_jf$, $(i,j)\neq(t,t)$.  These are $3t^2$ $(t,s)$, $t^2$ $(x,z)$ and
+$(y,y)$, $2tz$ $(t,x)$, $2ty$ $(t,y)$, $2tx$ $(t,z)$, $6xy$ $(x,x)$, $3x^2$ $(x,y)$ and zero
+otherwise, spanning $\langle t^2,tx,ty,tz,xy,x^2\rangle$ of dimension six.
+\end{proof}
+
+For cubics $\dim\Nsp_f=d-1$ by the bound at the start of this section, so the
+example is also of smallest degree.  The proposition proves the observation
+\eqref{eq:dim-observation} of Section~\ref{sec:computations} for every
+persistent form with $d\le4$.
+
+\begin{remark}[Isobaric forms] % Remark 8.5, PDF page 25
+\label{rem:isobaric}
+Call $f\in\Sym^n\C^d$ isobaric of weight $d-1$ if every monomial $x^\alpha$ in it has
+$\sum_jj\alpha_j=d-1$ \cite[Definition~14]{GO25}.  Its Hessian matrix vanishes below the antidiagonal,
+with antidiagonal entries multiples of $x_0^{n-2}$, so by the argument of Theorem~\ref{thm:d-le-5} it is
+persistent whenever $\Hess f\neq0$.  For a persistent such form the certificate is a multiple of
+$\prod_ix_0(a_i)$, so by Lemma~\ref{lem:base-independent} $\dim\Nsp_f$ equals the dimension of the
+span of the $H_f(e_I)$ with $I\neq(0,\ldots,0)$ (at $B=(e_0,\ldots,e_0)$, $\Nsp_f(B)$ is spanned by the
+$G^{-1}H_f(e_I)$), and $H_f(e_I)$ is supported on the entries $(a,b)$ with
+$a+b=d-1-\mathrm{wt}(I)$.  For each weight $w\ge1$ the contribution is at most the smaller of the
+number of multisets $I$ of weight $w$ (one for $w=1$) and the number of symmetric positions with
+$a+b=d-1-w$; summing gives $\dim\Nsp_f\le1+1+1=3$ for $d=4$ and $\le1+2+1+1=5$ for $d=5$, in every
+degree.  Since $\dim\Nsp_f$ is a $\mathrm{GL}$-invariant, the persistent
+forms $t^3s+t^2xy+x^4$ ($\dim\Nsp=4$) and the quartic of Proposition~\ref{prop:dim-small}
+($\dim\Nsp=6$) are not equivalent to isobaric forms of weight $d-1$.  More generally, for every
+$n\ge4$ the form $t^{n-1}s+t^{n-2}xy+x^n$ is persistent by Theorem~\ref{thm:d-le-5} (here $g=xy+x^n$),
+and with $r=n-2$ the quadrics $\partial_If$ for $I=t^{r-1}s,\ t^{r-1}x,\ t^{r-1}y,\ x^r$ are nonzero
+multiples of $t^2$, $ty$, $tx$, $x^2$, while every other multiset $I\neq t^r$ gives a multiple of $t^2$
+or zero; so $\dim\Nsp_f=4$.  Theorem~5 of \cite{GO25} covers $d=4$ only for
+$n=3$; the remark shows that the isobaric construction \cite[Proposition~33]{GO25} does not exhaust
+persistent forms with $d=4$ once $n\ge4$.
+\end{remark}
+
+\subsection*{A sharp bound under (T)}
+Every element of $\Nsp_f(B)$ is self-adjoint for the nondegenerate symmetric form $G_f=H_f(B)$,
+since $G_fN_f(A)=H_f(A)-\lambda_f(A)G_f$ is symmetric.  Under (T) this gives a normal form for the
+pair.
+
+\begin{lemma}[Isotropic flags] % Lemma 8.6, PDF page 26
+\label{lem:isotropic-flag}
+Let $G$ be a nondegenerate symmetric bilinear form on $V=\C^d$, and let $\Nsp\subseteq\End(V)$ be a
+set of $G$-self-adjoint endomorphisms that is simultaneously strictly triangularizable.  Then $V$ has
+a basis $e_1,\ldots,e_d$ in which $G$ is antidiagonal, that is $G(e_i,e_j)=0$ unless $i+j=d+1$,
+and every element of $\Nsp$ is strictly lower triangular, that is
+$Ne_j\in\Span\{e_{j+1},\ldots,e_d\}$ for all $j$.
+\end{lemma}
+
+\begin{proof}
+We induct on $d$.  For $d\le1$ every element of $\Nsp$ is zero and any basis works.  Let $d\ge2$.
+The associative algebra generated by $\Nsp$ is nilpotent, hence so are the algebras it induces on
+invariant subspaces and on their quotients; so, as in the proof of Theorem~\ref{thm:jacobson}, the
+induced families are again simultaneously strictly triangularizable, and on a nonzero space they
+have a nonzero common kernel vector.  For a subspace $U$ write $U^\perp$ for its orthogonal with
+respect to $G$.  If $U$ is invariant under $\Nsp$, so is $U^\perp$, since $G(Nw,u)=G(w,Nu)=0$ for
+$w\in U^\perp$ and $u\in U$.
+
+\emph{An isotropic common kernel vector.}  Let $K$ be the common kernel of $\Nsp$; it is nonzero.
+If $\dim K\ge2$, the quadratic form $G(v,v)$ has a nonzero zero on any two-dimensional subspace of
+$K$, since $\C$ is algebraically closed.  If $K=\C v$ with $G(v,v)\neq0$, then $V=K\oplus K^\perp$,
+and $K^\perp$ is invariant and nonzero, so it contains a nonzero common kernel vector, which lies in
+$K\cap K^\perp=0$, a contradiction.  So $K$ contains a nonzero $e_d$ with $G(e_d,e_d)=0$.  Put
+$L=\C e_d$; then $L\subseteq L^\perp$.
+
+\emph{The image lies in $L^\perp$.}  For every $N\in\Nsp$ and $v\in V$,
+$G(Nv,e_d)=G(v,Ne_d)=0$.  So $N(V)\subseteq L^\perp$; in particular $L^\perp$ and $L$ are invariant.
+
+\emph{A hyperbolic pair.}  Choose $e_1$ with $G(e_1,e_d)=1$ and replace it by
+$e_1-\tfrac12G(e_1,e_1)e_d$, so that $G(e_1,e_1)=0$.  The plane $\Pi=\Span\{e_1,e_d\}$ is
+nondegenerate, so $V=\Pi\oplus\Pi^\perp$.  Moreover $\Pi^\perp\subseteq L^\perp$ and
+$\Pi^\perp\cap L=0$, so $L^\perp=\Pi^\perp\oplus L$, and the projection $L^\perp\to L^\perp/L$
+restricts to an isomorphism from $\Pi^\perp$ onto $L^\perp/L$ that carries $G$ to the induced form
+$\bar G(\bar v,\bar w)=G(v,w)$.  This form is well defined because $L$ is orthogonal to $L^\perp$,
+and it is nondegenerate because $G$ is nondegenerate on $\Pi^\perp$.
+
+\emph{Induction.}  The maps $\bar N$ induced on $L^\perp/L$ are $\bar G$-self-adjoint, since
+$\bar G(\bar N\bar v,\bar w)=G(Nv,w)=G(v,Nw)$, and simultaneously strictly triangularizable.  By
+induction $L^\perp/L$ has a basis $\bar e_2,\ldots,\bar e_{d-1}$ in which $\bar G$ is antidiagonal
+and every $\bar N$ is strictly lower triangular.  Let $e_j\in\Pi^\perp$ be the lift of $\bar e_j$.
+In the basis $e_1,\ldots,e_d$ the form $G$ is antidiagonal: $G(e_1,e_d)=1$,
+$G(e_1,e_1)=G(e_d,e_d)=0$, the middle vectors are orthogonal to $e_1$ and $e_d$, and
+$G(e_i,e_j)=\bar G(\bar e_i,\bar e_j)$ for $2\le i,j\le d-1$.  Every $N\in\Nsp$ is strictly lower
+triangular: $Ne_d=0$; for $2\le j\le d-1$, $Ne_j$ lies in $L^\perp=\Span\{e_2,\ldots,e_d\}$ and its
+image $\bar N\bar e_j$ in $L^\perp/L$ lies in $\Span\{\bar e_{j+1},\ldots,\bar e_{d-1}\}$, so
+$Ne_j\in\Span\{e_{j+1},\ldots,e_d\}$; and $Ne_1\in L^\perp=\Span\{e_2,\ldots,e_d\}$ because the
+image of $N$ lies in $L^\perp$.
+\end{proof}
+
+\begin{theorem}[Sharp bound under (T)] % Theorem 8.7, PDF page 27
+\label{thm:dim-bound}
+Let $f\in\Sym^n\C^d$ be persistent, $n\ge3$.  If $\Nsp_f(B)$ satisfies (T) at some admissible base
+$B$, then $\dim\Nsp_f(B')\le\lfloor d^2/4\rfloor$ at every admissible base $B'$.  In particular this
+holds for every persistent $f$ with $d\le6$.
+\end{theorem}
+
+\begin{proof}
+Let $G=H_f(B)$.  Every element of $\Nsp_f(B)$ is $G$-self-adjoint, so by
+Lemma~\ref{lem:isotropic-flag} there is a basis in which $G$ is antidiagonal, with nonzero
+antidiagonal entries $g_i=G(e_i,e_{d+1-i})$, and $\Nsp_f(B)$ lies in the space $\mathcal S$ of strictly
+lower triangular matrices $N$ with $GN$ symmetric.  Since $(GN)_{ij}=g_iN_{d+1-i,j}$, the map
+$N\mapsto GN$ is a linear isomorphism from $\mathcal S$ onto the symmetric matrices supported on the
+positions $(i,j)$ with $i+j\le d$, strictly above the antidiagonal; the inverse is $\Sigma\mapsto
+G^{-1}\Sigma$, and $G^{-1}\Sigma$ is strictly lower triangular for such $\Sigma$.  There are
+$\binom d2$ such positions, $\lfloor d/2\rfloor$ of them on the diagonal, so
+\[
+ \dim\mathcal S=\tfrac12\Big(\tbinom d2+\lfloor d/2\rfloor\Big)=\lfloor d^2/4\rfloor .
+\]
+Hence $\dim\Nsp_f(B)\le\lfloor d^2/4\rfloor$, and by Lemma~\ref{lem:base-independent} the same holds
+at every admissible base.  For $2\le d\le5$, (T) holds by Theorem~\ref{thm:d-le-5}, and for $d=6$ by
+Proposition~\ref{prop:d67}; for $d=1$, $\Nsp_f=0$.
+\end{proof}
+
+For $d\le5$ this is the bound of Proposition~\ref{prop:dim-small}, where Theorem~\ref{thm:d-le-5}
+supplies the basis of Lemma~\ref{lem:isotropic-flag} directly.  For cubics the bound $d-1$ at the
+start of this section is stronger.  The bound is attained by quartics in every dimension.  Write
+$d=2r+2+\epsilon$ with $\epsilon\in\{0,1\}$, and order the coordinates as
+\[
+ t,\ x_1,\ldots,x_r,\ [z],\ y_r,\ldots,y_1,\ s,
+\]
+where $z$ is present only for odd $d$.  For $1\le j\le r$ put $P_j=x_j\sum_{i\le j}x_i^2$, and write
+$y_{r+1}$ for $x_r$ if $d$ is even and $r\ge1$, and for $z$ if $d$ is odd.  Let
+\[
+ f_d=t^3s+t^2\Big(\sum_{i=1}^rx_iy_i+\frac\epsilon2z^2\Big)+\sum_{j=1}^ry_{j+1}P_j
+ \in\Sym^4\C^d .
+\]
+For example $f_4=t^3s+t^2x_1y_1+x_1^4$, $f_5=t^3s+t^2(x_1y_1+\tfrac12z^2)+x_1^3z$ and
+$f_6=t^3s+t^2(x_1y_1+x_2y_2)+x_1^3y_2+x_2^2(x_1^2+x_2^2)$.
+
+\begin{proposition}[Quartics attaining the bound] % Proposition 8.8, PDF page 27
+\label{prop:dim-sharp}
+For every $d\ge2$, $\nabla^2f_d$ vanishes below the antidiagonal and its antidiagonal is
+$t^2(3,1,\ldots,1,3)$.  Hence
+$\det H_{f_d}(a,b)=(-1)^{d(d-1)/2}\,9\cdot2^d\,(a_tb_t)^d$, $f_d$ is persistent, (T) holds at every
+admissible base, and $\dim\Nsp_{f_d}(B)=\lfloor d^2/4\rfloor$ at every admissible base $B$.
+\end{proposition}
+
+\begin{proof}
+\emph{Shape.}  Number the coordinates $1,\ldots,d$ in the stated order, so that $t,x_i,z,y_i,s$ have
+positions $1$, $i+1$, $r+2$, $d-i$, $d$.  An entry lies on or above the antidiagonal when the two
+positions add to at most $d+1$.  The second partials of $t^3s$ and of
+$t^2(\sum_ix_iy_i+\tfrac\epsilon2z^2)$ lie on or above the antidiagonal, and the entries on it are
+$3t^2$ for $(t,s)$, $t^2$ for $(x_i,y_i)$ and $t^2$ for $(z,z)$.  The summand $y_{j+1}P_j$ involves
+only $x_1,\ldots,x_j$ and $y_{j+1}$, and is linear in $y_{j+1}$ unless $y_{j+1}=x_r$, so its
+nonzero second partials sit at pairs of these $x$'s and at pairs $(x_i,y_{j+1})$.  Two of these
+$x$'s have positions adding to at most $2r+2\le d$, and $x_i$ with $i\le j$ and $y_{j+1}$ have
+positions adding to $d+i-j\le d$ if $j<r$, and to $i+r+3\le d$ if $y_{r+1}=z$.  So the quartic part
+contributes only strictly above the antidiagonal.  As in the proof of Theorem~\ref{thm:d-le-5},
+polarization sends $0$ to $0$ and $ct^2$ to $2c\,a_tb_t$, so $H_{f_d}(a,b)$ vanishes below the
+antidiagonal with antidiagonal $2a_tb_t(3,1,\ldots,1,3)$.  This gives the determinant, persistence
+by Proposition~\ref{prop:certified}, with certificate a multiple of $a_tb_t$, and, by the last
+paragraph of the proof of Theorem~\ref{thm:d-le-5}, that every element of $\Nsp_{f_d}(B)$ is strictly
+lower triangular at every admissible base $B$.
+
+\emph{Dimension.}  By Theorem~\ref{thm:dim-bound} it suffices to exhibit $\lfloor d^2/4\rfloor$
+linearly independent elements.  As in the proof of Proposition~\ref{prop:dim-example},
+Lemma~\ref{lem:base-independent} identifies $\Nsp_{f_d}(B)$ with the span of the quadrics
+$\partial_u\partial_vf_d$, $\{u,v\}\neq\{t,t\}$.  Let $Q=\sum_jy_{j+1}P_j$.  The partials involving
+$t$ give the $d-1$ monomials $t^2$, $tx_i$, $ty_i$ and, for odd $d$, $tz$.  Every other partial is
+$t^2$ or zero plus a second partial of $Q$, which is free of $t$.  We show that the span of the
+second partials of $Q$ contains every quadric in $x_1,\ldots,x_r$ and every $x_iy_{j+1}$ with
+$1\le i\le j\le b$, where $b=r-1+\epsilon$.
+
+\emph{Quadrics in $x$.}  If $y_{j+1}$ is not $x_r$, it occurs in $Q$ only in $y_{j+1}P_j$, and
+$\partial_{x_i}\partial_{y_{j+1}}Q=\partial_{x_i}P_j$ is $2x_ix_j$ for $i<j$ and
+$3x_j^2+\sum_{i<j}x_i^2$ for $i=j$.  If $d$ is even and $r\ge1$, $x_r$ occurs in $Q$ only in
+$x_rP_r=x_r^4+x_r^2\sum_{i<r}x_i^2$, and $\partial_{x_i}\partial_{x_r}Q$ is $4x_ix_r$ for $i<r$ and
+$12x_r^2+2\sum_{i<r}x_i^2$ for $i=r$.  By induction on $j$ these give every $x_ix_j$ with
+$i\le j\le r$.
+
+\emph{Mixed terms.}  Modulo quadrics in $x$, for $1\le i<j\le b$ one has
+$\partial_{x_i}\partial_{x_j}Q\equiv2x_iy_{j+1}$, and for $1\le j\le b$
+\[
+ \partial_{x_j}^2Q\equiv6x_jy_{j+1}+2\sum_{l=j+1}^{b}x_ly_{l+1},
+\]
+since $\partial_{x_j}^2P_l$ is $6x_j$ for $l=j$, $2x_l$ for $l>j$ and $0$ for $l<j$, and for even $d$
+the summand with $l=r$ is $2x_r^2$.  Descending induction on $j$ gives every $x_iy_{j+1}$ with
+$i\le j\le b$.
+
+The three groups consist of distinct monomials, so they are linearly independent, and they number
+\[
+ (d-1)+\frac{r(r+1)}2+\frac{b(b+1)}2=\Big\lfloor\frac{d^2}4\Big\rfloor,
+\]
+with empty groups counted as zero: for $d=2r+2$ the sum is $(r+1)^2$, and for $d=2r+3$ it is
+$(r+1)(r+2)$.
+\end{proof}
+
+The quartic $f_5$ is the quartic of Proposition~\ref{prop:dim-small}, with $x_1,z,y_1$ renamed
+$x,y,z$, and $f_4$ is the form $t^3s+t^2xy+x^4$ of Remark~\ref{rem:isobaric}.  The quartic $f_6$ has
+$\dim\Nsp=9$, one more than the quartic of Proposition~\ref{prop:dim-example}, and the family of
+Proposition~\ref{prop:family} grows like $d^2/8$, half the rate of the bound.  For $d\ge7$ and $n\ge4$
+we do not know whether every persistent form satisfies the bound; by Theorem~\ref{thm:dim-bound} it
+would follow from (T) at some admissible base.
+
+\section{Computations}\label{sec:computations}
+
+Every finite identity stated in Sections~\ref{sec:counterexample},
+\ref{sec:homaloidal}, \ref{sec:jordan} and~\ref{sec:dimension} was checked by
+exact symbolic computation over $\mathbb Q$, with symbolic slots or the specified
+specializations; no floating-point arithmetic was used.  The
+determinants of Example~\ref{ex:keller} were computed as identities of integer
+polynomials.  The general statements of Propositions~\ref{prop:padding}
+and~\ref{prop:family} were checked in the same way for $d\in\{6,7,8\}$ with
+$4\le n\le9$, and for $m\le5$, and Proposition~\ref{prop:normal-form} on eleven
+instances including coordinate changes of examples from this note and
+\cite[Theorem~5 and Example~28]{GO25}.  Two of these eleven instances are the
+quartic of Proposition~\ref{prop:dim-example}, in the coordinates given there
+and after a random integer change of coordinates with entries in
+$\{-2,\dots,2\}$.  For these two the certificate was not expanded with
+symbolic slots: $\det H_f(a,b)$ was evaluated at three random pairs of integer
+vectors with entries in $\{-3,\dots,3\}$ for each instance, skipping pairs with
+$\ell(a)\ell(b)=0$ (one of the six), and $\det H_f(a,b)/(\ell(a)\ell(b))^6$ took
+one nonzero value at the remaining pairs of each instance.
+
+The results added to Sections~\ref{sec:homaloidal}, \ref{sec:kronecker}
+and~\ref{sec:dimension} in this version were checked in the same way.  For the
+quartic of Proposition~\ref{prop:dim-small} the determinant was expanded with
+symbolic slots, and the dimension of the normalized space was computed at two
+admissible bases.  Random forms of Remark~\ref{rem:d-le-5-range}, for $d=4$
+with $3\le n\le7$ and for $d=5$ with $3\le n\le6$, after a random integer
+change of coordinates, passed the fixed-form test (on random integer tuples
+for every instance and also with symbolic slots for the first of the four
+instances at $d=4$, $n=4$), the test of condition (T) at a
+random admissible base, and the dimension test $d-1\le\dim\Nsp_f\le\lfloor d^2/4\rfloor$.  For
+$(d,n)\in\{(6,3),(6,4),(6,5),(7,3)\}$, the examples of
+Propositions~\ref{prop:jc-fails} and~\ref{prop:dim-example}, the form $f_2$ of
+Proposition~\ref{prop:family}, and random persistent forms with antitriangular
+Hessian after a random linear change of $X$ passed the tests
+$\det(I+\lambda Q^{-1}\nabla^2h)=1$ and (T) at $(e_t,\ldots,e_t)$.
+Here $Q=\nabla^2g(0)$ and $h$ is the part of $g$ of degree at least three,
+before normalizing the quadratic part.  A Gr\"obner basis computation confirms that
+$\nabla g$ is a polynomial automorphism for seven instances, among them the
+non-persistent forms of Theorem~\ref{thm:counterexample} and
+Proposition~\ref{prop:padding}.
+
+For the quartics $f_d$ of Proposition~\ref{prop:dim-sharp} with $2\le d\le18$ the following were
+checked in exact rational arithmetic: the shape of $\nabla^2f_d$ and of its antidiagonal; the
+vanishing below the antidiagonal of every polarized Hessian, read from the fourth derivative tensor
+(and, for $d\le7$, the determinant expanded with symbolic slots); strict lower triangularity of every
+normalized matrix $N_{f_d}(e_i,e_j)$, computed from the definition at $(e_t,e_t)$ and at a random
+integer admissible base; and $\dim\Nsp_{f_d}=\lfloor d^2/4\rfloor$ at both bases, by rank over
+$\mathbb Q$ and without using Lemma~\ref{lem:base-independent}.  The construction in the proof of
+Lemma~\ref{lem:isotropic-flag} was also run as an algorithm modulo a large prime, on $66$ random
+families of self-adjoint strictly lower triangular matrices disguised by a random change of basis and
+on the normalized spaces of $f_d$ for $d\le10$ at a random base in random coordinates; every output
+basis had an antidiagonal Gram matrix and a strictly lower triangular family, and a nonisotropic
+common kernel line never occurred.
+
+The earlier version of this note surveyed Jordan closure exactly on $320$
+distinct certified inputs: ten named normal forms, all $156$ certified sums of
+at most three distinct coefficient-one quartic monomials in four variables,
+$151$ quintics in four variables from a partial search, and four Kronecker
+products computed in the full product space, of dimensions $4,6,8,9$.  One named quartic also occurs in the quartic
+search and is counted once in the total.  All
+$2204$ Jordan-pair membership tests passed, six nonpersistent controls failed
+(JC), and
+\begin{equation}\label{eq:dim-observation}
+ \dim\Nsp_f\in\{d-1,d\}
+\end{equation}
+for every persistent input.  Apart from the products, all inputs had $d\le4$,
+and there was no reduction by $\mathrm{GL}$-orbits.
+Propositions~\ref{prop:jc-fails} and~\ref{prop:dim-example} show that both
+regularities fail in six variables, so the surveyed range is not
+representative.  The scripts and outputs of this survey are in the software
+record cited on the title page, which accompanies the earlier version; it does
+not contain the checks of the present version described above.
+
+\section{Questions}
+
+\begin{question} % Question 10.1, PDF page 30
+\label{q:smallest}
+For which $(n,d)$ does condition (a) of \cite[Theorem~2]{GO25} imply
+persistence?  It does for $n=3$ \cite[Corollary~4]{GO25} and for $d\le3$
+\cite[Theorem~5]{GO25}, and it does not for $n\ge4$ and $d\ge6$
+(Theorem~\ref{thm:counterexample} and Proposition~\ref{prop:padding}).  What
+happens for $d=4$ and $d=5$ when $n\ge4$?  By Theorem~\ref{thm:d-le-5}, for
+these $d$ the question is whether (a) forces homaloidality
+(Remark~\ref{rem:d-le-5-range}).
+\end{question}
+
+\begin{question} % Question 10.2, PDF page 30
+\label{q:kron-char}
+Which persistent $f$ have $f\boxt g$ persistent for every persistent $g$?
+Condition (T) at some admissible base suffices
+(Theorem~\ref{thm:factorized}); the cubic of \cite[Proposition~35]{G26} shows
+that persistence alone does not.
+\end{question}
+
+\appendix
+
+\section{Earlier proofs for factors of dimension at most four}\label{app:small-d}
+
+These two special cases of Corollary~\ref{cor:d-le-5} use only the normal forms of
+\cite[Theorem~5]{GO25} and Theorem~\ref{thm:factorized}.
+
+\begin{corollary}[One factor of dimension at most three] % Corollary A.1, PDF page 30
+\label{cor:small-d}
+Let $f\in\Sym^n\C^{d_1}$ and $g\in\Sym^n\C^{d_2}$ be persistent.  If
+$\min(d_1,d_2)\le3$, then $f\boxt g$ is persistent.
+\end{corollary}
+
+\begin{proof}
+For $d=2$ and $d=3$, \cite[Theorem~5]{GO25} gives, up to $\mathrm{GL}$,
+respectively the normal forms
+\[
+ x_0^{n-1}x_1,
+ \qquad
+ x_0^{n-1}x_2+x_0^{n-2}x_1^2.
+\]
+At the diagonal base $(e_0,\ldots,e_0)$, a direct calculation gives
+\[
+ \Nsp_{x_0^{n-1}x_1}=\C E_{21}
+\]
+and, for the ternary normal form,
+\[
+ \Nsp\subseteq
+ \Span\{E_{21}+c_nE_{32},\ E_{31}\}
+\]
+for a nonzero scalar $c_n$.  Both spaces are strictly lower triangular.
+Thus the low-dimensional factor satisfies the hypothesis of
+Theorem~\ref{thm:factorized}; symmetry of the Kronecker product in its two
+factors finishes the proof.
+\end{proof}
+
+\begin{corollary}[Cubics with one factor of dimension at most four] % Corollary A.2, PDF page 31
+
+\label{cor:cubic-d4}
+Let $f\in\Sym^3\C^{d_1}$ and $g\in\Sym^3\C^{d_2}$ be persistent.  If
+$\min(d_1,d_2)\le4$, then $f\boxt g$ is persistent.
+\end{corollary}
+
+\begin{proof}
+The cases $d\le3$ follow from Corollary~\ref{cor:small-d}.  For $d=4$,
+\cite[Theorem~5]{GO25} puts a persistent cubic, up to $\mathrm{GL}$, in the form
+\[
+ f=a x_0^2x_3+b x_0x_1x_2+c x_1^3,\qquad ab\neq0.
+\]
+Its Hessian at $e_0$ is nonsingular, and with
+$M(v)=H_f(e_0)^{-1}H_f(v)$ one computes
+\[
+ M(v)-v_0I=
+ \begin{pmatrix}
+ 0&0&0&0\\
+ v_1&0&0&0\\
+ v_2&\frac{6c}{b}v_1&0&0\\
+ v_3&\frac{b}{2a}v_2&\frac{b}{2a}v_1&0
+ \end{pmatrix}.
+\]
+Hence the normalized Hessian space is simultaneously strictly lower triangular.
+Apply Theorem~\ref{thm:factorized}.
+\end{proof}
+
+\section*{A note on process}
+Learned Response Labs is a research collaboration between the author and AI systems. This note
+originated in a reading of Gharahi's preprint \cite{G26v1}. The proofs, text and verification code were
+primarily generated by AI coding harnesses (OpenAI Codex and Anthropic Claude Code) operating
+adversarially: results were reviewed in multi-model audits, each system checking work produced by the
+other. The author designed and directed the research program. \par
+The decision to circulate this document is the author's; the mathematics itself awaits external
+verification. Accordingly, the results are offered as \emph{proof candidates pending external review},
+and no claim in this document should be treated as established until that review has occurred.
+
+\section*{Acknowledgments}
+The starting point for this note is Masoud Gharahi's work on Kronecker
+products \cite{G26} and the Hessian characterization developed with Giorgio
+Ottaviani in \cite{GO25}.  I am grateful for the clarity of those
+formulations, which make both the counterexample and the fixed form visible.
+This is a preliminary note; comments and corrections are welcome.
+
+\begin{thebibliography}{99}
+
+\bibitem{BCW82}
+H.~Bass, E.~H.~Connell and D.~Wright,
+\emph{The Jacobian conjecture: reduction of degree and formal expansion of the
+inverse},
+Bull. Amer. Math. Soc. (N.S.) \textbf{7} (1982), 287--330.
+
+\bibitem{dB09}
+M.~de~Bondt,
+\emph{Homogeneous Keller maps},
+PhD thesis, Radboud University Nijmegen, 2009.
+
+\bibitem{dB15}
+M.~de~Bondt,
+\emph{Polynomials with constant Hessian determinants in dimension three},
+J. Pure Appl. Algebra \textbf{219} (2015), no.~9, 3743--3754;
+arXiv:1203.6605v3.  Theorem numbers are cited from the arXiv version.
+
+\bibitem{CRS08}
+C.~Ciliberto, F.~Russo and A.~Simis,
+\emph{Homaloidal hypersurfaces and hypersurfaces with vanishing Hessian},
+Adv. Math. \textbf{218} (2008), 1759--1805; arXiv:math/0701596v3.
+
+\bibitem{G26}
+M.~Gharahi,
+\emph{On the Kronecker Products of Symmetric Persistent Tensors},
+arXiv:2608.11182v2, 27 August 2026.
+
+\bibitem{G26v1}
+M.~Gharahi,
+\emph{Kronecker Products of Symmetric Persistent Tensors},
+arXiv:2608.11182v1, 11 August 2026.
+
+\bibitem{GO25}
+M.~Gharahi and G.~Ottaviani,
+\emph{Symmetric Persistent Tensors and their Hessian},
+arXiv:2510.07404v1, 2025.
+
+\bibitem{GL24}
+M.~Gharahi and V.~Lysikov,
+\emph{Persistent Tensors and Multiqudit Entanglement Transformation},
+Quantum \textbf{8} (2024), 1238.
+
+\bibitem{J52}
+N.~Jacobson,
+\emph{Une g\'en\'eralisation du th\'eor\`eme d'Engel},
+C. R. Acad. Sci. Paris \textbf{234} (1952), 679--681.
+
+\bibitem{J62}
+N.~Jacobson,
+\emph{Lie Algebras},
+Interscience Tracts in Pure and Applied Mathematics, No.~10,
+Interscience Publishers, New York--London, 1962.
+
+\bibitem{Kel39}
+O.-H.~Keller,
+\emph{Ganze Cremona-Transformationen},
+Monatsh. Math. Phys. \textbf{47} (1939), 299--306.
+
+\bibitem{MY26}
+G.~Meng and L.~Yang,
+\emph{A five-variable counterexample to the Hessian conjecture, and the
+low-dimensional status of the Jacobian and Hessian conjectures},
+arXiv:2607.22198v2, 2026.
+
+\bibitem{Sh26}
+Y.~Shitov,
+\emph{Avoiding persistence in Kronecker products of tensors with GPT-5.5},
+preprint, 2026, DOI 10.13140/RG.2.2.23549.32486.
+
+\bibitem{Wang80}
+S.~S.-S.~Wang,
+\emph{A Jacobian criterion for separability},
+J. Algebra \textbf{65} (1980), 453--494.
+
+\end{thebibliography}
+
+\end{document}

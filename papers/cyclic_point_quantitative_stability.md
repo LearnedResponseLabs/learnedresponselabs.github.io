@@ -1,0 +1,19 @@
+# A Quantitative Stability Bound for the Regular Cyclic Maximizer of Plücker Participation
+
+- Question: If a plane’s determinants are spread almost as evenly as possible, must the plane be close to the most even one?
+- Proposed answer: Yes, when every ordered determinant is positive. If the plane’s participation, a measure of how evenly its determinants are spread, falls short of the maximum by a small fraction ε, the plane lies within √(Kε) of the best one, measured between orthogonal projections. K has an explicit formula in the numbers of rows and columns.
+- Exact statement: For a real k-plane C in R^n with unit Plücker vector ξ_C, let Part±(C) be the squared sum of its Plücker coordinates divided by the sum of their squares. On Gr>0(k,n) this is the participation ratio. Let E be the regular cyclic point, where the ratio is largest, and let ov(C,E) = ⟨ξ_C, ξ_E⟩², the product of the squared cosines of the principal angles. Theorem 1: for n ≥ 3 and 1 ≤ k ≤ n − 1, 1 − ov(C,E) ≤ K(1 − Part±(C)/Part(E)), with K = ½(1 + sin(kπ/n)/sin(π/n)). Theorem 2: no smaller K works, even on Gr>0(k,n). For 2 ≤ k ≤ n − 2 equality holds only at C = E. Corollary 3: if Part±(C) ≥ (1 − ε)Part(E), the orthogonal projectors of C and E differ by at most min(1, √(Kε)) in operator norm.
+- Hypotheses:
+  - C is any real k-plane in R^n, with n ≥ 3 and 1 ≤ k ≤ n − 1
+  - participation is computed in the fixed standard coordinates
+  - outside Gr>0(k,n) the signed participation of an oriented plane is used
+  - E is the regular cyclic point, the span of the first cyclic Fourier modes
+  - closeness is the squared overlap of unit Plücker vectors; the projector bound is Corollary 3
+  - uses the value of the maximum and reductions from the companion paper on the regular cyclic point
+- Limits: The constant is shown to be best only for the squared overlap, not for the projector distance in Corollary 3. The same question inside a boundary cell is not treated. The note does not claim the result is new.
+- Useful for: turning uniqueness of a maximizer into an error bound; stability of comass or Wirtinger-type inequalities; bounding the distance to a top eigenvector from a Rayleigh quotient; certifying that a numerical optimizer on the Grassmannian is near the true maximum.
+- Where: [Theorem 1, p. 2](https://learnedresponselabs.github.io/sources/papers/cyclic_point_quantitative_stability/cyclic_point_quantitative_stability.pdf#page=2), [Theorem 2, p. 2](https://learnedresponselabs.github.io/sources/papers/cyclic_point_quantitative_stability/cyclic_point_quantitative_stability.pdf#page=2), [Corollary 3, p. 2](https://learnedresponselabs.github.io/sources/papers/cyclic_point_quantitative_stability/cyclic_point_quantitative_stability.pdf#page=2), [Corollary 17, p. 10](https://learnedresponselabs.github.io/sources/papers/cyclic_point_quantitative_stability/cyclic_point_quantitative_stability.pdf#page=10).
+- Checked: Exact computer checks for every pair (k, n) with 3 ≤ n ≤ 10 agree with the statements but enter no argument; no part is formalized in Lean.
+- Status: proof candidate, external mathematical review pending.
+- Paper: [page](https://learnedresponselabs.github.io/papers/cyclic_point_quantitative_stability.html), [PDF](https://learnedresponselabs.github.io/sources/papers/cyclic_point_quantitative_stability/cyclic_point_quantitative_stability.pdf), [full text as LaTeX](https://learnedresponselabs.github.io/papers/cyclic_point_quantitative_stability.txt), DOI [10.5281/zenodo.25271114](https://doi.org/10.5281/zenodo.25271114), 2026-12-15, series The regular cyclic point.
+- Keywords: positive Grassmannian, Plücker coordinates, participation ratio, quantitative stability, spectral gap, compound matrix, principal angles, Wirtinger inequality, comass, Rayleigh quotient, skew-symmetric matrix.

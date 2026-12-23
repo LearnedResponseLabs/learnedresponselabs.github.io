@@ -1,0 +1,3083 @@
+% Cycle Correlations in the Critical Window of Luce and Mallows Permutations
+% Adam Guetz, https://doi.org/10.5281/zenodo.25310759
+% The LaTeX source of the posted version in one file. The PDF is the version to cite: https://learnedresponselabs.github.io/sources/papers/luce_critical_window/luce_critical_window.pdf
+% Status: proof candidate, external mathematical review pending.
+% Notes such as "% Theorem 1.1, PDF page 2" were added by matching this text with the PDF, so they can be cited.
+
+\documentclass[11pt]{amsart}
+
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[utf8]{inputenc}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{microtype}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{enumitem}
+\usepackage[margin=1.1in]{geometry}
+\usepackage[hidelinks]{hyperref}
+
+\setlength{\emergencystretch}{2em}
+\hypersetup{pdftitle={Cycle Correlations in the Critical Window of Luce and Mallows Permutations},pdfauthor={Adam Guetz}}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{stoppedlemma}{Lemma}
+\renewcommand{\thestoppedlemma}{\thetheorem\alph{stoppedlemma}}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{conjecture}[theorem]{Conjecture}
+\newtheorem{hypothesis}[theorem]{Hypothesis}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{remark}[theorem]{Remark}
+\newtheorem{observation}[theorem]{Observation}
+\newtheorem*{remarkun}{Remark}
+
+\numberwithin{equation}{section}
+
+\newcommand{\E}{\mathbb{E}}
+\renewcommand{\Pr}{\mathbb{P}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\PD}{\mathrm{PD}(1)}
+\newcommand{\GEM}{\mathrm{GEM}(1)}
+\newcommand{\Exp}{\mathrm{Exp}}
+\newcommand{\Var}{\operatorname{Var}}
+\newcommand{\TV}{d_{\mathrm{TV}}}
+\newcommand{\dd}{\,\mathrm{d}}
+\newcommand{\one}{\mathbf{1}}
+\newcommand{\ind}[1]{\mathbf{1}\{#1\}}
+\newcommand{\eps}{\varepsilon}
+
+\title[Cycle correlations in Luce and Mallows permutations]{Cycle Correlations in the Critical Window\\ of Luce and Mallows Permutations}
+\author{Adam Guetz}
+\thanks{Learned Response Labs; ORCID \href{https://orcid.org/0000-0003-0105-4628}{0000-0003-0105-4628}; \texttt{\href{mailto:learnedresponselabs@gmail.com}{learnedresponselabs@gmail.com}}. See ``A note on process'' for authorship and review status.}
+\date{December 19, 2026}
+
+\begin{document}
+
+\begin{abstract}
+How far does a cycle reach, and how likely is it to contain a second
+specified label? Two proof candidates give common formulas for
+Luce and Mallows permutations in the critical window. For fast-first Luce
+permutations with rates proportional to $e^{-d_n i}$, take $d_n>0$,
+$nd_n^2\to\varkappa^2\in(0,\infty)$ and $\tau=6\varkappa^2/\pi^2$.
+For non-reversed Mallows permutations with $q=e^{-\delta_n}$, take
+$\delta_n>0$, $n\delta_n^2\to\varkappa^2\in(0,\infty)$ and
+$\tau=3\varkappa^2/\pi^2$.
+For $0<y<x<1$, the cycle of $\lfloor nx\rfloor$ reaches
+$\lfloor ny\rfloor$ or below with limiting probability $e^{-2\tau(x-y)}$.
+The two labels share a cycle with half that limiting probability.
+Averaging over the labels gives $(2\tau-1+e^{-2\tau})/(4\tau^2)$
+as the limit of the expected sum of squared normalised cycle lengths.
+The Luce argument averages the eligibility of a path's head at queries
+of its own tail. The Mallows argument obtains the rate from the
+overshoot of a logistic walk and separately rules out loss of mass to dust.
+Monte Carlo comparisons suggest a common law for the ranked lengths,
+with $\tau$ divided by four (the displacement variance multiplied by four)
+for the reversed models.
+A companion paper gives a proof candidate for this law in the two non-reversed models. One statistic of ranked masses misses the Poisson
+segmentation prediction but fits a marked-arc heuristic at the largest size.
+\end{abstract}
+
+\maketitle
+
+\section{Introduction}\label{sec:intro}
+
+Take labels $\lfloor nx\rfloor$ and $\lfloor ny\rfloor$ with $0<y<x<1$.
+The cycle of the higher label can pass below the lower one without
+ever visiting it. How often does it include the lower label itself?
+For fast-first Luce and non-reversed Mallows permutations in the
+critical window, the two proof candidates below give the same answer.
+The limiting probability of sharing a cycle is half the limiting
+probability that the higher label's cycle reaches the lower one or below.
+
+Gladkich and Peled located the transition for Mallows permutations
+with $0<q<1$~\cite[abstract and Theorems~1.1 and~1.2]{GP}. The expected length
+of the cycle of a given label is of order $\min\{(1-q)^{-2},n\}$.
+When $n(1-q)^2\to\infty$ the largest cycle is $o(n)$ with high
+probability, whereas for $n(1-q)^2\to0$ the ranked lengths divided
+by $n$ converge to Poisson--Dirichlet$(1)$.
+
+What happens between these regimes? Write $q=e^{-\delta_n}$ with
+$\delta_n>0$ and $n\delta_n^2\to\varkappa^2\in(0,\infty)$, so
+$n(1-q)^2\to\varkappa^2$. For a label $b$ with $b/n\to\alpha\in(0,1)$,
+Gladkich and Peled~\cite[Section~5]{GP} suggest that the distance from
+$b$ to the maximum of its cycle, scaled by $(1-q)^2$, has a limiting
+law obtained by taking the minimum of an exponential variable and
+$\varkappa^2(1-\alpha)$. Theorem~\ref{thm:mallows-window} gives this
+form with rate $6/\pi^2$ and, by reflection, the corresponding law
+on the left. These are separate one-sided limits. The joint law and
+the constant in their microscopic-regime conjecture remain open.
+
+For Luce permutations we describe the analogous transition using
+independent exponential clocks $T_1,\dots,T_n$ of rates
+$\theta_i=e^{\beta a(i)}$. Let $\sigma(i)$ be the finishing position
+of label $i$. The finishing order has the Plackett--Luce
+law~\cite{Luce,Plackett}. With the fast labels first, $a(i)=1-i/n$,
+and with the fast labels last, $a(i)=i/n$. Write $d=\beta/n$ and
+$w=1/d$, the width of the window of labels shuffled among themselves.
+The companion paper~\cite{Cycles} shows that the normalised cycle
+lengths converge to Poisson--Dirichlet$(1)$ exactly when $nd^2\to0$,
+extending Long's universality theorem~\cite{Long}. The largest cycle
+is $o(n)$ when $nd^2\to\infty$. In the critical window
+$nd^2\to\varkappa^2\in(0,\infty)$ macroscopic cycles persist, the
+expected sum of squared normalised lengths stays below $1/2$, and
+no mass is lost to dust. For fast-first Luce and ordinary Mallows, the
+companion paper~\cite{FV} gives a proof candidate for the full limit law:
+the ranked atom masses of a time-averaged stationary Fleming--Viot process.
+That paper uses estimates from our appendix. No result from it is needed here.
+
+Write $L_1\ge L_2\ge\cdots$ for the cycle lengths, padded with zeros.
+The statistic $\Phi_n=\E\sum_j(L_j/n)^2$ is the probability that two
+independent uniform labels belong to one cycle. Put
+$\tau=6\varkappa^2/\pi^2$ for fast-first Luce and
+$\tau=3\varkappa^2/\pi^2$ for non-reversed Mallows.
+For two fixed interior positions a distance $u>0$ apart, the limiting
+probability of reaching the lower position or below is $e^{-2\tau u}$
+in either model (Corollary~\ref{cor:fast-first-survival} and
+Theorem~\ref{thm:mallows-window}). Summing the contributions from the two possible
+orders of the labels cancels the factor $1/2$. The lower position can
+vary over an interval of length $1-u$, giving
+\[
+ \Phi_n\longrightarrow h(\tau)=\int_0^1(1-u)e^{-2\tau u}\dd u
+ =\frac{2\tau-1+e^{-2\tau}}{4\tau^2}.
+\]
+
+The two arguments follow an open path until it closes.
+In Section~\ref{ss:twopoint} the fast-first Luce path can close only when
+its own tail is queried. A coupling controls the effect of observing
+its head at those times and leads to Corollary~\ref{cor:fast-first-survival}.
+In Section~\ref{ss:mallows-window} a Mallows path closes when both
+ends are chosen together. The distribution of a replacement endpoint
+leads to a stopped logistic walk.
+Section~\ref{sec:numerics} compares four models and tests predictions
+beyond the second moment. No proof uses those measurements.
+Section~\ref{sec:open} discusses what remains open.
+Appendix~\ref{app:proofs} contains the longer arguments.
+
+\section{The two-point function}\label{ss:twopoint}
+Proposition~\ref{prop:twopoint} reduces the Luce two-point function to
+survival of a cycle minimum in both arrangements. For fast labels first,
+Proposition~\ref{prop:span} gives the scale of the total open span and
+Proposition~\ref{prop:flux} isolates the averaging error for a marked path.
+Theorem~\ref{thm:tail-averaging} controls that error. Separate arguments
+give survival bounds and relate the second moment to the mass of cycles
+closing in an interval. The longer proofs are in
+Appendix subsections~\ref{app:proofs2} and~\ref{app:tail-averaging}.
+
+We keep the setting of Sections~10.2
+and~10.3 of~\cite{Cycles}: $d=d_n>0$, $nd_n^2\to\varkappa^2\in(0,\infty)$, $w=1/d$,
+$R=\lceil Kw\log w\rceil$ and $N=\lfloor w^{19/10}\rfloor$, so that $R=o(N)$
+and $N=o(n)$. For labels $a,b$ write $C_a$ for the cycle of $a$ and
+\[
+K_n(a,b)=\Pr(C_a=C_b),\qquad \Phi_n=\E\sum_j\Bigl(\frac{L_j}n\Bigr)^2 .
+\]
+With the fast labels first put $M_a=\min C_a$. With the fast labels last,
+$n=2m+\omega$, let $\varrho(i)=\max(i,n+1-i)$ be the coordinate of the vertex
+of label $i$ (\cite[Section~10.2]{Cycles}), and put
+$M^\varrho_a=\min_{i\in C_a}\varrho(i)$. We use the exposures of
+\cite[Section~10.3]{Cycles} and, from the proof of \cite[Lemma~10.6]{Cycles},
+its stopping rule~(i)--(v). A \emph{switch} is stop~(iii): the heads of the
+two marked paths are free rows allotted to the same part, and both have
+deadline at least the largest free rank of that part, so that each head is
+eligible for every remaining rank of the part and \cite[Lemma~10.2]{Cycles}
+applies.
+
+The first lemma is a technical input to the proof of
+Proposition~\ref{prop:twopoint}: a marked path rarely closes within a short
+window of cuts.
+
+\begin{lemma}[Few closures in a short window] % Lemma 2.1, PDF page 2
+\label{lem:fewclosures}
+For both arrangements, consider $H$ consecutive cuts inside the range of
+\cite[Lemma~10.5]{Cycles}, and a marked path that is open at the first of them
+(a singleton is allowed). Stop at the first failure of a count or supply
+condition of \cite[Lemma~10.5]{Cycles} and, with the fast labels last, also at the
+failures~(iv) of the proof of \cite[Lemma~10.6]{Cycles} and, at the start, if
+the secondary queries scheduled in these $H$ cuts number more than
+$\lceil H+2w\rceil$. Then the probability
+that the marked path closes in these $H$ cuts before the stop is at most
+$C(1/w+H/w^2)$. The same bound holds conditionally on any initial history
+that passes these tests.
+\end{lemma}
+
+\begin{proposition}[Two points and one minimum] % Proposition 2.2, PDF page 3
+\label{prop:twopoint}
+Let $nd_n^2\to\varkappa^2\in(0,\infty)$.
+\begin{enumerate}[label=\textup{(\alph*)}]
+\item With the fast labels first, uniformly over labels $a>b$ that satisfy the
+hypotheses of \cite[Lemma~10.6]{Cycles} with the range $[R,n-R]$ of
+\cite[Lemma~10.5]{Cycles} shrunk by $O(R)$ at each end,
+\begin{equation}\label{eq:twopoint-min}
+K_n(a,b)=\tfrac12\Pr(M_a\le b)+o(1).
+\end{equation}
+In particular this holds for $a=\lfloor nx\rfloor$, $b=\lfloor ny\rfloor$
+whenever $0<y<x<1$.
+\item With the fast labels last, uniformly over labels with
+$\varrho(a)>\varrho(b)$ whose vertices satisfy the same hypotheses,
+\begin{equation}\label{eq:twopoint-min-last}
+K_n(a,b)=\tfrac12\Pr\bigl(M^\varrho_a\le\varrho(b)\bigr)+o(1).
+\end{equation}
+\item For a uniform label $U$ independent of $\sigma$,
+\begin{equation}\label{eq:Phi-min}
+\Phi_n=\E\frac{U-M_U}n+o(1)\quad\text{(fast first)},\qquad
+\Phi_n=\E\frac{\varrho(U)-M^\varrho_U}m+o(1)\quad\text{(fast last)}.
+\end{equation}
+\end{enumerate}
+So $\Phi_n$ converges along a sequence in the window if and only if the
+corresponding expected distance to the cycle minimum does. This proposition alone
+asserts neither limit.
+\end{proposition}
+
+With the fast labels first, at cut $j$ define the total span of the open
+paths,
+\begin{equation}\label{eq:span}
+V_j=\sum_{P}\bigl(\mathrm{head}(P)-\mathrm{tail}(P)\bigr)
+=\sum_{i>j}(i-j)\ind{\sigma(i)\le j}+\sum_{i\le j}(j-i)\ind{\sigma(i)>j},
+\end{equation}
+the first sum over the open paths that are not singletons. At cut $j$, exactly
+those edges whose target rank exceeds $j$ have been revealed. The heads are
+vertices $i>j$ whose outgoing edge remains unexposed, equivalently
+$\sigma(i)\le j$; the tails are vertices $i\le j$ whose outgoing edge has been
+revealed, equivalently $\sigma(i)>j$, while their incoming edge remains
+unexposed. Subtracting the tail coordinates from the head coordinates gives
+the identity. In particular $V_j$ is observable at cut $j$. Summing the
+second form over all cuts, a label $i$ with $D_i=\sigma(i)-i$ contributes
+$(D_i^2-D_i)/2$, and $\sum_iD_i=0$; hence, for every permutation,
+$\sum_jV_j=\frac12\sum_i(\sigma(i)-i)^2$, and the same holds for the part of
+$V_j$ carried by the paths of any one cycle, since the $D_i$ also sum to zero
+over each cycle.
+
+\begin{proposition}[The span of the open paths] % Proposition 2.3, PDF page 3
+\label{prop:span}
+With the fast labels first and $nd_n^2\to\varkappa^2\in(0,\infty)$, for each
+fixed $\eps\in(0,1/2)$,
+\[
+\sup_{\eps n\le j\le(1-\eps)n}\Bigl|d^2V_j-\frac{\pi^2}{12}\Bigr|\longrightarrow0
+\qquad\text{in probability.}
+\]
+\end{proposition}
+
+The span counts the endpoints of the open paths, not their vertices. A marked
+path is selected through its own history and is not a uniform open path, so
+the proposition does not by itself give the closing rate of a marked path.
+
+Fix labels $a>b$ with the fast labels first. In the exposure, while the path
+of $a$ is open let $A_j=\mathcal A(t_j)$ be the number of candidates of the
+query of rank $j$, and let
+\begin{equation}\label{eq:closing-prob}
+q_j=\frac{\ind{\text{the tail of the path of $a$ is $j$ and its head is eligible for $j$}}}{A_j}
+\end{equation}
+be the conditional probability that this query closes it; $q_j=0$ for $j>a$.
+Let $Q=Q_{n,a,b}$ be the law obtained by sampling the initial data with their
+original law, running queries $n,n-1,\dots,a+1$ by the original conditional
+rule, and then, at each query of ranks $j=a,a-1,\dots,b+1$, choosing the owner
+by the original rule conditioned on not closing the path of $a$. If a closure
+is forced, move to an absorbing dummy state of weight zero. Thus the original
+law is preserved through the history just before query $a$, including the
+assignments needed to determine its eligible candidates and marked path.
+
+\begin{lemma}[A change of measure without closure] % Lemma 2.4, PDF page 4
+\label{lem:noclosure}
+With the fast labels first,
+\begin{equation}\label{eq:likelihood}
+\Pr(M_a\le b)=\E_Q\prod_{j=b+1}^{a}(1-q_j).
+\end{equation}
+If moreover $a/n\to x$ and $b/n\to y$ with $0<y<x<1$, then under $Q$:
+$\max_jq_j\to0$, $H_{a,b}:=\sum_{j=b+1}^aq_j$ is tight,
+$\sum_jq_j^2\to0$, and $\sup_{b\le j\le a}|d^2V_j-\pi^2/12|\to0$, all in
+probability.
+\end{lemma}
+
+\begin{hypothesis}[Averaging along a marked path] % Hypothesis 2.5, PDF page 4
+\label{hyp:averaging}
+With the fast labels first, for every $\varkappa>0$, every $0<y<x<1$ and every
+sequence with $nd_n^2\to\varkappa^2$, with $a=\lfloor nx\rfloor$ and
+$b=\lfloor ny\rfloor$,
+\[
+H_{a,b}-\sum_{j=b+1}^{a}\frac1{V_j}\longrightarrow0\qquad\text{in $Q_{n,a,b}$-probability}.
+\]
+On the event $V_j=0$, which has $Q$-probability $o(1)$ by
+Lemma~\ref{lem:noclosure}, any value may be used for $1/V_j$; $V_j$ may be taken
+just before or just after the query, since the uniform concentration of
+Lemma~\ref{lem:noclosure} covers both cuts.
+\end{hypothesis}
+
+By the last assertion of Lemma~\ref{lem:noclosure} (which rests on
+Proposition~\ref{prop:span}), under $Q$,
+\begin{equation}\label{eq:span-sum}
+\sum_{j=b+1}^{a}\frac1{V_j}\longrightarrow\frac{12}{\pi^2}\varkappa^2(x-y)=2\tau(x-y),
+\qquad\tau=\frac{6\varkappa^2}{\pi^2},
+\end{equation}
+so Hypothesis~\ref{hyp:averaging} says that the marked path closes, to first
+order, at the reciprocal of the total open span. To justify this rate one must account for the persistence and
+eligibility of endpoints and for selection through the path's history.
+
+We now reduce Hypothesis~\ref{hyp:averaging} to a single statement about the
+eligibility of the head of the marked path. Keep $a=\lfloor nx\rfloor$,
+$b=\lfloor ny\rfloor$ with $0<y<x<1$ and the law $Q=Q_{n,a,b}$. At cut $j$,
+just before the query of rank $j$, put
+\[
+\chi_j=\ind{\text{the tail of the path of $a$ is $j$}},\qquad
+\iota_j=\ind{\text{the head of the path of $a$ is eligible for $j$}},
+\]
+so that $q_j=\chi_j\iota_j/A_j$ in~\eqref{eq:closing-prob}. Every free row $i$
+is the head of exactly one open path; write $s_j(i)$ for its span, so that the
+tail of that path is $i-s_j(i)\le j$, and $s_j(i)=0$ when the path is a
+singleton. Summing over the set $\mathcal C_j$ of candidates for rank $j$, put
+\[
+\mathcal O_j=\sum_{i\in\mathcal C_j}(i-j),\qquad
+\mathcal D_j=\sum_{i\in\mathcal C_j}\bigl(j-i+s_j(i)\bigr),\qquad
+\mathcal W_j=\sum_{i\in\mathcal C_j}s_j(i),
+\]
+so that $\mathcal D_j=\mathcal W_j-\mathcal O_j$ and $0\le\mathcal W_j\le V_j$:
+$\mathcal W_j$ is the part of the total open span $V_j$ that belongs to paths
+with an eligible head.
+
+\begin{proposition}[The eligible-span flux] % Proposition 2.6, PDF page 4
+\label{prop:flux}
+With the fast labels first, $nd_n^2\to\varkappa^2\in(0,\infty)$ and $a,b$ as
+above, in $Q$-probability,
+\begin{enumerate}[label=\textup{(\alph*)}]
+\item $\displaystyle\sum_{j=b+1}^{a}\frac{\chi_j\mathcal W_j}{A_jV_j}
+\longrightarrow2\tau(x-y)$, with $\tau=6\varkappa^2/\pi^2$;
+\item $\displaystyle H_{a,b}-\sum_{j=b+1}^{a}\frac1{V_j}
+=\sum_{j=b+1}^{a}\frac{\chi_j}{A_j}\Bigl(\iota_j-\frac{\mathcal W_j}{V_j}\Bigr)+o_Q(1)$.
+\end{enumerate}
+In particular Hypothesis~\ref{hyp:averaging} holds if and only if the last sum
+tends to zero in $Q$-probability for every $\varkappa$, $x$ and $y$ and every
+sequence with $nd_n^2\to\varkappa^2$.
+\end{proposition}
+
+In part~(b) we observe the head only when its own tail is queried.
+These times depend on the exposed matching. On the regular event each
+term is $O(1/w)$, but there are $O_Q(w)$ nonzero terms, so the size
+bound alone does not give convergence to zero.
+
+\begin{theorem}[Averaging at tail queries] % Theorem 2.7, PDF page 5
+\label{thm:tail-averaging}
+With the fast labels first, let $d_n>0$, $nd_n^2\to\varkappa^2\in(0,\infty)$,
+$0<y<x<1$, $a=\lfloor nx\rfloor$ and $b=\lfloor ny\rfloor$.
+Under $Q_{n,a,b}$,
+\[
+ \sum_{j=b+1}^a\frac{\chi_j}{A_j}
+   \left(\iota_j-\frac{\mathcal W_j}{V_j}\right)
+ \longrightarrow 0
+ \qquad\text{in probability}.
+\]
+In particular Hypothesis~\ref{hyp:averaging} holds.
+\end{theorem}
+
+Appendix~\ref{app:tail-averaging} first controls the error up to closure
+under the original law (Lemma~\ref{lem:tail-stopped}). A one-way
+likelihood bound then gives the theorem under $Q$.
+Together with~\eqref{eq:span-sum}, this averaging result supplies the
+hazard limit in the next theorem.
+
+\begin{theorem}[The two-point function, conditionally] % Theorem 2.8, PDF page 5
+\label{thm:twopoint-conditional}
+With the fast labels first and $nd_n^2\to\varkappa^2\in(0,\infty)$, put
+$\tau=6\varkappa^2/\pi^2$. Suppose that for every $0<y<x<1$
+\begin{equation}\label{eq:hazard-limit}
+H_{\lfloor nx\rfloor,\lfloor ny\rfloor}\longrightarrow2\tau(x-y)
+\qquad\text{in $Q$-probability},
+\end{equation}
+which holds under Hypothesis~\ref{hyp:averaging}. Then
+\[
+\E\sum_j\Bigl(\frac{L_j}n\Bigr)^2\longrightarrow h(\tau):=\int_0^1(1-u)e^{-2\tau u}\dd u
+=\frac{2\tau-1+e^{-2\tau}}{4\tau^2}=\tfrac12\E e^{-2\tau|U-V|},
+\]
+with $U,V$ independent and uniform on $[0,1]$, and
+$K_n(\lfloor nx\rfloor,\lfloor ny\rfloor)\to\frac12e^{-2\tau|x-y|}$ for
+$x\ne y$ in $(0,1)$. The function $h$ is continuous and strictly decreasing on
+$(0,\infty)$, with $h(0+)=1/2$ and $h(\infty)=0$; moreover
+$h(\tau)=\frac12-\frac\tau3+O(\tau^2)$ as $\tau\to0$ and
+$h(\tau)=\frac1{2\tau}-\frac1{4\tau^2}+O(e^{-2\tau}/\tau^2)$ as $\tau\to\infty$.
+\end{theorem}
+
+\begin{proof}
+Under Hypothesis~\ref{hyp:averaging}, \eqref{eq:span-sum}
+gives~\eqref{eq:hazard-limit}. By Lemma~\ref{lem:noclosure},
+$\sum_jq_j^2\to0$ and $\max_jq_j\to0$ in $Q$-probability; on
+$\{\max_jq_j\le1/2\}$,
+$\bigl|\sum_j\log(1-q_j)+H_{a,b}\bigr|\le2\sum_jq_j^2$. So the product
+in~\eqref{eq:likelihood}, which lies in $[0,1]$, converges in $Q$-probability,
+and then in $Q$-mean, to $e^{-2\tau(x-y)}$. By~\eqref{eq:likelihood}
+and~\eqref{eq:twopoint-min}, $K_n(\lfloor nx\rfloor,\lfloor ny\rfloor)
+\to\frac12e^{-2\tau(x-y)}$ for $y<x$, and by symmetry for $x\ne y$. Regard
+$(x,y)\mapsto K_n(\lfloor nx\rfloor,\lfloor ny\rfloor)$ as a function on
+$[1/n,1+1/n)^2$, bounded by one; up to a set of measure $O(1/n)$ this is
+$[0,1]^2$, and the diagonal and the boundary have measure zero, so bounded
+convergence and~\cite[(2.1)]{Cycles} give
+$\Phi_n\to\frac12\int_0^1\int_0^1e^{-2\tau|x-y|}\dd x\dd y=h(\tau)$.
+
+The integral form gives continuity, $h(0+)=1/2$, $h(\infty)=0$ and
+$h'(\tau)=-2\int_0^1u(1-u)e^{-2\tau u}\dd u<0$. The expansions follow from the
+closed form.
+\end{proof}
+
+\begin{corollary}[Fast-first survival] % Corollary 2.9, PDF page 5
+\label{cor:fast-first-survival}
+Under the hypotheses of Theorem~\ref{thm:tail-averaging}, with
+$\tau=6\varkappa^2/\pi^2$,
+\[
+ \Pr(M_a\le b)\to e^{-2\tau(x-y)},\qquad
+ K_n(a,b)\to\tfrac12 e^{-2\tau(x-y)},\qquad
+ \Phi_n\to h(\tau).
+\]
+\end{corollary}
+\begin{proof}
+Theorem~\ref{thm:tail-averaging}, Proposition~\ref{prop:flux}
+and~\eqref{eq:span-sum} give~\eqref{eq:hazard-limit}. The survival
+limit follows from~\eqref{eq:likelihood} as in the proof of
+Theorem~\ref{thm:twopoint-conditional}, which gives the other two limits.
+\end{proof}
+
+For comparison, the following bounds use only the flux and geometric
+estimates together with the closure bound of \cite{Cycles}. They also
+constrain the share of span carried by eligible heads.
+
+Let $Z=G+\gamma$ as in the proof of Proposition~\ref{prop:span}, so
+that $\Pr(Z>v)=\exp(-e^{v-\gamma})$, and put
+\[
+m_+=\E Z_+=\int_0^\infty\Pr(Z>v)\dd v=E_1(e^{-\gamma}),\qquad
+e_1=\Pr(Z<0)=1-e^{-e^{-\gamma}},
+\]
+where $E_1(z)=\int_z^\infty s^{-1}e^{-s}\dd s$ is the exponential integral, and
+\[
+F(u)=\int_0^u\Pr(Z>v)\dd v,\qquad\Psi(u)=\int_0^uv\,\Pr(Z>v)\dd v\qquad(0\le u\le\infty).
+\]
+The function $F$ is continuous and strictly increasing from $0$ to
+$F(\infty)=m_+$, and $\Psi(\infty)=\frac12\E Z_+^2$. Since $\E Z=0$,
+$m_+=\E Z_-=\int_0^\infty\Pr(G\le-\gamma-u)\dd u$, and with the density
+$\phi$ of $G$,
+\begin{equation}\label{eq:heads-gap}
+m_+-e_1=\int_0^\infty\bigl[\Pr(G\le-\gamma-u)-\phi(-\gamma-u)\bigr]\dd u
+=\int_0^\infty\Pr(G_2\le-\gamma-u)\dd u>0,
+\end{equation}
+where $G_2$ is the logarithm of a gamma variable of shape two. So
+$u_*=F^{-1}(e_1)$ and $u_-=F^{-1}(m_+-e_1)$ are well defined and finite. Put
+\[
+\kappa_-=m_++\Psi(u_*),\qquad
+\kappa_+=m_++\tfrac12\E Z_+^2-\Psi(u_-),\qquad
+c_{**}=\frac{\pi^2}{6\kappa_-}.
+\]
+Numerically $m_+\approx0.49153$, $e_1\approx0.42962$, $u_*\approx1.18222$,
+$\kappa_-\approx0.69659$, $\kappa_+\approx0.78548$ and
+$c_{**}\approx2.36142$. These decimals, and those after the proposition, are
+approximations for orientation; the statements use the exact constants.
+
+\begin{proposition}[Bounds on the survival of the minimum] % Proposition 2.10, PDF page 6
+\label{prop:survival-bounds}
+With the fast labels first and $nd_n^2\to\varkappa^2\in(0,\infty)$, let
+$0<y<x<1$, $a=\lfloor nx\rfloor$, $b=\lfloor ny\rfloor$ and
+$\tau=6\varkappa^2/\pi^2$.
+\begin{enumerate}[label=\textup{(\alph*)}]
+\item For every $\eta>0$,
+$Q\bigl(\sum_{j=b+1}^a\chi_j/A_j>c_{**}\tau(x-y)+\eta\bigr)\to0$; in
+particular $Q\bigl(H_{a,b}>c_{**}\tau(x-y)+\eta\bigr)\to0$.
+\item $\displaystyle e^{-c_{**}\tau(x-y)}\le\liminf_n\Pr(M_a\le b)
+\le\limsup_n\Pr(M_a\le b)\le e^{-c_{\rm cl}\varkappa^2(x-y)}$, where
+$c_{\rm cl}>0$ is the absolute closure constant of the proof of
+\cite[Theorem~2.8]{Cycles}.
+\item $\displaystyle h(c_{**}\tau/2)\le\liminf_n\Phi_n\le\limsup_n\Phi_n
+\le h(c_{\rm cl}\varkappa^2/2)$, with $h$ as in
+Theorem~\ref{thm:twopoint-conditional}, and
+$\limsup_n\bigl(\tfrac12-\Phi_n\bigr)\le c_{**}\tau/6$.
+\item For every $\eta>0$, with $Q$-probability tending to one,
+$\dfrac{12\kappa_-}{\pi^2}-\eta\le\dfrac{\mathcal W_j}{V_j}
+\le\dfrac{12\kappa_+}{\pi^2}+\eta$ for every $b\le j\le a$.
+\end{enumerate}
+\end{proposition}
+
+Compare the exponent $2\tau(x-y)$ of Corollary~\ref{cor:fast-first-survival}
+with $c_{**}\tau(x-y)$ in the lower bound in (b). The upper bound
+in (c) on the deficit from $1/2$ has coefficient
+$c_{**}/6\approx0.39357$, compared with the limiting small-$\tau$
+coefficient $1/3$.
+
+The constant $c_{\rm cl}$ is not
+explicit. In~(d) the endpoints are approximately $0.84695$ and $0.95503$:
+the share of the open span that belongs to paths with an eligible head is
+confined to this interval, but the proposition does not show that it
+converges. With Proposition~\ref{prop:flux}(a), part~(d) also bounds
+$\sum_j\chi_j/A_j$ from below by
+$\bigl(\pi^2/(6\kappa_+)\bigr)\tau(x-y)-o_Q(1)$, and $A_j/w\to1$ uniformly
+by~\eqref{eq:cand-centring}; so the number of queries of the tail of the
+marked path, divided by $w$, lies asymptotically between
+$(\pi^2/(6\kappa_+))\tau(x-y)$ and $c_{**}\tau(x-y)$, in $Q$-probability;
+the lower coefficient is approximately $2.09418$.
+
+The proof is in Appendix~\ref{app:proofs}. Its one new ingredient is a rearrangement bound on the
+tail compensator~\eqref{eq:compensator}: every candidate at or below a cut is a singleton, and the
+candidates above it head paths with distinct tails, so the compensator is at least what it would be if
+the eligible heads were matched to the shallowest tails. The eligibility of the head of the marked
+path is not used.
+
+The window values are also constrained for either arrangement.
+
+\begin{remark}[Constraints for both arrangements] % Remark 2.11, PDF page 6
+\label{rem:twopoint-constraints}
+For either arrangement, every subsequential limit of $\Phi_n$ along
+$nd_n^2\to\varkappa^2$ lies in
+$\bigl[a\min(1,\varkappa^{-2}),\,\min\bigl(A\min(1,\varkappa^{-2}),\tfrac12-\Delta(\varkappa)\bigr)\bigr]$
+for absolute $a,A>0$ and some $\Delta(\varkappa)>0$, by Theorems~2.1
+and~2.8 of~\cite{Cycles}. These values tend to zero as $\varkappa\to\infty$, and to
+$1/2$ as $\varkappa\to0$: if $\varkappa_k\to0$ and $v_k$ is a subsequential
+value at $\varkappa_k$, choose $n_k\ge k$ and $d_k$ with
+$|n_kd_k^2-\varkappa_k^2|<1/k$ and $|\Phi_{n_k}-v_k|<1/k$; then
+$n_kd_k^2\to0$, and \cite[Theorem~2.2]{Cycles} gives $\PD$, under which the
+bounded continuous functional $\sum_jx_j^2$ has mean $1/2$. With the fast
+labels first, Proposition~\ref{prop:survival-bounds}(c) puts every
+subsequential limit in $[h(c_{**}\tau/2),\,h(c_{\rm cl}\varkappa^2/2)]$,
+with $c_{**}$ explicit. Since
+$\frac s3-\frac{s^2}6\le\frac12-h(s)\le\frac s3$ for $s\ge0$, every limit
+point of $(\frac12-\Phi_n)/\tau$, as $n\to\infty$ and then $\varkappa\to0$,
+lies in $[\pi^2c_{\rm cl}/36,\,c_{**}/6]$ by the bounds alone.
+For fast labels first, Corollary~\ref{cor:fast-first-survival} gives the
+unique limit $h(\tau)$ and
+$(1/2-h(\tau))/\tau\to1/3$ as $\tau\downarrow0$.
+Uniqueness at fixed positive $\varkappa$ remains open for fast labels last.
+\end{remark}
+
+A weaker statement than Hypothesis~\ref{hyp:averaging} suffices for the limit
+$h(\tau)$, and it can be put in a form with no marked path and no change of
+measure.
+
+\begin{lemma}[Surviving labels and closing mass] % Lemma 2.12, PDF page 7
+\label{lem:closing-mass}
+With the fast labels first, for $0\le j\le n$ let
+$N_j=\#\{a>j:M_a\le j\}$ be the number of labels above $j$ whose cycle
+reaches $j$ or below, and let $f(j)=\sum_a\Pr(M_a=j)$ be the expected number
+of labels whose cycle has minimum $j$. For every permutation,
+\begin{equation}\label{eq:surviving-recurrence}
+N_{j-1}=N_j+1-|C_j|\,\ind{M_j=j}\quad(1\le j\le n),\qquad
+\sum_{j=0}^{n-1}N_j=\sum_{a=1}^n(a-M_a).
+\end{equation}
+Fix $\tau>0$ and put $s(y)=(1-e^{-2\tau(1-y)})/(2\tau)$. Along any sequence
+$n\to\infty$ the following are equivalent:
+\begin{enumerate}[label=\textup{(\roman*)}]
+\item $\E N_{\lfloor ny\rfloor}/n\to s(y)$ for every $y\in(0,1)$;
+\item for all $0<y_1<y_2<1$,
+$\displaystyle\frac1n\sum_{\lfloor ny_1\rfloor<j\le\lfloor ny_2\rfloor}
+\Bigl(f(j)-\frac{2\tau}n\,\E N_j\Bigr)\longrightarrow0$.
+\end{enumerate}
+If $nd_n^2\to\varkappa^2$ and $\tau=6\varkappa^2/\pi^2$, then the limit
+$\Pr(M_{\lfloor nx\rfloor}\le\lfloor ny\rfloor)\to e^{-2\tau(x-y)}$ for all
+$0<y<x<1$ implies~\textup{(i)}, and~\textup{(i)} implies
+$\Phi_n\to h(\tau)$.
+\end{lemma}
+
+The proof is in Appendix~\ref{app:proofs}.
+
+\begin{corollary}[Closing mass] % Corollary 2.13, PDF page 7
+\label{cor:closing-mass}
+With the fast labels first, $nd_n^2\to\varkappa^2\in(0,\infty)$ and
+$\tau=6\varkappa^2/\pi^2$, both statements of
+Lemma~\ref{lem:closing-mass} hold.
+\end{corollary}
+\begin{proof}
+Apply the implication from survival to \textup{(i)} in
+Lemma~\ref{lem:closing-mass} to Corollary~\ref{cor:fast-first-survival},
+then use the equivalence with \textup{(ii)} in the lemma.
+\end{proof}
+
+The balance in (ii) is an average over each fixed macroscopic interval of cuts.
+It leaves the individual closing masses $f(j)$ undetermined.
+
+\section{Non-reversed Mallows permutations}\label{ss:mallows-window}
+
+Give $\sigma\in S_n$ probability proportional to $q^{\operatorname{inv}(\sigma)}$
+as in~\cite{Mallows}. Keep $K_n$ and $\Phi_n$ for this law and write
+$M_a=\min C_a$ and, locally, $D_a=\max C_a$.
+Let $\overline\nabla$ be the space of nonincreasing nonnegative sequences
+with sum at most one, with coordinatewise convergence. Missing mass is
+called dust. The proof candidate below gives the same function $h$ as
+Corollary~\ref{cor:fast-first-survival} by a different argument.
+
+\begin{theorem}[The Mallows window] % Theorem 3.1, PDF page 7
+\label{thm:mallows-window}
+Let $q=e^{-\delta_n}$, $\delta_n>0$, $n\delta_n^2\to\varkappa^2\in(0,\infty)$
+and $\tau=3\varkappa^2/\pi^2$. For each fixed $0<\eps<1/2$,
+uniformly for $\eps n\le b<a\le(1-\eps)n$,
+\begin{align*}
+ \Pr(D_b\ge a)&=e^{-2\tau(a-b)/n}+o(1),\\
+ \Pr(M_a\le b)&=e^{-2\tau(a-b)/n}+o(1),\\
+ K_n(a,b)&=\tfrac12\Pr(M_a\le b)+o(1).
+\end{align*}
+For a uniform label $U$ independent of $\sigma$,
+\[
+ \Phi_n=\E[(U-M_U)/n]+o(1)
+ \longrightarrow h(\tau)=\frac{2\tau-1+e^{-2\tau}}{4\tau^2}<\tfrac12 .
+\]
+Moreover,
+\[
+ \lim_{\eta\downarrow0}\limsup_n
+ \E\frac1n\sum_C |C|\ind{|C|\le\eta n}=0,
+\]
+where the sum is over cycles. Every subsequential distributional limit in
+$\overline\nabla$ has total mass one almost surely and differs from $\PD$.
+\end{theorem}
+
+The two-point estimate includes adjacent distinct labels. Near the diagonal
+its $o(1)$ error need not vanish at finite $n$.
+On the diagonal $K_n(a,a)=1$.
+
+For $b/n\to\alpha\in(0,1)$ this gives
+$(1-q)^2(D_b-b)\Rightarrow\min\{X,\varkappa^2(1-\alpha)\}$
+with $X$ exponential of rate $6/\pi^2$. Indeed, for $0<x<\varkappa^2(1-\alpha)$
+take $a=b+\lfloor x/(1-q)^2\rfloor+1$ and use $(1-q)/\delta_n\to1$.
+At zero take $a=b+1$, and above the truncation use $D_b\le n$.
+Reflection replaces $D_b-b$ by $b-M_b$ and $1-\alpha$ by $\alpha$.
+These limits are of the one-sided truncated form suggested in
+\cite[Section~5]{GP}, with rate $6/\pi^2$. This does not identify the
+constant in their microscopic-regime conjecture. The dependence of the
+two extremes remains open.
+
+\smallskip
+\noindent\textit{How an arc closes.}
+In the diagonal exposure of Gladkich and Peled~\cite{GP}, cut $t$
+reveals the permutation graph in $[t]^2$.
+For $t\ge b$, the cycle of $b$ reaches beyond $t$ exactly when $b$
+lies on an open path, or arc.
+At the next step the new vertex can take an incoming edge from an
+old head and send an outgoing edge to an old tail.
+Given the square, these choices are independent and either can be empty.
+Choosing both ends of the marked arc closes it.
+If just its head is chosen, the new head is the new vertex or the
+far end of the arc whose tail was chosen.
+
+\smallskip
+\noindent\textit{Replacement.}
+Write $\delta=\delta_n$ and call $\delta(t-i)$ the age of endpoint $i$.
+In the bulk, an endpoint of age $x$ is chosen with probability
+$\delta r(x)+o_{\Pr}(\delta)$, where $r(x)=(1+e^{-x})^{-1}$
+(Lemma~\ref{lem:mw-crossings}).
+For a selected head, form a measure by placing each tail's selection
+probability at $x+\delta$, where $x$ is the current age of the head
+on that tail's arc. Put the mass of the empty choice at zero.
+This measure includes the marked arc's own tail, whose contribution
+must be removed when accounting for survival.
+What law do these weights give in the limit?
+For a walk $S$ from zero with independent standard logistic increments,
+let $T$ be its first strict descent below zero.
+The answer is the law $\rho$ of $S_{T-1}$, the last position before
+descent.
+To see why, first restrict attention to short arcs near the cut.
+As the truncations grow, the local edge estimates yield the walk
+densities along the arc and a final factor for the step below zero.
+The empty choice accounts for the atom at zero, and almost sure
+descent lets the truncations be removed
+(Lemmas~\ref{lem:mw-descent} and~\ref{lem:mw-replacement}).
+
+\smallskip
+\noindent\textit{Mixing.}
+Compare the two ages with independent chains that advance by $\delta$
+unless they draw a fresh age from $\rho$, with reset probability
+$\delta r(x)$ at age $x$.
+Since $r\ge1/2$ on the half-line, a common reset couples two copies
+of a single chain on the scale of $\delta^{-1}$ steps.
+The mean time between resets, measured in units of $\delta$ per step,
+tends to the mean overshoot $\E[-S_T]=\pi/\sqrt6$.
+Its reciprocal gives the limiting stationary mean of $r$, so the
+stationary mean of the product for the independent pair tends to
+$6/\pi^2$ (Lemma~\ref{lem:mw-mixing}).
+
+\smallskip
+\noindent\textit{Survival.}
+Let $I_t$ indicate that the marked arc is open and let $X_t,Y_t$ be
+its ages, arbitrary after closure.
+The loss of survival probability in one step is
+$\delta^2\{\E[I_t r(X_t)r(Y_t)]+o(1)\}$.
+The replacement estimate controls the expected bounded Lipschitz
+distance at each deterministic bulk cut, uniformly in the cut.
+Multiplying the error by the history-dependent $I_t\le1$ preserves
+that control without conditioning on future survival.
+Once $\lfloor L/\delta\rfloor$ steps have elapsed, compare the two
+ages with the independent chains over just the last such interval.
+For fixed $L$, the errors in propagating the product test with survival
+weights sum to $o(1)$, while survival changes by only $O(L\delta)$.
+Thus mixing replaces the expectation in the loss formula by
+$(6/\pi^2)\Pr(D_b>t)$ with vanishing error as $n\to\infty$ and
+then $L\to\infty$.
+Bounding closures directly in the initial interval and iterating the
+survival recursion gives Lemma~\ref{lem:mw-survival}.
+Reflection gives the minimum law, and a separate exchange of outgoing
+edges at two nearby heads gives the factor $1/2$
+(Lemma~\ref{lem:mw-exchange}).
+
+\smallskip
+\noindent\textit{Dust.}
+Contract the open arcs at a cut, weighting each by its number
+of vertices, and trace the completed cycles from one arc to the next.
+The following lemma bounds the expected total weight of small cycles
+in this permutation.
+
+\begin{lemma}[Completion with bounded swap ratios] % Lemma 3.2, PDF page 9
+\label{lem:mw-weight}
+On permutations of a finite
+set of indices let the law have positive probabilities, with every exchange
+of two outgoing destinations changing probability by a factor at most $B\ge1$.
+Give the indices fixed nonnegative weights $w_i$ with total $W$ and write
+$w(C)$ for a cycle's weight. Then for $s>0$,
+\[
+ \E\sum_C w(C)\one_{\{w(C)\le s\}}\le 2Bs .
+\]
+\end{lemma}
+
+On cuts with $\delta m_t\le2$, where $m_t$ counts the open arcs,
+the trace has swap ratios bounded by $e^4$.
+A trace cycle weighs at most the size of its completed cycle.
+Appendix~\ref{app:mallows-window} applies the lemma at the right ends
+of short bulk intervals and separately bounds the chance that a label's
+cycle has already closed by its interval's end.
+
+\section{Numerical observations and conjectures}\label{sec:numerics}
+
+Proposition~\ref{prop:displacement} and
+Corollary~\ref{cor:empirical-variance} justify the Luce normalisation
+in Observation~\ref{obs:mallows} (see Appendix~\ref{app:proofs3}).
+The proof of Proposition~\ref{prop:span} uses $\E Z^2=\pi^2/6$.
+We distinguish the limits covered by the proof candidates from
+predictions based on simulation alone.
+
+We report descriptive Monte Carlo means over independent samples of
+the permutation. Cycle statistics within a sample are dependent.
+We give standard errors only where they were recorded.
+Write $\varkappa=\beta/\sqrt n$, so that $\varkappa^2=nd^2$.
+
+\subsection{The longest cycle across the threshold}
+With the fast labels last, the mean of $L_1/n$ at fixed $\varkappa$, over $40$
+samples at each of $n=500$, $2000$ and $8000$, ranges as follows across the
+three sizes (each entry is the range over $n$):
+\begin{center}
+\small\begin{tabular}{lcccccc}
+\toprule
+$\varkappa$ & 0.5 & 1 & 2 & 4 & 8 & 16\\
+\midrule
+$\E L_1/n$ & 0.61--0.67 & 0.56--0.63 & 0.48--0.56 & 0.28--0.35 & 0.135--0.146 & 0.044--0.060\\
+\bottomrule
+\end{tabular}
+\end{center}
+These are ranges of descriptive sample means, without a calibrated test of
+agreement across sizes. For comparison, $\E L_1/n$ under $\PD$ is about
+$0.624$.
+
+\subsection{The critical window}
+The Luce size sweep used $n=2000$, $8000$, $32\,000$ and $128\,000$ with
+$400$ samples per cell. The separate Mallows and reversed-Mallows sweep used
+$n=8000$ with $400$ samples and $n=32\,000$ with $300$ samples per cell.
+The matched four-model table below uses $n=32\,000$ and $600$ samples per
+model and parameter value. These are descriptive comparisons; no
+simultaneous test of agreement across the cells is reported.
+
+\begin{observation}[One curve in $\varkappa$]
+For Luce permutations at fixed $\varkappa$, the means of $L_1/n$, $L_2/n$,
+$\sum_j(L_j/n)^2$, the mass $\mathcal M$ in cycles longer than $n/100$ and the
+number of such cycles are descriptively similar across the four sizes.
+This comparison does not establish convergence or equality of the laws.
+\end{observation}
+
+\begin{observation}[Not $\PD$ on a fraction] % Observation 4.2, PDF page 9
+
+Write $\mathcal M=n^{-1}\sum_{j:L_j>n/100}L_j$ for the fraction of labels in
+cycles longer than $n/100$. After renormalising these cycles, the means of
+$L_1/(n\mathcal M)$ and
+$\sum_{j:L_j>n/100}(L_j/(n\mathcal M))^2$ fall below the $\PD$ values $0.624$
+and $1/2$ already where $\mathcal M\approx0.93$. This numerically argues
+against ``$\PD$ on the macroscopic part'' as a description of the window;
+it is not a proof of the limiting law.
+\end{observation}
+
+\begin{observation}[Boundaries] % Observation 4.3, PDF page 10
+
+The mean of $|C_s|/n$ is lower for labels near the ends of $[1,n]$: for
+example $0.32$ at the ends and $0.39$ in the middle, with the fast labels
+first at $\varkappa=1$.
+\end{observation}
+
+\begin{observation}[Folding] % Observation 4.4, PDF page 10
+\label{obs:folding}
+At the tested values, the reported global cycle summaries for the fast-last
+permutation at $\varkappa$ are close to those for the fast-first permutation at
+$\varkappa/2$, and the reported positional profiles suggest folding at $n/2$.
+Heuristically, the fast-last permutation is the reversal composed with a
+local shuffle. Let $s^2$ be the displacement variance and $\tau=n/s^2$, as in
+Observation~\ref{obs:mallows} below. In the folded coordinate $\min(i,n-i)$
+the domain has length $n/2$, and one effective step of the folded walk
+consists of two displacements, one to the other side and one back, so its
+variance is about $2s^2$. Hence $\tau_{\rm eff}=(n/2)/(2s^2)=\tau/4$, which,
+since $\tau$ is proportional to $\varkappa^2$, is consistent with
+$\varkappa\mapsto\varkappa/2$.
+\end{observation}
+
+The normalisation in the next observation rests on the variance of the
+displacement of a label in the bulk. For the fast-first Luce permutation it
+is the following proposition; write $D_i=\sigma(i)-i$, and
+let $\gamma$ be Euler's constant.
+
+\begin{proposition}[Displacement of a bulk label] % Proposition 4.5, PDF page 10
+\label{prop:displacement}
+Take the fast labels first, let $G=\log E$ with $E\sim\Exp(1)$, so that
+$\E G=-\gamma$ and $\Var G=\pi^2/6$, and let $G_i=\log E_i$ be the noise of
+label $i$.
+\begin{enumerate}[label=\textup{(\alph*)},leftmargin=2.2em]
+\item For all $n\ge1$, $i\in[n]$ and $d>0$,
+\begin{equation}\label{eq:displacement-L2}
+\bigl\|dD_i-(G_i+\gamma)\bigr\|_2\le\sqrt{2d}+2d+2e^{-d(n-i)/2}+2e^{-d(i-1)/2},
+\end{equation}
+where $\|X\|_2=(\E X^2)^{1/2}$.
+\item Let $d_n\to0$, and let $i_n\in[n]$ be deterministic labels with
+$d_n\min(i_n-1,n-i_n)\to\infty$. Then
+\[
+d_nD_{i_n}\Longrightarrow G+\gamma,\qquad
+d_n^2\Var(D_{i_n})\longrightarrow\frac{\pi^2}6 .
+\]
+\end{enumerate}
+\end{proposition}
+
+Part (b) needs no condition on $nd_n^2$, so it applies in the critical window
+$nd_n^2\to\lambda\in(0,\infty)$ as well; for example, labels with
+$\min(i_n,n-i_n)\ge Kd_n^{-1}\log(1/d_n)$ for a fixed $K>0$ qualify. Part (b) concerns deterministic labels
+in the bulk; the empirical variance of $\sigma(i)-i$ pooled over all labels,
+boundary labels included, follows from part (a) by averaging, in
+Corollary~\ref{cor:empirical-variance} below.
+
+Part (a) holds for every label, with no margin condition, so it also
+controls the displacement averaged over all labels, boundary labels
+included.
+
+\begin{corollary}[Empirical displacement variance] % Corollary 4.6, PDF page 10
+\label{cor:empirical-variance}
+Take the fast labels first. There is an absolute constant $C$ such that for
+all $n\ge1$ and $0<d\le1$
+\[
+\E\,\Bigl|\frac{d^2}n\sum_{i=1}^n(\sigma(i)-i)^2-\frac{\pi^2}6\Bigr|
+\le C\Bigl(\sqrt d+\frac1{nd}+\frac1{\sqrt n}\Bigr).
+\]
+In particular, if $d_n\to0$ and $nd_n\to\infty$, then
+$\frac{d_n^2}n\sum_i(\sigma(i)-i)^2\to\pi^2/6$ in $L^1$. Since
+$\sum_i(\sigma(i)-i)=0$, this is the empirical variance of the
+displacements.
+\end{corollary}
+
+\begin{observation}[Comparison at matched displacement variance] % Observation 4.7, PDF page 10
+\label{obs:mallows}
+Let $s^2$ be the variance of the displacement $\sigma(i)-i$ of a label in the
+bulk of a non-reversed model. For the fast-first Luce permutation
+$s^2d^2\to\pi^2/6$, the variance of a Gumbel variable;
+Proposition~\ref{prop:displacement} gives this for every deterministic
+label in the bulk, and Corollary~\ref{cor:empirical-variance} for the
+empirical variance over all labels, which is what was measured
+($1.639$). For the Mallows permutation~\cite{Mallows} with $q=e^{-\delta}$, $\delta>0$,
+whose cycle structure Gladkich and Peled~\cite{GP} studied, $s^2\delta^2\to\pi^2/3$, the
+variance of a logistic variable (measured: $3.28$). For a reversed model
+(fast-last Luce, reversed Mallows) we let $s^2$ be the displacement variance
+of its non-reversed counterpart with the same parameter. Where only the limit
+of $n/s^2$ matters, as in Conjecture~\ref{conj:window}, $s^2$ may be taken to
+be its limiting value, $\pi^2/(6d^2)$ for Luce and $\pi^2/(3\delta^2)$ for
+Mallows; for Luce the empirical variance of
+Corollary~\ref{cor:empirical-variance} gives the same limit. Let
+$\tau_{\rm raw}=n/s^2$, and put $s_{\rm eff}^2=s^2$ for the non-reversed
+models and $s_{\rm eff}^2=4s^2$ for the reversed ones, so that
+\[
+\tau=\frac n{s_{\rm eff}^2}=
+\begin{cases}\tau_{\rm raw}&\text{(non-reversed)},\\
+\tau_{\rm raw}/4&\text{(reversed)}.\end{cases}
+\]
+The factor four is the folding heuristic of
+Observation~\ref{obs:folding}. The table lists all four models at the same
+$\tau$, and at these matched values the
+reported means of $L_1/n$, $L_2/n$, $L_3/n$, $\sum_j(L_j/n)^2$,
+$\mathcal M$ and the number of cycles longer than $n/100$ are descriptively
+close:
+\begin{center}
+\begin{tabular}{ccccc}
+\toprule
+$\tau$ & $\E L_1/n$ (four models) & $\E\sum_j(L_j/n)^2$ & mass $>n/100$ & \# cycles $>n/100$\\
+\midrule
+0.25 & 0.570--0.581 & 0.424--0.432 & 0.957 & 6.0--6.2\\
+1 & 0.442--0.463 & 0.281--0.298 & 0.917--0.919 & 8.9--9.1\\
+2 & 0.328--0.335 & 0.183--0.188 & 0.884--0.887 & 11.5--11.8\\
+4 & 0.229--0.232 & 0.110--0.112 & 0.841--0.843 & 14.7--15.0\\
+8 & 0.142--0.148 & 0.058--0.060 & 0.774--0.778 & 18.8--19.1\\
+16 & 0.086--0.089 & 0.030--0.031 & 0.678--0.685 & 23.3--23.7\\
+\bottomrule
+\end{tabular}
+\end{center}
+Figure~\ref{fig:window} shows the same comparison, model by model, from an
+independent rerun with standard errors.
+\end{observation}
+
+For fast-first Luce and non-reversed Mallows the proof candidates in
+Corollary~\ref{cor:fast-first-survival} and Theorem~\ref{thm:mallows-window}
+explain the agreement of the second moments in the limit. They give
+no finite-size error bound for the table. The agreement of the other
+statistics and the factor four for the reversed models remain numerical.
+
+\begin{figure}[tbp]
+\centering
+\includegraphics[width=\textwidth]{figures/window_collapse.pdf}
+\caption{Monte Carlo evidence for the critical window, from an independent rerun of
+the design of the table: $n=32\,000$, $600$ independent permutations per
+model and value of $\tau$, error bars of two standard errors over
+permutations. All models are plotted at $\tau=n/s_{\rm eff}^2$, that is
+$\tau=n/s^2$ for the non-reversed models and $\tau=n/(4s^2)$ for the
+reversed ones, as in Observation~\ref{obs:mallows};
+markers are offset slightly in $\tau$ for legibility. (A) $\E L_1/n$ and
+(B) $\E H_2$, $H_2=\sum_j(L_j/n)^2$, with their $\PD$ values $0.624$ and
+$1/2$. (C) $\tau\,\E H_2=\E|C_U|/s_{\rm eff}^2$, with the line $1/2$
+discussed in Remark~\ref{rem:half}. The simultaneous limit above the
+threshold is conjectural. (D) $\E L_1/n$ for the
+fast-first Luce permutation at $n=2000$, $8000$ and $32\,000$. The rerun
+differs from the table above by Monte Carlo error, up to about three
+standard errors in a few cells. This is descriptive evidence for
+Conjecture~\ref{conj:window}, not a proof.}
+\label{fig:window}
+\end{figure}
+
+The natural space for the conjecture is the ranked subprobability simplex
+$\overline\nabla$ of \cite[Theorem~2.10]{Cycles}, with coordinatewise
+convergence, which is compact; the missing mass $1-\sum_jx_j$ would be dust.
+For both Luce arrangements \cite[Theorem~2.10]{Cycles} rules out dust.
+Theorem~\ref{thm:mallows-window} gives the same conclusion for non-reversed
+Mallows. The reversed Mallows case remains open, so the conjecture is
+stated on $\overline\nabla$.
+
+\begin{conjecture}[Universality in the critical window] % Conjecture 4.8, PDF page 11
+\label{conj:window}
+There is a one-parameter family $(\Lambda_\tau)_{\tau>0}$ of laws on
+$\overline\nabla$, with $\Lambda_\tau\to\PD$ as $\tau\to0$ and
+$\Lambda_\tau\to\delta_0$ (all dust) as $\tau\to\infty$, such that for the
+fast-first Luce and the Mallows permutations with $n/s^2\to\tau$, where
+$s^2$ is the displacement variance of Observation~\ref{obs:mallows}, the ranked
+cycle lengths divided by $n$ converge in distribution in $\overline\nabla$
+to $\Lambda_\tau$, and for the fast-last Luce and the reversed Mallows
+permutations with $n/s^2\to\tau$ they converge to $\Lambda_{\tau/4}$. For the
+fast-first Luce permutation with $\beta=\varkappa\sqrt n$, $\tau=6\varkappa^2/\pi^2$.
+\end{conjecture}
+
+Proposition~\ref{prop:twopoint} reduces the Luce second moment to
+survival of a cycle minimum in both arrangements.
+For fast-first Luce and non-reversed Mallows,
+Corollary~\ref{cor:fast-first-survival} and Theorem~\ref{thm:mallows-window}
+give the limit
+\[
+ h(\tau)=\frac{2\tau-1+e^{-2\tau}}{4\tau^2}
+ =\tfrac12\E e^{-2\tau|U-V|},
+\]
+where $U,V$ are independent uniform points in $[0,1]$.
+For fast labels last, exponential survival of the folded minimum at
+rate $2\tau_{\rm eff}$ with $\tau_{\rm eff}=\tau/4$ would give
+$h(\tau/4)$. This survival law and a two-point reduction for reversed
+Mallows remain open. The second moment does not determine the ranked law.
+
+A frozen comparison used $65\,536$ permutations in total
+across $48$ cells: all four models at $\tau\in\{0.25,1,4,16\}$ and
+$n\in\{8192,32\,768,131\,072\}$, with $2048$ samples per cell at $n=8192$
+and $1024$ per cell at each larger size. It is descriptively consistent with $h$ at
+$n=131\,072$ in all four models, while several comparisons at the smaller
+sizes show visible discrepancies, and a diagnostic of the fast-first cycle
+minimum still shows a residual of about $6\times10^{-4}$, some eight
+standard errors, at $n=131\,072$ and $\tau=16$. The formula was found after the table of
+Observation~\ref{obs:mallows} had been seen, so that table is not an
+independent test of it.
+
+\begin{remark}[Variance alone does not determine the window] % Remark 4.9, PDF page 12
+\label{rem:blocks}
+The conjecture is stated for the four models tested. Locality and matched
+displacement variance alone are not enough for such a limit. Partition $[n]$
+into consecutive blocks of width $W\asymp\sqrt n$ and take an independent
+uniform permutation inside each block. A label in a full block has
+displacement variance $(W^2-1)/12$, so $n/s^2$ stays bounded, but every cycle
+lies in one block, so $L_1\le W=o(n)$ and there are no macroscopic cycles.
+A wider universality class would need a mixing or irreducibility condition
+that excludes such barriers; identifying it is a separate problem.
+\end{remark}
+
+\begin{remark}[A pattern in the table] % Remark 4.10, PDF page 13
+\label{rem:half}
+By~\cite[(2.1)]{Cycles}, $n\,\E\sum_j(L_j/n)^2=\E|C_U|$ for a uniform
+label $U$, so with $\tau=n/s_{\rm eff}^2$ as in
+Observation~\ref{obs:mallows},
+\[
+\tau\,\E\sum_j(L_j/n)^2=\frac{\E|C_U|}{s_{\rm eff}^2}.
+\]
+From the table, this quantity is about $0.107$, $0.29$, $0.37$, $0.44$,
+$0.47$ and $0.49$ at $\tau=0.25$, $1$, $2$, $4$, $8$ and $16$; the
+independent rerun of Figure~\ref{fig:window} gives, across the four models,
+$0.105$--$0.109$, $0.28$--$0.30$, $0.37$--$0.39$, $0.43$--$0.45$,
+$0.48$--$0.49$ and $0.49$--$0.51$. For fast-first Luce and non-reversed
+Mallows the formula gives $\tau h(\tau)\to1/2$ when $n$ tends to
+infinity at fixed $\tau$ and then $\tau\to\infty$. It leaves open the
+following simultaneous limit and the shape of the distribution.
+
+\emph{The mean.} The data suggest $\E|C_U|\sim s_{\rm eff}^2/2$ when
+$n/s_{\rm eff}^2\to\infty$. For the Luce permutations this would mean
+$d^2\E|C_U|\to\pi^2/12\approx0.822$ with the fast labels first and
+$d^2\E|C_U|\to\pi^2/3$ with the fast labels last, as $d\to0$ with
+$nd^2\to\infty$: candidates for the constants in \cite[Theorem~2.1]{Cycles}. A
+direct simulation of the fast-first permutation at $nd^2=64,256,1024$ gives
+$d^2\E|C_U|$ about $0.89$ at $d=0.1$, $0.85$ at $d=0.05$ and $0.835$ at
+$d=0.03$ (standard errors $0.005$ to $0.03$), with no visible dependence on
+$nd^2$ and decreasing towards $\pi^2/12$ as $d$ decreases. This guess is
+consistent across models and values of $\tau$.
+
+\emph{The shape.} If moreover $|C_U|/s_{\rm eff}^2$ were asymptotically
+exponential with mean $1/2$, the tail rate of $d^2|C_U|$ for the fast-first
+permutation would be $12/\pi^2\approx1.22$. This guess is weaker. The
+empirical decay rate reported below is not constant: it rises
+from about $1.0$ near $x=1$ to about $1.3$--$1.5$ by $x=4$--$6$
+(Figure~\ref{fig:largest}(B)), and the moment ratios reported there fall
+below their exponential values. An exponential limit law is therefore not
+supported by these data.
+
+Both guesses concern the regime above the threshold.
+\end{remark}
+
+\cite[Corollary~2.7]{Cycles} and \cite[Theorem~2.8]{Cycles} are consistent with
+this: macroscopic cycles persist in the window, and no subsequential limit is
+$\PD$ for any $\varkappa>0$; in the table above, the means of $\sum_j(L_j/n)^2$ are
+all below the $\PD$ value $1/2$. For fast-first Luce and ordinary Mallows, the companion paper~\cite{FV} gives a proof candidate for the common limit $\Lambda_\tau$. Universality across all four models remains conjectural.
+
+\begin{observation}[A held-out segmentation comparison] % Observation 4.11, PDF page 13
+\label{obs:segmentation-test}
+Consider the following candidate law on $[0,1]$: place Poisson cuts of
+intensity $2\tau$, put an independent $\PD$ partition in each resulting
+interval, scale its masses by the interval length, and rank all masses.
+For $H_p=\sum_j(L_j/n)^p$, its predictions are
+\[
+ \E H_p=(p-1)\int_0^1u^{p-2}(1-u)e^{-2\tau u}\,du,
+ \qquad p=2,3,4.
+\]
+The second-moment formula preceded this candidate and serves as a
+control. For fast-first Luce and non-reversed Mallows the proof
+candidates also give the limiting endpoint-pair probabilities used
+below. The three-mark predictions go beyond these results. Predictions for the third and fourth moments, the
+ordered-triple ratio and two spatial three-mark probabilities were frozen
+before their first Monte Carlo measurement. The candidate can be read in two
+ways: as a spatial law, in which the cycles of each interval occupy that
+interval, or only as a law of the ranked masses. The moments $\E H_p$ depend
+only on the ranked masses, whose law both readings share; the ratio below and
+the three-mark probabilities depend on the labels and test only the spatial
+reading.
+
+The comparison used the four models of Observation~\ref{obs:mallows} at
+matched effective times $\tau\in\{1/4,1,4,16\}$, with
+$(n,M)=(8192,4096),(32768,2048),(131072,1024)$, where $M$ is the number
+of independent permutations in each cell. There were $114\,688$
+permutations in total. For the fast-first Luce and Mallows permutations,
+the natural-label ratio
+\[
+ \frac{\E\sum_C\binom{|C|}{3}}
+ {\E\sum_C\sum_{i<k,\ i,k\in C}(k-i-1)}
+\]
+was compared with $2/3$. For $(x,y,z)=(.3,.5,.7)$ and $(.2,.5,.8)$,
+the probabilities that $\lfloor nx\rfloor,\lfloor ny\rfloor,
+\lfloor nz\rfloor$ share a cycle were compared with
+$e^{-2\tau(z-x)}/3$, and the endpoint-pair probabilities with
+$e^{-2\tau(z-x)}/2$. Natural-label spatial quantities for the reversed
+models were reported descriptively, without these predictions.
+
+A scalar comparison was flagged when its deviation exceeded five Monte
+Carlo standard errors. For the ratio the standard error was the larger of
+the delta-method and paired-bootstrap estimates, using $1000$ resamples.
+Spatial flags used inclusive equal-tailed binomial probabilities, with a
+threshold of $5\cdot10^{-7}$ in either tail. A persistent miss required a
+flag at every size and a largest-size absolute deviation at least half
+the smallest-size deviation. None of the primary third-moment,
+fourth-moment, ratio or spatial three-mark comparisons met this rule.
+Seven primary comparisons and five second-moment controls were flagged,
+all at $\tau=16$ and one of the two smaller sizes. No comparison was
+flagged at $n=131072$, and no spatial comparison was flagged.
+The largest size has the fewest permutations. At fixed per-permutation
+variance, reducing the sample count from $4096$ to $1024$ doubles the
+standard error; variances and deviations from the limiting predictions
+also depend on $n$. At $\tau=16$ and $n=131072$ the ratio exceeded $2/3$ by about
+$0.7$--$0.8\%$ in the fast-first Luce and Mallows models, at $2.5$ to $2.9$ standard errors,
+and the fourth moment was below its prediction in all four models. At
+$\tau=4$ and $16$ the spatial probabilities are small, and in many cells the
+binomial rule could not have flagged a deficit.
+
+These are descriptive comparisons with limiting predictions, without a
+finite-size error bound or a familywise error claim. The absence of a
+persistent miss is not evidence that the candidate is the limit law.
+No numerical result proves or refutes a limit, and this comparison changes
+neither Conjecture~\ref{conj:window} nor any proved statement.
+\end{observation}
+
+\begin{observation}[A ranked-mass comparison] % Observation 4.12, PDF page 14
+\label{obs:fourmark}
+A later comparison used the ranked-mass statistic
+$V=\E[(H_2-h(\tau))^2]$, where $h(\tau)=(2\tau-1+e^{-2\tau})/(4\tau^2)$ is the
+limit of $\E H_2$. Given the permutation, $H_2^2$ is the probability that two
+independent pairs of uniform labels each share a cycle, so $V$ sees how
+different cycles coexist, which the power sums $\E H_p$ do not. It depends
+only on the ranked masses and so tests both readings of the candidate. Put
+\[
+ I_k=\int_{u,b\ge0,\ u+b\le1}24u(1-u-b)\,e^{-2\tau u-2k\tau b}\,du\,db .
+\]
+The candidate predicts $V=I_0/12+5I_1/24-h(\tau)^2$.
+
+We used fast-first Luce and non-reversed Mallows permutations with
+$\tau\in\{1/4,1,4,16\}$ and $n\in\{2^{13},2^{15},2^{17},2^{19}\}$,
+with the predictions and the comparison rule fixed before sampling;
+there were $638\,976$ independent permutations. At a given $\tau$ the rule
+required a discrepancy of more than five Monte Carlo standard errors at all
+four sizes, with a common sign, and a largest-size absolute deviation at least
+half the smallest-size deviation. The prediction failed this comparison at
+every $\tau$ for both models: the estimates lay $13.6$ to $58.6$ standard
+errors below it, and at the largest size the deviation was between $0.89$
+and $1.38$ times its value at the smallest.
+
+For $\tau=1,4,16$ we also measured the covariance of the fractions of
+same-cycle pairs within two windows of width $1/(64\tau)$ whose left endpoints
+are $1/(4\tau)$ apart. At $n=2^{19}$ the estimates ranged from $0.0054$ to
+$0.0065$; the narrow-window value under the candidate is
+$e^{-1/2}/24\approx0.0253$. We report the covariance descriptively, at the
+sampled width.
+
+The comparison concerns finite sizes. The comparison alone does not decide the limiting law. For these two models the proof candidate in~\cite[Section~8]{FV} excludes Poisson segmentation even for ranked masses, by the fourth power sum.
+\end{observation}
+
+\begin{remark}[A marked-arc heuristic] % Remark 4.13, PDF page 15
+\label{rem:marked-arcs}
+The following heuristic, suggested by the single-arc mixing and closing steps
+in the proof of Theorem~\ref{thm:mallows-window}, fits the data above.
+Follow finitely many marked labels across $[0,1]$, with time $2\tau$ per unit
+of distance. Each open arc of a marked cycle has a head and a tail, and each
+ordered head--tail pair among the open arcs interacts at rate one: an arc
+whose own head and tail meet closes, and two distinct arcs merge. After the
+last mark the remaining open arcs are completed uniformly. The heuristic
+gives the two-point function $e^{-2\tau(x-y)}/2$ for $0<y<x<1$, as in the proved results,
+and predicts
+\[
+ V=\frac{I_0}{12}+\frac{4I_1}{27}+\frac{13I_4}{216}-h(\tau)^2
+\]
+and narrow-window covariance $e^{-2}/24\approx0.0056$. At the largest
+size all eight model and time comparisons were within $1.7$ standard errors of
+this value of $V$, and the covariance estimates above lie near $0.0056$. For fast-first Luce and ordinary Mallows, the companion paper~\cite{FV} gives a proof candidate for this fixed-sample rule using two-endpoint mixing for Mallows and a stopped exchange for Luce.
+\end{remark}
+
+\subsection{The largest cycle above the threshold}
+\cite[Theorem~2.12]{Cycles}(a) bounds $L_1$ by $Cd^{-2}\log(nd^2)$ with
+probability tending to one, and at fixed $d$, as in the table below,
+\cite[Theorem~2.12]{Cycles}(b) gives a lower bound of the same order with a
+constant depending on $d$. The numbers concern what the theorems leave
+open: the constant, and whether the lower bound holds uniformly as $d\to0$.
+For the fast-first Luce permutation at fixed $d=0.1$ and $d=0.05$, with
+$nd^2=4,16,\dots,4096$ (so $n$ up to $1.6\cdot10^6$), and $24$ to $600$
+samples per cell:
+\begin{center}
+\begin{tabular}{lcccccc}
+\toprule
+$nd^2$ & 4 & 16 & 64 & 256 & 1024 & 4096\\
+\midrule
+$\E[L_1]\,d^2$, $d=0.1$ & 1.29 & 2.13 & 2.91 & 3.77 & 4.54 & 5.42\\
+$\E[L_1]\,d^2/\log(nd^2)$, $d=0.1$ & 0.93 & 0.77 & 0.70 & 0.68 & 0.66 & 0.65\\
+$\E[L_1]\,d^2/\log(nd^2)$, $d=0.05$ & 0.89 & 0.74 & 0.68 & 0.66 & 0.67 & 0.62\\
+\bottomrule
+\end{tabular}
+\end{center}
+Figure~\ref{fig:largest}(A) plots the last two rows of the table against
+$nd^2$, and Figure~\ref{fig:largest}(B) shows the tail of $d^2|C_U|$ from a
+separate run.
+
+\begin{figure}[tbp]
+\centering
+\includegraphics[width=\textwidth]{figures/largest_cycle.pdf}
+\caption{Monte Carlo evidence above the threshold, fast labels first. (A) The ratio
+$\E[L_1]d^2/\log(nd^2)$ from the table, at $d=0.1$ and $d=0.05$, with error
+bars of two standard errors ($24$ to $600$ permutations per point).
+\cite[Theorem~2.12]{Cycles} bounds $L_1$ above by order $d^{-2}\log(nd^2)$,
+with a constant that is not explicit, and below by order $d^{-2}$ uniformly
+and order $d^{-2}\log(nd^2)$ for $d$ bounded below. (B) The empirical
+log-survival function of $d^2|C_U|$ for $U$ uniform on the middle $80\%$ of
+labels, at $d=0.1,0.05$ and $nd^2=64,256,1024$ ($60$ to $400$ independent
+permutations per curve; bands of two standard errors over permutations,
+drawn where the lower band is positive). The dashed line has the slope
+$-12/\pi^2$ that an exponential law of mean $\pi^2/12$ would give for the
+fast labels first (Remark~\ref{rem:half}); it is a reference, not a
+result, and the data do not support an exponential law. The
+empirical decay rate is about $1.0$ near $x=1$ and steepens to about
+$1.3$--$1.5$ by $x=4$--$6$.}
+\label{fig:largest}
+\end{figure}
+For each $d$, the tail diagnostic samples $U$ uniformly from the middle
+$80\%$ of labels, averages the exceedance fractions over permutations within
+each cell, and then gives equal weight to the cells $nd^2=256,1024,4096$.
+For this pooled empirical tail $\widehat T_d(x)$,
+$-\log\widehat T_d(x)/x$ lies between $1.0$ and about $1.35$ at the tested
+values $x=0.5,1,2,3,4,6,8$, increasing with $x$. \cite[Theorem~2.11]{Cycles} gives an exponential bound,
+uniform over labels, $n$ and $d$, with unspecified constants; this
+diagnostic is descriptive evidence about the rate, and no simultaneous
+confidence statement is claimed.
+
+A second Monte Carlo run, with the same design and the same permutations,
+records the moment ratios $R_k=\E|C_U|^k/(\E|C_U|)^k$ for $U$ uniform on the
+middle $80\%$ of labels; an exponential law gives $R_2=2$, $R_3=6$ and
+$R_4=24$. With standard errors over permutations (delta method) in
+parentheses:
+\begin{center}
+\small\begin{tabular}{lcccccc}
+\toprule
+& \multicolumn{3}{c}{$d=0.1$} & \multicolumn{3}{c}{$d=0.05$}\\
+\cmidrule(lr){2-4}\cmidrule(lr){5-7}
+$nd^2$ & 64 & 256 & 1024 & 64 & 256 & 1024\\
+\midrule
+$R_2$ & 1.91 (0.01) & 1.93 (0.01) & 1.92 (0.01) & 1.94 (0.01) & 1.97 (0.01) & 1.94 (0.01)\\
+$R_3$ & 4.97 (0.11) & 5.12 (0.07) & 5.02 (0.05) & 5.09 (0.12) & 5.30 (0.10) & 5.13 (0.07)\\
+$R_4$ & 15.9 (0.8) & 17.1 (0.5) & 16.4 (0.4) & 16.4 (0.8) & 17.8 (0.8) & 16.7 (0.5)\\
+\bottomrule
+\end{tabular}
+\end{center}
+At these values of $d$ the tail of $|C_U|$ is lighter than exponential,
+consistently with the steepening decay rate. We keep the two guesses of
+Remark~\ref{rem:half} apart: the limiting mean $\E|C_U|\sim s_{\rm eff}^2/2$
+is consistent with all our data, while an exponential limit law is not
+supported by them. Whether the ratios approach their exponential values as
+$d\to0$ is open. The ratio $\E[L_1]d^2/\log(nd^2)$ in the
+table is close for the two values of $d$. The fast-last arrangement was not
+run for this table.
+
+These data bear on \cite[Conjecture~11.10]{Cycles}: a lower bound $L_1\ge ad^{-2}\log(nd^2)$ with an absolute $a>0$, with high probability, whenever $nd^2\to\infty$.
+
+\cite[Conjecture~11.10]{Cycles} concerns only the order of $L_1$. It does not
+assume any particular limit law for $|C_U|$ on the scale $d^{-2}$, and in
+particular not the exponential law of Remark~\ref{rem:half}.
+
+\section{Open problems}\label{sec:open}
+
+For the fast labels last the survival law of the folded minimum is open.
+The proof candidate for Theorem~\ref{thm:tail-averaging} uses a single
+part with one descending sequence of queries. The folded exposure has
+additional queries, so the coupling given here does not address it.
+
+For fast-first Luce and ordinary Mallows, the companion paper~\cite{FV}
+gives a proof candidate for the ranked law. The prediction of $\Lambda_{\tau/4}$ for fast-last Luce and reversed Mallows in Conjecture~\ref{conj:window} remains open.
+If Conjecture~\ref{conj:window} holds, the expected sum of squared masses
+under $\Lambda_\tau$ is $h(\tau)$ for every $\tau>0$, by continuity of
+the squared-mass functional and Theorem~\ref{thm:mallows-window}.
+
+A natural candidate description is the cycle structure of a diffusive spatial
+permutation on an interval with reflecting ends, in the spirit of the
+one-dimensional spatial random permutations studied by Fyodorov and
+Muirhead~\cite{FM} and by Drogin and Hern\'andez~\cite{DH}, whose cycles are
+expected to localise on the scale $W^2$ of the squared typical displacement,
+as cycles here live on the scale $d^{-2}$.
+
+\smallskip
+\noindent\textit{Temperature profiles.}
+How should a fixed temperature budget be spread along the labels to
+minimise the probability that two uniform labels share a cycle?
+In the constant window, the exponent in the two-point formula depends
+on the distance between the labels through $2\tau|x-y|$.
+For a bounded nonnegative Riemann-integrable local window profile
+$\tau$ on $[0,1]$, write $T(x)=\int_0^x\tau$ and fix
+$\bar\tau=T(1)>0$.
+Suppose the same formula holds with exponent determined by the budget
+between the labels, replacing $2\tau|x-y|$ by $2|T(x)-T(y)|$.
+This variable-profile extension of Hypothesis~\ref{hyp:averaging}
+is unproved.
+
+Under that assumption, averaging over the two labels would give
+\[
+ \E H_2\longrightarrow
+ \frac12\int_0^1\int_0^1 e^{-2|T(x)-T(y)|}\dd x\dd y .
+\]
+View $2T(x)$ as the position of a uniform label $x$ on the budget
+interval $[0,2\bar\tau]$. The double integral is then the energy of
+the distribution of these positions for the kernel $e^{-|a-b|}$.
+Its equilibrium measure
+$(\mathrm{Leb}+\delta_0+\delta_{2\bar\tau})/(2\bar\tau+2)$
+has constant potential on the interval.
+
+The endpoint atoms explain the shape of the predicted minimiser.
+Intervals on which the profile vanishes send all their labels to a
+single position. To realise the two atoms, take the profile zero on
+two end intervals of length $(2\bar\tau+2)^{-1}$ each and constant
+in between to supply the uniform part. Under the proposed kernel
+this would give $(2\bar\tau+2)^{-1}$, below the value $h(\bar\tau)$
+of the constant profile. If the profile must be positive everywhere,
+the predicted value is an infimum approached with small positive
+end values. Simulations at $\bar\tau=1$ and $4$, with $n$ up to
+$524288$, agree with this conditional prediction and with the gap
+to the constant profile. They are numerical evidence only.
+
+\appendix
+\section{Proofs}\label{app:proofs}
+
+\subsection{Proofs for Section~\ref{ss:twopoint}}\label{app:proofs2}
+
+\begin{proof}[Proof of Lemma~\ref{lem:fewclosures}]
+\emph{Fast labels first.} An open path has a tail, whose incoming edge is
+missing, and a head, whose outgoing edge is missing. It can close only at the
+query of the rank equal to its tail, and only by selecting its own head, which
+has conditional probability at most $1/\mathcal A(t_j)\le C/w$ before the
+stop. At every query of the tail there is, before the stop, a conditional
+probability at least $p_0/2$ of selecting a singleton $i\le j-w$
+(\cite[Lemma~10.5]{Cycles}(a), as in the proof of \cite[Lemma~10.6]{Cycles}); then the tail jumps down by at least
+$\lfloor w\rfloor$, and on any other choice that does not close the path the
+tail still moves strictly down. In $H$ cuts there are at most
+$2+H/\lfloor w\rfloor$ such jumps, counting a final jump below the window.
+Hence, as in Step~3 of the proof of \cite[Lemma~10.6]{Cycles}, the expected
+number of queries of the tail before the stop is at most $C(1+H/w)$.
+Multiplying by $C/w$ proves the bound. A singleton mark at its own query is
+covered: selecting itself is the closing choice, and the supplied singletons
+are other rows.
+
+\emph{Fast labels last.} A closure happens at a query that is deterministic
+for the marked path (a primary query at its tail or a secondary query at its
+head, as in Step~4 of the proof of \cite[Lemma~10.6]{Cycles}) and selects its
+other endpoint, with conditional probability at most $C/w$. We count such
+queries as in Step~4, with the window of $H$ cuts in place of $N+2R$. The $H$
+cuts make $H$ primary queries. Their secondary queries are made by the rows
+whose deadlines lie in a set of $H$ consecutive values, and
+by~\cite[(10.2)]{Cycles} and the active-count event of
+\cite[Lemma~10.4]{Cycles}(2) these number at most $H+2w$; the guard in the
+statement, which is observable from the initial data, makes this a
+deterministic bound before the stop, and it fails only off that event. So the
+window contains $O(H+w)$ queries, each an incidence with conditional
+probability at most $2/w$, and the expected number of incidences is
+$O(1+H/w)$. The bound of Step~4 then gives $\frac{p_0}2\E D_P\le2+O(1+H/w)$
+for the number $D_P$ of queries deterministic for the marked path before the
+stop. That count does not use that the selected endpoint belongs to a
+different marked path, so it bounds closures as well as mergers, and
+multiplying by $C/w$ proves the bound.
+\end{proof}
+
+\begin{proof}[Proof of Proposition~\ref{prop:twopoint}]
+(a) Start the exposure at cut $b+R$. Outside an event of probability $o(1)$,
+$b$ is then a singleton (Step~1 of the proof of \cite[Lemma~10.6]{Cycles}).
+Let $\mathcal F$ be the event that the path of $a$ is closed at that cut.
+Every rank above the cut has been assigned, so a cycle of $\sigma$ is closed
+in the revealed graph exactly when all its vertices exceed the cut; thus
+$\mathcal F=\{M_a>b+R\}$. On $\mathcal F$ the marks lie in different cycles.
+On $\mathcal F^c$ the two marked paths are open and distinct; run the
+stopping rule~(i)--(v) on the cuts from $b+R$ down to $b-R-N$. Mergers have
+probability $O(N/w^2+1/w)+o(1)=o(1)$ (Steps~3--4 of that proof); closures of
+either marked path have probability $O((N+R)/w^2+1/w)+o(1)=o(1)$ by
+Lemma~\ref{lem:fewclosures}; failures have probability $o(1)$; and by
+Steps~5--7 of that proof the cut $b-R-N$ is reached without another stop
+with probability $o(1)$. Hence a switch occurs with probability
+$\Pr(\mathcal F^c)+o(1)$, and not merely at most this. A switch is observable
+when it occurs, and by \cite[Lemma~10.2]{Cycles} the marks then share a cycle with
+conditional probability exactly $1/2$. On the remaining events of probability
+$o(1)$ the indicator of a common cycle is at most one. Therefore
+$K_n(a,b)=\frac12\Pr(M_a\le b+R)+o(1)$. Finally
+$\{b<M_a\le b+R\}$ is the event that the path of $a$, open at cut $b+R$,
+closes within $R$ further cuts, which has probability $O(R/w^2+1/w)+o(1)=o(1)$
+by Lemma~\ref{lem:fewclosures}. This proves~\eqref{eq:twopoint-min}.
+
+(b) Use the two-part exposure. Let $\mathcal F_j$ be the event that the path
+of $a$ is closed at cut $j$. Every revealed edge ends at a vertex of
+coordinate greater than $j$. On the displacement and deadline events of
+\cite[Lemma~10.4]{Cycles}(3)--(4),
+\begin{equation}\label{eq:folded-sandwich}
+\{M^\varrho_a>j+R\}\subseteq\mathcal F_j\subseteq\{M^\varrho_a>j\}.
+\end{equation}
+Indeed, if all coordinates of a cycle exceed $j+R$, all its primary ranks are
+above $j$ and have been revealed, and each of its secondary rows has deadline
+at most $n-j$; the middle edge cannot belong to such a cycle. The second
+inclusion holds because revealed edges end above the cut. As in (a), with
+Lemma~\ref{lem:fewclosures} discarding closures as well as the mergers of
+Step~4, a switch occurs with probability $\Pr(\mathcal F_{\varrho(b)+R}^c)+o(1)$.
+By~\eqref{eq:folded-sandwich}, replacing this survival event by
+$\{M^\varrho_a\le\varrho(b)\}$ changes it only on an event on which the cycle
+is open just above a strip of width $O(R)$ of folded minima and closes within
+$O(R)$ further cuts; by Lemma~\ref{lem:fewclosures} this has probability
+$o(1)$. This proves~\eqref{eq:twopoint-min-last}.
+
+(c) By~\cite[(2.1)]{Cycles}, $\Phi_n=n^{-2}\sum_{a,b}K_n(a,b)$. The
+diagonal contributes $1/n$. The pairs excluded in (a) or (b), pairs with equal
+coordinates, and the middle label number $o(n^2)$, and every term is at most
+one. With the fast labels first, by symmetry of $K_n$ and~\eqref{eq:twopoint-min},
+\[
+\sum_{b<a}\Pr(M_a\le b)=\E(a-M_a),
+\]
+and the factor $2$ from ordered pairs cancels the factor $\frac12$. With the
+fast labels last each coordinate below $\varrho(a)$ carries two labels, so the
+corresponding sum is $2\E(\varrho(a)-M^\varrho_a)$ up to a bounded error, and
+$n=2m+O(1)$.
+\end{proof}
+
+\begin{proof}[Proof of Proposition~\ref{prop:span}]
+We fix the units of time for the fast-first clock estimates here and in
+Appendix~\ref{app:tail-averaging}. Multiply all arrival times, including
+the second times $S_i$ and the ordered first times $t_j$, by $e^{d(n-1)}$,
+retaining their notation. Both exponential increments now have rate
+\[
+ \theta_i=e^{d(n-i)}/e^{d(n-1)}=e^{-d(i-1)} .
+\]
+Ranks and deadlines are unchanged. In these units $\log T_i$ has
+mean $d(i-1)-\gamma$.
+
+Let $G=\log E$ and $Z=G+\gamma$, so that $\E Z=0$ and $\E Z^2=\pi^2/6$
+(Proposition~\ref{prop:displacement}); $Z$ has a bounded density and both its
+tails are at most $Ce^{-|z|}$. Put $u_j=d(j-1)-\gamma$ and let $V^0_j$ be the
+sum in~\eqref{eq:span} with the event
+$\{\sigma(i)\le j\}=\{T_i\le t_j\}$ replaced by
+$\{T_i\le e^{u_j}\}$ (and its complement replaced accordingly), a sum of
+independent weighted indicators. The original rank event includes the clock
+at rank $j$; equality to a deterministic reference time has probability zero. For $i=j+r$,
+$r>0$, the indicator has probability $\Pr(Z\le-dr)$, and for $i=j-r$, $r\ge0$,
+probability $\Pr(Z>dr)$. Riemann sums give, uniformly over the bulk cuts,
+\[
+d^2\E V^0_j\longrightarrow\int_0^\infty u\bigl[\Pr(Z\le-u)+\Pr(Z>u)\bigr]\dd u
+=\tfrac12\E Z^2=\frac{\pi^2}{12};
+\]
+the parts of the sums cut off at the ends of $[n]$ vanish uniformly, since
+$\eps nd\to\infty$.
+
+\emph{Concentration.} Truncate $|i-j|$ at $R_0=\lceil K_0w\log w\rceil$ with a
+fixed $K_0>10$. Each discarded indicator has probability at most
+$Ce^{-d|i-j|}$, so by a union bound over $O(w^4)$ pairs none occurs, with
+probability $1-o(1)$. After scaling by $d^2$ the truncated summands are at
+most $Cd\log w$, with total variance at most $Cd^4\sum_{r\ge0}r^2e^{-dr}=O(d)$.
+For independent centred variables bounded by $B$ with variances summing to
+$v$, $\log\E e^{t\sum X_i}\le vt^2/(2(1-tB/3))$ for $0<t<3/B$, and exponential
+Markov with $t=u/(v+Bu/3)$ bounds a fixed deviation $u>0$ by
+$2\exp[-c/(d\log w)]$. A union over the $O(w^2)$ cuts proves the statement for
+$V^0_j$.
+
+\emph{The random rank times.} Fix $h>0$. The expected number of clocks below
+$e^{u_j+v}$ is $j+v/d+O(1)+o(w)$, uniformly for $|v|\le h$ and bulk $j$ (by the
+Riemann sums of the proof of Proposition~\ref{prop:displacement}), and its
+variance is $O(w)$. The inequality above and a union over cuts give
+$\max_j|\log t_j-u_j|\le h$ with probability tending to one. On this event
+$|V_j-V^0_j|$ is at most the sum of $|i-j|$ over the labels whose log clock
+lies in $[u_j-h,u_j+h]$. After scaling by $d^2$, its mean tends uniformly to
+$\int_\R|u|\Pr(|Z+u|\le h)\dd u\le2h\E|Z|+h^2$, and it concentrates by the
+same truncation. Letting $h\downarrow0$ after $n\to\infty$ proves the claim.
+\end{proof}
+
+\begin{proof}[Proof of Lemma~\ref{lem:noclosure}]
+For a history in which the path of $a$ does not close, its original
+probability is its $Q$-probability times the product of the conditional
+probabilities $1-q_j$ of not closing, given the same initial data. Summing
+this finite identity over histories gives~\eqref{eq:likelihood}; a forced
+closure contributes zero. The identity also holds for a stopped history, with
+the product truncated at the stop.
+
+For the second part, stop at the first observable failure of a count or
+supply condition of \cite[Lemma~10.5]{Cycles}; these failures have original
+probability $o(1)$. Forbidding the closure at a query of the tail removes none
+of the singletons supplied by \cite[Lemma~10.5]{Cycles}(a): the excluded head is
+above the cut or is the singleton mark itself. So under $Q$ a jump of at least
+$\lfloor w\rfloor$ still has conditional probability at least $p_0/2$, and there
+are at most $K_w=2+(a-b)/\lfloor w\rfloor=O(w)$ such jumps. If $J$ is the
+number of queries of the tail before the stop or the end, comparison with
+Bernoulli trials gives $Q(J\ge r)\le\Pr(\mathrm{Bin}(r-1,p_0/2)\le K_w)$, so
+$Q(J>Bw)\le e^{-cw}$ for a large $B$ depending on $\varkappa$. Before the stop
+each nonzero $q_j$ is at most $C/w$, so on $\{J\le Bw\}$ the truncated product
+in~\eqref{eq:likelihood} is at least $e^{-2CB}$ for large $w$. The truncated
+form of~\eqref{eq:likelihood} then gives
+\[
+Q(\text{an observable failure before the end})\le e^{2CB}\Pr(\text{an observable failure})+e^{-cw}=o(1).
+\]
+A forced closure cannot occur while the count conditions hold, so the dummy
+state also has $Q$-probability $o(1)$. Before the query of rank $a$ the laws
+$Q$ and $\Pr$ agree, and the failure of the conclusion of
+Proposition~\ref{prop:span} on $[b,a]$ is observable with original probability
+$o(1)$; adding it to the stops gives the last assertion. On the event
+$\{J\le Bw\}$ we have $q_j\le C/w$, $H_{a,b}\le CB$ and
+$\sum_jq_j^2\le C^2B/w$, which proves the rest.
+\end{proof}
+
+\begin{proof}[Proof of Proposition~\ref{prop:flux}]
+We use the event $\{V_j=0\}$ and the dummy state only through the fact that
+they have $Q$-probability $o(1)$ (Lemma~\ref{lem:noclosure}); any convention
+for $1/V_j$ and $1/(A_j-\iota_j)$ off the regular event below may be used.
+
+\emph{Step 1: a one-way transfer.} Complete a history of $Q$ below cut $b$ by
+the original conditional rule, so that $Q$ becomes a law on the initial data
+and a full permutation. Let $L=\prod_{j=b+1}^a(1-q_j)$, with $L=0$ at the
+dummy state. Multiplying the finite transition probabilities, exactly as in
+the proof of~\eqref{eq:likelihood}, gives
+$\E_Q[\mathbf 1_FL]=\Pr(F\cap\{M_a\le b\})\le\Pr(F)$ for every event $F$. On
+$\{\max_jq_j\le1/2\}$ we have $L\ge e^{-2H_{a,b}}$, and by
+Lemma~\ref{lem:noclosure} $\max_jq_j\to0$ and $H_{a,b}$ is tight under $Q$, so
+$\lim_{\delta\downarrow0}\limsup_nQ(L<\delta)=0$. Since
+$Q(F)\le\delta^{-1}\Pr(F)+Q(L<\delta)$, it follows that
+\begin{equation}\label{eq:one-way}
+\Pr(F_n)\to0\quad\Longrightarrow\quad Q(F_n)\to0
+\end{equation}
+for every sequence of events $F_n$. This is one-way contiguity; it rests on
+Lemma~\ref{lem:noclosure}, which was proved directly.
+
+By \cite[Lemma~10.4]{Cycles}(2) and~(3), with $\nu(i)=i$, and
+by~\eqref{eq:one-way}, with $Q$-probability $1-o(1)$ the following hold at
+every cut $j\in[b,a]$: $\frac{19}{20}w\le A_j\le\frac{21}{20}w$; every tail of
+a nonsingleton is at least $j-R/20$ (its outgoing edge goes to a rank above
+$j$) and every head is at most $j+R/20$; every eligible singleton is at least
+$j-R/20$. These conditions are observable at the cut. Stop before the first
+query at which one fails; the stop is reached with $Q$-probability $o(1)$.
+Finally let $J=\sum_{j=b+1}^a\chi_j$ be the number of queries of the tail; by
+the proof of Lemma~\ref{lem:noclosure}, $Q(J>Bw)\to0$ for a large $B$.
+
+\emph{Step 2: centring of the candidates.} We show that for each fixed
+$\eps\in(0,1/2)$, under the original law,
+\begin{equation}\label{eq:cand-centring}
+\sup_{\eps n\le j\le(1-\eps)n}\Bigl|\frac{A_j}w-1\Bigr|\to0,
+\qquad
+\sup_{\eps n\le j\le(1-\eps)n}\frac{|\mathcal O_j|}{w^2}\to0
+\end{equation}
+in probability, and hence, by~\eqref{eq:one-way}, under $Q$ on $[b,a]$. These
+statements concern the positions of the candidate rows, not the tails of their
+paths. Under the original law the candidates at cut $j$ are the labels with
+$T_i\le t_j<S_i$. Put $u_j=d(j-1)-\gamma$ and replace $t_j$ by $e^{u_j}$. For
+$i=j+r$ the events $\{T_i\le e^{u_j}<S_i\}$ are independent, with
+probability $z\,e^{-z}=\phi(\log z)$, where $z=\theta_ie^{u_j}=e^{-\gamma-dr}$
+and $\phi(v)=e^ve^{-e^v}$ is the density of $G=\log E$. Riemann sums give,
+uniformly over the bulk cuts,
+\[
+d\,\E A^0_j\to\int_\R\phi(-\gamma-u)\dd u=1,\qquad
+d^2\,\E\mathcal O^0_j\to\int_\R u\,\phi(-\gamma-u)\dd u=-\gamma-\E G=0,
+\]
+where the superscript marks the reference time; the boundary terms vanish
+uniformly since $\eps nd\to\infty$. Concentration is proved as in the proof
+of Proposition~\ref{prop:span}. Truncate $|i-j|$ at $R_0=\lceil K_0w\log
+w\rceil$, with $K_0$ fixed so that $cK_0>4$ for the constant $c$ of the
+following bound: a discarded candidate has probability at most
+$Ce^{-c\,d|i-j|}\le Cw^{-cK_0}$, and a union over the $O(w^4)$ pairs of a
+label and a cut shows that none occurs, with probability $1-o(1)$. After scaling by $d^2$ the truncated summands of
+$\mathcal O^0_j$ are at most $Cd\log w$ and their variances sum to at most
+$Cd^4\sum_rr^2e^{-cd|r|}=O(d)$; the summands of $dA^0_j$ are at most $d$, with
+variances summing to $O(d)$. The Bernstein bound in the proof of
+Proposition~\ref{prop:span} and a union over the $O(w^2)$ cuts give uniform
+concentration of both. To restore $t_j$, fix $h>0$; by the proof of
+Proposition~\ref{prop:span}, $\max_j|\log t_j-u_j|\le h$ with probability
+tending to one. On this event $|\mathcal O_j-\mathcal O^0_j|$ is at most the
+sum of $|i-j|$ over the labels with $\log T_i$ or $\log S_i$ in
+$[u_j-h,u_j+h]$, and $|A_j-A^0_j|$ is at most their number. Here
+$\log(\theta_iT_i)=G$ and $\log(\theta_iS_i)=G_2$, the logarithm of a gamma
+variable of shape two; both have finite first absolute moment and tails at
+most $Ce^{-c|v|}$. After scaling, the means of these bounds tend to at most
+$\sum_{Z\in\{G,G_2\}}\int_\R|u|\Pr(|Z+\gamma+u|\le h)\dd u
+\le\sum_Z(2h\E|Z+\gamma|+h^2)$ and $4h$ respectively, and they concentrate by
+the same truncation, since the contributions of distinct labels are
+independent. Letting $h\downarrow0$ after $n\to\infty$
+proves~\eqref{eq:cand-centring}.
+
+\emph{Step 3: the tail compensator.} We show that under $Q$
+\begin{equation}\label{eq:compensator}
+\frac1n\sum_{j=b+1}^a\frac{\chi_j\mathcal D_j}{A_j-\iota_j}\longrightarrow x-y .
+\end{equation}
+Let $X_j\ge0$ be the decrease of the tail of the path of $a$ at the query of
+rank $j$. The query attaches the path whose head is the selected row $i$ in
+front of the path whose tail is $j$. If $\chi_j=0$ this leaves the tail of the
+path of $a$ unchanged, so $X_j=0$. If $\chi_j=1$, the selected row is under $Q$
+uniform among the candidates other than the head of the path of $a$, whose
+term in $\mathcal D_j$ is $j-j=0$ when it is eligible; the new tail is
+$i-s_j(i)$, so $X_j=j-i+s_j(i)$. Hence, given the history before the query,
+\[
+\E_Q[X_j\mid\mathcal F_j]=\frac{\chi_j\mathcal D_j}{A_j-\iota_j}.
+\]
+Before the stop of Step~1 every possible decrement is at most $R/20$. Stop
+both sides at that stop, and let $M=\sum_j(X_j-\E_Q[X_j\mid\mathcal F_j])$.
+Then
+\[
+\E_QM^2\le\sum_j\E_QX_j^2\le\frac R{20}\,\E_Q\sum_jX_j\le Rn=o(n^2),
+\]
+since the tail decreases and stays in $[1,n]$. At cut $a$ the tail of the
+path of $a$ is $a$, because the rank $a$ is unassigned. At cut $b$ the path of
+$a$ is open under $Q$ outside the dummy state and contains $a>b$, so it is not
+a singleton, and before the stop its tail lies in $[b-R/20,b]$. So
+$\sum_jX_j=a-b+O(R)$ with $Q$-probability $1-o(1)$, and $R=o(n)$
+gives~\eqref{eq:compensator}.
+
+\emph{Step 4: the flux.} By the last assertion of Lemma~\ref{lem:noclosure},
+$d^2V_j\to\pi^2/12$ uniformly on $[b,a]$ under $Q$. The terms
+of~\eqref{eq:compensator} are nonnegative, and $n/w^2=nd^2\to\varkappa^2$, so
+\[
+\sum_{j=b+1}^a\frac{\chi_j\mathcal D_j}{(A_j-\iota_j)V_j}
+\longrightarrow\frac{12\varkappa^2}{\pi^2}(x-y)=2\tau(x-y).
+\]
+Write $\mathcal D_j=\mathcal W_j-\mathcal O_j$. On the regular event and
+$\{J\le Bw\}$, by~\eqref{eq:cand-centring},
+\[
+\Bigl|\sum_{j}\frac{\chi_j\mathcal O_j}{(A_j-\iota_j)V_j}\Bigr|
+\le C\,J\,\frac{\sup_{b\le j\le a}|\mathcal O_j|}{w^3}=o_Q(1),
+\]
+and since $0\le\mathcal W_j\le V_j$, replacing $A_j-\iota_j$ by $A_j$ in the
+remaining terms changes the sum by at most $CJ/w^2=o_Q(1)$. This proves~(a).
+For~(b), $H_{a,b}=\sum_j\chi_j\iota_j/A_j$, while $\sum_j1/V_j\to2\tau(x-y)$
+in $Q$-probability (the display after Hypothesis~\ref{hyp:averaging}); by~(a)
+it differs from $\sum_j\chi_j\mathcal W_j/(A_jV_j)$ by $o_Q(1)$. Subtracting
+gives~(b), and the final assertion follows.
+\end{proof}
+
+\begin{proof}[Proof of Proposition~\ref{prop:survival-bounds}]
+We use the notation of Proposition~\ref{prop:flux} and the regular event of
+Step~1 of its proof.
+
+\emph{Step 1: a rearrangement inequality.} Fix a cut $j$. A candidate
+$i\le j$ is a singleton: it is a free row, so its outgoing edge is unexposed,
+and its incoming edge has target rank $i\le j$, so it is unexposed as well.
+Its term in $\mathcal D_j$ is $j-i$ and its term in $\mathcal W_j$ is zero. A
+candidate $i>j$ is the head of an open path that is not a singleton, because
+its incoming edge is revealed. The tail $t(i)$ of that path satisfies
+$t(i)\le j$ and $\sigma(t(i))>j$; the term of $i$ in $\mathcal D_j$ is the
+\emph{depth} $j-t(i)\ge0$ of this tail, and its term in $\mathcal W_j$ is
+$(i-j)+(j-t(i))$. Distinct heads have distinct tails. Let $\mathcal E_j$ be
+the number of candidates above the cut, and put
+\[
+\mathcal O^-_j=\sum_{i\in\mathcal C_j}(j-i)_+,\qquad
+\mathcal O^+_j=\sum_{i\in\mathcal C_j}(i-j)_+ .
+\]
+List the depths $j-t$ of all the tails of nonsingletons at the cut, that is,
+of the $t\le j$ with $\sigma(t)>j$; there are $\mathcal N_j\ge\mathcal E_j$ of
+them, as many as there are heads above the cut. Let $\mathcal S_j$ be the sum
+of the $\mathcal E_j$ smallest depths and $\mathcal S'_j$ the sum of the
+$\mathcal E_j$ largest. The depths of the tails $t(i)$, $i\in\mathcal C_j$,
+$i>j$, are $\mathcal E_j$ distinct entries of this list, so at every cut
+\begin{equation}\label{eq:rearrangement}
+\mathcal D_j\ge\mathcal O^-_j+\mathcal S_j\ge0,\qquad
+\mathcal O^+_j+\mathcal S_j\le\mathcal W_j\le\mathcal O^+_j+\mathcal S'_j .
+\end{equation}
+Which heads are matched to which tails is not used.
+
+\emph{Step 2: limits.} Under the original law, for each fixed
+$\eps\in(0,1/2)$ and each fixed $u\in[0,\infty)$, uniformly over the cuts
+$\eps n\le j\le(1-\eps)n$ and in probability,
+\begin{gather*}
+d\,\mathcal E_j\to e_1,\qquad d\,\mathcal N_j\to m_+,\qquad
+d^2\mathcal O^-_j\to m_+,\qquad d^2\mathcal O^+_j\to m_+,\\
+d\,\#\{t:0\le j-t\le uw,\ \sigma(t)>j\}\to F(u),\qquad
+d^2\!\!\sum_{t:\,0\le j-t\le uw}\!\!(j-t)\ind{\sigma(t)>j}\to\Psi(u),
+\end{gather*}
+and $d^2\sum_{t\le j}(j-t)\ind{\sigma(t)>j}\to\frac12\E Z_+^2$. Indeed, at the
+reference time $e^{u_j}$ of Step~2 of the proof of
+Proposition~\ref{prop:flux}, the label $i=j+r$ is a candidate with
+probability $\phi(-\gamma-dr)$, independently over the labels, and
+\begin{gather*}
+\int_0^\infty\phi(-\gamma-u)\dd u=\Pr(G<-\gamma)=e_1,\\
+\int_{-\infty}^0(-u)\,\phi(-\gamma-u)\dd u=\E Z_+=m_+,\qquad
+\int_0^\infty u\,\phi(-\gamma-u)\dd u=\E Z_-=m_+ .
+\end{gather*}
+As in the proof of Proposition~\ref{prop:span}, the
+label $i=j+r$, $r>0$, is a head above the cut with probability
+$\Pr(Z\le-dr)$, and the label $t=j-r$, $r\ge0$, has $\sigma(t)>j$ with
+probability $\Pr(Z>dr)$; this gives the limits $m_+$, $F(u)$, $\Psi(u)$
+and $\Psi(\infty)$. Each of these statistics is a sum over the labels of
+independent indicators with weights at most $1$ or $|i-j|$, so the Riemann
+sums, the truncation, the Bernstein bound and the restoration of the random
+time $t_j$ in the proofs of Proposition~\ref{prop:span} and
+of~\eqref{eq:cand-centring} apply without change. (The
+identity~\eqref{eq:heads-gap} reflects that a head above the cut fails to be
+a candidate exactly when its second time has also passed.)
+
+Consequently, for every $\eta>0$, with probability tending to one, at every
+bulk cut
+\begin{equation}\label{eq:depth-sums}
+d^2\mathcal S_j\ge\Psi(u_*)-\eta,\qquad
+d^2\mathcal S'_j\le\tfrac12\E Z_+^2-\Psi(u_-)+\eta .
+\end{equation}
+For the first, choose $\delta\in(0,u_*)$ with
+$\Psi(u_*-\delta)\ge\Psi(u_*)-\eta/2$. Since $F(u_*-\delta)<e_1$, with
+probability tending to one fewer than $\mathcal E_j$ depths are at most
+$(u_*-\delta)w$ at every bulk cut; then the $\mathcal E_j$ smallest depths
+include all of these, whose sum is at least
+$(\Psi(u_*-\delta)-\eta/2)w^2$. For the second, $\mathcal S'_j$ is the sum
+of all the depths minus the sum of the $\mathcal N_j-\mathcal E_j$ smallest,
+and $d(\mathcal N_j-\mathcal E_j)\to m_+-e_1=F(u_-)$; the same argument with
+$u_-$ in place of $u_*$ bounds the subtracted sum from below by
+$(\Psi(u_-)-\eta/2)w^2$. By~\eqref{eq:rearrangement}, with probability
+tending to one, at every bulk cut
+\begin{equation}\label{eq:kappa-bounds}
+\mathcal D_j\ge(\kappa_--2\eta)w^2,\qquad
+(\kappa_--2\eta)w^2\le\mathcal W_j\le(\kappa_++2\eta)w^2,
+\end{equation}
+and by~\eqref{eq:one-way} the same holds with $Q$-probability tending to one
+at every cut $b\le j\le a$.
+
+\emph{Step 3: the queries of the tail.} Fix $\eta\in(0,\kappa_-/4)$. On the
+regular event $A_j-\iota_j\ge A_j-1>0$. So, with $Q$-probability tending to
+one, for every $j\in[b+1,a]$, by~\eqref{eq:kappa-bounds} and
+$\mathcal D_j\ge0$,
+\[
+\frac{\chi_j}{A_j}\le\frac{\chi_j\mathcal D_j}{(\kappa_--2\eta)w^2A_j}
+\le\frac{\chi_j\mathcal D_j}{(\kappa_--2\eta)w^2(A_j-\iota_j)} .
+\]
+Summing over $j$, the tail compensator~\eqref{eq:compensator} and
+$n/w^2\to\varkappa^2$ give
+\[
+\sum_{j=b+1}^a\frac{\chi_j}{A_j}\le\frac{\varkappa^2(x-y)}{\kappa_--2\eta}+o_Q(1).
+\]
+Since $\varkappa^2=\pi^2\tau/6$ and $\eta$ is arbitrary, this is the first
+statement of~(a), and $H_{a,b}=\sum_j\chi_j\iota_j/A_j$ gives the second.
+This step rests on~\eqref{eq:compensator}; it does not use the eligibility of
+the head of the marked path.
+
+\emph{Step 4: the lower bound in~\textup{(b)}.} By
+Lemma~\ref{lem:noclosure}, $\sum_jq_j^2\to0$ and $\max_jq_j\to0$ in
+$Q$-probability, and on $\{\max_jq_j\le1/2\}$,
+$\sum_j\log(1-q_j)\ge-H_{a,b}-2\sum_jq_j^2$. By~(a), for each $\eta>0$ the
+product in~\eqref{eq:likelihood} is at least $\exp(-c_{**}\tau(x-y)-3\eta)$
+with $Q$-probability tending to one, and~\eqref{eq:likelihood} gives
+$\liminf_n\Pr(M_a\le b)\ge\exp(-c_{**}\tau(x-y)-3\eta)$; let $\eta\downarrow0$.
+
+\emph{Step 5: the upper bound in~\textup{(b)}.} This is the step for the fast
+labels first in the proof of \cite[Theorem~2.8]{Cycles}, which is carried out
+there for particular pairs of labels, applied to the pair $(a,b)$. Observe
+the late squares $[k+1,n]$ of \cite[Section~6.1]{Cycles} for
+$k=a-1,a-2,\dots,b$. The path of $a$ is open in the square $[k+1,n]$ exactly
+when $M_a\le k$: a cycle inside $[k+1,n]$ has all its edges kept, and a cycle
+closed in the square lies inside it. All these steps are in the bulk. By the
+fixed-step estimates in the proof of \cite[Lemma~6.3]{Cycles}, some step is
+irregular with probability $o(1)$. At a regular bulk step the open path of
+$a$ closes with conditional probability at least $c_{\rm cl}/w^2$: the new
+label owns its tail hole with probability at least $c/w$ by
+\cite[Lemma~6.2]{Cycles}(2), and given the hole injection its head owns the
+new rank with probability at least $c/w$ by \cite[Lemma~6.2]{Cycles}(1). Let
+$O_k=\ind{M_a\le k}$, and let $f_k=1-c_{\rm cl}/w^2$ if the step from $k$ is
+regular and $f_k=1$ otherwise. Then $O_k/\prod f$ is a nonnegative
+supermartingale along $k=a-1,\dots,b$ with initial value at most one, so
+\[
+\Pr(M_a\le b)\le\Bigl(1-\frac{c_{\rm cl}}{w^2}\Bigr)^{a-b-1}+o(1)
+\longrightarrow e^{-c_{\rm cl}\varkappa^2(x-y)} .
+\]
+
+\emph{Step 6: part~\textup{(c)}.} By~\eqref{eq:twopoint-min}, the symmetry
+of $K_n$ and~(b), for $x\ne y$ in $(0,1)$,
+\[
+\tfrac12e^{-c_{**}\tau|x-y|}\le\liminf_nK_n(\lfloor nx\rfloor,\lfloor ny\rfloor)
+\le\limsup_nK_n(\lfloor nx\rfloor,\lfloor ny\rfloor)\le\tfrac12e^{-c_{\rm cl}\varkappa^2|x-y|}.
+\]
+As in the proof of Theorem~\ref{thm:twopoint-conditional}, $\Phi_n$ is the
+integral of $K_n(\lfloor nx\rfloor,\lfloor ny\rfloor)\in[0,1]$ over
+$[1/n,1+1/n)^2$, which differs from $[0,1]^2$ by a set of measure $O(1/n)$.
+Fatou's lemma and its reverse for functions bounded by one give the two
+bounds on $\Phi_n$, since $\frac12\int_0^1\!\int_0^1e^{-2s|x-y|}\dd x\dd y=h(s)$.
+Finally $h(s)=\int_0^1(1-u)e^{-2su}\dd u\ge\int_0^1(1-u)(1-2su)\dd u
+=\frac12-\frac s3$, with $s=c_{**}\tau/2$.
+
+\emph{Step 7: part~\textup{(d)}.} By Lemma~\ref{lem:noclosure},
+$d^2V_j\to\pi^2/12$ uniformly on $[b,a]$ in $Q$-probability; divide the
+bounds on $\mathcal W_j$ in~\eqref{eq:kappa-bounds} by $V_j$.
+\end{proof}
+
+\begin{proof}[Proof of Lemma~\ref{lem:closing-mass}]
+We have $N_{j-1}=\#\{a>j:M_a\le j-1\}+\ind{M_j\le j-1}$. The labels $a>j$
+with $M_a=j$ are the other vertices of $C_j$ when $M_j=j$, and there are none
+otherwise, so the first term is $N_j-(|C_j|-1)\ind{M_j=j}$; the second is
+$1-\ind{M_j=j}$. This is the recurrence. A label $a$ is counted in $N_j$
+exactly for the cuts $M_a\le j\le a-1$, which gives the sum. Also
+$\sum_a\ind{M_a=j}=|C_j|\ind{M_j=j}$, so $f(j)=\E\bigl[|C_j|\ind{M_j=j}\bigr]$.
+
+Put $g_n(u)=\E N_{\lfloor nu\rfloor}/n$ for $u\in[0,1]$, extended by zero,
+and $\Delta_j=f(j)-(2\tau/n)\E N_j$. Since $0\le N_j\le n-j$, we have
+$0\le g_n\le1$. Summing the recurrence in expectation from $k+1$ to $n$, with
+$N_n=0$,
+\[
+\E N_k=(n-k)-\sum_{j>k}f(j),
+\]
+so $\sum_{j>k}f(j)\le n-k$ and
+$n^{-1}\sum_{j>k}|\Delta_j|\le(1+2\tau)(n-k)/n$. Substituting
+$f(j)=\Delta_j+(2\tau/n)\E N_j$ and taking $k=\lfloor nu\rfloor$,
+\begin{equation}\label{eq:surviving-integral}
+g_n(u)=(1-u)-2\tau\int_u^1g_n(v)\dd v-\rho_n(u)+O(1/n),\qquad
+\rho_n(u)=\frac1n\sum_{j>\lfloor nu\rfloor}\Delta_j,
+\end{equation}
+uniformly in $u$, while $s(u)=(1-u)-2\tau\int_u^1s(v)\dd v$, because
+$s'=2\tau s-1$ and $s(1)=0$.
+
+\textup{(ii)}$\Rightarrow$\textup{(i)}. Fix $u\in(0,1)$ and
+$\eps\in(0,1-u)$. The part of $\rho_n(u)$ over
+$\lfloor nu\rfloor<j\le\lfloor n(1-\eps)\rfloor$ tends to zero by~(ii), and
+the rest is at most $(1+2\tau)(\eps+1/n)$ in absolute value. So $\rho_n\to0$
+pointwise on $(0,1)$, with $|\rho_n|\le1+2\tau$. The difference $e_n=g_n-s$
+satisfies $|e_n(u)|\le2\tau\int_u^1|e_n(v)|\dd v+\beta_n(u)$ with
+$\beta_n=|\rho_n|+O(1/n)$, and Gr\"onwall's inequality gives
+$|e_n(u)|\le\beta_n(u)+2\tau\int_u^1\beta_n(v)e^{2\tau(v-u)}\dd v$, which
+tends to zero by dominated convergence.
+
+\textup{(i)}$\Rightarrow$\textup{(ii)}. By~\eqref{eq:surviving-integral},
+the sum in~(ii) is
+\[
+\rho_n(y_1)-\rho_n(y_2)=g_n(y_2)-g_n(y_1)+(y_2-y_1)-2\tau\int_{y_1}^{y_2}g_n(v)\dd v+O(1/n),
+\]
+which tends to $\int_{y_1}^{y_2}(s'+1-2\tau s)=0$ by bounded convergence.
+
+For the last assertions,
+$\E N_{\lfloor ny\rfloor}/n=n^{-1}\sum_{a>\lfloor ny\rfloor}\Pr(M_a\le\lfloor ny\rfloor)$
+is the integral over $v\in(y,1)$ of
+$\Pr(M_{\lfloor nv\rfloor}\le\lfloor ny\rfloor)$ up to $O(1/n)$, and bounded
+convergence gives $\int_y^1e^{-2\tau(v-y)}\dd v=s(y)$.
+By~\eqref{eq:surviving-recurrence}, for a uniform label $U$,
+$\E(U-M_U)/n=n^{-2}\sum_{j<n}\E N_j=\int_0^1g_n(v)\dd v$, which under~(i)
+tends to $\int_0^1s=h(\tau)$; then~\eqref{eq:Phi-min} gives
+$\Phi_n\to h(\tau)$.
+\end{proof}
+
+\subsection{Averaging at tail queries}\label{app:tail-averaging}
+Use the fast-first scaling of Theorem~\ref{thm:tail-averaging},
+$d=d_n$, $w=1/d$. Until the change of law at the end, $a\ge b$ may be
+any deterministic bulk labels. Let $P$ denote the original law. Use the exposure with a single part of
+\cite[Section~10.3]{Cycles}. All cuts considered below lie in a fixed
+compact subinterval of $(0,1)$ after division by $n$.
+
+\smallskip
+\noindent\textit{Roadmap.}
+Under $P$ we stop counting at closure and split the queries into
+deterministic blocks.
+Within a block we run two exposures from a common past.
+The reference exposure fixes the times when its marked tail is queried,
+while independent uniforms drive a virtual head through that exposure.
+For an open start, the coupling aims to give the second path the
+reference tail and the virtual head at every query in the block.
+After sufficiently many queries on a regular reference exposure, the
+virtual head has nearly forgotten its starting label.
+Tracking how span moves between heads shows that the probability of
+eligibility is then close to the eligible share of the span.
+Conditioning on the reference exposure alone, we count close pairs of
+observations and use this estimate for distant pairs to bound the second
+moment of the reference sum.
+We sum expected absolute errors over blocks, so the coupling need
+only have a uniformly small failure probability per block.
+A likelihood estimate transfers the stopped result to $Q_{n,a,b}$.
+
+\subsubsection*{An array indexed by tails}
+
+In the time units of the proof of Proposition~\ref{prop:span},
+$T_i=e^{d(i-1)}Z_i^0$ with independent $Z_i^0\sim\Exp(1)$.
+As in~\cite[Section~10.3]{Cycles}, $S_i$ is $T_i$ plus an independent second exponential of the same rate, with independent increments across labels. Condition on the initial data, the second times $S_i$ and ordered
+first times $t_1<\cdots<t_n$. Write $B_i=\#\{r:t_r<S_i\}$ for the deadline
+(called $b_i$ in~\cite{Cycles}). At cut $j$ targets above $j$ have been assigned.
+The history $\mathcal F_j$ includes the initial data and those assignments.
+Time runs downwards. Each $t\le j$ is the tail of exactly one open path,
+including singletons. Write $F_j(t)$ for its head, the row whose outgoing
+edge is missing. The array is injective and lists all free rows. Either
+$F_j(t)=t$ or $F_j(t)>j$, since a nonsingleton head has an exposed incoming edge.
+Put
+\[
+ h_j^0=F_j(j),\quad E_j=\{i:B_i\ge j\},\quad
+ U_j=\{t\le j:F_j(t)\in E_j\},\quad A_j=|U_j|.
+\]
+All $n-j$ assigned
+rows have deadlines above $j$, so $A_j=|E_j|-(n-j)$ is fixed by the initial data.
+
+By the matching lemma for deadlines in~\cite{Cycles}, applied as in~\cite[Section~10.3]{Cycles}, the query chooses $z$ uniformly from $U_j$. Its owner is $i=F_j(z)$.
+Indeed, given the second times, the first times are independently
+uniform on their respective intervals $(0,S_i)$. Given also their order
+statistics, all feasible matchings have equal density. Two eligible
+free rows can exchange assignments to any remaining ranks, so each
+is equally likely to own rank $j$.
+Delete slot $j$ and, if $z<j$, set $F_{j-1}(z)=h_j^0$, leaving all other
+surviving slots unchanged. Indeed the edge $i\to j$ joins the two paths,
+or closes the one with tail $j$ if $z=j$. Thus an open mark at slot $u$
+moves its tail only when $u=j$, in which case it moves to $z<j$ or closes.
+If $u<j$ its head changes precisely when $z=u$, and then becomes $h_j^0$.
+In particular $h_j^0\ge j$.
+
+For a free row $i=F_j(t)$ put $s_j(i)=i-t$. Define the span measure
+$\mu_j=\sum_{t\le j}(F_j(t)-t)\delta_{F_j(t)}$,
+$V_j=\mu_j(\one)$, $\mathcal W_j=\mu_j(E_j)$,
+$r_j=\mathcal W_j/V_j$ (zero if $V_j=0$), and
+$\mathcal O_j=\sum_{t\in U_j}(F_j(t)-j)$, as in Proposition~\ref{prop:flux}.
+For every row label, even one no longer free, define the stochastic kernel
+\begin{equation}\label{eq:head-kernel}
+ \mathsf K_j(i,\cdot)=\delta_i+
+ \frac{\one_{E_j}(i)}{A_j}(\delta_{h_j^0}-\delta_i).
+\end{equation}
+This local notation is separate from the two-point function $K_n(a,b)$.
+For a choice $z$ the change of measure on heads is
+\[
+ \mu_{j-1}-\mu_j=-s_j(i)\delta_i+(j-z)\delta_{h_j^0}.
+\]
+This subtracts the consumed span and adds the extra length at the other
+head. It also holds for $z=j$ since the added term vanishes. Using
+$j-z=s_j(i)+j-i$ gives
+\begin{equation}\label{eq:head-transport}
+ \mu_{j-1}=\mu_j \mathsf K_j-\frac{\mathcal O_j}{A_j}\delta_{h_j^0}
+                   +\xi_j,\qquad
+ \E_P(\xi_j\mid\mathcal F_j)=0.
+\end{equation}
+The kernels in~\eqref{eq:head-transport} are random. The noise cannot be averaged by declaring
+their future values fixed.
+
+\subsubsection*{Uniform estimates under the original law}
+
+Fix a closed interval strictly inside $(0,1)$ containing the theorem's
+$[y,x]$ in its interior. Write $J_n$ for the cuts in this interval
+after division by $n$. Any fixed small enlargement still
+inside $(0,1)$ may be used for clock estimates. Put
+\[
+ \ell=\log w,\quad R=\lceil K w\ell\rceil,\quad
+ D=\lceil4w\log\ell\rceil,\quad
+ m=\lceil w\ell^{20}\rceil,\quad L=\lceil w\ell^{24}\rceil .
+\]
+Take $K$ as in~\cite{Cycles}, enlarged if necessary. Only large $w$ matter.
+In particular $D<R<m<L=o(n)$, and $n\asymp w^2$.
+Constants below may depend on the fixed bulk interval and critical sequence.
+
+\begin{lemma}[Regularity in the bulk] % Lemma A.1, PDF page 25
+\label{lem:tail-regular}
+With probability tending to one, simultaneously in the bulk,
+
+\begin{enumerate}[label=\textup{(\arabic*)}]
+\item $19w/20\le A_j\le21w/20$, at least $p_0 w$ eligible slots satisfy
+   $t\le j-w$ and are singletons, $|B_i-i|\le R$ for all rows,
+   nonsingleton endpoints and eligible singletons lie within $R$ of the cut,
+   and $c w^2\le V_j\le C w^2$ for constants $0<c<C$.
+\item $|\mathcal O_j|\le Cw^{7/4}$.
+\item For every marked vertex, in any interval of $H$ queries its open tail
+   is queried at most $C(1+H/w+\ell^2)$ times, stopping at closure.
+\item In any $R$ consecutive queries at most $Cw/\ell^3$ have
+   $B_{h_j^0}<j-D$.
+\end{enumerate}
+
+\end{lemma}
+\begin{proof}
+For the first part, \cite[Lemma~10.4(2)]{Cycles} gives the
+bounds on $A_j$, and \cite[Lemma~10.5(a)]{Cycles} supplies the
+eligible singletons. The deadline and displacement bounds of
+\cite[Lemma~10.4(3)]{Cycles} give the $R$ bounds, since a nonsingleton
+tail satisfies $\sigma(t)>j$, a nonsingleton head satisfies $\sigma(i)\le j$,
+and an eligible singleton has $B_i\ge j$. Finally
+Proposition~\ref{prop:span} gives $V_j/w^2\to\pi^2/12$ uniformly in probability.
+
+For part (2) we quantify~\eqref{eq:cand-centring}. Write $u_j=d(j-1)-\gamma$,
+$\gamma$ Euler's constant, $G=\log\operatorname{Exp}(1)$,
+$Z=G+\gamma$, and $h=w^{-1/4}$. We use $\E Z=0$ as in Proposition~\ref{prop:displacement}. For $v=\pm h$ the count of first times below
+$\exp(u_j+v)$ has mean $j+wv+O(1)$ and variance $O(w)$ uniformly.
+Indeed subtract the indicator $1_{i\le j}$ from the summand in the mean.
+For $s=(i-j)/w$ the resulting function is
+$\Pr(Z\le v-s)-1_{s\le0}$, whose integral is $\E(v-Z)=v$
+by integrating the signed difference of two half-line indicators.
+Its total variation is at most two, giving $O(1)$ error in the unscaled
+sum by bounding the error on each mesh cell by its oscillation. The omitted
+tails are exponentially small since the scaled distance to either end
+is of order $n/w$. The same exponential
+tails bound the sum of Bernoulli variances by $Cw$. Bernstein's inequality
+and a union bound therefore give $\max_j|\log t_j-u_j|\le h$ with probability
+tending to one.
+
+At reference time $e^{u_j}$ a row $i=j+q$ is active with probability
+$\phi(-\gamma-q/w)$, $\phi(v)=e^v\exp(-e^v)$. This is the one-arrival
+probability between its first and second clocks. The signed sum with
+weights $q$ has mean $O(w)$ since
+$\int s\phi(-\gamma-s)\,ds=-\gamma-\E G=0$ on the real line,
+and the integrand has integrable derivative and exponential tails.
+The same mesh estimate applies. At the actual rank time the candidates are
+exactly the rows with $T_i\le t_j<S_i$. On the simultaneous rank-time event the absolute replacement error is at most the sum of $|q|$ times the indicators that either log clock lies within
+$h$ of $u_j$, counting both if necessary. Its mean is $O(hw^2)$, since the
+densities of the two log noises (log unit exponential and log unit-rate
+shape-two gamma) are bounded by $Ce^{-c|v|}$, giving probabilities at most
+$Ch e^{-c|q|/w}$. Both the reference sum and this bound use independent
+rows. Their variances are $O(w^3)$ by summing $Cq^2 e^{-c|q|/w}$.
+Truncate at $|q|\le C_0w\ell$ with $C_0$ large. The probability any discarded
+row contributes at any cut is $o(1)$ by a union bound over $O(w^4)$ pairs,
+and the discarded means are $o(1)$ by the weighted tail bound. The remaining
+summands are bounded by $Cw\ell$. Bernstein at deviation $w^{7/4}$ costs
+at most $2\exp(-c w^{1/2})$ per sum for large $w$. Union over cuts proves (2).
+
+For (3), fix the mark and interval. Stop before a failed observable count
+or supply test. At each open tail query, conditionally on the past, the
+probability of a jump down by at least $w$ is at least a constant $p>0$
+by (1). The indicated singletons are distinct from the queried path. Between
+tail queries the tail stays fixed. If there are $k$ such queries, at most
+$H/w$ large jumps occurred in the first $k-1$. The chance of this is at
+most $\Pr(\mathrm{Bin}(k-1,p)\le H/w)$ by using a fresh uniform at each trial,
+assigning the jump event an initial interval of length at least $p$ and
+padding unused trials independently. Taking $k$ larger than a sufficiently
+large constant times $1+H/w+\ell^2$ bounds the probability by
+$\exp(-c\ell^2)$. Union over marks and intervals and removal of the stop
+by (1) proves (3).
+
+For (4), any offending head $i=h_j^0$ satisfies $j\le i\le j+R$ and
+$B_i<i-D$. By \cite[Lemma~10.4(1)]{Cycles}, simultaneously at the needed bulk
+ranks, this implies
+\[
+ e^{-d(i-1)} S_i\le e^{-d(i-1)}t_{i-D}
+       \le e^{A_2-D/w}\le e^{A_2}\ell^{-4}.
+\]
+The event $e^{-d(i-1)}S_i\le e^{A_2}\ell^{-4}$ has probability at most $C\ell^{-8}$ by the
+gamma density, and these upper bounding events are independent across rows
+\emph{before} imposing any clock regularity. In any interval of at most $3R$
+labels the mean count is $O(w\ell^{-7})$. Bernstein and a union over
+intervals bound the counts by $w/\ell^5$ simultaneously with probability
+tending to one. All possible heads over $R$ queries lie in one such interval.
+Each occurrence of $h_j^0=i$ is a tail query of the path containing vertex
+$i$, so (3) allows at most $C\ell^2$ occurrences per row there. This proves (4).
+\end{proof}
+
+\subsubsection*{What an independently driven head sees}
+
+For a realized exposure, use~\eqref{eq:head-kernel} as a deterministic sequence of matrices.
+A virtual head at cut $s$ starts from any $i\ge s$ and takes transitions
+$\mathsf K_s,\mathsf K_{s-1},\ldots$ using independent uniforms. Its label stays at least
+the current cut, since a reset at $j$ lands at $h_j^0\ge j$.
+
+\begin{lemma}[Forgetting the starting head] % Lemma A.2, PDF page 26
+\label{lem:tail-forgetting}
+On the event of Lemma~\ref{lem:tail-regular}, for every bulk segment of
+$m$ queries starting at $s$, the laws at $s-m$ from any two such starting
+labels have total variation distance at most $\epsilon_w\to0$, uniformly.
+\end{lemma}
+\begin{proof}
+Use the same uniform for both chains at each query. Reset each
+eligible chain when the uniform is at most $1/A_j$. Once equal, they remain
+equal. Divide the segment into attempts of length $R+D+\lceil w\rceil$,
+discarding any remainder. During the first $R$ queries of an attempt,
+the probability that either chain resets at a query with $B_{h_j^0}<j-D$
+is at most $C\ell^{-3}$ by Lemma~\ref{lem:tail-regular}(4) and the count bound. If this never
+happens, each chain at the end of these queries either retains its initial
+label, now eligible by the $R$ bound on deadline errors, or was last reset
+to a label whose deadline is at least the current cut minus $D$.
+Require the next $D$ uniforms all to exceed $1/A_j$ at their respective
+queries. This has probability at least
+\[
+ (1-20/(19w))^D\ge \ell^{-12}
+\]
+for large $w$, by $\log(1-u)\ge-2u$ for small $u$. Now both heads are
+eligible. Until the first common reset they remain eligible, so in the
+remaining $\lceil w\rceil$ queries they meet with probability at least
+$1-(1-20/(21w))^{\lceil w\rceil}\ge c>0$. These successive bounds give
+success probability at least $c'\ell^{-12}$ per attempt from arbitrary
+entrance states. There are at least $c''\ell^{19}$ attempts. The probability
+of no meeting is bounded by $\exp(-c'''\ell^7)$, which bounds the claimed
+distance by coupling.
+\end{proof}
+
+\begin{lemma}[Comparison with the span measure] % Lemma A.3, PDF page 27
+\label{lem:tail-span}
+There are events of $P$-probability $1-o(1)$,
+depending only on the exposure, and deterministic $\eta_w\to0$, on which
+simultaneously for $s-k=m$ in the bulk and all $i\ge s$,
+\begin{equation}\label{eq:head-test}
+ \left|\delta_i \mathsf K_s\cdots \mathsf K_{k+1}\one_{E_k}-r_k\right|
+ \le\eta_w .
+\end{equation}
+This is a statement about products along a realized exposure.
+\end{lemma}
+\begin{proof}
+First control the noise in~\eqref{eq:head-transport} on all deadline thresholds.
+Use time indices $q=0,\ldots,m-1$ for the successive queries $j=s-q$,
+write $P_q=\mathsf K_{s-q}$, $e_q=\xi_{s-q}$, and $M_t=\sum_{q<t}e_q$.
+With probability tending to one, for every segment and $0\le t\le m$,
+\begin{equation}\label{eq:head-threshold}
+ \max_{0\le v\le n}|M_t(\{i:B_i\ge v\})|\le w^{7/4}.
+\end{equation}
+Indeed each threshold is fixed by the initial data. Stop the differences
+before the first failure of the observable endpoint and eligible singleton
+bounds in Lemma~\ref{lem:tail-regular}(1). Every candidate then has $s_j(i)\le2R$ and
+$j-z\le R$, so the centered threshold increment has absolute value at most
+$6R$ by the exact update. Azuma's inequality bounds failure per test by
+$2\exp(-c w^{7/2}/(mR^2))$. This beats every inverse power of $w$.
+Union over the polynomially many tests, then use Lemma~\ref{lem:tail-regular} to remove the stop.
+
+Next control the use of future matrices without conditioning the differences
+on those matrices. Let
+\[
+ g_m=\one_{E_k},\qquad g_q=P_qg_{q+1}.
+\]
+All these functions take values in $[0,1]$ and are functions of deadline
+alone. View them as functions on $\{0,\ldots,n\}$, using~\eqref{eq:head-kernel} to define them
+also at missing deadline values. Write $\operatorname{var}(g)$ for the
+sum of absolute successive differences on this ordered set. At a step
+with cut $j$,
+\begin{equation}\label{eq:head-variation}
+ g_q-g_{q+1}=
+ \frac{\one_{[j,n]}}{A_j}
+ \big(g_{q+1}(B_{h_j^0})-g_{q+1}(\cdot)\big)
+\end{equation}
+in deadline coordinates. On the upper interval the update contracts
+differences by $1-1/A_j$, on the lower interval it leaves them alone,
+and across the boundary it adds at most $1/A_j$ to the absolute difference.
+Thus $\operatorname{var}(g_q)\le 1+C m/w$.
+The right side of~\eqref{eq:head-variation} itself has sup norm plus variation at most
+$C(1+m/w)/w$.
+
+If $M$ obeys~\eqref{eq:head-threshold}, then
+$|M(g)|\le w^{7/4}(\|g\|_\infty+\operatorname{var}(g))$
+by expanding $g$ in a constant and threshold indicators. Consequently
+summation by parts in time gives the pathwise bound
+\begin{equation}\label{eq:head-summation}
+ \begin{split}
+ \left|\sum_{q=0}^{m-1} e_q(g_{q+1})\right|
+ &=\left|M_m(g_m)+\sum_{t=1}^{m-1}M_t(g_t-g_{t+1})\right|\\
+ &\le C w^{7/4}\big[1+(m/w)(1+m/w)\big]=o(w^2).
+ \end{split}
+\end{equation}
+In particular there is no martingale claim for $e_q(g_{q+1})$.
+The source terms in~\eqref{eq:head-transport}, against tests of norm at most one, cost in total
+at most $Cm w^{7/4}/w=o(w^2)$ by Lemma~\ref{lem:tail-regular}. Iterating~\eqref{eq:head-transport} now gives
+\[
+ |\mathcal W_k-\mu_s \mathsf K_s\cdots \mathsf K_{k+1}\one_{E_k}|=o(w^2).
+\]
+With terminal test $\one$ the same argument gives
+$|V_k-V_s|=o(w^2)$ (all propagated tests are constant).
+All errors are uniform deterministic bounds on the indicated events.
+Since $V_s,V_k\ge c w^2$, the virtual chain starting from $\mu_s/V_s$
+therefore has eligibility probability $r_k+o(1)$. This initial measure is
+supported on heads above $s$, since singletons have zero span. Lemma~\ref{lem:tail-forgetting}
+compares the mixture to any $i\ge s$, proving~\eqref{eq:head-test}.
+\end{proof}
+
+Call the intersection of Lemma~\ref{lem:tail-regular} and~\eqref{eq:head-threshold} over the indicated cuts the
+regular event $\mathcal G$. It has probability $1-o(1)$. Its use for a
+virtual chain will be conditional on an exposure independent of that
+chain's driving uniforms. No transition of a genuine path is conditioned
+on future regularity.
+
+\subsubsection*{Decoupling the head coins from the observation times}
+
+Consider a deterministic block of at most $L$ queries $s,\ldots,e+1$
+inside $[b+1,a]$. Sample the genuine history up to cut $s$ before its query by $P$.
+From this common history generate a reference copy (bars) by the original
+rule with fresh independent randomness. Independently of the reference
+randomness and initial history take uniforms $U_j^*$, one per query.
+If the mark $a$ is open at $s$, start $X_s$ at its head and use~\eqref{eq:head-kernel} in the
+reference copy with these uniforms, resetting if eligible and
+$U_j^*\le 1/A_j$. The starting head is above $s$ for a nonsingleton, and a singleton can only be $a=s$ since $a\ge s$.
+Such a singleton has its tail queried immediately, under the $u=j$ rule below.
+If already closed, all marked scores are zero. For an open start the virtual
+chain runs to the end even if the reference mark closes. The reference
+exposure alone determines the times its own marked tail is queried.
+
+\begin{lemma}[Coupling the two exposures] % Lemma A.4, PDF page 28
+\label{lem:tail-coupling}
+A genuine copy without bars, also with marginal
+law $P$, can be generated so that, with probability $1-o(1)$ uniformly
+over these deterministic blocks, the following hold throughout the block.
+
+\begin{itemize}
+\item If initially open, the mark stays open in both copies, has the same tail
+  in both, and in the genuine copy has head $X_j$ at every pre-query cut.
+\item $\sup_j |r_j-\bar r_j|=o(1)$ with a deterministic error bound.
+\end{itemize}
+
+For an initially closed mark use identical copies. The probability is
+over the common past as well as the two continuations.
+\end{lemma}
+\begin{proof}
+At each query let
+$\Delta_j=\{t\le j:F_j(t)\ne\bar F_j(t)\}$. The two eligible slot sets
+have the same size $A_j$. Take a bijection from $\bar U_j$ to $U_j$
+fixing the intersection and pairing the remaining elements in increasing
+order. Thus for the reference choice $\bar z$, its image $z_0$ is
+conditionally uniform on $U_j$. If $z_0\ne\bar z$ then both belong to
+$\Delta_j$. Use only the joint history \emph{before} this query to choose the
+bijection. Only past choices and past uniforms, never unrevealed reference randomness, are included in this history. The fresh reference choice and the fresh uniform are independent given that history.
+
+While the coupling is running let $u$ be the common marked tail. Generate
+the genuine choice $z$ as follows.
+
+\begin{itemize}
+\item When $u=j$, or when the genuine marked head is ineligible, take $z=z_0$.
+\item Otherwise $u<j$ and $u\in U_j$. If $U_j^*\le1/A_j$, set $z=u$.
+  If $U_j^*>1/A_j$, keep $z_0$ unless it is $u$, in which case resample
+  uniformly in $U_j\setminus\{u\}$ with additional independent randomness.
+\end{itemize}
+
+The second rule selects $u$ with probability $1/A_j$ and is uniform over
+the complement on the other branch, by symmetry of the uniform default
+choice there. Hence the genuine transition is correct given the joint
+past. An override $z\ne z_0$ has conditional probability at most $2/A_j$.
+Stop the comparison before a failed observable count or supply test in
+either copy, so the complement in this rule is nonempty for large $w$.
+After stopping or a declared failure, continue the genuine copy with
+fresh original transitions. The reference copy and $X$ always continue
+by their own rules regardless of such decisions. In particular the
+uniforms for $X$ remain independent of the whole reference exposure.
+
+Here are the failure declarations on active steps.
+
+\begin{enumerate}
+\item When $u=j$, declare failure if $z_0\ne\bar z$, if $\bar z=j$, or if
+   $U_j^*\le1/A_j$. Otherwise both tails jump to the same smaller slot,
+   the genuine head stays fixed, and the virtual head does too.
+\item When $u<j$, declare failure if $j\in\Delta_j$ and $U_j^*\le1/A_j$.
+   In the absence of failure neither marked tail moves. The genuine head
+   is selected exactly at a virtual reset, since the head and virtual
+   label agreed before the query. At a reset $F_j(j)=\bar F_j(j)$, so
+   they agree afterwards as well.
+\end{enumerate}
+
+A genuine closure is a failure of type 1, since then $u=j$ and
+$z_0=j$, forcing either a mismatch or $\bar z=j$.
+This gives the desired endpoint identities inductively until failure.
+The reference marked head need not agree with either of these heads. In
+particular a reference transition selecting its marked head at $u<j$
+does not change the common tail.
+
+\textbf{Bounding the discrepancies.} Write $p=L/w$ and use the potential
+\[
+ \Psi_j=\sum_{t\in\Delta_j} (t-e+w)_+ .
+\]
+It starts at zero. First imagine applying the default choice $z_0$ in
+the genuine array, leaving the reference choice unchanged. If the choices
+differ, both affected slots were discrepant, so no new discrepancy is
+created. If equal, only the common receiving slot below $j$ can acquire
+a new discrepancy, and only if $j$ was discrepant. Slot $j$ is deleted.
+Thus the default never increases the number or potential of discrepancies.
+When $j\in\Delta_j$ and $\bar z\le j-w$, it drops the potential by at
+least $w$. A transferred discrepancy lands at least $w$ lower, and
+discarding it entirely removes weight at least $w$. This event on $\bar z$
+has probability at least a constant $p_*>0$ before the supply stop.
+Replacing the default by the genuine choice can affect at most two slots,
+so adds at most two discrepancies and at most $2(L+w)$ to the default
+potential.
+
+Freeze the count and potential after the last active update, including
+the update on a failure step. On active steps the preceding deterministic
+comparison gives
+\[
+ \E[\Psi_{j-1}-\Psi_j\mid\text{joint past}]
+ \le -p_* w\,\one_{\{j\in\Delta_j\}}+C(L+w)/w.
+\]
+By nonnegativity and summation,
+\begin{equation}\label{eq:head-overrides}
+ \E\sum_{\rm active}\one_{\{j\in\Delta_j\}}
+       \le C p(1+p),\qquad
+ \E\#\{\text{active overrides}\}\le Cp.
+\end{equation}
+The second bound uses the override probability. Pathwise on active steps,
+$|\Delta_j|$ is at most twice the number of preceding overrides.
+This is why the same discrepancy repeatedly reaching the queried position
+does not invalidate the comparison.
+
+Failures of type 2 cost at most $Cp(1+p)/w=o(1)$ by~\eqref{eq:head-overrides} and the fresh
+uniform. At any active marked tail query, type 1 has conditional probability
+at most $(|\Delta_j|+2)/A_j$, since only slots in the set difference
+can be paired nontrivially. Sum this bound only at steps where the preceding counts of active
+overrides and reference marked tail queries are below $\lceil p^2\rceil$
+and $\lceil C_1p\rceil$, respectively. These restrictions are predictable.
+The probability of reaching either cap is $o(1)$ by~\eqref{eq:head-overrides}, Markov's
+inequality and Lemma~\ref{lem:tail-regular}(3) for sufficiently large $C_1$.
+Thus type 1 costs at most $O(p(p^2+1)/w)+o(1)=o(1)$.
+The observable stops have probability $o(1)$ by the original marginals.
+
+Finally on $\mathcal G$ in both copies, each slot contributes at most
+$2R$ to either span sum and agreeing slots contribute identically.
+Below the override cap,
+\[
+ |r_j-\bar r_j|\le
+ \frac{|V_j-\bar V_j|+|\mathcal W_j-\bar{\mathcal W}_j|}{c w^2}
+ \le C R p^2/w^2=o(1).
+\]
+Both regular events and the cap hold with probability $1-o(1)$ uniformly.
+This completes the coupling proof.
+\end{proof}
+
+\subsubsection*{Averaging at the selected times}
+
+Follow the vertex $a$ through mergers. Just before query $j$ let
+$\chi_j$ indicate that its path is open with tail $j$, and let
+$\iota_j$ indicate eligibility of its head. Count the closing query
+if it occurs and set both indicators to zero thereafter. Put
+\[
+ Y^a_t=\sum_{j=t+1}^{a}\frac{\chi_j}{A_j}(\iota_j-r_j),
+ \qquad t\in J_n,\quad t\le a.
+\]
+For $\widehat Y^a$ stop the sum just before the first query with
+$A_j<19w/20$ or the first that would take the number of marked
+tail queries above $\lceil C_* w\rceil$. The tail is known at the
+cut, so these tests precede the fresh choice. Choose $C_*$ large
+enough that Lemma~\ref{lem:tail-regular}(3) precludes the count
+stop on $\mathcal G$, using $n=O(w^2)$. One may stop earlier at
+any observable cut.
+
+\begin{stoppedlemma}[Error up to closure under the original law]\label{lem:tail-stopped}
+Under $P$, with $\mathcal G$ as above,
+\[
+ \sup_{a\in J_n}\E_P\!\left[\one_{\mathcal G}\max_{t\le a}|Y^a_t|\right]
+  +\sup_{a\in J_n}\E_P\max_{t\le a}|\widehat Y^a_t|=o(1),
+\]
+where both maxima are over $J_n$. In particular the first maximum
+tends to zero in probability uniformly in the deterministic mark $a$.
+\end{stoppedlemma}
+\begin{proof}
+Take $b=\min J_n$. Partition the queries into deterministic
+blocks of length $L$ and a possible shorter last block. For each block $I$
+write $Y_I$ for its sum and couple as in Lemma~\ref{lem:tail-coupling}. Each block may use a
+different probability space because we will bound marginal expectations.
+The reference score on that space is
+\[
+ Z_I=\sum_{j\in I}\frac{\bar\chi_j}{A_j}
+             (\one_{E_j}(X_j)-\bar r_j),
+\]
+set to zero if initially closed. Here $\bar\chi_j$ refers to the genuine
+marked path of the reference copy, with zero after its closure. One can
+extend each marginal to a full exposure by its own original transitions,
+using randomness independent of the virtual coins for the reference
+completion. Thus $\bar{\mathcal G}$ can be tested using only the reference
+exposure.
+
+Condition only on the whole reference exposure, and consider
+realizations in $\bar{\mathcal G}$. The virtual uniforms are
+independent of this exposure. In particular the list of tail queries
+can depend on the reference path's past without selecting the virtual coins. The list of
+nonzero weights is now fixed, with at most $C p$ entries, each at most
+$C/w$. Any interval of $m$ queries has at most $C m/w$ entries by Lemma~\ref{lem:tail-regular}(3). Put $D_j^X=\one_{E_j}(X_j)-\bar r_j$. For two observed cuts
+$j>k$ with $j-k\ge m$, given also the virtual trajectory through cut
+$k+m$ (before its query), the conditional mean of $D_k^X$ has absolute
+value at most $\eta_w$ by~\eqref{eq:head-test}. Indeed the virtual label there is at least
+$k+m$, and its next $m$ uniforms are still independent. Since $D_j^X$ is
+already known and bounded by one, the conditional product mean given
+the reference exposure alone has absolute value at most $\eta_w$.
+Count closer pairs, including the diagonal, by $C p\,m/w$. Thus
+\begin{equation}\label{eq:head-score}
+ \E[Z_I^2\mid\text{reference exposure}]
+ \le \frac{C}{w^2}\left(p\,m/w+\eta_w p^2\right)
+ = o\big((p/w)^2\big),
+\end{equation}
+on $\bar{\mathcal G}$, since $m/L\to0$. No conditioning on coupling success occurs in this estimate.
+
+On $\mathcal G$ for the genuine copy, $|Y_I|\le Cp/w$. When also the
+reference is regular and the comparison succeeds with the span bound of
+Lemma~\ref{lem:tail-coupling}, the two scores differ by at most $(Cp/w)o(1)$ since the times
+and the head eligibility indicators match. On the remaining part of
+$\mathcal G$ use the genuine bound times the $o(1)$ failure probability.
+By~\eqref{eq:head-score} and Cauchy--Schwarz this proves, uniformly in $I$,
+\[
+ \E_P[\one_{\mathcal G}|Y_I|]
+ \le \E[\one_{\bar{\mathcal G}}|Z_I|]+o(p/w)
+ =o(p/w).
+\]
+All bounds are uniform in the deterministic $a$. The regular event
+covers every vertex. The comparison uses only $a\ge s$ at the block
+start and averages over the common past. On $\mathcal G$ any prefix
+has at most one incomplete block, whose absolute contribution is at
+most $Cp/w$ by the same query count. Hence
+\[
+ \E_P\!\left[\one_{\mathcal G}\max_{t\le a}|Y^a_t|\right]
+ \le \sum_I \E_P[\one_{\mathcal G}|Y_I|]+Cp/w=o(1),
+\]
+since $(1+n/L)p/w=O(1)$ and $p/w=L/w^2=o(1)$. Stopping replaces
+a prefix by a shorter one. On $\mathcal G^c$ the stopped absolute
+sum is at most $20\lceil C_*w\rceil/(19w)$, and $P(\mathcal G^c)=o(1)$.
+This gives the second bound. Markov's inequality gives the probability
+assertion on removing $\mathcal G$.
+\end{proof}
+
+For example, at cut $s$ one can choose a representative $a\ge s$
+from a fixed number of prescribed marks using the history $\mathcal F_s$.
+For $t\le s$ and $|H|\le1$ the mean absolute value of
+$H(\widehat Y^a_t-\widehat Y^a_s)$ is bounded by twice the sum of
+the stopped expectations over those marks. This allows random
+endpoints and the indicator of a starting state, without dividing
+by its probability. It gives neither a bound conditional on every
+history nor permission to select an arbitrary subset of queries.
+
+\subsubsection*{Transfer to the law without closure}
+
+Return to $a=\lfloor nx\rfloor$, $b=\lfloor ny\rfloor$ of
+Theorem~\ref{thm:tail-averaging} and put $Y=Y^a_b$ without the
+auxiliary count stops. Under the completed $Q_{n,a,b}$ of the proof of
+Proposition~\ref{prop:flux}, reaching the dummy state requires a forced
+closure, hence some $q_j=1$. Its probability is $o(1)$ by
+Lemma~\ref{lem:noclosure}, since $\max_j q_j\to0$ in $Q$-probability.
+Off it the path does not close on the query interval, so the very same
+functional $Y$ equals the residual in Proposition~\ref{prop:flux}(b).
+Apply~\eqref{eq:one-way} to $\{|Y|>\epsilon\}$ for each $\epsilon>0$.
+For clarity, that transfer uses the likelihood product
+$\mathcal L=\prod_{j=b+1}^a(1-q_j)$ with zero on the dummy state:
+for any event $F$ on completed histories
+$\E_Q[\mathcal L\one_F]=P(F\cap\{M_a\le b\})$.
+Tightness of $H_{a,b}=\sum q_j$ and $\max q_j=o_Q(1)$ from
+Lemma~\ref{lem:noclosure} give
+$\lim_{\delta\downarrow0}\limsup_n Q(\mathcal L<\delta)=0$
+by $\mathcal L\ge e^{-2H_{a,b}}$ on the nondummy event with maximum
+at most $1/2$. Hence $Q(F)\le Q(\mathcal L<\delta)+P(F)/\delta$ suffices.
+This transfers the stopped estimate without transferring any conditional
+transition or treating $Q$ as conditioning on survival.
+
+Now Proposition~\ref{prop:flux}(b) yields
+$H_{a,b}-\sum_{j=b+1}^a1/V_j=o_Q(1)$, the assertion of
+Hypothesis~\ref{hyp:averaging}.
+
+\subsection{Proof of Theorem~\ref{thm:mallows-window}}\label{app:mallows-window}
+Throughout this subsection $\delta=\delta_n>0$, $q=e^{-\delta}$,
+$n\delta^2\to\varkappa^2\in(0,\infty)$ and $\tau=3\varkappa^2/\pi^2$.
+Write $D_b=\max C_b$. All notation for the exposure and the walk,
+including $p,r,f,G,T,H$, is local to this subsection.
+The numbering for~\cite{GP} refers to the second arXiv version.
+
+\subsubsection*{Diagonal exposure and local probabilities}
+
+At cut $t$ reveal exactly the graph in $[t]^2$, generating $\mathcal F_t$. The components
+on $[t]$ are cycles and directed open paths (arcs), including isolated vertices. Following~\cite{GP}, the first vertex of an arc is the tail, missing an incoming edge, and the last is
+the head, missing an outgoing edge. There are $m_t$ of each. Use the age
+$x_t(i)=\delta(t-i)$ for a vertex $i\le t$. A bulk cut is one in $[cn,(1-c)n]$
+for fixed $0<c<1/2$. All limits for a deterministic bulk cut below are uniform there.
+
+At step $t+1$ the old head feeding the new vertex and the old tail fed by it are
+conditionally independent choices given $\mathcal F_t$, each allowing a null choice.
+For either list in increasing label order, an endpoint of zero-based rank $j$ has probability
+\begin{equation}\label{eq:mw-choices}
+ d_t(j)=\frac{1-q}{1-q^{n-t}}q^j,\quad
+ d_t(\varnothing)=\frac{q^{m_t}-q^{n-t}}{1-q^{n-t}}.
+\end{equation}
+These formulas follow from \cite[Lemma~4.1, (52)]{GP} by
+subtraction for the null probabilities and by complements for their
+independence. We retain the endpoints along with the arc count of
+\cite[Proposition~3.3]{GP}. The one-point formula in
+\cite[Lemma~3.1]{GP} is distinct from the conditional relative-order
+law in \cite[Lemma~3.15]{GP}.
+In the bulk $d_t(j)\le 2\delta$ for large $n$ and any rank. Thus a specified open arc
+closes at the next step with probability at most $4\delta^2$. A vertex $s$ already
+closed at its debut has $D_s=s$, with probability at most $2\delta$ in the bulk
+by \cite[Proposition~4.2]{GP} (given earlier rows, row $s$ must take a specified remaining value).
+
+Define, on the real line,
+\[
+ p(z)=(1+e^z)^{-1},\quad r(z)=1-p(z),\quad f(z)=p(z)r(z)=-p'(z).
+\]
+Here $f$ is the symmetric logistic density. Write $\ell(z)=\log(1+e^{-z})$.
+
+\begin{lemma}[Crossing counts] % Lemma A.5, PDF page 32
+\label{lem:mw-crossings}
+In a Mallows permutation of size $N=n-O(1)$ with the same
+$q$, let $B_{u,v}=\#\{i\le u:\sigma(i)>v\}$. For bulk $u$ and all $0\le v\le N$,
+\begin{equation}\label{eq:mw-count}
+ \delta B_{u,v}=\ell(\delta(v-u))+o_{\Pr}(1).
+\end{equation}
+The error tends to zero simultaneously over those $u,v$, also for the inverse permutation.
+Consequently $\delta m_t=\log2+o_{\Pr}(1)$ and for either endpoint list
+\begin{equation}\label{eq:mw-ranks}
+ \max_i\left|\delta^{-1}d_t(j(i))-r(x_t(i))\right|=o_{\Pr}(1),\qquad
+ d_t(\varnothing)=1/2+o_{\Pr}(1),
+\end{equation}
+simultaneously on bulk cuts, with empty maxima zero.
+\end{lemma}
+\begin{proof}
+For the image set of the first $u$ rows, the cross inversions for a set
+$\{j_1<\dots<j_u\}$ number $\sum_i(j_i-i)$. The two within-block weight sums
+are the same for every such set by relabeling in increasing order. Hence its law is
+that of independent Bernoulli indicators with means $p(\delta(j-u-1/2))$ conditioned
+on total $u$, by the odds formula.
+
+To bound the cost of conditioning, pair the positions equidistant
+from $u+1/2$ up to distance $m-1/2$, where $m=\min(u,N-u)$.
+Let $X$ count holes on the left of these pairs and $Y$ selections
+on the right. The two counts are independent with the same law
+$\pi_j=\Pr(X=j)$, since $1-p(-z)=p(z)$. In particular
+\[
+ \Var X=\sum_{i=1}^m f(\delta(i-1/2))
+ \le\sum_{i\ge1}e^{-\delta(i-1/2)}
+ \le C/\delta.
+\]
+For $I=\{j:|j-\E X|\le\sqrt{2C/\delta}\}$, Chebyshev gives
+$\sum_{j\in I}\pi_j\ge1/2$. Cauchy--Schwarz gives
+\[
+ \Pr(X=Y)=\sum_j\pi_j^2
+ \ge\frac{(\sum_{j\in I}\pi_j)^2}{\#I}
+ \ge c_0\sqrt{\delta}.
+\]
+The unpaired positions independently take their default values
+(left selected, right empty) except with probability at most
+$\sum_{i>m} e^{-\delta(i-1/2)}=o(1)$, since $m$ is of bulk order.
+Together these events ensure total $u$, so conditioning increases
+probability bounds by at most a factor $O(\delta^{-1/2})$.
+
+Before conditioning, any suffix sum has variance $O(\delta^{-1})$ by the same bound.
+Bernstein's inequality for independent bounded variables gives probability at most
+$2\exp(-c_\xi/\delta)$ of error exceeding $\xi/\delta$ from its mean for each fixed
+$\xi>0$. Multiplying by the conditioning cost and summing over $O(n^2)$ pairs
+still gives $o(1)$. The scaled mean is the midpoint sum for
+$\int_{\delta(v-u)}^\infty p(z)\,dz=\ell(\delta(v-u))$ up to $O(\delta)$ by
+monotonicity and an exponentially small omitted upper tail. Inversion preserves the
+law. For a head $i$, $j(i)=\#\{k<i:\sigma(k)>t\}$. Counting the complement
+among the first $i-1$ rows gives
+\[
+ j(i)=(i-1)-t+B^{\sigma^{-1}}_{t,i-1}.
+\]
+Using $\ell(-x)-x=\ell(x)$ gives $\delta j(i)=\ell(x_t(i))+o_{\Pr}(1)$
+uniformly, even for old endpoints. The tails use $\sigma$ in place of $\sigma^{-1}$.
+Now $e^{-\ell(x)}=r(x)$, and $m_t=B_{t,t}$. This proves~\eqref{eq:mw-ranks}.
+\end{proof}
+
+\begin{lemma}[Local edges] % Lemma A.6, PDF page 33
+\label{lem:mw-edges}
+Fix $k$ and $A<\infty$. For distinct rows $u_i$ and
+distinct columns $v_i$ all within $A/\delta$ of a bulk cut,
+\begin{equation}\label{eq:mw-density}
+ \Pr(\sigma(u_i)=v_i,\ 1\le i\le k)
+ =\delta^k\left(\prod_{i=1}^k f(\delta(v_i-u_i))+o(1)\right) .
+\end{equation}
+The error is uniform. Rows and columns may share labels.
+\end{lemma}
+\begin{proof}
+Delete those rows and columns and compress in order. For a particular
+prescribed edge let $u,v$ count remaining row and column labels strictly below its
+respective coordinates. Inversions against the remaining permutation number
+$B_{u,v}+(v-u+B_{u,v})$. Inversions among prescribed edges contribute at most
+$\binom k2$ in total. Thus the desired probability equals $Z_{n-k,q}/Z_{n,q}$
+times the expectation, under a fresh Mallows permutation of size $n-k$, of $q$
+raised to the total extra inversions. The ratio is
+$\prod_{h=0}^{k-1}\frac{1-q}{1-q^{n-h}}\sim\delta^k$ by the Mallows normalization
+(insert successive maxima). By~\eqref{eq:mw-count} the scaled extra count per edge
+is $2\ell(z)+z+o_{\Pr}(1)$ with $z=\delta(v_i-u_i)$ since compression changes
+the difference by $O(k)$. The weight is bounded by one and
+$\exp(-2\ell(z)-z)=f(z)$, giving~\eqref{eq:mw-density}. The same deletion gives the upper bound
+$O_k(\delta^k)$ at arbitrary locations.
+\end{proof}
+
+\subsubsection*{A walk stopped at its first descent}
+
+Let $S_0=0$ and let $S_j$ have independent successive increments of density $f$.
+Set $T=\inf\{j\ge1:S_j<0\}$ and $H=-S_T$ on $T<\infty$. Use the measure
+\[
+ G(dy)=\sum_{j\ge0}\Pr(T>j,S_j\in dy),\qquad \rho(dy)=p(y)G(dy)
+ \quad (y\ge0).
+\]
+
+\begin{lemma}[First descent] % Lemma A.7, PDF page 33
+\label{lem:mw-descent}
+$T$ is finite almost surely, $\rho$ is the law of $S_{T-1}$,
+with atom $1/2$ at zero, and
+\begin{equation}\label{eq:mw-overshoot}
+ \int \rho(dy)\int_0^\infty\frac{p(y+s)}{p(y)}\,ds
+ =\E H=\pi/\sqrt6.
+\end{equation}
+\end{lemma}
+\begin{proof}
+Here is the factorization argument, including the normalization. For
+$0<z<1$, real $u$, set $\phi(u)=\E e^{iuS_1}$ and
+$F_-(z,u)=\E[z^T e^{iuS_T};T<\infty]$. Define $F_+$ with first strict
+ascent above zero. Then
+\[
+ 1-z\phi(u)=(1-F_-(z,u))(1-F_+(z,u)).
+\]
+Indeed, sum $z^j\E e^{iuS_j}$ over $j\ge0$ and split each path at
+its unique minimum (almost surely by continuity). Its prefix ends at a strict
+record low and the suffix, measured from the minimum, stays strictly positive
+after time zero. Empty pieces are allowed. Reversing the order of the suffix
+increments turns this latter condition into ending at a strict record high,
+preserving the sum and the product law. For fixed piece lengths the conditions
+are on disjoint increments and the weights multiply. Each record generating
+series is $\sum_{k\ge0}F_\pm^k$ because successive strict record increments
+in time and position restart with the same law by independence after the
+record time. This remains valid for defective times by counting finite records
+only. The series converge absolutely. Taking reciprocals proves the identity.
+
+At $u=0$ symmetry gives $1-F_-(z,0)=\sqrt{1-z}$, hence $T<\infty$ almost surely.
+Summing over the last nonnegative position now gives
+$\rho(dy)=\Pr(S_{T-1}\in dy)$ and
+$\Pr(H>s)=\int G(dy)p(y+s)$ for $s\ge0$. Only $j=0$ contributes an atom at
+zero. Since $p(y+s)/p(y)\le2e^{-s}$ for $y,s\ge0$, the mean is finite and the
+first equality of~\eqref{eq:mw-overshoot} follows by integration. Let $z\uparrow1$ in the
+factorization. Symmetry yields
+$1-\phi(u)=|1-\E e^{iuH}|^2$. Divide by $u^2$ and let $u\to0$. The
+two sides tend to $\operatorname{Var}(S_1)/2$ and $(\E H)^2$.
+Here $\operatorname{Var}(S_1)=4\int_0^\infty x p(x)\,dx
+=4\sum_{j\ge1}(-1)^{j-1}/j^2=\pi^2/3$ by the geometric expansion
+(integrated terms absolutely summable) and the Basel sum. This proves~\eqref{eq:mw-overshoot}.
+\end{proof}
+
+\subsubsection*{The distribution of a replacement}
+
+Use $\Delta_y$ for point mass. Given the exposed square set
+\begin{equation}\label{eq:mw-law}
+ R_t^h=d_t(\varnothing)\Delta_0+
+ \sum_{P} d_t(j_{\rm tail}(P))\Delta_{x_t({\rm head}(P))+\delta},
+\end{equation}
+where the sum is over all open arcs. Define $R_t^l$ with head and tail exchanged.
+If a specified head is chosen at the next step, the independent tail choice
+would give exactly~\eqref{eq:mw-law} for the next head age of its arc, except that choosing its own tail
+closes the arc. The term for that choice is deliberately left in~\eqref{eq:mw-law}.
+Use the distance $d_{\rm BL}$ obtained by taking the supremum of integral
+differences in absolute value over functions bounded by one with Lipschitz
+constant at most one.
+
+\begin{lemma}[Replacement at a deterministic cut] % Lemma A.8, PDF page 34
+\label{lem:mw-replacement}
+Uniformly over deterministic bulk cuts,
+\begin{equation}\label{eq:mw-bl}
+ \E[d_{\rm BL}(R_t^h,\rho)+d_{\rm BL}(R_t^l,\rho)]\longrightarrow0.
+\end{equation}
+\end{lemma}
+\begin{proof}
+It suffices by inversion to consider $R_t^h$. Fix a positive integer
+$J$ and a finite $A>0$. Keep the null term and those arcs having $1\le k\le J$
+vertices, ages in $[0,A]$, and both the predecessor of the tail and the successor
+of the head in $(t,t+A/\delta]$. These last labels refer to the full permutation.
+This truncation need not be observable at the cut. It is used only to estimate
+a nonnegative submeasure of~\eqref{eq:mw-law}. Temporarily omit paths where the two exterior
+labels agree.
+
+For a test $g$ bounded by one and Lipschitz, replace the mass for each retained
+path with vertices $i_1,\ldots,i_k$ by $\delta r(x_1)$ and evaluate $g$ at $x_k$,
+where $x_j=x_t(i_j)$. This changes the integral by $o_{\Pr}(1)$ by~\eqref{eq:mw-ranks}, since
+there are at most $1+A/\delta$ possible internal starts. A retained path is
+specified by the $k+1$ edges
+\[
+ u\to i_1\to\cdots\to i_k\to v,\qquad u,v>t .
+\]
+Every realization gives a maximal open arc by uniqueness of preimages and
+images. Conversely each such arc contributes exactly once. For the modified
+sum the limiting mean of the $k$-vertex contribution is
+\begin{equation}\label{eq:mw-arc}
+ \int_{[0,A]^k} r(x_1)g(x_k)\,
+ p_A(x_1)\left(\prod_{j<k} f(x_{j+1}-x_j)\right)p_A(x_k)\,d x_1\cdots d x_k.
+\end{equation}
+Here $p_A(x)=\int_0^A f(x+s)\,ds$. There are $k+2$ label sums, the weight contributes $\delta$, and~\eqref{eq:mw-density}
+contributes $\delta^{k+1}$ times the density product, giving a Riemann sum.
+The two exterior label sums give the $p_A$ factors by symmetry, including
+when $k=1$ where both factors refer to the same internal vertex. Coincident
+coordinates excluded from the sums are diagonals of zero volume.
+
+For clarity, the variance of the modified sum tends to zero. Two distinct
+realized arcs have disjoint internal vertices. For lengths $k,l$ and all
+exterior labels distinct,~\eqref{eq:mw-density} for $k+l+2$ edges gives the product of~\eqref{eq:mw-arc}
+for the two lengths in the second moment, by the same Riemann sums. The
+identical-arc terms are $O_A(\delta)$ since each weight is bounded by $\delta$
+and the number of arcs by $1+A/\delta$. Partial internal overlaps cannot occur.
+Distinct arcs can have a common exterior label only as an exit of one and
+entry of the other. Each such identification leaves at most $k+l+3$ free labels.
+The $k+l+2$ edges are still distinct with rows and columns separately
+distinct. By Lemma~\ref{lem:mw-edges} the resulting contribution is at most
+$O_{A,J}(\delta^{-(k+l+3)}\delta^{k+l+2}\delta^2)=O_{A,J}(\delta)$.
+The same argument for one path with $u=v$ gives expected modified mass
+$O_{A,J}(\delta)$. No independence of arcs has been assumed.
+
+The null term tends to $\tfrac12 g(0)$. Thus the truncated measure converges
+in probability against each test to the measure given by the null atom and
+\eqref{eq:mw-arc} summed over $k\le J$. This convergence holds in $d_{\rm BL}$ for fixed
+$A,J$ by a finite uniform net of the unit Lipschitz tests on $[0,A+1]$
+and the mass bound one for the original truncated measure. For nonnegative
+tests let $A,J$ increase to infinity. Since $p_A\uparrow p$ and $rp=f$,
+the limiting integral for length $k$ becomes
+\[
+ \int_{[0,\infty)^k} f(x_1)\prod_{j<k}f(x_{j+1}-x_j)\,p(x_k)g(x_k)\,d\mathbf x
+ =\E[g(S_k);T=k+1].
+\]
+Together with the atom this exhausts $\rho$ by Lemma~\ref{lem:mw-descent}. In particular, by
+testing with one, the omitted mass in the random measure~\eqref{eq:mw-law}, of total mass one by~\eqref{eq:mw-choices}, can be
+made arbitrarily small in expectation in the limit. Explicitly, if $R^*$ and
+$\rho^*$ denote the truncated random and deterministic measures, then
+\[
+ d_{\rm BL}(R_t^h,\rho)\le 1-R^*(1)+d_{\rm BL}(R^*,\rho^*)+1-\rho^*(1).
+\]
+At fixed truncations the limsup of the expected right side is
+$2(1-\rho^*(1))$ by boundedness, giving~\eqref{eq:mw-bl} as the truncations grow. All estimates apply to any sequence of deterministic
+bulk cuts, which gives the stated uniformity.
+\end{proof}
+
+The distinction between the cut and the marked arc matters here. Equation~\eqref{eq:mw-bl}
+does not assert convergence simultaneously at random stopping times. It controls
+errors in expectation at each deterministic step even when multiplied by a
+history-dependent survival indicator.
+
+\subsubsection*{Two endpoint ages and survival}
+
+For $0<\delta<1$ define a comparison chain on $[0,\infty)$ by
+\[
+ P_\delta g(x)=(1-\delta r(x))g(x+\delta)+\delta r(x)\rho(g).
+\]
+Write $B_\delta=P_\delta\otimes P_\delta$ for the independent pair transition,
+and $F(x,y)=r(x)r(y)$.
+
+\begin{lemma}[Mixing and the closing constant] % Lemma A.9, PDF page 35
+\label{lem:mw-mixing}
+With $H_\delta=\lfloor L/\delta\rfloor$ for
+fixed $L>0$,
+\begin{equation}\label{eq:mw-mix}
+ \limsup_{\delta\downarrow0}
+ \|B_\delta^{H_\delta}F-6/\pi^2\|_\infty\le 2e^{-L/2}.
+\end{equation}
+\end{lemma}
+\begin{proof}
+Starting at a draw $y$ from $\rho$, the probability of no replacement
+for $k$ steps is $s_k(y)=\prod_{j=0}^{k-1}(1-\delta r(y+j\delta))$. Put
+$Z_\delta=\int\rho(dy)\sum_{k\ge0}s_k(y)$. The probability
+\[
+ \nu_\delta(g)=Z_\delta^{-1}\int\rho(dy)\sum_{k\ge0}s_k(y)g(y+k\delta)
+\]
+is invariant. Indeed the shift term gives all $k\ge1$ and
+$\sum_k s_k(y)\delta r(y+k\delta)=1$ supplies $k=0$, since
+$s_k\le(1-\delta/2)^k$. Thus $\nu_\delta(r)=1/(\delta Z_\delta)$.
+For fixed $y,s$,
+\[
+ s_{\lfloor s/\delta\rfloor}(y)\longrightarrow
+ e^{-\int_0^s r(y+v)\,dv}=p(y+s)/p(y)
+\]
+by expanding the logarithm with error $O(s\delta)$ and using $p'/p=-r$.
+Integrating in $s$ and $y$ with the bound $e^{1/2-s/2}$ gives
+$\delta Z_\delta\to\pi/\sqrt6$ by~\eqref{eq:mw-overshoot}. The kernel dominates
+$(\delta/2)\rho$ at every state. Couple two copies by using this common
+draw with probability $\delta/2$ at each step and running together after
+meeting. The difference of $P_\delta^k r$ from $\nu_\delta(r)$ is uniformly
+at most $(1-\delta/2)^k$. Taking products gives~\eqref{eq:mw-mix}.
+\end{proof}
+
+\begin{lemma}[Survival] % Lemma A.10, PDF page 35
+\label{lem:mw-survival}
+Uniformly for bulk indices $b\le t$ in a common
+fixed bulk interval,
+\begin{equation}\label{eq:mw-survive}
+ S_b(t):=\Pr(D_b>t)=\exp[-(6/\pi^2)\delta^2(t-b)]+o(1).
+\end{equation}
+\end{lemma}
+\begin{proof}
+Put $I_t=\one_{\{D_b>t\}}$. This is the observable indicator
+that the arc of $b$ is open, since a closed component in the square is
+already an entire cycle and conversely any entire cycle below the cut is visible. Denote its
+head and tail ages by $X_t,Y_t$, assigning arbitrary values on closure. Write
+$\mu_t(g)=\E[I_tg(X_t,Y_t)]$ for its subprobability law. In this proof
+$\mu_t$ depends on $b$. Given the history on survival, let $\alpha,\beta$
+be the probabilities~\eqref{eq:mw-choices} of picking that head and that tail, with both
+set to zero after closure. The exact loss is
+\begin{equation}\label{eq:mw-loss}
+ S_b(t)-S_b(t+1)=\E[I_t\alpha\beta]
+ =\delta^2\{\mu_t(F)+o(1)\}.
+\end{equation}
+Indeed the choices are conditionally independent and~\eqref{eq:mw-ranks} controls both errors
+in mean by boundedness. This estimate is uniform in $b,t$ since~\eqref{eq:mw-ranks} covers
+the full lists.
+
+For tests $g$ bounded by one, Lipschitz with constant at most $C$ in the sum
+distance, for any fixed $C$ the one-step comparison is
+\begin{equation}\label{eq:mw-step}
+ \sup_{b,t,g}\big|\mu_{t+1}(g)-\mu_t(B_\delta g)\big|=o_C(\delta) .
+\end{equation}
+To see this, abbreviate $x'=X_t+\delta$, $y'=Y_t+\delta$. On survival the
+conditional expectation for the next step, including its survival indicator,
+differs by at most $2\alpha\beta$ from
+\[
+ (1-\alpha)(1-\beta)g(x',y')
+ +\alpha\int g(z,y')R_t^h(dz)+\beta\int g(x',z)R_t^l(dz).
+\]
+The first term counts no marked selection. A selected head alone extends to
+the new vertex or joins the arc at the independently selected tail, retaining
+the old marked tail. The tail case is the inverse. The two integrals each
+included a spurious term for simultaneous marked selection, when the true
+contribution is zero. Replacing the two measures by $\rho$ costs in expectation
+at most $2\delta\max(1,C)$ times the left side of~\eqref{eq:mw-bl}. Replacing $\alpha,\beta$
+by $\delta r(X_t),\delta r(Y_t)$ costs $o(\delta)$ by~\eqref{eq:mw-ranks}. Restoring the product
+kernel's single and double replacement probabilities costs $O(\delta^2)$.
+These are estimates under the original law multiplied by $I_t\le1$. In
+particular no conditioning on a rare trajectory or on future survival is used.
+
+For $j\le H_\delta$, $B_\delta^j F$ is the product of two copies of
+$P_\delta^j r$. These functions are bounded by one with Lipschitz constants
+bounded in terms of $L$ alone, since
+$\operatorname{Lip}(P_\delta g)\le\operatorname{Lip}(g)+2\delta\operatorname{Lip}(r)$
+when $\|g\|_\infty\le1$. For $t-b\ge H_\delta$, telescope~\eqref{eq:mw-step} over the last
+$H_\delta$ steps, with the corresponding remaining powers as tests. In detail, for
+$H=H_\delta$ the difference
+$\mu_t(F)-\mu_{t-H}(B_\delta^H F)$ is
+\[
+ \sum_{j=0}^{H-1}\left[\mu_{t-j}(B_\delta^jF)
+ -\mu_{t-j-1}(B_\delta^{j+1}F)\right].
+\]
+Each term is $o_L(\delta)$ by~\eqref{eq:mw-step}, so
+\[
+ \mu_t(F)=\mu_{t-H_\delta}(B_\delta^{H_\delta}F)+o_L(1).
+\]
+In the same time the total survival loss is at most $4H_\delta\delta^2$.
+Thus for $\lambda=6/\pi^2$,
+\[
+ \limsup_n\sup_{t-b\ge H_\delta}|\mu_t(F)-\lambda S_b(t)|
+ \le 2e^{-L/2}
+\]
+within the bulk interval. For the first $H_\delta$ steps use the bound
+$1+\lambda$ instead. Applying~\eqref{eq:mw-loss} gives the recursion
+$S_b(t+1)=(1-\lambda\delta^2)S_b(t)+\delta^2 e_{b,t}$,
+where the sum of $\delta^2|e_{b,t}|$ over all steps from any bulk $b$ to the
+upper bulk endpoint has limsup at most $2\varkappa^2 e^{-L/2}$, uniformly in $b$.
+Let $L\to\infty$. Since $S_b(b)=1-O(\delta)$ and the recursion multiplier
+is in $[0,1]$ for large $n$, the difference from $(1-\lambda\delta^2)^{t-b}$
+is uniformly $o(1)$. Finally $n\delta^4\to0$ proves~\eqref{eq:mw-survive}.
+\end{proof}
+
+Taking $t=a-1$ gives the first survival estimate in Theorem~\ref{thm:mallows-window} because
+$\lambda n\delta^2\to2\tau$. Conjugating by label reversal preserves every
+inversion count and gives the second, using a slightly enlarged bulk interval and the exact identity
+$\Pr(M_a\le b)=\Pr(D_{n+1-a}\ge n+1-b)$.
+
+\subsubsection*{Two labels and exchange of outgoing edges}
+
+The following argument only needs~\eqref{eq:mw-choices}, the debut bound and bulk control of
+$m_t$. It gives the reduction independently of the walk computation.
+
+At any cut, swapping the images of two open heads preserves the revealed
+square. If their ranks differ by $d$, the inversion count changes by at most
+$2d-1$. Indeed only their mutual comparison and comparisons with intervening
+positions can affect the total, and an intervening row with image at most $t$
+contributes the same combined count. All other intervening rows are open heads.
+Thus conditional on the square, the probabilities of paired completions have
+ratio in $[e^{-2\delta d},e^{2\delta d}]$. For heads of distinct open arcs this
+involution toggles whether those arcs belong to one final cycle. Cutting the
+two outgoing edges and exchanging their destinations joins different cycles
+or splits a common cycle, separating the two heads. The marked labels in
+the arcs remain connected to their respective heads.
+
+\begin{lemma}[Exchange of two heads] % Lemma A.11, PDF page 37
+\label{lem:mw-exchange}
+Uniformly for the pairs in Theorem~\ref{thm:mallows-window},
+$K_n(a,b)=\frac12\Pr(D_b\ge a)+o(1)$, and also
+$K_n(a,b)=\frac12\Pr(M_a\le b)+o(1)$.
+\end{lemma}
+\begin{proof}
+At cut $a-1$ the mark $b$ is open exactly on $D_b\ge a$.
+Otherwise the labels cannot meet. Given an open mark, step $a$ touches
+either end of that mark with probability at most $4\delta$. The unconditional
+probability of $D_a=a$ is at most $2\delta$ by \cite[Proposition~4.2]{GP}, including both a fixed
+point and closure through any old arc. On $D_b\ge a$ off these exceptions
+the two labels are on distinct open arcs at cut $a$. Call that distinct-open event $B$, so $\Pr(B)=\Pr(D_b\ge a)+O(\delta)$
+and the common-cycle contribution outside $B$ is $O(\delta)$.
+
+Fix $0<\gamma<1$. While both arcs are open and distinct, seek a cut at
+which their heads differ in label by at most $\gamma/\delta$. Use up to
+$J$ consecutive blocks of $m=\lfloor\gamma/\delta\rfloor$ steps after $a$,
+where $J$ is fixed before taking $n\to\infty$. All these cuts are in a
+slightly enlarged bulk interval. At any step while distinct and open the
+probability of a closure of either arc or their merger is at most
+$16\delta^2$, since a marked head and a marked tail must both be chosen.
+Thus the chance of any such interruption is $o(1)$ over these blocks.
+
+At a block start with $\delta m_t\le2$, throughout the block the scaled
+arc count is at most $3$ since each step increases it by at most one.
+By~\eqref{eq:mw-choices} each specified head then has probability at least $c_1\delta$
+and the null tail probability is at least $c_1$ for some absolute $c_1>0$
+and large $n$. Prescribe one step in the first half choosing the first
+marked head with null tail, and one in the second half choosing the other
+marked head with null tail. At every remaining step require no marked
+endpoint chosen, of conditional probability at least $1-8\delta$.
+These prescriptions preserve the distinct open arcs and leave both heads
+born in this block. They are disjoint across the choices of the two steps.
+By multiplying the conditional bounds, their union has probability at least
+\[
+ \lfloor m/2\rfloor^2 c_1^4\delta^2(1-8\delta)^{m-2}\ \ge c_\gamma>0
+\]
+for large $n$. The event can be evaluated by running the actual exposure
+through the block even if closeness occurs earlier. The probability of a
+bad start among the $J$ deterministic blocks is $o(1)$ by~\eqref{eq:mw-ranks}.
+Iterated conditioning at block starts therefore bounds the probability of
+$B$ with no successful cut by $(1-c_\gamma)^J+o(1)$, including interruptions.
+
+At the first such cut the event of stopping and the marked heads are measurable
+from the square, as all earlier squares are its restrictions. Their rank
+difference is at most the label difference, so the conditional probability
+of a common cycle lies between $1/(1+e^{2\gamma})$ and
+$e^{2\gamma}/(1+e^{2\gamma})$ by the involution. First send $n\to\infty$,
+then $J\to\infty$, then $\gamma\downarrow0$. This gives the first reduction
+uniformly, with no lower bound on $a-b$ beyond positivity. Apply it to the
+reflected pair $n+1-b>n+1-a$ for the second.
+\end{proof}
+
+\begin{proof}[Proof of the moment formula in Theorem~\ref{thm:mallows-window}]
+The exact relation for two independent uniform
+labels is $\Phi_n=n^{-1}+2n^{-2}\sum_{a>b}K_n(a,b)$. Pairs lost by the bulk
+restriction contribute $O(\eps+1/n)$ after normalization. Since
+$\sum_{b<a}\Pr(M_a\le b)=\E(a-M_a)$, Lemma~\ref{lem:mw-exchange} and then
+$\eps\downarrow0$ give the minimum representation in Theorem~\ref{thm:mallows-window}. Using the survival estimates
+in the same sum gives the Riemann integral
+\[
+ \int_0^1\int_0^x e^{-2\tau(x-y)}\,dy\,dx
+ =\int_0^1(1-u)e^{-2\tau u}\,du=h(\tau)
+\]
+by elementary integration. It is strictly less than $\int_0^1(1-u)\,du=1/2$.
+\end{proof}
+
+\subsubsection*{Weighted exchanges and dust}
+
+\begin{proof}[Proof of Lemma~\ref{lem:mw-weight}]
+The result is immediate for $W\le2s$. Otherwise sum $w_iw_j$ over
+ordered pairs with $i$ in a cycle of weight at most $s$ and $j$ outside that
+cycle. The sum is at least $(W-s)$ times the mass in small cycles. For each
+fixed pair exchange the \emph{incoming} edges at $i,j$, equivalently the destinations
+of their two predecessors, at cost at most $B$ in probability ratio. The
+map is an involution for fixed $i,j$. In the joined cycle the interval from
+$i$ inclusive forward up to $j$ exclusive has exactly the old weight of
+the cycle of $i$. For each resulting permutation and fixed $j$ the eligible
+$i$ have total weight at most $s$, by walking backwards from the predecessor
+of $j$ until the cumulative weight would exceed $s$, stopping before $j$.
+Thus the expected pair sum is at most $BsW$. Divide by $W-s>W/2$.
+\end{proof}
+
+\begin{proof}[Proof of the remaining assertions of Theorem~\ref{thm:mallows-window}]
+At a fixed cut, contract each open arc to an index.
+Following the outgoing edge of its head through vertices above the cut until
+the next old tail gives a permutation of the indices, by tracing cycles.
+From any completion all destination exchanges
+are possible by swapping images of old heads, and these exchanges generate
+all permutations of the trace. The same swaps biject the completion fibers.
+The outgoing exchange bound preceding Lemma~\ref{lem:mw-exchange} therefore gives the conditional trace law
+the ratio bound $B=\exp(2\delta m_t)$, irrespective of the lengths of the arcs.
+With $w_i$ the number of vertices in arc $i$, each trace cycle has weight
+at most the size of its full cycle. Consequently, on $\delta m_t\le2$, the
+conditional expected number of labels in open arcs whose final cycle has
+size at most $\eta n$ is at most $2e^4\eta n$ by Lemma~\ref{lem:mw-weight}. The empty trace
+also satisfies this bound.
+
+Fix $0<\eps<1/2$ and divide the integer bulk interval
+$[\eps n,(1-\eps)n]$ into $J$ consecutive pieces of sizes at most
+$n/J+1$. For each piece use the cut $t$ at its right end. A label $b$ in
+that piece is closed by then with probability at most
+$2\delta+4(t-b)\delta^2$ by~\eqref{eq:mw-choices} and \cite[Proposition~4.2]{GP}. Otherwise its contribution to the small-cycle
+count is included in the open-arc estimate at $t$. Pay at most $n$ labels
+on a bad cut, of probability $o(1)$ for fixed $J$ by~\eqref{eq:mw-ranks}. Dividing by $n$,
+summing the bounds and taking limsup gives
+\[
+ \limsup_n\E\left[n^{-1}\sum_C |C|\one_{\{|C|\le\eta n\}}\right]
+ \le 2\eps+4\varkappa^2/J+2e^4 J\eta .
+\]
+Take $\eta\downarrow0$, then $J\to\infty$, then $\eps\downarrow0$.
+
+For ranked lengths, the mass beyond $\lceil1/\eta\rceil$ is bounded by that
+small-cycle fraction. The finite initial sums are continuous in the coordinate
+topology, so in any subsequential limit their expectations increase to one.
+The sum is bounded by one, hence equals one almost surely. Moreover
+$\sum_j x_j^2$ is continuous on the ranked subprobability simplex since the
+tail beyond $k$ is at most $1/(k+1)$. Under $\mathrm{PD}(1)$ its expectation
+is $1/2$. Indeed in the size-biased $\GEM$ stick-breaking order the
+expected square of piece $j$ is $(1/3)^j$ by independence. Ranking
+does not change the sum of squares. Thus $h(\tau)<1/2$ excludes
+$\PD$ for every subsequential limit.
+\end{proof}
+
+\subsection{Proofs for Section~\ref{sec:numerics}}\label{app:proofs3}
+
+\begin{proof}[Proof of Proposition~\ref{prop:displacement}]
+(a) Condition on $G_i=g$. Label $j$ finishes before label $i$ exactly when
+$d(j-1)+G_j<d(i-1)+g$, and $\sigma(i)=1+\#\{j:T_j<T_i\}$, so
+\[
+D_i=\sum_{h=1}^{n-i}\ind{G_{i+h}<g-dh}-\sum_{h=1}^{i-1}\ind{G_{i-h}>g+dh}.
+\]
+Given $G_i=g$ these indicators are independent. Write
+$F_G(u)=\Pr(G\le u)=1-\exp(-e^u)$ and $m_i(g)=\E(D_i\mid G_i=g)$, so that
+\[
+m_i(g)=\sum_{h=1}^{n-i}F_G(g-dh)-\sum_{h=1}^{i-1}\bigl(1-F_G(g+dh)\bigr).
+\]
+The conditional variance of an indicator is at most its conditional mean,
+and $\Pr(G_{i+h}<G_i-dh)=\Pr(G_{i-h}>G_i+dh)=1/(1+e^{dh})$, by the
+computation in the proof of \cite[Proposition~11.4]{Cycles}(a). Hence
+\[
+\E\Var(D_i\mid G_i)\le2\sum_{h\ge1}\frac1{1+e^{dh}}\le\frac2{e^d-1}\le\frac2d,
+\]
+and $\|d(D_i-m_i(G_i))\|_2\le\sqrt{2d}$.
+
+The functions $t\mapsto F_G(g-t)$ and $t\mapsto1-F_G(g+t)$ are decreasing on
+$[0,\infty)$ with values in $[0,1]$. For such a function $f$ and $N\ge0$ the
+right Riemann sum satisfies
+$0\le\int_0^{dN}f(t)\dd t-d\sum_{h=1}^Nf(dh)\le d$. Applying this to both
+sums, $dm_i(g)$ differs by at most $2d$ from
+\[
+\int_0^{d(n-i)}F_G(g-t)\dd t-\int_0^{d(i-1)}\bigl(1-F_G(g+t)\bigr)\dd t .
+\]
+With $G'$ an independent copy of $G$, the integrals over $[0,\infty)$ are
+finite and
+\[
+\int_0^\infty F_G(g-t)\dd t-\int_0^\infty\bigl(1-F_G(g+t)\bigr)\dd t
+=\E(g-G')_+-\E(G'-g)_+=g-\E G'=g+\gamma .
+\]
+It remains to bound the two omitted tails in $L^2$. For $t\ge0$,
+$\E F_G(G_i-t)=\Pr(G'\le G_i-t)=1/(1+e^t)$ and
+$\E\bigl(1-F_G(G_i+t)\bigr)=\Pr(G'>G_i+t)=1/(1+e^t)$; as both variables lie
+in $[0,1]$, their $L^2$ norms are at most $e^{-t/2}$. By Minkowski's integral
+inequality, for $B\ge0$,
+\[
+\Bigl\|\int_B^\infty F_G(G_i-t)\dd t\Bigr\|_2\le2e^{-B/2},\qquad
+\Bigl\|\int_B^\infty\bigl(1-F_G(G_i+t)\bigr)\dd t\Bigr\|_2\le2e^{-B/2}.
+\]
+Taking $B=d(n-i)$ and $B=d(i-1)$ and combining the four estimates by the
+triangle inequality gives~\eqref{eq:displacement-L2}.
+
+(b) By hypothesis $d_n(i_n-1)\to\infty$ and $d_n(n-i_n)\to\infty$, and
+$d_n\to0$, so the right-hand side
+of~\eqref{eq:displacement-L2} tends to zero. Since $G_{i_n}+\gamma$ has the
+law of $G+\gamma$ for every $n$, convergence in $L^2$ gives the convergence
+in distribution. It also gives convergence of the first two moments: with
+$X_n=d_nD_{i_n}$ and $Y_n=G_{i_n}+\gamma$, $|\E X_n-\E Y_n|\le\|X_n-Y_n\|_2$
+and $|\E X_n^2-\E Y_n^2|\le\|X_n-Y_n\|_2(\|X_n\|_2+\|Y_n\|_2)$, and
+$\|Y_n\|_2$ does not depend on $n$. Hence $d_n^2\Var(D_{i_n})\to\Var G$.
+Finally $\E e^{tG}=\E E^t=\Gamma(1+t)$ for $t>-1$, and
+$\log\Gamma(1+t)=-\gamma t+\frac12\zeta(2)t^2+O(t^3)$ near $t=0$, so
+$\E G=-\gamma$ and $\Var G=\zeta(2)=\pi^2/6$.
+\end{proof}
+
+\begin{proof}[Proof of Corollary~\ref{cor:empirical-variance}]
+Put $X_i=dD_i$ and $Y_i=G_i+\gamma$, and let $\eps_i$ be the right-hand side
+of~\eqref{eq:displacement-L2}. For $d\le1$, $\eps_i\le\sqrt2+2+4$, and
+$\|Y_i\|_2=\pi/\sqrt6$, so $\|X_i\|_2+\|Y_i\|_2\le C_0$ for an absolute
+$C_0$. By the Cauchy--Schwarz inequality,
+$\E|X_i^2-Y_i^2|\le\|X_i-Y_i\|_2\,\|X_i+Y_i\|_2\le C_0\eps_i$. Averaging,
+\[
+\frac1n\sum_{i=1}^n\eps_i\le\sqrt{2d}+2d+\frac4n\sum_{k\ge0}e^{-dk/2}
+=\sqrt{2d}+2d+\frac4{n(1-e^{-d/2})}\le C\Bigl(\sqrt d+\frac1{nd}\Bigr),
+\]
+using $1-e^{-d/2}\ge d/4$ for $d\le1$. The $Y_i^2$ are independent with
+mean $\E(G+\gamma)^2=\Var G=\pi^2/6$ and finite variance, so
+$\E\bigl|\frac1n\sum_iY_i^2-\frac{\pi^2}6\bigr|\le(\Var(Y_1^2)/n)^{1/2}$.
+The triangle inequality combines the two bounds.
+\end{proof}
+
+\section*{A note on process}
+Learned Response Labs is a research collaboration between the author and AI systems. The proofs, text,
+software and other artifacts of this program were primarily generated by AI coding harnesses
+(OpenAI Codex and Anthropic Claude Code). Both systems reviewed earlier
+arguments. The present clarification of the time units and the stopped
+estimate used OpenAI Codex. The author designed and directed the research
+program. \par
+Ten of the numbered statements of Sections~\ref{ss:twopoint} and~\ref{sec:numerics} are stated in
+Lean~4, and Theorem~\ref{thm:twopoint-conditional} is derived there from the Lean statements of the
+results it cites; these Lean statements are not yet in a public release of the library
+positive-geometry-lean. Proposition~\ref{prop:survival-bounds} and Lemma~\ref{lem:closing-mass} are not
+stated in Lean. Lemma~\ref{lem:tail-stopped} and the proof candidates for Theorems~\ref{thm:tail-averaging} and~\ref{thm:mallows-window}
+and Corollaries~\ref{cor:fast-first-survival} and~\ref{cor:closing-mass}
+are on paper only.
+The numerical observations are Monte Carlo estimates and enter no proof. \par
+The decision to circulate this paper, and the judgment that the process behind it makes the results
+worth a referee's time, are the author's; the mathematics itself awaits external verification. The
+results are offered as proof candidates pending external review, and no claim in this paper should
+be treated as established until that review has occurred.
+
+\begin{thebibliography}{99}
+
+\bibitem{Cycles}
+A.~Guetz,
+\emph{Cycles of Luce permutations along a temperature path},
+version 2 (2026), Zenodo, \url{https://doi.org/10.5281/zenodo.25234968},
+also Hexagon 2612.00566v2.
+
+\bibitem{DH}
+R.~Drogin and F.~Hern\'andez,
+\emph{Exponential localization of spatial random permutations in one dimension},
+arXiv:2603.01242.
+
+\bibitem{FM}
+Y.~V.~Fyodorov and S.~Muirhead,
+\emph{The band structure of a model of spatial random permutation},
+Probab. Theory Related Fields \textbf{179} (2021), no.~3--4, 543--587.
+
+\bibitem{FV}
+A.~Guetz,
+\emph{Fleming--Viot limits for cycles of Luce and Mallows permutations} (2026),
+reserved DOI \url{https://doi.org/10.5281/zenodo.25315100}.
+
+\bibitem{GP}
+A.~Gladkich and R.~Peled,
+\emph{On the cycle structure of Mallows permutations},
+Ann. Probab. \textbf{46} (2018), no.~2, 1114--1169; arXiv:1601.06991v2.
+
+\bibitem{Long}
+C.~D.~Long,
+\emph{Poisson--Dirichlet Universality for Luce Permutations with No Limiting
+Rate Mass at Zero},
+manuscript, version~4, 3~December 2026,
+\url{https://hexagonmath.org/abs/2612.00052v4}.
+
+\bibitem{Luce}
+R.~D.~Luce,
+\emph{Individual Choice Behavior: A Theoretical Analysis},
+Wiley, New York, 1959.
+
+\bibitem{Mallows}
+C.~L.~Mallows,
+\emph{Non-null ranking models. I},
+Biometrika \textbf{44} (1957), 114--130.
+
+\bibitem{Plackett}
+R.~L.~Plackett,
+\emph{The analysis of permutations},
+J. Roy. Statist. Soc. Ser. C \textbf{24} (1975), no.~2, 193--202.
+
+\end{thebibliography}
+
+\end{document}

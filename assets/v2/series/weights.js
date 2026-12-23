@@ -17,7 +17,7 @@
     const top = Math.max(...best.want, ...now.p), x0 = 16, w = 27, base = 262, h = 58;
     out += text(14, 194, 'Tile areas. Lines: wanted.', 'start', 12.5);
     now.p.forEach((p, k) => { const x = x0 + k * w, y = base - h * p / top, t = base - h * best.want[k] / top, on = W.pairs(n)[k].includes(heavy); out += `<rect x="${F(x)}" y="${F(y)}" width="19" height="${F(base - y)}" fill="${shade(on ? gold : blue, .62)}"/><path d="M${F(x - 2.5)} ${F(t)}h24" stroke="${ink}" stroke-width="2"/>` + text(x + 9.5, 277, names[k], 'middle', 12); });
-    const focus = document.activeElement?.dataset?.i; fan.innerHTML = out; if (focus !== undefined && held === null) fan.querySelector(`[data-i="${focus}"]`)?.focus();
+    if (!moved) out += Direct.grip(place(V[heavy]), 17); const focus = document.activeElement?.dataset?.i; fan.innerHTML = out; if (focus !== undefined && held === null) fan.querySelector(`[data-i="${focus}"]`)?.focus();
   }
   function drawPlot(now) {
     fit(plot); const X = q => 46 + q * 238, Y = q => 236 - q * 218, f = best.floor, dots = trail.map(([a, b]) => `<circle cx="${F(X(a))}" cy="${F(Y(b))}" r="2.2" fill="${shade(gold, .55)}"/>`).join('');
@@ -36,12 +36,13 @@
   // Arrows keep their order and stay in the upper half plane, so that no area turns negative.
   function put(i, r, a) { const A = V.map(v => polar(v)[1]), lo = i ? A[i - 1] : 0, hi = i < n - 1 ? A[i + 1] : Math.PI; a = Math.min(Math.max(a, Math.max(lo, 0)), Math.min(hi, Math.PI)); r = Math.min(Math.max(r, 14 / scale), R / scale); V[i] = [r * Math.cos(a), r * Math.sin(a)]; moved = true; guided = false; $('fan-drift').value = 0; draw(); }
   const spot = e => { const p = new DOMPoint(e.clientX, e.clientY).matrixTransform(fan.getScreenCTM().inverse()), x = p.x - O[0], y = O[1] - p.y; return [Math.hypot(x, y) / scale, y < 0 ? (x < 0 ? Math.PI : 0) : Math.atan2(y, x)]; };
-  fan.addEventListener('pointerdown', e => { const g = e.target.closest('.drag'); if (!g) return; e.preventDefault(); held = Number(g.dataset.i); fan.setPointerCapture(e.pointerId); });
-  fan.addEventListener('pointermove', e => { if (held !== null) put(held, ...spot(e)); }); for (const k of ['pointerup', 'pointercancel']) fan.addEventListener(k, () => { held = null; });
+  // The arrow with the closest tip goes to the hand, wherever on the fan the hand comes down.
+  const tips = () => V.map((v, i) => ({ i, at: place(v) }));
+  Direct.on(fan, { end: () => { held = null; }, grab: p => !!Direct.nearest(tips(), p, 26), drag: p => { if (p[1] > 188) return null; const { i } = Direct.nearest(tips(), p); return (q, e) => { held = i; put(i, ...spot(e)); }; } });
   fan.addEventListener('keydown', e => { const g = e.target.closest('.drag'), d = { ArrowLeft: [1, .04], ArrowRight: [1, -.04], ArrowUp: [1.04, 0], ArrowDown: [1 / 1.04, 0] }[e.key]; if (!g || !d) return; e.preventDefault(); const i = Number(g.dataset.i), [r, a] = polar(V[i]); put(i, r * d[0], a + d[1]); });
   // On the chart, drag sideways to set how much of the pattern changes along the cheapest path.
-  let slide = false; const along = e => { const p = new DOMPoint(e.clientX, e.clientY).matrixTransform(plot.getScreenCTM().inverse()), c = Math.min(Math.max((p.x - 46) / 238, 0), 1), t = Math.min(1, Math.asin(Math.sqrt(1 - Math.sqrt(1 - c))) / path.end); $('fan-drift').value = t; if (t < .004) return home(); V = path.at(t); moved = guided = true; draw(); };
-  plot.addEventListener('pointerdown', e => { e.preventDefault(); slide = true; plot.setPointerCapture(e.pointerId); along(e); }); plot.addEventListener('pointermove', e => { if (slide) along(e); }); for (const k of ['pointerup', 'pointercancel']) plot.addEventListener(k, () => { slide = false; });
+  const along = e => { const p = new DOMPoint(e.clientX, e.clientY).matrixTransform(plot.getScreenCTM().inverse()), c = Math.min(Math.max((p.x - 46) / 238, 0), 1), t = Math.min(1, Math.asin(Math.sqrt(1 - Math.sqrt(1 - c))) / path.end); $('fan-drift').value = t; if (t < .004) return home(); V = path.at(t); moved = guided = true; draw(); };
+  Direct.on(plot, { drag: () => (q, e) => along(e) });
   $('fan-weight').oninput = e => { weight = 2 ** Number(e.target.value); choose(); };
   $('fan-drift').oninput = e => { const t = Number(e.target.value); if (!t) return home(); V = path.at(t); moved = guided = true; draw(); };
   $('fan-next').onclick = () => { heavy = (heavy + 1) % n; if (weight === 1) { weight = 4; $('fan-weight').value = 2; } choose(); }; $('fan-home').onclick = home; $('fan-even').onclick = () => { weight = 1; $('fan-weight').value = 0; choose(); };

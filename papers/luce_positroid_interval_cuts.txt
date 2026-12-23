@@ -1,0 +1,2274 @@
+% Interval Cuts of the Luce Positroid Along a Temperature Path
+% Adam Guetz, https://doi.org/10.5281/zenodo.25271128
+% The LaTeX source of the posted version in one file. The PDF is the version to cite: https://learnedresponselabs.github.io/sources/papers/luce_positroid_interval_cuts/luce_positroid_interval_cuts.pdf
+% Status: proof candidate, external mathematical review pending.
+% Notes such as "% Theorem 1.1, PDF page 2" were added by matching this text with the PDF, so they can be cited.
+
+\documentclass[11pt]{amsart}
+
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[utf8]{inputenc}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{microtype}
+\usepackage{booktabs}
+\usepackage{enumitem}
+\usepackage{graphicx}
+\usepackage[margin=1.1in]{geometry}
+\usepackage[hidelinks]{hyperref}
+
+\setlength{\emergencystretch}{2em}
+\hypersetup{pdftitle={Interval Cuts of the Luce Positroid Along a Temperature Path},pdfauthor={Adam Guetz}}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{remark}[theorem]{Remark}
+
+\numberwithin{equation}{section}
+
+\newcommand{\E}{\mathbb{E}}
+\renewcommand{\Pr}{\mathbb{P}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\Exp}{\mathrm{Exp}}
+\newcommand{\dd}{\,\mathrm{d}}
+\newcommand{\one}{\mathbf{1}}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\Ein}{\operatorname{Ein}}
+\newcommand{\med}{\operatorname{med}}
+\newcommand{\first}{\mathrm{first}}
+\newcommand{\last}{\mathrm{last}}
+\DeclareMathOperator{\Var}{Var}
+
+\title[Interval cuts of the Luce positroid]{Interval Cuts of the Luce Positroid\\ Along a Temperature Path}
+\author{Adam Guetz}
+\thanks{Learned Response Labs; ORCID \href{https://orcid.org/0000-0003-0105-4628}{0000-0003-0105-4628}; \texttt{\href{mailto:learnedresponselabs@gmail.com}{learnedresponselabs@gmail.com}}. See ``A note on process'' for authorship and review status.}
+\date{December 15, 2026}
+
+\begin{document}
+
+\begin{abstract}
+A Luce permutation, read as a decorated permutation, indexes a positroid.
+This note asks how close that positroid comes to splitting along a cyclic
+interval $I$ of its ground set, as measured by the matroid connectivity
+$\lambda(I)=r(I)+r(I^c)-k$. For every positroid and every cyclic interval,
+$\lambda(I)$ equals the number of labels of $I$ that the decorated
+permutation sends out of $I$. Along the temperature path, where label $i$
+has rate $e^{\beta a(i)}$, these crossing counts divided by $n$ converge at
+fixed $\beta$, uniformly over intervals, to masses of the Luce permuton, and
+the best balanced interval cut converges to a variational value
+$\Phi_\eps(\beta)$, which starts at $1/2$. For large $\beta$ it decays like
+$2c_*/\beta$ when the fast labels come first, where
+$c_*=E_1(e^{-\gamma})\approx0.4915$, and like $2\,\E|Z-\med Z|/\beta$ when
+they come last, where $Z$ is the centred logarithm of a standard exponential
+variable; in the second case the best interval is shifted off centre by
+$\med Z/(2\beta)$. With fast labels first at $\beta=dn$, as $d\to0$ with
+$dj,d(n-j)\to\infty$, the count at the prefix cut after $j$ is about $c_*/d$, with normal fluctuations whose
+variance is about $0.369$ times the mean, a constant in closed form. The
+scaled count $d\,c([1,j])$ satisfies a large deviation principle at speed $1/d$ whose rate
+function at zero is the clean-cut exponent: a cut with no crossing is much
+rarer than a Poisson count with the same mean would suggest. For the
+loopless necklace polynomial matrix at distinct real nodes, each prefix crossing doubles the
+minimal bond dimension for maximal minors. We give local transfers
+attaining these dimensions, and sample a basis with probability
+proportional to its squared minor in $O(\sum_{i=1}^n(1+c_{i-1}+c_i)^2)$
+field operations, where $c_i$ counts labels leaving the first $i$ sites;
+with the fast labels first, fixed points taken as coloops and $\beta/n$
+fixed and positive, the expected cost is $O(n)$. For increasing nodes a second algorithm
+allows arbitrary pinned sites and uses subtraction-free weights within the
+same quadratic bound, given local gate weights.
+\end{abstract}
+
+\maketitle
+
+\section{Introduction}\label{sec:intro}
+
+Let $\theta_1,\dots,\theta_n>0$ and let $T_1,\dots,T_n$ be independent with
+$T_i\sim\Exp(\theta_i)$. Put $\sigma(i)=1+\#\{j:T_j<T_i\}$, the finishing
+position of label $i$; its inverse, the finishing order, has the
+Plackett--Luce law~\cite{Luce,Plackett}. Fix $\beta\ge0$ and set
+$\theta_i=e^{\beta a(i)}$, with the two monotone arrangements
+\[
+\text{fast labels first: } a(i)=1-i/n,\qquad
+\text{fast labels last: } a(i)=i/n .
+\]
+At $\beta=0$ the permutation is uniform; as $\beta$ grows it freezes, to the
+identity or to the reversal. This one-parameter family is the
+\emph{temperature path} of the companion notes: its cycles break up at
+$\beta\asymp\sqrt n$~\cite{Cycles,Window}, its distance from uniformity and its
+excedances are treated in~\cite{TV}, and the components of its positroid
+in~\cite{Components}.
+
+\subsection{How close is the positroid to splitting?}
+Read as a decorated permutation, with each fixed point decorated as a loop
+or a coloop, $\sigma$ indexes a positroid $M_\sigma$ on the ground set
+$[n]$, placed around a circle~\cite{Postnikov}. The positroid splits as a
+direct sum along a cyclic interval $I$ exactly when $\sigma(I)=I$
+\cite[Corollary~7.9]{ARW}, and the companion note on positroid
+components~\cite{Components} finds the scale of $\beta$ at which such splittings
+break up the positroid. This note measures how far the positroid is from
+splitting along an interval when it does not split. The natural measure is
+the connectivity function of the matroid~\cite{Oxley},
+\[
+\lambda(I)=r(I)+r(I^c)-k,
+\]
+where $r$ is the rank function and $k$ the rank. It vanishes exactly at a
+separator and is otherwise a positive integer.
+
+The first result (Theorem~\ref{thm:identity}) identifies it. For every
+decorated permutation $\pi$ and every cyclic interval $I$,
+\[
+\lambda(I)=c(I):=\#\{i\in I:\pi(i)\notin I\},
+\]
+the number of labels of $I$ that $\pi$ sends out of $I$. In a reduced plabic
+graph with trip permutation $\pi$, exactly $c(I)$ strands run from the
+boundary arc of $I$ to the boundary arc of $I^c$, and as many run back
+(Corollary~\ref{cor:plabic}). So the question becomes one about crossing
+counts of a random permutation, and the rest of the note treats it as such.
+
+\subsection{Interval conductance}
+For $0<\eps\le1/2$ put
+\begin{equation}\label{eq:phi}
+\varphi_\eps(\sigma)=\min\Bigl\{\frac{c(I)}{\min(|I|,n-|I|)}:
+I\text{ a cyclic interval},\ \min(|I|,n-|I|)\ge\lfloor\eps n\rfloor\Bigr\},
+\end{equation}
+the smallest connectivity per label over intervals that are not too
+short. By Theorem~\ref{thm:identity} it is a conductance of the positroid,
+restricted to interval cuts. At $\beta=0$ it is close to $1/2$, and it
+vanishes exactly when $\sigma$ preserves a cyclic interval $I$ with
+$\min(|I|,n-|I|)\ge\lfloor\eps n\rfloor$. (The floor keeps the half interval
+feasible at $\eps=1/2$ for odd $n$.)
+
+At fixed $\beta$, the Luce permutation has a permuton limit $\mu_\beta$, due
+to Borga, Chatterjee and Diaconis~\cite{BCD}. Theorem~\ref{thm:uniform}
+shows that $c(I)/n$ converges to $\mu_\beta(I\times I^c)$ uniformly over
+cyclic intervals, for both arrangements, and Theorem~\ref{thm:variational}
+that $\varphi_\eps\to\Phi_\eps(\beta)$, the value of a variational problem
+over intervals of the circle, with $\Phi_\eps(0)=1/2$. The values are
+computed in Table~\ref{tab:phi} and Figure~\ref{fig:phi}. For large $\beta$
+(Theorem~\ref{thm:large}),
+\[
+\beta\,\Phi^\first_\eps(\beta)\to2c_*,\qquad
+\beta\,\Phi^\last_\eps(\beta)\to2\,\E|Z-\med Z|,
+\]
+where $Z=\log E+\gamma$ for a standard exponential $E$, so that $-Z$ is a
+standard Gumbel variable shifted to mean zero, $\gamma$ is Euler's constant,
+and $c_*=\E Z^+=E_1(e^{-\gamma})$ (Proposition~\ref{prop:cstar}). With the
+fast labels last the symmetric interval $[1/4,3/4]$ is not optimal: shifting
+it by $\med Z/(2\beta)$ balances the skewed noise, and the constant drops from
+$4c_*$ to $2\,\E|Z-\med Z|$.
+
+With fast labels first at $\beta=dn$, the number of labels crossing the cut after $j$ is
+concentrated at $c_*/d$: $d\,c([1,j])\to c_*$ in $L^2$ as $d\to0$ once $dj$ and
+$d(n-j)$ tend to infinity (Theorem~\ref{thm:count}). Its variance is asymptotically $0.3693\ldots$ times its mean, a constant in closed form, and its fluctuations are
+normal on the scale $d^{-1/2}$ (Theorem~\ref{thm:var}). Section~\ref{sec:clean} compares this count with
+the probability of a clean cut, the event that no label crosses, which the
+components note~\cite{Components} computes, and gives a large deviation principle for the scaled count $d\,c([1,j])$ at speed $1/d$
+(Theorem~\ref{thm:ldp}) whose rate function has curvature $1/V$ at $c_*$ and value $\kappa$ at $0$.
+
+Section~\ref{sec:transfer} reads the crossings computationally. For a
+loopless necklace use the polynomial matrix at distinct real nodes. It
+realizes the positroid at increasing nodes and has its interval ranks at all
+distinct nodes. At a prefix cut with $c$ crossings the
+column spans of the two sides meet in a space of dimension $c$, and the
+exterior algebra of that space carries the signed maximal minors across the
+cut with bond dimension $2^c$, the least possible
+(Theorem~\ref{thm:transfer}). To sample a basis with probability
+proportional to its squared minor, a backward recursion with a Gram matrix
+of order $c$ suffices (Theorem~\ref{thm:sample}), and updating the selected
+subspace directly makes the work at a site quadratic in the adjacent widths
+(Theorem~\ref{thm:quadratic}). A cut with $c$ crossings forces at least
+$c^2$ inversions across it, so with fast labels first, fixed points
+decorated as coloops and $\beta/n$ fixed and positive, the expected total
+work is $O(n)$ (Corollary~\ref{cor:work}),
+with no estimate of the widest cut. Section~\ref{sec:positive} gives a
+subtraction-free variant at increasing nodes that allows arbitrary pinned
+sites.
+
+\subsection{Relation to the companion notes}
+The components note~\cite{Components} studies the event $\lambda(I)=0$,
+through the clean-cut probability $p(d)$ and its constant
+$\kappa=\lim_{d\downarrow0}-d\log p(d)\approx1.1524$, found by Cristali et
+al.~\cite{Cristali} for a related model. Theorem~\ref{thm:identity} is the
+quantitative form of the splitting lemma used there~\cite[Lemma~2.2]{Components}. The excedance
+note~\cite{TV} studies the displacement $\sigma(i)-i$ at $\beta=dn$, and its
+description of the displacement is the input to Theorem~\ref{thm:count}(a). It also records, in~\cite[Remark~3.3]{TV}, the function $F_\beta$ of the
+permuton used in Section~\ref{sec:permuton}.
+
+\section{Connectivity and crossings}\label{sec:identity}
+
+Let $\pi$ be a decorated permutation of $[n]$ and $M_\pi$ its positroid, of
+rank $k$, with rank function $r$. A \emph{cyclic interval} is a nonempty
+proper subset of $[n]$ of consecutive points of the circle. For a cyclic
+interval $I$ put
+\[
+\lambda(I)=r(I)+r(I^c)-k,\qquad c(I)=\#\{i\in I:\pi(i)\notin I\}.
+\]
+This is Oxley's convention for $\lambda$~\cite[Chapter~8]{Oxley}; some work on
+branch-width adds $1$, and the identity below then reads $\lambda+1=c+1$.
+
+Three facts about $c$ are immediate. Since $\pi$ is a bijection,
+$c(I)=c(I^c)$. Both $c_\pi(I)$ and $c_{\pi^{-1}}(I)$ equal
+$|I|-\#\{i\in I:\pi(i)\in I\}$, so $c_\pi=c_{\pi^{-1}}$. A fixed point is
+never counted, whatever its decoration.
+
+\begin{theorem} % Theorem 2.1, PDF page 3
+\label{thm:identity}
+For every decorated permutation $\pi$ of $[n]$, with either decoration of
+each fixed point, and every cyclic interval $I$, $\lambda(I)=c(I)$.
+\end{theorem}
+
+\subsection*{Conventions}
+We use the Grassmann necklace $(I_1,\dots,I_n)$ of $M_\pi$ with
+$I_{i+1}=I_i$ at a loop and $I_{i+1}=(I_i\setminus\{i\})\cup\{\pi(i)\}$
+otherwise, as in~\cite{Postnikov}, where
+$I_i$ is the lexicographically minimal basis in the order
+$i<i+1<\dots<n<1<\dots<i-1$. Let $f\colon\Z\to\Z$ be the bounded affine
+permutation lifting $\pi$: $f(i+n)=f(i)+n$, $i\le f(i)\le i+n$,
+$f\equiv\pi\bmod n$, with $f(i)=i$ at a loop and $f(i)=i+n$ at a
+coloop~\cite[\S3]{KLS}. Knutson, Lam and Speyer describe the cyclic rank
+matrix of $f$ by $r_{ab}(f)=|f((-\infty,a))\cap[a,b]|$ \cite[\S13]{KLS}, and
+by~\cite[Theorem~5.1]{KLS} it records the ranks of cyclically consecutive
+columns of every point of the open positroid variety of $f$. A point of the
+totally nonnegative cell realizes $M_\pi$, so for every cyclic interval
+$[a,b]$, with $a\le b\le a+n-1$,
+\begin{equation}\label{eq:kls}
+r([a,b])=\#\{i<a:\ a\le f(i)\le b\}.
+\end{equation}
+At a fixed point $i$ with $f(i)=i$ this gives $r(\{i\})=0$, a loop, as it
+should. With the opposite orientation convention for the necklace, $\pi$ is
+replaced by $\pi^{-1}$ in~\eqref{eq:kls}; since $c_\pi=c_{\pi^{-1}}$, neither
+the statement nor the proof below changes. An exhaustive computer check
+confirms~\eqref{eq:kls} with the orientation above through $n=9$.
+For the same positroid one cannot generally substitute $\pi^{-1}$ for $\pi$.
+
+\begin{proof}[Proof of Theorem~\ref{thm:identity}]
+Write $I=[a,b]$ with $a\le b\le a+n-2$, so $I^c=[b+1,a+n-1]$. For $i<a$ we
+have $f(i)\le i+n\le a+n-1$.
+\begin{enumerate}[label=(\arabic*)]
+\item By~\eqref{eq:kls} for the whole circle $[a,a+n-1]$,
+$k=\#\{i<a:f(i)\ge a\}$.
+\item By~\eqref{eq:kls} and (1),
+$r(I)=\#\{i<a:a\le f(i)\le b\}=k-\#\{i<a:f(i)>b\}$.
+\item By~\eqref{eq:kls} for $I^c$, splitting $i\le b$ at $a$,
+\[
+r(I^c)=\#\{i\le b:b<f(i)\le a+n-1\}
+=\#\{i<a:f(i)>b\}+\#\{a\le i\le b:b<f(i)<a+n\}.
+\]
+\item Adding, $\lambda(I)=\#\{i\in[a,b]:b<f(i)<a+n\}$.
+\end{enumerate}
+For $i\in[a,b]$ we have $f(i)\in[i,i+n]\subset[a,b+n]$, and the residue of
+$f(i)$ lies in $I$ exactly when $f(i)\in[a,b]\cup[a+n,b+n]$. So the count in
+(4) is $\#\{i\in I:\pi(i)\notin I\}=c(I)$. A fixed point $i\in I$ has
+$f(i)\in\{i,i+n\}$, both outside $(b,a+n)$, so it contributes to neither
+side, whatever its decoration.
+\end{proof}
+
+\begin{remark}[A second proof] % Remark 2.2, PDF page 4
+\label{rem:necklace}
+The identity also follows from the necklace form of the interval rank,
+$r([a,b])=|I_a\cap[a,b]|$~\cite[Lemma~2]{MO}, with $I_a$ the set of weak
+$a$-exceedances~\cite[Definition~3]{MO}. Splitting the labels $x$ with
+$\pi(x)<_ax$ according to whether $x$ and $\pi(x)$ lie in $I$, and using that
+the orders $<_a$ and $<_{b+1}$ agree on $I^c=[b+1,a-1]$, one finds
+$r(I)=A_I+c+\mathrm{col}(I)$, $r(I^c)=A_{I^c}+c+\mathrm{col}(I^c)$ and
+$k=A_I+c+A_{I^c}+\mathrm{col}([n])$. Here $A_I$ counts the
+$x\in I$ with $\pi(x)\in I$ and $\pi(x)<_ax$, $A_{I^c}$ is the same count
+for $I^c$, $\mathrm{col}$ counts coloops, and $c=c(I)=c(I^c)$. Hence
+$\lambda(I)=c(I)$.
+\end{remark}
+
+\begin{remark}[Literature and checks] % Remark 2.3, PDF page 4
+\label{rem:check}
+We have not found the identity stated in the literature. It is a short
+consequence of the interval rank formulas of~\cite{KLS} and~\cite{MO}, and it
+may well be known. An exhaustive computer check, which generates the bases
+independently of both proofs, confirms it for every decorated permutation
+with $n\le9$, that is $986{,}410$ positroids and $71{,}021{,}520$ pairs of a
+positroid and an interval at $n=9$. The restriction to intervals matters: for
+$\pi=(1\,3)(2\,4)$ the positroid is the uniform matroid $U_{2,4}$, and
+$A=\{1,3\}$ has $\lambda(A)=2$ but $c(A)=0$.
+\end{remark}
+
+\begin{corollary} % Corollary 2.4, PDF page 4
+\label{cor:split}
+Let $I$ be a cyclic interval.
+\begin{enumerate}[label=\textup{(\roman*)}]
+\item $M_\pi=M_\pi|I\oplus M_\pi|I^c$ if and only if $\pi(I)=I$.
+\item $(I,I^c)$ is a $k'$-separation of $M_\pi$ in the sense
+of~\cite[Chapter~8]{Oxley}, that is $|I|,|I^c|\ge k'$ and $\lambda(I)<k'$, if and
+only if $|I|,|I^c|\ge k'$ and fewer than $k'$ labels of $I$ leave $I$
+under~$\pi$.
+\end{enumerate}
+\end{corollary}
+
+\begin{proof}
+A set is a separator exactly when $\lambda$ vanishes on it, and $c(I)=0$
+exactly when $\pi(I)\subseteq I$, that is $\pi(I)=I$. Part (ii) is
+Theorem~\ref{thm:identity}.
+\end{proof}
+
+Part (i) is the case $\lambda=0$, which also follows from the description of
+the connected components of a positroid by Ardila, Rinc\'on and
+Williams~\cite[Corollary~7.9]{ARW}.
+
+\begin{corollary} % Corollary 2.5, PDF page 4
+\label{cor:plabic}
+Let $G$ be a reduced plabic graph whose trip permutation is $\pi$, so that
+the trip starting at boundary vertex $i$ ends at $\pi(i)$~\cite[\S13]{Postnikov}.
+Cut the boundary circle into the arc carrying the boundary vertices of $I$
+and the arc carrying those of $I^c$. Then exactly $c(I)=\lambda(I)$ trips
+start on the first arc and end on the second, and as many go the other way.
+\end{corollary}
+
+\begin{proof}
+This restates the definitions, with $c(I^c)=c(I)$. A fixed point is a
+lollipop, whose trip starts and ends at the same boundary vertex, and it
+never joins the two arcs.
+\end{proof}
+
+The statement concerns only the endpoints of trips; nothing is claimed about
+the curves themselves.
+
+\begin{remark} % Remark 2.6, PDF page 4
+\label{rem:readings}
+Two more readings of $\lambda(I)$ follow from the rank function alone. If a
+$k\times n$ matrix $A$ of rank $k$ realizes $M_\pi$, with column spans
+$U_I$ and $U_{I^c}$, then $U_I+U_{I^c}=\R^k$, and the dimension formula gives
+$\lambda(I)=\dim(U_I\cap U_{I^c})$. On the base polytope $P$ of $M_\pi$, the
+linear form $x(I)=\sum_{i\in I}x_i$ has maximum $r(I)$ and minimum
+$k-r(I^c)$, so the width of $P$ in the direction $x(I)$ is $\lambda(I)=c(I)$.
+
+In fact every ordered matroid $M$ has a lattice path matroid
+$\widehat M$ with the same prefix widths. Let $L,U$ be the greedy
+bases scanning from the left and right respectively. Take as bases of
+$\widehat M$ all $k$-sets between $L$ and $U$ in componentwise order
+on increasing lists. Equivalently, for each prefix $S$ require
+\[
+ k-r_M(S^c)=|U\cap S|\le |B\cap S|\le |L\cap S|=r_M(S).
+\]
+The equalities follow by greediness. Thus every basis of $M$ qualifies
+and both extrema are attained, so the enclosing base polytope preserves
+$\lambda(S)$ for every prefix. It is a Mirkovi\'c--Vilonen polytope
+by~\cite[Theorem~A]{Sanchez} (see also~\cite{BDK} for subdivisions).
+Containment can be strict: the rank-two positroid with all pairs
+except $\{2,3\}$ on four labels has $L=\{1,2\}$ and $U=\{3,4\}$,
+so its envelope is uniform.
+\end{remark}
+
+A third reading measures how far the Pl\"ucker coordinates themselves are
+from factorizing across the cut. For a $k\times n$ matrix $A$ and
+$J\subseteq[n]$ with $|J|=k$, write $\det A_J$ for the minor on the columns
+$J$ in increasing order.
+
+\begin{proposition} % Proposition 2.7, PDF page 5
+\label{prop:flatten}
+Let $A$ be a $k\times n$ matrix of rank $k$ realizing $M_\pi$, and let $I$ be
+a cyclic interval. Let $F_I$ be the matrix with rows indexed by the subsets
+$J_1\subseteq I$, columns indexed by the subsets $J_2\subseteq I^c$, and
+entries $\det A_{J_1\cup J_2}$ if $|J_1|+|J_2|=k$ and $0$ otherwise. Then
+\[
+\operatorname{rank}F_I=2^{\lambda(I)}=2^{c(I)}.
+\]
+\end{proposition}
+
+\begin{proof}
+Let $v_1,\dots,v_k$ be the rows of $A$ and $\omega=v_1\wedge\dots\wedge
+v_k\in\Lambda^k\R^n$, so that $\det A_J$ is the coefficient of $e_J$, the
+wedge of the $e_j$, $j\in J$, in increasing order. Split
+$\R^n=\R^I\oplus\R^{I^c}$, so that
+$\Lambda^k\R^n=\bigoplus_p\Lambda^p\R^I\otimes\Lambda^{k-p}\R^{I^c}$. For
+$J=J_1\sqcup J_2$ we have $e_J=\pm e_{J_1}\wedge e_{J_2}$, with the sign
+$(-1)^{N}$, $N$ the number of pairs $(a,b)\in J_1\times J_2$ with $b<a$. If
+$I=[a_0,b_0]$ does not wrap, every $b\in J_2$ is below all of $J_1$ or above
+it, so $N=|J_1|\cdot|J_2\cap[1,a_0)|$, which depends only on the column
+$J_2$ (in a nonzero entry $|J_1|=k-|J_2|$). Hence $F_I$ is the matrix of $\omega$ in the bases $e_{J_1}$ and
+$e_{J_2}$ with some columns negated, and has the same rank. A wrapping
+interval is the complement of one that does not wrap, and its matrix is the
+transpose. So $\operatorname{rank}F_I$ is the rank of $\omega$ as a tensor in
+$\Lambda\R^I\otimes\Lambda\R^{I^c}$.
+
+Let $V$ be the row space. Choose a basis of $V$ consisting of a basis
+$\alpha_1,\dots,\alpha_a$ of $V\cap\R^I$, with $a=k-r(I^c)$, a basis
+$\beta_1,\dots,\beta_b$ of $V\cap\R^{I^c}$, with $b=k-r(I)$, and
+$\lambda=k-a-b=\lambda(I)$ further vectors $x_m+y_m$ with $x_m\in\R^I$ and
+$y_m\in\R^{I^c}$. Up to a nonzero factor, $\omega$ is
+\[
+\alpha\wedge\beta\wedge\bigwedge_{m=1}^{\lambda}(x_m+y_m)
+=\sum_{T\subseteq[\lambda]}\pm\,(\alpha\wedge x_T)\otimes(\beta\wedge y_{[\lambda]\setminus T}),
+\]
+with $\alpha=\alpha_1\wedge\dots\wedge\alpha_a$, $x_T=\bigwedge_{m\in T}x_m$,
+and so on. The projection of $V$ to $\R^I$ has dimension $r(I)=a+\lambda$
+and is spanned by $\alpha_1,\dots,\alpha_a,x_1,\dots,x_\lambda$, so these are
+linearly independent, and the $2^\lambda$ vectors $\alpha\wedge x_T$ are
+linearly independent. The same holds for the $\beta\wedge y_{T'}$ in
+$\Lambda\R^{I^c}$. A sum of $2^\lambda$ products with independent left factors
+and independent right factors has rank $2^\lambda$. Finally
+$\lambda(I)=c(I)$ by Theorem~\ref{thm:identity}.
+\end{proof}
+
+The first equality holds for every $k\times n$ matrix of rank $k$, with
+$\lambda(I)=r(I)+r(I^c)-k$ for its matroid; positivity enters only through
+$\lambda(I)=c(I)$. The second paragraph of the proof works for every subset
+$I$; only the signs of the first need $I$ to be a cyclic interval. In the language of tensor
+networks, $F_I$ is the matricization of the Pl\"ucker vector across the cut,
+and $2^{c(I)}$ is the bond dimension of an exact factorization of it into a
+part on $I$ and a part on $I^c$. The Pl\"ucker vector is a Slater determinant
+with $k$ particles in $n$ modes, and $2^{\lambda(I)}$ is its Schmidt rank
+across the modes $I\mid I^c$. That rank is $2$ to the number of eigenvalues of
+the correlation matrix restricted to $I$ that lie strictly between $0$
+and~$1$: by~\cite[(8), (11)]{Peschel} the reduced density matrix is a product
+over the eigenmodes of factors with eigenvalues $\zeta_k$ and $1-\zeta_k$,
+where the eigenvalues $0$ and $1$ are the limits $\varepsilon_k\to\pm\infty$, and for the projection onto the row space that number is
+$r(I)-(k-r(I^c))=\lambda(I)$. A clean cut, $c(I)=0$, is exactly the case where the
+Pl\"ucker vector factorizes, and Theorems~\ref{thm:count} and~\ref{thm:var}
+describe $\log_2\operatorname{rank}F_{[1,j]}$ along the temperature path: about
+$c_*/d$, with fluctuations of order $d^{-1/2}$.
+
+\section{The limit at fixed temperature}\label{sec:permuton}
+
+\subsection{Clocks and the permuton}
+Write $d=\beta/n$, let $(E_i)$ be independent mean-one exponentials, and put
+$X_i=e^{di}E_i$. Up to a common factor, $X_i$ is the clock of label $i$ with
+the fast labels first, so $\sigma(i)$ is the rank of $X_i$ among
+$X_1,\dots,X_n$. With the fast labels last the permutation is $\sigma\circ
+r$, with $r(i)=n+1-i$. We write $c(I)$ for the crossing count of $\sigma$ and
+$c^\last(I)$ for that of $\sigma\circ r$, and $\varphi^\first_\eps$,
+$\varphi^\last_\eps$ for the two conductances~\eqref{eq:phi}.
+
+Let
+\[
+F_\beta(t)=\int_0^1\bigl(1-e^{-te^{-\beta y}}\bigr)\dd y
+=\frac{\Ein(t)-\Ein(te^{-\beta})}{\beta},\qquad
+\Ein(z)=\int_0^z\frac{1-e^{-u}}{u}\dd u,
+\]
+a continuous increasing bijection $[0,\infty)\to[0,1)$, and
+$T_v=F_\beta^{-1}(v)$. The permuton $\mu_\beta$ is the law of
+\[
+(x,u)=\bigl(U,\ F_\beta(e^{\beta U}E)\bigr),
+\]
+with $U$ uniform on $[0,1]$ and $E$ an independent standard exponential.
+This is~\cite[Theorem~2.1]{BCD} for the rate profile $y\mapsto e^{-\beta y}$,
+up to the scale invariance of the Luce law; their permutation has the same
+orientation as $\sigma$ here (see also~\cite[Remark~3.3]{TV}). Both marginals are
+uniform: $\Pr(u\le v)=F_\beta(T_v)=v$. For the fast labels last we use
+$\mu^\last_\beta$, the image of $\mu_\beta$ under $(x,u)\mapsto(1-x,u)$.
+Because both marginals are uniform, $\mu(I\times I^c)=\mu(I^c\times I)$ for
+either measure.
+
+For a cyclic interval $I\subseteq[n]$ let
+$\tilde I=\bigcup_{i\in I}((i-1)/n,i/n]$, a cyclic interval of
+$\R/\Z$.
+
+\begin{theorem} % Theorem 3.1, PDF page 6
+\label{thm:uniform}
+Fix $\beta\ge0$. Then, in probability,
+\[
+\sup_I\Bigl|\frac{c(I)}{n}-\mu_\beta(\tilde I\times\tilde I^c)\Bigr|\to0,
+\qquad
+\sup_I\Bigl|\frac{c^\last(I)}{n}-\mu^\last_\beta(\tilde I\times\tilde I^c)\Bigr|\to0,
+\]
+the suprema taken over all cyclic intervals $I\subseteq[n]$. More generally
+$\frac1n\#\{i\in P:\sigma(i)\in V\}-\mu_\beta(\tilde P\times\tilde V)\to0$
+uniformly over pairs of cyclic intervals $P,V$.
+\end{theorem}
+
+\begin{proof}
+Let $F_n(t)=\frac1n\#\{j:X_j\le t\}$. Then
+$\E F_n(t)=\frac1n\sum_j(1-\exp(-te^{-\beta j/n}))$ is a monotone Riemann sum,
+so $|\E F_n(t)-F_\beta(t)|\le1/n$, and $\Var F_n(t)\le1/(4n)$. Bracketing
+$F_\beta$ at finitely many points, and using that $F_n$ and $F_\beta$ are
+monotone, gives $\Delta_n:=\sup_t|F_n(t)-F_\beta(t)|\to0$ in probability.
+Put $V_i=F_\beta(X_i)$; since $\sigma(i)/n=F_n(X_i)$, we have
+$|\sigma(i)/n-V_i|\le\Delta_n$.
+
+The points $(i/n,V_i)$ are independent. For a rectangle $R=A\times B$ of
+intervals, $N_n(R)=\frac1n\#\{i:i/n\in A,V_i\in B\}$ has mean
+$\frac1n\sum_{i/n\in A}h_B(i/n)$ with
+$h_B(x)=\Pr(F_\beta(e^{\beta x}E)\in B)$, a difference of two monotone
+functions of $x$ with values in $[0,1]$. So $|\E N_n(R)-\mu_\beta(R)|\le3/n$
+uniformly in $R$, and $\Var N_n(R)\le1/(4n)$. A grid of mesh $\eta$ in both
+coordinates gives uniformity over all rectangles: every rectangle of
+intervals lies between two grid rectangles differing by at most four strips,
+each of $\mu_\beta$-mass at most $\eta$ because the marginals are uniform,
+and of $N_n$-mass within $o_\Pr(1)$ of that.
+
+Replacing $V_i$ by $\sigma(i)/n$ changes the count only for labels with
+$V_i$ within $\Delta_n+1/n$ of an endpoint of the value interval, a
+proportion at most $4(\Delta_n+1/n)+o_\Pr(1)$. A cyclic interval is a union
+of at most two intervals. Finally $c(I)=\#\{i\in I:\sigma(i)\in I^c\}$ and
+$c^\last(I)=\#\{j\in r(I):\sigma(j)\notin I\}$, and $r(I)$ rescales to the
+reflection of $\tilde I$ up to $O(1/n)$.
+\end{proof}
+
+The permuton limit of~\cite{BCD} is in the weak topology; the proof above
+gives the uniform form needed here directly.
+
+\begin{theorem} % Theorem 3.2, PDF page 6
+\label{thm:variational}
+Fix $0<\eps\le1/2$, and put
+\[
+\Phi_\eps(\beta)=\min\Bigl\{\frac{\mu(I\times I^c)}{\min(|I|,1-|I|)}:
+I\subseteq\R/\Z\text{ a cyclic interval},\ \eps\le|I|\le1-\eps\Bigr\},
+\]
+with $\mu=\mu_\beta$ for $\Phi^\first_\eps$ and $\mu=\mu^\last_\beta$ for
+$\Phi^\last_\eps$. The minimum is attained,
+$\varphi^\first_\eps\to\Phi^\first_\eps(\beta)$ and
+$\varphi^\last_\eps\to\Phi^\last_\eps(\beta)$ in probability, and
+$\Phi_\eps(0)=1/2$.
+\end{theorem}
+
+\begin{proof}
+Parametrize $I$ by its starting point in $\R/\Z$ and its length
+$L\in[\eps,1-\eps]$, a compact set. Moving each endpoint by at most $h$
+changes $I\times I^c$ inside four strips of width $h$, so the cut moves by
+at most $4h$; with the denominator at least $\eps$, the objective is
+continuous and the minimum is attained. Every feasible continuous interval
+is within $2/n$, in each endpoint, of a rescaled feasible discrete interval,
+and conversely. Hence
+$|\varphi_\eps-\Phi_\eps|\le\eps^{-1}\sup_I|c(I)/n-\mu(\tilde I\times\tilde
+I^c)|+O(1/(\eps n))$, which tends to $0$ by Theorem~\ref{thm:uniform}. At
+$\beta=0$ the permuton is uniform, the cut is $L(1-L)$, and the ratio
+$\max(L,1-L)$ is smallest, equal to $1/2$, at $L=1/2$.
+\end{proof}
+
+\begin{proposition} % Proposition 3.3, PDF page 7
+\label{prop:closed}
+For $\beta>0$ and intervals $P=[p_1,p_2]$ and $V=[v_1,v_2]$ of $[0,1]$ with
+$0<v_1<v_2<1$,
+\[
+\mu_\beta(P\times V^c)=(p_2-p_1)+\frac1\beta\Bigl[E_1(T_{v_2}e^{-\beta p_2})-E_1(T_{v_2}e^{-\beta p_1})
+-E_1(T_{v_1}e^{-\beta p_2})+E_1(T_{v_1}e^{-\beta p_1})\Bigr],
+\]
+where $E_1(z)=\int_z^\infty e^{-w}w^{-1}\dd w$. At $v_1=0$ the two $T_{v_1}$
+terms, with their factor $1/\beta$, are replaced by $-(p_2-p_1)$, which leaves
+the two $T_{v_2}$ terms over $\beta$; and at $v_2=1$ the two $T_{v_2}$ terms
+are dropped. As $\beta\downarrow0$ the right side tends to
+$(p_2-p_1)(1-v_2+v_1)$, the value for the uniform permuton $\mu_0$.
+\end{proposition}
+
+\begin{proof}
+Given $x$, $u>v$ if and only if $E>T_ve^{-\beta x}$, so
+$\Pr(u>v\mid x)=\exp(-T_ve^{-\beta x})$. The substitution
+$w=T_ve^{-\beta x}$ gives
+$\int_{p_1}^{p_2}\exp(-T_ve^{-\beta x})\dd x
+=\beta^{-1}[E_1(T_ve^{-\beta p_2})-E_1(T_ve^{-\beta p_1})]$, and
+$\mu_\beta(P\times V^c)=\int_P\bigl(1-\Pr(u>v_1\mid x)+\Pr(u>v_2\mid x)\bigr)\dd x$.
+\end{proof}
+
+So $\mu_\beta(I\times I^c)=M(I,I)$ and $\mu^\last_\beta(I\times
+I^c)=M(1-I,I)$, with $M(P,V)=\mu_\beta(P\times V^c)$. A direct quadrature of
+the defining integral agrees with this closed form to within $10^{-13}$.
+
+\subsection{Computed values}\label{sec:numerics}
+Table~\ref{tab:phi} lists $\Phi_\eps(\beta)$ for both arrangements, computed
+from Proposition~\ref{prop:closed} with $\eps=0.1$, by a search over
+endpoints on a grid of mesh $1/400$ followed by a local search, and by a
+separate search over prefixes $[0,b]$. The table and Figure~\ref{fig:phi}
+use $\eps=0.1$. A second computation with $\eps=1/2$, which admits only
+intervals of length $1/2$, gives the same values at every $\beta$ of the
+table for both arrangements. Thus the two searches agree to the reported precision. They suggest a half-length
+minimizer. We have not tested shorter lengths below $0.1$ in these searches
+or proved independence of $\eps$.
+
+\begin{table}[tbp]
+\centering
+\small
+\begin{tabular}{rrrrrrr}
+\toprule
+& \multicolumn{2}{c}{fast labels first} & \multicolumn{4}{c}{fast labels last}\\
+\cmidrule(lr){2-3}\cmidrule(lr){4-7}
+$\beta$ & $\Phi^\first_\eps$ & $\beta\Phi^\first_\eps$ & $\Phi^\last_\eps$ & $\beta\Phi^\last_\eps$ & centre & $\frac12+\frac{\med Z}{2\beta}$\\
+\midrule
+0 & 0.500000 & 0 & 0.500000 & 0 & -- & -- \\
+0.05 & 0.495668 & 0.02478 & 0.499792 & 0.02499 & 0.5539 & -- \\
+0.1 & 0.491337 & 0.04913 & 0.499530 & 0.04995 & 0.5542 & -- \\
+0.25 & 0.478361 & 0.11959 & 0.498423 & 0.12461 & 0.5550 & -- \\
+0.5 & 0.456855 & 0.22843 & 0.495524 & 0.24776 & 0.5558 & -- \\
+1 & 0.414751 & 0.41475 & 0.485886 & 0.48589 & 0.5556 & -- \\
+2 & 0.337270 & 0.67454 & 0.452995 & 0.90599 & 0.5493 & -- \\
+4 & 0.222848 & 0.89139 & 0.362983 & 1.45193 & 0.5287 & 0.5263 \\
+8 & 0.121410 & 0.97128 & 0.227880 & 1.82304 & 0.5132 & 0.5132 \\
+12 & 0.081790 & 0.98148 & 0.158439 & 1.90127 & 0.5087 & 0.5088 \\
+16 & 0.061428 & 0.98285 & 0.120259 & 1.92415 & 0.5065 & 0.5066 \\
+24 & 0.040961 & 0.98306 & 0.080606 & 1.93453 & 0.5044 & 0.5044 \\
+32 & 0.030721 & 0.98307 & 0.060496 & 1.93588 & 0.5033 & 0.5033 \\
+47 & 0.020916 & 0.98307 & 0.041193 & 1.93608 & 0.5022 & 0.5022 \\
+64 & 0.015360 & 0.98307 & 0.030251 & 1.93609 & 0.5016 & 0.5016 \\
+100 & 0.009831 & 0.98307 & 0.019361 & 1.93609 & 0.5011 & 0.5011 \\
+190 & 0.005174 & 0.98307 & 0.010190 & 1.93609 & 0.5006 & 0.5006 \\
+300 & 0.003277 & 0.98307 & 0.006454 & 1.93609 & 0.5004 & 0.5004 \\
+1000 & 0.000983 & 0.98307 & 0.001936 & 1.93609 & 0.5001 & 0.5001 \\
+\bottomrule
+\end{tabular}
+\caption{The limiting interval conductance $\Phi_\eps(\beta)$, with
+$\eps=0.1$, computed from Proposition~\ref{prop:closed}. With the fast labels
+first the minimizer found is $[0,1/2]$ or its complement. With the fast labels
+last it has length $1/2$, and its centre is listed beside the centre
+$\frac12+\med Z/(2\beta)$ of the shifted interval of
+Theorem~\ref{thm:large}(b). The limits of the two product columns are
+$2c_*=0.983069$ and $2\,\E|Z-\med Z|=1.936090$. All entries are numerical.}
+\label{tab:phi}
+\end{table}
+
+\begin{figure}[tbp]
+\centering
+\includegraphics[width=0.86\textwidth]{figures/phi.pdf}
+\caption{$\Phi_\eps(\beta)$ for both arrangements (solid), with $\eps=0.1$,
+and the large-$\beta$ limits of Theorem~\ref{thm:large} (dotted). The markers
+are Monte Carlo means of $\varphi_\eps$ at $n=1000$, $2000$, $5000$ and
+$10\,000$, with standard errors; filled markers are $n=10\,000$.}
+\label{fig:phi}
+\end{figure}
+
+\subsection*{The minimizers}\label{sec:minimizers}
+The minimizers at finite $\beta$ are known only numerically. With the fast
+labels first, the minimizer found at every $\beta$ of the table is the half
+interval $[0,1/2]$ or its complement. The prefix cut
+$P(t)=\mu_\beta([0,t]\times(t,1])$ is concave, to rounding error, on a grid of
+mesh $1/2000$ at eight values of $\beta$ between $0.05$ and $190$, and a
+concave $P$ with $P(0)=P(1)=0$ makes $t=1/2$ exactly optimal among prefixes.
+Neither the concavity nor the claim that no interval with two interior
+endpoints does better is proved at finite $\beta$; Theorem~\ref{thm:large}(a)
+gives it asymptotically. With the fast labels last, the minimizer has length
+$1/2$ and its centre lies at $1/2+\delta(\beta)$, near $0.554$ for small
+$\beta$; Theorem~\ref{thm:large}(b) gives $\beta\delta(\beta)\to\med Z/2$, and
+the table follows this from $\beta\approx8$ on. At small $\beta$ the ratio is
+nearly flat in the centre, so the offset there is a weak preference. In
+particular the symmetric interval $[1/4,3/4]$ is not the minimizer at any
+$\beta>0$ of the table.
+
+\subsection*{Small temperature}
+With the fast labels first the half interval gives an explicit upper bound.
+
+\begin{proposition} % Proposition 3.4, PDF page 7
+\label{prop:smallbeta}
+As $\beta\downarrow0$,
+\[
+\Phi^\first_\eps(\beta)\le2\mu_\beta\bigl([0,\tfrac12]\times(\tfrac12,1]\bigr)
+=\frac12-\frac{\log2}{8}\,\beta+O(\beta^2).
+\]
+\end{proposition}
+
+\begin{proof}
+The half interval is feasible for every $\eps\le1/2$, which gives the
+inequality. By Proposition~\ref{prop:closed},
+$P(\tfrac12)=\mu_\beta([0,\tfrac12]\times(\tfrac12,1])
+=\int_0^{1/2}\exp(-T_{1/2}e^{-\beta x})\dd x$, which is smooth in $\beta$. At
+$\beta=0$, $T_{1/2}=\log2$ and $P(\tfrac12)=1/4$. Differentiating
+$F_\beta(T_{1/2})=1/2$ gives $\partial_\beta T_{1/2}=(\log2)/2$ at $\beta=0$,
+so at $\beta=0$
+\[
+\partial_\beta P(\tfrac12)=\int_0^{1/2}e^{-\log2}\,\log2\,\bigl(x-\tfrac12\bigr)\dd x=-\frac{\log2}{16},
+\]
+and the ratio $2P(\tfrac12)$ has slope $-(\log2)/8$.
+\end{proof}
+
+Equality in Proposition~\ref{prop:smallbeta} would follow if the half
+interval were the minimizer, which the computations indicate but do not
+prove. The table agrees with the expansion: $(1/2-\Phi^\first_\eps(0.05))/0.05
+=0.08664$, against $\log2/8=0.08664$ to the digits shown. With the fast labels
+last, $\Phi^\last_\eps$ leaves $1/2$ far more slowly.
+
+\subsection*{Monte Carlo}\label{sec:mc}
+Figure~\ref{fig:phi} shows Monte Carlo means of $\varphi_\eps$ at
+$n=1000$, $2000$, $5000$ and $10\,000$, with $100$, $100$, $60$ and $30$
+samples. They lie below $\Phi_\eps$ and rise towards it as $n$ grows, as
+expected of a minimum of noisy counts. At $n=10^4$ the shortfall is
+$0.2$--$1.4\%$ for $1\le\beta\le12$, and $3$--$17\%$ at $\beta=47$ and
+$100$, where each cut carries only about a hundred crossings or fewer. Fits with one
+correction term in $n$ do not describe this bias consistently, so no
+extrapolated value is given. Without the minimum the test is sharper. At
+the interval $I^*$ that minimizes in the limit, $c(I^*)/n$ is a linear
+statistic, and at $n=10^4$, with $200$ samples, it matches
+$\mu(I^*\times I^{*c})$ in all ten cases tested ($\beta\in\{1,4,12,47,100\}$,
+both arrangements), with $|z|\le1.8$. The uniform permuton is rejected in
+every case, and so, with the fast labels last, is the unreflected permuton
+$\mu_\beta$ in place of $\mu^\last_\beta$.
+
+\section{Large temperature}\label{sec:large}
+
+Let $G=\log E$ with $E$ standard exponential, so $\E G=-\gamma$, and put
+$Z=G+\gamma$. Then $\E Z=0$, $\Pr(Z>z)=\exp(-e^{z-\gamma})$, and
+\[
+\med Z=\gamma+\log\log2\approx0.210703,\qquad c_*=\E Z^+ .
+\]
+
+\begin{proposition} % Proposition 4.1, PDF page 9
+\label{prop:cstar}
+$c_*=E_1(e^{-\gamma})=0.4915342824\ldots$, and
+$\E|Z-\med Z|=2E_1(\log2)+\gamma+\log\log2$.
+\end{proposition}
+
+\begin{proof}
+$c_*=\int_0^\infty\Pr(Z>s)\dd s=\int_0^\infty\exp(-e^{s-\gamma})\dd s$, and
+$w=e^{s-\gamma}$ turns this into $\int_{e^{-\gamma}}^\infty e^{-w}w^{-1}\dd
+w$. In the same way $\E(Z-\med Z)^+=\E(G-\log\log2)^+=E_1(\log2)$, while
+$\E(Z-\med Z)=-\gamma-\log\log2$; and $\E|Y|=2\E Y^+-\E Y$.
+\end{proof}
+
+\begin{lemma} % Lemma 4.2, PDF page 9
+\label{lem:delta}
+Put $\delta_\beta(v)=\log T_v-\beta v+\gamma$. Then for $x\in[0,1]$ and $v\in(0,1)$,
+\[
+u\le v\iff Z\le\beta(v-x)+\delta_\beta(v)
+\]
+under $\mu_\beta$, and for $v\in[\eps,1-\eps]$,
+$|\delta_\beta(v)|\le\eta_\beta(\eps):=e^{1-\gamma-\beta\eps}+E_1(e^{\beta\eps-\gamma-1})$
+whenever $\eta_\beta(\eps)<1$.
+\end{lemma}
+
+\begin{proof}
+The equivalence is $e^{\beta x}E\le T_v$ rewritten with $G=Z-\gamma$. For
+the bound use $\Ein(T)=\log T+\gamma+E_1(T)$. With $T=e^{\beta
+v-\gamma+\delta}$, the function $g(\delta)=\beta F_\beta(T)-\beta
+v=\delta+E_1(T)-\Ein(Te^{-\beta})$ is increasing, with root
+$\delta_\beta(v)$. Since $\Ein(z)\le z$ and $E_1\ge0$,
+$g(1)\ge1-e^{1-\gamma-\beta\eps}>0$; since $\Ein\ge0$ and $E_1$ decreases,
+$g(-1)\le-1+E_1(e^{\beta\eps-\gamma-1})<0$. So the root lies in $(-1,1)$, and
+there $|\delta|=|\Ein(Te^{-\beta})-E_1(T)|\le\eta_\beta(\eps)$.
+\end{proof}
+
+By Proposition~\ref{prop:closed} and the substitution $s=\beta(v-x)$, for
+$I=[a,b]$ and positions $J=[p_1,p_2]$ in $[0,1]$,
+\begin{equation}\label{eq:star}
+\beta\mu_\beta(J\times I^c)
+=\int_{\beta(b-p_2)}^{\beta(b-p_1)}\Pr(Z>s+\delta_b)\dd s
++\int_{\beta(p_1-a)}^{\beta(p_2-a)}\Pr(Z<-s+\delta_a)\dd s,
+\end{equation}
+with $\delta_a=\delta_\beta(a)$ and $\delta_b=\delta_\beta(b)$; the first term
+is absent when $b=1$ and the second when $a=0$.
+
+\begin{theorem} % Theorem 4.3, PDF page 10
+\label{thm:large}
+Fix $0<\eps\le1/2$. Call a cyclic interval with $\eps\le|I|\le1-\eps$ a
+near-minimizer if its ratio in the definition of $\Phi_\eps(\beta)$
+(Theorem~\ref{thm:variational}) is at most $(1+o(1))$ times the minimum as $\beta\to\infty$.
+An interval and its complement have the same ratio; in (b) we describe the
+member of the pair that does not wrap. As $\beta\to\infty$:
+\begin{enumerate}[label=\textup{(\alph*)}]
+\item $\beta\,\Phi^\first_\eps(\beta)\to2c_*=0.983069\ldots$, and the
+near-minimizers approach $[0,1/2]$ or its complement in the sense
+that their distance in symmetric-difference measure to this pair tends to zero;
+\item $\beta\,\Phi^\last_\eps(\beta)\to2\,\E|Z-\med Z|
+=2\bigl(2E_1(\log2)+\gamma+\log\log2\bigr)=1.936090\ldots$, and the
+near-minimizers have length $1/2+o(1)$ and centre
+$\frac12+\frac{\med Z}{2\beta}+o(1/\beta)$.
+\end{enumerate}
+\end{theorem}
+
+The constant in (b) is $1.53\%$ below $4c_*=1.966137$, the value at the
+symmetric interval $[1/4,3/4]$, and the ratio
+$\Phi^\last_\eps/\Phi^\first_\eps$ tends to $\E|Z-\med Z|/c_*=1.9694$, not
+to $2$. In (b) the upward crossings at the optimal interval contribute
+$\E(Z-\med Z)^+=E_1(\log2)$.
+
+\begin{proof}[Proof of (a)]
+Here $J=I$. By complementation we may take $I=[a,b]$ with $L=b-a\in[\eps,1-\eps]$;
+a wrapping interval has the same cut and the same denominator as its
+complement. All $o(1)$ terms below are uniform in $I$: they are bounded by
+$\eta_\beta(\eps/2)$ and the tails $\E(Z-\beta\eps+1)^+$ and
+$\E(-Z-\beta\eps+1)^+$.
+
+\emph{Upper bound.} For $I=[0,1/2]$, \eqref{eq:star} gives
+$\int_0^{\beta/2}\Pr(Z>s+\delta_{1/2})\dd s\to\E Z^+=c_*$, so the ratio is
+$2c_*/\beta\,(1+o(1))$.
+
+\emph{Lower bound.} If $a,b\in[\eps/2,1-\eps/2]$, \eqref{eq:star} gives
+$\int_0^{\beta L}[\Pr(Z>s+\delta_b)+\Pr(Z<-s+\delta_a)]\dd s\to\E Z^++\E
+Z^-=2c_*$, and since $\min(L,1-L)\le1/2$ the ratio is at least
+$4c_*/\beta\,(1-o(1))$. If $a<\eps/2$, then $b\in[\eps,1-\eps/2]$ and the
+first term alone is at least $c_*-o(1)$; if $b>1-\eps/2$, then
+$a\in(\eps/2,1-\eps]$ and the second term is at least $c_*-o(1)$. In every
+case the ratio is at least $2c_*/\beta\,(1-o(1))$.
+
+\emph{Near-minimizers.} Fix $\eta\in(0,\eps/2)$. The interior bound holds as
+well when $a\ge\eta$ and $b\le1-\eta$, with its $o(1)$ bounded through
+$\eta_\beta(\eta)$ and the tails at $\beta\eta$, so a near-minimizer has
+$a<\eta$ or $b>1-\eta$; both at once are impossible, since $L\le1-\eps$. As
+$\eta$ is arbitrary, $\min(a,1-b)\to0$. The one-sided bound then gives a
+ratio at least $(c_*-o(1))/(\beta\min(L,1-L))$, so near-equality forces
+$L\to1/2$.
+\end{proof}
+
+\begin{proof}[Proof of (b)]
+Now $J=1-I=[1-b,1-a]$. Put $h=a+b-1$, so that $J=I-h$, and $z=\beta h$.
+Then \eqref{eq:star} reads
+\[
+\beta\mu^\last_\beta(I\times I^c)=\int_z^{z+\beta L}\Pr(Z>s+\delta_b)\dd s
++\int_{-z}^{-z+\beta L}\Pr(Z<-s+\delta_a)\dd s.
+\]
+Take $\beta$ so large that $\eta_\beta(\eps/4)<1$.
+
+\emph{Interior endpoints, $|z|\le\beta L/2$.} Let $a,b\in[\eps/4,1-\eps/4]$.
+Each range extends at least $\beta L/2$ beyond its starting point, so up to
+tails that vanish uniformly, the two terms are at least $\E(Z-z-\delta_b)^+$
+and $\E(z+\delta_a-Z)^+$. As $y\mapsto y^+$ is $1$-Lipschitz, their sum is
+at least $\E|Z-z|-|\delta_a|-|\delta_b|-o(1)\ge\E|Z-\med Z|-2\eta_\beta(\eps/4)-o(1)$,
+since $\E|Z-z|$ is smallest at $z=\med Z$. Dividing by
+$\min(L,1-L)\le1/2$, the ratio is at least
+$2\,\E|Z-\med Z|/\beta\,(1-o(1))$.
+
+\emph{Interior endpoints, $|z|>\beta L/2$.} Both cases put a range of length
+at least $\beta L/2\ge\beta\eps/2$ on the side $s\le0$.
+\begin{itemize}
+\item If $z>\beta L/2$, the second range $[-z,-z+\beta L]$ contains
+$[-z,-z+\beta L/2]$, and $-z+\beta L/2<0$. There $s\le0$, so
+$-s+\delta_a\ge-1$, and the integrand is at least $\Pr(Z<-1)$.
+\item If $z<-\beta L/2$, the first range $[z,z+\beta L]$ contains
+$[z,z+\beta L/2]$, and $z+\beta L/2<0$. There $s\le0$, so $s+\delta_b\le1$,
+and the integrand is at least $\Pr(Z>1)$.
+\end{itemize}
+Both steps use $|\delta_a|,|\delta_b|\le\eta_\beta(\eps/4)<1$. So $\beta$
+times the cut is at least $(\beta\eps/2)\min(\Pr(Z<-1),\Pr(Z>1))\to\infty$,
+and these intervals are far from optimal.
+
+\emph{An endpoint near the boundary.} If $a<\eps/4$, then $b\le a+1-\eps$, so
+$h\le-\eps/2$ and $|J\setminus I|\ge\eps/2$. A position $x\in J\setminus I$
+at distance more than $\eps/8$ from $I$ with $|u-x|\le\eps/8$ has $u\notin
+I$, so the cut is at least $\eps/2-\eps/4-\mu_\beta(|u-x|>\eps/8)$. For
+$\beta\eta\ge1$,
+\[
+\Pr(u>x+\eta\mid x)\le\exp\bigl(-e^{\beta\eta-\gamma-E_1(1)}\bigr),\qquad
+\Pr(u<x-\eta\mid x)\le e^{1-\gamma-\beta\eta},
+\]
+by $\log T+\gamma-Te^{-\beta}\le\beta F_\beta(T)\le\log T+\gamma+E_1(T)$
+together with $\Ein(1)<1$ and $E_1(1)<1$. So the cut stays above $\eps/8$
+and $\beta$ times it tends to infinity. The case $b>1-\eps/4$ is the same,
+and wrapping intervals have the same cut and denominator as their complements.
+
+\emph{Upper bound.} Take $a=\frac14+\frac{\med Z}{2\beta}$ and
+$b=\frac34+\frac{\med Z}{2\beta}$. Then $z=\med Z$, $L=1/2$, and $\beta$
+times the cut tends to $\E(Z-\med Z)^++\E(\med Z-Z)^+=\E|Z-\med Z|$, so the
+ratio is $2\,\E|Z-\med Z|/\beta\,(1+o(1))$. Finally,
+$z\mapsto\E|Z-z|$ has derivative $2\Pr(Z\le z)-1$, so it is minimal exactly
+at $z=\med Z$, which locates the near-minimizers.
+\end{proof}
+
+\subsection{The crossing count at linear temperature}
+Now let $\beta=dn$ with the fast labels first, and consider the cut after
+$j$. As in~\cite[\S3]{TV}, $\sigma(i)-i=D_i:=A_i-B_i$ with
+$A_i=\#\{l\in(i,n]:X_l<X_i\}$ and $B_i=\#\{l\in[1,i):X_l>X_i\}$, so
+\[
+c([1,j])=\sum_{i\le j}\one\{D_i>j-i\}.
+\]
+Extend the clocks to all of $\Z$ and let $D_\infty=A_\infty-B_\infty$ be the
+two-sided displacement of label $0$. Given $G_0=g$, $A_\infty$ and
+$B_\infty$ are independent sums of independent Bernoulli variables with means
+$p_l(g)=1-\exp(-e^{g-dl})$ and $q_l(g)=\exp(-e^{g+dl})$,
+$l\ge1$~\cite[Theorem~3.1]{TV}.
+
+\begin{theorem} % Theorem 4.4, PDF page 11
+\label{thm:count}
+With the fast labels first and $\beta=dn$:
+\begin{enumerate}[label=\textup{(\alph*)}]
+\item at fixed $d>0$, $\E c([1,j])\to\E D_\infty^+$ as $\min(j,n-j)\to\infty$;
+\item $d\,c([1,j])\to c_*=E_1(e^{-\gamma})$ in $L^2$ as $d\to0$ with
+$dj\to\infty$ and $d(n-j)\to\infty$;
+\item $d\,\E D_\infty^+\to c_*$ as $d\to0$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+Couple $D_i$ with a copy $D_\infty^{(i)}$ of $D_\infty$ built from the same
+clocks and the clocks outside $[1,n]$. Then $D_i\le A_i\le A_\infty^{(i)}$,
+and $D_i\ne D_\infty^{(i)}$ with probability at most the expected number of
+missing terms,
+\[
+\tau_i=\frac{e^{-di}+e^{-d(n-i+1)}}{1-e^{-d}},
+\]
+using $\E p_l(G)=e^{-dl}/(1+e^{-dl})$ and $\E q_l(G)=1/(1+e^{dl})$. Since
+$\sum_{k\ge0}\Pr(D_\infty>k)=\E D_\infty^+$, and the events
+$\{D_{j-k}>k\}$ and $\{D_\infty>k\}$ each have probability at most
+$\Pr(A_\infty>k)$, for every $K\le j$
+\[
+\bigl|\E c([1,j])-\E D_\infty^+\bigr|\le\sum_{k<K}\tau_{j-k}+2\sum_{k\ge K}\Pr(A_\infty>k).
+\]
+For (a), let $\min(j,n-j)\to\infty$ and then $K\to\infty$, using $\E
+A_\infty\le1/(e^d-1)<\infty$.
+
+For (b), write $Y_i=\log X_i-dj=d(i-j)+G_i$, so that $\sigma$ ranks the
+$Y_i$ in increasing order, and let $S$ be the $j$-th smallest of them. For $s\in\R$ put
+\[
+A(s)=\#\{i\le j:Y_i>s\},\qquad B(s)=\#\{i>j:Y_i\le s\}.
+\]
+Then $A(S)=c([1,j])$, and since exactly $j$ of the $Y_i$ are at most $S$,
+$B(S)=A(S)$. As $A$ is nonincreasing and $B$ nondecreasing, for every fixed
+$s$
+\[
+\min\bigl(A(s),B(s)\bigr)\le c([1,j])\le\max\bigl(A(s),B(s)\bigr).
+\]
+Take $s_0=\E G=-\gamma$ and $h(u)=\Pr(G>s_0+u)$, which is nonincreasing. Then
+$\E A(s_0)=\sum_{0\le k<j}h(dk)$, so
+$\bigl|d\,\E A(s_0)-\int_0^\infty h\bigr|\le d+\int_{dj}^\infty h$, and
+$\int_0^\infty h=\E(G-s_0)^+=\E Z^+=c_*$. In the same way $d\,\E B(s_0)$ is
+within $d+\int_{d(n-j)}^\infty\Pr(G\le s_0-u)\dd u$ of $\E(s_0-G)^+$, which
+also equals $c_*$ because $\E(G-s_0)=0$. Each of $A(s_0)$ and $B(s_0)$ is a
+sum of independent Bernoulli variables, so its variance is at most its mean
+and $\Var(dA(s_0))\le d\cdot d\,\E A(s_0)=O(d)$, and likewise for $B$. Hence
+$dA(s_0)\to c_*$ and $dB(s_0)\to c_*$ in $L^2$, and by the sandwich so does
+$d\,c([1,j])$.
+
+For (c), the same bounds give
+$\bigl|d\,\E c([1,j])-c_*\bigr|\le 2d+\int_{dj}^\infty h+\int_{d(n-j)}^\infty\Pr(G\le s_0-u)\dd u+O(\sqrt d)$,
+with the $O(\sqrt d)$ uniform in $j$ and $n$. Letting $\min(j,n-j)\to\infty$ at fixed $d$ and using (a),
+$|d\,\E D_\infty^+-c_*|\le2d+O(\sqrt d)$.
+\end{proof}
+
+The sandwich in (b) compares the cut with two counts at a fixed level, which
+needs no bound on how far labels travel. At $j=n/2$ the two orders of limits
+agree: Theorem~\ref{thm:large}(a) gives a cut of about $c_*n/\beta$ at the
+half interval for fixed large $\beta$, and Theorem~\ref{thm:count} gives
+$c_*/d=c_*n/\beta$ for small $d$.
+
+\subsection*{Computations}\label{sec:count-num}
+The stationary value $\E D_\infty^+$ is evaluated numerically at fixed $d$
+using the conditional characteristic function and quadrature in $g$. At $13$ values of $d$ between $0.01$ and $0.5$, a fit
+$c_0+C_1d+C_2d^2$ to $d\,\E D_\infty^+$ on $d\le0.05$ gives
+$c_0=0.4915349$, within $10^{-6}$ of $c_*$. Monte Carlo estimates of
+$d\,\E c([1,n/2])$, at $n=2000$ or $5000$ with $dj\ge20$, agree with the
+quadrature values at $14$ of $15$ values of $d$ within $|z|\le1.6$, the
+exception being $z=2.6$ at $d=0.07$. A linear fit on $0.01\le d\le0.05$ gives
+$c_0=0.49165\pm0.00053$, and rejects the alternatives $2c_*$ and
+$E_1(\log2)$ by hundreds of standard errors.
+
+\section{Crossing counts and clean cuts}\label{sec:clean}
+
+With the fast labels first, $c([1,j])=0$ exactly when $\sigma([1,j])=[1,j]$,
+a clean cut at $j$. In units where clock $j$ has rate one, the first ring
+to its right has rate $\sum_{h=1}^{n-j}e^{-dh}$. Extending both sides to infinity
+and conditioning on that ring gives the stationary probability
+\[
+p(d)=\int_0^\infty\lambda e^{-\lambda t}\prod_{k\ge0}\bigl(1-e^{-te^{dk}}\bigr)\dd t,
+\qquad\lambda=\frac1{e^d-1},
+\]
+of~\cite[Proposition~3.1]{Components}. Adding clocks on either side can only
+destroy a clean cut, so $\Pr(c([1,j])=0)\ge p(d)$ for every finite cut.
+To see the exponential rate, put $H(t)=t-\int_t^\infty\log(1-e^{-u})\,\dd u/u$.
+On compact subintervals of $(0,\infty)$, $-d$ times the log of the integrand
+converges uniformly to $H$ by monotone Riemann sums. Below $\delta$ bound
+the product by its value at $\delta$, and above $R$ bound it by one.
+The resulting tail rate bounds $H(\delta)-\delta$ and $R$ diverge at the
+respective ends. Thus $-d\log p(d)\to\min H=H(\log2)=:\kappa\approx1.1524$,
+since $tH'(t)=t+\log(1-e^{-t})$.
+Table~\ref{tab:clean} compares the distribution of $c([1,j])$ at $j=n/2$
+with this probability and with a Poisson count of the same mean. All of it
+is numerical.
+
+\begin{table}[tbp]
+\centering
+\small
+\begin{tabular}{rrrrrr}
+\toprule
+$d$ & $\E c$ & $\Var c/\E c$ & $\Pr(c=0)$, Monte Carlo & $p(d)$ & $e^{-\E c}$\\
+\midrule
+0.1 & 4.909 & 0.381 & one event in $20\,000$ & $4.75\cdot10^{-5}$ & $7.38\cdot10^{-3}$\\
+0.15 & 3.261 & 0.387 & $0.00185\pm0.00030$ & 0.00183 & 0.0383\\
+0.2 & 2.431 & 0.399 & $0.01203\pm0.00054$ & 0.01096 & 0.0880\\
+0.3 & 1.613 & 0.415 & $0.06285\pm0.00077$ & 0.06269 & 0.199\\
+0.5 & 0.946 & 0.462 & $0.2382\pm0.0013$ & 0.2368 & 0.388\\
+\bottomrule
+\end{tabular}
+\caption{The crossing count $c=c([1,n/2])$ at $\beta=dn$, $n=2000$, fast
+labels first: mean, variance-to-mean ratio, probability of no crossing
+against the clean-cut probability $p(d)$ computed by quadrature, and the
+Poisson value $e^{-\E c}$.}
+\label{tab:clean}
+\end{table}
+
+\begin{itemize}
+\item \emph{Clean cuts.} The frequency of $c=0$ agrees with $p(d)$ within
+Monte Carlo error. The largest deviation, at $d=0.2$, is about two standard
+errors and in the expected direction, since the finite-$n$ clean-cut
+probability is at least $p(d)$~\cite[Proposition~3.1]{Components}.
+\item \emph{Underdispersion.} The count is far from Poisson. Its
+variance-to-mean ratio is $0.36$--$0.38$ for $d\le0.05$ and rises towards
+$1/2$ by $d=0.5$, and $\Pr(c=0)$ lies far below $e^{-\E c}$: the ratio is
+$0.61$ at $d=0.5$ and $0.0068$ at $d=0.1$.
+\item \emph{Exponents.} A Poisson count with mean $c_*/d$ would have
+$-d\log\Pr(c=0)\to c_*=0.4915$. The clean-cut exponent is instead
+$\kappa\approx1.1524$, and $\kappa/c_*=2.345$. Quadrature of $p(d)$ gives
+$-d\log p(d)=0.996$, $1.057$, $1.088$ and $1.105$ at $d=0.1$, $0.05$, $0.03$
+and $0.02$, approaching $\kappa$ slowly through the prefactor
+$\sqrt{\pi\log2/d}$ in~\cite[Proposition~3.3]{Components}.
+\end{itemize}
+
+So a clean cut is a large deviation of the crossing count, not the zero
+class of a Poisson count with the same mean.
+
+The underdispersion has an exact constant. Put $t_0=e^{-\gamma}$,
+$p_0=e^{-t_0}=\Pr(G>s_0)$ and $q_0=1-p_0$, and
+\[
+V_A=E_1(t_0)-E_1(2t_0),\qquad V_B=\log2-V_A,\qquad V=q_0^2V_A+p_0^2V_B.
+\]
+
+\begin{theorem} % Theorem 5.1, PDF page 13
+\label{thm:var}
+With the fast labels first and $\beta=dn$, as $d\to0$ with $dj\to\infty$ and
+$d(n-j)\to\infty$, $d\Var c([1,j])\to V=0.1815396798\ldots$, so that
+$\Var c([1,j])/\E c([1,j])\to V/c_*=0.3693326922\ldots$, and
+$\sqrt d\,\bigl(c([1,j])-\E c([1,j])\bigr)$ converges in law to a centred
+normal variable of variance $V$.
+\end{theorem}
+
+\begin{proof}
+We use the notation of the proof of Theorem~\ref{thm:count}(b): $c=c([1,j])=A(S)=B(S)$,
+and $c$ lies between $A(s)$ and $B(s)$ for every $s$. The count $A(s)$ depends only
+on $G_1,\dots,G_j$ and $B(s)$ only on the other $G_i$, so the two are independent,
+and each is a sum of independent indicators. Write $\bar F(x)=\Pr(G>x)=\exp(-e^x)$,
+$F=1-\bar F$, $f=F'$ and $g=\bar FF$. Then $f$ and $g$ are unimodal with total
+variations $2/e$ and $1/2$, and $|\bar F(x)-\bar F(y)|\le|x-y|/e$. Put
+\[
+\bar A(s)=\E A(s)=\sum_{k=0}^{j-1}\bar F(s+dk),\qquad
+\bar B(s)=\E B(s)=\sum_{k=1}^{n-j}F(s-dk),
+\]
+$\xi_A(s)=A(s)-\bar A(s)$ and $\xi_B(s)=B(s)-\bar B(s)$, so that
+$\Var A(s)=\sum_{k<j}g(s+dk)$ and $\Var B(s)=\sum_{k=1}^{n-j}g(s-dk)$.
+
+\emph{Means.} A left or right Riemann sum of mesh $d$ of a function of total
+variation $T$ differs from its integral by at most $dT$. We apply this to $\bar F$, $F$,
+$f$ and $g$. Uniformly for $|s-s_0|\le1/2$, it bounds each of
+\begin{gather*}
+\bigl|d\bar A(s)-\E(G-s)^+\bigr|+\bigl|d\bar B(s)-\E(s-G)^+\bigr|,\qquad
+\bigl|d\bar A'(s)+\bar F(s)\bigr|,\qquad
+\bigl|d\bar B'(s)-F(s)\bigr|,\\
+\Bigl|d\Var A(s)-\int_s^\infty g\Bigr|,\qquad
+\Bigl|d\Var B(s)-\int_{-\infty}^s g\Bigr|
+\end{gather*}
+by
+$\rho=2d+\int_{s_0-1/2+dj}^\infty\bar F+\int_{-\infty}^{s_0+1/2-d(n-j)}F
++\bar F(s_0-\tfrac12+dj)+F(s_0+\tfrac12-d(n-j))$,
+and $\rho\to0$ because $dj\to\infty$ and $d(n-j)\to\infty$.
+Since $\bar A-\bar B$ is strictly decreasing and
+$\E(G-s)^+-\E(s-G)^+=s_0-s$, there is a
+unique $s_d$ with $\bar A(s_d)=\bar B(s_d)=:m$, and $|s_d-s_0|\le2\rho$ once
+$\rho\le1/4$. Hence $dm\to\E(G-s_0)^+=c_*$, $d\Var A(s_d)\to\int_{s_0}^\infty g$ and
+$d\Var B(s_d)\to\int_{-\infty}^{s_0}g$. With $t=e^u$,
+$\int_{s_0}^\infty g=\int_{t_0}^\infty(e^{-t}-e^{-2t})\,t^{-1}\dd t=V_A$, and
+$\int_{\R}g=\log2$ by Frullani's integral, so the second limit is $V_B$. For $K>0$ let
+$I_K=[s_d-K\sqrt d,s_d+K\sqrt d]$ and $\omega_K=\rho+(2\rho+K\sqrt d)/e$,
+which tends to $0$. Once $2\rho+K\sqrt d\le1/2$, integrating the bounds on the slopes from $s_d$ gives, for
+$s\in I_K$,
+\begin{equation}\label{eq:lin}
+\Bigl|\bar A(s)-m+\frac{p_0(s-s_d)}d\Bigr|\le\frac{\omega_K|s-s_d|}d,\qquad
+\Bigl|\bar B(s)-m-\frac{q_0(s-s_d)}d\Bigr|\le\frac{\omega_K|s-s_d|}d.
+\end{equation}
+Finally $d(\bar A+\bar B)\le C_0$ for $|s-s_0|\le1/2$, with
+$C_0=1+\E(G-s_0+\frac12)^++\E(s_0+\frac12-G)^+$.
+
+\emph{Moments.} Write $\xi_A=\xi_A(s_d)$ and $\xi_B=\xi_B(s_d)$. By the
+sandwich at $s_d$, $c-m$ lies between $\xi_A$ and $\xi_B$, so
+$(c-m)^2\le\xi_A^2+\xi_B^2$ and $(c-m)^4\le\xi_A^4+\xi_B^4$. In particular, for
+all $d$, $n$ and $j$,
+\[
+d\Var c\le d\,\E(c-m)^2\le d\Var A(s_d)+d\Var B(s_d),
+\]
+and the right side tends to $V_A+V_B=\log2$. A centred sum of independent
+variables bounded by $1$ with variance $\sigma^2$ has fourth moment at most
+$\sigma^2+3\sigma^4$; since a variance is at most the mean, $d\Var A(s_d)+d\Var B(s_d)\le C_0$, so $d^2\E(c-m)^4$ stays bounded, and $d(c-m)^2$ and
+$\sqrt d(c-m)$ are uniformly integrable.
+
+\emph{The level.} Exactly $j-A(s)+B(s)$ of the $Y_i$ are at most $s$, so $S>s$
+if and only if $B(s)<A(s)$. At $s^\pm=s_d\pm K\sqrt d$, \eqref{eq:lin} gives
+$\pm(\bar A-\bar B)(s^\pm)\le-K/(2\sqrt d)$ once $\omega_K\le1/4$ and $2\rho+K\sqrt d\le1/2$. Chebyshev's
+inequality for the two independent counts then gives
+$\Pr(S\notin I_K)\le8C_0/K^2$.
+
+\emph{Local increments.} For $s\in[s_d,s_d+K\sqrt d]$,
+$\xi_A(s_d)-\xi_A(s)=N(s)-\mu(s)$, with $N(s)=\#\{i\le j:s_d<Y_i\le s\}$ and
+$\mu=\E N$. Both are nondecreasing, $\mu$ is continuous, and $\mu\le2K/\sqrt d$ by
+\eqref{eq:lin}. Given $\delta>0$, take points $s_d=u_0<\dots<u_L=s_d+K\sqrt d$ at
+which $\mu$ increases by at most $\delta/\sqrt d$ from one point to the next, with
+$L\le2K/\delta+1$. By monotonicity,
+$\sup|N-\mu|\le\max_l|(N-\mu)(u_l)|+\delta/\sqrt d$. Since $\Var N\le\mu$,
+Chebyshev's inequality and a union bound show that the maximum exceeds
+$\delta/\sqrt d$ with probability at most $2K(L+1)\sqrt d/\delta^2\to0$. The same
+holds to the left of $s_d$ and for $B$. So
+$\sqrt d\sup_{s\in I_K}|\xi_A(s)-\xi_A|$ and
+$\sqrt d\sup_{s\in I_K}|\xi_B(s)-\xi_B|$ tend to $0$ in probability.
+
+\emph{Linearization.} Since $c=A(S)=B(S)$ and $p_0+q_0=1$, we have the identity
+\[
+c-m=q_0\xi_A(S)+p_0\xi_B(S)+q_0e_A+p_0e_B,
+\]
+where $e_A=\bar A(S)-m+p_0(S-s_d)/d$ and $e_B=\bar B(S)-m-q_0(S-s_d)/d$.
+On the event $S\in I_K$, \eqref{eq:lin} gives $|e_A|,|e_B|\le\omega_KK/\sqrt d$,
+and $\xi_A(S)-\xi_A$ and $\xi_B(S)-\xi_B$ are local increments. Let $d\to0$ and
+then $K\to\infty$. Then
+\[
+R_d=\sqrt d\,\bigl(c-m-q_0\xi_A-p_0\xi_B\bigr)\to0
+\]
+in probability, and in $L^2$ by uniform integrability.
+
+\emph{Conclusion.} The variable $\sqrt d(q_0\xi_A+p_0\xi_B)$ is a sum of independent centred terms
+bounded by $\sqrt d$, with variance $q_0^2d\Var A(s_d)+p_0^2d\Var B(s_d)\to V>0$.
+By Lindeberg's theorem it converges in law to $N(0,V)$, and so does
+$\sqrt d(c-m)$. By uniform integrability, $\sqrt d(\E c-m)\to0$ and
+$d\,\E(c-m)^2\to V$. Hence $d\Var c\to V$, $\sqrt d(c-\E c)$ converges in law to
+$N(0,V)$, and $d\,\E c\to c_*$ gives the ratio.
+\end{proof}
+
+Near $s_0$ the count $A$ falls at rate $p_0/d$ and $B$ rises at rate $q_0/d$,
+and $c$ is their common value at the level $S$ where they balance. When $A$
+runs high the level moves up and absorbs part of the excess, and the same holds for $B$.
+This is the underdispersion: alone, the counts at a fixed level would give
+$d\Var\to V_A$ or $V_B$, and the bound in the proof, $\log2$, is what the
+sandwich gives without the balance. The level carries the rest, as the next
+corollary shows. The ratio $V/c_*$ agrees with Table~\ref{tab:clean}'s small-$d$ values
+and with $0.370$, $0.383$ and $0.357$ at $d=0.02$, $0.01$ and $0.005$
+($j=n/2$, $n=20\,000$, $40\,000$ and $60\,000$; $3\,000$, $2\,000$ and $1\,000$
+draws, so about $\pm0.02$).
+
+\begin{corollary} % Corollary 5.2, PDF page 14
+\label{cor:joint}
+Let $S$ be the $j$-th smallest $Y_i$, and let $s_d$ and $m$ be the balance
+level and mean of the proof of Theorem~\ref{thm:var}, so that
+$\bar A(s_d)=\bar B(s_d)=m$. In the setting of Theorem~\ref{thm:var}, the pair
+$\bigl(\sqrt d\,(c([1,j])-m),\ (S-s_d)/\sqrt d\bigr)$ converges in law to a
+centred normal vector with covariance matrix
+\[
+\Sigma=\begin{pmatrix}V&q_0V_A-p_0V_B\\q_0V_A-p_0V_B&\log2\end{pmatrix},
+\qquad\det\Sigma=V_AV_B .
+\]
+The same holds with $m$ replaced by $\E c([1,j])$.
+\end{corollary}
+
+\begin{proof}
+Lindeberg's theorem in vector form (with the Cram\'er--Wold device) shows that
+$\sqrt d\,(\xi_A,\xi_B)$ converges in law to independent centred normal
+variables with variances $V_A$ and $V_B$. The proof of Theorem~\ref{thm:var}
+gives $\sqrt d(c-m)=\sqrt d(q_0\xi_A+p_0\xi_B)+o_P(1)$. For the level,
+$c=A(S)=B(S)$ gives $(\bar A-\bar B)(S)=\xi_B(S)-\xi_A(S)$. On the event
+$S\in I_K$, \eqref{eq:lin} gives $(\bar A-\bar B)(S)=-(S-s_d)/d+r$ with
+$|r|\le2\omega_KK/\sqrt d$, so
+$(S-s_d)/\sqrt d=\sqrt d(\xi_A-\xi_B)+o_P(1)$, the local increments vanishing
+as in that proof. The pair is therefore the image of $\sqrt d(\xi_A,\xi_B)$
+under the matrix with rows $(q_0,p_0)$ and $(1,-1)$, up to $o_P(1)$, which
+gives $\Sigma$. That matrix has determinant $-(p_0+q_0)=-1$, so
+$\det\Sigma=V_AV_B$. Finally $\sqrt d(\E c-m)\to0$ by Theorem~\ref{thm:var}'s
+proof.
+\end{proof}
+
+The crossing count and the level are two projections of the same two
+independent populations of clocks: the variance the count loses to the balance
+reappears in the level, and $\det\Sigma$ equals $V_AV_B$, the determinant for
+the two independent counts.
+
+\subsection{Large deviations}\label{sec:ldp}
+A clean cut is the event $d\,c([1,j])=0$, far from the typical value $c_*$,
+and its probability decays like $e^{-\kappa/d}$. The large deviations of
+$d\,c([1,j])$ at speed $1/d$ connect the two. We keep the notation of the
+proofs of Theorem~\ref{thm:count}(b) and Theorem~\ref{thm:var}: $\bar
+F(x)=\exp(-e^x)$, $F=1-\bar F$, $f=F'$, and the counts $A(s)$ and $B(s)$,
+independent sums of independent indicators with success probabilities $\bar
+F(s+dk)$, $0\le k<j$, and $F(s-dm)$, $1\le m\le n-j$. For $s,\theta\in\R$ put
+\[
+\Lambda_A(s,\theta)=\int_0^\infty\log\bigl(1+(e^\theta-1)\bar F(s+u)\bigr)\dd u,
+\qquad
+\Lambda_B(s,\theta)=\int_0^\infty\log\bigl(1+(e^\theta-1)F(s-u)\bigr)\dd u,
+\]
+the limits of $d\log\E e^{\theta A(s)}$ and $d\log\E e^{\theta B(s)}$, let
+$J_A(s,x)=\sup_\theta[\theta x-\Lambda_A(s,\theta)]$ and
+$J_B(s,x)=\sup_\theta[\theta x-\Lambda_B(s,\theta)]$, and put
+\[
+\Phi(s,x)=J_A(s,x)+J_B(s,x),\qquad I(x)=\inf_{s\in\R}\Phi(s,x)\qquad(x\ge0).
+\]
+The infimum chooses the level at which the two populations of clocks deviate
+together.
+
+\begin{theorem} % Theorem 5.3, PDF page 15
+\label{thm:ldp}
+With the fast labels first and $\beta=dn$, as $d\to0$ with $dj\to\infty$ and
+$d(n-j)\to\infty$, the variable $d\,c([1,j])$ satisfies a large deviation
+principle on $[0,\infty)$ at speed $1/d$ with the good rate function $I$: for
+every closed set $C$ and open set $O$ of $[0,\infty)$,
+\[
+\limsup d\log\Pr\bigl(d\,c([1,j])\in C\bigr)\le-\inf_CI,\qquad
+\liminf d\log\Pr\bigl(d\,c([1,j])\in O\bigr)\ge-\inf_OI.
+\]
+\end{theorem}
+
+\begin{proposition} % Proposition 5.4, PDF page 15
+\label{prop:rate}
+\begin{enumerate}[label=\textup{(\alph*)}]
+\item For each $x\ge0$ the infimum defining $I(x)$ is attained at exactly one
+level $s(x)$. The map $x\mapsto s(x)$ is continuous on $[0,\infty)$, smooth
+and strictly decreasing on $(0,\infty)$, with $s(0)=\log\log2$,
+$s(c_*)=s_0$ and $s'(c_*)=(q_0V_A-p_0V_B)/V$.
+\item $I$ is finite and continuous on $[0,\infty)$ and smooth on $(0,\infty)$,
+strictly decreasing on $[0,c_*]$ and strictly increasing on $[c_*,\infty)$,
+with $I(c_*)=0$ and $I(x)\ge x\log(x/c_*)-x+c_*$ for $x\ge c_*$.
+\item $I(0)=\kappa$.
+\item $I''(c_*)=1/V$, and $I'(x)\to-\infty$ as $x\downarrow0$.
+\item $I$ is strictly convex.
+\end{enumerate}
+\end{proposition}
+
+The rate function thus joins the two halves of this section: its curvature at
+$c_*$ is the inverse of the variance constant of Theorem~\ref{thm:var}, its
+value at $0$ is the clean-cut exponent, and $s'(c_*)=\Sigma_{12}/\Sigma_{11}$
+is the slope of the level on the count in Corollary~\ref{cor:joint}. A single
+fixed level does not suffice: $\Phi(s_0,0)=1.18257$ exceeds $\kappa=1.15242$,
+and $\partial_x^2\Phi(s_0,c_*)=1/V_A+1/V_B=5.828$ exceeds $1/V=5.508$.
+
+\begin{corollary} % Corollary 5.5, PDF page 16
+\label{cor:ldp}
+In the setting of Theorem~\ref{thm:ldp}:
+\begin{enumerate}[label=\textup{(\roman*)}]
+\item $-d\log\Pr(d\,c([1,j])\le x)\to I(x)$ for $0\le x\le c_*$, and
+$-d\log\Pr(d\,c([1,j])\ge x)\to I(x)$ for $x\ge c_*$;
+\item $-d\log\Pr(c([1,j])=0)\to\kappa$;
+\item for $x\ge0$ and $\tau>0$ there are $\eta,b>0$ such that, for all small
+$d$, $\Pr\bigl(|S-s(x)|\ge\tau\bigm||d\,c([1,j])-x|\le\eta\bigr)\le e^{-b/d}$ and
+$\Pr\bigl(|S-\log\log2|\ge\tau\bigm|c([1,j])=0\bigr)\le e^{-b/d}$.
+\end{enumerate}
+\end{corollary}
+
+So on a clean cut the $j$-th smallest $Y_i$ sits near $\log\log2$: $e^S$
+sits near $\log2$, the point where the integrand of $p(d)$
+concentrates~\cite[Proposition~3.1]{Components}.
+
+The proofs of Theorem~\ref{thm:ldp}, Proposition~\ref{prop:rate} and
+Corollary~\ref{cor:ldp} are in Appendix~\ref{app:ldp}.
+
+For integer $0\le k<\min(j,n-j)$ the finite law has an exact integral formula.
+If $T$ is the
+$(k+1)$-th smallest $Y_i$ with $i>j$, then $c([1,j])\le k$ if and only if
+$A(T)\le k$, and $A$ is independent of $T$, so
+\[
+\Pr\bigl(c([1,j])\le k\bigr)=\int\Pr(A(s)\le k)\dd_s\Pr\bigl(B(s)\ge k+1\bigr),
+\]
+and $\Pr(c([1,j])\ge k+1)$ is the same integral with $\Pr(A(s)\ge k+1)$; both
+integrands are positive and follow from recursions over the labels. This
+formula agrees with simulation at $d=0.2$, $0.1$ and $0.05$, gives
+$\Pr(c=0)$ within $5\cdot10^{-6}$ of $p(d)$ in relative terms, and agrees
+with the means and variance ratios of Table~\ref{tab:clean} to within $0.01$.
+At $d=1/N$ for nine values of $N$ from $50$ to $400$, with $j=n-j=25N$,
+a fit of $-d\log\Pr(d\,c\le x)$ (for $x<c_*$) or $-d\log\Pr(d\,c\ge x)$ (for
+$x>c_*$) by $I_\infty+a\,d\log(1/d)+b\,d$ gives $I_\infty$ within
+$1.3\cdot10^{-4}$ of $I(x)$ at ten values of $x$ in $[0,0.24]\cup[0.72,1.2]$,
+with $a$ near $-1/2$ at $x=0$, as in~\cite[Proposition~3.3]{Components}, and
+near $1/2$ elsewhere. The fixed-level value $\Phi(s_0,x)$ and the Gaussian
+value $(x-c_*)^2/2V$ ($0.665$ at $x=0$) are excluded at every one of these
+$x$. The mean of $S$ on the event tends to $s(x)$; at $x=0$ the
+extrapolated value is $-0.3665$, against $\log\log2=-0.3665$ and
+$s_0=-0.5772$. These computations enter no proof.
+
+\section{From crossings to local transfers}\label{sec:transfer}
+
+Fix the permutation and read the sites in order from $1$ to $n$.
+How much information about a selected subset of the first $i$ sites
+must we retain to finish computing a minor? A crossing gives one
+polynomial coordinate. To propagate arbitrary linear combinations of
+partial selections we use all subsets of these coordinates. To sample
+one selection with probability proportional to the square of its minor,
+a single subspace and a quadratic form suffice.
+
+\subsection{What the necklace contributes}
+The simultaneous attainment of unfolding ranks on an open chain is
+the tensor-train theorem of Oseledets~\cite[Theorem~2.1]{TT}.
+Silvi et al.~\cite{Silvi} construct exact matrix product states for
+Slater determinants. Fishman and White~\cite{FW} use local gates to
+compress fermionic correlation matrices. Schuch and Bauer~\cite{SB}
+develop matrix product algorithms directly for Gaussian fermionic
+states. The rank calculation in
+Proposition~\ref{prop:flatten} has the free-fermion interpretation
+given there. Our construction specifies the spaces and maps directly
+from the necklace and the nodes. It requires neither the array of
+minors nor a decomposition of its unfoldings.
+
+Suppose the necklace is loopless, so $i\in I_i$ at every step, and set
+$I_{n+1}=I_1$. For distinct real nodes $x_1,\ldots,x_n$ put
+\[
+ D(S)=\prod_{h\in S}(X-x_h),\qquad J_i=I_i\setminus\{i\},\qquad
+ P_i=D(J_i).
+\]
+Let $A$ have columns the coefficients of $P_i$ in ascending powers
+$1,\ldots,X^{k-1}$. At increasing nodes the nonzero maximal minors
+index exactly the bases of $M_\pi$, by the real polynomial form
+of Galashin's open-cell theorem~\cite[Theorem~1.17]{Galashin}
+given in~\cite[Corollary~1]{NSR}. Only distinctness is needed in this section
+for the interval ranks and the algorithms.
+
+Write $S_i=[1,i]$, $S_0=\varnothing$, $c_i=c(S_i)$ for $0<i<n$,
+$c_0=c_n=0$, and $w=\max_{0\le i\le n}c_i$. Put
+\[
+ L_i=I_1\setminus S_i,\qquad R_i=I_{i+1}\cap S_i,\qquad
+ W_i=D(L_i)D(R_i)\R[X]_{<c_i}.
+\]
+The space $W_i$ is the intersection of the two column spans at cut $i$.
+Indeed, on an interval starting at $a$, the labels of $I_a$ outside
+the interval persist throughout, forcing their roots in every column.
+Evaluate the columns indexed by the remaining labels of $I_a$ at their
+own nodes, in scanning order. Each column vanishes at the later nodes
+and is nonzero at its own. This triangular minor gives the full
+dimension allowed by the forced roots. By the greedy definition of
+$I_a$ this is also the interval rank of the positroid.
+For the two sides the forced sets are $L_i$ and $R_i$, which are
+disjoint. Hence $k-|L_i|-|R_i|=c_i$ by Theorem~\ref{thm:identity}.
+This also gives $W_0=W_n=0$.
+
+\begin{theorem}[Local transfers] % Theorem 6.1, PDF page 17
+\label{thm:transfer}
+The binary array with entry $\det A_S$ on a selection $S$ of size
+$k$ and zero otherwise has an open-chain representation with bond
+$\Lambda^\bullet W_i$ after site $i$. Its dimensions $2^{c_i}$ are
+simultaneously minimal in this order. The block of the flattening
+with $|R_i|+q$ selected prefix sites has rank $\binom{c_i}{q}$
+for $0\le q\le c_i$.
+\end{theorem}
+\begin{proof}
+Start with the scalar one. At site $i$ work in the exterior algebra of
+\[
+ F\R[X]_{<d},\qquad F=D(L_i)D(R_{i-1}),\qquad d=k-\deg F.
+\]
+Include the incoming factors, append $P_i$ on the right if selected,
+then perform the following contraction if $R_i$ has gained a label $h$.
+For $y=x_h$ delete one factor at a time and sum, weighting deletion of
+factor $j$ by $(-1)^{j-1}$ times its value at $y$.
+
+Indeed $L_i$ can lose only $i$, and $R_{i-1}$ persists since the
+necklace removes $i$ and inserts $\pi(i)$. Both $L_i$ and $R_{i-1}$
+lie in $J_i$, so $F$ divides $P_i$. A gained label lies outside
+$J_i$, even when $h=i$. Thus $P_i(y)\ne0$. Splitting off a vector
+evaluating to one shows that contraction lands in the exterior
+algebra of the evaluation kernel, exactly $\Lambda^\bullet W_i$.
+Without a gain the intermediate space already equals $W_i$.
+
+Every later column vanishes at every earlier gained root. Thus we can
+move the contractions past later right appends without extra terms or
+signs. Since $R_n=I_1$, there are $k$ gains. In gain order
+$y_1,\ldots,y_k$ the output for $S=\{s_1<\cdots<s_k\}$ is
+\[
+ \det(P_{s_b}(y_a))_{a,b=1}^k
+ =\prod_{a<b}(y_b-y_a)\det A_S.
+\]
+Divide once by this signed Vandermonde. Other selection sizes give zero
+by degree. Cutting the chain factors the flattening through its bond.
+In the expansion in Proposition~\ref{prop:flatten} the prefix-only
+dimension is $k-r(S_i^c)=|R_i|$. Choosing $q$ mixed factors on the
+left gives $\binom{c_i}{q}$ independent pairs of left and right factors,
+exactly the dimension of degree $q$ here. Summing gives minimality.
+\end{proof}
+
+For example, take $I_1=\{1,2\}$, $I_2=\{2,3\}$ and $I_3=\{3,1\}$.
+At the second site the root $x_2$ is released and $x_1$ is gained.
+If both sites were selected, contraction gives
+$(x_1-x_2)(X-x_3)-(x_1-x_3)(X-x_2)=(x_3-x_2)(X-x_1)$.
+Skipping site three and evaluating at $x_2$ leaves the signed
+Vandermonde times $x_3-x_2$, as required.
+
+\subsection{Applying a transfer}
+Divide out $F$ and use ascending coefficients. Write $E$ for inclusion
+in these coordinates and $v$ for $P_i/F$. At a gain define
+\[
+ \ell p=F(y)p(y),\qquad Qp=\frac{p(X)-p(y)}{X-y}.
+\]
+The local polynomial data are the release and gain nodes, $v$ and,
+at a gain, $F(y)$. They can be formed directly from the root sets.
+
+\begin{corollary} % Corollary 6.2, PDF page 18
+\label{cor:shears}
+Given these data, applying one specified bit to a dense bond vector
+costs $O((w+1)2^w)$ field operations and $O(2^w)$ working entries.
+\end{corollary}
+\begin{proof}
+Unless a root $z$ is released, $E$ is the identity. For a release,
+multiply by $X-z$ by shifting exponents up one and then updating
+$b_j\gets b_j-zb_{j+1}$ for $j=0,\ldots,d-2$ in that order.
+At a gain, synthetic division uses $b_j\gets b_j+yb_{j+1}$ in reverse
+order, producing $(p(y),Qp)$. Keep wedges containing coordinate zero,
+delete it and multiply by $F(y)$. Each shear moves occupation from
+$j+1$ to an empty $j$ with no intervening sign. Right appending
+component $j$ of $v$ contributes a sign for each occupied index above
+$j$. There are $O(d)$ such passes over at most $2^d$ entries, with
+$d=c_{i-1}+1$ at a release and $d=c_{i-1}$ otherwise, hence $d\le w+1$.
+\end{proof}
+
+\subsection{Sampling squared minors}\label{sec:sample}
+For fixed $A$ the law below is a projection determinantal point
+process with kernel $K=A^\top(AA^\top)^{-1}A$. Its off-diagonal
+block across $S_i$ has rank $c_i$. Indeed, writing $D=K_{S_i,S_i}$
+and $T=K_{S_i,S_i^c}$, the projection identity gives
+$TT^\top=D-D^2$, whose rank counts precisely the eigenvalues in
+$(0,1)$ discussed after Proposition~\ref{prop:flatten}.
+The recursion below works without forming $K$.
+
+General factorization
+samplers are available~\cite{Poulson}. Sun, Zou and Li~\cite{Sun}
+give a fermion sampler with cost linear in system size and quadratic
+in particle number. Here the parameter controlling the matrices is
+the local crossing count. For example, exchanging the two labels of
+each consecutive pair gives $k=n/2$ and $w=1$, whereas the uniform
+matroid of rank $n/2$ has $w=n/2$. Theorem~\ref{thm:sample}
+uses dense Gram determinants. Theorem~\ref{thm:quadratic} reduces
+the cubic dependence on width to quadratic.
+We give explicit recursions in the polynomial coordinates above,
+without claiming priority for width-based sampling in general.
+
+\begin{theorem}[Prefix sampling] % Theorem 6.3, PDF page 18
+\label{thm:sample}
+Given the local polynomial data, one can compute conditional branch
+probabilities and draw a set $S$ of size $k$ with law
+\[
+ \Pr(S)=\frac{\det(A_S)^2}{\det(AA^\top)}
+\]
+using $O(n(w+1)^3)$ field operations for a backward pass and one
+forward sample, storing $O(n(w+1)^2)$ scalars. The forward pass can
+also continue any fixed prefix of positive probability.
+\end{theorem}
+\begin{proof}
+Represent a decomposable state by a scalar $s$ multiplying the wedge
+of the columns of a frame $Z$. Before the common Vandermonde division,
+the sum of squared outputs over all suffixes has the form
+\[
+ C s^2\det(Z^\top GZ)
+\]
+with $C>0$ and $G$ positive definite on the cut space. At the right
+endpoint use $C=1$ and the empty matrix, with empty determinant one.
+Given outgoing $C,G$, put $U=EZ$. In both cases below the incoming
+data are $Ct,E^\top H E$.
+
+Without a gain take
+\[
+ t=1+v^\top Gv,\qquad H=G-Gvv^\top G/t.
+\]
+The two Gram determinants for $U$ and $[U,v]$ sum to the determinant
+of the latter Gram matrix with one added to its last diagonal entry.
+Taking the Schur complement at $t$ gives $t\det(U^\top HU)$ even for
+dependent columns. Cauchy--Schwarz gives $H>0$.
+
+With a gain put
+\[
+ a=\ell v=P_i(y),\qquad B=Q(I-v\ell/a),\qquad
+ t=a^2,\qquad H=B^\top GB+\ell^\top\ell/a^2.
+\]
+Split each column $u$ as $(u-v\ell u/a)+v\ell u/a$.
+In the wedge of the augmented columns $\left(\begin{smallmatrix}BU\\ \ell U/a\end{smallmatrix}\right)$,
+the component omitting the last coordinate is the wedge of the
+projected columns after division by $X-y$. Up to sign and a factor
+$a$, this is the selected child after appending $v$ and contracting.
+The component containing the last coordinate uses exactly one
+$v$ term. Removing that coordinate and multiplying by $a$ gives the
+unselected child up to a common sign. The components are orthogonal
+in the metric induced by $\operatorname{diag}(G,1)$, so the sum of
+the two squared norms is $a^2\det(U^\top HU)$ after scaling.
+This includes the empty frame. The map $p\mapsto(Bp,\ell p/a)$ is
+invertible since $Q$ maps $\ker\ell$ isomorphically onto the outgoing
+coordinates and $a\ne0$. Thus $H>0$, and $E$ is injective in both cases.
+
+Starting with the empty frame and $s=1$, form each child from $U$,
+appending $v$ if selected. At a gain call this frame $M$ and set
+$r=\ell M$. If $r=0$ the child has weight zero. Otherwise choose
+$r_j\ne0$, subtract column $j$ times $r_m/r_j$ from each other
+column $m$, delete $j$, apply $Q$ to the remaining columns and
+multiply $s$ by $(-1)^{j-1}r_j$. Multilinearity gives precisely the
+contracted wedge. Evaluate the two weights with the outgoing data.
+On a positive prefix their sum is positive. Choose each child with
+probability its share of this sum. These ratios telescope, the common
+Vandermonde cancels and Cauchy--Binet gives the denominator.
+
+All matrices have dimensions $O(w+1)$, discarding zero states.
+Dense multiplication and determinants give the stated bounds.
+\end{proof}
+
+The draw is over bases conditional on the necklace and nodes.
+It does not sample the Luce permutation. A nonzero column rescaling
+simply rescales the corresponding $v$ and generally changes the law.
+The bounds exclude polynomial input preparation, bit growth, random
+bits and numerical conditioning. For rational data a branch of reduced
+probability $p/q$ can be chosen by drawing uniformly from $q$ integers.
+Following one frame gives no rank bound for the whole squared array.
+
+\subsection{Quadratic work in the local crossing count}\label{sec:quadratic}
+A sample needs only the ratios of the two completion weights. This
+lets us discard both the scale of the current wedge and, at a gain,
+the common factor $F(y)$ in the evaluation. In particular we need
+never multiply together all the forced roots to evaluate $F(y)$.
+
+\begin{theorem} % Theorem 6.4, PDF page 19
+\label{thm:quadratic}
+Given a permutation with every fixed point decorated as a coloop
+and distinct real nodes, put
+\[
+ \mathcal W_n=\sum_{i=1}^n(1+c_{i-1}+c_i)^2 .
+\]
+For the squared-minor law of Theorem~\ref{thm:sample}, preparing
+the local polynomial data needed for sampling, computing the backward
+messages and drawing one sample together cost
+$O(\mathcal W_n)$ field operations and $O(\mathcal W_n)$ stored scalars. Reusing the messages, each further
+sample costs $O(\mathcal W_n)$ operations with $O((1+w)^2)$ additional working
+scalars, excluding the output. The same bounds hold for continuation of a positive prefix.
+\end{theorem}
+
+\begin{proof}
+We first obtain the residual polynomials without constructing the
+necklace. Before step $i$ maintain the set
+$\mathcal A=\{\pi(j):j<i,\ \pi(j)\ge i\}$ of size $c_{i-1}$.
+Indeed $I_1=\{\pi(j):\pi(j)\le j\}$ by following each inserted label
+until its own turn, including a coloop. Thus the future labels in
+$I_i$ consist of the surviving initial labels and those inserted
+earlier in this scan. Removing $i$, the forced future labels $L_i$
+and the past labels $R_{i-1}$ leaves precisely $\mathcal A\setminus\{i\}$.
+Release $x_i$ exactly when $i\notin\mathcal A$, form $v$ by multiplying
+the linear factors on $\mathcal A\setminus\{i\}$, and remove $i$ from $\mathcal A$
+if present. Insert $\pi(i)$ in $\mathcal A$ if $\pi(i)>i$, and otherwise
+gain $y=x_{\pi(i)}$. This requires at most quadratic work in
+$1+c_{i-1}$, even with a list. At a gain use
+$b=\ell/a=(1,y,\ldots,y^{d-1})/v(y)$, where $v(y)$ denotes the
+residual polynomial evaluated at $y$. This is all the evaluation
+data needed for $H$. Thus the bound includes the polynomial
+preparation that Theorem~\ref{thm:sample} took as given. The scalar
+multipliers of the backward messages cancel between siblings.
+
+For a positive prefix with frame $Z$, store
+\[
+ \Pi=Z(Z^\top G_{\rm in}Z)^{-1}Z^\top,\qquad
+ M=E\Pi E^\top,\qquad G_{\rm in}=E^\top H E .
+\]
+Here $\Pi=0$ for the empty frame. These expressions specify the
+invariant, with no inverse computed in the algorithm. Writing $Y=EZ$,
+we have $M=Y(Y^\top H Y)^{-1}Y^\top$. In the following formulas
+$p_0$ is the skip probability, $\Pi_0,\Pi_1$ use the outgoing metric
+$G$, and only positive branches are constructed.
+
+\emph{No gain.} Put $g=Gv$, $u=Mg$, $r=g^\top u$. Then
+\[
+ p_0=\frac{t+r}{t^2},\qquad
+ \Pi_0=M-\frac{uu^\top}{t+r},\qquad
+ z=v-\Pi_0g,\qquad \Pi_1=\Pi_0+\frac{zz^\top}{g^\top z}.
+\]
+Indeed $G=H+gg^\top/t$. The determinant lemma on the frame $Y$
+gives $\det(Y^\top GY)/\det(Y^\top HY)=1+r/t$.
+Dividing by the backward multiplier $t$ gives $p_0$. The rank-one
+inverse formula gives $\Pi_0$. The residual $z$ is $G$-orthogonal to
+$Y$, so appending it adds the indicated term with
+$g^\top z=z^\top Gz>0$ whenever selection has positive weight.
+
+\emph{Gain.} Put $N=BMB^\top$ and $u=BMb^\top$. Then
+\[
+ p_0=bMb^\top,\qquad
+ \Pi_0=N-\frac{uu^\top}{p_0},\qquad
+ \Pi_1=N+\frac{uu^\top}{1-p_0}.
+\]
+To check this, change the columns of $Y$ to an $H$-orthonormal
+basis, which leaves $M=YY^\top$ in this basis. Set $X=BY$ and
+$h=bY$. Thus $X^\top GX=I-h^\top h$,
+$N=XX^\top$ and $u=Xh^\top$. The selected child in
+Theorem~\ref{thm:sample} has probability
+$\det(I-h^\top h)=1-hh^\top$ and frame $X$. The inverse formula
+gives $\Pi_1$. For a positive skip, choose the first basis vector
+parallel in coefficient space to $h^\top$. Contraction removes it,
+so the surviving frame has matrix
+$X(I-h^\top h/(hh^\top))X^\top$ in our invariant, since $X$
+is isometric on $\ker h$. This gives $\Pi_0$ and covers $p_0=1$.
+If $h=0$ only selection occurs.
+
+Finally $E$ and $Q$ act on a vector by a shift and adjacent updates
+as in Corollary~\ref{cor:shears}. Their transposes reverse the order
+and transpose each elementary operation. Both $B=Q(I-vb)$ and its
+transpose thus have linear vector cost. Applying these maps to rows
+and columns gives quadratic cost for every congruence, including
+$B^\top GB$ in the backward pass. All remaining operations are
+matrix-vector products, outer products or scalar operations, with
+dimensions at most $1+c_{i-1}+c_i$. The stored messages depend only
+on the input. During a forward pass we need only the current state,
+the local data and scratch space for the two children. Summing proves the bounds.
+As before, these bounds exclude random bits, bit growth and
+numerical conditioning.
+\end{proof}
+
+\begin{corollary} % Corollary 6.5, PDF page 20
+\label{cor:work}
+Take the fast labels first and decorate all fixed points as coloops.
+Write $\rho=\beta/n>0$ for the log-rate spacing, denoted by $d$ in Theorem~\ref{thm:count}. Then
+\[
+ \E \mathcal W_n\le 3n(1+2/\rho^2).
+\]
+In particular, given the random permutation and nodes, sampling has
+expected linear arithmetic cost for fixed $\rho$. If $\rho\to0$ and $n\rho\to\infty$, then
+\[
+ \E\left|\frac{\rho^2\mathcal W_n}{n}-4c_*^2\right|\longrightarrow 0.
+\]
+\end{corollary}
+\begin{proof}
+Across cut $j$, each of the $c_j$ left labels finishing to the right
+forms an inversion with each of the $c_j$ right labels finishing to
+the left. At separation $m$ there are at most $m$ such candidate
+pairs, each inverted with probability $1/(1+e^{\rho m})$. Hence
+\[
+ \E c_j^2\le\sum_{m\ge1}\frac{m}{1+e^{\rho m}}
+ \le\frac{1}{4\sinh^2(\rho/2)}\le \rho^{-2}.
+\]
+Apply $(1+x+y)^2\le3(1+x^2+y^2)$ and sum.
+For the limit, on each fixed interior fraction
+$\delta n\le i\le(1-\delta)n$, Theorem~\ref{thm:count}(b) gives
+$\rho(1+c_{i-1}+c_i)\to2c_*$ in $L^2$ uniformly in the index
+(otherwise take a violating sequence). Its square converges in
+$L^1$ by Cauchy--Schwarz. The omitted indices contribute
+$O(\delta+1/n)$ to the normalized $L^1$ error by the uniform bound.
+Let $\delta\downarrow0$.
+\end{proof}
+
+The limit describes the sum of local work bounds. The number of
+field operations per unit of this sum depends on the implementation. The estimate uses the fast-first order. For the reversal,
+$c_i=\min(i,n-i)$ and $\mathcal W_n$ is of order $n^3$.
+
+\section{Positive sampling at ordered nodes}\label{sec:positive}
+
+Suppose now that $x_1<\cdots<x_n$. What if some sites have already been
+specified, perhaps far apart? We want to sample the others without
+subtraction in the weights. We first relate the law to critical
+matchings, then construct a network directly from the necklace.
+Two copies of its paths carry the square. We compress their joint
+weights from right to left, recording how to sample the paths on the
+return trip.
+
+This uses several known principles. Critical matching coordinates come
+from Galashin~\cite{Galashin}. The factor moves belong to total positivity
+\cite{FZ,Koev}. Weighted domino shuffling~\cite{Propp} and Schur process
+sampling~\cite{Betea} give precedents for turning local identities
+into random updates. For general determinantal sampling see
+\cite{Poulson,Sun}. The point here is the fit between the necklace
+and the factorization. One slot per crossing suffices, and even when a
+slot disappears the record can be reversed within the local quadratic
+budget.
+
+\subsection{From critical weights to gaps}
+\begin{proposition} % Proposition 7.1, PDF page 21
+\label{prop:gap}
+For the loopless necklace of Section~\ref{sec:transfer}, take a reduced
+plabic graph in the bipartite conventions of~\cite{Galashin}, with black
+degree-one boundary. Give each boundary edge weight one and each
+internal edge labelled $p<q$ weight $\sum_{j=p}^{q-1}g_j$, where
+$g_j=x_{j+1}-x_j$. The almost-perfect matching sum $Z_S$ with boundary
+set $S$ covered is proportional to $|\Delta_S(A)|$ by a common
+positive factor. Hence every positive-mass conditioning on site bits
+admits subtraction-free probabilities in the gaps.
+\end{proposition}
+\begin{proof}
+Set $\theta_i=\arctan(\delta x_i)$ for $\delta>0$. These angles are strictly increasing within an interval of length less than $\pi$, hence generic and admissible. The critical curve has entries
+\[
+ \epsilon_i \prod_{j\in J_i}\cos\theta_j\,
+ (\cos t)^{k-1}\prod_{j\in J_i}(\tan t-\delta x_j).
+\]
+The independent common basis functions $(\sin t)^a(\cos t)^{k-1-a}$ give the coefficient matrix at scaled nodes times the displayed signed column factors. Scaling nodes multiplies coefficient row $a$ by $\delta^{k-1-a}$. Thus for every $S$, the absolute minor relative to any fixed basis $B$ is
+\[
+ \frac{|\Delta_S(A)|}{|\Delta_B(A)|}
+ \frac{\prod_{i\in S}\prod_{j\in J_i}\cos\theta_j}
+ {\prod_{i\in B}\prod_{j\in J_i}\cos\theta_j}.
+\]
+By Galashin~\cite[(1.2), Theorem~1.17]{Galashin} this equals the corresponding ratio of critical matching sums. Internal edges labelled $p<q$ carry
+$\sin(\theta_q-\theta_p)=\delta(x_q-x_p)\cos\theta_p\cos\theta_q$.
+Boundary edges have weight one. Every matching uses exactly $m=(v-k)/2$ internal edges for $v$ interior vertices, since it covers exactly $k$ boundary vertices. Hence one may cancel $\delta^m$ before taking the limit. The denominator stays positive after cancellation since a matching for $B$ exists and every limiting internal weight is positive.
+
+Consequently with boundary weights one and internal weights $\sum_{p\le j<q}g_j$, the matching sums satisfy
+\[
+ Z_S/Z_B=|\Delta_S(A)|/|\Delta_B(A)|.
+\]
+There is no small angle parameter in the algorithm. The common multiplier can depend on the gaps. This proof does not assert coefficientwise positivity of the original determinants.
+
+For example, join corresponding boundary vertices of two copies with
+unit edges, reversing colors in one copy. Each pair either matches
+inward twice or uses its joining edge. Thus the perfect matching sum
+over a given word is $Z_S^2$. Forcing or forbidding joining edges
+implements the pins. Divide each child sum by the parent sum.
+\end{proof}
+
+\subsection{One wire per crossing}
+\begin{lemma} % Lemma 7.2, PDF page 22
+\label{lem:wires}
+At ordered nodes the absolute minors admit a common positive rescaling
+and a nonnegative path representation with $c_i$ binary slots at cut
+$i$. At site $i$ put $d_i=c_{i-1}+\one_{\{\pi^{-1}(i)\ge i\}}$.
+There are $s_i<d_i$ adjacent gates and the rescaled amplitudes are
+homogeneous polynomials of degree $\sum_i s_i$ in the gaps with
+nonnegative coefficients.
+\end{lemma}
+\begin{proof}
+Here $A,B$ locally denote lists rather than matrices.
+Use sites $1,\ldots,n$ and zero-based slots. At cut $i$ maintain
+
+\noindent $A$ in decreasing order, the labels $a\le i$ with $\pi^{-1}(a)>i$,
+and $B$ in increasing order, the labels $b>i$ with $\pi^{-1}(b)\le i$.
+
+Each has size $c_i$. Write $D(T)=\prod_{a\in T}(X-x_a)$. In the cut space of Section~\ref{sec:transfer}, divide out the common forced polynomial $D(L_i)D(R_i)$. For residual polynomials of degree less than $c=c_i$ use
+\[
+ H_j=D(A[0:j])D(B[j+1:c]),\quad 0\le j<c .
+\]
+Slices exclude the upper endpoint. This is a basis by triangular evaluation at $A$ since the two lists are disjoint. The proof still holds for either list reordered, or a dummy first entry of $B$, which no product uses. The empty space carries only the scalar exterior state.
+
+\smallskip\noindent\emph{One site.}\quad
+
+Start with the previous cut. When $i$ is released ($\pi^{-1}(i)\ge i$), prepend $i$ to $A$ and a dummy to $B$. Multiplying by $X-x_i$ identifies the old slot $j$ with slot $j+1$, so prepend an empty wire. Otherwise replace the first entry $i$ of $B$ by the dummy, leaving all polynomials unchanged. Both lists now have size $d_i$. The candidate after removing common forced roots is $H_0$. Indeed, among labels greater than $i$, the roots with inverse at least their own label are still forced on the left, and those with inverse less than $i$ are precisely the remaining real entries of $B$. Labels below $i$ still present are exactly the already gained roots. Equivalently this partition follows by removing $i$ and inserting $\pi(i)$ in each necklace update.
+
+For a take, insert an occupied slot zero, rejecting an already occupied zero (set its bit, without shifting other slots). This prepends the factor rather than appending it. The sign difference depends only on the current exterior degree, fixed by the prefix. Skip acts identically. Then use one of two sweeps.
+
+\emph{Gain} $h=\pi(i)\le i$. Move $h$ left to the front of $A$. In a swap of slots $t-1,t$, write $l=h$, $j=A_{t-1}$, $r=B_t$ before the swap. Here $l<j<r$. Only $H_t$ changes. Its old factor $X-x_j$ is replaced by the convex combination of $X-x_l$ in new $H_t$ and $X-x_r$ in $H_{t-1}$, with coefficients $(x_r-x_j)/(x_r-x_l)$ and $(x_j-x_l)/(x_r-x_l)$ respectively. At the front only $H_0$ evaluates nontrivially at $x_h$. Require occupancy there and delete that slot and the heads of both lists. The remaining factors divide by $X-x_h$ and are exactly the next basis. The signed evaluation of the full first factor is nonzero and common to all choices at this site. Omit it. This includes a simultaneous release and gain.
+\emph{No gain} $h>i$. Put $h$ in the dummy slot of $B$ and bubble it right into order. For a swap at $t,t+1$ put $l=A_t$, $j=B_{t+1}$, $r=h$. Again $l<j<r$. Only $H_t$ changes. Its old factor $X-x_j$ expands using $X-x_r$ in the new slot $t$ and $X-x_l$ in slot $t+1$, with coefficients $(x_j-x_l)/(x_r-x_l)$ and $(x_r-x_j)/(x_r-x_l)$. The cut lists are now correct.
+
+These are instances of linear interpolation in the root. In either direction an occupied source slot can stay or move to its empty neighbor. Movement never passes another occupied slot, so all surviving exterior coefficients are nonnegative. If both are occupied only stay contributes. An empty source is unchanged. Multiply the whole exterior operator once by $x_r-x_l$, including on the vacuum. We can thus use the two interval gap sums for stay and move and their sum for an empty source. The unscaled one-particle maps are adjacent triangular maps, but the scalar multiplication here acts once on each sector, not once per particle.
+
+Contractions, forced-root inclusions and candidate insertions implement Theorem~\ref{thm:transfer}. Moving all evaluations to the end gives the determinant evaluated at the gained labels in gain order, hence the coefficient minor times the common signed Vandermonde. All discarded magnitudes and introduced denominators are independent of the word. Nonzero final coefficients therefore equal a common positive multiple of the absolute minors. Wrong cardinalities cannot reach the terminal scalar. The possible signs from prepend operations depend only on the bit string, not on an internal route.
+Each swap contributes one linear weight on every route, including
+on the vacuum. A sweep moves a single entry at most $d_i-1$ places.
+If there is no release, $i$ was in the previous $B$, so $d_i\ge1$.
+\end{proof}
+
+\subsection{Weights of paired paths}
+\begin{lemma} % Lemma 7.3, PDF page 23
+\label{lem:factors}
+Given the gate weights of Lemma~\ref{lem:wires}, a sweep of suffix
+weights and updates along a specified prefix each use
+$O(\sum_i d_i^2)$ arithmetic. The positive evaluation of both child
+masses along one path uses $O(\sum_i d_i^3)$ arithmetic in total.
+These bounds allow $O(\sum_i d_i^2)$ stored scalars and count operations
+on leading terms at unit cost.
+\end{lemma}
+
+\subsection{Drawing a basis by reversing the sweep}
+\begin{theorem} % Theorem 7.4, PDF page 23
+\label{thm:reverse}
+For a loopless necklace at increasing nodes, fix any subset of site
+bits in advance. Given the gate weights, one can reject zero total
+mass or draw a completion with probability proportional to
+$\Delta_S(A)^2$. Preparation and each draw take $O(\sum_i d_i^2)$
+arithmetic operations and local categorical choices with
+$O(\sum_i d_i^2)$ storage. The weight calculations are subtraction-free
+with separate integer exponents and structural zeros.
+\end{theorem}
+The proofs of Lemma~\ref{lem:factors} and Theorem~\ref{thm:reverse} are in
+Appendix~\ref{app:positive}.
+
+The extra random choices recover a word without reporting its successive
+conditional probabilities. Thus the cubic overlap calculation remains
+useful for a prescribed sequence of probability queries.
+
+\begin{corollary} % Corollary 7.5, PDF page 23
+\label{cor:positivework}
+With fast labels first, fixed points decorated as coloops and
+$\rho=\beta/n>0$ fixed, the expected arithmetic cost of preparing the
+record and making one draw or rejecting infeasible pins is $O_\rho(n)$,
+including direct addition of the input gaps.
+\end{corollary}
+\begin{proof}
+Since $d_i\le 1+c_{i-1}$, Corollary~\ref{cor:work} controls the sum
+of squared widths. Write $\Omega_i$ for the distance between the extreme
+entries of the two cut lists together, zero for empty lists. For each
+swap $g$ let $L_g$ be the length $r-l$ of the interval of gaps it uses.
+For the finishing-position permutation $\sigma$, the endpoints are positions. Put $q=e^{-\rho}$. If $\sigma(j)-j\ge r\ge1$, at least $r$ labels larger than $j$ finished before it. One is at distance at least $r$. A union bound over these possible inversions gives probability at most $q^r/(1-q)$. The same bound holds for $j-\sigma(j)\ge r$ by counting smaller labels finishing later.
+
+For a nonempty cut put $a=\min A$ and $b=\max B$ for $\sigma$. Thus $a$ is the earliest position occupied by a label greater than $i$, and $b$ the latest occupied by a label at most $i$. If $b-a\ge t$, then either $b-i$ or $i+1-a$ is at least $u=\lceil(t+1)/2\rceil$. In the first case some $j\le i$ has positive displacement at least $u+i-j$. In the second some $j>i$ has negative displacement of magnitude at least $u+j-i-1$. Summing the two geometric tails gives
+\[
+  \Pr(\Omega_i(\sigma)\ge t)\le 2q^{\lceil(t+1)/2\rceil}/(1-q)^2,\qquad t=1,2,\ldots .
+\]
+We therefore have uniformly bounded second span moments at fixed spacing. No independence between crossings and spans is needed.
+
+At each site a left-moving swap lies in the old cut span, including a possible newly released label between the endpoints. A right-moving swap lies in the new cut span. Thus $\sum_g L_g\le \sum_i s_i(\Omega_{i-1}+\Omega_i)$ has expectation $O_\rho(n)$ by Cauchy--Schwarz and the two moment bounds. This proves expected linear arithmetic including direct gap sums.
+\end{proof}
+
+\subsection{A small comparison}
+We compared exact rational reversal with a dense binary64 projection
+sampler using QR of the transposed coefficient matrix and sequential
+conditioning. We used equally spaced nodes, $n=16,32$, fast labels
+first at $\rho=0,1/4,1$ and last at $\rho=1$. Each cell uses three
+clock inputs and reports the median of the three within-input median
+times for preparation and one draw (three runs per input).
+Dense QR was faster in six cells. Reversal was faster in the two
+cells of width one. At $n=32$, $\rho=1$ the times in milliseconds
+were $0.80$ versus $1.67$ with fast labels first and $34.14$ versus
+$1.50$ with fast labels last (widths 15--16). On the first reversal
+path for each input the largest observed absolute discrepancy between
+binary64 conditionals and the rational calculation of
+Lemma~\ref{lem:factors} was about $2.5\cdot10^{-11}$ over 576 decisions.
+The two rational procedures share the gate construction. These are
+implementation measurements on selected inputs, with no certification
+of numerical error or general speed advantage.
+
+\section{Questions}\label{sec:questions}
+
+The finite-temperature minimizers are the first question. The computations
+say that with the fast labels first the half interval is the exact minimizer
+at every $\beta$, and that with the fast labels last the minimizer has length
+exactly $1/2$; with Proposition~\ref{prop:smallbeta} the first would give the
+small-$\beta$ expansion of $\Phi^\first_\eps$ with equality, and both would
+make $\Phi_\eps$ independent of $\eps$. A proof of concavity of the prefix
+cut, together with an argument that intervals with two interior endpoints
+never beat prefixes, would settle the first.
+
+The second concerns the prefactors. Theorem~\ref{thm:ldp} determines
+$d\log\Pr(d\,c([1,j])\le x)$ only up to $o(1)$. The computations of
+Section~\ref{sec:ldp} suggest $\Pr(d\,c([1,j])\le x)\asymp
+d^{1/2}e^{-I(x)/d}$ for $0<x<c_*$, with an analogous question for the upper tail above $c_*$. At zero the
+two-sided stationary probability $p(d)$ has order $d^{-1/2}e^{-\kappa/d}$
+~\cite[Proposition~3.3]{Components}. A finite cut needs additional control of truncation
+for a prefactor comparison; a local
+limit theorem under the tilted law at the level $s(x)$ would give the
+constants. In every case computed the law of $c([1,j])$ is also log-concave.
+For a uniform permutation the crossing count is hypergeometric, hence a sum of
+independent indicators; whether this persists along the temperature path is
+open.
+
+\appendix
+
+\section{Proofs for the large deviations}\label{app:ldp}
+
+We keep the notation of Section~\ref{sec:ldp}.
+
+\begin{proof}[Proof of Proposition~\ref{prop:rate}]
+\emph{The cumulant functions.} Let $\lambda(v)=\log(\bar F(v)/F(v))$, which
+decreases from $+\infty$ to $-\infty$ with $\lambda'(v)=-e^v/F(v)$, let
+$\sigma(y)=1/(1+e^{-y})$, and let $\alpha_+(s)=\int_s^\infty\bar F=E_1(e^s)$ and
+$\alpha_-(s)=\int_{-\infty}^sF=\Ein(e^s)$, so that
+$\alpha_+(s)-\alpha_-(s)=s_0-s$ and $\alpha_\pm(s_0)=c_*$. Substituting
+$v=s\pm u$, $\partial_\theta\Lambda_A=\int_s^\infty\pi_A$ and
+$\partial_\theta\Lambda_B=\int_{-\infty}^s\pi_B$, with
+$\pi_A(v)=\sigma(\theta+\lambda(v))$ and $\pi_B(v)=\sigma(\theta-\lambda(v))$;
+these and all further derivatives converge, since $\sigma(\lambda)=\bar F$ and
+$\sigma(-\lambda)=F\le e^v$. So $\Lambda_A$ and $\Lambda_B$ are smooth,
+strictly convex in $\theta$, and $\partial_\theta\Lambda_A(s,\cdot)$ increases
+from $0$ to $\infty$ with value $\alpha_+(s)$ at $\theta=0$; likewise for $B$
+with $\alpha_-(s)$. For $x>0$ there are therefore unique tilts
+$\theta_A(s,x)$ and $\theta_B(s,x)$, smooth in $(s,x)$, with
+$\partial_xJ_A=\theta_A$ and $\partial_xJ_B=\theta_B$; $\theta_A$ has the
+sign of $x-\alpha_+(s)$ and $\theta_B$ that of $x-\alpha_-(s)$. At $x=0$,
+$J_A(s,0)=-\int_s^\infty\log F$ and $J_B(s,0)=-\int_{-\infty}^s\log\bar F=e^s$.
+$J_A$ and $J_B$ are continuous on $\R\times[0,\infty)$: they are lower
+semicontinuous as suprema, smooth for $x>0$, and near $(s,0)$ they are bounded
+by their continuous values at $x=0$, since $J_A(s',\cdot)$ decreases on
+$[0,\alpha_+(s')]$. Since $\log(1+z)\le z$, $\Lambda_A\le(e^\theta-1)\alpha_+$
+and $\Lambda_B\le(e^\theta-1)\alpha_-$, so that
+\[
+J_A(s,x)\ge h(x;\alpha_+(s)),\quad J_B(s,x)\ge h(x;\alpha_-(s)),\qquad
+h(x;\mu)=x\log(x/\mu)-x+\mu.
+\]
+
+\emph{Derivatives.} Put $Z_A=F(s)+e^{\theta_A}\bar F(s)$,
+$Z_B=\bar F(s)+e^{\theta_B}F(s)$, write $\pi_A=e^{\theta_A}\bar F(s)/Z_A$ and
+$\pi_B=e^{\theta_B}F(s)/Z_B$ for the values at $v=s$, and put
+$a_A=1/\partial^2_\theta\Lambda_A$, $a_B=1/\partial^2_\theta\Lambda_B$,
+$\nu_A=(e^{\theta_A}-1)f(s)/Z_A$ and $\nu_B=(e^{\theta_B}-1)f(s)/Z_B$, all at
+the tilts. Since $\partial_s\Lambda_A=-\log Z_A$, $\partial_s\Lambda_B=\log
+Z_B$, $\partial_s\partial_\theta\Lambda_A=-\pi_A$ and
+$\partial_s\partial_\theta\Lambda_B=\pi_B$, differentiation gives
+$\partial_sJ_A=\log Z_A$, $\partial_sJ_B=-\log Z_B$ and
+\begin{equation}\label{eq:hess}
+\nabla^2J_A=a_A\begin{pmatrix}\pi_A^2&\pi_A\\\pi_A&1\end{pmatrix}
+-\begin{pmatrix}\nu_A&0\\0&0\end{pmatrix},\qquad
+\nabla^2J_B=a_B\begin{pmatrix}\pi_B^2&-\pi_B\\-\pi_B&1\end{pmatrix}
+-\begin{pmatrix}\nu_B&0\\0&0\end{pmatrix}
+\end{equation}
+in the coordinates $(s,x)$. As $Z_A-1=(e^{\theta_A}-1)\bar F(s)$ and
+$Z_B-1=(e^{\theta_B}-1)F(s)$, $\partial_sJ_A$ has the sign of
+$x-\alpha_+(s)$ and $\partial_sJ_B$ that of $\alpha_-(s)-x$.
+
+\emph{Two inequalities.} Let $\chi(v)=F(v)e^{-v}=(1-e^{-t})/t$ with $t=e^v$,
+which decreases strictly from $1$ to $0$, and $r(s)=1/\chi(s)$. By the formula
+for $\lambda'$, $\pi_A(1-\pi_A)=-\pi_A'\chi$ and $\pi_B(1-\pi_B)=\pi_B'\chi$.
+As $\pi_A$ decreases from $\pi_A(s)$ to $0$ on $[s,\infty)$ and $\pi_B$
+increases from $0$ to $\pi_B(s)$ on $(-\infty,s]$,
+\[
+1/a_A=\int_s^\infty(-\pi_A')\chi<\chi(s)\pi_A,\qquad
+\chi(s)\pi_B<1/a_B=\int_{-\infty}^s\pi_B'\chi<\pi_B,
+\]
+so $a_A\pi_A>r(s)>a_B\pi_B>1$. Hence
+$\partial_s\partial_x\Phi=a_A\pi_A-a_B\pi_B>0$. Next, $\nu_A=e^s(Z_A-1)/Z_A$
+and $\pi_A=(Z_A-F)/Z_A$ give
+$\partial_s^2J_A>r\pi_A-\nu_A=e^s\bar F(s)/F(s)>0$, and $\pi_B=(Z_B-\bar
+F)/Z_B$, $\nu_B=\rho(Z_B-1)/Z_B$ with $\rho=e^s\bar F/F=t/(e^t-1)<1$ give
+$\partial_s^2J_B>\pi_B-\nu_B\ge F(s)/Z_B>0$ if $Z_B\ge1$, while
+$\nu_B<0$ if $Z_B<1$. So $\partial_s^2\Phi>0$ on $\R\times(0,\infty)$; at
+$x=0$, $\Phi(s,0)=e^s-\int_s^\infty\log F$ has $\partial_s^2\Phi=e^s+f/F>0$.
+
+\emph{(a) and (b).} For $x>0$, let $W(x)$ be the interval between the
+solutions of $\alpha_+(s)=x$ and $\alpha_-(s)=x$. Right of $W(x)$ both
+$\partial_sJ_A$ and $\partial_sJ_B$ are positive, left of it both are
+negative, so $\Phi(\cdot,x)$ attains its infimum, only in $W(x)$. On $W(x)$
+both tilts are $\le0$ if $x\le c_*$ and $\ge0$ if $x\ge c_*$. Being strictly
+convex, $\Phi(\cdot,x)$ has a unique minimizer $s(x)$, where
+$\partial_s\Phi=0$, that is, $Z_A=Z_B$. By the implicit function theorem $s$
+is smooth on $(0,\infty)$ with $s'=-\partial_s\partial_x\Phi/\partial_s^2\Phi<0$.
+For $x$ in a bounded set the bounds by $h$ keep the minimizers in a fixed
+compact set, since $\alpha_+(s)\to\infty$ as $s\to-\infty$ and
+$\alpha_-(s)\to\infty$ as $s\to\infty$; with the
+continuity of $\Phi$ this gives the continuity of $s$ and $I$ at $0$. On
+$(0,\infty)$, $I(x)=\Phi(s(x),x)$ is smooth with $I'(x)=\theta_A+\theta_B$ at
+$(s(x),x)$, which is negative on $(0,c_*)$ and positive on $(c_*,\infty)$,
+since both tilts vanish only when $x=\alpha_+(s)=\alpha_-(s)$, that is
+$s=s_0$ and $x=c_*$. At $c_*$, $W=\{s_0\}$ and
+$\Phi(s_0,c_*)=0$. For every $s$ one of $\alpha_+(s)$, $\alpha_-(s)$ is at
+most $c_*$, so $\Phi(s,x)\ge h(x;c_*)$ for $x\ge c_*$. The level sets of $I$ are
+therefore compact.
+
+\emph{(c).} $\Phi(s,0)$ has derivative $e^s+\log F(s)$, which increases and
+vanishes exactly when $F(s)=e^{-e^s}=\bar F(s)$, that is $e^s=\log2$. With
+$t=e^v$, $I(0)=\log2+\int_{\log2}^\infty-\log(1-e^{-t})\,t^{-1}\dd t=\kappa$,
+by the definition of $H$ in Section~\ref{sec:clean}.
+
+\emph{(d) and (e).} Differentiating $I'(x)=\partial_x\Phi(s(x),x)$,
+\begin{equation}\label{eq:conv}
+I''=\frac{\det\nabla^2\Phi}{\partial_s^2\Phi}
+=\frac{a_Aa_B(\pi_A+\pi_B)^2-(\nu_A+\nu_B)(a_A+a_B)}{\partial_s^2\Phi}
+\end{equation}
+at $(s(x),x)$, by~\eqref{eq:hess}. At $(s_0,c_*)$ the tilts vanish, so
+$\nu_A=\nu_B=0$, $\pi_A=p_0$, $\pi_B=q_0$, and $1/a_A=\int_{s_0}^\infty\bar
+FF=V_A$, $1/a_B=V_B$ as in the proof of Theorem~\ref{thm:var}. This gives
+$I''(c_*)=1/(p_0^2V_B+q_0^2V_A)=1/V$ and
+$s'(c_*)=-(a_Ap_0-a_Bq_0)/(a_Ap_0^2+a_Bq_0^2)=(q_0V_A-p_0V_B)/V$. As
+$x\downarrow0$ the level $s(x)$ stays in a compact set and $\partial_\theta\Lambda_A(s,\theta)$
+is bounded below there for each fixed $\theta$, so both tilts tend to
+$-\infty$, and so does $I'$. For convexity it remains to check that the
+numerator in~\eqref{eq:conv} is positive. If $x\le c_*$, both tilts are
+$\le0$, so $\nu_A,\nu_B\le0$. If $x>c_*$, then $s(x)<s_0$, so $t=e^{s(x)}<e^{-\gamma}$
+and $r=t/(1-e^{-t})<1.31$; both tilts are $\ge0$ and $Z_A=Z_B=:Z\ge1$, so
+$\nu_A+\nu_B=r(Z-1)/Z$, $\pi_A=(Z-F)/Z$ and $\pi_B=(Z-\bar F)/Z$. With
+$1/a_A<\pi_A/r$ and $1/a_B<\pi_B$,
+\[
+(\nu_A+\nu_B)\Bigl(\frac1{a_A}+\frac1{a_B}\Bigr)
+<\frac{(Z-1)\bigl(Z-F+r(Z-\bar F)\bigr)}{Z^2}
+\le\frac{(2Z-1)^2}{Z^2}=(\pi_A+\pi_B)^2,
+\]
+because the difference of the last two numerators is
+$(3-r)Z(Z-1)+1+(F+r\bar F)(Z-1)>0$. Hence $I''>0$ on $(0,\infty)$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:ldp}]
+\emph{One level.} Fix $s$. The function
+$u\mapsto\log(1+(e^\theta-1)\bar F(s+u))$ is monotone and tends to $0$, and
+it is integrable on $[0,\infty)$, so the Riemann sum
+$d\log\E e^{\theta A(s)}=d\sum_{k<j}\log(1+(e^\theta-1)\bar F(s+dk))$ tends
+to $\Lambda_A(s,\theta)$ because $dj\to\infty$; likewise
+$d\log\E e^{\theta B(s)}\to\Lambda_B(s,\theta)$ because $d(n-j)\to\infty$.
+These limits are finite and differentiable in $\theta$, so by the
+G\"artner--Ellis theorem~\cite[Theorem~2.3.6]{DZ} $dA(s)$ and $dB(s)$ satisfy
+large deviation principles at speed $1/d$ with the rate functions
+$J_A(s,\cdot)$ and $J_B(s,\cdot)$. By Chernoff's bound,
+$\limsup d\log\Pr(dA(s)\ge y)\le-J_A(s,y)$ for $y\ge\alpha_+(s)$ and
+$\limsup d\log\Pr(dA(s)\le y)\le-J_A(s,y)$ for $y\le\alpha_+(s)$, and the
+same for $B$ with $\alpha_-(s)$. Also, for every $d$, $\log(1+z)\le z$ gives
+$\Pr(dA(s)\ge y)\le e^{-h(y;d\E A(s))/d}$ for $y\ge d\E A(s)$ and
+$\Pr(dA(s)\le y)\le e^{-h(y;d\E A(s))/d}$ for $y\le d\E A(s)$, and the same
+for $B$.
+
+\emph{Lower bound.} Let $x\in O$ and $U=(x-\eta,x+\eta)\cap[0,\infty)\subseteq
+O$. For every $s$, if $dA(s)$ and $dB(s)$ lie in $U$, so does $d\,c([1,j])$, by the
+sandwich. By independence and the lower bounds at one level,
+$\liminf d\log\Pr(d\,c([1,j])\in O)\ge-\Phi(s,x)$. Minimize over $s$ and $x$.
+
+\emph{Exponential tightness.} By the sandwich at $s_0$ and the bounds by $h$,
+$\limsup d\log\Pr(d\,c([1,j])\ge X)\le-h(X;1)$ for $X\ge1$. Since $S>s$ if and only
+if $B(s)<A(s)$, $\{S>M\}\subseteq\{dA(M)>1\}\cup\{dB(M)<1\}$, so
+$\limsup d\log\Pr(S>M)\le-\min\bigl(h(1;\alpha_+(M)),h(1;\alpha_-(M))\bigr)$,
+which tends to $-\infty$ with $M$; likewise for $S<-M$.
+
+\emph{Upper bound.} Fix $M$, $X$, and $\delta,\eta\in(0,1/2]$, let $\omega$
+be a modulus of continuity of $J_A$ and $J_B$ on
+$[-M-1,M+1]\times[0,X+1]$, and let $s_l=-M+l\delta$. Let $x\in[0,X]$. If
+$|d\,c([1,j])-x|\le\eta$ and $S\in[s_l,s_{l+1}]$, then $c=A(S)=B(S)$ and
+monotonicity give $dA(s_l)\ge x-\eta$, $dA(s_{l+1})\le x+\eta$,
+$dB(s_{l+1})\ge x-\eta$ and $dB(s_l)\le x+\eta$. Bounding the probability by
+the smaller of the two probabilities for $A$ times the smaller of the two for
+$B$, and using the bounds at one level and the facts that $\alpha_\pm$ are
+$1$-Lipschitz and $J_A(s,\alpha_+(s))=J_B(s,\alpha_-(s))=0$, the cell
+contributes at most $-\Phi(s_l,x)+2\omega(\delta+\eta)$ to $\limsup
+d\log\Pr$. (If neither probability for $A$ is controlled, then $x$ is within
+$\delta+\eta$ of $\alpha_+(s_l)$ and $J_A(s_l,x)\le\omega(\delta+\eta)$.) So
+\[
+\limsup d\log\Pr\bigl(|d\,c([1,j])-x|\le\eta\bigr)
+\le\max\bigl(-I(x)+2\omega(\delta+\eta),\,-R(M)\bigr),
+\]
+with $R(M)\to\infty$ from the tightness of $S$. For a closed set $C$, cover
+$C\cap[0,X]$ by finitely many such intervals, add $\Pr(d\,c([1,j])>X)$, and let
+$\delta,\eta\to0$, then $X,M\to\infty$.
+\end{proof}
+
+\begin{proof}[Proof of Corollary~\ref{cor:ldp}]
+For $x>0$, (i) follows from Theorem~\ref{thm:ldp} with the sets $[0,x]$ and $[0,x)$, or
+$[x,\infty)$ and $(x,\infty)$, by the monotonicity and continuity of $I$.
+(ii) also gives (i) at $x=0$. For every $s$, $\Pr(c([1,j])=0)\ge\Pr(A(s)=0)\Pr(B(s)=0)
+=\prod_{k<j}F(s+dk)\prod_{m\le n-j}\bar F(s-dm)$, and $d$ times its logarithm
+tends to $-\Phi(s,0)$; take $e^s=\log2$. The upper bound is
+$\Pr(c([1,j])=0)\le\Pr(d\,c([1,j])\le\eta)$ and $I(\eta)\to\kappa$. (iii) By
+strict convexity, $\Phi(s,x)\ge I(x)+g$ for $|s-s(x)|\ge\tau/2$, with $g>0$.
+Keeping in the upper bound only the cells that meet $\{|s-s(x)|\ge\tau\}$,
+with $\delta<\tau/2$, $2\omega(\delta+\eta)<g/3$ and $M$ with $R(M)>I(x)+g$,
+bounds the probability
+of $\{|d\,c([1,j])-x|\le\eta,\ |S-s(x)|\ge\tau\}$ by $e^{-(I(x)+2g/3+o(1))/d}$,
+while the conditioning event has probability at least $e^{-(I(x)+o(1))/d}$ by the open-set lower bound;
+for $\{c([1,j])=0\}$ use (ii).
+\end{proof}
+
+\section{Proofs for positive sampling}\label{app:positive}
+
+We keep the notation of Section~\ref{sec:positive}.
+
+\begin{proof}[Proof of Lemma~\ref{lem:factors}]
+Pair two copies using the same site bits. At a cut the table on masks
+$S,T$ sums the products of their path weights over the common words
+on the processed side. For a fixed prefix there is just one word.
+For a square matrix $M$ write $\mathcal C(M)_{S,T}=\det M_{S,T}$ for equally sized masks, with empty minor one and unequal sizes zero. Store the paired table as $c\mathcal C(M)$. Start with the empty matrix and $c=1$. Use a positive indeterminate $e$ tending to zero. The representation is exact for regularized tables and their entrywise limits recover the original tables. Neither $M$ nor $c$ needs a finite nonzero limit separately.
+
+A gate with source $i$, neighbor $j$, stay weight $a$ and move weight $b$ has normalized one-particle matrix $T$ replacing column $i$ of the identity by $(a e_i+b e_j)/(a+b)$, where $e_i$ denotes a coordinate vector. This removes the common scale $a+b$ on every sector. Its exterior action is $\mathcal C(T)$ by adjacency. Cauchy--Binet gives $M\gets T M T^\top$ forward and $M\gets T^\top M T$ backward. For the first coordinate, indexed zero, put $J=e_0e_0^\top$.
+
+\emph{Forward with a specified bit.}
+
+At release prepend a scalar block $e$ to $M$. This keeps an empty first wire in the limit.
+
+For skip leave the table unchanged. For take set $M\gets M+J/e$ and $c\gets ec$. Expanding each minor in the first entry gives the required simultaneous insertion in both masks plus $e$ times the old table. A previous occupation cannot contribute in the limit.
+
+Apply the gates in order. At gain require both first bits and drop them. Multiply $c$ by $M_{00}$ and take the Schur complement of entry zero, by the bordered-minor identity.
+
+\emph{Backward with both bits summed.}
+
+Undo gain by prepending block $1/e$ and multiplying $c$ by $e$. Pull back the gates in reverse order.
+
+Sum skip and take. Put $p=M_{00}$. Multiply $c$ by $1+p$ and use $M'=M-M_{:0}M_{0:}/(1+p)$. For any minor the rank-one expansion, after multiplying by $1+p$, gives its original determinant plus its border with row and column zero prepended. The latter vanishes if either index was already occupied. In an $L D U$ decomposition with unit triangular factors this changes only the first pivot, to $p/(1+p)$.
+
+Undo release by deleting the first row and column, without conditioning.
+
+These operations act linearly on the paired tables, with only nonnegative powers of $e$ at table level. Thus the constant terms implement the specified unregularized operations even on impossible children. In particular a prefix tends to $vv^\top$ for its amplitude vector $v$. Both matrix states are symmetric through these steps. With prefix $(c,P)$ and suffix $(b,G)$ after a proposed child, the mass is the limit of
+\[
+ cb\det(I+PG).
+\]
+Indeed the principal-minor expansion and Cauchy--Binet sum all equally sized paired masks. Divide the two masses by their sum or compare by cross multiplication. The limit gives values normalized by the same global gate factors across all leaves.
+
+\smallskip\noindent\emph{Positive computation.}\quad
+
+The minus signs above define identities only. The following evaluator uses nonnegative constants, positive gaps, addition, multiplication and division by positives on weights. Use the lowest exponent and positive leading coefficient of each nonzero quantity in $e$, with a separate structural zero. A sum keeps the smaller exponent and adds coefficients for ties. Products and ratios add and subtract integer exponents. Structural cases depend on the support, independently of the positive gap values. In particular zero parameters in the following words may be exact zeros. A final positive exponent gives zero mass, exponent zero returns the coefficient, and a negative final exponent is an error. This is a formal limit with no small floating parameter.
+
+Write $M=L D V^\top$, using diagonal positive pivots and unit lower factors. Each lower word has rows starting at $r=d-2,\ldots,0$, each row containing $F_r,\ldots,F_{d-2}$ in increasing order, with $F_i(x)=I+xE_{i+1,i}$. Every letter has its own nonnegative parameter. Keep zero letters as padding. Prepending a diagonal block shifts both words and pads the final row with zeros.
+
+\smallskip\noindent\emph{Moving letters.}\quad
+
+Identical neighbors fuse by addition, distant letters commute, and a three-letter braid on adjacent indices replaces parameters $(a,b,c)$ by
+\[
+ (bc/(a+c),a+c,ba/(a+c))
+\]
+while changing the index pattern $iji$ to $jij$. If $a=c=0$, use $(b,0,0)$. These identities follow by matrix multiplication.
+
+To prepend $F_i$, commute to the row starting at $i+1$. Braid the incoming letter with the first letters in rows $i+1,i$, commuting past distant letters as needed. The extra letter now has index $i+1$ and continues along the same two rows until it fuses at the row end. To append $F_i$, commute back to the adjacent $i,i+1$ pair in the row starting at zero, braid, and pass the extra $i+1$ into the preceding row. Repeat until fusion at index $d-2$. Both use linear arithmetic.
+
+A prepended upper letter $F_i(t)^\top$ passes through the lower word carrying diagonal $(a,1/a)$ at the two positions, initially $a=1$. On a letter of index $i$ with parameter $x$, set $s=1+tx$, emit $x/(sa^2)$ and update $(a,t)$ to $(as,t/s)$. Neighboring indices get parameter $ax$ and distant ones pass unchanged. These are the two-by-two Gauss identity and diagonal scaling. Only three indices need visiting in each row. On reaching $D$, append the lower letter with parameter $tD_{i+1}/D_i$ to $V$ and apply the carried diagonal to $D$. The append direction matters because the stored word is transposed. Diagonal scalings of one coordinate also affect only adjacent indices. Each gate therefore costs linear arithmetic per side and a site has fewer than $d$ gates.
+
+\smallskip\noindent\emph{First-coordinate operations.}\quad
+
+Split the final row from each lower word. The remaining factors are identity on coordinate zero and triangular words on the tail. The removed rows are unit lower bidiagonals with parameters $l_i,u_i$ respectively. Between the outer factors the matrix is tridiagonal, a lower bidiagonal times $D$ times an upper bidiagonal. A gain eliminates the first pivot, retaining the bidiagonal letters of indices at least one on the tail.
+
+For a first-entry addition of $r$, a current pivot $x$ becomes $p=x+r$. The next lower and upper multipliers are $l_i x/p,u_i x/p$ and the added amount carried to the next pivot is $l_i u_i xr/p$. This follows by eliminating the first column of the tridiagonal core. Use $r=1/e$ for take and retain all pivots. For principal deletion omit the first pivot and start the second with addition $l_0u_0D_0$. Append the surviving bidiagonals to the outer factors in increasing index order. Every such operation costs quadratic work.
+
+For the overlap, form $PG$ by prepending the factors of $P$ to $G$ in reverse multiplication order. Then use
+\[
+ \det(I+M)=(1+M_{00})\det(I+\operatorname{Schur}_0(M+J)).
+\]
+Add one at the first pivot as above and discard that pivot after accumulating its factor. Repeat to dimension zero. This works for the nonsymmetric product too. All denominators are positive for $e>0$ because every operation preserves positive pivots, including the scaled insertions.
+
+Each gate takes $O(d_i)$ operations, each first-coordinate operation
+$O(d_i^2)$. For a mass evaluation the product uses $O(d_i^2)$ letters
+at linear cost each and at most $d_i$ successive quadratic eliminations.
+Storing one pair of triangular words and a diagonal per cut gives
+the stated space bound.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:reverse}]
+Use the backward factors of Lemma~\ref{lem:factors}, with $e>0$ formal and tending to zero. A matrix $M=L D V^\top$ and scalar $c$ encode all equal-cardinality paired masses $c\det M_{S,T}$. A configuration has a common central subset $K$ of occupied slots weighted by $\prod_{j\in K}D_j$. Two arms travel from $K$ through lower bidiagonal words $L,V$ to masks $S,T$. The letters act from right to left. A lower shear $F_i(x)=I+xE_{i+1,i}$ allows any mask to stay with weight one or an occupied $i$ to move into a vacant $i+1$ with weight $x$. Upper shears reverse direction. Diagonals only weight occupancies. The resulting path sum is exactly the minor by Cauchy--Binet. No sign comes from adjacent motion. The left and right arms represent both copies of the positive network.
+
+\emph{Reconstruction rule.} Suppose a local replacement preserves the partition sum for each pair of external masks, including any recorded scalar multiplier. Given a sampled new configuration, retain everything outside the patch and redraw the old interior proportional to its old weights conditional on those masks. This recovers the old joint law. Indeed summing the new interior gives the exact normalization of the conditional draw. The same argument applies to a patch containing an output bit as a hidden choice. Iterate in reverse order starting with the unique path on zero wires. This is a Gibbs reconstruction of the removed variables, independent of how many configurations were merged.
+
+The algorithm keeps the lowest exponent and positive leading coefficient of each nonzero rational weight. Every conditional choice keeps just options attaining the minimum exponent, in proportion to their coefficients. At each fixed input size there are finitely many histories. Hence taking limits of the finite products and sums of these conditional probabilities gives the limiting law. There is no conditioning on an unreachable endpoint in a sampled history, since every step selected with positive limiting probability also has positive probability for small positive $e$. Exact zero shear weights are omitted as moves.
+
+\smallskip\noindent\emph{How to reverse the recorded operations.}\quad
+
+During preparation use the suffix recurrence with skip and take
+multipliers $u,v$ respectively, each one for an allowed choice and
+$e$ otherwise. The bordered-minor expansion now gives scalar
+multiplier $u+vp$ and first pivot $up/(u+vp)$, leaving both triangular
+words unchanged. The triangular word has rows $r=d-2,\ldots,0$ with letters $r,\ldots,d-2$ in that order. Each letter stores its input and output occupancies on its own two slots during sampling. Full masks at the two exits and at the center suffice for the remaining operations.
+
+\emph{Gates.} Record braid, fusion and upper/lower interchange operations as they are applied by the earlier factor algorithm. For each patch the stored new local records determine the assignments on the first and last occurrences of each affected slot. Enumerate at most eight old paths by stay/move on at most three letters, retaining only the requested endpoints. All have computable product weights. In a Gauss interchange the carried diagonal acts after the old shear pair and its weight is fixed by the patch output mask. The new diagonal acts between the new upper and lower letters and its weight can depend on the intermediate mask. It need not be used to resample the old interior. In detail, with $A$ the carried diagonal, the identity is $A U_i(t) F_h(x)=F_h(x') A' U_i(t')$. The reconstructed old paths use just $U_i(t) F_h(x)$ because $A$ is constant given the output. The new internal diagonal affects the law of the sampled new path but never changes an occupancy. Neighboring indices are included even when the shears commute algebraically. Only disjoint letters can be silently interchanged. The zero-sum braid convention is the one in Lemma~\ref{lem:factors}.
+
+\emph{Crossing the center.} Reversing an upper letter moved across $D$ requires transposing the recovered rightmost lower letter of the opposite arm, exchanging its input and output and updating the central subset accordingly. Diagonal conjugation rescales weights without changing path choices. When a gate emerges at an outer end, remove it and update that arm's exit to its input. These actions implement the two sides of the paired transition.
+
+\emph{Undo a principal deletion.} The exterior masks get an empty slot zero. First undo the insertions of the new bidiagonal rows, keeping their individual transitions. These recover the two masks at the inner ends of the unchanged outer factors. Restore slot zero empty on these masks too, since the outer factors act only on the tail. Call the resulting masks $y^0,y^1$. Resample the original central diagonal and both old bidiagonals conditional on those masks as described below. This is the reconstruction rule for the tridiagonal refactorization above.
+
+\emph{Emit the site bit.} The old first pivot is $x$. Let $u,v$ respectively weight skip and take. Both are one except that a disallowed choice has weight $e$. Preparation multiplies the common scalar by $z=u+vx$ and changes the first pivot to $ux/z$. If the new central slot zero is occupied, emit skip. Its weight including the scalar is $ux$. Otherwise choose skip or take with weights $u,vx$. For take, occupy slot zero all the way along both arms. This is possible because the lower words cannot move into zero, so in the previously empty case both exits are empty there. Conversely if both old exits are occupied at zero then both arms must have retained a central zero-slot particle throughout. Erasing these two straight paths gives exactly one empty-center configuration. This bijection proves the split, including cross terms. Slot zero is touched only by the single letter of index zero on each arm.
+
+\emph{Undo an added gain axis.} The backward insertion has pivot $1/e$ and scalar $e$ and is decoupled from the remaining slots. Thus the occupied case has unit weight and the empty case weight $e$. Discard the extra occupied slot, removing the padding letters. Its occupancy in a feasible limiting sample follows from the argument below.
+
+\smallskip\noindent\emph{Linear reconstruction of the tridiagonal core.}\quad
+
+For arm $b$ the bidiagonal has unit diagonal and subdiagonal $l_i^b$. Its elementary letters act in decreasing index order. Scan coordinates from low to high for the conditional calculation. A state is a pair $p_b$ of carry bits giving whether an earlier particle moves from $i-1$ to $i$ on each arm. For a central bit $k$ shared across arms define
+\[
+ q_b=p_b+k-y_i^b .
+\]
+Require $p_b\le y_i^b$, $q_b\in\{0,1\}$ and zero initial and terminal carries. These conditions say that the central particle either stays or moves right and an incoming particle must end here. The weight is
+\[
+ D_i^k\prod_{b:q_b=1}l_i^b.
+\]
+A four-state forward sum followed by reverse conditional draws therefore suffices. Each valid history gives unique letter records. Just before the letter moving $i$ to $i+1$, slot $i$ contains $k$ and slot $i+1$ contains $y_{i+1}^b-q_b$, since higher letters acted first. This also covers a one-slot core with no letters.
+
+\smallskip\noindent\emph{Correctness at the endpoints and cost.}\quad
+
+Before any rewrites the only perturbations are the factor $e$ for an empty gain axis and for a disallowed bit. All other forward network weights are independent of $e$. In particular the apparent inverse power on a gain cancels with its scalar. The empty-to-empty partition sum has constant term exactly the total allowed squared weight in normalized gate units. If the constant vanishes reject. Otherwise each defect has vanishing probability, so reconstructed samples obey every gain and pin. The observed word law follows by summing the two independent path copies for a fixed word. No division by the probability of a particular hidden path is required.
+
+There are fewer than $d_i$ adjacent gates at site $i$. Each arm update touches $O(d_i)$ letters, recording bounded-size patches. A principal deletion takes $O(d_i)$ insertions of at most $O(d_i)$ patches each. Whole-word relabeling costs $O(d_i^2)$, and each tridiagonal reconstruction costs $O(d_i)$. Each reverse patch has bounded size and branching. Thus compilation and sampling each take $O(\sum_i d_i^2)$ arithmetic, including the records for the backward sweep. The current unrolled record has that same storage bound, with $O(\max_i d_i^2)$ auxiliary working slots. Direct gap sums remain separate.
+
+These bounds count leading-term field operations and categorical choices, not rational bit lengths, integer ticket construction, random bits or data movement. Exact random sampling assumes independent uniform integer draws from the requested ranges. The leading-term rule and product sums on weights are subtraction-free, with exponent arithmetic, occupancy logic and sampling comparisons separate. There is no floating-point certification claim.
+\end{proof}
+
+\section*{A note on process}
+Learned Response Labs is a research collaboration between the author and AI systems. The proofs, text,
+software and other artifacts of this program were primarily generated by AI coding harnesses
+(OpenAI Codex and Anthropic Claude Code) operating adversarially: results were reviewed in multi-model audits, each system checking work produced by the other. The
+author designed and directed the research program. \par
+The computer checks of Section~\ref{sec:identity}, the numerical values and
+simulations of Sections~\ref{sec:permuton}--\ref{sec:clean}, the finite checks
+of the constructions in Sections~\ref{sec:transfer} and~\ref{sec:positive},
+and the timing comparison enter no proof. None of the results is formalized. \par
+The decision to circulate this note, and the judgment that the process behind it makes the results
+worth a referee's time, are the author's; the mathematics itself awaits external verification. The
+results are offered as proof candidates pending external review, and no claim in this note should
+be treated as established until that review has occurred.
+
+\begin{thebibliography}{99}
+
+\bibitem{ARW}
+F.~Ardila, F.~Rinc\'on and L.~Williams,
+\emph{Positroids and non-crossing partitions},
+Trans. Amer. Math. Soc. \textbf{368} (2016), 337--363; arXiv:1308.2698.
+
+\bibitem{Betea} D. Betea, C. Boutillier, J. Bouttier, G. Chapuy,
+S. Corteel and M. Vuleti\'c, \emph{Perfect sampling algorithm for Schur
+processes}, \href{https://arxiv.org/abs/1407.3764}{arXiv:1407.3764}.
+
+\bibitem{BCD}
+J.~Borga, S.~Chatterjee and P.~Diaconis,
+\emph{Permuton and local limits for the Luce model},
+arXiv:2509.07729.
+
+\bibitem{BDK} J. Boretsky, K. Dykes and J. Kamnitzer, \emph{Subdivisions
+of MV polytopes and permutohedra},
+\href{https://arxiv.org/abs/2612.09254}{arXiv:2612.09254}.
+
+\bibitem{Cristali}
+I.~Cristali, V.~Ranjan, J.~Steinberg, E.~Beckman, R.~Durrett, M.~Junge and J.~Nolen,
+\emph{Block size in geometric($p$)-biased permutations},
+arXiv:1708.05626.
+
+\bibitem{DZ}
+A.~Dembo and O.~Zeitouni,
+\emph{Large Deviations Techniques and Applications}, 2nd ed.,
+Springer, New York, 1998.
+
+\bibitem{FW}
+M.~T. Fishman and S.~R. White,
+\emph{Compression of correlation matrices and an efficient method for
+forming matrix product states of fermionic Gaussian states},
+\href{https://arxiv.org/abs/1504.07701}{arXiv:1504.07701}.
+
+\bibitem{FZ} S. Fomin and A. Zelevinsky, \emph{Total positivity:
+tests and parametrizations}, \href{https://arxiv.org/abs/math/9912128}{arXiv:math/9912128}.
+
+\bibitem{Galashin}
+P.~Galashin, \emph{Critical varieties in the Grassmannian},
+\href{https://arxiv.org/abs/2102.13339v2}{arXiv:2102.13339v2}.
+
+\bibitem{Cycles}
+A.~Guetz,
+\emph{Cycles of Luce permutations along a temperature path},
+preprint, 2026, Zenodo, \url{https://doi.org/10.5281/zenodo.24910727}; also Hexagon 2612.00566.
+
+\bibitem{Window}
+A.~Guetz,
+\emph{The critical window of Luce permutations: a conditional two-point formula and numerical evidence},
+preprint, 2026, Zenodo, \url{https://doi.org/10.5281/zenodo.25271122}.
+
+\bibitem{Components}
+A.~Guetz,
+\emph{Positroid components of Luce permutations along a temperature path},
+preprint, 2026, Zenodo, \url{https://doi.org/10.5281/zenodo.25271126}.
+
+\bibitem{NSR}
+A.~Guetz,
+\emph{Sign regularity and Hall conditions for Grassmann-necklace polynomials},
+preprint, 2026, Zenodo, \url{https://doi.org/10.5281/zenodo.21664419}.
+
+\bibitem{TV}
+A.~Guetz,
+\emph{Total variation, fluctuations and extremal excedances of Luce permutations along a temperature path},
+preprint, 2026, Zenodo, \url{https://doi.org/10.5281/zenodo.25027252}.
+
+\bibitem{KLS}
+A.~Knutson, T.~Lam and D.~E.~Speyer,
+\emph{Positroid varieties I: juggling and geometry},
+arXiv:0903.3694v1.
+
+\bibitem{Koev} P. Koev, \emph{Accurate computations with totally
+nonnegative matrices}, \href{https://doi.org/10.1137/04061903X}{SIAM J. Matrix Anal. Appl. 29 (2007), 731--751}.
+
+\bibitem{Luce}
+R.~D.~Luce,
+\emph{Individual Choice Behavior: A Theoretical Analysis},
+Wiley, New York, 1959.
+
+\bibitem{MO}
+R.~McAlmon and S.~Oh,
+\emph{The rank function of a positroid and non-crossing partitions},
+arXiv:1709.01580.
+
+\bibitem{TT}
+I.~V. Oseledets, \emph{Tensor-train decomposition},
+\href{https://doi.org/10.1137/090752286}{SIAM J. Sci. Comput. \textbf{33}
+(2011), 2295--2317}.
+
+\bibitem{Oxley}
+J.~Oxley,
+\emph{Matroid Theory}, 2nd ed.,
+Oxford University Press, Oxford, 2011.
+
+\bibitem{Peschel}
+I.~Peschel,
+\emph{Calculation of reduced density matrices from correlation functions},
+J. Phys. A: Math. Gen. \textbf{36} (2003), L205,
+arXiv:cond-mat/0212631.
+
+\bibitem{Plackett}
+R.~L.~Plackett,
+\emph{The analysis of permutations},
+J. Roy. Statist. Soc. Ser. C \textbf{24} (1975), no.~2, 193--202.
+
+\bibitem{Postnikov}
+A.~Postnikov,
+\emph{Total positivity, Grassmannians, and networks},
+arXiv:math/0609764.
+
+\bibitem{Poulson}
+J.~Poulson, \emph{High-performance sampling of generic determinantal
+point processes}, \href{https://arxiv.org/abs/1905.00165}{arXiv:1905.00165}.
+
+\bibitem{Propp} J. Propp, \emph{Generalized domino-shuffling},
+\href{https://arxiv.org/abs/math/0111034}{arXiv:math/0111034}.
+
+\bibitem{Sanchez} M. Sanchez, \emph{Mirkovi\'c--Vilonen polytopes from
+combinatorics}, \href{https://arxiv.org/abs/2311.16979}{arXiv:2311.16979}.
+
+\bibitem{SB}
+N.~Schuch and B.~Bauer, \emph{Matrix product state algorithms for Gaussian
+fermionic states}, \href{https://arxiv.org/abs/1906.10144}{arXiv:1906.10144}.
+
+\bibitem{Silvi}
+P.~Silvi, D.~Rossini, R.~Fazio, G.~E. Santoro and V.~Giovannetti,
+\emph{Matrix product state representation for Slater determinants and
+configuration interaction states},
+\href{https://arxiv.org/abs/1205.4154}{arXiv:1205.4154}.
+
+\bibitem{Sun}
+H.~Sun, J.~Zou and X.~Li, \emph{Fermion sampling made more efficient},
+\href{https://arxiv.org/abs/2109.07358}{arXiv:2109.07358}.
+
+\end{thebibliography}
+
+\end{document}

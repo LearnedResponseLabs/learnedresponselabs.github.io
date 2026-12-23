@@ -155,10 +155,12 @@ svg text{fill:var(--muted);font:11px var(--sans)}
   </div>
 </div>
 
+<script src="../../assets/v2/direct.js"></script>
 <script>
 (() => {
 'use strict';
 const $ = id => document.getElementById(id);
+let lit=null, now=null;                      // the label whose cycle is lit, and what is on screen
 const GD = 0.6243299885;
 const S_STEPS = 1000, B_LO = -2.5;          // beta from 10^-2.5 up to 30 n
 let n = 400, arr = 'inc', seed = 12345, noiseSeed = 1;
@@ -321,6 +323,7 @@ function drawMatrix(pos, cyc){
     for(let gy=0;gy<G;gy++) for(let gx=0;gx<G;gx++){ ctx.fillStyle=ratioColor(grid[gy][gx]); ctx.fillRect(pad+gx*cs, pad+S-(gy+1)*cs, Math.ceil(cs)+0.5, Math.ceil(cs)+0.5); }
     ctx.strokeStyle=colors.rule; ctx.lineWidth=1*d; ctx.strokeRect(pad,pad,S,S);
     ctx.strokeStyle=colors.ink; ctx.globalAlpha=.45; ctx.setLineDash([4*d,4*d]); ctx.beginPath(); ctx.moveTo(pad,pad+S); ctx.lineTo(pad+S,pad); ctx.stroke(); ctx.setLineDash([]); ctx.globalAlpha=1;
+    if(lit!==null){ ctx.fillStyle=colors.ink; for(let i=0;i<n;i++) if(cyc.id[i]===cyc.id[lit]){ ctx.beginPath(); ctx.arc(pad+(i+.5)/n*S,pad+S-(pos[i]+.5)/n*S,Math.max(1.4*d,Math.min(3.2*d,S/n*0.55)),0,6.2832); ctx.fill(); } }
     const per=n/(G*G);
     $('scale').hidden=false; $('scalebar').style.background=`linear-gradient(90deg, ${ratioColor(0.5)}, ${ratioColor(1)}, ${ratioColor(2)})`;
     $('scalenote').textContent= view==='bins' ? `${G}×${G} cells, about ${per.toFixed(0)} dots per cell: noise alone moves a cell by about ±${Math.round(100/Math.sqrt(per))}%`
@@ -335,8 +338,10 @@ function drawMatrix(pos, cyc){
     const r=rank[cyc.id[i]], big=r<6; if((pass===0)===big) continue;
     ctx.fillStyle= big? pal[r] : colors.small;
     const x=pad+(i+.5)/n*S, y=pad+S-(pos[i]+.5)/n*S;
-    ctx.beginPath(); ctx.arc(x,y,rad,0,6.2832); ctx.fill();
+    ctx.globalAlpha= lit===null||cyc.id[i]===cyc.id[lit] ? 1 : .13;
+    ctx.beginPath(); ctx.arc(x,y,lit!==null&&cyc.id[i]===cyc.id[lit]?rad*1.35:rad,0,6.2832); ctx.fill();
   }
+  ctx.globalAlpha=1;
   return {order,rank,pal};
 }
 function drawCycBar(cyc, info){
@@ -345,9 +350,10 @@ function drawCycBar(cyc, info){
   for(const ci of info.order){
     const len=cyc.lens[ci], wd=len/n*w; const r=info.rank[ci];
     ctx.fillStyle = r<6 ? info.pal[r] : colors.small;
+    ctx.globalAlpha= lit===null||ci===cyc.id[lit] ? 1 : .22;
     ctx.fillRect(x, 4*d, Math.max(wd-gap, wd>2*gap? wd-gap: wd*0.6), h-8*d); x+=wd;
   }
-  ctx.strokeStyle=colors.ref; ctx.lineWidth=1.5*d; ctx.setLineDash([2*d,3*d]); const gx=GD*w; ctx.beginPath(); ctx.moveTo(gx,0); ctx.lineTo(gx,h); ctx.stroke(); ctx.setLineDash([]);
+  ctx.globalAlpha=1; ctx.strokeStyle=colors.ref; ctx.lineWidth=1.5*d; ctx.setLineDash([2*d,3*d]); const gx=GD*w; ctx.beginPath(); ctx.moveTo(gx,0); ctx.lineTo(gx,h); ctx.stroke(); ctx.setLineDash([]);
 }
 const SVGNS='http://www.w3.org/2000/svg';
 function el(tag,attrs,parent){const e=document.createElementNS(SVGNS,tag);for(const k in attrs)e.setAttribute(k,attrs[k]);parent.appendChild(e);return e;}
@@ -382,11 +388,11 @@ function render(){
   const pos=positions(a,le,b), cyc=cycles(pos);
   let mx=0; for(const l of cyc.lens) if(l>mx) mx=l;
   const ex=excFrac(pos);
-  const info=drawMatrix(pos,cyc); drawCycBar(cyc,info);
+  now={pos,cyc}; const info=drawMatrix(pos,cyc); now.order=info.order; drawCycBar(cyc,info);
   $('r-long').textContent=(mx/n).toFixed(3); $('r-ncyc').textContent=cyc.lens.length; $('r-exc').textContent=ex.toFixed(3);
   if($('freeze').checked){ const seq=new Array(n); const inv0=new Uint32Array(n); for(let i=0;i<n;i++) inv0[pos0[i]]=i; for(let k=0;k<n;k++) seq[k]=pos[inv0[k]]; $('r-swap').textContent=inversions(seq).toLocaleString('en'); }
   else $('r-swap').textContent='–';
-  $('cyccount').textContent=`${cyc.lens.length} cycles · dotted = 0.624`;
+  $('cyccount').textContent= lit===null ? `${cyc.lens.length} cycles · dotted = 0.624` : `Lit: ${cyc.lens[cyc.id[lit]]} of ${n} labels in one cycle · tap it again to clear`;
   const tv=tvPred(b,n,tvVar); $('r-tv').textContent=tv.toFixed(3);
   drawCurves.cur={L:mx/n,E:ex,T:tv,C:cyc.lens.length/n}; drawCurves();
 }
@@ -394,7 +400,13 @@ function render(){
 // ---------- events ----------
 $('beta').addEventListener('input',()=>{ stop(); render(); });
 $('arr').addEventListener('change',e=>{ arr=e.target.value; rebuild(); });
-$('n').addEventListener('change',e=>{ const b=betaOf(+$('beta').value); n=+e.target.value; $('beta').value=Math.max(0,Math.min(S_STEPS,Math.round(sOf(Math.min(b,30*n))))); rebuild(); });
+$('n').addEventListener('change',e=>{ lit=null; const b=betaOf(+$('beta').value); n=+e.target.value; $('beta').value=Math.max(0,Math.min(S_STEPS,Math.round(sOf(Math.min(b,30*n))))); rebuild(); });
+// Drag along the curves to set β. Tap a dot, or a stretch of the bar, to light the cycle it belongs to and follow it as β changes.
+Direct.slide($('curves'),$('beta'),{pick:([x])=>(x-36)/512*S_STEPS});
+const light=i=>{ lit= lit!==null&&now.cyc.id[lit]===now.cyc.id[i] ? null : i; render(); };
+Direct.on($('matrix'),{drag:([x])=>{ const from=+$('beta').value, w=$('matrix').width; return ([u])=>Direct.set($('beta'),from+(u-x)/w*S_STEPS); },
+  tap:([x,y])=>{ const cv=$('matrix'), pad=8*(window.devicePixelRatio||1), S=Math.min(cv.width,cv.height)-2*pad; let best=0,far=Infinity; for(let i=0;i<n;i++){ const g=Math.hypot(pad+(i+.5)/n*S-x,pad+S-(now.pos[i]+.5)/n*S-y); if(g<far){far=g;best=i;} } light(best); }});
+Direct.on($('cycbar'),{tap:([x])=>{ let at=x/$('cycbar').width*n; for(const ci of now.order){ at-=now.cyc.lens[ci]; if(at<=0){ light(now.cyc.id.indexOf(ci)); return; } } }});
 $('freeze').addEventListener('change',render);
 $('view').addEventListener('change',render);
 $('resample').addEventListener('click',()=>{ noiseSeed++; newNoise(); render(); });

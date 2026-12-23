@@ -1,0 +1,1082 @@
+% Absolute Gram Rigidity and Linear-Time Participation Recovery in Rank Three
+% Adam Guetz, https://doi.org/10.5281/zenodo.25322837
+% The LaTeX source of the posted version in one file. The PDF is the version to cite: https://learnedresponselabs.github.io/sources/papers/absolute_gram_participation/absolute_gram_participation.pdf
+% Status: proof candidate, external mathematical review pending.
+% Notes such as "% Theorem 1.1, PDF page 2" were added by matching this text with the PDF, so they can be cited.
+
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,booktabs,microtype}
+\usepackage[margin=1in]{geometry}
+\usepackage{xcolor,fancyhdr,tikz,float}
+\definecolor{ink}{HTML}{155962}
+\usepackage[colorlinks,allcolors=ink,pdfauthor={Adam Guetz},pdftitle={Absolute Gram Rigidity and Linear-Time Participation Recovery in Rank Three}]{hyperref}
+\pagestyle{fancy}\fancyhf{}\setlength{\headheight}{14pt}
+\fancyhead[L]{\small\color{ink}Absolute Gram rigidity in rank three}
+\fancyhead[R]{\small Preprint}\fancyfoot[C]{\thepage}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{prop}[theorem]{Proposition}
+\newcommand{\Gr}{\mathrm{Gr}}
+\newcommand{\pos}{\Gr_{>0}}
+\newcommand{\diag}{\operatorname{diag}}
+\newcommand{\R}{\mathbb R}
+\allowdisplaybreaks
+\begin{document}
+\begin{center}
+
+{\LARGE\bfseries Absolute Gram Rigidity and Linear-Time\\[4pt]
+Participation Recovery in Rank Three}\\[9pt]
+Adam Guetz\quad $\cdot$\quad Learned Response Labs\\[3pt]
+{\small \href{https://orcid.org/0000-0003-0105-4628}{0000-0003-0105-4628}\quad $\cdot$\quad December 18, 2026}
+\end{center}
+
+\begin{abstract}
+How many columns must be rescaled to recover a positive Grassmannian
+point from the participation ratio of its maximal minors? In rank three
+on $n\ge6$ labels, two at a time are necessary and sufficient in the
+worst case. For at least seven vectors in real three-space with every
+triple independent, absolute inner products and ordered triple orientations
+up to common reversal determine the Gram matrix. At six labels we use
+a finite integer certificate. A fixed design combining both inclusion
+laws uses at most $9n-11$ readings for $n\ge17$, optimal in order.
+Consistency testing and recovery of a three-row representative take
+linear time with unit-cost real arithmetic, comparisons and square roots.
+With scalar access, every exact deterministic consistency test for this
+design must read every entry on valid inputs. In arbitrary rank we obtain generic
+recovery from pairs.
+\end{abstract}
+
+\section{Introduction and main results}
+Let $A$ be a real $k$ by $n$ matrix whose ordered maximal minors are all
+positive. Write $p_I$ for these minors divided by their sum. They specify a
+point of $\pos(k,n)$ independently of its positively oriented row basis.
+Scaling column $i$ by $x_i>0$ multiplies minor $I$ by $x^I=\prod_{i\in I}x_i$.
+Our instrument returns one number,
+\[
+ R_p(x)=\frac{P_p(x)^2}{Q_p(x)},\qquad
+ P_p(x)=\sum_I p_I x^I,\qquad Q_p(x)=\sum_I p_I^2 x^{2I}.
+\]
+Draw two bases independently with probabilities proportional to
+$p_I x^I$. The response is the reciprocal probability that they
+coincide. At a single setting this number is unchanged by every
+permutation of the weights. It reveals neither which bases are likely
+nor which columns occur together. Yet labeled interventions expose
+two arrays of inclusion probabilities, one for the normalized minors
+and one for their normalized squares. The squared weights give a projection
+determinantal process.
+
+The \emph{arity} of a measurement is the number of factors different
+from one. Write $\mathcal O_d(p)$ for the response function restricted to
+arity at most $d$, retaining the labels and factor values. Write $N(n)$
+for the smallest number of fixed measurements of arity at most two that
+identify every point of $\pos(3,n)$.
+\begin{theorem}[Sharp rank-three recovery] % Theorem 1, PDF page 1
+\label{main}
+For every $n\ge6$ on $\pos(3,n)$ the map $\mathcal O_2$ is injective
+and $\mathcal O_1$ is not. Moreover
+\[
+ 3n-9\ \le\ N(n)\ \le\
+ \begin{cases}
+  3\binom n2-2 & 6\le n\le8,\\
+  6n+40 & 9\le n\le17,\\
+  6n+9\lfloor n/3\rfloor-11 & n\ge18.
+ \end{cases}
+\]
+For these designs, testing consistency and recovering a three-row
+representative take $O(n)$ time and space with unit-cost real arithmetic,
+comparisons, nonnegative square roots and scalar access.
+\end{theorem}
+
+\newpage
+\noindent In particular $N(n)\le9n-11$ for $n\ge17$. The optimal constant is
+open. Data are exact and labeled throughout. The next theorem supplies
+a fixed core from which we can recover the other columns.
+
+\begin{theorem}[Absolute Gram rigidity] % Theorem 2, PDF page 2
+\label{gram}
+Let $u_1,\ldots,u_n$ and $v_1,\ldots,v_n$ be lists in $\R^3$, $n\ge7$.
+Suppose every triple in each list is independent and, for one common
+$\eta\in\{1,-1\}$, the ordered triple determinants satisfy
+\[
+ \operatorname{sgn}\det[v_i,v_j,v_k]
+ =\eta\,\operatorname{sgn}\det[u_i,u_j,u_k]\qquad(i<j<k).
+\]
+If $|\langle u_i,u_j\rangle|=|\langle v_i,v_j\rangle|$ for every
+$i,j$, including the diagonal, then their Gram matrices are equal.
+\end{theorem}
+
+Theorem~\ref{gram} does not assume that either Gram matrix is a
+projection. It applies to every specified realizable uniform orientation
+of triples in rank three. Without orientations, changing the sign of a
+single vector generally changes the Gram matrix while preserving all
+absolute inner products. The theorem says that orientation data rule out
+even more general patterns of sign disagreement.
+
+For a positive three-plane the orientation signs are given. The squared
+law determines the shape of a seven-column core by Theorem~\ref{gram}.
+It also lets us extend that core to a set of anchors with at most two
+unrecovered columns between successive anchors. How much does it cost
+to fill the gaps? One measured pair per missing column suffices. The
+ordinary law supplies a linear form at each cut between groups of
+columns. Differences of these forms recover the missing coordinates
+locally, with at most one exceptional cut to handle separately.
+
+\begin{center}
+\begin{tabular}{@{}lll@{}}
+\toprule
+Labels & Why pairs suffice & Why singles fail\\
+\midrule
+$6$ & Complementary triples and a sign check & Rational example\\
+$7$ & Gram rigidity & Rational enclosure\\
+$8$ and above & Gram rigidity & An antipodal argument\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\paragraph{Context.}
+The extremal problem for this participation ratio asks which point maximizes
+its unperturbed value \cite{cyclic}. Here we vary the point within its positive
+column orbit and ask which initial point generated the responses. The same two powers
+of the weights occur in Le Blanc's pressure approximation
+\cite[Sec.~6.4]{leblanc}.
+The correspondence between squared minors and projection determinantal
+processes is classical \cite[Lemma~3.1 and Corollary~4.3]{two}.
+Urschel et al.\ recover magnitudes from low-order principal minors and relate
+sign recovery to cycles \cite[Proposition~1]{cycles}.
+Chien and Waldron \cite{frames} use products around cycles to characterize
+projective unitary equivalence of finite frames. Here the orientation
+of a triple means the sign of a determinant. It is different from the
+product of three inner products. Theorem~\ref{gram} uses the former
+along with absolute Gram entries to recover even the individual signs.
+Singer and Cucuringu \cite{singer} study rigidity for low-rank
+completion from specified entries. Our observations supply magnitudes
+of selected entries and the signs of maximal determinants. We make
+no claim of priority.
+
+\section{Absolute Gram rigidity}\label{rigidity}
+Write $G,H$ for the two Gram matrices. Form a graph on the labels,
+joining $i$ and $j$ exactly when $G_{ij}\ne H_{ij}$. Call such edges red.
+A red entry is nonzero and changes sign. A common zero gives no edge.
+
+\subsection{A test with two anchors}
+On a set of four labels, replace $v_i$ by $s_i v_i$ with $s_i=\pm1$.
+This switches the signs across the cut between the two sign classes.
+Suppose that after this switch the two Gram matrices agree except
+possibly at the pair $ij$. Write $a,b$ for the remaining labels.
+
+\begin{lemma} % Lemma 3, PDF page 3
+\label{anchor}
+If $s_i s_j=1$, the switched entry at $ij$ agrees as well.
+\end{lemma}
+\begin{proof}
+The anchors are independent. Their matching Gram matrices allow an
+orthogonal map $Q$ carrying $s_a v_a,s_b v_b$ to $u_a,u_b$.
+It may reverse orientation. For $t=i,j$, the projection of $Qs_t v_t$
+onto the plane of the anchors is determined by its two inner products
+there. It agrees with the projection of $u_t$. Its perpendicular component
+has the same length by equality of the norms. In the normal direction
+$u_a\times u_b$ the relative sign is
+\[
+ \operatorname{sgn}
+ \frac{\det[u_a,u_b,Qs_t v_t]}{\det[u_a,u_b,u_t]}
+ =\eta\,\det(Q)\,s_a s_b s_t.
+\]
+Permuting a triple in both lists preserves the orientation ratio.
+The two relative signs multiply to $s_i s_j$. Thus the perpendicular
+components have the same product in the two lists, as do the inner
+products in the anchor plane. Adding gives the assertion.
+\end{proof}
+
+\subsection{Two local restrictions}
+A lone red edge on four labels is impossible by Lemma~\ref{anchor}
+with no switches. Also, if a vertex $u$ has three red neighbors, those
+four vertices form a red clique. To see this, count the red edges among
+the three neighbors in Figure~\ref{stars}.
+
+\begin{figure}[H]
+\centering
+[drawing: see the PDF]
+\caption{Sign disagreements on a vertex and its three neighbors.
+The number of edges among the neighbors increases from zero to three.
+Only the complete graph passes the local test.}\label{stars}
+\end{figure}
+
+\begin{enumerate}
+\item With no leaf edges, switch $u$. All entries now agree.
+Equal spanning Gram matrices imply a single orthogonal alignment,
+so the four determinant ratios must have the same sign. Switching $u$
+reversed the three containing it and left the fourth unchanged.
+\item With one leaf edge, switch $u$. Only the leaf edge remains red.
+Neither endpoint was switched, contradicting Lemma~\ref{anchor}.
+\item With two leaf edges, switch $u$ and the leaf $v$ common to them.
+Only $uv$ remains red. Both endpoints were switched, again contradicting
+Lemma~\ref{anchor}.
+\end{enumerate}
+In each switch every edge crossing the cut was red. In the last case
+$uv$ lies inside the switched set. Common zeros cause no exception.
+
+\subsection{The global argument}
+\begin{proof}[Proof of Theorem~\ref{gram}]
+Suppose the graph has an edge. If it contains a triangle, take a maximal
+clique $C$ containing that triangle. A vertex outside $C$ adjacent to
+$u\in C$ would be adjacent to every other member of $C$ by the local
+clique restriction at $u$. This contradicts maximality. Hence no edges
+leave $C$. Any two nonadjacent vertices outside it would form a lone-edge
+quartet with two vertices of $C$. The graph is therefore a disjoint
+union of two cliques, allowing an empty part.
+
+If there is no triangle, each degree is at most two. The endpoints of
+an edge together have at most two further neighbors, leaving at least
+$n-4\ge3$ vertices adjacent to neither endpoint. Every pair of these
+vertices must be adjacent by the lone-edge restriction, giving a triangle.
+
+In the two-clique case switch the second list on one clique. Its new
+Gram matrix $H'$ agrees with $-G$ off the diagonal. Consequently
+\[
+ n=\operatorname{rank}(2\diag(G_{11},\ldots,G_{nn}))
+   =\operatorname{rank}(G+H')\le 3+3.
+\]
+This is impossible for $n\ge7$.
+\end{proof}
+
+At six labels a cycle of length six satisfies both local restrictions.
+Also, the final rank inequality would allow equality. These are limits
+of the argument. Section~\ref{six} uses additional observations.
+
+\section{Participation measurements and moment recovery}
+\begin{lemma} % Lemma 4, PDF page 4
+\label{decoder}
+For positive weights on a known collection of distinct subsets, normalized to
+sum one, $\mathcal O_d$ is equivalent to the two arrays
+\[
+ m_J=\sum_{I\supseteq J}p_I,\qquad
+ h_J=\sum_{I\supseteq J}p_I^2,\qquad |J|\le d.
+\]
+\end{lemma}
+\begin{proof}
+Hold all but one free variable fixed at positive values. If membership in the
+remaining coordinate varies on the support, the slice is
+$(a+bt)^2/(c+et^2)$ with all four coefficients positive.
+The denominator is positive on the real axis. The unique real zero of the
+rational function is therefore $-a/b$, with multiplicity two. Equality of
+positive-input data gives equality as rational functions. Hence the ratio of
+the two numerator square roots at any two positive inputs is determined.
+For a loop or coloop the corresponding ratio for $P_p$ is respectively one
+or the ratio of the inputs, known from the support.
+
+Move from $\mathbf1$ to a desired point of a face one axis at a time.
+Multiplying the ratios recovers $P_p$ since $P_p(\mathbf1)=1$. Division
+gives $Q_p$. Their expansions in the variables $x_i-1$ and $x_i^2-1$,
+respectively, have coefficients $m_J$ and $h_J$. Restriction to a face keeps
+exactly the terms supported there, giving the converse.
+\end{proof}
+\subsection{From squared moments to a Gram matrix}\label{proj}
+Orthonormalize the rows by $U=(AA^T)^{-1/2}A$ and put $K=U^TU$.
+By Cauchy--Binet and the determinant lemma,
+\[
+ \sum_I\frac{p_I^2}{h_\emptyset}\prod_{i\in I}(1+z_i)
+ =\det(I_k+U\diag(z)U^T)
+ =\det(I_n+\diag(z)K).
+\]
+Coefficient comparison gives $h_J/h_\emptyset=\det K_{JJ}$. Thus the
+diagonal and all $|K_{ij}|$ are known.
+In rank three the columns of $U$ have positive ordered triple determinants,
+because the normalizing matrix has positive determinant. For $n\ge7$,
+Theorem~\ref{gram} now gives $K$ itself. Its image is the initial row
+space. This establishes the upper bound in arity at these sizes.
+
+\paragraph{Why the support geometry matters.}
+Divide six labels into three pairs. Give the eight triples selecting one
+element per pair weights $1+\epsilon(-1)^r$, where $r$ counts second choices
+and $0<\epsilon<1$. Give every other triple weight one, then normalize.
+Changing the sign of $\epsilon$ preserves both arrays through order two.
+Indeed a prescribed pair of labels either misses all eight triples or leaves
+one choice free, so the odd terms cancel. The same reasoning covers smaller
+sets. These unrestricted positive arrays need not be Grassmannian points.
+
+\section{Pair recovery on six labels}\label{six}
+Let $p,q$ have the same pair data in $\pos(3,6)$. For a triple $T$, the
+only triple avoiding $T$ is $T^c$. Inclusion--exclusion yields
+\[
+ p_T+p_{T^c}=1-\sum_{i\in T}m_i+\sum_{\{i,j\}\subset T}m_{ij}.
+\]
+The square sum has the same formula with $h_\emptyset,h_i,h_{ij}$.
+For sum $a$ and square sum $b$ the two values are
+$(a\pm\sqrt{2b-a^2})/2$. Thus the data leave at most ten binary choices.
+One can reconstruct by testing these assignments against the moments and
+Pl\"ucker equations. The following argument shows that only one distinct vector survives.
+
+Let $z^*_I=z_{I^c}$, $d=p-q$, and $w=p+p^*=q+q^*$. Write $V$ for the
+pair versus triple containment matrix. We have
+\begin{equation}\label{mom}
+ d^*=-d,\quad w^*=w>0,\quad Vd=0,\quad V\diag(w)d=0.
+\end{equation}
+Indeed $w_I d_I=p_I^2-q_I^2$ on exchanged entries and both sides vanish on
+unchanged entries.
+
+For a label $i$ and four others $a<b<c<e$, sort every subscript and define
+\[
+ F(z)=z_{iab}z_{ice}+z_{iae}z_{ibc}-z_{iac}z_{ibe},\qquad
+ B_F(u,v)=F(u+v)-F(u)-F(v).
+\]
+The three terms acquire the same sorting sign in the Pl\"ucker relation.
+Consequently $F(p)=F(q)=0$, so $B_F(p+q,d)=0$. Complementation
+exchanges the common and missing labels and reverses the factors in each
+product. Applying the same calculation to the complements and using
+$d^*=-d$ gives $B_F(p^*+q^*,d)=0$. Adding gives
+\begin{equation}\label{polar}
+ B_F(w,d)=0 \qquad\text{for all 30 choices.}
+\end{equation}
+No decomposability of $w$ is required.
+
+\begin{lemma}[Finite sign lemma] % Lemma 5, PDF page 5
+\label{sign}
+If $d\ne0$ satisfies \eqref{mom} and \eqref{polar}, its first ten signs
+in lexicographic order, up to common reversal, are
+\[
+\begin{array}{c|rrrrrrrrrr}
+ I&123&124&125&126&134&135&136&145&146&156\\ \hline
+ \operatorname{sgn}d_I&+&+&-&-&-&-&-&-&+&+
+\end{array}
+\]
+\end{lemma}
+\begin{proof}
+We give the finite reduction and specify the exact certificate in Appendix~\ref{checks}. In the first ten coordinates, with the remaining ten given by
+negative reversal, $Vd=0$ cuts out a five-dimensional space.
+Intersect it with a closed coordinate orthant, allowing prescribed zeros.
+The resulting cone is pointed. On an extreme ray the active coordinate
+zeros must leave a line in the five-dimensional space. Otherwise a small
+perturbation in both directions preserving the zeros splits the ray.
+We therefore impose each set of four zeros and keep both orientations
+whenever the kernel is one-dimensional. Additional compatible rays would
+also be harmless since they lie in the cone.
+
+The cone is generated by its rays, as is seen by slicing it at signed
+coordinate sum one and taking the vertices of the compact slice.
+For an exact sign word retain rays with compatible signs, requiring zero
+at every prescribed zero. Their supports must cover every prescribed
+nonzero. This suffices, by adding the rays. Moreover every vector with
+that exact word is a strictly positive combination of \emph{all} retained
+rays. Subtract a small positive multiple of their sum before decomposing
+the remainder.
+
+Stack \eqref{polar} and the last equation of \eqref{mom} as $L(w,d)$
+with 45 entries. Write $e_j^+$ for the indicator of complementary pair $j$.
+A row $y$ excludes a sign word if
+\[
+ y^T L(e_j^+,r)\ge0
+ \quad\text{for all ten axes and every compatible ray }r,
+\]
+with at least one strict inequality. Indeed bilinearity and strict positivity
+of the two sets of coefficients give $y^T L(w,d)>0$.
+The accompanying integer check finds 60 oriented rays and 1,471 realizable
+nonzero sign words up to reversal, counting all faces. The 30 supplied rows
+exclude 1,470 of them. The sole remaining word is the displayed one.
+\end{proof}
+
+\subsection{The final triangle}
+The word has no zeros. Hence $q=p^*$ and the squared singleton moments
+give $K_{ii}=1/2$ for the projection in Section~\ref{proj}.
+Exchange $p$ and $q$ if needed to orient the word as displayed.
+For $T=\{i,j,k\}$, complete the rows of $U$ to an orthogonal matrix.
+Jacobi's complementary minor identity for that matrix, whose inverse is
+its transpose, identifies the absolute determinant of the complementary
+rows on $T$ with that of $U$ on $T^c$. Thus
+\[
+ \frac{p_T^2-p_{T^c}^2}{h_\emptyset}
+ =\det K_{TT}-\det(I-K)_{TT}
+ =4K_{ij}K_{jk}K_{ki}.
+\]
+In these two determinants the diagonals agree and the off-diagonals
+change sign, leaving only the cubic term.
+
+Every cyclic neighbor entry $K_{ij}$ is positive. To see this, contract
+the unit exterior product of the three rows of $U$ by the coordinate vectors
+$i,j$ and take the inner product. The pairwise wedges of the rows are
+orthonormal, giving $K_{ij}$. In coordinates the same inner product is
+\[
+ \sum_{\substack{|S|=2\\S\cap\{i,j\}=\emptyset}}
+ \det U_{[i,S]}\det U_{[j,S]},
+\]
+where $S$ is increasing and the distinguished column comes first.
+For neighbors the sorting signs agree, even across the cyclic seam
+where the two moves differ by two positions.
+
+Now $d_{123},d_{345},d_{156}$ are positive since $345$ complements $126$.
+The triangle identity forces $K_{13},K_{35},K_{15}>0$ respectively.
+The triangle $135$ would then have positive difference, contrary to
+Lemma~\ref{sign}. This gives the claimed injectivity.
+
+\section{The necessity of pairs}\label{sharp}
+For any common positive scale of the minors, let $M_i,H_i$ denote the
+sums of incident minors and their squares, and $M,H$ the corresponding
+totals. Rescaling just column $i$ gives
+\[
+ R_i(t)=\frac{(M+(t-1)M_i)^2}{H+(t^2-1)H_i}.
+\]
+A label permutation preserves the totals. If it also fixes the two arrays
+of incident sums, every labeled singleton curve stays unchanged.
+We will use cyclic shifts and reflections. On triples a cyclic shift incurs
+an even sorting permutation, and reflection contributes only a common
+orientation reversal.
+
+\subsection{Six labels}
+Here is a rational example. Start with
+\[
+ A_0=\begin{pmatrix}1&1&1&1&1&1\\2&1&-1&-2&-1&1\\0&1&1&0&-1&-1\end{pmatrix}.
+\]
+Multiply on the right by the identity with its principal block on
+positions $1,3$ replaced by
+$\frac1{10001}\left(\begin{smallmatrix}9999&200\\-200&9999\end{smallmatrix}\right)$.
+The first ten minors, in our usual order and scaled by
+$10001/2$ are
+\[
+ (10001,20198,20398,10399,20002,30003,20002,19798,19598,9599).
+\]
+The last ten are their reversal, by direct expansion.
+Cyclically moving the first column to the end preserves positivity and
+permutes these minors. The new $123$ minor is the old $234$ minor, so the
+two normalized points differ. Both have equal complementary entries,
+hence all incident weight fractions and incident square fractions equal
+one half. Their baseline participation agrees. Thus both lists give
+$R_i(t)=R_i(1)(1+t)^2/(2(1+t^2))$ for every $i$.
+
+\paragraph{An entire family.}
+The collision persists beyond finite label symmetries. In a chart with
+odd columns reduced to the identity, requiring the even columns to form
+an orthogonal matrix makes the row space orthogonal to its alternating
+column-sign transform. This is the condition
+$A\diag(1,-1,1,-1,1,-1)A^T=0$, satisfied by $A_0$.
+By complementary orthogonal minors every nearby point in this
+three-dimensional orthogonal family has equal complementary entries.
+Strict positivity persists locally. On an open patch of maximal
+differential rank of the baseline statistic its level sets have dimension
+at least two by constant rank. All singleton curves agree along each
+such level set. No finite relabeling orbit exhausts it.
+
+\subsection{Generic ambiguity from nine labels onward}
+For normalized minors the entire singleton instrument factors through
+$(m_i,h_i)_{i=1}^n$ and $h_\emptyset$. The two independent constraints
+$\sum_i m_i=3$ and $\sum_i h_i=3h_\emptyset$ leave at most $2n-1$
+coordinates. This moment map is rational in the chart with the first
+three columns reduced to the identity. Its maximal-rank locus is dense
+and open, since a nonzero maximal minor of its derivative stays nonzero
+off a proper algebraic subset. The chart has $3(n-3)$ free entries and
+strict positivity is open. By constant rank, the moment fibers there
+have local dimension at least
+\[
+ 3(n-3)-(2n-1)=n-8.
+\]
+Consequently for $n\ge9$ the singleton responses agree along
+positive-dimensional families through generic points. The reflection
+argument that follows also handles eight labels and locates collisions
+arbitrarily close to the regular plane.
+
+\subsection{Eight or more labels}
+Index labels modulo $n$ and reflect by $i\mapsto-i$. Write
+$m=\lfloor(n-1)/2\rfloor$ for the number of transpositions.
+The even and odd eigenspaces of this coordinate permutation have
+dimensions $n-m$ and $m$. Let $W$ be spanned by the constant vector
+and the cosine and sine vectors at angles $2\pi i/n$. The cyclic
+ordering of the circle gives strictly positive ordered minors.
+Two spanning directions are even and one is odd.
+
+In the graph chart $X:W\to W^\perp$, take maps interchanging the
+two parities. Their space has dimension
+\[
+ D=2(m-1)+(n-m-2)=n+m-4.
+\]
+Reflection sends the graph of $X$ to that of $-X$. On a sufficiently
+small sphere centered at zero all graphs remain strictly positive.
+Normalize the minors to sum one. For each transposition $(i,j)$ record
+$M_i-M_j$ and $H_i-H_j$ in one fixed order. Fixed labels impose no
+condition. This gives a continuous odd map from the sphere into
+$\R^{2m}$. Since $n-m\ge5$, we have $D-1\ge2m$.
+The Borsuk--Ulam theorem gives a zero, restricting to a subsphere of
+dimension $2m$ if needed. The opposite graphs there are distinct and
+their singleton curves coincide.
+
+\subsection{Seven labels}\label{seven}
+Here $D=2m$, so the sphere falls one dimension short. Instead reflect
+the labels $0,\ldots,6$ by $i\mapsto6-i$ and use unnormalized minors.
+Let $F$ consist of the three differences $M_i-M_{6-i}$ followed by
+the three differences $H_i-H_{6-i}$ for $i=0,1,2$.
+We enclose a zero in a rational box where two reflected minors differ.
+
+In a $3$ by $7$ matrix vary the six entries with zero-based row-major
+indices $6,18,10,4,3,14$, in that order. The center is given in
+Appendix~\ref{checks}. Denote its six free entries by $c$ and set
+$\rho=10^{-10}$. On the closed sup-norm ball of radius $\rho$, all
+entries have absolute value below two. A determinant, a first partial
+and a second partial are therefore bounded in absolute value by
+$48,8,2$, respectively. For a squared determinant the second partial
+bound is $2(8^2+48\cdot2)=320$. Counting all 35 triples conservatively
+gives the bound $11200$ for each second partial of each component of $F$.
+
+The rational checks in Appendix~\ref{checks} give, with $C=DF(c)^{-1}$,
+\[
+ \|CF(c)\|_\infty<\rho/2,\qquad
+ L=36\cdot11200\cdot\rho\,\|C\|_\infty<1/2.
+\]
+Here the matrix norm is the maximum absolute row sum. The factor 36
+counts six increments per partial and six partials per row. Thus
+$x\mapsto x-CF(x)$ has Lipschitz constant at most $L$ and maps the
+ball into itself. Its fixed point satisfies $F=0$.
+Every center minor exceeds $1/5$ and the absolute difference between
+minors $016$ and $056$ exceeds $1/10$. Each minor varies by at most
+$48\rho$, so strict positivity and the difference persist.
+The two lists have equal totals and differ projectively. This supplies
+the remaining singleton collision.
+
+\section{Optimal-order measurement complexity}\label{design}
+We count scalar responses at fixed positive settings, including the baseline.
+
+\subsection{Scalar decoding and measurement costs}\label{levels}
+\paragraph{Four levels on a line.}
+For two nonconstant candidate slices, clearing denominators and
+rescaling the coefficients gives the polynomial
+\[
+ (1+rt)^2(1+vt^2)-c(1+st)^2(1+ut^2),\qquad r,s,u,v,c>0.
+\]
+If nonzero with four distinct positive roots, it has degree four
+and strictly alternating coefficients. Exchange candidates to make
+the constant positive.
+Then $c<1$ and the linear coefficient gives $r<cs<s$. The cubic and
+quartic terms give $rv<csu$ and $r^2v>cs^2u$, a contradiction.
+So four positive levels determine
+the slice. Comparing with a constant requires only a quadratic.
+
+Take the smallest sampled factor as the unit by absorbing it into
+the column. At relative factor $1+s$ write $r_s=R(1+s)/R(1)$.
+If membership varies, the ordinary and squared inclusion probabilities
+$b,d\in(0,1)$ at factor one satisfy
+\[
+ r_s=\frac{(1+sb)^2}{1+s(s+2)d},\qquad
+ \frac{r_s-1}{s}+w_sd=2b+sb^2,\qquad w_s=(s+2)r_s.
+\]
+Any two offsets $0<u<v$ express $b$ and $b^2$ as affine functions
+of $d$. Equating the square of the first to the second gives a genuine
+quadratic or linear equation. Indeed if $b$ is constant then
+$vw_u=uw_v$, so the slope for $b^2$ is $w_u/u>0$. Thus three
+levels leave at most two possible slices. A fourth selects at most
+one after checking admissibility and all the equations.
+
+\paragraph{Which columns to measure.}
+For any known support of fixed rank $k$, measure the baseline and
+factors $2,3,4$ on the first $n-1$ singleton lines.
+Write $\widehat h_J=h_J/h_\emptyset$, where $h_\emptyset=1/R_p(\mathbf1)$.
+On line $i$ the two probabilities are $m_i,\widehat h_i$.
+Recover the last singleton by $\sum m_i=\sum\widehat h_i=k$.
+For each chosen pair $i<j$, fix $x_i=2$ and measure $x_j=2,3,4$.
+The value at $x_j=1$ is known, and now
+\[
+ b=\frac{m_j+m_{ij}}{1+m_i},\qquad
+ d=\frac{\widehat h_j+3\widehat h_{ij}}{1+3\widehat h_i}.
+\]
+These formulas also apply when membership is fixed, with the known
+probabilities zero or one. Each selected pair costs three readings
+beyond the shared $1+3(n-1)$.
+
+\subsection{Recovering a fixed core and extending it}
+In rank three call a column an \emph{anchor} once we know its
+coordinates in a common oriented orthonormal frame. Read all 21 pairs on seven
+labels. Section~\ref{proj} gives the norms and absolute inner products.
+Theorem~\ref{gram} gives the signed Gram matrix without requiring
+orthonormal rows on the core. Enumerate signs, realize the first
+three columns from their positive definite Gram matrix, and solve for
+the rest using products with those three. Check all core products and
+ordered triple signs. The core has fixed size.
+
+\paragraph{Four pairs per additional anchor.}
+At a new label any two possible columns $x,y$ satisfy
+$\langle a,x-y\rangle\,\langle a,x+y\rangle=0$ for each of four
+fixed core anchors $a$. Five anchors would give $x=\pm y$ by
+pigeonhole \cite{phase}. Here at most two annihilate $x+y$, since
+three would force $y=-x$, reversing orientation with any two anchors.
+Thus two annihilate $x-y$, even if some products vanish. The
+projections onto their plane agree. Equal norms give the absolute
+height and orientation fixes its sign. Hence $x=y$. Try the eight
+sign choices against the first three anchors and check the fourth
+magnitude, norm and orientations within these five labels.
+
+\paragraph{Between two neighbors.}
+With $[a,b,c]=a\cdot(b\times c)$, exterior Parseval gives
+\[
+ K_{ij}=\sum_{k<l}[u_i,u_k,u_l]\,[u_j,u_k,u_l].
+\]
+Indeed the vectors $u_k\times u_l$ are the columns of the second
+exterior power of $U$ in oriented orthonormal bases. Their outer
+products sum to $I_3$ by $UU^T=I_3$. For neighbors every nonzero
+summand is positive, including at $(n,1)$ since crossing two columns
+is even. If both neighbors are anchors, the two
+signed inner products, norm and orientation determine the column.
+
+\subsection{The geometry of the ordinary inclusion law}
+For the row-orthonormal frame put
+\[
+ Z=\sum_{i<j<k}[u_i,u_j,u_k],\quad S=\sum_i u_i,\quad
+ H=\sum_{i<j}u_i\times u_j,\quad P_j=\sum_{i<j}u_i.
+\]
+Cauchy--Binet gives $Z=\sqrt{R_p(\mathbf1)}$. In $S\cdot H$ each
+ordered triple occurs with signs $+,-,+$, so $S\cdot H=Z$. Expanding the inclusion probabilities gives
+\begin{equation}\label{prefix}
+ Zm_j=u_j\cdot(H-2P_j\times S),\qquad
+ Zm_{ij}=\Bigl[u_i,u_j,S-2\!\sum_{i<k<j}u_k\Bigr]\quad(i<j).
+\end{equation}
+For example $u_j\cdot(P_j\times S)$ retains only the terms
+$[u_j,u_i,u_k]$ with $i<j<k$. The first correction reverses the terms with one label on each side
+of $j$. The second reverses those with the third label between $i$
+and $j$. In particular $Zm_{\{i,j\}}=[u_i,u_j,S]>0$ for neighbors
+in cyclic order, including $(n,1)$.
+
+Suppose $1,2,3$ are anchors and their three pairs have been read.
+Equation~\eqref{prefix} gives $S$ from the three independent cross
+products of these columns, using the known correction $2u_2$ for
+pair $(1,3)$. The first three
+singleton equations also give $H$, but we need only the following forms.
+
+At a cut between two columns let $P$ be the sum of the preceding
+columns, starting at label one. Define a linear form
+\[
+ L_P(v)=\frac{v\cdot H-2[v,P,S]}{Z},\qquad L_P(S)=1.
+\]
+Replacing $P$ by $P+S$ leaves the form unchanged, so cuts are
+well defined around the cycle. At either cut next to $u_j$ its
+value on $u_j$ is $m_j$, since $[u_j,u_j,S]=0$. Moving a cut
+past a block changes the form by a quantity depending only on the
+sum of that block. This is what lets us recover each group locally.
+
+\subsection{Reconstruction from spaced anchors}\label{spacing}
+Assume $1,2,3$ are known with their pairs, and each gap between
+successive anchors in cyclic order contains at most two other labels.
+Assign the first of two to the left anchor and the second to the
+right. Assign a lone label to the left. Measure each assigned pair.
+Cut between groups, so that a group has the form $x,a,y$ with
+anchor $a$ and either or both flanks possibly absent.
+
+\begin{center}
+[drawing: see the PDF]\\[-2pt]
+{\small Each arrow gives one measured pair. The cuts isolate $x,a,y$ at anchor $a$.}
+\end{center}
+
+\paragraph{Determine the forms at the cuts.}
+Write $L_-,L_+$ for the forms just before and after the group.
+Moving the cut from the anchor past each flank gives
+\[
+ L_-(a)=m_a-2m_{xa},\qquad L_+(a)=m_a-2m_{ay},
+\]
+where a missing flank contributes zero. Both corrections subtract
+because $[x,a,S]=Zm_{xa}$ and $[a,y,S]=Zm_{ay}$. Thus at a cut
+between groups with anchors $a,b$ we know the values of the same
+form on $a,b,S$. They determine it unless $[a,b,S]=0$.
+
+\newpage
+\noindent\emph{At most one cut is exceptional.} Its gap must be nonempty.
+Write $S=\lambda a+\mu b$. The strictly positive neighbor determinant
+at the first intervening label with $a$ gives $\mu>0$, and the one
+at the last with $b$ gives $\lambda>0$. Every other consecutive pair
+of anchors in cyclic order has positive determinant with $S$. Indeed
+neither $a$ nor $b$ lies inside that other gap, and at least one is
+distinct from both its endpoints.
+
+\paragraph{Determine the group sum.}
+Put $w_a=S-(a\cdot S)a/\|a\|^2$. This is nonzero by the strict
+neighbor determinant. Each flank $v$ has the form
+\[
+ v=v^0+t_vw_a,\qquad v^0\perp w_a.
+\]
+We know $a\cdot v$ by positivity of the neighboring inner product
+and $[a,v,S]$ from the signed neighbor identity. These two values
+are unchanged on replacing $v$ by $v^0$. They determine $v^0$
+in $w_a^\perp$ because $a,S\times a$ form a basis there.
+The group sum is therefore $F_a+T_aw_a$, with
+$F_a=a+\sum_v v^0$ known and $T_a=\sum_v t_v$ unknown.
+
+For a group with both cuts regular, identify linear forms with
+vectors by the dot product. Subtracting the two forms gives
+\[
+ \frac Z2(L_--L_+)=(F_a+T_aw_a)\times S .
+\]
+If $a\cdot S\ne0$, then $w_a\times S\ne0$, so this determines
+$T_a$. If $a\cdot S=0$, then $w_a=S$. Now compute each
+$t_v$ directly as $m_v-L_\pm(v^0)$ using the cut next to $v$,
+since $L_\pm(S)=1$.
+
+If there is an exceptional cut, postpone its two groups. Subtract
+all other group sums and the two fixed parts $F_a,F_b$ from $S$.
+The remainder is $T_aw_a+T_bw_b$. In the common plane of $a,b,S$,
+the nonzero directions $w_a,w_b$ are perpendicular to distinct
+independent anchors. Hence they are independent, and both totals
+are determined.
+
+\paragraph{Separate the flanks.}
+With one flank its height is $T_a$. With two, their norms give
+$p=t_x^2$ and $q=t_y^2$. If $T_a\ne0$, use
+$t_x=(T_a^2+p-q)/(2T_a)$ and $t_y=T_a-t_x$. When $T_a=0$,
+the three vectors $x^0,a,y^0$ lie in $w_a^\perp$, so
+\[
+ 0<[x,a,y]=t_x[w_a,a,x^0+y^0].
+\]
+Strict positivity fixes the sign of $\sqrt p$ even in this case.
+Thus no choice has to be propagated from one group to the next.
+
+\subsection{Measurement count and optimality in order}
+\paragraph{Six through eight labels.}
+Omit the $n$ pairs in a triangle on $1,2,3$ with all remaining labels
+attached to $1$ as leaves. Read every other pair by the rule above.
+For the missing pairs solve
+\[
+ \sum_{j\ne i}m_{ij}=2m_i,\qquad
+ \sum_{j\ne i}h_{ij}=2h_i.
+\]
+The leaf equations determine the pendant edges and the triangle
+incidence matrix has determinant of magnitude two.
+The inputs are fixed in advance. Their number is
+\[
+ 1+3(n-1)+3\left(\binom n2-n\right)=3\binom n2-2.
+\]
+Here one can enumerate a bounded number of signs for the whole
+Gram matrix and check each resulting frame against the readings.
+At six labels keep the ordinary moments in this check and apply
+Section~\ref{six} for uniqueness. At seven and eight use
+Theorem~\ref{gram}.
+
+\paragraph{Nine or more labels.}
+For $9\le n\le17$ take seven anchors including $1,2,3$. Fill the
+five gaps starting at label 3 in cyclic order, placing two unchosen
+labels at a time until all $n-7$ have been assigned. The seven
+anchors require 21 pairs, and every other column needs one. This gives
+$1+3(n-1)+3(21+n-7)=6n+40$ readings.
+
+For $n\ge18$ start with $s=\lfloor n/3\rfloor+1$ anchors including
+$1,3$ but omitting $2$. Place the other $n-s-1$ labels in the remaining
+$s-1$ gaps, possible since $n\le3s-1$. Fill these gaps in the
+same order starting at label 3. Read all pairs on the first seven
+anchors and four pairs to the first four for each extra anchor.
+Read pairs $(1,2)$ and $(2,3)$ to align column 2 between its neighbors. Pair $(1,3)$
+is already in the core. Treat column 2 as an anchor from now on.
+Section~\ref{spacing} fills the other gaps. In total we use
+\[
+ 21+4(s-7)+2+(n-s-1)=n+3s-6
+\]
+pairs. With the shared measurements this is $6n+9\lfloor n/3\rfloor-11$
+readings.
+
+\paragraph{Work and output.}
+The sign enumeration on the core has fixed size. Each measured pair
+can be stored at its larger index in a list of bounded length, since
+the four fixed anchors precede all additional ones and each column
+has at most two neighbors. Each further anchor,
+cut and group takes bounded work, including the two groups at a
+possible exceptional cut. The result is a $3\times n$ frame, from
+which any one projector entry or normalized minor takes constant
+work. Appendix~\ref{consistency} gives a linear check of the data
+and shows that consistency alone requires reading every entry on valid
+inputs. Writing the explicit frame also takes linear time. These bounds
+exclude bit cost, conditioning and listing all $\binom n3$ minors.
+
+\paragraph{Measurement lower bound.}
+For any fixed design the response map is continuous. An injection
+into $\R^m$ with $m<3n-9$ would, after padding with zeros, give an
+injection from a nonempty open chart of $\pos(3,n)$ in $\R^{3n-9}$
+into the same Euclidean space with image of empty interior.
+This contradicts invariance of domain, completing Theorem~\ref{main}.
+
+\section{Higher ranks and open problems}
+\begin{prop} % Proposition 6, PDF page 12
+\label{contraction}
+Let $r=\min(k,n-k)\ge3$. Arity $r-1$ suffices on $\pos(k,n)$.
+\end{prop}
+\begin{proof}
+After alternating column signs, orthogonal complementation sends
+normalized positive coordinates to $q_J=p_{J^c}$ by complementary
+orthogonal minors. The sign is absorbed because the sorting parity
+of $J,J^c$ depends up to a constant on the sum of the indices in $J$.
+Then $R_q(x)=R_p(1/x)$, since the common monomial cancels.
+We may work at rank $r$.
+
+Fix $r-3$ labels $S$ and send their factors simultaneously to infinity,
+keeping at most two others free. The leading powers in the squared
+numerator and denominator are both $2|S|$. The limiting response is
+that of the triples with weights $p_{S\cup T}$. These are strictly
+positive maximal minors after quotienting by the span of the columns
+in $S$. Indeed put the columns of $S$ first, in increasing order.
+The sign for sorting the combined columns factors over the remaining
+columns $j$ as $(-1)^{|\{i\in S:i>j\}|}$. Apply these column signs and
+choose the common orientation.
+
+There are $n-r+3\ge6$ remaining columns. Theorem~\ref{main} gives
+every ratio between two minors containing $S$. Any two $r$-sets
+differing by one exchange share such an $S$. Exchange paths connect
+all $r$-sets, giving the normalized vector. The limit can equally be
+read from leading coefficients of the decoded polynomials.
+\end{proof}
+
+\newpage
+\subsection{Generic pair recovery}
+\begin{prop} % Proposition 7, PDF page 13
+\label{generic}
+For $1\le k<n$ and $n\ge3$, a point in a dense open subset of
+$\pos(k,n)$ is uniquely determined among all points of that cell by
+$\mathcal O_2$.
+\end{prop}
+\begin{proof}
+Use the projection $K$ from Section~\ref{proj}.
+For each $i\ne j$ require $\sum_{\ell\in S}K_{i\ell}K_{\ell j}\ne0$
+for every nonempty $S$ outside $\{i,j\}$. These are generic conditions.
+For one such condition choose $\ell\in S$ and a rank-one projection on a
+vector with support exactly $\{i,j,\ell\}$. Add $k-1$ coordinate directions
+outside the triple if $k\le n-2$. For $k=n-1$ use the orthogonal complement
+of the rank-one projection instead. Only one summand survives.
+These witnesses need not be positive. Clearing denominators in
+$K=A^T(AA^T)^{-1}A$ gives finitely many nonzero polynomials whose product
+cannot vanish throughout any open set of matrices with strictly positive
+maximal minors.
+
+All off-diagonal entries are nonzero by the singleton conditions.
+In the identity
+\[
+ \sum_{\ell\ne i,j}K_{i\ell}K_{\ell j}/K_{ij}=1-K_{ii}-K_{jj}
+\]
+a competing projection can only flip signs of terms. A nonempty flipped
+subset would sum to zero. Thus every triangle sign agrees. Fixing a reference
+vertex shows the ratios of corresponding off-diagonal entries are $d_i d_j$
+for vertex signs $d_i$. Such diagonal conjugation preserves all principal
+minors. In particular we know the squared maximal minors and positivity
+recovers their normalized square roots.
+\end{proof}
+
+\subsection{A sufficient size bound for pairs}
+For $r=\min(k,n-k)\ge2$, arity two suffices whenever
+\[
+ n\ge 1+\binom{4r-4}{2r-3}.
+\]
+Here is a separate argument that uses no triple orientations.
+As above we can pass to complementary projections and take two
+$r$-dimensional frames with the same absolute Gram entries, every
+$r$ columns independent. Match signs against a reference vector by
+switching the second list. Color a pair among the remaining labels blue
+if its entries agree, including common zeros, and red otherwise.
+The elementary Ramsey bound gives a blue clique of size $2r-2$ or a
+red clique of size $2r$. Indeed the bound $\binom{a+b-2}{a-1}$ for
+clique sizes $a,b$ follows by separating the two color neighborhoods
+of a vertex and using Pascal's recurrence.
+
+In the red case switch the reference in the second list. Including it
+gives $2r+1$ indices on which the two Gram matrices sum to a positive
+diagonal matrix, impossible by rank. In the blue case the reference
+gives $2r-1$ matching anchors. Align them orthogonally. For any remaining
+corresponding vectors $x,y$, each anchor annihilates $x-y$ or $x+y$.
+At least $r$ annihilate the same choice and span the space. Thus
+$x=\pm y$, the real phase retrieval argument of \cite{phase}.
+The squared maximal minors agree, which suffices by positivity.
+For rank three this bound starts at 57. The orientation argument in
+Theorem~\ref{gram} applies already at seven.
+
+\paragraph{Beyond rank three.}
+Generic recovery in Proposition~\ref{generic} need not extend to the
+whole cell. At $n=2r$ with $r\ge4$, distinct positive $r$-planes can
+agree on every pair experiment. Three columns suffice in every rank
+\cite[Theorem~1]{three}. For $r=4$ the answer changes at nine labels.
+The computer-assisted argument in \cite[Theorem~1]{four} gives sharp
+arity two for $n\ge9$ in ranks four and $n-4$.
+
+\paragraph{Open questions.} Do pairs suffice everywhere when $r\ge5$
+and $n>2r$, starting with $\pos(5,11)$? How few fixed observations
+are enough on the entire open cell? How does the inverse behave as some
+minors become small? Even the elementary complementary-pair formula has a
+square root at coincident values. A conditioning analysis would need to
+account for the other equations at the same time.
+
+\appendix
+\section{Nonnegative boundary extension}\label{boundary}
+The six-label argument has a boundary version. For a nonnegative
+three-plane on six labels, pair responses determine the normalized
+minors if the labels belonging to no basis (loops) and every basis
+(coloops) are specified. In particular the cell need not be known
+when neither type occurs.
+
+The slice in Lemma~\ref{decoder} is nonconstant whenever membership
+varies, since its squared numerator has a positive linear term and
+its denominator has none. Thus the constant axes are detectable.
+Knowing their types fixes their numerator ratios. The remaining
+support is unnecessary for decoding. Equations~\eqref{mom}
+and~\eqref{polar} continue to hold with $w\ge0$ and $w_j>0$
+whenever $d_j\ne0$.
+
+In the check of Lemma~\ref{sign}, require the strict inequality
+on an axis where the sign word is nonzero. All other inequalities
+remain weak. The check now eliminates 1,469 words. Besides the word
+of Lemma~\ref{sign} it leaves
+\[
+ (+,0,0,-,0,-,0,0,0,+).
+\]
+For this sparse word use the relation
+\[
+ F(z)=z_{124}z_{256}+z_{126}z_{245}-z_{125}z_{246}.
+\]
+The zeros and complementary antisymmetry reduce its polarization to
+\[
+ 0=B_F(w,d)=d_{126}w_{245}-d_{246}w_{125}.
+\]
+Since $d_{126}<0$ and $d_{246}=-d_{135}>0$, nonnegativity forces
+$w_{245}=w_{125}=0$. In particular $p_{125}=0$. In this orientation
+$d_{123},d_{156}>0$. The relation
+\[
+ p_{125}p_{136}=p_{123}p_{156}+p_{126}p_{135}>0
+\]
+contradicts this conclusion. For the full word the projection argument
+still applies. Neighbor entries are nonnegative and the three strictly
+positive triangle products force the participating neighbor factors
+to be strictly positive. The fourth triangle gives the same contradiction.
+
+Without the types, distinct single-basis points all have constant
+participation one. More generally the sum of singleton probabilities
+over varying labels gives the active rank, hence the number of coloops.
+Their positions among the constant axes can be ambiguous. Moving the
+forced labels changes only a common monomial, which cancels. To insert
+one forced column, add a first row supported there with entry one, use
+zero below it, and negate each old column to its right. The number of
+old basis columns to its left determines the expansion sign. The product
+with the signs on the right is independent of the basis, so a common
+orientation choice restores positivity on the support. The construction
+can be reversed and repeated to place two candidates in a common
+convention, where the preceding argument applies.
+
+\newpage
+\section{Computational certificates}\label{checks}
+\subsection{Six-label signs}
+The companion directory \texttt{certificate/} contains
+\texttt{separators.json} and \texttt{check.py}. The first 30 coordinates of
+each row index the common label in increasing order and then the four-set
+in lexicographic order. The last 15 index increasing pairs
+lexicographically. All coefficients are integers of magnitude at most two.
+Run \texttt{python3 check.py} from that directory with assertions enabled.
+Only the standard library is needed. The script performs rational
+elimination for each four-zero choice, enumerates the $3^{10}$ words
+with the first nonzero sign fixed positive, and checks the separator
+inequalities using integers.
+
+As controls, \texttt{python3 controls.py} leaves 1,471 words with no
+separators and 429 when the squared-moment coefficients are zeroed in
+the supplied rows. This tests the particular certificate. It gives no
+lower bound on what a different proof could achieve.
+For the boundary check run \texttt{python3 boundary.py} from the
+top level of the supplement. It enumerates the sign words by compatible unions
+of ray supports with their signs retained.
+
+\subsection{Seven-label enclosure}
+The center of Section~\ref{seven} is $10^{-15}$ times the following
+matrix, displayed transposed. Rows below correspond to column labels
+$0$ through $6$.
+{\small\[
+\begin{pmatrix}
+1024037136453686&1073791726932444&420401718438348\\
+1142200634604083&743152338912312&893643413982381\\
+918397151316908&-323526257262022&1145571284333948\\
+708711387408575&-911543965027884&399519104411576\\
+724081539652774&-1137842608486061&-386611657494464\\
+909470560044673&-106634421701107&-786247453340903\\
+910446069358761&504814296449552&-634354350873488
+\end{pmatrix}.
+\]}
+The script \texttt{rank3/seven.py} computes the exact Jacobian by unit
+forward differences for determinants (affine in each entry) and the
+product rule for squares. It checks the rational inverse by multiplication
+and the strict inequalities of Section~\ref{seven} independently of the
+numerical search. The displacement, Lipschitz bound and center difference
+$p_{016}-p_{056}$ are approximately $3.64\cdot10^{-15}$, $0.001915$ and
+$0.10453$, respectively. The graph enumeration in \texttt{rank3/check.py}
+checks the local rules but is optional for Theorem~\ref{gram}.
+
+\subsection{Checking a reconstruction in linear time}\label{consistency}
+To test whether given readings come from a positive three-plane,
+reject failed equations, inadmissible roots and missing solutions in
+the construction. At the bounded core retain all possible realizations
+until they can be checked. For valid data the preceding arguments
+always retain the true one. To exclude false positives it remains to
+check positivity, row orthonormality and the readings themselves.
+
+For positivity, check that the first three columns have positive
+determinant and send them to the identity. Require every subsequent
+column to have positive last coordinate and normalize it to
+$(X_j,-Y_j,1)$ with $X_j,Y_j>0$. The triples with one initial
+column require increasing $Y$, $X$ and $X/Y$. The first and last
+conditions imply the middle one. All other ordered triples are
+positive exactly when the consecutive slopes $\Delta X/\Delta Y$
+strictly increase. Indeed every longer slope is a weighted average
+of consecutive slopes on its interval, with positive weights.
+All these tests take linear work.
+
+\newpage
+\paragraph{Checking the readings.}
+Check $UU^T=I_3$ on the original frame. Compute $S,H$ by prefix
+sums and check $R_p(\mathbf1)=(S\cdot H)^2$. Prefix differences
+give each intervening sum in \eqref{prefix} in constant work.
+These identities and the corresponding principal minors give the
+two probabilities needed to check every reading by Section~\ref{levels}.
+
+\paragraph{Every reading matters for consistency.}
+Each entry lies on a sampled four-level line. This includes the
+baseline and the level $x_j=1$ of each pair line, since the fixed
+label $i<j$ has a measured singleton. Holding the other three
+readings fixed leaves at most two possible values by Section~\ref{levels}.
+Yet infinitely many nearby values are individually attainable.
+Rescaling the moving column of the plane by factors near one traces
+a nonconstant rational function, since only the numerator has a
+linear term.
+
+If a deterministic test skips an entry on a valid input, replace
+that entry by an individually attainable value outside the finite set.
+Even adaptive queries receive identical answers, so the test accepts
+an inconsistent list. This proves the bound for testing the list.
+It leaves open how many entries suffice for recovery of valid inputs.
+
+\paragraph{Implementation.}
+In \texttt{spaced.py} the first three core columns form a basis with
+Gram matrix $G$. In this basis the frame $B$ satisfies $(BB^T)G=I_3$.
+The minors in orthonormal coordinates are $\sqrt{\det G}$ times
+the corresponding minors of $B$. The dense checks of all projector entries and normalized
+minors in \texttt{examples.py} are outside the decoder.
+
+In \texttt{singular.py} a positive 16-label plane has singleton
+ratios $r_1=49/45$, $r_2=121/105$, $r_3=25/21$. The relation
+$3r_1-8r_2+5r_3=0$ makes the linear system in $b,b^2,d$ singular.
+The quadratic step recovers the line. The decoder uses 136 readings.
+
+{\small\paragraph{A note on process.} Learned Response Labs is a research collaboration between the author and AI systems. The author designed and directed the research program. The proofs, text and software were primarily generated by AI coding harnesses (OpenAI Codex and Anthropic Claude Code). Earlier work underwent multi-model audits. A conversational AI system suggested several measurement designs and questions about the decoder. A separate OpenAI Codex session reviewed the final assembly. The author takes responsibility for the decision to circulate this work. The results are proof candidates pending external mathematical review. The accompanying ZIP contains the article source and checks.\par}
+
+\begin{thebibliography}{9}\footnotesize\setlength{\itemsep}{0pt}\setlength{\parskip}{0pt}
+\setlength{\itemsep}{0pt}
+\bibitem{phase} R. Balan, P. Casazza and D. Edidin.
+\emph{On signal reconstruction without phase}.
+\href{https://www.sciencedirect.com/science/article/pii/S1063520305000667}{Appl. Comput. Harmon. Anal. 20 (2006), 345--356}.
+\bibitem{frames} T.-Y. Chien and S. Waldron.
+\emph{A characterization of projective unitary equivalence of finite frames and applications}.
+\href{https://www.math.auckland.ac.nz/~waldron/Preprints/Tripleprods/M104214.pdf}{SIAM J. Discrete Math. 30 (2016), 976--994}.
+\bibitem{two} K. Devriendt, H. Friedman, B. Reinke and B. Sturmfels.
+\emph{The Two Lives of the Grassmannian}.
+\href{https://arxiv.org/abs/2401.03684}{arXiv:2401.03684}, 2024.
+\bibitem{cyclic} A. Guetz.
+\emph{The Regular Cyclic Point Maximizes Pl\"ucker Participation on the Positive Grassmannian}.
+\href{https://hexagonmath.org/2612.01068v1}{Hexagon 2612.01068v1}, 2026.
+\bibitem{three} A. Guetz. \emph{Three Columns Suffice for Participation
+Recovery on the Positive Grassmannian}. Preprint, 2026.
+\href{https://doi.org/10.5281/zenodo.25345277}{doi:10.5281/zenodo.25345277}
+(reserved).
+\bibitem{four} A. Guetz. \emph{Pair Recovery in Rank Four Beyond
+Eight Labels}. Preprint, 2026.
+\href{https://doi.org/10.5281/zenodo.25410875}{doi:10.5281/zenodo.25410875}
+(reserved).
+\bibitem{leblanc} A.-A. Le Blanc.
+\emph{The e\~ne product and the Riemann hypothesis}.
+\href{https://hexagonmath.org/2612.02867v1}{Hexagon 2612.02867v1}, 2026.
+\bibitem{singer} A. Singer and M. Cucuringu.
+\emph{Uniqueness of Low-Rank Matrix Completion by Rigidity Theory}.
+\href{https://arxiv.org/abs/0902.3846}{arXiv:0902.3846}, 2009.
+\bibitem{cycles} J. Urschel, V.-E. Brunel, A. Moitra and P. Rigollet.
+\emph{Learning Determinantal Point Processes with Moments and Cycles}.
+\href{https://proceedings.mlr.press/v70/urschel17a.html}{PMLR 70 (2017), 3511--3520}.
+\end{thebibliography}
+\end{document}

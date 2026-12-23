@@ -1,0 +1,2853 @@
+% Nested Regular Subdivisions and the Limits of Polytopality
+% Adam Guetz, https://doi.org/10.5281/zenodo.25214904
+% The LaTeX source of the posted version in one file. The PDF is the version to cite: https://learnedresponselabs.github.io/sources/papers/chiseled_secondary_polytopes/chiseled_secondary_polytopes.pdf
+% Status: proof candidate, external mathematical review pending.
+% Notes such as "% Theorem 1.1, PDF page 2" were added by matching this text with the PDF, so they can be cited.
+
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,graphicx,longtable,microtype}
+\usepackage[colorlinks=true,linkcolor=blue,citecolor=blue]{hyperref}
+\hypersetup{pdftitle={Nested Regular Subdivisions and the Limits of Polytopality},pdfauthor={Adam Guetz},pdfkeywords={chiseled secondary polytopes, regular subdivisions, secondary polytopes, cosmohedra, polytopality}}
+\newcommand{\R}{\mathbb R}
+\newcommand{\Ch}{\operatorname{Ch}}
+\newcommand{\Sec}{\operatorname{Sec}}
+\newcommand{\conv}{\operatorname{conv}}
+\newtheorem{candidate}{Proof candidate}[section]
+\newtheorem{definition}[candidate]{Definition}
+\newtheorem{lettered}{Theorem}
+\renewcommand{\thelettered}{\Alph{lettered}}
+\title{Nested Regular Subdivisions and\\the Limits of Polytopality}
+\author{Adam Guetz\thanks{Learned Response Labs; ORCID \href{https://orcid.org/0000-0003-0105-4628}{0000-0003-0105-4628};
+\texttt{\href{mailto:learnedresponselabs@gmail.com}{learnedresponselabs@gmail.com}}. See ``A note on process''
+for authorship and review status.}}
+\date{December 14, 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+A regular subdivision remembers one scale of a point configuration; a nesting of regular subdivisions remembers
+several. Do the nestings form the face lattice of a polytope, as the regular subdivisions do? The poset of nestings
+need not be polytopal: it fails already for six planar points and seven points on a sphere. Requiring all levels to
+come from one regular history repairs these examples and most other tested failures, but not all. For the nine points
+of $C(9,4)$ on the moment curve with parameters $0,\dots,8$, all 81,574 height-two intervals of the history lattice
+are diamonds and every facet and vertex figure is the face lattice of a $3$-polytope, yet the lattice is not the face
+lattice of any convex polytope: in a supposed four-dimensional realization, 27 incidence deductions involving 49
+vertices and 58 facets force a vertex onto the hyperplane of a facet that does not contain it. We construct exact realizations for a range of polytopal examples, centred on five three-dimensional models that can be explored in an
+accompanying viewer, among them the hexagon cosmohedron.
+\end{abstract}
+
+\section{Introduction}\label{sec:intro}
+The central object is a polytope whose vertices are nested regular subdivisions of a point
+configuration rather than single triangulations. It is obtained, when it exists, by cutting every
+proper face of the secondary polytope, so each facet corresponds to a proper face. Meeting all the
+prescribed cuts at once is a constrained realization problem: generic truncation depths usually split
+the intended non-simple vertices and change the face lattice. We call such a polytope a \emph{chiseled
+secondary polytope}.
+
+\paragraph{The focal example.}
+The central example is the moment curve in dimension four.
+
+\begin{lettered} % Theorem A, PDF page 1
+\label{thm:A}
+Let $A$ consist of the nine points $(t,t^2,t^3,t^4)$, $t=0,\dots,8$, of $C(9,4)$. Its regular-history
+lattice is a graded lattice of dimension four with $f=(3798,9312,7414,1900)$, all of whose 81,574
+height-two intervals are diamonds, and every facet and every vertex figure of the lattice is the face
+lattice of a $3$-polytope. The lattice itself is not the face lattice of any convex $4$-polytope.
+\end{lettered}
+
+Since the face lattice of a polytope determines its dimension, no convex polytope of any dimension has
+this face lattice. The lattice, its diamonds and the polytopality of its facets and vertex figures are
+exact finite computations; the last assertion is a geometric argument in dimension four
+(Section~\ref{sec:localglobal}). Suppose the lattice were the face lattice of a convex 4-polytope. The
+supporting hyperplanes of two distinct facets sharing a vertex meet in an affine 2-plane. Any three
+distinct common vertices span it, since no three vertices of a convex polytope are collinear. Starting from one such 2-plane and one vertex off it, which together span a hyperplane $\Pi$, 27
+applications of this rule force 49 vertices into $\Pi$. Four of them identify $\Pi$ with the hyperplane
+of facet 9, yet vertex 88, which the lattice places off facet 9, is forced into $\Pi$ at the last step.
+The argument uses 49 vertices and 58 facets, printed with their incidences in Appendix~\ref{app:c94};
+the trace is checked exactly against the lattice, and the geometric step is also checked in Lean
+(Section~\ref{sec:computations}). It uses that two distinct hyperplanes through a common point meet in
+a 2-plane, which is where the dimension four enters.
+
+\paragraph{Main results.}
+\begin{itemize}
+\item \emph{Polytopality} (Sections~\ref{sec:localglobal} and~\ref{sec:census}). The poset of locally regular nestings has
+exact three-element intervals for six planar points, seven points on a sphere and $C(9,4)$, so it is not
+a face lattice. Regular histories repair 32 of 42 tested failing inputs. The 22 repaired lattices of
+corank three are face lattices of 3-polytopes; the 10 of corank four, including that of $C(9,4)$
+(Theorem~\ref{thm:A}), are not. In contrast, all 29 corank-four
+lattices in a census of configurations with a hyperplane through more than $k$ points meeting the
+interior of the hull are realized, 28 rationally and one by a real certificate
+(Appendix~\ref{app:real}).
+\item \emph{Strict polar-square realizations} (Section~\ref{sec:rule}). Equal-coefficient
+relations among normalized facet normals realize the specified configurations with eight and nine
+points, including a five-dimensional moment polytope with 30,224 vertices, and every lattice class in
+censuses of 422 eight-point and 35 nine-point configurations; Section~\ref{sec:open} states the
+resulting positivity conjecture.
+\item \emph{All-affine realizations} (Section~\ref{sec:realizations},
+Appendix~\ref{every-polygon-affine-products-a-proof-candidate}). A realization is \emph{all-affine} when every
+prescribed product facet, one whose combinatorial factorization has at least two factors that are not points, is an
+affine product; other facets that are only combinatorially products are not constrained. The eight original
+three-dimensional models have integer all-affine realizations, and every chiseled 3-polytope from $k+4$ points in
+general affine position in $\R^k$, $k\le4$, has one. For $k=3,4$ this is conditional: it follows from a reduction to
+drawings and an exhaustive computation, and the reduction rests on five premises whose arguments are not written out,
+namely the identification of Gale and secondary walls, contraction to proper affine subsets, the exclusion of relevant
+zeros, density away from irrelevant ones, and complete-flag chiseling. All-affine realizations also exist for the
+four-dimensional $P(3,6)$ chiseling, the octagon and nonagon cosmohedra and, by an explicit parabola construction whose
+lemmas are checked in Lean, the cosmohedron of every polygon.
+\item \emph{Nonexistence in dimension four} (Section~\ref{sec:realizations}, Appendix~\ref{app:moment}).
+No convex all-affine realization of the three spatial eight-point models, even with their facet normals free; 217 of the 292 eight-point
+lattice classes are excluded in the same way, four are realized and 71 are undecided.
+\item \emph{Fisher tracks}, an application (Section~\ref{sec:flows}). The tropical limit of the tracks has an explicit
+order formula; catchment shares are ratios of positive Pl\"ucker coordinates of $\operatorname{Gr}(2,n)$;
+and the track weights are the bending coefficients of a multiscale height.
+\end{itemize}
+
+\paragraph{Context.}
+For a convex polygon the construction belongs to the theory of cosmohedra. Arkani-Hamed, Figueiredo and
+Vaz\~ao introduced the geometric object, and Ardila-Mantilla, Arkani-Hamed, Figueiredo and Vaz\~ao
+identify its face lattice with the reverse of the Matryoshka poset \cite{cosmo,combinatorics}; we use
+the latter theorem and do not reprove it. A Matryoshka is a collection of subpolygons whose immediate
+smaller members subdivide each nonminimal member.
+
+The word \emph{chiseled} comes from \cite{combinatorics}, where the cosmohedron is obtained from the
+associahedron by chiseling a bracket associahedron at each vertex (Section 1.2), and where the general
+class of ``$X$ in $Y$'' polytopes, a polytope $Y$ chiseled at each vertex by a member of a family $X$, is
+named (abstract, Section 1.6 and Appendix A). Here the word denotes a cut at every proper face of a
+secondary polytope. For a convex polygon this recovers their construction
+(Section~\ref{sec:definitions}); in general no instance of their class is asserted. Their ``$X$ in $Y$''
+outlook assumes a simple base, whereas many secondary polytopes here are non-simple.
+
+Replacing polygons by marked point configurations and dissections by regular subdivisions brings in
+Jaume and Rote's recursively regular subdivisions and regularity trees \cite{jaume}, which are essential
+prior context. Their object records recursively regular refinement; ours retains a family of nested
+cells with its face order, and their work is not asserted to provide a polytope for this poset. Glew and
+{\L}ukowski extend the cosmohedron to every graph associahedron, by blowing up every boundary to
+codimension one \cite[Section~3]{gl}, and Forcey, Glew and Kim extend it to every acyclonestohedron,
+with faces indexed by nested nestings on a building set \cite[Section~4]{fgk}. Those base families share
+only the associahedron with the secondary polytopes, and no further comparison is made. This paper gives
+a common account of the finite realizations, their incidence certificates and their geometric
+interpretations; it makes no priority or novelty claim.
+
+\paragraph{Status of the results and companion papers.}
+Exact finite computations are distinguished throughout from numerical evidence, from recalled results
+and from written arguments, which are proof candidates (see the note on process). A finite computation
+does not become a uniform theorem by being certified. The Fisher-track discussion uses five results of
+the companion preprint \cite{ltc} on laminar split tilings; they are cited where they are used. The
+hyperbolic Coxeter realizations of these models and their billiards are treated in the companion paper
+\cite{ccb}, and the compactification $K_n$ of the limiting catchments in \cite{ckn}.
+
+\paragraph{Organization.}
+Section~\ref{sec:definitions} defines the two notions of nesting. Section~\ref{sec:localglobal} gives
+one small local failure, its repair by a common history, and the proof of Theorem~\ref{thm:A};
+Section~\ref{sec:census} collects the other tested inputs. Section~\ref{sec:structure} describes the
+faces of the nestings, and Section~\ref{sec:grassmannian} the hypersimplex $\Delta(3,6)$.
+Sections~\ref{sec:existence}--\ref{sec:realizations} take up three separate questions: existence of a
+convex realization, realization by a specific normal rule, and realization with prescribed affine
+products. Section~\ref{sec:flows} applies the nestings to Fisher tracks, Section~\ref{sec:computations}
+describes the computations and data, and Section~\ref{sec:open} collects open questions.
+
+\section{Two notions of nesting}\label{sec:definitions}
+Let $A\subset\R^k$ be a finite spanning marked configuration with $n$ points. A cell is a
+full-dimensional marked subset $B\subseteq A$, together with its hull. A regular subdivision
+is obtained by lifting the marked points to heights, taking lower faces and projecting their
+maximal cells. All points on a lower face are recorded, even if they are not vertices of its hull,
+and points above every lower face may be unused. So a nontrivial subdivision may consist of one
+proper marked subset with the same hull; such unary divisions matter for interior points.
+We use the standard correspondence between regular subdivisions and faces of the secondary polytope,
+whose dimension is $d=n-k-1$ \cite{gkz}.
+
+\begin{definition}[Regular Matryoshka] % Definition 2.1, PDF page 3
+
+Start with $A$. At a cell $B$, either stop, or choose a nontrivial regular covering subdivision
+and continue independently inside its maximal cells. Retain the family of marked subsets,
+deduplicated without the choices of heights or their history. Order families by reverse inclusion,
+add a single empty face, and take $\{A\}$ as the whole face. One may stop at any cell, so the
+minimal cells of a family need not be simplicial. A family is also called a nesting; the maximal
+nestings are the families contained in no larger family.
+\end{definition}
+For a convex polygon this recovers the Matryoshka poset (the argument follows the
+regular-history definition below; exact family comparisons agree).
+Labels start at zero. Family totals include the whole face and exclude the added empty face;
+displayed $f$-vectors exclude both.
+
+The second notion asks for regularity of whole-configuration stages rather than of each refinement
+separately.
+
+\begin{definition}[Regular-history variant] % Definition 2.2, PDF page 4
+
+A regular history is a finite chain
+\[
+ \{A\}=S_0\prec S_1\prec\cdots\prec S_m
+\]
+of regular marked subdivisions of the whole configuration, each a proper
+refinement of its predecessor. Several cells may be refined simultaneously.
+Retain the union of their marked maximal cells, including $A$, and forget
+the heights and the history. Deduplicate equal families, order them by
+reverse inclusion and adjoin one empty face. The chain of length zero is
+allowed. Marked unary divisions and stopping at nonsimplicial cells remain
+allowed.
+\end{definition}
+Regularity is required at the stages of some history, not at every possible stopping frontier.
+For a convex polygon every dissection is regular, so expanding all cells of a local hierarchy at each
+depth gives a regular history; conversely, restricting a stage's height function to each refined
+cell gives its local regular subdivision. So the two definitions agree for convex polygons. The
+argument does not extend to arbitrary point sets in convex position.
+
+The order itself has a description: the regular-history order is the quotient of the flag complex
+of the secondary polytope, whose simplices are the chains of proper regular subdivisions, by equal
+unions of cells. Every fibre is connected by inserting and deleting redundant stages, and inclusion
+of flags generates inclusion of families. The computed orders agree with this on all 37 decided
+inputs.
+
+For configurations in general affine position (no $k+1$ points on a common affine hyperplane;
+interior points are allowed), common proper walls are simplices, so independent refinements cannot
+split them inconsistently. The hypersimplex needs more care: a recursive positroidal subdivision can
+cut a wall shared with an undivided neighbour, making a T-junction. The definition called D1 in
+Section~\ref{sec:grassmannian} requires the final minimal cells to fit face to face, but not every
+intermediate stopping section.
+
+\paragraph{Named configurations.}
+A name below always denotes the configuration given here. The \emph{hexagon} is the six points
+$(t,t^2)$, $0\leq t\leq5$. \emph{Moment $n$} is the $n$ points $(t,t^2,t^3)$, $0\leq t\leq n-1$, and
+$C(n,4)$ is the $n$ points $(t,t^2,t^3,t^4)$, $0\leq t\leq n-1$. \emph{Sphere $n$} is the first $n$ of the
+nine rational points of the unit sphere
+\[
+\begin{array}{l}
+(5/21,\,-4/21,\,20/21), (1/33,\,-8/33,\,32/33), (-6/19,\,-6/19,\,17/19), \\
+(-2/51,\,14/51,\,49/51), (-2/3,\,1/3,\,2/3), (1/3,\,-2/3,\,2/3), \\
+(18/83,\,-2/83,\,81/83), (16/101,\,-12/101,\,99/101), (18/91,\,-6/91,\,89/91)
+\end{array}
+\]
+and \emph{interior $n$} is the first $n$ of the nine points, the four corners of a tetrahedron and then
+five points inside it,
+\[
+\begin{array}{l}
+(0,\,0,\,0), (40,\,0,\,0), (0,\,40,\,0), (0,\,0,\,40), (2,\,4,\,9), \\
+(4,\,10,\,10), (2,\,6,\,12), (10,\,6,\,3), (12,\,9,\,11)
+\end{array}
+\]
+Sphere $n$ and interior $n$ are used for $n=5,\ldots,9$; each extends the previous one by one point.
+The \emph{perturbed octahedron} is the six points
+\[
+\begin{array}{l}
+(104,\,-5,\,4), (-95,\,3,\,-3), (3,\,96,\,-1), \\
+(0,\,-101,\,-3), (-5,\,-4,\,100), (-5,\,3,\,-103)
+\end{array}
+\]
+Section~\ref{sec:census} uses two further families of inputs, named there and kept apart from
+the above: \emph{constructed sphere $n$} for $n=7,\ldots,10$, the seven points displayed in that
+section followed by $(7/57,\,8/57,\,56/57)$, $(-2/51,\,-14/51,\,49/51)$, $(6/31,\,5/31,\,30/31)$;
+and \emph{extended $d$} in $\R^d$, $d=3,4,5$. \emph{Extended $3$} is the first $n$ of the ten points
+\[
+\begin{array}{l}
+(1,\,0,\,0), (0,\,1,\,0), (0,\,0,\,1), (0,\,0,\,0), (-1,\,-2,\,-2), \\
+(-3,\,-1,\,-3), (-4,\,-4,\,-1), (-15,\,19,\,-4), (-9,\,12,\,6), (-19,\,-16,\,-5)
+\end{array}
+\]
+for $n=8,9,10$; the rational coordinates of extended $4$ and extended $5$ are not reproduced here.
+Other inputs are named where they are used, with their coordinates.
+
+\begin{figure}[htbp]\centering
+\includegraphics[width=\linewidth]{figures/viewer_nesting.pdf}
+\caption{The marked moment point set and its exact stored nesting at vertex 0, with 13 cells including the root; the leaf 0 1 2 3 is emphasized. The point set is drawn with the viewer's affine display map, and the tree is a layout of the viewer's nesting labels, containment relations and colours.}\label{fig:nesting}
+\end{figure}
+
+\section{A local failure, its repair, and the nine points}\label{sec:localglobal}
+Unless explicitly identified otherwise, as regular-history realizations or, for $P(3,6)$, as
+realizations of the face-to-face poset D1 of Section~\ref{sec:grassmannian}, our constructions use the
+locally regular definition. That definition need not give a polytope face lattice. Requiring regularity of a whole-configuration history repairs
+some examples and has exact counterexamples of its own. The distinction concerns which families are
+admitted, before any choice of coordinates.
+
+\paragraph{A small local failure.}
+Consider the six planar points
+\[
+ (0,0),(9,0),(0,9),(2,2),(5,2),(2,5).
+\]
+They are nested homothetic triangles in general affine position; we call them the \emph{nested triangles}. With
+zero-based point bitmasks, heights $(1,1,1,0,0,0)$ give the regular subdivision
+$S=\{27,45,54,56\}$. Cell 27 has a regular subdivision into the two triangles
+$\{11,26\}$. The primitive affine-dependence rows satisfy
+\[
+ c_{27}=(1,-1,0,-3,3,0),\quad
+ c_{45}=(1,0,-1,-3,0,3),\quad
+ c_{54}=(0,1,-1,0,-3,3),\qquad c_{27}=c_{45}-c_{54}.
+\]
+Keeping cells 45 and 54 whole therefore forces cell 27 flat. The local heights $(1,-1,-3,3)$ on its
+labels $(0,1,3,4)$ have circuit evaluation 20, so this refinement cannot be glued while the other root
+cells stay whole. For $A_0=\{63\}$, $B=A_0\cup S$ and $D=B\cup\{11,26\}$, exactly four of the 64
+subfamilies between $A_0$ and $D$ pass the covering-volume test, and the fourth, $D\setminus\{27\}$,
+is excluded by the identity. Thus $[D,A_0]=\{D,B,A_0\}$ in reverse inclusion. In a polytope face
+lattice every height-two interval is a diamond, with two middle elements; this one has only one.
+
+\begin{figure}[htbp]\centering
+\includegraphics[width=\linewidth]{figures/viewer_planar_counterexample.pdf}
+\caption{An exact planar counterexample to the local nesting definition:
+six points in nested homothetic triangles. The regular subdivision $S$ has
+four cells; its highlighted quadrilateral admits a regular subdivision into
+two triangles. Keeping the other cells whole forces that quadrilateral flat,
+so this local refinement does not glue to a regular subdivision of
+the whole configuration.}\label{fig:planar}
+\end{figure}
+
+\paragraph{Its repair by a common history.}
+Under the regular-history definition the family $D$ is not admitted. In a history with union $D$, triangles 11 and 26 would both occur in the final stage, since neither admits further refinement. The only cells of $D$ available to cover the rest are 45, 54 and 56, all three required. But $\{11,26,45,54,56\}$ is not regular by the identity above. Thus no such history exists, and the three-element interval disappears. The regular-history poset of the nested triangles is a graded lattice with
+$f=(78,126,50)$ whose 504 height-two intervals are all diamonds, and it is the face lattice of a
+$3$-polytope with an exact rational realization (Section~\ref{sec:census}).
+
+\paragraph{The nine points.}
+The nine points $p_i=(i,i^2,i^3,i^4)$, $0\leq i\leq8$, of Theorem~\ref{thm:A} have the same local
+obstruction. In bitmask notation put
+\[
+ A_0=\{511\},\quad S=\{63,103,313,365,455,460,504\},\quad
+ B=A_0\cup S,\quad D=B\cup\{31,55,61\}.
+\]
+Both recursive subdivisions are regular. Among 1,024 subfamilies containing
+the root, only $A_0,B,D$ and $D\setminus\{63\}$ cover by volume. The last is
+nonregular because
+\[
+ c_{63}=-\frac9{16}c_{365}+\frac5{16}c_{455}-c_{504}.
+\]
+Thus $[D,A_0]$ has one middle element. These examples fail through global regularity after
+flattening, not through a mismatch on common walls. Regular histories repair the nine points as well,
+but the repaired lattice is not polytopal.
+
+\paragraph{The history lattice of $C(9,4)$.}
+For the specified $C(9,4)$, the regular-history poset is a graded lattice of
+dimension four, with 22,425 nonempty families and
+\[
+ f=(3798,9312,7414,1900).
+\]
+All 81,574 height-two intervals are diamonds. On this input, requiring only the finest frontier to
+be regular gives the same families. Requiring every stopping frontier to be regular gives 22,375
+families, 48 non-diamonds and saturated chains of lengths two and five, which is not a graded
+polytope face lattice.
+
+\paragraph{The flag polytope and its contraction.}
+The exact secondary polytope of $C(9,4)$ has vector $(353,809,597,141)$.
+Cutting all 1,900 proper faces gives its complete-flag polytope, with
+\[
+ f=(10632,21264,12532,1900).
+\]
+Its 10,632 flags form 3,798 connected fibres over the regular-history vertices. Contracting 7,464
+flag edges gives the target lattice: 13,800 retained edges map onto its 9,312 edges, and all 46,329
+partial flags have the expected face images. This is an exact combinatorial contraction, not a
+geometric one.
+
+Could a convex $4$-polytope realize these incidences with different facet hyperplanes in $\R^4$? In any
+such realization the incidences would force a vertex onto the hyperplane of a facet to which it does
+not belong.
+
+\paragraph{Proof of Theorem~\ref{thm:A}.}
+The face vector and the 81,574 diamonds were computed above. Every facet and every vertex figure of this lattice is the face lattice of a
+3-polytope: its graph is planar and 3-connected and its embedding's faces are the
+lattice's 2-faces. The lattice is nevertheless not the face lattice of any convex
+4-polytope. Suppose a realization exists. Distinct facets
+have distinct supporting hyperplanes, and two of them sharing a vertex meet in an affine
+2-plane. No three distinct vertices of a convex polytope are collinear, so three distinct
+vertices in such a 2-plane span it. A vertex not incident to a facet lies strictly off its
+hyperplane. The fourteen vertices on facets 31 and 181 span the 2-plane
+$H_{31}\cap H_{181}$; vertex 548 lies off it, so with them it spans a hyperplane $\Pi$.
+Each of 27 propagation steps names two facets and three vertices already known to lie in
+$\Pi$ and on both facets; their common 2-plane then lies in $\Pi$, and so does every vertex
+on both facets. For instance, the first step uses facets 956 and 1659: vertices 548, 1270 and 1272 lie
+on both and are already in $\Pi$, so $H_{956}\cap H_{1659}\subset\Pi$, and vertices 586 and 592, which
+also lie on both facets, are forced into $\Pi$. The 27 steps are listed in
+Table~\ref{tab:c94steps} of Appendix~\ref{app:c94}. They force 34 further vertices into $\Pi$, 49 in all. Among them, vertices 3784, 3786
+and 3791 lie on facets 9 and 708, and vertex 3789 lies on facet 9 but not on facet 708; their
+affine span is $H_9$, so $\Pi=H_9$. Vertex 88 is among the forced vertices, so it lies on
+$H_9$, although it is not incident to facet 9. This contradiction excludes every realization.
+The finite trace, with 49 vertices and 58 facets, is checked exactly against the incidence and
+printed in Appendix~\ref{app:c94}; its certificate and checker accompany the paper, and the geometric
+step is also checked in Lean (Section~\ref{sec:computations}).
+
+\paragraph{What is computed and what is argued.}
+The enumerated inputs are exact finite computations: the regular subdivisions of $C(9,4)$ and its
+regular-history lattice, with its face vector and its 81,574 diamonds; the planarity and
+3-connectivity of the graphs of its facets and vertex figures, and the agreement of their embeddings'
+faces with the lattice's 2-faces; and the labelled incidences of the 49 vertices and 58 facets of the
+trace, from which each step's facets, anchors and forced vertices are read. The rest is geometric:
+Steinitz's theorem for the facets and vertex figures, and, for the non-realizability, the three facts
+used at each step, namely that the supporting hyperplanes of two distinct facets sharing a vertex meet
+in an affine 2-plane, that three distinct vertices in that plane span it, and that a vertex off a facet
+lies strictly off its hyperplane. The first of these is where dimension four enters.
+
+\section{The census of failures and repairs}\label{sec:census}
+This section collects the other tested inputs: further local failures, the lattices that regular
+histories repair, and the corank-four lattices that remain non-polytopal.
+
+\paragraph{Further local failures.}
+The same mechanism occurs for \emph{constructed sphere $7$}, seven rational points on the unit sphere in $\R^3$:
+\[
+ (0,0,1),(1,0,0),(4/5,0,3/5),(0,1,0),(0,3/5,4/5),
+ (-2/3,-2/3,1/3),(-4/9,-4/9,7/9).
+\]
+They are in convex and general affine position, and exact lower-hull, volume and affine-dependence
+checks again leave a three-element interval. This input differs from sphere $7$, the realized model
+below; convex position in space does not prevent the local failure.
+
+Such failures are not rare. Among 4,842,000 seven-point configurations in $[-4,4]^3$ the exact tests
+found 8,531 failures; among the subdivisions of $C(9,4)$, $C(10,4)$ and $C(10,5)$ the dependent-cell
+counts are $1/1,901$, $23/43,395$ and $2/6,265$ (these denominators count subdivisions). These are
+finite surveys, not population frequencies. That recursively regular subdivisions need not be
+regular is known \cite[Proposition 2.7 and Appendix E]{jaume}, as are nonregular triangulations of
+$C(9,4)$ at parameters $1,\ldots,9$ \cite[Lemma 4.9]{cyclicfiber}; these statements do not by
+themselves give the intervals above.
+
+\paragraph{What regular histories repair.}
+The nested triangles and constructed sphere $7$ become graded lattices with vectors
+$(78,126,50)$ and $(114,186,74)$ and 504 and 744 diamonds. Altogether, regular histories give
+all-diamond graded lattices on 32 of the 42 tested failing local inputs. This repairs the tested
+poset defects; it does not by itself realize the repaired lattices.
+
+\paragraph{The repaired lattices of corank three are polytopal.}
+The two small repaired lattices have rank three. Their graphs are planar and 3-connected, and each
+lattice is the face lattice of its graph's embedding, so by Steinitz's theorem \cite{ziegler} each is
+the face lattice of a 3-polytope. Both have exact rational realizations, built from a Tutte embedding
+of the dual graph, a Maxwell--Cremona lift and exact supports. An independent exact enumeration of
+the vertices of each inequality description finds 78 and 114 vertices, every plane a facet, and
+incidences and edges matching the lattices. So regular histories give polytopes on inputs where the
+local definition fails. In neither realization is any of the 33 and 48 quadrilateral facets a
+parallelogram.
+
+The other twenty repaired lattices of corank three are polytopal as well. Eighteen are seven-point
+inputs whose lattices are isomorphic to that of constructed sphere $7$, so its realization,
+relabelled, realizes each. The two Gale inputs, with $f=(194,332,140)$ and $f=(290,508,220)$, have
+their own exact rational realizations, each checked by complete vertex enumeration. With the ten
+lattices of corank four treated below, all 32 repaired lattices are decided: the 22 of corank three
+are face lattices of $3$-polytopes and the 10 of corank four are not.
+
+Neither of the two small lattices has an all-parallelogram realization at all.
+Regard outward facet normals as points of the projective plane. A parallelogram
+facet with cyclic neighbours $A,B,C,D$ puts $A$, the facet and $C$ on one projective
+line, and likewise $B$, the facet and $D$. Facets sharing a vertex have distinct
+normals, at most two facets share a normal (as $\pm n$), the normals at a vertex span
+$\R^3$, and two lines through two distinct points coincide. Branching on which facets
+share a normal up to sign, every branch ends either with three facets sharing a normal or
+with all facets at some vertex on one line: 7 and 9 search nodes for the planar and
+spherical lattices. Every step is elementary and the finite search is exact; as a control, the same
+search refutes none of the 54 three-dimensional lattices with known all-parallelogram witnesses.
+Of the twenty-two polytopal repaired lattices, twenty-one therefore have no all-parallelogram
+realization: the eighteen seven-point lattices through their isomorphism with constructed sphere
+$7$, and the Gale input with $f=(290,508,220)$ by the same search. The Gale input with
+$f=(194,332,140)$ is open: the one surviving branch of the search is equivalent to the real
+feasibility of an explicit system of 239 variables, 119 cubic equalities and 26,496 strict cubic
+inequalities.
+
+\paragraph{The remaining counterexamples.}
+Ten of the 42 inputs still fail: $C(10,4)$; the extended inputs in $\R^3$ at $n=8,9,10$, in $\R^4$
+at $n=9,10$ and in $\R^5$ at $n=10$; and constructed sphere $n$ at $n=8,9,10$. Each has an exact
+three-element interval, a missing join in family-inclusion order (a missing meet in reverse
+inclusion), and a failure of grading; the $C(10,4)$ census has 496 non-diamonds among 7,407,562
+height-two intervals. Five interval certificates were checked independently: $C(10,4)$, constructed
+sphere $8$, and the extensions in dimensions three, four and five at $n=8,9,10$. Not every ten-point
+census is complete, but the standalone intervals suffice. So neither definition is polytopal in
+general.
+
+\paragraph{Agreement on realized comparison models.}
+The exact local--history comparison covers 15 specified configurations: $C(8,4)$; moment
+$n=5,\ldots,9$; sphere and interior $n=5,\ldots,8$; and the perturbed octahedron. Every local family
+there passes even the stronger all-frontiers test. With the convex-polygon argument, this explains
+why the two definitions agree on the realized models; it says nothing about other configurations of
+the same sizes. Unless explicitly identified otherwise, our constructions use the local definition.
+The exceptions are the regular-history realizations of the repaired corank-three lattices above and
+of the corank-four census below, and the $P(3,6)$ model of Section~\ref{sec:grassmannian}, which
+realizes the face-to-face poset D1.
+
+\paragraph{Further corank-four lattices.}
+Nine more of the 42 inputs have repaired corank-four lattices that are not polytopal. Eight are nine
+points on the moment curve in $\R^4$ with parameters symmetric about zero, for example
+$0,\pm2,\pm10,\pm11,\pm17$. Each has exactly the regular subdivisions of $C(9,4)$, as labelled sets,
+so its regular-history lattice is that of $C(9,4)$ and the argument of Section~\ref{sec:localglobal} applies. The ninth is
+$C(10,5)$, at parameters $0,\ldots,9$: the same propagation, from a seed pair of facets through 22
+steps, forces a vertex onto the hyperplane of a facet it does not lie on, and its finite trace is
+checked exactly against the incidence.
+
+Say that a configuration satisfies W if no hyperplane through more than $k$ of its points meets the
+interior of its convex hull; points in general position, such as these ten inputs, satisfy it. A
+census of corank-four configurations with positive excess, built for the companion paper \cite{ccb},
+includes seven points in the plane with three, four or five of them on a line through the interior of
+the hull, so that W fails. For the 29 corank-four configurations of the census in which W fails, 28
+regular-history lattices have exact rational 4-polytope realizations, and the last has a real
+realization given by a certificate, with coordinates known only to within a small ball
+(Appendix~\ref{app:real}). So none of the 29 is non-polytopal, while the 10 obstructed inputs above
+all satisfy W. Whether W separates the two cases in corank four is open.
+
+\section{Structure: cuts, nested sets and flags}\label{sec:structure}
+Building sets and nested sets are used in the sense of De~Concini--Procesi and of
+Feichtner--Kozlov for lattices, and of Postnikov for nestohedra
+\cite{deconcini,feichtner,postnikov}. For a subdivision $S$, let $L_S=[S,\{A\}]$ in the
+regular-coarsening order. The relevant building set is \emph{relative}:
+\[
+ G_S=\{x\in L_S\setminus\{S\}:\text{$x$ has exactly one cell not already in $S$}\}.
+\]
+A nested set contains no antichain of at least two elements whose join belongs to $G_S$.
+Remove the mandatory top to obtain the reduced nested complex, and take reverse inclusion
+for the nonempty faces of its dual object. The tested factorization reads
+\begin{equation}\label{eq:factor}
+ \operatorname{cut}(S)\simeq
+ \prod_{\substack{C\in S\\C\text{ non-simplicial}}}\mathcal M(C)
+ \;\times\;\mathcal N(L_S,G_S)^* .
+\end{equation}
+Here each factor includes its whole face but excludes its artificial empty face; one empty
+face is added to the full product. The map unions the chosen cell families, all cells of $S$,
+the root and the cells of the selected coarsenings. Equality of the image, injectivity and both
+orders were checked, not merely equality of vertex counts. Across moment, sphere and interior
+$n=8$ and the perturbed octahedron, this gives 460 vertex-cut and 2,384 proper-face-cut tests;
+equation~\eqref{eq:factor} is reported at this finite scope only.
+
+Counting absolute non-simplicial cells gives the wrong rule. For the hexagon, consider
+$S=0123/034/045$ and $x=0123/0345$. The interval $[S,x]$ has two elements, but $x$ has two
+non-simplicial cells and the absolute rule omits its atom. Relative to $S$, only $0345$ is new, which
+is why the building set must be relative.
+
+Every complete flag in the tested secondary polytopes builds a maximal nesting. The fibre over a
+maximal nesting, the set of complete flags that build it, is identified with the linear
+extensions of the inclusion tree of its internal cells, the cells that are split, with ancestors
+before descendants. Write $\#C$ for the number of marked points of a cell $C$. With $d=n-k-1$, the
+tested tree has $d$ internal nodes, and the subtree at $C$ has $\#C-k-1$ nodes. Thus the flag
+multiplicity of the nesting is
+\begin{equation}\label{eq:hook}
+ \frac{d!}{\prod_{C\text{ internal}}(\#C-k-1)}.
+\end{equation}
+This is the tree hook-length expression for the identified fibres. The finite comparisons also
+cover $C(6,4)$, $C(7,4)$ and $C(8,4)$; no general flag theorem is inferred.
+
+For moment $n=8$, fibre sizes $1,2,3,6$ occur $672,288,576,144$ times, respectively, giving
+$3,840$ flags over $1,680$ vertices. In the hexagon and the three seven-point models, the degree-four
+vertices are exactly the two-level nestings: there are $12,36,36,44$ for the hexagon, moment,
+sphere and interior configurations. Edge-source cuts are squares. The $C(8,4)$ model has
+72 degree-four and 112 degree-three vertices. Vertex cuts need not have four or more sides:
+the interior $n=7$ model also has one triangular vertex cut.
+
+\paragraph{Combinatorial products and affine products.}
+The factorization is combinatorial, and the exact realizations usually do not make the prescribed
+products affine Cartesian products (Table~\ref{tab:affine}). A prescribed product is a facet whose
+factorization~\eqref{eq:factor} has at least two factors that are not points; in dimension three
+these are the edge cuts and the cuts of square faces whose subdivision has two corank-one cells.
+A realization is \emph{all-affine} if every prescribed product facet is an affine product, that is,
+a Cartesian product of polytopes of its factors, up to translation, with the factor ranks adding
+to the dimension of the facet. Only the prescribed products are required; not every abstract
+product, such as every combinatorial cube, need be a parallelepiped (Section~\ref{sec:grassmannian}).
+In dimension three every abstract product is a quadrilateral, and a realization is
+\emph{all-parallelogram} if every quadrilateral facet is a parallelogram; this makes every abstract
+product affine, so it implies all-affine. All-affine constrains only the prescribed products, which
+can be fewer than the abstract ones: moment $n=7$ has 48 prescribed and 54 abstract products.
+The last row of the table is the four-dimensional D1 model over $P(3,6)$ of
+Section~\ref{sec:grassmannian}, where the factorization holds as a bijection of face posets on only 49
+of the 228 facets; its 39 prescribed products are those among the 49 with at least two non-point
+factors, against 168 abstract products, so all-affine there constrains 39 facets, not 168. Exact certificates show that all products cannot be made affine while each recorded normal
+system is kept. Changing the normals removes the obstruction for the three-dimensional models, the
+octagon and $P(3,6)$ (Section~\ref{sec:realizations}).
+\begin{table}[htbp]\centering
+\begin{tabular}{lrr}\toprule
+Model & Affine/prescribed products & Affine/all abstract products\\\midrule
+Compact hexagon & 4/24 & 4/24\\
+Moment $n=7$ & 12/48 & 12/54\\
+Sphere $n=7$ & 9/48 & 9/54\\
+Interior $n=7$ & 11/54 & 11/61\\
+$C(8,4)$ & 18/82 & 18/98\\
+Moment $n=8$ & 0/558 & 0/600\\
+Compact $P(3,6)$ & 25/39 & 80/168\\\bottomrule
+\end{tabular}
+\caption{Exact affine-product tests, excluding vacuous one-factor products.}\label{tab:affine}
+\end{table}
+If the residue and product rules for canonical forms \cite{positive} hold in the form recalled, then
+on an affine-product facet the residue of the canonical form factors, with compatible orientations;
+combinatorial factorization alone gives no such identification. Numerical density comparisons on
+hexagon squares, two $P(3,6)$ facets and a separately constructed dodecagon prism agree to within
+$4\cdot10^{-12}$; these are numerical evidence only.
+
+\section{The Grassmannian side}\label{sec:grassmannian}
+The positive tropical Grassmannian $\operatorname{Trop}^+\operatorname{Gr}(3,6)$ is a fan with
+vector $(16,66,98,48)$ \cite[Proposition 6.1]{speyer}. Write
+$P(3,6)$ for the four-dimensional polytope whose normal fan it is; its vector is
+$(48,98,66,16)$. The cells of the corresponding subdivisions are positroid polytopes in the
+hypersimplex $\Delta(3,6)=\{x\in[0,1]^6:\sum x_i=3\}$.
+
+Unfiltered recursive positroidal subdivisions give 8,389 families, but the poset is nongraded and
+has height-two intervals with only one middle element, so it is not the face poset of a polytope.
+Splitting one half along a wall shared with the unsplit other half produces the T-junction
+obstruction. Requiring that the final cells be face to face (call this D1) retains 3,937 families,
+with vector $(800,1740,1168,228)$. Requiring every section to be face to face (D2), or every section
+to be regular (D3), gives the same 1,765-family poset in this test; it is nongraded, and 126 of its
+4,864 height-two intervals do not have exactly two middle elements. So stronger compatibility can
+remove necessary faces.
+
+D1 does not recover the point-configuration structure formulas: only 4 of 48 vertex cuts and
+49 of 228 full facet products agree; 101 relative-building intervals and 648 of 800 hook
+formulas fail. Nevertheless, all 1,176 base flags reach the 800 vertices, with fibre sizes
+$1,2,6$ occurring $552,216,32$ times. These differences are combinatorial and persist in every
+realization.
+
+\paragraph{Through $m=2$ T-duality.}
+Under the shift $\hat\pi(i)=\pi(i-1)$ of {\L}ukowski, Parisi and Williams
+\cite[Definition 5.1]{lpw}, a positroid polytope in $\Delta(3,6)$ with decorated permutation $\pi$
+corresponds to the positroid cell of $\hat\pi$, of rank one less, whose image under the data $Z$ is a Grasstope of the amplituhedron $\mathcal A_{6,2,2}(Z)$; the tiles and
+chambers are those of Parisi, Sherman-Bennett and Williams \cite{psbw}. For $Z(t)=(1,t,t^2,t^3)$,
+$t=0,\dots,5$, and for the same matrix with last entry $128$ in place of $125$, all 904 stored
+divisions of the 120 full-dimensional cells of $\Delta(3,6)$ transport to dissections of
+$\mathcal A_{6,2,2}(Z)$. Requiring pieces that meet in codimension one to share a maximal positroid
+boundary then selects exactly the 3,937 of 8,389 families of D1. So D1 is equally the poset of nested
+good dissections of $\mathcal A_{6,2,2}(Z)$ for these data, and the T-junction persists: two exact
+points of the open common facet have $p_{26}=-528$ and $p_{26}=+432$, with $p_{35}=0$ and every other
+twistor nonzero. At $k=1$ the same construction on $\Delta(2,6)$ gives the hexagon's cosmohedron, with
+231 families. The finite classification is exact, and the transport argument specializes the tile
+results of \cite{lpw,psbw}. The condition is sensitive to its setting: on the data-free set $G$
+for $(n,k,m)=(6,2,2)$ of \cite{psbw}, the literal version for whole closures keeps only the root
+family, since every chamber closure contains every coordinate two-plane.
+
+\begin{figure}[htbp]\centering
+\includegraphics[width=\linewidth]{figures/viewer_p36.pdf}
+\caption{Schlegel displays of the chiseled and integer all-affine $P(3,6)$ realizations, using the same labelled base facet. Their exact face vector is (800, 1740, 1168, 228). In the all-affine coordinates, 736 of the 822 quadrilateral two-faces are parallelograms, counted exactly before projection. Perspective projection generally changes parallelism. The base facet has label 44 in the viewer's zero-based facet order.}\label{fig:p36}
+\end{figure}
+
+The compact model is a genuine chiseling of $P(3,6)$ in its base coordinates. Every one of its
+228 normals attains its base minimum exactly on the prescribed face, and every inward depth
+is positive. The 16 base-facet normal directions are retained. Its reduced denominators are at
+most 600, and an affinely equivalent integer presentation has coordinates bounded by 2,988. (An
+earlier large-coordinate realization had an exact rank-32 obstruction to labelled affine
+repositioning in the base cones; the compact construction changes the shape, so the two do not
+conflict.)
+
+The label group is $D_6\times C_2$, of order 24. Only reversal composed with duality acts
+linearly on the fixed base rays, and the compact model realizes this involution. Nothing here
+excludes a different realization with all 24 symmetries.
+
+\section{Existence of convex realizations}\label{sec:existence}
+The five three-dimensional models in the viewer are rational realizations with exact labelled
+vertex--facet incidences. The dimension of the point configuration differs from that of its secondary
+polytope: $C(8,4)$, for instance, has a three-dimensional secondary polytope
+(Figures~\ref{fig:moment}--\ref{fig:cyclic}).
+
+The viewer drawings (Figures~\ref{fig:moment}--\ref{fig:cyclic} and~\ref{fig:hex}) compare exact
+chiseled and all-affine models.
+\begin{figure}[htbp]\centering
+\includegraphics[width=\linewidth]{figures/viewer_moment3_n7.pdf}
+\caption{Moment n = 7 in its chiseled and integer all-affine realizations. The common exact face vector is (120, 198, 80). All 54 quadrilateral facets of the all-affine realization are parallelograms (green), against 12 in the chiseled coordinates. Each panel has its own affine display map, which preserves parallelism but not angles or relative scale.}\label{fig:moment}
+\end{figure}
+\begin{figure}[htbp]\centering
+\includegraphics[width=\linewidth]{figures/viewer_sphere3_n7.pdf}
+\caption{Sphere n = 7 in its chiseled and integer all-affine realizations. The common exact face vector is (120, 198, 80). All 54 quadrilateral facets of the all-affine realization are parallelograms (green), against 9 in the chiseled coordinates. Display maps as in Figure~\ref{fig:moment}.}\label{fig:sphere}
+\end{figure}
+\begin{figure}[htbp]\centering
+\includegraphics[width=\linewidth]{figures/viewer_interior3_n7.pdf}
+\caption{Interior n = 7 in its chiseled and integer all-affine realizations. The common exact face vector is (128, 214, 88). All 61 quadrilateral facets of the all-affine realization are parallelograms (green), against 11 in the chiseled coordinates. Display maps as in Figure~\ref{fig:moment}.}\label{fig:interior}
+\end{figure}
+\begin{figure}[htbp]\centering
+\includegraphics[width=\linewidth]{figures/viewer_cyclic4_n8.pdf}
+\caption{$C(8,4)$ in its chiseled and integer all-affine realizations. The common exact face vector is (184, 312, 130). All 98 quadrilateral facets of the all-affine realization are parallelograms (green), against 18 in the chiseled coordinates. Display maps as in Figure~\ref{fig:moment}.}\label{fig:cyclic}
+\end{figure}
+
+Table~\ref{tab:models} collects the principal exact models. Each is a specified configuration, not
+every point set of the same size, and different coordinate realizations of one labelled type count
+once. The small entries are elementary constructions or exact polygonal face posets.
+\begin{table}[htbp]\centering\small
+\begin{tabular}{ll}\toprule
+Configuration & $f$-vector\\\midrule
+Moment $n=5$ & $(2)$\\
+Moment $n=6$ & $(12,12)$\\
+Hexagon & $(72,114,44)$\\
+Moment $n=7$ & $(120,198,80)$\\
+Sphere $n=7$ & $(120,198,80)$\\
+Interior $n=7$ & $(128,214,88)$\\
+$C(6,4)$ & $(2)$\\
+$C(7,4)$ & $(14,14)$\\
+$C(8,4)$ & $(184,312,130)$\\
+Moment $n=8$ & $(1680,3936,2960,704)$\\
+Sphere $n=8$ & $(1648,3840,2864,672)$\\
+Interior $n=8$ & $(2080,5028,3944,996)$\\
+Octagon & $(6704,18528,18040,7116,902)$\\
+Regular moment $n=9$ & $(30224,92600,103032,48836,8182)$\\
+$P(3,6)$ D1 & $(800,1740,1168,228)$\\\bottomrule
+\end{tabular}
+\caption{Exact finite models. The D1 construction is discussed in
+Section~\ref{sec:grassmannian}.}\label{tab:models}
+\end{table}
+
+\paragraph{Three questions.}
+Existence of a convex realization, realization by a specific rule for the facet normals, and
+realization in which the prescribed product facets are affine products need different evidence, and
+this section and the next two keep them apart. Existence is shown by exact rational witnesses: the
+models of Table~\ref{tab:models}; the repaired lattices of corank three (Section~\ref{sec:census});
+the compact $P(3,6)$ model (Section~\ref{sec:grassmannian}); the strict polar-square witnesses with
+eight and nine points (Section~\ref{sec:rule}); and the all-affine witnesses of
+Section~\ref{sec:realizations}. Section~\ref{sec:rule} treats one specific normal rule, and
+Section~\ref{sec:realizations} the prescribed affine products.
+\paragraph{Counts at nine points.}
+The regular moment $n=9$ count is 30,224, obtained by both direct recursion and nested-set
+summation. There are 972 triangulations, 971 regular, and secondary vector
+$(971,2792,2914,1298,207)$. The counts $2,12,120,1680$ for $n=5,\dots,8$ equal $(2m)!/m!$ with
+$m=n-4$, the vertex counts of Kapranov's permutoassociahedra \cite{kapranov}; that pattern would give
+30,240 and fails here. We do not know a bijection assigning the difference 16 to the nonregular
+triangulation. Allowing all subdivisions gives 30,176 maxima: 80 formerly maximal regular families
+extend, while 32 new maxima appear, so $30224-80+32=30176$; for $n=5,6,7,8$ both counts are
+$2,12,120,1680$. The exact moment $n=9$ polytope realizes the regular poset, not this enlarged one.
+The sphere and interior configurations with nine points give 28,736 and 42,256 regular maxima.
+
+\section{Realization by a normal rule}\label{sec:rule}
+This section asks when one specific linear rule for the facet normals, the polar-square rule,
+realizes a lattice, and records restricted constructions that fail.
+\paragraph{The conditional construction.}
+At a codimension-three face on exactly four facets, the dual two-face is a quadrilateral.
+With the origin in the interior, write the facet inequalities in the normalized outward form
+$N_f\cdot x\leq1$; this convention is used for the polar-square rule throughout. In the
+quadrilateral's cyclic order impose
+\begin{equation}\label{eq:square}
+ N_a+N_c=N_b+N_d.
+\end{equation}
+This equal-coefficient condition is an ansatz, not an identity that every realization satisfies. It
+is linear and homogeneous, so it holds for the outward normals exactly when it holds for the inward
+ones, but it is not invariant under rescaling single rows, so it constrains the normalized normals.
+Let $C$ be the matrix of all such relations and let the columns of $K$ be a basis of its rational
+kernel. Each relation has coefficient sum zero, so the constant vector lies in the kernel.
+
+\begin{candidate}[Incidence recovery under rank hypotheses] % Proof candidate 8.1, PDF page 16
+
+If every intended vertex restriction $K_I$ has rank $d$, and $N=KU$ has rank $d$ on the same
+restriction, then $N_Ix=\boldsymbol1$ has a unique solution. All its intended incidences hold.
+\end{candidate}
+\begin{proof}[Proof candidate]
+The columns of $N_I$ lie in the column space of $K_I$ and have the same dimension, hence the
+spaces coincide. The restriction of the constant vector lies in this space, giving consistency.
+The $d$ columns of $N_I$ are independent, giving uniqueness. Rational $U$ gives rational vertices.
+\end{proof}
+Strict non-incident slacks, boundedness and the whole face lattice still have to be checked, so this
+is not an existence theorem. The strict normalized rule succeeds for the three $n=8$ configurations,
+the octagon, and the specified moment, sphere and interior configurations with nine points.
+For moment $n=8$, the $1,440\times704$ relation matrix has rank 576 and kernel dimension 128.
+For moment $n=9$ the kernel basis $K$ is $8,182\times326$. A rational $326\times5$ matrix $U$
+on the grid $10^{-12}$ gives normals $N=KU$, and the witness is $\{x:N_f\cdot x\leq1\}$;
+in inward form, $-N_f\cdot x\geq-1$ with every support $-1$. All 44,208 relations hold
+exactly; each of the 30,224 vertices is the unique solution of its incidence system, with
+246,992 tight incidences in all; and all 247,045,776 non-incident slacks are positive. Here the
+slack of facet $f$ at vertex $v$ is $1-N_f\cdot x_v$, in this normalization with every support equal
+to one, and its exact minimum over the non-incident pairs of this witness is a rational number of
+about $8.0214\cdot10^{-5}$. The bounded hull has exactly these vertices.
+
+An earlier moment $n=9$ construction imposed the relations on complete rows $(N_f,h_f)$ of
+inequalities $N_f\cdot x\leq h_f$, with variable supports. None of its 44,208 identities survives
+the normalization $h_f=1$, and bounded strict searches started near it stalled; those were optimizer
+stalls, not obstructions. Floating-point screens found no local obstruction either: no non-incident
+slack is fixed by $K$ alone, and the vertex-local Farkas programs are infeasible at every vertex.
+The searches show that the feasible region is thin. Measured in floating point on a realization of
+the earlier, variable-support kind, an intermediate point of the search with slacks
+$h_f-N_f\cdot x_v$, 3,697 vertices have a non-incident slack below
+$3\cdot10^{-5}$. This measurement concerns that earlier realization, not the strict witness above,
+whose smallest slack is larger. The screens and this measurement are evidence only.
+
+\paragraph{Strict-rule realizations at nine points.}
+For the sphere and interior configurations the full lattices have vectors
+$(28736,87216,95808,44588,7262)$ and $(42256,134528,157160,79436,14550)$, and all their height-two
+intervals are diamonds. The square-relation matrices have 38,472 and 82,224 rows, ranks 6,936 and
+14,224, kernel dimension 326 in each case, and local rank 5 at every vertex. Both configurations
+have exact rational strict-rule realizations: a $326\times5$ matrix $U$ on the grid $10^{-12}$ gives
+$N=KU$ with every outward support 1, and all square relations hold exactly. The sphere realization
+has 228,256 tight incidences and 208,452,576 strictly positive non-incident slacks; the interior
+realization has 383,296 and 614,441,504. The exact minimum slacks are approximately
+$9.33607749816\cdot10^{-7}$ and $2.17345813987\cdot10^{-8}$, and exact hull enumeration establishes
+boundedness and equality with the intended vertex sets. So both are five-dimensional polytopes.
+(Two particular rounded projections of normalized GKZ-derived normals have exact negative slacks;
+those failures exclude only those candidates.)
+
+\paragraph{The rule on the $C(9,4)$ lattice.}
+The strict equal-support polar-square rule already fails on the $C(9,4)$ history lattice of
+Theorem~\ref{thm:A}, for a simpler reason than the theorem: twelve signed genuine square relations sum to $e_{178}-e_{198}$, forcing
+two facet normals to be equal although vertex 1408 lies on only one of the two facets, and equal
+supports would then give a forbidden zero slack.
+
+\paragraph{Flags, deformations and earlier obstructions.}
+Several exact simple flag models are useful intermediates (Table~\ref{tab:flags}); flattening
+selected edges gives the intended non-simple models when the normals are compatible. Earlier
+moment $n=8$ failures are explained in this restricted sense: 1,440 edges must lie on four facets,
+while the baseline normals violate 338 necessary rank conditions. The 31 degeneration certificates
+and four direct systems apply only to their tested normals. Literal wall-coordinate pullbacks lose
+dimension at three moment $n=7$ and 49 moment $n=8$ cones, and a tested global placement at $n=8$
+fails the fan intersection axiom.
+
+\begin{table}[htbp]\centering\small
+\begin{tabular}{ll}\toprule
+Simple intermediary & $f$-vector\\\midrule
+Hexagon flag truncation & $(84,126,44)$\\
+Moment $n=7$ flag truncation & $(156,234,80)$\\
+$C(8,4)$ flag truncation & $(256,384,130)$\\
+Moment $n=8$ flag truncation & $(3840,7680,4544,704)$\\
+Sphere $n=8$ flag truncation & $(3648,7296,4320,672)$\\
+Interior $n=8$ flag truncation & $(5520,11040,6516,996)$\\
+$P(3,6)$ flag truncation & $(1176,2352,1404,228)$\\
+Sphere $n=7$ simple flag seed & $(156,234,80)$\\
+Interior $n=7$ simple flag seed & $(172,258,88)$\\\bottomrule
+\end{tabular}
+\caption{Exact finite intermediary models.}\label{tab:flags}
+\end{table}
+In 33 tested Minkowski-sum constructions, direct sum fans fail the required coarsening, and a
+93-summand certificate excludes the specified secondary-sum library (only that library) at cone 566
+of moment $n=8$. Structured sum rays followed by flag flattening succeed for the hexagon, moment $n=7$
+and $C(8,4)$. A local moment $n=8$ construction at vertex 60 has normals forming a cone over a cube
+and octahedral vertex figure $(6,12,8)$, and its capped model has vector $(7,18,20,9)$; this is a
+local certificate, not a gluing argument.
+
+\paragraph{The Backman--Castillo example.}
+Theorem 5.17 of Backman--Castillo concerns a simple seed and its specified truncation basis
+\cite{backman}, and we keep that hypothesis. Our finite check of their printed Section 8.4
+expression gives $(64,104,42)$ at both $\delta=1/4$ and $1/2$. Exchanging only the facet groups gives
+the cosmohedron: the coefficient $-1/(2\delta)$ belongs to the six pentagons $\{0,1,2,3,7,8\}$, and
+$-3/(4\delta)$ to the three squares $\{4,5,6\}$.
+Writing $T_A^\delta$ for central shallow truncation of Loday's associahedron $L$
+\cite{loday} at
+$F_A=\bigcap_{i\in A}F_i$, and $h$ for minimum support functions, the checked expression is
+\begin{align*}
+h_C={}&h_L-\frac1{2\delta}\sum_{i\in\{0,1,2,3,7,8\}}h_{T_i^\delta}
+-\frac3{4\delta}\sum_{i\in\{4,5,6\}}h_{T_i^\delta}\\
+&+\frac1{4\delta}\sum_{A\in E_1}h_{T_A^\delta}
++\frac1{2\delta}\sum_{A\in E_2}h_{T_A^\delta}
+-\frac1{4\delta}\sum_{A\in V}h_{T_A^\delta},
+\end{align*}
+where concatenation abbreviates unordered index sets,
+\begin{align*}
+E_1&=\{07,03,02,27,17,13,18,38,28\},\\
+E_2&=\{04,47,34,06,26,36,14,57,15,25,58,68\},\\
+V&=\{047,034,026,036,147,134,157,257,158,258,268,368\}.
+\end{align*}
+The facet labels are those of $\sum_{i=1}^4x_i=10$, with inequalities
+$x_1,x_2,x_3,x_4\geq1$ (labels 0--3),
+$x_1+x_2,x_2+x_3,x_3+x_4\geq3$ (4--6), and
+$x_1+x_2+x_3,x_2+x_3+x_4\geq6$ (7--8).
+The other terms of their expression are unchanged. A signed support-function identity is read by
+moving negative terms across the equality, not by reflecting polytopes. With the two facet groups
+exchanged, all 84 flag-cone support functions agree with the source realization and the vector is
+$(72,114,44)$, at $\delta=1/4$ and $1/2$. In our reading the printed identity has the two groups
+interchanged; this concerns the printed example only, not the theorems of \cite{backman}.
+
+The two hexagon models use width-normalized sums of base rays. All 44 directions agree with
+these sums, but only 12 agree with primitive sums. In the resulting fixed-generator basis the
+supports have exact coefficients and twelve collapse equations $\lambda_v+\lambda_e=0$;
+the signs at two vertices differ between the models. Beyond simple bases, the original
+libraries fail over the $3,3,5,8$ non-simple base vertices of moment $n=7$, sphere $n=7$,
+interior $n=7$ and $C(8,4)$, even with translations. Nearby simple flag seeds express the known
+targets, but this reformulation produces no new realization.
+
+\section{Realizations with prescribed affine products}\label{sec:realizations}
+This section asks for realizations in which every prescribed product facet
+(Section~\ref{sec:structure}) is an affine product.
+\paragraph{All-affine realizations.}
+In three dimensions a combinatorial product facet is a quadrilateral, and it is an affine product
+exactly when it is a parallelogram. The published hexagon realizations are not all-affine. At
+parameters matched by an exact affine map, the coordinates of \cite{cosmo} and of
+\cite{combinatorics} have the labelled lattice $(72,114,44)$ and exactly 10 parallelograms among
+their 24 quadrilaterals; the latter has the same count at $\epsilon=1/4$. In that normal fan
+fourteen quadrilaterals have a non-parallel pair of opposite edge directions. Edge directions
+depend on the normals alone, so no choice of supports preserving the lattice repairs them. This
+agrees with Proposition 5.3 of \cite{combinatorics}, which states that the factorization does not
+hold geometrically. These coordinates use the augmented height $10$ of that source's Section 4.1;
+with nine unit weights, the first display of its Theorem 4.13 gives $(56,89,35)$ instead. This is
+our reading of the conventions, not a correction attributed to the authors.
+
+Moving the normals removes the obstruction. Let $s$ be a planar quadrilateral facet with
+neighbouring facets $g_0,g_1,g_2,g_3$ across successive edges. The edge across $g_i$ has
+direction $n_s\times n_{g_i}$, so $s$ is a parallelogram if and only if
+\begin{equation}\label{eq:zone}
+ \det(n_s,n_{g_0},n_{g_2})=\det(n_s,n_{g_1},n_{g_3})=0.
+\end{equation}
+Read projectively, the normals must satisfy collinearity conditions. Merging conditions that share
+two points gives zone lines: 36 for the hexagon, 54 for moment $n=7$. Placing normals one at a
+time, each free, on one zone line, or at the intersection of two, makes every
+condition~\eqref{eq:zone} hold exactly in rational arithmetic. Supports and vertices then solve a
+linear system over $\mathbb Q$, and a linear program inside its null space chooses positive
+slacks. This construction is deterministic but not canonical.
+
+The result is an exact rational realization of each of the five three-dimensional lattices in which
+every quadrilateral is a parallelogram: 24, 54, 54, 61 and 98 of them, which are all the abstract
+products counted in Table~\ref{tab:affine}, including six moment $n=7$ squares beyond the 48
+prescribed products. Exact checks give planar facets with every other vertex strictly on one side,
+the labelled incidence, and every edge on exactly two facets. These witnesses have large rational
+coordinates; integer ones follow below. Independently, for each lattice the determinant equations
+have a real-algebraic all-parallelogram root, isolated by an exact rational contraction certificate
+in a box of radius $10^{-8}$ (a contraction self-map of a nonempty closed box has a unique fixed
+point). Under the product rule recalled in Section~\ref{sec:structure}, the residue of the canonical
+form factorizes on every product facet of these realizations.
+
+\paragraph{Chiseled 3-polytopes in general affine position.}
+The three-dimensional models share one description. Let $A$ be $k+4$ points spanning $\R^k$ in
+general affine position, and suppose that its whole recursive-family poset is the face poset of a
+3-polytope; this does not follow from $n-k-1=3$. General affine position allows interior points, and
+then the unary divisions of Section~\ref{sec:definitions} occur. Every proper regular subdivision
+gives a facet. Refining nonsimplicial cells one at a time gives chains of
+families, and a chain of nonempty faces of a 3-polytope has at most three strict steps. So a
+proper subdivision has all cells simplicial, one corank-one cell, one corank-two cell, or two
+corank-one cells. A face of the secondary polytope whose subdivision has two corank-one cells is a
+square, a product of two segments; call it marked. The
+chiseled polytope is then the flag truncation of the secondary polytope with, for each marked
+face $f$ and vertex $v$ of $f$, the edge between the two flags through $v$ and $f$ contracted.
+Indeed, its facets are the families consisting of $A$ and the cells of one proper subdivision $S$,
+the cut of the face $S$ of the secondary polytope. Its vertices are the maximal families, and by
+the classification above these are built along the complete flags $(v,e,f)$ of the secondary
+polytope, refining one cell at each step. For a marked square $f$ the two flags $(v,e_1,f)$ and
+$(v,e_2,f)$ refine its two corank-one cells in opposite orders and produce the same family, since
+the order of refinement is not recorded; this gives one vertex for each such pair $(v,f)$. A vertex
+lies on the cut of $S$ exactly when its family contains the cells of $S$. A 3-polytope's face
+lattice is determined by its vertex--facet incidences, so the face lattice is that of the
+contracted flag truncation.
+
+Three planar configurations with interior points, the pentagon with one interior point, the
+quadrilateral with two and the triangle with three, test this beyond the five models:
+\[
+\begin{array}{l}
+(0,0),(8,0),(11,7),(5,12),(-3,6),(4,5);\\
+(0,0),(13,0),(12,11),(0,9),(3,2),(7,5);\\
+(0,0),(20,0),(0,20),(2,3),(7,4),(4,11).
+\end{array}
+\]
+Their exact recursive-family posets have $f=(80,130,52)$, $(72,114,44)$ and $(80,130,52)$, over
+secondary polytopes $(16,25,11)$, $(14,21,9)$ and $(16,25,11)$. Each graph is planar and
+3-connected and its face cycles give the whole face order, so each poset is polytopal by
+Steinitz's theorem \cite[Chapter 4]{ziegler}. The labelled contraction description holds exactly on
+these and on the five models. The polytope hypothesis cannot be dropped: the configuration
+$(0,0),(0,4),(4,0),(1,1),(1,2),(2,1)$ has corank three, but heights $(1,1,1,-1,-1,-1)$ give the
+subdivision $1245/0235/345/0134$ with three quadrilateral cells, and refining them one at a time
+gives a chain of four strict steps. Its recursive-family poset has 269 families, 80 maximal ones
+and 50 facets, with maximal chains of lengths 3 and 4, so it is not a 3-polytope; its secondary
+polytope is $(10,24,16)$. It lies outside the hypothesis rather than refuting the description.
+
+\paragraph{Integer all-affine realizations.}
+All eight original three-dimensional models have exact integer all-affine realizations.
+The maximum absolute vertex coordinates are $10,32,73,188,134$ for the hexagon, moment, sphere
+and interior $n=7$, and $C(8,4)$; they are $13,22,45$ for the pentagon with one interior point,
+quadrilateral with two, and triangle with three. So the hexagon's 72 vertices lie in
+$[-10,10]^3$, and every model needs at most three decimal digits. Independent vertex and plane checks
+confirm the incidences, strict sides and parallelograms. The procedure chooses small Gale data and
+integer edge lengths; the bounds are neither uniform nor optimal. Figure~\ref{fig:hex} compares the
+chiseled and integer all-affine hexagons with the hyperbolic display of the companion paper
+\cite{ccb}. The integer coordinates of the five main models are among the viewer's data.
+
+\begin{figure}[htbp]\centering
+\includegraphics[width=\linewidth]{figures/viewer_hexagon.pdf}
+\caption{The hexagon in its chiseled, integer all-affine and hyperbolic realizations, with the same labelled face vector (72, 114, 44). In the all-affine panel all 24 quadrilateral facets are parallelograms (green); the chiseled coordinates have 4. Each Euclidean panel uses its own affine display map. The Klein-ball picture uses numerical coordinates and shows the prescribed edge angles of the companion paper \cite{ccb}.}\label{fig:hex}
+\end{figure}
+
+\paragraph{All-parallelogram criterion and construction from the cut structure.}
+The criterion is formulated for a chiseled $3$-polytope in the setting described above:
+$k+4$ points in general affine position whose whole recursive-family
+poset is the face poset of a $3$-polytope $Q$. There the facets of $Q$ are the cuts $A_v$, $B_e$
+and $C_f$ of the vertices, edges and $2$-faces of the secondary polytope $P$, and a face of $P$ is
+marked when its subdivision has two corank-one cells; it is then a square. Every edge cut is a
+quadrilateral. The cut of an unmarked face with $m$ edges is a $2m$-gon, and that of a marked
+square a quadrilateral. A vertex $v$ of $P$ of degree $r$ lying on $s$ marked faces has type
+$(r,s)$, and $A_v$ is a $(2r-s)$-gon. So the quadrilateral facets are the edge cuts, the cuts of
+marked faces, and the vertex cuts of types $(3,2)$ and $(4,4)$. Write $n_f$,
+$a_v$ and $b_e$ for outward normals, read as points of the projective plane.
+\begin{candidate}[All-parallelogram criterion] % Proof candidate 9.1, PDF page 20
+\label{prop:criterion}
+A realization of $Q$ is all-parallelogram if and only if its normals satisfy:
+(B) for every edge $e=vw$ of $P$ between faces $f$ and $g$, $b_e$ lies on the line through $n_f$
+and $n_g$ and on the line through $a_v$ and $a_w$;
+(P) every marked square $f$ of $P$, with faces $g_1,g_3$ and $g_2,g_4$ across opposite edges, has
+$n_f,n_{g_1},n_{g_3}$ collinear and $n_f,n_{g_2},n_{g_4}$ collinear;
+(V) at a vertex $v$ of type $(3,2)$, with unmarked face $f$ and neighbours $w_1,w_2,w_3$ along the
+edges $e_1=f\cap f_{12}$, $e_2=f_{12}\cap f_{23}$, $e_3=f_{23}\cap f$ ($f_{12}$, $f_{23}$ the marked
+faces), $a_v,a_{w_1},a_{w_3}$ are collinear and $a_v,a_{w_2},n_f$ are collinear; at a vertex of type
+$(4,4)$ the two pairs of opposite neighbours give two such collinearities.
+\end{candidate}
+\begin{proof}[Proof candidate]
+By \eqref{eq:zone} the condition is a list of collinearities among each quadrilateral's normal and
+its pairs of opposite neighbours. For $B_e$ these are (B). For the other quadrilaterals, (B) and
+the distinctness of facet normals give $\operatorname{line}(n_f,b_{e_i})=\operatorname{line}(n_f,n_{g_i})$
+and $\operatorname{line}(a_v,b_{e_i})=\operatorname{line}(a_v,a_{w_i})$, which turn their conditions into
+(P) and (V).
+\end{proof}
+The edge-cut normals are then forced, $b_e$ being the intersection of the two lines in (B).
+Condition (P) holds exactly for the facet normals of the secondary polytope in the
+coordinates of Gelfand, Kapranov and Zelevinsky: a marked face is then the Minkowski sum of the
+secondary segments of its two circuit cells, by the face description recalled from \cite{gkz},
+and so a parallelogram with rational vertices. With the normals fixed, the incidences
+are linear equations and the other slacks strict linear inequalities in the vertices and
+supports; the solutions form a relatively open cone in a rational subspace, so rational normals
+that admit a realization admit a rational one.
+
+A procedure starting from the face lattice alone found exact rational all-parallelogram realizations
+of the original eight named models: the five main examples, with $24,54,54,61,98$ parallelograms,
+and the three planar configurations with interior points described above, with
+$35,24,34$. It recovers the cuts and marked faces by an integer program, constructs a base
+realization, places normals satisfying the collinearities, and solves for supports and vertices.
+Numerical guidance is followed by exact rational ruler constructions and exact incidence checks.
+The same constructor succeeds on all 46 further selected lattices, for 54 named models in 52
+isomorphism classes; the last 27 of these start from exact GKZ base vertices (a numerical
+initialization had failed on one lattice), ten come from eight-point configurations in $\R^4$, and
+all 2,231 of their quadrilaterals are parallelograms. Independent plane checks rebuild every vertex,
+verify all incidences and strict non-incidences, and check two facets per edge and Euler's relation.
+This completes the selected set, not a classification.
+
+The normal choice must meet three positivity requirements in addition to the collinearities:
+each $a_v$ lies inside its base normal cone (POS1), each $b_e$ lies in the open arc between the
+two incident face normals (POS2), and at every contracted marked corner $a_v$ and $n_f$ lie on
+opposite sides of the line through the two edge-cut normals (POS3), which is corner-cone
+convexity. Full positivity is nevertheless not sufficient: two normal choices
+satisfying every collinearity and all three conditions have infeasible position systems
+(below). When the chosen normals form a complete fan with the prescribed cones, the position
+system is feasible exactly when positive weights $\lambda_{fg}=\lambda_{gf}$ on the edges satisfy
+$\sum_g\lambda_{fg}\,(n_f\times n_g)=0$ around every facet $f$. This is the standard criterion for
+such a fan to carry a strictly convex piecewise-linear function, written on the edges: the weight
+of an edge is its length divided by $|n_f\times n_g|$. So the question concerns the normals alone,
+and a choice of normals that works globally remains open.
+
+For $k\le2$ existence holds nevertheless, by arguments that bypass a global choice of normals.
+All configurations of five distinct points on a line ($k=1$) have the same
+recursive-family poset: for any spacing, every marked subdivision of every subset is regular,
+each interior point being a strict breakpoint, a marked point on its lower edge, or unused. One
+rational witness with face vector $(44,68,26)$ and thirteen parallelograms realizes it. For six
+points in the plane ($k=2$) in the setting of Proof candidate~\ref{prop:criterion}, two cases arise. If at most
+two points are interior, a positive stress on the forest of interior vertices lifts every
+geometric marked subdivision of every subset, so all are regular and the order type decides the
+poset; the ten order types with four, five or six hull vertices each have an exact witness. If
+the hull is a triangle, the twenty triple signs and the fifteen pair-line concurrence signs
+decide the regular subdivision data. A projective normalization and an exact cover of the
+remaining parameter plane, certified by factorization and Sturm sequences, give 46 sign classes,
+each with an exact witness, and the polytope hypothesis excludes the degenerate concurrences that
+would change the data. For $k=3$ and $k=4$ we exhaust the drawings, subject to the reduction below. The Gale dual of
+$k+4$ points in general affine position is a set of $k+4$ totally cyclic rays of rank three; its
+triple signs, with the concurrence signs that matter, form a drawing, and equal labelled drawings
+give the same recursive-family poset. This reduction rests on five premises whose arguments are not
+written out here: the identification of Gale and secondary walls, contraction to proper affine
+subsets, the exclusion of relevant zeros, density away from irrelevant ones, and complete-flag
+chiseling. Every drawing in the setting of Proof candidate~\ref{prop:criterion} occurs among candidates
+listed from its chirotope. For $k=3$, all 340
+candidates on 246 chirotopes are decided: 334 are realized by exact rational points and six are
+excluded, and each of the 69 lattice classes has an exact all-parallelogram witness. For $k=4$, all
+60,122 candidates on 11,174 chirotopes are decided: 57,521 are realized and 2,601 excluded (2,032 by
+restriction and 569 by product certificates), and each of the 18,231 lattice classes has an exact
+all-parallelogram witness. So, granting those premises, every chiseled 3-polytope with $k\le4$ in the
+setting of Proof candidate~\ref{prop:criterion} has an all-parallelogram realization; for $k\ge5$ the
+question is open. At $k=5$, a census of nine-point inputs and
+a seeded sample of 1,285 of its candidate drawings decide 945: 678 are realized with all
+parallelograms, and 267 are excluded because no configuration realizes them. None is a
+counterexample; this is partial evidence, and exhaustion at $k=5$ is out of reach.
+
+Random censuses give further evidence. Of 4,840 rational configurations of six points in $\R^2$,
+seven in $\R^3$ and eight in $\R^4$, 4,303 are chiseled, in 370 lattice isomorphism classes (319
+beyond the earlier selection). Every one of the 370 classes has an exact rational all-parallelogram
+realization, 41,940 parallelogram facets in all, and the refutation search of
+Section~\ref{sec:census} refutes none of them. An adversarial census of 1,334 draws, including
+nine points in $\R^5$, ten in $\R^6$, and near-degenerate and clustered inputs, gave 869 more classes
+(803 of them new), each with an exact all-parallelogram realization. In all, 1,174 lattice classes
+are realized and none is refuted.
+
+One rule for the vertex normals works on all of them. Place the base in the rational frame of the
+construction: the last three GKZ coordinates, whitened by their covariance and rounded to
+denominator $10^8$. With $c_f$ the primitive integer outward normal of a base face $f$ in that
+frame, put $M=10^6\max_f\lceil|c_f|\rceil$ and let $k_f$ be the nearest integer
+to $M/|c_f|$. Take $a_v$ along $\sum_{f\ni v}k_fc_f$, which approximates the sum of the unit normals
+of the faces at $v$, except where the facet of $v$ is a quadrilateral; there, and for the edge
+normals, the ruler construction above decides. This gives exact all-parallelogram realizations of all
+1,174 classes, and an independent check confirms the coverage, every realization and the rule. The
+rule depends on the input, not only on the class, and it is finite evidence only.
+For the eight points $0,e_1,e_2,e_3,e_4$, $(6/349,300/349,6/349,61/698)$,
+$(8/375,52/75,7/125,49/375)$ and $(11/56,4/7,3/70,47/280)$ in $\R^4$, whose lattice is the first of
+the positivity examples below, the rule gives normals satisfying all 298 collinearities, (POS1),
+and (POS3) at all 124 marked corners, but (POS2) fails at one edge facet. An exact certificate
+supported on that facet, with two positive terms, shows that no positive edge weights satisfy the
+equilibrium criterion above. Exact rational inequalities extend the failure to every precision
+$p\geq10^6$ and to the unrounded rule $a_v\propto\sum_{f\ni v}n_f/\sqrt{n_f^{\mathsf T}Gn_f}$, with $G$
+the covariance of the base vertices. The failure belongs to the
+frame, not to the input: in the raw frame of the last three GKZ coordinates, without whitening, the
+same rule realizes these eight points, with every incidence exact, every non-incidence strict and all
+149 quadrilateral facets parallelograms. Applying the rule in the conditioned frame and, where that
+fails, in the raw frame therefore realizes all 1,293 census inputs and this one, so this is not a
+counterexample. Nor is the two-frame rule universal: for an explicit input of
+seven points in $\R^3$, with lattice $f=(128,214,88)$, (POS2) fails in both frames at every
+precision $p\geq10^6$, with exact certificates, although other normals realize the same lattice.
+
+The two positivity examples are exact. On the chiseled lattices with $f=(236,416,182)$ and
+$f=(244,432,190)$, rational normal choices satisfy all 298 and 300 collinearities and the three
+positivity conditions, yet Farkas identities, combining 6 strict and 74 incidence terms and
+5 strict and 84 incidence terms, show that no positions realize them. Both lattices have
+all-parallelogram realizations with other normals, so these are not counterexamples; they show that
+the normal choice must do more than satisfy positivity.
+
+The distinction matters even when the base is fixed. For one selected eight-point input in
+$\R^4$, rational normals satisfy all 206 collinearities and (POS1)--(POS2), but violate (POS3)
+at one marked corner. An exact positive dependence of one facet normal on three others makes
+their position system infeasible: a common vertex forces the same dependence of the supports,
+whereas a second vertex would have to be on the dependent facet and strictly inside at least
+one of the others. Taking the positive sum contradicts that incidence. The same lattice has an
+exact all-parallelogram witness with different normals, so this excludes the fixed choice only.
+
+\paragraph{An integer all-affine octagon.}
+The five-dimensional octagon cosmohedron has an exact rational realization with all 762 of its
+prescribed nontrivial product facets affine, among 902 facets in total. Reconstructing its 6,704
+vertices from the facet planes gives 41,872 exact incidences and 6,005,136 strictly positive
+nonincident slacks. On every product facet the labels give the full grid, the edge graph is the
+Cartesian product of the factor graphs, the vertices satisfy exact factor additivity, and the
+factor affine ranks sum to four. The strict polar-square realization makes none of the 762 affine;
+the new realization changes the normals. This exact octagon result is independent of the
+every-polygon construction below. An integer version has the same labelled lattice and all 762
+affine products, with all 33,520 vertex coordinates integral and of absolute value at most 1,560;
+the maximum absolute normal entry is 70 and the maximum absolute support 198,871 in the primitive
+integer plane normalization. The bound 1,560 is attained; no optimal height or bound for growing
+polygon size is claimed. On four facets of the earlier rational witness, of factor dimensions $1+3$,
+$2+2$, $1+1+1+1$ and $1+1+2$, 48 numerical canonical-density comparisons have relative error at most
+$7.1\cdot10^{-11}$, while a trapezoid comparison differs by about $5\%$. These are numerical evidence;
+the exact affine products support the conditional residue factorization of
+Section~\ref{sec:structure} independently of them.
+
+\paragraph{An all-affine nonagon.}
+The nonagon cosmohedron has an exact rational realization in dimension six, with
+\[
+ f=(78408,262728,332664,194616,50550,4278).
+\]
+All 3,840 prescribed nontrivial product facets, in 23 types, are affine products.
+An independent check solves all 78,408 vertices exactly, verifies 647,208 tight
+incidences and decides all 334,782,216 non-incident slacks as strictly positive, using a rigorous
+floating-point error bound with exact fallback (never needed here). On every product facet the
+labels fill the entire Cartesian grid, the edge
+graph is the Cartesian product of the factor graphs, the coordinates are exactly additive,
+and the factor ranks sum to five.
+
+The explicit recipe starts from doubled-area GKZ coordinates of the parabola points
+$p_i=(i,i^2)$, $0\leq i\leq8$. It uses the tangent metric $K_{ij}=-\lvert i-j\rvert$, which is
+positive on the relevant subspace (from here on $K$ denotes this metric, not the kernel basis of the
+polar-square rule), and span normals from the whole circumcentre to the
+circumcentres of dissection faces. For a dissection $F$, the support on its unscaled
+span ray is
+\[
+ h_F=T^9-\sum_{C\in F}T^{\#C},\qquad T=100>1419/32.
+\]
+Here $1419/32$ is an exact sufficient wall bound, not an optimal parameter. Rescaling a
+normal requires the same rescaling of its support. The recipe uses no search.
+
+\paragraph{Every polygon.}
+The construction extends to every polygon size $n\geq4$, with increasing rational parabola
+parameters and a sufficiently large rational $T$ depending on the polygon: the result is a rational
+$(n-3)$-dimensional cosmohedron with every prescribed facet product affine. This concerns a chosen
+parabola realization, not arbitrary coordinates of a convex polygon; the triangle is a point. The
+parameter cannot be fixed: for the cell family $(0,1,2,3,N)$, $T=100$ first gives a negative bend at
+$N=19$, inside a 20-gon (the first failure in that family, not necessarily over all walls).
+
+The argument, a proof candidate, is given in full in
+Appendix~\ref{every-polygon-affine-products-a-proof-candidate}, which opens with its outline. In
+brief: the metric $K_{ij}=-\lvert t_i-t_j\rvert$ is positive on zero-sum vectors, and the tangent
+spaces of the cells of a dissection are orthogonal for it; the vectors attached to the splits of a
+maximal binary hierarchy form an orthogonal basis, which gives an explicit vertex for each hierarchy;
+the split coefficients are positive for $T>2$, and every wall polynomial has positive leading
+coefficient, so a sufficiently large $T$ makes the support function strictly convex with the hierarchy
+cones as its maximal linearity cones; and on each facet the contributions of its cells and of its
+frontier lie in orthogonal direction spaces, which makes the facet an affine Cartesian product.
+The full argument, as six lemmas with explicit centre formulas, the wall coefficients and an
+explicit sufficient $T$, is in Appendix~\ref{every-polygon-affine-products-a-proof-candidate}. The
+written version recalls three facts: triangulations of a polygon are connected by flips, the
+associahedron is simple, and the polygon cosmohedron theorem \cite{combinatorics} identifies the
+full face lattice from the vertex--facet incidence. All six lemmas are also checked in Lean for every
+polygon size, with flip connectivity and the simplicity and tangent cones of the associahedron
+proved there rather than recalled (Section~\ref{sec:computations}); the Lean statements were matched
+to the written lemmas by reading, and calling the polytope the cosmohedron still uses the theorem of
+\cite{combinatorics}. The exact nonagon check and finite cosphericity tests for $n=6,\ldots,10$ are
+independent of the general argument.
+
+\paragraph{Precedents for geometric factorization.}
+For equally spaced parameters the cosphericity step is classical. Ceballos--Ziegler
+\cite[Theorem 3.1]{ceballosziegler} attribute the parabola case to Reiner--Ziegler
+\cite{reinerziegler}. Their cumulative coordinates have Gram matrix $G_{ij}=\min(i,j)$.
+On zero-sum vectors, $K$ for $t_i=a+hi$, $h>0$, induces $2hG$, so the tangent metrics agree up to
+scale. We cite the 1994 theorem through the 2011 source and claim no new equal-spacing result.
+
+ABHY's kinematic associahedron \cite[Section 4 and equation (4.1)]{abhy} supplies the
+geometric facet-factorization precedent, with matching non-adjacent constants. Its explicit
+coordinate identification is interpreted here as affine; that is our reading of the map.
+For the cosmohedron, \cite[Section 6]{combinatorics} asks for a realization with geometric facet
+factorization; the octagon and nonagon give exact answers, and the construction above a general one.
+Algebraic product boundaries of binary geometries \cite[equation (4)]{binary} and function-level
+wavefunction factorization for cosmological polytopes \cite[Section 2.5]{cosmological} are distinct
+notions. On affine-product facets, canonical-form residues factor by the recalled product rule with
+compatible orientations.
+
+\paragraph{All-affine $P(3,6)$.}
+Changing the normals gives an exact rational realization of the same labelled D1 lattice in
+which all 39 prescribed products are affine, against 25 in the compact model. Independent
+checks confirm the incidences, strict sides, all 1,168 two-faces in exactly two facets, and
+additivity on every rectangle of the prescribed factor grids. All 168 combinatorial prisms are
+affine along some axis. Of 37 cubes, 33 are parallelepipeds; the other four are a quadrilateral
+times a segment along one axis, not products of three intervals.
+An integer version has 800 vertices with all 3,200 coordinates integral and maximum absolute
+coordinate 48,820. With its integer facet normals it has 3,544 tight incidences and 178,856
+positive non-incident slacks, with minimum 72, and retains all 39 prescribed affine products and all
+168 affine prisms. Figure~\ref{fig:p36} compares the compact and integer all-affine models; the
+exact coordinates of both are among the viewer's data.
+
+\paragraph{Four-dimensional nonexistence.}
+The $P(3,6)$ chiseling admits an all-affine realization, described above. The three spatial eight-point examples behave differently.
+\begin{candidate}[No convex all-affine realization for the three eight-point targets] % Proof candidate 9.2, PDF page 25
+\label{prop:noaffine}
+For each specified moment, sphere and interior $n=8$ lattice, there is no full-dimensional
+convex realization in $\R^4$ in which every required product facet is affine with its specified
+factors. This allows all facet normals to vary and includes parallel boundary cases.
+\end{candidate}
+For moment the requirement is the 558 prescribed products. For sphere and interior it is the
+analogous list of 516 and 765 products: edge prisms along vertex caps, hexagon prisms along
+base-facet caps, square facets as parallelepipeds, and cuts of hexagonal-prism base facets along
+their hexagon caps. No additional base-cube product is required. The target face lattice is
+fixed exactly; collapsed or nonconvex solutions of product equations are outside this statement.
+
+\begin{proof}[Proof candidate, with exact finite premises]
+Write $n_F$ for an outward facet normal, $z_v$ for a vertex-cut normal, and $\ell_i$ for the
+normal of the facet over the seven-point cell ``all but $i$''. First, required product identities
+exclude the antiparallel pairs needed below. If facets $A,B$ had antiparallel normals, an affine
+slack $u$ at $A$ would be zero on $A$, equal to some $\beta>0$ on $B$, and between these values
+on the polytope. For target vertices $a\in A$, $b\in B$, $c\notin A$, $d\notin B$, the forced
+identity $x_d-x_c=x_b-x_a$ would give
+\[
+ u(c)+(\beta-u(d))=0,
+\]
+although both summands are strictly positive. Exact translated-edge certificates cover the
+needed endpoint-cap and opposite-edge pairs: 92 of the 302 certified moment pairs, and 48
+pairs each for sphere and interior.
+
+Zone identities identify the rung directions of edge prisms in each circuit class. The six
+alternating rung edges of a convex 12-gon cap cannot all be parallel, so caps in a common
+six-point class $C$ share a direction plane $D_C$. Put $N_C=D_C^\perp$; exact cap identities
+give $\operatorname{span}(\ell_a,\ell_b)\subseteq N_C$ for $\{a,b\}=\{0,\ldots,7\}\setminus C$.
+For a cap in facets $Q,T$, one also has $N_C=\operatorname{span}(n_Q,n_T)$, since $Q,T$ meet.
+
+For each vertical base edge $E=vw$ of a hexagonal-prism base facet $T$, its affine prism and
+the nonparallel endpoint normals give $n_E\in L_E=\operatorname{span}(z_v,z_w)$.
+With $Q$ the hexagon cap at $v$, $z_v\notin N_C$: it annihilates the rung of $Q$, whereas the only such normal line in
+$N_C$ is that of $n_Q$, and the distinct intersecting facets $v,Q$ cannot have parallel normals.
+The non-flag edge on $v,E,Q,T$ has normal rank at most three, forcing $L_E\cap N_C$ to be
+one nonzero line. In a vertical square cut $S$, the cube axes make
+$W_S=\operatorname{span}(n_S,n_E,n_H)$ three-dimensional, for adjacent edges $E,H$ from
+different opposite pairs, and exclude $n_T$ from $W_S$. The corner-edge ranks put the endpoint
+normals in $W_S$. Hence adjacent vertical edges have the same line $W_S\cap N_C$; the six-edge
+cycle gives a single apex line $X_T$.
+
+Two such facets sharing a vertical square have the same apex line. Indeed, their two shared
+planes $L_E,L_{E'}$ must be distinct: if both were a two-plane $U$, the certified nonparallel
+opposite-edge pair would put $n_S$ in $U$, and a horizontal edge prism would put $n_H$ in $U$,
+contradicting the cube's rank-three statement. The two distinct planes can share only one line.
+
+For the first moment binding group this gives a nonzero line in
+$N_{23},N_{03},N_{01}$, where subscripts now denote the complementary pair.
+Exact identities exclude parallel pairs $03,13,02$. If $N_{01}=N_{03}$, the same plane also
+equals $N_{13}$; conditional identities then place four facet normals in that plane, with
+one facet meeting all three others. This is impossible: projection along the orthogonal
+complement of a normal two-plane maps each such facet to a supporting face of a convex polygon.
+Its image has dimension at least $3-2=1$, so is an edge; distinct facets give distinct edges.
+Intersecting facets give intersecting image edges, but a polygon edge meets only two other edges. The same argument excludes $N_{23}=N_{03}$.
+Thus their intersections with $N_{03}$ are the distinct lines
+$\operatorname{span}(\ell_0)$ and $\operatorname{span}(\ell_3)$, a contradiction.
+This uses the cap planes themselves, so also covers parallel endpoint pairs $01$ or $23$.
+
+For sphere, exact conditional-star and parallel-pair identities exclude rank at most two for
+triples $356,456$. Its binding group would give a nonzero line in $N_{56},N_{36},N_{45}$;
+the first two intersect in $\operatorname{span}(\ell_6)$, which misses the third.
+For interior the excluded triples are $023,036$, and the corresponding three planes are
+$N_{36},N_{03},N_{02}$; the first two intersect in $\operatorname{span}(\ell_3)$, which misses
+the third. All used identities, product axes, incidences and shared-square links have exact
+finite certificates; the convex and linear-algebra implications joining them are the written
+argument above, not a conclusion from unsuccessful searches. One binding group of the moment case is
+worked, with its certificates, in Appendix~\ref{app:moment}.
+\end{proof}
+The certificates for all three inputs and their checker accompany the paper. The general lemmas of
+the argument (the antiparallel exclusion, cap planes, apex lines, the polygon-shadow lemma and the
+closing rank step), together with the 48 translated-edge identities of the worked moment group, are
+also checked in Lean; the passage from the labelled lattices to those lemmas is not formalized.
+
+\paragraph{The eight-point classes.}
+The same mechanisms, with two more elementary tools, decide most eight-point lattices. If
+several facet normals lie in a common two-plane $W$, projecting along $W^\perp$ sends those
+facets to edges of a convex polygon, and intersecting facets to adjacent edges; a facet meeting
+three others therefore excludes the common plane. Subspaces spanned by certified independent
+normals can be merged and intersected exactly, and the normals at a vertex must span $\R^4$.
+Three further facts decide six more classes. If the normals of some facets span at most a
+three-space, the ridges among those facets form a planar graph, because they become edges of a
+section of the polar polytope through the origin. Four facets at a vertex, three of which meet
+the fourth in ridges, have independent normals. A three-space containing the three normals at an
+edge annihilates the edge direction, so every normal in it is tangent to that edge, which feeds
+new tangencies back into the product identities.
+Among the 292 lattice classes of eight-point configurations in $\R^3$ (Section~\ref{sec:open}),
+217 have no all-affine realization with the prescribed products: 136 by a cap path through the
+common apex line, 21 by a polygon-shadow star, 56 by rank below four at a vertex, two by an
+incident rank-two triple and two by a subdivided $K_{3,3}$ among ridges whose normals span a
+three-space. Each exclusion is a written argument on exact finite premises. An independent
+re-implementation of the prescribed product rows reproduces the moment premises (558 products, 302
+translated-edge identities), and the certificates for all 217 exclusions, which accompany the paper,
+pass its checker. Forty of the excluded classes (a seeded sample of 22 of the first 211, the classes
+of the moment and sphere lattices of Proof candidate~\ref{prop:noaffine}, ten more, and the six later
+ones) were also checked by the checker of the original search, and the two planarity contradictions
+were rechecked separately from the lattices. A Lean formalization of these exclusions proves 60 of
+its 65 statements; the five still open are the complete exclusions of five classes.
+
+Four classes, each with $f=(1600,3696,2720,624)$, have exact rational realizations in $\R^4$
+with every prescribed product facet affine: every incidence holds exactly, all 990,304
+non-incidences are strict, and every product relation holds on the 480 prescribed products. An
+edge-ray check at every vertex gives the full face lattice. The configurations, lattices and facet
+planes of all four accompany the paper with a checker. The remaining 71 classes are undecided.
+
+The earlier span exclusion and necessary degeneracy remain useful intermediate statements.
+For vertex-cut normals $N_v=\pm(My_v-m)$ over a base normally equivalent to the GKZ fan,
+the non-flag edge argument requires $Md_T\in\operatorname{span}(N_T,N_U)$.
+The constraint matrices have sizes $48\times16$, $48\times16$, $60\times16$ and exact rank 16,
+forcing $M=0$, incompatible with nondegenerate prisms; the rank computation is exact.
+Writing $r_{abc}=\operatorname{rank}\{\ell_a,\ell_b,\ell_c\}$, the earlier free-normal argument
+requires $(r_{013}\leq2\text{ or }r_{023}\leq2)$ and
+$(r_{457}\leq2\text{ or }r_{467}\leq2)$ for moment, $r_{356}\leq2$ or $r_{456}\leq2$ for sphere,
+and $r_{023}\leq2$ or $r_{036}\leq2$ for interior. Every listed GKZ triple has rank three;
+Proof candidate~\ref{prop:noaffine} closes the degenerate alternatives too. Earlier numerical searches
+(eight moment runs, four each for sphere and interior) never passed the necessary-system screen;
+their best objectives, approximately $0.05236$, $0.05431$ and $0.26869$, with negative cone margins,
+play no role in the argument.
+
+\section{An application: flows and Fisher tracks}\label{sec:flows}
+This section applies the nestings to flows through a triangulated point set; nothing earlier in the
+paper depends on it.
+There are three different constructions: multiscale heights describe nestings, straight height
+segments cross the secondary fan, and Fisher tracks travel through the triangulated point-set hull.
+Exact multiscale checks give 84 flags onto 72 hexagon nestings and 156 onto 120 moment $n=7$
+nestings, with 12 and 36 doubleton fibres; restriction to two levels misses 60 and 84 nestings.
+These are discrete flag counts, not counts of real height tuples.
+
+A straight height path need not minimize flips. Among the specified 1,000-segment samples,
+806, 906 and 812 paths are geodesics for hexagon, moment $n=7$ and $C(8,4)$. Exact witnesses
+have lengths $3,4,4$ with endpoint graph distances $2,2,3$. The samples include same-chamber
+segments and support no universal frequency. Shadow paths on the chiseled models depend on the
+realization: changing normals changes $41,256,228$ of 500 common nesting sequences, while the compact
+hexagon, whose normals agree with the original, agrees on all 500. For generic paths, realizations
+with the same labelled normal fan give the same sequence, by an elementary argument.
+
+\paragraph{Local Fisher calculation.}
+In barycentric coordinates $\lambda_i$, with positive face weights and signed coefficients
+$c_i$ (positive at entries, negative at exits), put $S=\sum_i c_i$. On the tangent hyperplane
+$\sum_i d\lambda_i=0$, the Fisher metric of Rao \cite{rao} and the potential give
+\begin{equation}\label{eq:fisher}
+ g=\sum_i\frac{d\lambda_i^2}{\lambda_i},\qquad
+ \Psi=\sum_i c_i\log\lambda_i,\qquad
+ \operatorname{grad}_g\Psi=c-S\lambda.
+\end{equation}
+Indeed the displayed vector sums to zero, and pairing it with a tangent vector yields $d\Psi$.
+In Cartesian coordinates the trajectories are straight through
+$\sum_i c_iv_i/S$ when $S\neq0$, and parallel when $S=0$. The mixed signs put that point
+outside the simplex. The first exit minimizes $\lambda_i/(-c_i)$ among negative coefficients.
+This is the planar case of the gradient formula and exit rule proved for tetrahedra in the companion
+preprint \cite{ltc} (Lemma 6.1 and Proposition 6.2 there).
+
+In a polygon triangulation, orient the dual tree away from the chosen hull edge. Each triangle
+has one entry edge, and its two outgoing catchments have the corresponding exit-weight shares.
+The inverse endpoint formula, for entry edge opposite $a$, is
+$\mu_s\propto w_a p_s+w_s p_a$ for $s$ on that edge. It agrees across the two exit edges, and
+composition along the tree gives a homeomorphism from the closed source edge to the remaining
+closed polygon-boundary arc. This is an endpoint extension; we do not assert that the logarithmic
+ODE is defined on every seam. The argument is the planar counterpart of the results of \cite{ltc}
+for tilings by tetrahedra: the catchment shares (Corollary 6.3 there, ``catchments and shares''),
+the catchments across a tiling and their endpoint homeomorphism (Proposition 6.4, ``catchments
+across a tiling'') and the catchment fibration (Proposition 6.6, ``the catchment fibration''). Those
+results, like the arguments here, await external review.
+
+\begin{figure}[htbp]\centering
+\includegraphics[width=\linewidth]{figures/viewer_fisher.pdf}
+\caption{Fisher tracks for the stored nestings at vertices 6 and 52 of the hexagon model, with the same fan triangulation and source edge 0--1, at $\epsilon$ = 1/2. The viewer weights a diagonal by $\epsilon$ raised to one plus its split-cell depth. Source intervals and their exit edges share colours. Each triangle is mapped barycentrically to a regular display hexagon; the original point configuration is not regular. The tracks are drawn numerically.}\label{fig:fisher}
+\end{figure}
+
+All 14 triangulations and all six source edges pass the stated exact map checks; all 126
+flip/source pairs change their endpoint map. With the shared-diagonal depth convention,
+$\epsilon=1/2$ separates every nesting above a fixed leaf triangulation, for each source
+separately. Ordinary limits as $\epsilon\to0$ give only 50 patterns among the 72 nestings;
+recording both the vanishing order and the leading coefficient of each catchment restores
+separation. This is an encoding convention, not a canonical choice of weights.
+
+In the moment $n=7$ configuration only one of 25 triangulations has a dual tree.
+The fixed sweep direction $(1,17,101)$ gives acyclic multi-entry transport for all 25;
+exact checks give no re-entry and 582 itinerary cells partitioning volume. The source is the union
+of seven inflow hull faces (a single face is not onto). Replacing each checked tetrahedral entry
+disk by its exit disk gives the closed endpoint homeomorphism onto the union of three outflow faces;
+this does not cover arbitrary acyclic sign assignments. For all 25 recorded sweeps this
+homeomorphism is also checked in Lean (Section~\ref{sec:computations}).
+
+\paragraph{Tropical limits of the tracks.}
+Return to a polygon triangulation with weights $\epsilon^{a(e)}$, where $a=0$ on hull edges and
+$a=1+\text{depth}$ on a diagonal, the depth being that of the cell it splits. Every catchment
+length is then a positive rational function of $\epsilon$ with explicit order and leading
+coefficient. Fix a source edge $s$ and a terminal hull edge $t$ with endpoints $u,v$, and let $B$
+be the product of the local inverse matrices along the dual-tree route from $s$ to $t$. Its
+column sums at $u$ and $v$ are polynomials $P_u=m_u\epsilon^{k_u}+\cdots$ and
+$P_v=m_v\epsilon^{k_v}+\cdots$ with nonnegative integer coefficients. Each local determinant is
+the entry weight times the chosen exit weight, so the absolute value of $\det B$ is $\epsilon^D$,
+where $D$ is twice the sum of $a(e)$ over the interior edges of the route. Hence
+\begin{equation}\label{eq:order}
+ L_{s,t}=\frac{\epsilon^D}{P_uP_v},\qquad
+ \operatorname{ord}L_{s,t}=D-k_u-k_v,\qquad
+ \operatorname{lead}L_{s,t}=\frac1{m_um_v}.
+\end{equation}
+The exponents $k$ and counts $m$ are the minimum route costs and their multiplicities in the
+min-plus product of the local matrices, so the orders are piecewise linear, not linear, in the
+depths. The formula agrees with an independent backward computation on all 432
+hexagon and 4,508 planar heptagon source vectors, that is, 2,160 and 27,048 catchments. At
+$\epsilon=1/2$ each source alone separates all 72 hexagon and all 644 heptagon nestings. With
+catchments labelled by source and terminal edge, the $72\times30$ hexagon order matrix has rank 18.
+
+\paragraph{Catchments as Ptolemy ratios.}
+Seed $\lambda_e=w_e$ on every edge of the triangulation, hull edges included, put $\lambda_{xx}=0$,
+and extend to all chords by Ptolemy's relation. The $\lambda_{xy}$ are then positive
+Pl\"ucker coordinates of $\operatorname{Gr}(2,n)$. Let the source be the hull edge $(a,b)$ and the
+target the hull edge $(u,v)$, each listed in left-right order along the route, and let $W$ be the
+product of the crossed weights. The route product $B$ above satisfies
+\[
+ B/W=\begin{pmatrix}\lambda_{bu}&\lambda_{bv}\\ \lambda_{au}&\lambda_{av}\end{pmatrix},
+\]
+the boundary for the vertex $x$ sits at $\beta_x=\lambda_{ax}/(\lambda_{ax}+\lambda_{bx})$ on the
+source, and the catchment length of equation~\eqref{eq:order} is
+\[
+ L_{s,t}=\frac{\lambda_s\lambda_t}{(\lambda_{au}+\lambda_{bu})(\lambda_{av}+\lambda_{bv})}.
+\]
+So catchment shares are ratios of $\lambda$-lengths, which accounts for their positivity. This is
+the type~A case, at coefficients $y=1$, of the matrix formula of Musiker and Williams
+\cite[Theorem~4.11 and Proposition~4.12]{mw}, specialized by developing vectors across the
+triangles of the route. It holds as an exact
+identity on each of the 2,184 hexagon and heptagon routes, agrees with an independent computation
+with random rational weights on every hexagon and heptagon triangulation, and reproduces the
+order and leading coefficient of equation~\eqref{eq:order} on all 29,208 catchment records of the
+716 nestings.
+
+The ordinary limit is read off the same data. A catchment survives exactly when its order is
+zero, and its limiting length is then its leading coefficient. On the open branch of a surviving
+catchment the limiting branch map is the constant $1$ or $0$ when $k_u<k_v$ or $k_u>k_v$, and is
+the projective map with ratio $m_u/m_v$ when $k_u=k_v$. The closed branch is different. For every
+$\epsilon$ it carries the two endpoints of a noncollapsed catchment to the two endpoints of the
+terminal edge, so the endpoint values stay distinct and the limit of the closed maps is not
+constant; the model $f_\epsilon(x)=\epsilon x/(1-x+\epsilon x)$ tends to $0$ for $x<1$ while
+$f_\epsilon(1)=1$. The collision rule compares the limiting breakpoints and the limiting branch
+maps on the open branches. Two nestings over one triangulation collide exactly when these agree
+for every source; comparing orders alone is not the rule. This accounts for
+the hexagon's 42 colliding pairs and 50 patterns. The 644 planar heptagon nestings match the
+vertex count of the four-dimensional cosmohedron in \cite[Table 1]{combinatorics}; they are a
+different object from the moment $n=7$ model. For them the rule predicts 294 patterns
+and 1,190 colliding pairs: eight patterns over each of the 28 triangulations whose dual tree is a
+path, and five over each of the 14 branched ones. An independent computation confirms both counts.
+The counts do not depend on the endpoint values: with them included among the compared data,
+they are the same, 50 and 294, and forgetting the triangulation they are 44 and 231.
+
+The patterns are not always cut out by faces of the cosmohedron. Take its facets to be the nonempty
+dissections of the polygon, a nesting lying on a facet when it contains every cell of the
+dissection. Over the hexagon each of the 50 classes of colliding nestings is then the vertex set
+of a face. Over the heptagon 84 of the 294 classes are not: all 70 classes of size three and all
+14 of size twelve. The preimage of a vertex under an affine projection is a face, so the
+heptagon limit is not the vertex partition of an affine projection of the cosmohedron that sends
+the classes to distinct vertices.
+
+The tropical data remember the nesting, but not linearly. No affine projection of the nine depth
+coordinates, and none of the 30 labelled order coordinates, realizes the nesting-labelled hexagon
+lattice. Exact positive affine identities among order vectors across a target facet exclude the
+order projections, and an exterior-power Farkas certificate excludes the depth projections;
+relabellings of the nestings are not covered. Decoding the split hierarchy from the depths and
+applying the Loday-plus-cell-size coordinates of \cite[Proposition 4.8 and Remark 4.9]{combinatorics}
+gives the exact labelled lattice. That is their construction, specialized, and not a new
+realization.
+
+Nor is the limit a function of the tropical point alone. On the heptagon triangulation with
+triangles $012$, $023$, $035$, $056$, $345$, take $\lambda_{02}=\epsilon^2$, $\lambda_{03}=\epsilon$,
+$\lambda_{05}=c\,\epsilon^3$ and $\lambda_{35}=\epsilon^2$ with $c>0$. Positivity fixes the order of
+every $\lambda$-length independently of $c$, yet the catchments of the source edge $23$ on the
+targets $45$ and $56$ tend to $1/(1+c)$ and $c/(1+c)$; at $c=1,2,3,5/2$ these are $(1/2,1/2)$,
+$(1/3,2/3)$, $(1/4,3/4)$ and $(2/7,5/7)$. The limit depends on the orders together with the leading
+coefficients. Nor are the classes convex in $\operatorname{Trop}^+\operatorname{Gr}(2,n)$. Over the
+hexagon, 36 pairs of nestings, each pair over one triangulation and in one of 8 of the 50 classes,
+have order vectors whose sum violates a positive tropical Pl\"ucker relation; for one pair
+$v_{03}+v_{25}=-1$ while $v_{02}+v_{35}=v_{05}+v_{23}=0$. Their midpoints lie outside
+$\operatorname{Trop}^+\operatorname{Gr}(2,6)$, so no convex subset of it contains the tropical points
+of such a class.
+
+\paragraph{Heights behind the weights.}
+For a triangulation $T$ of a convex polygon, choose for each diagonal $e$ an affine form $\ell_e$
+vanishing on it, and put $H_e=\max(0,\ell_e)$. The classes of the $H_e$ form a basis of the
+$T$-piecewise-affine functions modulo affine ones, and $h=\sum_ew_eH_e$ with all $w_e>0$ is convex,
+has normalized bending $w_e$ across $e$, and induces $T$. Taking $w_e=\epsilon^{1+\operatorname{depth}(C_e)}$
+gives
+\[
+ h(\epsilon)=\sum_{k\geq1}\epsilon^kh_k,\qquad h_k=\sum_{\operatorname{depth}(C_e)=k-1}H_e .
+\]
+The multiscale procedure applied to $h_1,h_2,\ldots$ recovers the nesting, refining all cells of
+one depth together. So the track weights are the normalized bending coefficients of an explicit
+multiscale height. The correspondence depends on the hinge normalization and recovers no complete
+flag, which would order sibling refinements. Exact checks pass on all 72 hexagon and 644 heptagon
+nestings.
+
+The limiting catchments have a compactification $K_n$, by the weighted observables $L\rho$ and
+$L(1-\rho)$ of each catchment and its branch ratio $\rho$, which is the subject of the companion
+paper \cite{ckn}.
+
+\section{Computations and data}\label{sec:computations}
+This section says how the exact computations were checked, which data accompany the paper, and which
+arguments are also checked in Lean.
+
+\paragraph{Checks.}
+The rational constructions were checked by exact vertex--facet slacks and labelled face-lattice
+comparisons. The eight-point and octagon computations also use rational hull checks, and the moment
+$n=9$ construction uses exact closure, integer slacks and Normaliz enumeration. Where an independent
+check decides signs in floating point, it uses a proved error bound away from zero and an exact
+integer decision near zero, never a tolerance alone. The strict moment $n=9$ witness has three
+separate exact checks: such a floating-point pass, an integer slack computation and a Normaliz hull
+check. The sphere and interior nine-point witnesses have integer slack checks, exact hull enumeration
+and independent incidence and sign checks over all 208,452,576 and 614,441,504 non-incident pairs;
+no pair needed the exact fallback. Every all-affine realization was rebuilt from its facet planes by
+an independent exact check; for the octagon and its integer version this covers every incidence,
+non-incidence and prescribed product. The eight small integer three-dimensional witnesses and the
+integer $P(3,6)$ witness have exact incidence and product checks, with integrality and coordinate
+heights measured separately. The tropical counts were checked by an independent backward
+computation, and the hyperbolic checks are described in the companion paper \cite{ccb}.
+
+\paragraph{Data accompanying the paper.}
+Two folders accompany the paper. The first holds certificates with their checkers, which use exact
+rational arithmetic and read only the certificate and the labelled lattice:
+\begin{itemize}
+\item the $C(9,4)$ propagation trace (Section~\ref{sec:localglobal}, Appendix~\ref{app:c94}), with a
+program that rebuilds the labelled lattice from the nine points and checks the trace's labels against it;
+\item the worked binding groups of the moment, sphere and interior eight-point exclusions
+(Proof candidate~\ref{prop:noaffine}, Appendix~\ref{app:moment});
+\item certificates for all 217 excluded eight-point classes, and the four realized classes with
+their lattices and facet planes (Section~\ref{sec:realizations});
+\item the lattice and certificate for the real corank-four realization (Appendix~\ref{app:real});
+its checker also needs NumPy, SciPy and python-flint, the others only the Python standard library.
+\end{itemize}
+The second is the viewer, whose data are the exact chiseled and integer all-affine coordinates of
+the five three-dimensional models and of $P(3,6)$, with the point configurations; the viewer rechecks
+every incidence in exact arithmetic before drawing. The data behind the other exact computations are
+not included with this version: among them the octagon and nonagon realizations, the strict-rule
+witnesses with eight and nine points, the three planar integer models with interior points, the 28
+rational corank-four realizations, the $C(10,5)$ trace, the witnesses for $k=3,4$ and the censuses.
+These results cannot be replayed from the material accompanying this version: the paper reports
+the outcomes of the checks described above, and a reader cannot rerun them.
+
+\paragraph{Lean.}
+Several arguments are also checked in the Lean~4 proof assistant with Mathlib, on Lean version 4.36.
+\begin{itemize}
+\item \emph{$C(9,4)$} (Section~\ref{sec:localglobal}). Let $V$ be a finite-dimensional real vector
+space and $B\subseteq V$ any subset. There are no 49 pairwise distinct extreme points of $B$ and 58
+pairwise distinct affine subspaces of $V$, each of dimension three, such that a point lies on a
+subspace exactly when the trace lists the vertex on the facet
+(\texttt{Chiseled.\allowbreak L3.\allowbreak no\_\allowbreak geometric\_\allowbreak incidence\_\allowbreak model}).
+When $V=\R^4$ the subspaces are hyperplanes, and in any $V$ the affine hulls of the facets of a convex
+4-polytope are such subspaces; neither convexity of $B$ nor that the subspaces support $B$ is
+assumed. The dimension three of the subspaces
+cannot be relaxed to hyperplanes in a larger space: with the 49 points the standard basis vectors of
+$\R^{49}$ and, for each facet, the hyperplane $\sum_i a_ix_i=0$ with $a_i>0$ exactly for the
+vertices off that facet, every incidence and non-incidence holds, every hyperplane supports the
+simplex, and the 58 hyperplanes can be chosen pairwise distinct, since the 58 facets have 30 distinct
+vertex sets and each misses at least 35 vertices. That the 49 and 58 families are vertices and facets
+of the full lattice is an exact computation outside Lean.
+\item \emph{Eight points in $\R^4$} (Proof candidate~\ref{prop:noaffine}). The general lemmas of the
+argument and the 48 translated-edge identities of the worked moment group; for the 217 class
+exclusions, 60 of 65 statements, the five open ones being complete class exclusions.
+\item \emph{Every polygon} (Appendix~\ref{every-polygon-affine-products-a-proof-candidate}). All six
+lemmas, for every strictly increasing parameter sequence, with flip connectivity and the simplicity
+and tangent cones of the associahedron proved rather than recalled.
+\item \emph{Fisher tracks} (Section~\ref{sec:flows}). For each of the 25 recorded moment $n=7$ sweeps,
+with their 175 tetrahedral replacements, a homeomorphism from the union of the seven inflow faces onto
+the union of the three outflow faces that agrees on each tetrahedron with the endpoint map, with entry
+coefficients $+1$, exit coefficients $-1$ and the first exit at the minimum exit coordinate; the
+validity of each replacement (disk fronts, links and boundaries) is checked in the kernel
+(\texttt{Chiseled.\allowbreak L9.\allowbreak moment7\_\allowbreak endpoint\_\allowbreak homeomorphism}).
+Also the composition along the dual tree for an abstract rooted ordered tree of triangles with
+positive weights, and the limit and collision statements for labelled catchment patterns; the passage
+from a polygon triangulation, or from a nesting, to those inputs is not formalized.
+\end{itemize}
+In each case the Lean statements were matched to the written ones by reading. The Lean source is not
+yet in a public repository; it accompanies the paper's artifacts.
+
+\paragraph{Figures.}
+All nine figures are rendered by the viewer's pipeline after exact incidence and caption-count checks.
+Pixels and display transforms are numerical, and the figures illustrate the results without
+establishing them. The planar counterexample uses a custom layout with the viewer's drawing
+primitives.
+
+\section{Open questions}\label{sec:open}
+\paragraph{Positivity.}
+For the strict polar-square rule we conjecture the following. Let $A\subset\R^3$ be a rational
+configuration in general affine position whose regular-Matryoshka poset, with the empty face
+adjoined, is a graded lattice of dimension $d=n-4$ with all height-two intervals diamonds, and such
+that each intended vertex restriction of the square kernel has rank $d$. Then some rational $U$ gives
+$N=KU$ for which $N_fx\leq1$ is bounded, has that labelled face lattice, and has strictly positive
+non-incident slacks. This is a conjecture in a specified geometric class, not a criterion for
+arbitrary posets; the spatial counterexamples of Sections~\ref{sec:localglobal} and~\ref{sec:census} fail its hypotheses.
+The specified moment, sphere and interior configurations with eight and nine points satisfy it
+(Section~\ref{sec:rule}). Since $K$ is a basis of the square relations, which are
+combinatorial, strict-rule realizability depends only on the lattice, so the unit of evidence is
+the isomorphism class. A census of 422 rational eight-point configurations in $\R^3$ in general
+affine position, from sixteen generators (random integer points, perturbed moment curves, spheres,
+paraboloids, tetrahedra with interior points, near-flat and two-scale sets, among others), has 420
+meeting the hypotheses (the other two fail already on a seven-point sub-configuration). They fall
+into 292 lattice classes, and every class has an exact strict-rule realization, with exact minimum
+non-incident slacks between about $4.6\times10^{-9}$ and $4.9\times10^{-4}$. At $n=9$, 35
+configurations, all meeting the hypotheses and in distinct lattice classes, with 27,392 to 46,480
+vertices, all have exact strict-rule realizations: every incidence is exact and every non-incident
+slack positive, the smallest about $5\times10^{-14}$. That the intended facets are all the facets
+of the hull follows from the diamond property and the connectivity of the flag graph of a convex
+polytope; Normaliz confirms it independently on the thinnest witness. No counterexample was found;
+the samples are evidence, not a measure.
+
+\paragraph{Polytopality.}
+Neither the local definition nor regular histories give polytopal posets in general
+(Sections~\ref{sec:localglobal} and~\ref{sec:census}). Which poset, if any, should replace them, and on what domain do the
+relative nested-set and flag formulas hold? On the Grassmannian side, a replacement for the failed
+nested-set and hook-length descriptions should explain why the flag map survives and why finest-cell
+compatibility works where every-section compatibility does not.
+
+\paragraph{All-affine realizations.}
+In dimension three, existence is open for $k\ge5$, and for $k=3,4$ it rests on the five premises of
+the reduction to drawings (Section~\ref{sec:realizations}); the constructor covers all selected
+lattices and censuses of 1,174 chiseled classes found a realization for every class. But full
+positivity of a normal choice is not sufficient, and a global choice of normals that always makes the
+position system feasible is unknown. Three-digit coordinates exist for the original eight models and
+the integer octagon has height 1,560; a uniform height bound and a canonical choice are open. In
+higher dimensions the polygon and $P(3,6)$ examples contrast with the nonexistence for the three
+spatial eight-point models, and among the eight-point lattice classes 217 of 292 are excluded, four
+realized and 71 undecided; a general criterion is open. All-affine asks only that every prescribed
+product facet be affine, not every facet that is combinatorially a product (Section~\ref{sec:structure}).
+The strict polar-square realizations do not make the prescribed product facets affine.
+
+\paragraph{Tracks.}
+The track constructions raise the question of a natural weight convention and of a geometric object
+retaining the decorated limiting catchments. The known nonlinear coordinates are computed from the
+depths, no affine image of the depths realizes the lattice, and the heptagon's limiting classes are
+not all faces of the cosmohedron. Questions about the hyperbolic models and about the catchment
+compactification $K_n$ are collected in the companion papers \cite{ccb,ckn}.
+
+\section*{A note on process}
+Learned Response Labs is a research collaboration between the author and AI systems.
+The proofs, text, software, atlases, and other artifacts of this program were primarily
+generated by AI coding harnesses (OpenAI Codex and Anthropic Claude Code) operating
+adversarially: results were reviewed in multi-model audits, each system checking work produced by the other, with machine-checked
+Lean~4/Mathlib components where noted. The author designed and directed the research
+program --- the choice of problems, the harness and adversarial-audit architecture, and
+the cross-domain references that shaped it. \par The finite computations reported here were
+checked exactly, many of them by a second, independent program, and the certificates printed in the
+appendices accompany the paper with their checkers. Every result that rests on a written argument,
+rather than on an exact finite computation alone, is a \emph{proof candidate}: it has not yet been
+reviewed outside the program, even where parts of it are also checked in Lean. External review is
+pending. \par The decision to circulate this document, and the judgment that the process behind it
+makes the results worth a referee's time, are the author's; the mathematics itself awaits external
+verification, which is exactly what this document requests. Accordingly, the headline results are
+offered as \emph{proof candidates pending external review}, and no claim in this document should be
+treated as established until that review has occurred. This external-review preprint is prepared for
+public circulation; it is not yet an arXiv version.
+
+\appendix
+\section{Printed certificates}\label{app:certificates}
+This appendix prints the finite premises behind two negative results: the non-polytopality of the
+$C(9,4)$ history lattice (Section~\ref{sec:localglobal}) and the exclusion of convex all-affine
+realizations of the three eight-point spatial inputs (Proof candidate~\ref{prop:noaffine}). It can be
+checked by hand, against the labelled lattices, and in exact rational arithmetic by a short program
+that reads only the lattice and the certificate. The certificate files and the program (standard
+library only) accompany the paper in its \texttt{certificates} folder: \texttt{c94\_trace.json},
+\texttt{moment\_worked.json.gz}, \texttt{sphere\_worked.json.gz}, \texttt{interior\_worked.json.gz} and
+\texttt{verify\_certificates.py}. Incidences, ranks and rational identities are checked exactly; the
+geometric implications that join them are the written arguments of the main text. Nothing here is a
+new result.
+
+\subsection{The \texorpdfstring{$C(9,4)$}{C(9,4)} propagation trace}\label{app:c94}
+
+\paragraph{Labels.}
+The points are $p_i=(i,i^2,i^3,i^4)$, $i=0,\dots,8$. A \emph{cell} is a subset of $\{0,\dots,8\}$,
+written as the integer $\sum_{i\in c}2^i$; thus $511$ is the whole configuration. A \emph{family} is a
+set of cells, as in the definition of a regular history (Section~\ref{sec:definitions}). Vertices of
+the lattice are its 3,798 maximal families, facets are its 1,900 families that cover the root family $\{511\}$ in inclusion order,
+and a vertex $v$ lies on a facet $f$ exactly when $\operatorname{family}(f)\subseteq\operatorname{family}(v)$.
+Labels are zero-based positions in the list of all vertex families, respectively all facet families,
+sorted by the number of cells and then by the integer $\sum_{c}2^{c}$ over the cells $c$ of the family.
+For example, facet $9$ is the family $\{63,103,313,365,455,460,504,511\}$, and vertex $88$ is a
+family of $19$ cells that contains $63$, $103$ and $511$ but not $313$, $365$, $455$, $460$ or $504$;
+hence $88$ is not on facet $9$. The file \texttt{c94\_trace.json} lists the families of the 49
+vertices and 58 facets used below; incidence is read from it and from nothing else.
+
+\paragraph{The rule.}
+Suppose the lattice is the face lattice of a convex $4$-polytope. Distinct facets have distinct
+supporting hyperplanes $H_f$, and two that share a vertex meet in an affine $2$-plane. Three
+distinct vertices of a convex polytope are never collinear, so three distinct vertices on two
+facets $f,g$ span $H_f\cap H_g$. A vertex off a facet lies strictly off its hyperplane. The
+seed and the propagation rule are then as follows.
+\begin{itemize}
+\item \emph{Seed.} The fourteen vertices on both facets $31$ and $181$ span $H_{31}\cap H_{181}$.
+ Vertex $548$ is on neither facet, so it lies off that $2$-plane. The fifteen
+ vertices span a hyperplane $\Pi$.
+\item \emph{Step.} If three vertices already in $\Pi$ lie on two distinct facets $f,g$, then
+ $H_f\cap H_g\subset\Pi$, and every vertex on both $f$ and $g$ lies in $\Pi$.
+\item \emph{End.} If $v_1,v_2,v_3\in\Pi$ lie on $f,g$, a vertex $v_4\in\Pi$ lies on $f$ and
+ not on $g$, then $v_1,\dots,v_4$ span $H_f$, so $\Pi=H_f$; then no vertex off $f$ may lie in $\Pi$.
+\end{itemize}
+Table~\ref{tab:c94steps} lists the $27$ steps: each names two facets, three anchor vertices already
+in $\Pi$, and the vertices it forces into $\Pi$. They are $34$ new vertices; with the fifteen seed
+vertices, $49$ lie in $\Pi$. Table~\ref{tab:c94inc} gives, for each of the $58$ facets named, the
+trace vertices on it; every step can be read from the two tables. At the end, vertices $3784$,
+$3786$ and $3791$ lie on facets $9$ and $708$ and in $\Pi$; vertex $3789$ lies on facet $9$, not on
+$708$, and in $\Pi$; hence $\Pi=H_9$. Vertex $88$ is forced into $\Pi$ at step 27, but is not on
+facet $9$. This is the contradiction.
+
+\begin{longtable}{@{}r l l p{0.42\textwidth}@{}}
+\caption{The $C(9,4)$ trace. Step, the two facets, the three anchor vertices (already in $\Pi$, on both
+facets), and the vertices forced into $\Pi$ (on both facets, not yet in $\Pi$).}\label{tab:c94steps}\\
+\toprule
+\# & facets & anchors & forced into $\Pi$\\
+\midrule
+\endfirsthead
+\toprule
+\# & facets & anchors & forced into $\Pi$\\
+\midrule
+\endhead
+1 & 956, 1659 & 548, 1270, 1272 & 586, 592\\
+2 & 345, 961 & 592, 1268, 1270 & 590\\
+3 & 354, 992 & 548, 1272, 1274 & 552\\
+4 & 952, 1654 & 590, 1268, 1288 & 3032, 3040\\
+5 & 975, 1671 & 552, 1274, 1276 & 1104, 1178\\
+6 & 449, 1127 & 1178, 1276, 1278 & 1186\\
+7 & 481, 1186 & 1288, 1290, 3040 & 3048\\
+8 & 56, 220 & 3032, 3040, 3048 & 3014, 3024, 3104, 3112\\
+9 & 27, 174 & 1104, 1178, 1186 & 1162, 1170\\
+10 & 1091, 1715 & 1162, 1186, 1278 & 1230\\
+11 & 1143, 1736 & 1284, 1290, 3048 & 2900\\
+12 & 359, 998 & 590, 3024, 3032 & 560\\
+13 & 445, 1122 & 1162, 1170, 1230 & 1234\\
+14 & 477, 1180 & 1284, 1286, 2900 & 2904\\
+15 & 486, 1193 & 1230, 1292, 1294 & 1260\\
+16 & 698, 1519 & 2900, 3104, 3112 & 2978\\
+17 & 1150, 1744 & 1280, 1286, 2904 & 3784\\
+18 & 1152, 1747 & 1260, 1282, 1294 & 3786\\
+19 & 772, 1571 & 560, 3014, 3024 & 96\\
+20 & 80, 368 & 560, 590, 592 & 562\\
+21 & 101, 500 & 1230, 1234, 1260 & 1264\\
+22 & 137, 732 & 2900, 2904, 2978 & 2982\\
+23 & 241, 789 & 96, 560, 562 & 98\\
+24 & 363, 1003 & 562, 586, 592 & 556\\
+25 & 474, 1177 & 1260, 1264, 3786 & 3789\\
+26 & 705, 1527 & 2904, 2982, 3784 & 3791\\
+27 & 777, 1577 & 98, 556, 562 & 88\\
+\bottomrule
+\end{longtable}
+
+\begin{longtable}{@{}r p{0.80\textwidth}@{}}
+\caption{For each of the $58$ facets of the trace, the trace vertices (of the $49$) lying on it. The seed
+consists of the facets $31,181$ and the vertices $1268,1270,\dots,1294$ and $548$.}\label{tab:c94inc}\\
+\toprule
+facet & trace vertices on it\\
+\midrule
+\endfirsthead
+\toprule
+facet & trace vertices on it\\
+\midrule
+\endhead
+9 & 3784, 3786, 3789, 3791\\
+27 & 1104, 1162, 1170, 1178, 1186\\
+31 & 1268, 1270, 1272, 1274, 1276, 1278, 1280, 1282, 1284, 1286, 1288, 1290, 1292, 1294\\
+56 & 3014, 3024, 3032, 3040, 3048, 3104, 3112\\
+80 & 560, 562, 590, 592\\
+101 & 1230, 1234, 1260, 1264\\
+137 & 2900, 2904, 2978, 2982\\
+174 & 1104, 1162, 1170, 1178, 1186\\
+181 & 1268, 1270, 1272, 1274, 1276, 1278, 1280, 1282, 1284, 1286, 1288, 1290, 1292, 1294\\
+220 & 3014, 3024, 3032, 3040, 3048, 3104, 3112\\
+241 & 96, 98, 560, 562\\
+345 & 590, 592, 1268, 1270\\
+354 & 548, 552, 1272, 1274\\
+359 & 560, 590, 3024, 3032\\
+363 & 556, 562, 586, 592\\
+368 & 560, 562, 590, 592\\
+445 & 1162, 1170, 1230, 1234\\
+449 & 1178, 1186, 1276, 1278\\
+474 & 1260, 1264, 3786, 3789\\
+477 & 1284, 1286, 2900, 2904\\
+481 & 1288, 1290, 3040, 3048\\
+486 & 1230, 1260, 1292, 1294\\
+500 & 1230, 1234, 1260, 1264\\
+698 & 2900, 2978, 3104, 3112\\
+705 & 2904, 2982, 3784, 3791\\
+708 & 3784, 3786, 3791\\
+732 & 2900, 2904, 2978, 2982\\
+772 & 96, 560, 3014, 3024\\
+777 & 88, 98, 556, 562\\
+789 & 96, 98, 560, 562\\
+952 & 590, 1268, 1288, 3032, 3040\\
+956 & 548, 586, 592, 1270, 1272\\
+961 & 590, 592, 1268, 1270\\
+975 & 552, 1104, 1178, 1274, 1276\\
+992 & 548, 552, 1272, 1274\\
+998 & 560, 590, 3024, 3032\\
+1003 & 556, 562, 586, 592\\
+1091 & 1162, 1186, 1230, 1278, 1292\\
+1122 & 1162, 1170, 1230, 1234\\
+1127 & 1178, 1186, 1276, 1278\\
+1143 & 1284, 1290, 2900, 3048, 3104\\
+1150 & 1280, 1286, 2904, 3784\\
+1152 & 1260, 1282, 1294, 3786\\
+1177 & 1260, 1264, 3786, 3789\\
+1180 & 1284, 1286, 2900, 2904\\
+1186 & 1288, 1290, 3040, 3048\\
+1193 & 1230, 1260, 1292, 1294\\
+1519 & 2900, 2978, 3104, 3112\\
+1527 & 2904, 2982, 3784, 3791\\
+1571 & 96, 560, 3014, 3024\\
+1577 & 88, 98, 556, 562\\
+1654 & 590, 1268, 1288, 3032, 3040\\
+1659 & 548, 586, 592, 1270, 1272\\
+1671 & 552, 1104, 1178, 1274, 1276\\
+1715 & 1162, 1186, 1230, 1278, 1292\\
+1736 & 1284, 1290, 2900, 3048, 3104\\
+1744 & 1280, 1286, 2904, 3784\\
+1747 & 1260, 1282, 1294, 3786\\
+\bottomrule
+\end{longtable}
+
+\paragraph{What the program checks.}
+It derives every incidence from the families, requires the seed facets to be distinct and to contain
+the fourteen seed vertices, requires $548$ not to lie on both, and then for each step that
+the facets are distinct, the three anchors are distinct and already forced, every forced vertex is new,
+and all anchors and forced vertices lie on both facets; it finishes with the five end conditions.
+All $265$ incidences the trace uses are individually required. Against the full lattice (3,798
+vertices, 1,900 facets) the families and the derived incidences of the 58 by 49 pairs agree with the
+labelled data.
+
+\subsection{A worked exclusion: the moment input}\label{app:moment}
+This subsection follows the argument of Proof candidate~\ref{prop:noaffine} for the moment input $n=8$
+through every finite premise it uses, in one binding group. The sphere and interior inputs run
+through the same steps; their data are summarized at the end. The argument is stated for a supposed
+convex realization in $\R^4$ with the target face lattice in which every required product facet is
+an affine product, with all facet normals free.
+
+\paragraph{Setting and notation.}
+The lattice is that of moment $n=8$ (Table~\ref{tab:models}), with $1{,}680$ vertices and $704$
+facets. Its cells are subsets of
+$\{0,\dots,7\}$. Facets are classified by their \emph{big} cells, those with at least five points:
+\emph{vertex facets} have none; \emph{edge facets} one five-point cell; \emph{hexagon facets} $Q$
+one six-point cell; \emph{squares} two five-point cells; \emph{base facets} $T$ one five-point cell
+and one six-point cell (hexagonal prisms); \emph{base cubes} three five-point cells; and the eight
+\emph{big facets} $F_i$ have the single
+seven-point cell $\{0,\dots,7\}\setminus\{i\}$, with outward normal $\ell_i$. Write $n_f$ for the
+outward normal of a facet $f$, $z_v$ for that of a vertex facet $v$, and $x_u\in\R^4$ for the position
+of the lattice vertex $u$.
+
+A required product facet is a prism: its two caps $g,h$ are ridges, and each vertex of the cap $g$ is
+joined by an edge (a \emph{rung}) to exactly one vertex of the cap $h$. Affine product means that all
+rungs are translates. For rungs $a_0b_0$ and $ab$ ($a_0,a\in g$, $b_0,b\in h$) this is the
+\emph{product row}
+\[
+ \rho_f(a_0,b_0;a,b)\;=\;x_b-x_a-x_{b_0}+x_{a_0}\;=\;0 .
+\]
+For a square the same holds along each of its three axes. The prescribed moment products are
+$558$ facets ($302$ edge facets, $52$ hexagon facets, $24$ base facets, $162$ squares and $18$ base
+cubes), giving $3{,}570$ rows of rank $1{,}314$ in the $1{,}680$ positions; the program
+recomputes these numbers from the lattice. Every identity below is an exact rational
+combination of product rows (and, where stated, of the following two kinds of row), checked in
+Fractions: a \emph{zero-slack row} $e_v$ for a vertex $v$ of $F_i$, which expresses that $\ell_i\cdot x_v$
+equals the support constant of $F_i$ (so a difference of such rows, with coefficients summing to zero,
+is annihilated by $\ell_i$); and the \emph{conditional rows} of Step~6.
+
+\paragraph{The binding group.}
+The group is $T\in\{615,629,698\}$: three base facets with the same five-point cell $Z=\{0,1,2,3,4\}$ and
+six-point cells whose complements are the pairs $\{2,3\}$, $\{0,3\}$, $\{0,1\}$. The base facets $615$ and
+$629$ share the square $610$, whose two vertical edge facets are $84$ and $350$; $629$ and $698$ share the
+square $622$, with vertical edge facets $168$ and $380$. Each $T$ has two hexagon facets as caps, eighteen
+base-edge facets (six vertical, with cell $Z$) and six vertical squares forming a six-cycle. The program
+recomputes all of this from the incidences. Subscripts of $N$ denote complementary pairs.
+
+\paragraph{Step 1: independent normals (48 translated-edge identities).}
+\emph{As in the argument for Proof candidate~\ref{prop:noaffine}.} If facets $A,B$ had parallel, hence antiparallel, normals, the
+affine slack $u$ at $A$ would vanish on $A$, equal some $\beta>0$ on $B$, and lie strictly between $0$ and
+$\beta$ at vertices off both. If target vertices $a\in A$, $b\in B$, $c\notin A$, $d\notin B$ satisfy
+$x_d-x_c=x_b-x_a$, then $u(c)+(\beta-u(d))=0$, a sum of two positive numbers. So such $A,B$ have independent
+normals. The group needs $48$ pairs: the end-vertex facets of each of the $46$ distinct base edges of the three $T$
+(eighteen per $T$, shared edges counted once), and the opposite vertical edge facets of the two shared squares
+($84,350$ and $168,380$). Each is an exact identity $x_d-x_c-x_b+x_a=\sum_k c_k\rho_k$ between two actual
+edges; the file holds $48$ of them, with $576$ product-row terms in all. The shortest take one row. For the
+pair of vertex facets $A=83$, $B=88$, with $a=161$, $b=163$, $c=20$, $d=22$:
+\[
+x_{22}-x_{20}-x_{163}+x_{161}\;=\;-\rho_{31}(20,22;120,122) - \rho_{93}(160,162;161,163) - \rho_{130}(120,160;122,162)
+\]
+(the right-hand side telescopes through the vertices $120,122,160,162$).
+
+\paragraph{Step 2: one direction plane for each six-point class.}
+For a hexagon facet $Q$ with six-point cell $C$ the cap polygon $Q\cap g$ is a $12$-gon whose six alternating
+rungs lie in the six edge facets of $Q$, one for each five-point subset of $C$. Three edges of a convex
+polygon are never all parallel, so these rungs span a plane $D_C$. \emph{Zone identities} state that two
+edge facets with the same five-point cell have rungs equal up to sign, so $D_C$ is the same plane for every
+hexagon facet of class $C$ (the six reference rungs are common). The file holds $52$ zone records
+($16$ classes, $36$ non-reference identities, $467$ terms); an example, for the edge facets $20$ and $18$ of
+the cell $\{0,1,4,5,7\}$, with rungs $x_{17}-x_{13}$ and $x_{18}-x_{14}$, is
+\[
+(x_{17}-x_{13})-(x_{18}-x_{14})\;=\;-\rho_{20}(13,17;15,19) + \rho_{22}(14,18;15,19)
+\]
+The program verifies that the twelve caps of the six hexagon facets of the group are $12$-cycles of
+actual edges with six distinct rungs, each a rung of its edge facet, and that the hexagon of each seed
+cap of Step~3 has the same six reference classes as the group's hexagons. Put $N_C=D_C^\perp$.
+
+\paragraph{Step 3: cap seeds.}
+For each complementary pair $\{a,b\}$ the file holds one cap certificate: three distinct edges of one
+$12$-gon cap of that class, each with two exact identities showing that it is annihilated by $\ell_a$ and
+by $\ell_b$. The three edges span $D_C$, hence $\operatorname{span}(\ell_a,\ell_b)\subseteq N_C$, also
+when the two normals happen to be parallel. For the edge $(1056,1064)$ of the cap of facets $626,630$
+(class $\{1,3\}$), the two identities are
+\[
+\begin{gathered}x_{1064}-x_{1056}\;=\;-\rho_{626}(1056,1512;1064,1520) - e_{1512} + e_{1520} \qquad(\text{annihilated by }\ell_{1})\\ x_{1064}-x_{1056}\;=\;-e_{1056} + e_{1064} \qquad(\text{annihilated by }\ell_{3})\end{gathered}
+\]
+Five caps are included (pairs $23,03,01$ for the group, $13$ and $02$ for Step~6; $253$ terms in all).
+
+\paragraph{Step 4: one apex line for each base facet $T$.}
+Let $Q$ be a hexagon cap of $T$ with class $C$. The normals $n_Q,n_T$ are independent (distinct facets that
+meet) and annihilate $D_C$, so $N_C=\operatorname{span}(n_Q,n_T)$. For a vertical edge facet $E$ with end
+vertex facets $v,w$, the affine prism of $E$ and the independent end normals of Step~1 give
+$n_E\in L_E=\operatorname{span}(z_v,z_w)$. If $v$ lies on $Q$, the vertex facet $v$ is a lateral facet of
+the prism $Q$ (checked), so $z_v$ annihilates the rung of $Q$. The only line of $N_C$ with this property is
+$\operatorname{span}(n_Q)$, because $n_T$ pairs nontrivially with that rung, and $z_v\not\parallel n_Q$; hence
+$z_v\notin N_C$. The edge lying on $v,E,Q,T$ is not a flag edge (the program finds it: $36$ such edges in
+the group), so the four normals have rank at most three, and $L_E\cap N_C$ is exactly one line $X_E$. Two
+adjacent vertical edge facets lie in a vertical square $S$, a parallelepiped (checked: eight vertices, six
+ridges, opposite lateral pairs disjoint) whose axes make $W_S=\operatorname{span}(n_S,n_E,n_H)$
+three-dimensional and exclude $n_T$; the $72$ corner edges of these squares (checked) place the end normals
+in $W_S$. Then $N_C\cap W_S$ is one line containing both $X_E$, so adjacent vertical edges have the same
+line, and the six-cycle gives a single nonzero line $X_T$.
+
+\paragraph{Step 5: the three base facets share a line.}
+Two base facets $T,T'$ sharing a square $S$ with opposite vertical edge facets $E,E'$ have $L_E\ne L_{E'}$.
+Otherwise a plane $U$ would contain the independent $n_E,n_{E'}$, hence $n_S$ (prism relation of the cube),
+and, for a horizontal edge facet $H$ of the square, $n_H$, contradicting that $n_S,n_E,n_H$ are independent.
+This uses Step~1 for both the end-vertex pairs and the opposite pair. Two distinct planes meet in at most
+a line, and both contain $X_T$ and $X_{T'}$, so these coincide. The group is linked through $610$ and $622$
+(checked), so there is one nonzero line $X\subset N_{23}\cap N_{03}\cap N_{01}$.
+
+\paragraph{Step 6: closing the moment case.}
+\emph{Parallel pairs.} The file holds three line certificates for the pairs $03$, $13$, $02$: the
+normals $\ell_a,\ell_b$ of $F_a,F_b$ cannot be parallel, since a third facet
+(facet $157$ for $03$ and for $13$, facet $151$ for $02$, each a base cube with eight vertices) would then lie
+in a hyperplane perpendicular to them, so that three distinct facets would have parallel normals, and
+at most two facets have normals on a line. For every vertex $v$ of the third facet other than a chosen
+origin $o$ the file gives an exact identity $x_v-x_o=\dots$ in product rows, zero-slack rows of $F_a$ and,
+under the parallel hypothesis, rows $x_{v'}-x_{v''}$ for two vertices of $F_b$ (which $\ell_a$ then annihilates),
+so that $\ell_a\cdot(x_v-x_o)=0$ for all vertices of the third facet ($7$ per pair; $230$ terms in all).
+In particular $N_{03}=\operatorname{span}(\ell_0,\ell_3)$ is a plane.
+
+\emph{Polygon-shadow stars.} Suppose several facet normals lie in a $2$-plane $W$. Projecting along
+$W^\perp$ sends those facets to edges of a convex polygon, and intersecting facets to intersecting edges. An
+edge meets only two others, so no facet that meets three others can have all four normals in $W$.
+\emph{Suppose $N_{01}=N_{03}=:W$.} Then $\ell_1\in W$, so $N_{13}=\operatorname{span}(\ell_1,\ell_3)=W$ and the
+cap directions of all three classes $01,03,13$ lie in $W^\perp$. The facet $702=F_1$ has normal $\ell_1\in W$.
+Each of the facets $206$, $562$, $626$ contains two incident edges whose directions are exact rational
+combinations of product rows and of \emph{conditional rows} $x_b-x_a$ for two vertices $a,b$ of a cap
+polygon of the three classes (such a difference lies in $W^\perp$ by the hypothesis); two independent
+directions in $W^\perp$ force $n_f\in W$. The facet $702$ meets each of $206,562,626$, so the star
+contradicts the shadow lemma. Hence $N_{01}\ne N_{03}$ and $N_{01}\cap N_{03}=\operatorname{span}(\ell_0)$.
+The same argument with the star $630=F_3,130,398,613$ for the triple $023$ gives
+$N_{23}\cap N_{03}=\operatorname{span}(\ell_3)$. The line $X$ would equal both $\operatorname{span}(\ell_0)$
+and $\operatorname{span}(\ell_3)$, which are distinct. This is the contradiction.
+
+The linear algebra of this last step also has a five-row exact certificate. Write $r$ for rank and take
+vectors $a=\ell_0$, $b=\ell_3$, $c,d$ spanning the other two planes with $x\ne0$ the common line: then
+$r(abx)=r(acx)=r(bdx)=2$, $r(abc)=r(abd)=3$, $r(x)=1$. The sum of the five nonnegative expressions
+\begin{align*}
+&r(abx)+r(acx)-r(abcx)-r(ax),\quad r(abcx)-r(abc),\quad r(abx)+r(bdx)-r(abdx)-r(bx),\\
+&r(abdx)-r(abd),\quad r(ax)+r(bx)-r(abx)-r(x)
+\end{align*}
+equals $r(abx)+r(acx)+r(bdx)-r(abc)-r(abd)-r(x)=-1$ after substitution (monotonicity and
+submodularity of rank are recalled). The program adds the five rows and checks the cancellation.
+
+\paragraph{Sphere and interior.}
+The sphere and interior inputs ($1{,}648$ and $2{,}080$ vertices, $672$ and $996$ facets)
+use only the products of the paper's list for them (no base cubes). Their binding groups and triples, and the
+data of the three files, are:
+\begin{center}\small
+\begin{tabular}{@{}l c c c@{}}
+\toprule
+ & moment & sphere & interior\\
+\midrule
+binding group $T$ & $615,629,698$ & $80,128,344$ & $305,939,988$\\
+class pairs of the group & $23,03,01$ & $56,36,45$ & $36,03,02$\\
+triples with the shadow stars & $013$, $023$ & $356$, $456$ & $023$, $036$\\
+star cases & $2$ & $8$ & $8$\\
+line certificates (pairs) & $03,13,02$ & $45$ & none\\
+translated-edge identities & $48$ & $48$ & $48$\\
+zone records & $52$ & $35$ & $55$\\
+cap certificates & $5$ & $5$ & $5$\\
+product rows used & $314$ & $248$ & $412$\\
+exact identities checked & $147$ & $162$ & $165$\\
+\bottomrule
+\end{tabular}
+\end{center}
+For the sphere the common line lies in $N_{56}\cap N_{36}=\operatorname{span}(\ell_6)$, which misses
+$N_{45}$ because the triple $456$ has rank three; for the interior it lies in
+$N_{36}\cap N_{03}=\operatorname{span}(\ell_3)$, which misses $N_{02}$ because the triple $023$ has rank three.
+Rank at most two for a triple means that no pair is parallel and the three normals share a plane, or
+that one named pair is parallel. For sphere and interior each such case of each of the two triples is
+closed by a star, except $\{4,5,6\}$ with $4\parallel5$ for the sphere, which is closed by the line
+certificate for the pair $45$.
+
+\paragraph{What is and is not covered.}
+The three files check the finite premises of one binding group each, and the program rebuilds every
+structural fact it uses from the lattice. It does not check the convex-geometric implications, which are
+the written argument of Proof candidate~\ref{prop:noaffine}. The \texttt{k22} subfolder supplies exact
+finite-premise certificates for all 217 class exclusions of Section~\ref{sec:realizations}, checked by
+\texttt{python3 verify\_certificates.py k22 k22} from the \texttt{certificates} folder; again the
+geometric implications are the written ones. The \texttt{affine4d} subfolder holds the four
+all-affine realizations in $\R^4$ of Section~\ref{sec:realizations} (the eight points, the labelled
+lattice and the facet planes of each), checked by \texttt{python3 verify\_affine4d.py}, which rebuilds the
+prescribed products from the lattice and solves every vertex exactly.
+
+\section{A real realization of the last corank-four lattice}\label{app:real}
+Of the 29 corank-four configurations of Section~\ref{sec:census} in which W fails, 28 have exact
+rational 4-polytope realizations. No rational point is known for the last. This appendix gives a real
+one by an existence argument: a rational centre and radius, three written arguments, and a checker that
+decides their finite hypotheses in integer arithmetic. The coordinates of the realization are known only
+to within the ball, and the conclusion rests on the three arguments below.
+
+\paragraph{The lattice and the system.}
+The configuration is the seven points $(0,0)$, $(1,0)$, $(2,0)$, $(-3,4)$, $(9,6)$, $(2,-6)$, $(8,-4)$ in
+the plane, three of them on a line through the interior of the hull. Its regular-history lattice has
+$f$-vector $(740,1652,1166,254)$ and 3,520 vertex--facet incidences. The unknowns are points
+$x_v\in\R^4$ and normals $n_f\in\R^4$, 3,976 coordinates in all. A realization needs $n_f\cdot x_v=1$
+on every incidence and slack $1-n_f\cdot x_v>0$ off them. These equations are dependent: the certificate
+fixes 478 coordinates at rational values and keeps 3,498 of the 3,520 rows, so that the kept system is
+square in the remaining free coordinates. It drops 22 rows, and gives a dyadic centre $z_0$ for the free
+coordinates and the radius $r=2^{-231}$. Below, $B$ is the closed ball of radius $r$ about $z_0$ in the
+sup norm, with the fixed coordinates held exact.
+
+\paragraph{First argument: one zero of the kept rows.}
+Let $F$ be the map on the free coordinates given by the kept rows $n_f\cdot x_v-1$, let $J_0$ be its
+Jacobian at $z_0$, and let $A$ be a square rational matrix. Each row has at most eight nonzero first
+partials, and each moves by at most $r$ on $B$, so $\|J(z)-J_0\|_\infty\le 8r$; expanding the four
+products gives a remainder at most $4r^2$. Take $a\ge\|A\|_\infty$, $q\ge\|I-AJ_0\|_\infty$ and
+$\eta\ge\|F(z_0)\|_\infty$. On $B$, the map $G(z)=z-AF(z)$ has Lipschitz constant at most $q+8ar$, and
+$\|G(z)-z_0\|_\infty\le a\eta+qr+4ar^2$. If the first is below $1$ and the second is at most $r$, Banach's
+theorem gives exactly one fixed point of $G$ in $B$. Since $q<1$, the matrix $AJ_0$ is invertible, hence so
+is $A$, and the fixed point is a zero of $F$. This is uniqueness in $B$ with these fixed coordinates, and
+nowhere else.
+
+\paragraph{Second argument: the dropped rows.}
+An \emph{open prism} consists of $k\ge3$ base vertices $b_i$ and $k$ top vertices $t_i$, all distinct, with
+indices taken modulo $k$; a pair of facets $C_1,C_2$ containing every $b_i$; and for each $i$ a pair of
+side facets $L_i,M_i$ containing $b_i,b_{i+1},t_i,t_{i+1}$. Its $10k$ incidences must be distinct rows,
+and it must lie inside no facet. Let the dropped row be $(M,v)$ on one side, and rotate the indices so
+that this side is $i=k-1$, with $M=M_{k-1}$ and $L=L_{k-1}$. Require the following on all of $B$, where
+affine independence means independence of the homogeneous vectors $(x,1)$.
+\begin{itemize}
+\item[(a)] The equations of $C_1,C_2$ are independent, and so are those of each pair $L_i,M_i$.
+\item[(b)] $b_0,b_1,b_2$ are affinely independent, and with $t_0$ they span a 3-dimensional affine space $U$.
+\item[(c)] $b_i,b_{i+1},t_i$ are affinely independent for $i=0,\dots,k-2$.
+\item[(d)] The three vertices of the last side other than $v$ are affinely independent.
+\item[(e)] The functional $n_L\cdot x-1$ is nonzero at one of $b_0,b_1,b_2,t_0$, so $L$ does not contain $U$.
+\item[(f)] The row $(M,v)$ occurs on the last side only, and is not a base row.
+\end{itemize}
+Suppose every other row of the prism holds. By (a) and (b), the 2-plane $H_{C_1}\cap H_{C_2}$ is spanned by
+$b_0,b_1,b_2$, so every $b_i$ lies in $U$. If $t_i\in U$, then by (a) and (c) the 2-plane
+$H_{L_i}\cap H_{M_i}$ is spanned by $b_i,b_{i+1},t_i$, so it lies in $U$; by (f) its rows hold, so
+$t_{i+1}$ lies on it. Hence all the tops lie in $U$. By (e), $U\cap H_L$ is a 2-plane, and by (d) it is spanned by
+the last side's three vertices other than $v$. Those three lie on $H_M$, so $U\cap H_L\subset H_M$. Since $v$
+lies in $U\cap H_L$, it lies on $H_M$. The certificate lists its 22 dropped rows in an order in which every
+other row of each prism is kept or already derived, so by induction all 3,520 incidences hold at the
+zero of the first argument.
+
+\paragraph{Third argument: the face lattice.}
+Let $\mathcal L$ be the intersection closure of the facet vertex sets, with the full vertex set included.
+Suppose every singleton is in $\mathcal L$, that $\mathcal L$ is graded with atoms of rank one and top of
+rank five, and that every length-two interval above a nonempty element is a diamond. Suppose also that
+every incidence is exact and every other slack is strictly positive, for points in $\R^4$. Then the face
+lattice of $P=\operatorname{conv}\{x_v\}$ is $\mathcal L$, with an empty face adjoined.
+
+Each $H_f$ supports $P$. For $G\in\mathcal L$, intersecting the supporting faces of the facets containing
+$G$ gives a face $\Phi(G)$, and closure shows that it is the convex hull of the points labelled by $G$. In
+particular $\Phi(\{v\})$ is a point, so the labelled points are distinct extreme vertices of $P$. If
+$G\not\subset H$, some facet containing $H$ omits a vertex of $G$, and strictness puts that vertex off
+$\Phi(H)$; so $\Phi$ is a strict order embedding. A maximal chain gives five strictly increasing nonempty
+faces in $\R^4$, so their dimensions are $0,\dots,4$ and $\dim\Phi(G)=\operatorname{rank}(G)-1$.
+
+Surjectivity goes by induction on rank. At rank two, $\Phi(G)$ is a segment whose endpoints are labelled
+extreme points, hence images of atoms. At higher rank, let $H$ be covered by $G$. Then $\Phi(H)$ is a facet
+of $\Phi(G)$, whose ridges are by induction the images of elements $K$ covered by $H$. The diamond $[K,G]$
+supplies exactly one other $H'$ covered by $G$ and covering $K$. A ridge lies in exactly two facets, and the
+facet graph of a polytope is connected, so every facet of $\Phi(G)$ is an image. Every proper face lies in a
+facet, so the induction reaches it too.
+
+\paragraph{The certificate.}
+The folder \texttt{certificates/real011} holds the lattice (\texttt{lattice.json.gz}), the centre, fixed
+coordinates and ordered prisms (\texttt{certificate.json.gz}), and the checker. It runs as
+\texttt{python3 check\_certificate.py certificate.json.gz lattice.json.gz}, reads only those two files,
+stops at the first refusal and takes about a minute. It needs NumPy and SciPy, which only nominate
+candidates, and python-flint for one integer matrix product. In turn, it checks the lattice hypotheses of the third argument; the inequalities of the first; strict
+slack on every non-incidence and the separation of every vertex pair, over all of $B$; rank witnesses on the
+facets and vertices, as a cross-check; and the hypotheses of the second, for each of the 22 rows in its
+order. Floating point only nominates $A$ and the minors. Every verdict is decided in integer and rational
+arithmetic, with outward rounding that can cause a refusal but not an acceptance. So, if the three arguments hold, an
+acceptance means that at the zero of the first argument all incidences are exact, every other slack is
+positive, and the lattice is the face lattice of the convex hull of the $x_v$.
+
+On this certificate it accepts, with $\|A\|_\infty$ about $1.7\times10^5$, $q$ below $10^{-9}$, and
+$\|G(z)-z_0\|_\infty$ at most $0.056\,r$. Every non-incident slack exceeds $9.99\times10^{-4}$ on $B$,
+and any two vertices differ by more than $4.4\times10^{-4}$ in some coordinate.
+
+\paragraph{Calibration.}
+The same construction was run on five other configurations of the census with known exact rational realizations.
+Each certificate is accepted, its fixed coordinates equal the exact point's, the exact point lies inside
+its ball, and that point moved by $2^{-200}$ in one free coordinate lies outside. Complete facet enumeration
+of the exact points agrees with the lattice in all five. These certificates are several megabytes each and are not
+in the folder. For the present lattice, eight further starting points also give accepted certificates. Their
+balls are pairwise disjoint, so the points differ, though this does not show that they are projectively inequivalent.
+
+\paragraph{What this does not say.}
+No rational coordinates are known, and this does not decide whether any exist. The free coordinates are
+algebraic, being a nonsingular zero of a rational system, and are known here only to within the ball. The
+arguments are written mathematics and are not machine-checked. The arithmetic relies on Python's integers
+and fractions and on python-flint's integer matrices.
+
+\section{Every-polygon affine products}\label{every-polygon-affine-products-a-proof-candidate}
+
+This appendix gives the argument for the every-polygon construction of
+Section~\ref{sec:realizations} in six lemmas, each a proof candidate, using the recalled background
+specified below. All six lemmas are also checked in Lean for every
+strictly increasing parameter sequence, with the recalled facts about polygon triangulations and the
+associahedron proved there (Section~\ref{sec:computations}).
+
+\subsection*{Outline of the argument}
+The construction and its statement are in Section~\ref{sec:realizations}. The following outline
+summarizes the six lemmas below.
+\begin{proof}[Proof candidate outline]
+For increasing parameters $t_i$, on zero-sum vectors the metric satisfies
+\[
+ u^tKu=2\sum_j(t_{j+1}-t_j)\left(\sum_{i\leq j}u_i\right)^2,
+ \qquad K_{ij}=-\lvert t_i-t_j\rvert.
+\]
+The tangent spaces of dissection cells are orthogonal: fixing a parameter in one cell makes
+the distance kernel affine on the separated cell, whose tangent vectors have zero zeroth
+and first moments. Explicit circumcentre formulas give cosphericity and strict centre
+interiority for every subpolygon, including unequal parameter gaps; for equal spacing,
+cosphericity is the classical result recalled below.
+
+For a maximal binary hierarchy, assign to each split $C=A\cup B$ the vector
+$q_C=c_A+c_B-c_C$, with cell circumcentres embedded in the full coordinate space.
+The nonzero $q_C$ form an orthogonal basis. The vertex, using the metric pairing, is
+\[
+ X_{\mathcal T}=\sum_{C\text{ split in }\mathcal T}
+ \frac{T^{\#C}-T^{\#A}-T^{\#B}}{\lVert q_C\rVert_K^2}\,q_C.
+\]
+The dissection rays are sums over ancestor-closed sets of splits. Their flag cones form a
+complete simplicial fan. Merging orders of independent splits gives convex hierarchy cones,
+with coefficients satisfying $\alpha_{\rm ancestor}\geq\alpha_{\rm descendant}\geq0$;
+the supports telescope to $T^n-\sum_{C\in F}T^{\#C}$.
+The split coefficients are positive for $T>2$. Writing $k=\#C$, the children
+satisfy $\#A+\#B=k+2$ with $3\leq\#A,\#B\leq k-1$, so convexity in the exponent gives
+$T^{\#A}+T^{\#B}\leq T^{k-1}+T^3$. For $k=4$ the coefficient is $T^3(T-2)>0$; for
+$k\geq5$, $T^k-T^{k-1}-T^3>T^{k-1}-T^3>0$. Fewer vertices in each child alone
+would not suffice.
+
+Commuting splits give linear walls. For two consecutive splits in one cell, the local
+three-cell direction is $r=aq+bq'$ with $a,b>0$ and $a+b>1$. The wall polynomial has
+positive leading term $(a+b-1)T^{\#C}$. A quadrilateral flip gives $2T^4-4T^3$.
+There are finitely many walls for fixed input. Write a wall polynomial as
+$p(T)=a_dT^d+\sum_{j<d}a_jT^j$ with $a_d>0$. If $T\geq1$ and
+$T>\sum_{j<d}\lvert a_j\rvert/a_d$, then $\sum_{j<d}\lvert a_j\rvert T^j\leq T^{d-1}\sum_{j<d}\lvert a_j\rvert<a_dT^d$,
+so $p(T)>0$. The largest single ratio $\lvert a_j\rvert/a_d$ would not suffice: $T^2-3T-3$ is
+negative at $T=3.1$. Taking $T>2$ above this sum bound for each of the finitely many walls
+makes every noncommuting wall strict. The nonagon bound $1419/32=(505+914)/32$ below has this
+sum form. The resulting continuous support function is globally convex, with exactly
+the hierarchy cones as its maximal linearity cones. The dissection rays give the full
+labelled vertex--facet incidence and hence the intended face lattice.
+
+On a facet, hierarchy choices within its cells and above its frontier vary independently.
+The displayed vertex formula separates their contributions into orthogonal direction spaces.
+Every factor tuple occurs and their ranks sum to $n-4$, giving the prescribed affine
+Cartesian product on taking convex hulls.
+\end{proof}
+
+\subsection{Scope, conventions, and recalled
+inputs}\label{scope-conventions-and-recalled-inputs}
+
+Let \(n\ge3\), let \(t_0<\cdots<t_{n-1}\) be rational, and put
+\(p_i=(t_i,t_i^2)\). A cell is a subpolygon with its inherited cyclic
+order; its parameters, after sorting, still increase. For \(a<b<c\),
+write \[
+ [abc]=(t_b-t_a)(t_c-t_a)(t_c-t_b).
+\] This is \textbf{doubled} triangle area. A triangulation \(\tau\) has
+GKZ vector \[
+ Y_i(\tau)=\sum_{\{a,b,c\}\in\tau:\ i\in\{a,b,c\}}[abc].
+\] The following background is \textbf{recalled}, not derived here: the
+polygon GKZ secondary polytope is the simple associahedron; its faces
+are the noncrossing dissections; the face of a dissection is the affine
+sum of the secondary polytopes of its cells; its tangent space is the
+kernel of the three affine-coordinate moments; and polygon
+triangulations are connected by flips. The elementary edge criterion for
+a linear functional on a polytope and the radial subdivision of a
+pointed cone are also used explicitly.
+
+The cosmohedron's prescribed combinatorics and its facet factor labels
+are recalled from Ardila-Mantilla--Arkani-Hamed--Figueiredo--Vazão,
+\emph{Combinatorics of the Cosmohedron},
+\cite[Theorem 1.1 and Proposition 5.3]{combinatorics}. The facets are
+proper noncrossing dissections; a vertex is a maximal binary hierarchy;
+incidence means that every cell of the dissection occurs in that
+hierarchy. The additional facet factor is the \textbf{bracket
+associahedron of the dual tree}, equivalently the graph associahedron of
+its \textbf{line graph}. It is not the graph associahedron on the cell
+vertices.
+
+Equal-spacing cosphericity is recalled through Ceballos--Ziegler,
+\cite[Theorem 3.1]{ceballosziegler}, which attributes the parabola case
+to Reiner--Ziegler \cite{reinerziegler}. The arbitrary-gap calculation
+below is supplied in full; no independence or novelty claim is made for
+its equal-spacing specialization.
+
+All embeddings of cell vectors into the full coordinate space extend by
+zero. Norms and pairings are always those of \[
+ K_{ij}=-|t_i-t_j|,\qquad
+ V=\left\{u:\sum_i u_i=\sum_i t_i u_i=\sum_i t_i^2u_i=0\right\}.
+\] Although \(K\) is not a positive metric on all of \(\mathbb R^n\), it
+is positive definite on the zero-sum subspace and hence on \(V\). The
+constructed vertices below lie in \(V\), whereas the centres lie in the
+appropriate affine GKZ spaces. Outward supports are paired using \(K\);
+an ordinary coordinate covector is \(Kn_F\), or its restriction to a
+tangent chart. Scaling a normal by a positive number requires scaling
+its support by that same number.
+
+\subsubsection{Dependency order}\label{dependency-order}
+
+The proofs use \(1\to2\to3(a)\to4\to5\to3(b)\to6\). Lemma 3(a)
+constructs a complete fine fan and convex unions covering the space. The
+\textbf{face-to-face assertion for the merged cones} is concluded in
+3(b) from the strict support construction of Lemma 5. Lemmas 4 and 5
+require only the fine fan, so there is no assumption that an arbitrary
+convex merging of fan cones is again a fan.
+
+\subsection{Lemma 1. Explicit centres, cosphericity, and strict
+interiority}\label{lemma-1.-explicit-centres-cosphericity-and-strict-interiority}
+
+\textbf{Statement (proof candidate).} For every cell with parameters
+\(s_0<\cdots<s_{m-1}\), let \(D=s_{m-1}-s_0\), \(h_i=s_{i+1}-s_i\), and
+\[
+ S_j=D^j-\sum_{i=0}^{m-2}h_i^j,\qquad
+ \beta=\frac{3S_5}{5S_3}.
+\] For \(m\ge3\), \(S_3>0\). Its GKZ circumcentre is the following
+rational vector: \[
+ c_i=\frac{\beta(h_{i-1}+h_i)-h_{i-1}^3-h_i^3}{2}\quad(1\le i\le m-2).
+ \tag{1.1}
+\] For a completely explicit endpoint formula, set \[
+ a_j=(s_j-s_0)(s_{j+1}-s_0)(s_{j+1}-s_j),\quad
+ M_0=3\sum_{j=1}^{m-2}a_j,\quad
+ M_1=\sum_{j=1}^{m-2}a_j(s_0+s_j+s_{j+1}),
+\] \[
+ R_0=M_0-\sum_{i=1}^{m-2}c_i,\quad
+ R_1=M_1-\sum_{i=1}^{m-2}s_i c_i,\quad
+ c_{m-1}=\frac{R_1-s_0R_0}{D},\quad c_0=R_0-c_{m-1}.
+ \tag{1.2}
+\] All triangulation vectors are equidistant from \(c\). For every
+proper diagonal with contiguous side \(Q\), the inward diagonal-height
+slack at \(c\) is \[
+ A(Q)\,[\beta(P)-\beta(Q)]>0,\qquad
+ A(Q)=\frac{D_Q^3-\sum_{h\text{ in }Q}h^3}{6}.
+ \tag{1.3}
+\] Thus \(c\) lies in the relative interior of the cell's secondary
+polytope. A triangle has its single GKZ vector as centre, and a
+quadrilateral has the midpoint of its two GKZ vertices.
+
+\textbf{Proof candidate.} Translate the parameters so that \(s_0=0\),
+\(s_{m-1}=D\). Translation does not change \(K\), areas, or the kernel
+of the three moment conditions. Let \(L(x)\) be the piecewise linear
+lower boundary of the parabola polygon and set \[
+ \varepsilon(x)=L(x)-x^2,\quad w(x)=Dx-L(x),\quad
+ \varepsilon(x)=(x-a)(b-x)\text{ on a gap }[a,b].
+\] The area is \(A=\int_0^D w(x)\,dx=S_3/6\). Integration of affine
+functions over triangles gives, for every GKZ vector, \[
+ \sum_iY_i=6A,\qquad \sum_i s_iY_i=6\int_Px\,dx\,dy,
+ \qquad \sum_i s_i^2Y_i=6\int_Py\,dx\,dy.
+ \tag{1.4}
+\] The factor six is twice the area normalization times the triangle's
+three vertices.
+
+For a zero-sum vector \(u\), write \(U_j=\sum_{i\le j}u_i\). Expanding
+each distance as the sum of the intervening gaps gives \[
+ u^tKu=2\sum_{j=0}^{m-2}h_jU_j^2.
+ \tag{1.5}
+\] Indeed, the contribution of gap \(j\) is
+\(-2h_j(\sum_{i\le j}u_i)(\sum_{i>j}u_i)=2h_jU_j^2\). If all \(U_j=0\),
+then \(u=0\). Positive gaps therefore give positive definiteness.
+
+Define the displayed linear term \[
+ \phi_i=-6\int_0^D w(x)|x-s_i|\,dx+2Ds_i^3-s_i^4.
+ \tag{1.6}
+\] We first show that \(Y^tKY-2\phi^tY\) is constant over
+triangulations. It suffices by flip connectivity to check a flip on
+parameters \(a<b<c<e\). Orient it from diagonal \(ac\) to diagonal
+\(be\), set \(d=Y'-Y\), and use the same doubled-area convention on
+these four parameters. Direct cancellation of triangle areas gives \[
+ (d_a,d_b,d_c,d_e)=(-[bce],[ace],-[abe],[abc]),\quad
+ \delta=\sum d_i s_i^3=\prod_{i<j}(s_j-s_i).
+ \tag{1.7}
+\] The zeroth, first and second moments of \(d\) vanish, and \[
+ \sum d_i s_i^4=\delta(a+b+c+e).
+ \tag{1.8}
+\] For \(H(x)=-\sum d_i|x-s_i|\), we have \(H=0\) outside \([a,e]\), \[
+ \int_a^eH=0,\qquad \int_a^e xH=-\delta/3.
+ \tag{1.9}
+\] Here are explicit evaluations removing the quadrilateral integration
+step. On each interval \([u,v]\) among \([a,b],[b,c],[c,e]\), the
+quadrilateral width is \[
+ W(x)=(a+e-u-v)x+uv-ae,
+\] and \(H(x)\) is obtained from (1.7) by replacing \(|x-s_i|\) by
+\(x-s_i\) for \(s_i\le u\), and by \(s_i-x\) for \(s_i\ge v\).
+Integrating these degree-two products gives \[
+ I:=\int_a^eH(x)W(x)\,dx
+ =-\frac{\delta(b-c)(a-b-c+e)}{3(a-e)}.
+ \tag{1.10}
+\] For the GKZ vectors restricted to the two quadrilateral
+triangulations, \[
+ S:=\sum_iH(s_i)\frac{Y_i+Y_i'}2
+ =\frac{\delta(a-2b+2c-e)(a-b-c+e)}{a-e},
+\quad S-6I=\delta(a-b-c+e).
+ \tag{1.11}
+\] These formulas also follow by inserting \(H(a)=H(e)=0\), \[
+ H(b)=2(a-b)(b-c)(b-e)(c-e),\quad
+ H(c)=-2(a-b)(a-c)(b-c)(c-e)
+\] into the four triangle areas of (1.7).
+
+The three lower exterior caps of the quadrilateral have their parameter
+intervals inside \([a,b]\), \([b,c]\), or \([c,e]\). On each such cap
+\(H\) is affine in \(x\); hence its discrete GKZ contribution equals six
+times its area integral. On the upper exterior cap all triangulation
+vertices have \(H=0\). Its vertical width over \([a,e]\) is
+\((D-a-e)x+ae\); (1.9) shows that its discrete-minus-integral
+discrepancy is \(2\delta(D-a-e)\). Thus the total discrepancy is \[
+ \delta(2D-a-b-c-e)=\sum d_i(2Ds_i^3-s_i^4).
+\] Since the full discrete contribution is \(d^tK(Y+Y')/2\), this proves
+\[
+ d^tK(Y+Y')/2=\phi^td.
+ \tag{1.12}
+\] The desired sphere identity follows.
+
+It remains to identify its centre inside the correct affine space. Let
+\(\lambda_i\) be the piecewise affine hat function equal to one at
+\(s_i\) and zero at all other sample parameters. On one adjacent gap of
+length \(h\), \[
+ \int\lambda_i=h/2,\qquad
+ \int\varepsilon\lambda_i=h^3/12.
+\] Consequently (1.1) is precisely \[
+ c_i=\int_0^D(\beta-6\varepsilon)\lambda_i\,dx\quad(0<i<m-1).
+ \tag{1.13}
+\] Regard (1.6) as a function of its sample parameter \(s\). Its second
+derivative is \(12\varepsilon(s)\). Its adjacent secant-slope jump at
+\(s_i\) is therefore \(h_{i-1}^3+h_i^3\). The corresponding jump of
+\((Kc)_i\) is \(-2c_i\). Formula (1.1) says exactly that \[
+ Kc-\phi+\beta(s_i^2)_i\in\operatorname{span}(\mathbf1,(s_i)_i).
+ \tag{1.14}
+\] The endpoint formulas enforce the zeroth and first moments. To check
+the second, put \(H_i=s_i(D-s_i)\). Its piecewise affine interpolation
+is \(w\), and its endpoint values vanish. Thus (1.13) yields \[
+ \sum_iH_i c_i=\int_0^D(\beta-6\varepsilon)w\,dx.
+\] The three explicit integrals \[
+ \int_0^D[x(D-x)]^2dx=D^5/30,\quad
+ \int\varepsilon=\sum h_i^3/6,\quad
+ \int\varepsilon^2=\sum h_i^5/30
+\] show that \[
+ \beta A=3\int_0^D\bigl([x(D-x)]^2-\varepsilon^2\bigr)dx
+ =3\int w^2+6\int\varepsilon w.
+\] Hence \(\sum H_i c_i=3\int w^2\), which by (1.4) equals
+\(D\sum s_iY_i-\sum s_i^2Y_i\). The second moment follows. Now (1.14),
+the constant sphere identity, and positive definiteness on \(V\) show
+that \(c\) is the unique circumcentre in the affine GKZ space.
+
+For interiority, let a proper diagonal have parameter endpoints \(a<b\),
+and let \(Q\) be its contiguous-side polygon. Use the heights \[
+ H_i=\max\{0,(s_i-a)(b-s_i)\}.
+\] They are the vertex restrictions of the convex planar hinge
+\(\max\{0,(a+b)x-ab-y\}\). The piecewise affine interpolation on any
+triangle lies above this convex function. Equality on the whole polygon
+holds exactly when the triangulation respects its ridge, namely the
+diagonal \(ab\). The minimum height functional on the secondary polytope
+is therefore attained exactly on that diagonal facet. On \(Q\) its
+integral is \(\frac12\int_a^b w_Q^2\), and outside \(Q\) it vanishes;
+thus the minimum GKZ height is \(3\int_a^b w_Q^2\).
+
+The interpolation of the sample heights on the parameter line is
+\(w_Q\), extended by zero. Equation (1.13), including cases where \(a\)
+or \(b\) is an endpoint, gives \[
+ \sum H_i c_i=\int_a^b(\beta(P)-6\varepsilon)w_Q\,dx.
+\] Apply the already derived moment identity to \(Q\) itself and
+subtract to obtain (1.3).
+
+Finally, for at least two positive gaps with sum \(s\), let
+\(R=(s^5-\sum h^5)/(s^3-\sum h^3)\). Appending a positive gap \(x\) adds
+numerator and denominator with ratio \[
+ \frac{(s+x)^5-s^5-x^5}{(s+x)^3-s^3-x^3}
+ =\frac53(s^2+sx+x^2).
+ \tag{1.15}
+\] Assembling the existing gaps successively expresses \(R\) as a
+positive weighted average of these increment ratios. Each is strictly
+below \(5s^2/3\), whereas the new ratio is strictly above it. Thus
+appending a gap strictly increases \(R\) and \(\beta\). The same holds
+at either end because the formula is symmetric in the gaps. A proper
+contiguous side omits at least one end gap, so \(\beta(P)>\beta(Q)\).
+Every diagonal slack is strictly positive. The zero-dimensional triangle
+case has no diagonal inequalities; the quadrilateral assertion follows
+from uniqueness of the centre of a segment. This completes the proof
+candidate.
+
+\subsection{Lemma 2. Orthogonal cell spaces and hierarchy
+directions}\label{lemma-2.-orthogonal-cell-spaces-and-hierarchy-directions}
+
+\textbf{Statement (proof candidate).} The tangent spaces of distinct
+cells of a dissection are pairwise \(K\)-orthogonal. Its face centre is
+\(c_F=\sum_{C\in F}c_C\), lies in its relative interior, and is the
+orthogonal projection of the full centre onto its affine hull. For every
+proper face, \(n_F=c_F-c_P\) exposes exactly that face. If a binary
+hierarchy splits \(C\) into \(A,B\), then \[
+ q_C=c_A+c_B-c_C\ne0.
+ \tag{2.1}
+\] Its \(n-3\) split vectors are an orthogonal basis of \(V\).
+
+\textbf{Proof candidate.} A dissection diagonal separates any two
+distinct cells. Choose the interval side for the support of \(u\); every
+parameter \(s_j\) in the other cell is outside the interval or at an
+endpoint. Then \(|s_i-s_j|\) is affine in \(s_i\) on the support of
+\(u\). Its zeroth and first moments vanish, giving \((Ku)_j=0\), and
+therefore \(u^tKv=0\). Separation also applies to cells sharing
+endpoints.
+
+The recalled GKZ face sum, with these independent orthogonal direction
+spaces, makes the sum of cell centres equidistant from all vertices of
+\(F\) and interior to \(F\). Orthogonal projection of \(c_P\) onto
+\(\operatorname{aff}F\) is also equidistant from those vertices, so
+uniqueness identifies it with \(c_F\).
+
+Here is the strict exposure argument needed later. At a vertex
+\(v\in F\), simplicity gives, for every edge leaving \(F\), a unique
+coface \(G\) of dimension \(\dim F+1\) containing that edge. The
+projection difference \(c_F-c_G\) is perpendicular to \(F\) within
+\(G\). Because both centres are relatively interior, it points outward
+from the facet \(F\) of \(G\), pairing negatively with every leaving
+edge at \(v\). The vector \(c_G-c_P\) annihilates the directions of
+\(G\). Thus \(n_F\) pairs negatively with leaving edges and vanishes on
+edges in \(F\). The tangent cone at a polytope vertex is generated by
+its incident edge rays. It follows that the functional maximizes on
+\(F\), and equality nowhere outside \(F\). In particular \(n_F\) is in
+the relative interior of its normal cone, not just on its boundary.
+
+For a split \(C\to A,B\), the centre of the split facet is \(c_A+c_B\).
+Its difference from the interior centre \(c_C\) is nonzero and
+perpendicular to both child tangent spaces. Additivity of the three GKZ
+moments puts \(q_C\) in \(V_C\). Descendant split vectors lie in a child
+tangent space; split vectors in disjoint branches lie in separated-cell
+spaces. All hierarchy vectors are therefore pairwise orthogonal. There
+are \(n-2\) triangular leaves and hence \(n-3\) binary split nodes. This
+is \(\dim V\), so the nonzero orthogonal vectors form a basis.
+
+\subsection{Lemma 3. Fine fan and convex hierarchy
+cones}\label{lemma-3.-fine-fan-and-convex-hierarchy-cones}
+
+\textbf{Statement (proof candidate).} (a) The rays \(n_F\) of all proper
+nonempty base faces, with maximal cones indexed by complete flags of
+base faces, form a complete simplicial fan. For a binary hierarchy
+\(\mathcal H\), the union of the flag cones obtained by its linear
+extensions is the convex pointed full-dimensional cone \[
+ K_{\mathcal H}=\left\{\sum_C\alpha_Cq_C:
+ \alpha_{\mathrm{parent}}\ge\alpha_{\mathrm{child}}\ge0\right\}.
+ \tag{3.1}
+\] Its extreme rays are exactly \(n_{F_J}=\sum_{C\in J}q_C\) for
+nonempty ancestor-closed sets \(J\) of split nodes. These hierarchy
+cones cover \(V\).
+
+\begin{enumerate}
+\def\labelenumi{(\alph{enumi})}
+\setcounter{enumi}{1}
+\item
+  They fit face-to-face and form a complete polyhedral fan. This last
+  assertion follows from Lemma 5, after its support function is
+  constructed on the fine fan.
+\end{enumerate}
+
+\textbf{Proof candidate for (a).} Each \(n_F\) is an interior ray of the
+corresponding base normal cone by Lemma 2. Subdivide the boundary of
+each base cone inductively, and cone its subdivision to this chosen
+interior ray. Taking a compact affine section of a pointed cone shows
+directly that these cones cover it and meet in common faces. Consistency
+on original shared faces follows because the subdivision there was fixed
+first. The base normal fan is complete, so the resulting flag fan is
+complete. Increasing dimensions along a flag yield independent ray
+generators, making it simplicial.
+
+A flag corresponds to a sequence of binary splits. Forgetting the order
+of splits in disjoint cells leaves a binary hierarchy; the possible flag
+orders are precisely its linear extensions. If \(J\) is a performed,
+ancestor-closed set of splits, cancellation of intermediate cell centres
+gives \[
+ n_{F_J}=\sum_{C\in J}q_C.
+ \tag{3.2}
+\] For a particular order \(C_1,\ldots,C_d\), its flag cone consists
+exactly of coefficient vectors
+\(\alpha_{C_1}\ge\cdots\ge\alpha_{C_d}\ge0\), since the coefficients of
+its prefix-sum rays are consecutive differences. Sorting any
+coefficients satisfying (3.1), breaking ties in ancestor order, gives a
+linear extension. The union of the flag cones is therefore exactly
+(3.1), a convex cone; all these unions cover \(V\).
+
+For completeness, decompose any feasible nonzero \(\alpha\) by its
+positive levels: it is a positive linear combination of indicators of
+its nonempty superlevel sets, which are ancestor-closed. Every such
+indicator is extreme. Indeed, in a decomposition \(\mathbf1_J=x+y\) into
+feasible vectors, both summands vanish off \(J\). Along every
+parent-child edge inside \(J\), the inequality in each summand and
+equality in their sum force equality in each. The set \(J\) is connected
+and contains the root, so both summands are constant on \(J\), hence are
+multiples of \(\mathbf1_J\). Conversely the level decomposition excludes
+any other extreme ray. Nonnegative coefficient coordinates make the cone
+pointed; choosing strictly decreasing positive levels makes it
+full-dimensional. The face-to-face conclusion (b) is established below,
+without treating convex merging alone as sufficient.
+
+\subsection{Lemma 4. Exhaustive walls and displayed rotation
+coefficients}\label{lemma-4.-exhaustive-walls-and-displayed-rotation-coefficients}
+
+\textbf{Statement (proof candidate).} Every codimension-one wall of the
+fine fan is one of: commuting splits in distinct cells; two consecutive
+splits of one cell (rotation); or a terminal quadrilateral flip. For a
+rotation, let the two first-split directions be \(q,q'\), and let \(r\)
+be the direction from the parent centre to the common three-cell face
+centre. Set \[
+ A=\langle q,q\rangle_K,\quad B=\langle q',q'\rangle_K,\quad
+ C=\langle q,q'\rangle_K,\quad \Delta=AB-C^2.
+\] Then \[
+ \Delta>0,\quad r=a q+b q',\quad
+ a=\frac{B(A-C)}\Delta>0,\quad
+ b=\frac{A(B-C)}\Delta>0,
+ \tag{4.1}
+\] \[
+ a+b-1=\frac{(A-C)(B-C)}\Delta>0.
+ \tag{4.2}
+\] Assign supports \(h_F(T)=T^n-\sum_{D\in F}T^{|D|}\). If \(P\) is the
+local parent and \(\mathcal A,\mathcal B\) its two binary split
+partitions with common three-cell refinement \(\mathcal R\), the
+rotation bend is \[
+ p(T)=(a+b-1)T^{|P|}
+       -a\sum_{D\in\mathcal A}T^{|D|}
+       -b\sum_{D\in\mathcal B}T^{|D|}
+       +\sum_{D\in\mathcal R}T^{|D|}.
+ \tag{4.3}
+\] Its leading term is \((a+b-1)T^{|P|}\). Commuting walls have
+identically zero bend. Quadrilateral walls have bend \(2T^4-4T^3\).
+
+\textbf{Proof candidate.} A codimension-one fine cone is a complete flag
+with one rank omitted. For an intermediate omitted rank, the surrounding
+dissections differ by adding two diagonals. If they lie in distinct
+cells, they commute. Otherwise they cut a single cell into three; its
+dual graph is a three-vertex path, and the two possible intermediate
+ranks are the two orders of inserting those diagonals. At the terminal
+omitted rank, the common base face is an edge, so it consists of a
+quadrilateral triangulation flip. This includes the first-rank case by
+adjoining the unsplit dissection, whose normal and support are zero. For
+\(n=4\) the terminal wall is the origin. No fourth type occurs.
+
+For a rotation, work in the secondary polytope of the local parent. The
+two first-split faces are distinct facets meeting in a codimension-two
+face. Their outward normals \(q,q'\) are linearly independent by
+simplicity. Their Gram determinant is positive. The vector \(r\) is the
+strictly exposing normal of the common face by Lemma 2. The
+codimension-two normal cone is the positive span of \(q,q'\), so
+\(r=a q+b q'\) with \(a,b>0\).
+
+Projection to either split facet gives \[
+ \langle q,r\rangle=A,\quad \langle q',r\rangle=B.
+\] Solving the two-by-two system \(Aa+Cb=A\), \(Ca+Bb=B\) gives (4.1).
+In particular \(A-C>0\) and \(B-C>0\), proving (4.2) by expansion. There
+is also a geometric strictness check: \(r-q\) is a nonzero child split
+vector perpendicular to \(q\), and similarly for \(q'\), so \[
+ \|r\|^2>A,B,\qquad \|r\|^2=aA+bB<(a+b)\|r\|^2.
+\] Both derivations give \(a+b>1\).
+
+To verify the sign and its embedding in a longer flag, let \(s\) be the
+preceding dissection ray. The four local rays are \(s,s+q,s+q',s+r\),
+and \[
+ s+r=a(s+q)+b(s+q')+(1-a-b)s.
+ \tag{4.4}
+\] Let \(L\) interpolate the support on the flag cone containing
+\(s+q\). Write \(g_1=h_{s+q}-h_s\), \(g_1'=h_{s+q'}-h_s\),
+\(g_2=h_{s+r}-h_s\), where the subscripts designate these dissection
+rays. Then \[
+ b\,[h_{s+q'}-L(s+q')]=a g_1+b g_1'-g_2=p(T).
+ \tag{4.5}
+\] The multiplier \(b\) is positive. All other cells cancel in the
+support differences. This proves precisely that \(p(T)>0\) is the
+convex-wall condition; it does not rely on a guess about the embedding
+of a two-dimensional picture. Every child cell is smaller than its
+parent, so its exponent is lower.
+
+For commuting splits, the ray relation is a parallelogram and the
+support sums agree identically. For a terminal flip the quadrilateral
+centre is the midpoint, so the two new rays have sum twice the preceding
+ray, and the support defect is \(2(T^4-2T^3)\). This completes all wall
+types.
+
+\subsection{Lemma 5. An explicit sufficient parameter and exact
+incidence}\label{lemma-5.-an-explicit-sufficient-parameter-and-exact-incidence}
+
+\textbf{Statement (proof candidate).} For the fixed rational parameter
+list, enumerate all subpolygons and all pairs of compatible diagonals in
+each. Using the explicit rational formula (4.3), collect equal
+exponents: \[
+ p_w(T)=\ell_wT^{d_w}+\sum_{j<d_w}c_{w,j}T^j,\quad \ell_w>0,
+\] \[
+ B(n,t)=\max_w\frac{\sum_{j<d_w}|c_{w,j}|}{\ell_w},\qquad
+ T_*=\max\{3,1+\lfloor B(n,t)\rfloor\},
+ \tag{5.1}
+\] with maximum zero if there are no rotation walls. This is an explicit
+finite rational function rule in \(n\) and the input gaps, using only
+the displayed centres and two-by-two Gram expressions. Every rational
+\(T>\max\{2,B(n,t)\}\), in particular \(T_*\), works.
+
+There is also a closed, deliberately coarse bound without wall
+enumeration. Let \(L\) be the least positive integer clearing all
+rational gap denominators, and \(R=L(t_{n-1}-t_0)\). Then the integer \[
+ T_{\rm closed}=3+5\cdot10^{18}n^4R^{86}
+ \tag{5.2}
+\] is sufficient. The useful bound in computations is (5.1), not (5.2).
+
+For either choice, the vertices \[
+ X_{\mathcal H}=\sum_{C\to A,B\text{ in }\mathcal H}
+ \frac{T^{|C|}-T^{|A|}-T^{|B|}}{\|q_C\|_K^2}\,q_C
+ \tag{5.3}
+\] form a rational full-dimensional polytope \(Q\subset V\). Its vertex
+normal cones are exactly \(K_{\mathcal H}\); its facets are exactly the
+dissection rays; and a vertex is incident to a facet exactly when that
+dissection is a frontier of the hierarchy. Its full face lattice is
+consequently the prescribed cosmohedron lattice.
+
+\textbf{Proof candidate.} For \(T>1\), \[
+ p_w(T)\ge \ell_wT^{d_w-1}\left(T-
+ \frac{\sum_{j<d_w}|c_{w,j}|}{\ell_w}\right)>0.
+ \tag{5.4}
+\] This is the \textbf{sum} of absolute lower coefficients after
+collecting powers. Merely exceeding each individual coefficient ratio is
+not the bound being used. The flip bends are positive for \(T>2\).
+
+For (5.2), translate and scale parameters to increasing integers in
+\([0,R]\). Wall coefficients are unchanged: GKZ centres and \(q\) scale
+by the cube of the parameter scale, the kernel scales linearly, and Gram
+entries scale by its seventh power. For any cell of integer span
+\(D\le R\), (1.1)--(1.2) give a common integer denominator dividing
+\(10D S_3\le10R^4\). Interiority gives nonnegative centre coordinates,
+and their sum is \(6A=S_3\le R^3\). Child centre sums have the same
+total as their parent centre. Hence \(|q_i|\le R^3\), and a common
+denominator for \(q\) is at most \(M=(10R^4)^3=10^3R^{12}\).
+
+For two wall vectors, \(A-C>0\) is a rational number whose denominator
+divides \(d_q^2d_{q'}\), hence is at most \(M^3\); similarly
+\(B-C\ge M^{-3}\). Also \(A,B\le n^2R^7\), and
+\(\Delta\le AB\le n^4R^{14}\). Therefore \[
+ \ell=a+b-1=\frac{(A-C)(B-C)}\Delta
+ \ge \frac1{10^{18}n^4R^{86}}.
+\] The sum of absolute lower coefficients in (4.3) is at most
+\(2a+2b+3\), even before like powers are collected. Thus \[
+ B_w\le\frac{2(a+b)+3}{a+b-1}=2+\frac5\ell
+ \le 2+5\cdot10^{18}n^4R^{86}<T_{\rm closed}.
+\] This proves the closed bound without asserting it is sharp.
+
+Define a homogeneous piecewise linear function on the complete fine fan
+by prescribing \(h_F\) on every ray. Simpliciality makes its
+interpolation unique and continuous. For the split coefficient
+\(b_C=T^{|C|}-T^{|A|}-T^{|B|}\), telescoping gives
+\(h_{F_J}=\sum_{C\in J}b_C\). Orthogonality then shows that its linear
+function on each hierarchy cone is exactly
+\(u\mapsto\langle X_{\mathcal H},u\rangle_K\), with (5.3).
+
+All commuting walls are linear, all other walls strictly convex by Lemma
+4 and (5.4). On a generic line the slopes of the resulting piecewise
+affine restriction are nondecreasing at every crossing, so the function
+is convex. Any nongeneric segment is a limit of generic ones, and
+continuity proves its convexity too. Thus this homogeneous function is
+the support function of the convex hull of its finitely many gradients
+(5.3).
+
+Its maximal domains of linearity are exactly the hierarchy cones. The
+flags of a fixed hierarchy are connected by swaps of adjacent
+incomparable elements: move the first element of one linear extension
+leftward through the incomparable preceding elements of another, and
+induct. These are precisely the commuting walls. A larger
+full-dimensional domain cannot combine different hierarchy cones: a
+generic path in its interior would cross a noncommuting fine wall, where
+the bend is strict. This also excludes equal gradients for two distinct
+hierarchies. \textbf{This proves Lemma 3(b)}, because these maximal
+linearity cones, together with their faces, are the normal fan of a
+polytope.
+
+The support is positive on nonzero directions. Indeed, for \(k=|C|\),
+the children satisfy \(|A|+|B|=k+2\) and \(3\le|A|,|B|\le k-1\).
+Convexity of \(x\mapsto T^x\) gives \[
+ T^{|A|}+T^{|B|}\le T^{k-1}+T^3.
+\] For \(k=4\), \(b_C=T^3(T-2)>0\). For \(k\ge5\),
+\(b_C\ge T^k-T^{k-1}-T^3>T^{k-1}-T^3>0\). In any cone (3.1) a nonzero
+direction has some positive coefficient; hence its support
+\(\sum\alpha_Cb_C\) is positive. Compactness of the unit sphere gives a
+uniform positive lower bound. The half-space description of a convex
+body by its support function then puts a ball about zero inside \(Q\).
+Thus \(\dim Q=n-3\).
+
+The extreme-ray description in Lemma 3 now identifies all normal-fan
+rays as the \(n_F\), with no extra facets. Distinct dissection faces
+have distinct exposing rays by Lemma 2. A ray is a face of
+\(K_{\mathcal H}\) exactly when its frontier cells occur in
+\(\mathcal H\). The vertex-facet relation is precisely the recalled one.
+The face lattice of a bounded polytope is determined by its full
+vertex-facet incidence (faces are intersections of the facets containing
+them); the recalled cosmohedron theorem therefore identifies the full
+lattice. This conclusion is not inferred from tests of local incidence
+alone.
+
+For comparison, equal spacing gives \(B(9,t)=1419/32\), \(T_*=45\), and
+\(B(12,t)=6279/68\), \(T_*=93\), as exact finite checks. The formulas do
+not supply a universal fixed numerical \(T\). For parameters
+\((0,1,2,3,N)\) and diagonals \((0,2),(0,3)\), \[
+ a=\frac4{N^2-3N+4},\quad
+ b=\frac{(N-1)(N-2)}{N^2-3N+3},
+\] \[
+ p_N(T)=(a+b-1)T^5-(a+b)T^4+(3-a-b)T^3.
+ \tag{5.5}
+\] At \(N=19,T=100\), this is \(-39852000000/23639\). The finite family
+check is positive for \(4\le N\le18\). No earliest failure among all
+walls is asserted.
+
+\subsection{Lemma 6. Prescribed affine Cartesian factors on every
+facet}\label{lemma-6.-prescribed-affine-cartesian-factors-on-every-facet}
+
+\textbf{Statement (proof candidate).} Let a facet dissection \(F\) have
+\(k\ge2\) cells \(C_1,\ldots,C_k\). Its vertices have a full labelled
+grid decomposition \[
+ X(\mathcal H_1,\ldots,\mathcal H_k,\mathcal B)
+ =\sum_{i=1}^kU_i(\mathcal H_i)+W(\mathcal B),
+ \tag{6.1}
+\] where \(U_i\) is the same vertex formula (5.3) on the cell \(C_i\),
+and \(\mathcal B\) ranges over maximal bracketings of the dissection
+dual tree. The direction spaces of all factors are mutually orthogonal.
+Their dimensions are \[
+ |C_1|-3,\ldots,|C_k|-3,k-2,
+ \qquad\sum_i(|C_i|-3)+(k-2)=n-4.
+ \tag{6.2}
+\] The facet is therefore affinely isomorphic to the Cartesian product
+with the prescribed cosmohedron and bracket-associahedron factors.
+
+\textbf{Proof candidate.} A maximal hierarchy containing \(F\) restricts
+to an independent maximal hierarchy inside every cell, and a hierarchy
+above those cells, treated as terminal blocks. Conversely, any such
+choices assemble into exactly one maximal hierarchy containing \(F\):
+replace each terminal block of the upper hierarchy by its chosen
+internal hierarchy. This is a bijection, including triangular cells
+whose factor has one vertex.
+
+To identify the upper factor without an unspecified link convention, let
+\(G\) be the dual tree of \(F\). A union of its cells is a polygon
+precisely when its selected cells form a connected subtree. One
+direction follows from connectivity of the union across interior edges.
+For the other, cutting the remaining tree edges realizes the union as an
+intersection of the appropriate chord half-planes inside the original
+convex polygon, hence as a convex subpolygon. A nontrivial such union
+corresponds to the nonempty edge set of its subtree, a bracket. Two
+hierarchy unions are nested or lie in disjoint cell blocks; their
+brackets are respectively nested or have disjoint vertex sets.
+Conversely compatible brackets give these nested/disjoint unions.
+Maximal upper binary hierarchies correspond to maximal bracketings:
+deleting a splitting edge divides the tree into two components and the
+construction recurses. Equivalently, connected edge sets are tubes of
+the line graph \(L(G)\), and vertex-disjoint edge subgraphs are disjoint
+nonadjacent tubes. This is the bracket convention in the recalled
+Proposition 5.3.
+
+Separate the summands of (5.3) into nodes inside the cells and nodes
+above their frontier. The internal sums are exactly the \(U_i\) in
+(6.1). They depend only on \(\mathcal H_i\) and lie in \(V_{C_i}\). Each
+upper-node split vector lies in the tangent space of its parent. A
+frontier cell inside the parent lies in one of its children, possibly
+equal to a child, so the split direction is perpendicular to its
+\(V_{C_i}\) by Lemma 2. A frontier cell outside the parent is a
+different cell of the dissection obtained by merging the parent's
+cells, so it is separated from the parent by a diagonal, and the
+separated-cell orthogonality of Lemma 2 gives the same conclusion. Hence its sum \(W\) lies in \[
+ E=\left(\bigoplus_iV_{C_i}\right)^{\perp_K}\cap V.
+\] It depends only on the upper bracketing. The \(V_{C_i}\) are pairwise
+orthogonal, and they are perpendicular to \(E\). All tuples occur, so
+taking convex hulls in (6.1) gives the sum of independently chosen
+factor polytopes in complementary direction spaces, which is an affine
+Cartesian product. Every labelled mixed difference vanishes. Orthogonal
+projection onto the factor direction spaces recovers each tuple, so no
+additional vertex identifications occur.
+
+All walls of a cell appear in (5.1) for the full polygon, so the same
+\(T\) makes its internal factor full-dimensional by Lemma 5; its
+dimension is \(|C_i|-3\). Each factor vertex remains a vertex in this
+complementary-space sum. The facet itself has dimension \(n-4\). Since a
+dissection into \(k\) cells has \(k-1\) diagonals, \[
+ \sum_i|C_i|=n+2(k-1),\quad
+ \sum_i(|C_i|-3)=n-k-2.
+\] Thus the upper factor has dimension \(k-2\); the independent ranks
+add exactly to the facet dimension. The inherited combinatorial factor
+labels come from the displayed bijection and the full incidence
+established in Lemma 5. This proves the prescribed affine product,
+rather than merely parallelogram identities for selected four-tuples.
+
+\begin{thebibliography}{99}
+\bibitem{cosmo} N. Arkani-Hamed, C. Figueiredo and F. Vaz\~ao,
+\emph{Cosmohedra}, JHEP 11 (2025), 029; arXiv:2412.19881.
+\bibitem{combinatorics} F. Ardila-Mantilla, N. Arkani-Hamed, C. Figueiredo and F. Vaz\~ao,
+\emph{Combinatorics of the cosmohedron}, arXiv:2603.03425v3 (20 March 2026), Definition 2.1, Theorem 1.1,
+Table 1, Section 4.1, Proposition 4.8, Remark 4.9, Theorem 4.13, Proposition 5.3 and Section 6.
+\bibitem{gl} R. Glew and T. {\L}ukowski, \emph{Amplitubes: graph cosmohedra}, JHEP 09 (2025), 074;
+arXiv:2502.17564.
+\bibitem{fgk} S. Forcey, R. Glew and H. Kim,
+\emph{Generalised wavefunction coefficients and acyclonesto-cosmohedra}, J. Phys. A 58 (2025),
+465403; arXiv:2507.09736.
+\bibitem{jaume} R. Jaume and G. Rote,
+\emph{Recursively-regular subdivisions and applications}, J. Comput. Geom. 7 (2016), 185--220;
+arXiv:1310.4372, version 2, Proposition 2.7 and Appendix E.
+\bibitem{cyclicfiber} C. A. Athanasiadis, J. A. De Loera, V. Reiner and F. Santos,
+\emph{Fiber polytopes for the projections between cyclic polytopes},
+arXiv:math/9712257 (1997), Lemma 4.9.
+\bibitem{gkz} I. M. Gelfand, M. M. Kapranov and A. V. Zelevinsky,
+\emph{Discriminants, Resultants, and Multidimensional Determinants}, Birkh\"auser, 1994.
+\bibitem{deconcini} C. De Concini and C. Procesi,
+\emph{Wonderful models of subspace arrangements}, Selecta Math. (N.S.) 1 (1995), 459--494.
+\bibitem{feichtner} E. M. Feichtner and D. N. Kozlov,
+\emph{Incidence combinatorics of resolutions}, Selecta Math. (N.S.) 10 (2004), 37--60.
+\bibitem{postnikov} A. Postnikov,
+\emph{Permutohedra, associahedra, and beyond}, Int. Math. Res. Not. IMRN 2009, no.~6, 1026--1106.
+\bibitem{loday} J.-L. Loday,
+\emph{Realization of the Stasheff polytope}, Arch. Math. (Basel) 83 (2004), 267--278.
+\bibitem{kapranov} M. M. Kapranov,
+\emph{The permutoassociahedron, Mac Lane's coherence theorem and asymptotic zones for the KZ
+equation}, J. Pure Appl. Algebra 85 (1993), 119--142.
+\bibitem{backman} S. Backman and F. Castillo,
+\emph{Polytopal bases for barycentric subdivisions}, arXiv:2608.22541, version 2 (2026), Sections 5 and 8.4.
+\bibitem{speyer} D. Speyer and L. Williams,
+\emph{The tropical totally positive Grassmannian}, Journal of Algebraic Combinatorics 22 (2005), 189--210.
+\bibitem{positive} N. Arkani-Hamed, Y. Bai and T. Lam,
+\emph{Positive geometries and canonical forms}, JHEP 11 (2017), 039.
+\bibitem{ziegler} G. M. Ziegler,
+\emph{Lectures on Polytopes}, Graduate Texts in Mathematics, Springer, 1995, Chapter 4.
+\bibitem{rao} C. R. Rao,
+\emph{Information and the accuracy attainable in the estimation of statistical parameters},
+reprinted in \emph{Breakthroughs in Statistics}, Springer Series in Statistics, Springer, 1992,
+235--247.
+\bibitem{ceballosziegler} C. Ceballos and G. M. Ziegler,
+\emph{Realizing the associahedron: Mysteries and questions}, arXiv:1110.4059 (2011),
+Theorem 3.1.
+\bibitem{reinerziegler} V. Reiner and G. M. Ziegler,
+\emph{Coxeter-associahedra}, Mathematika 41 (1994), 364--393;
+DOI: 10.1112/S0025579300007452.
+\bibitem{abhy} N. Arkani-Hamed, Y. Bai, S. He and G. Yan,
+\emph{Scattering Forms and the Positive Geometry of Kinematics, Color and the Worldsheet},
+arXiv:1711.09102 (2017), Section 4 and equation (4.1).
+\bibitem{binary} N. Arkani-Hamed, S. He, T. Lam and H. Thomas,
+\emph{Binary Geometries, Generalized Particles and Strings, and Cluster Algebras},
+arXiv:1912.11764 (2019), equation (4).
+\bibitem{cosmological} N. Arkani-Hamed, P. Benincasa and A. Postnikov,
+\emph{Cosmological Polytopes and the Wavefunction of the Universe}, arXiv:1709.02813
+(2017), Section 2.5.
+\bibitem{lpw} T. {\L}ukowski, M. Parisi and L. K. Williams,
+\emph{The Positive Tropical Grassmannian, the Hypersimplex, and the $m=2$ Amplituhedron},
+arXiv:2002.06164 (version 4, 2021), Definition 5.1 and Definitions 8.2 and 8.4.
+\bibitem{psbw} M. Parisi, M. Sherman-Bennett and L. K. Williams,
+\emph{The $m=2$ Amplituhedron and the Hypersimplex: Signs, Clusters, Tilings, Eulerian Numbers},
+arXiv:2104.08254 (version 6), Proposition 8.1 and Theorems 11.1 and 11.6.
+\bibitem{mw} G. Musiker and L. Williams,
+\emph{Matrix Formulae and Skein Relations for Cluster Algebras from Surfaces},
+arXiv:1108.3382 (2011), Theorem 4.11 and Proposition 4.12.
+\bibitem{ccb}
+A.~Guetz, \emph{Hyperbolic Coxeter Realizations of Chiseled Secondary Polytopes},
+preprint, 2026, Zenodo, \url{https://doi.org/10.5281/zenodo.25214899}.
+\bibitem{ckn}
+A.~Guetz, \emph{The catchment compactification $K_n$}, preprint in preparation, 2026.
+\bibitem{ltc}
+A.~Guetz, \emph{Laminar Split Tilings, Stacked Polytopes and Canonical Forms},
+preprint, 2026, Zenodo, \url{https://doi.org/10.5281/zenodo.25214895}; Section 6 (Lemma 6.1, Propositions 6.2, 6.4 and 6.6, Corollary 6.3).
+\end{thebibliography}
+\end{document}

@@ -1,0 +1,19 @@
+# The Bradley–Terry Score Equations I: The Maximum Likelihood Degree
+
+- Question: Fit strengths to the results of a tournament. If complex numbers are allowed, how many answers are there?
+- Proposed answer: For typical results, when everyone plays everyone: 1 answer for two players, then 3, 13, 75 and 541, counting strengths only up to scale. These ordered Bell numbers also count race results with ties. For any schedule linking all the players, the number depends on who plays whom, not on how many games.
+- Exact statement: Let Γ be a connected graph on {1, …, n} with positive numbers m of games on its edges. The score map takes strengths θ, up to scale, to W_i(θ) = Σ_(k~i) m_ik θ_i/(θ_i + θ_k). Theorem 1.2: over C it is generically finite of degree β(Γ), the number of bounded chambers of the hyperplanes t_i = 0, t_i + t_j = 0 (ij ∈ Γ), t_i + 1 = 0 (in ∈ Γ) in R^(n−1), whatever m is. For real w with w_i < 0 for all i < n there are exactly β(Γ) solutions, all real, one per bounded chamber. Theorem 1.7: β(Γ) is also the maximum likelihood degree for generic data. It is 1 exactly when Γ is a tree. For the complete graph it is the ordered Bell number a(n−1) = Σ_k k! S(n−1, k).
+- Hypotheses:
+  - The comparison graph Γ is connected, with n ≥ 2 items
+  - The numbers of games are fixed positive real numbers on the edges; the degree does not depend on them
+  - Solutions are complex, up to a common factor, with every θ_i ≠ 0 and θ_i + θ_j ≠ 0 on each edge
+  - The score vector is generic: outside a proper algebraic subset of the hyperplane Σ w_i = Σ m_e
+  - The maximum likelihood degree is for generic data, in which the numbers of games vary too
+  - The region w_i < 0 (i < n) lies outside the polytope of attainable scores
+- Limits: The count is for generic score vectors and does not say that a given observed score vector has this many solutions. It does not say how many solutions are real at attainable scores. For bipartite graphs the generic-data formula also follows from Brysiewicz and Maraj.
+- Useful for: maximum likelihood degree of paired comparison or ranking models; knowing when all complex critical points of a Bradley–Terry likelihood have been found; deciding when an estimate is a rational function of the data; counting critical points of products of powers of linear forms; bounded regions of arrangements attached to signed graphs.
+- Where: [Theorem 1.2, p. 2](https://learnedresponselabs.github.io/sources/papers/bradley_terry_ml_degree/bradley_terry_ml_degree.pdf#page=2), [Theorem 1.3, p. 3](https://learnedresponselabs.github.io/sources/papers/bradley_terry_ml_degree/bradley_terry_ml_degree.pdf#page=3), [Theorem 1.7, p. 4](https://learnedresponselabs.github.io/sources/papers/bradley_terry_ml_degree/bradley_terry_ml_degree.pdf#page=4), [Theorem 1.8, p. 5](https://learnedresponselabs.github.io/sources/papers/bradley_terry_ml_degree/bradley_terry_ml_degree.pdf#page=5).
+- Checked: Small cases were checked by computation, exact unless the paper says otherwise, among them the chamber count for all 142 connected graphs on two to six vertices; nothing is checked in Lean.
+- Status: proof candidate, external mathematical review pending.
+- Paper: [page](https://learnedresponselabs.github.io/papers/bradley_terry_ml_degree.html), [PDF](https://learnedresponselabs.github.io/sources/papers/bradley_terry_ml_degree/bradley_terry_ml_degree.pdf), [full text as LaTeX](https://learnedresponselabs.github.io/papers/bradley_terry_ml_degree.txt), DOI [10.5281/zenodo.25214874](https://doi.org/10.5281/zenodo.25214874), 2026-12-14, series The Bradley–Terry score equations.
+- Keywords: Bradley–Terry model, maximum likelihood degree, paired comparisons, likelihood equations, hyperplane arrangement, bounded chambers, ordered Bell numbers, signed graph, acyclic orientations, permutohedron, Plackett–Luce model.

@@ -1,0 +1,20 @@
+# Adaptive Precision and Stopping for Network Growth Decisions
+
+- Question: You can measure one link of a hidden network at a time. Which link deserves another reading when deciding how the network grew?
+- Proposed answer: For a very large graph and then a large hard budget, pilot every link, then use all the results once to revise each link’s precision. This leaves about 28% of the leading gap to whole-graph success that separate stopping at each link leaves, and no adaptive rule does better to leading order. This is conditional on a likelihood expansion.
+- Exact statement: A graph on n vertices is grown by weak template copying under one of two known laws with the same strength c/√n, then relabeled. Each reading picks a pair and returns A_ij/n plus Gaussian noise of known variance σ². One price unit is about 2σ²n⁴ readings. Let S* be the limiting success probability with the whole graph. Theorem 1: with a hard price cap b, taking n → ∞ first and then b → ∞, the least gap to S* is asymptotic to (hL/4)√(π/(2b)) e^(−b/2) for a list fixed in advance, hL e^(−2b) for separate stopping at each link, and κhL e^(−2b) for one joint revision after a pilot, κ = e^(−γ)/2 ≈ 0.281 with γ Euler’s constant. Unrestricted adaptive choice does no better than the last. Here h and L are explicit constants of the pair.
+- Hypotheses:
+  - conditional on the shuffled-graph likelihood expansion, Lemma 3 of the companion paper "Testing Network Growth through Adaptive Oscillator Measurements"
+  - two fixed known growth laws with the same fixed c > 0, equal prior chances, a fresh propensity at each arrival
+  - one randomly relabeled graph used for every reading, and no other information about it
+  - each reading tests one chosen link with fresh independent Gaussian noise of known fixed σ > 0
+  - n → ∞ first at fixed price or target, then price or accuracy → ∞
+  - separate stopping: buying at a link uses only that link’s own past, while the whole test may stop on all data
+  - computer assisted (interval arithmetic) for the numerical bounds in Theorem 3
+- Limits: No error bar is given for a finite graph. Only leading terms at high precision are compared, and small budgets can differ. Computing cost is not counted. Supplied degrees, delayed oscillator readings or unknown parameters change the problem.
+- Useful for: allocating a limited measurement budget across many weak signals; group sequential tests with several deadlines; active hypothesis testing on the entries of a random graph; comparing two-stage pilot designs with fully adaptive ones.
+- Where: [Theorem 1, p. 3](https://learnedresponselabs.github.io/sources/papers/adaptive_link_allocation/adaptive_link_allocation.pdf#page=3), [Theorem 2, p. 3](https://learnedresponselabs.github.io/sources/papers/adaptive_link_allocation/adaptive_link_allocation.pdf#page=3), [Theorem 3, p. 3](https://learnedresponselabs.github.io/sources/papers/adaptive_link_allocation/adaptive_link_allocation.pdf#page=3), [Section 2.1, p. 4](https://learnedresponselabs.github.io/sources/papers/adaptive_link_allocation/adaptive_link_allocation.pdf#page=4).
+- Checked: Interval arithmetic encloses the constant in Theorem 3 and finite examples are checked numerically; the analytic estimates are a written argument, and AI review covered an earlier version and is incomplete for this one.
+- Status: proof candidate, external mathematical review pending.
+- Paper: [page](https://learnedresponselabs.github.io/papers/adaptive_link_allocation.html), [PDF](https://learnedresponselabs.github.io/sources/papers/adaptive_link_allocation/adaptive_link_allocation.pdf), [full text as LaTeX](https://learnedresponselabs.github.io/papers/adaptive_link_allocation.txt), DOI [10.5281/zenodo.25485536](https://doi.org/10.5281/zenodo.25485536), 2026-12-21, series Network growth.
+- Keywords: sequential probability ratio test, adaptive experimental design, active hypothesis testing, sequential analysis, optimal stopping, two-stage design, group sequential boundaries, random graph inference, motif counts, Brownian motion with drift, interval arithmetic.

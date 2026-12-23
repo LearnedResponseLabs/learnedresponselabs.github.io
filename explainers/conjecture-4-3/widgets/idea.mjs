@@ -16,13 +16,13 @@ const table=(caption,heads,rows,cls='')=>`<table class="iw-table ${cls}"><captio
 const vector=(xs,name)=>`<div class="iw-vector"><strong>${name}</strong><ol>${xs.map((x,j)=>`<li><span>${j+1}</span> ${number(x,`${name}-${j}`)}</li>`).join('')}</ol></div>`;
 const note=(s,bad=false)=>`<p class="iw-status${bad?' iw-invalid':''}" role="status">${s}</p>`;
 const instructions=[
- 'Move the angles to change the point; turn everything to test what stays fixed.',
- 'Move t to slide the tangent, then tilt the bowl to find its bottom.',
- 'Choose a necklace row and move the angles to watch its product become a sum.',
- 'Move the angles and follow the logarithms through the row differences and relabelling.',
- 'Move the gap through a right angle and compare the signed terms with their cycle sums.',
- 'Set the target angles, then move the step slider to follow the numerical inverse.',
- 'Move the angles to watch the potential and the negative volume sum move together.'
+ 'Drag a point around the circle, or drag a bar below it. Point 1 turns everything, to test what stays fixed.',
+ 'Drag along the curve to slide the tangent. Then tilt the bowl to find its bottom.',
+ 'Tap a necklace row. Then drag a bar sideways to move an angle, and watch the product become a sum.',
+ 'Drag a pair of bars sideways to move that label’s angle, and follow the logarithms through the row differences and relabelling.',
+ 'Drag a bar sideways, or move the gap through a right angle, and compare the signed terms with their cycle sums.',
+ 'Set the target angles. Then tap a point on the gold path, or move the step slider, to follow the numerical inverse.',
+ 'Drag a numbered point along the curve to change its gap, and watch the potential and the negative volume sum move together.'
 ];
 const sharedSteps=[1,3,4,5,7], mounted=new Map();
 let angles=BASE.slice(), target=BASE.slice(), h=PRESETS[1].slice(), turn=0, direction=PRESETS[0].slice(), t=0, tilt=0, iteration=12;
@@ -44,8 +44,8 @@ function controls(n) {
 }
 function admissibility(v) {
  const j=v.gaps.findIndex(d=>!(1e-9<d&&d<PI-1e-9));
- return j<0?note('Admissible: every gap is between 0 and π, with a numerical margin of 10⁻⁹ radians.'):
- note(`First violated gap: ${edge(C.edges[j])}, δ / π = ${number(v.gaps[j]/PI)}. It must lie between 0 and 1, with a numerical margin of 10⁻⁹ radians. Choose admissible angles to evaluate the logarithms.`,true);
+ return j<0?note('Admissible: every gap lies between 0 and π.'):
+ note(v.gaps[j]>0&&v.gaps[j]<PI?`Gap ${edge(C.edges[j])} is too close to 0 or π to compute.`:`Not admissible: gap ${edge(C.edges[j])} has left (0, π).`,true);
 }
 function circleDrawing(a,v) {
  const point=(x,r=118)=>[170+r*Math.cos(2*PI*x-PI/2),170+r*Math.sin(2*PI*x-PI/2)];
@@ -60,14 +60,15 @@ function circleDrawing(a,v) {
  });
  return svg('Five points at angle 2θ with the seven crossing chords coloured by their lifted gaps',body,340,340);
 }
-function signedBars(values,labels,title,classes=[]) {
+// heads gives the label that a drag on each row moves, with the direction in which the row's bar follows the hand.
+function signedBars(values,labels,title,classes=[],heads=[]) {
  const scale=Math.max(1e-12,...values.filter(Number.isFinite).map(Math.abs));
- return `<figure class="iw-bars"><figcaption>${title}</figcaption>${values.map((x,j)=>`<div class="iw-bar-row ${classes[j]??''}"><span>${labels[j]}</span><div class="iw-bar-track"><i style="left:${x<0?50-46*Math.abs(x)/scale:50}%;width:${46*Math.abs(x)/scale}%"></i></div>${number(x,`bar-${j}`)}</div>`).join('')}<p class="iw-small">Bars left of the centre are negative; bars right are positive.</p></figure>`;
+ return `<figure class="iw-bars${heads.length?' workable':''}"><figcaption>${title}</figcaption>${values.map((x,j)=>`<div class="iw-bar-row ${classes[j]??''}"${heads[j]?` data-head="${heads[j][0]}" data-way="${heads[j][1]}"`:''}><span>${labels[j]}</span><div class="iw-bar-track"><i style="left:${x<0?50-46*Math.abs(x)/scale:50}%;width:${46*Math.abs(x)/scale}%"></i></div>${number(x,`bar-${j}`)}</div>`).join('')}<p class="iw-small">Bars left of the centre are negative; bars right are positive.</p></figure>`;
 }
 function draw1() {
  const v=stepData(1,angles,{turn});
- return admissibility(v)+`<div class="iw-two">${figure(circleDrawing(angles.map(x=>x+turn),v),'Positions use 2θ around the circle. Small gaps are blue; gaps near π are gold. Red chords are invalid.')}${table('The seven lifted gaps',['Edge','δ / π'],C.edges.map((e,j)=>[edge(e),number(v.gaps[j]/PI,`gap-${j}`)]))}</div>`+
- (v.G?signedBars(v.shifted,C.window.map((_,j)=>`y<sub>${j+1}</sub>`),'The point: y = G(θ), in the gradient coordinates')+note(`Largest change in y after the common turn: ${number(v.turnError,'turn-error')}. θ₁ / π after turning: ${number(turn)}.`):note('The point is undefined outside the admissible angles.',true));
+ return admissibility(v)+`<div class="iw-two">${figure(circleDrawing(angles.map(x=>x+turn),v),'Positions use 2θ around the circle. Small gaps are blue; gaps near π are gold. A red chord stops the calculation.')}${table('The seven lifted gaps',['Edge','δ / π'],C.edges.map((e,j)=>[edge(e),number(v.gaps[j]/PI,`gap-${j}`)]))}</div>`+
+ (v.G?signedBars(v.shifted,C.window.map((_,j)=>`y<sub>${j+1}</sub>`),'The point: y = G(θ), in the gradient coordinates',[],C.window.map((_,j)=>[j,1]))+note(`Largest change in y after the common turn: ${number(v.turnError,'turn-error')}. θ₁ / π after turning: ${number(turn)}.`):note('The point is undefined outside the admissible angles.',true));
 }
 function curveDrawing(points,tangent,minimum) {
  const w=560,H=320,left=62,right=530,top=25,bottom=262;
@@ -108,7 +109,7 @@ function draw3() {
  let s=admissibility(v)+figure(necklaceDrawing(r),'Columns are labels 1 to 5; a filled dot means the label belongs to that necklace row. Gold marks the chosen row.')+table('The necklace: labels in each row',['Row','Labels','Next row'],rows);
  if(!v.necklace)return s;
  const {logs,terms,ell}=v.necklace;
- return s+signedBars(terms[r],C.edges.map(edge),`The seven terms in necklace row ${r+1}`,terms[r].map(x=>x<0?'iw-negative':''))+table(`Logarithm of twisted necklace minor ${r+1} · row sum ℓ<sub>${r+1}</sub>`,['Edge','Exponent M','log(2 sin δ)','Term'],C.edges.map((e,j)=>[edge(e),C.M[r][j],number(logs[j],`log-${j}`),number(terms[r][j],`term-${j}`)]))+
+ return s+signedBars(terms[r],C.edges.map(edge),`The seven terms in necklace row ${r+1}`,terms[r].map(x=>x<0?'iw-negative':''),C.edges.map(([,q],j)=>[q,C.M[r][j]*Math.cos(v.gaps[j])<0?-1:1]))+table(`Logarithm of twisted necklace minor ${r+1} · row sum ℓ<sub>${r+1}</sub>`,['Edge','Exponent M','log(2 sin δ)','Term'],C.edges.map((e,j)=>[edge(e),C.M[r][j],number(logs[j],`log-${j}`),number(terms[r][j],`term-${j}`)]))+
  note(`The logarithm of the minor’s magnitude is the sum of these seven terms: ℓ<sub>${r+1}</sub> = ${number(ell[r],'row-sum')}. Zero exponents contribute zero. Signs disappear when taking the magnitude.`);
 }
 function matrix(name,A,columns) {
@@ -146,8 +147,8 @@ function cycleDrawing(c,colour) {
 function draw5() {
  const v=stepData(5,angles,{h});let s=admissibility(v);
  if(!v.admissible)return s+note('Choose admissible angles to compare cycle curvature sums.',true);
- s+=signedBars(v.terms,C.edges.map(edge),'Signed edge terms: cot δ · (h at head − h at tail)²',v.terms.map(x=>x<0?'iw-negative':''));
- s+=`<div class="iw-two">${COVER.map((c,k)=>`<div>${figure(cycleDrawing(c,colours[k]),`Cycle ${k+1}: ${[...c,c[0]].map(x=>x+1).join(' → ')}<br>Gap sum / π = ${number(sum(CYCLE_COLUMNS[k].map(j=>v.gaps[j]))/PI)}`)}${signedBars(CYCLE_COLUMNS[k].map(j=>v.terms[j]),CYCLE_COLUMNS[k].map(j=>edge(C.edges[j])),`Terms in cycle ${k+1}`,CYCLE_COLUMNS[k].map(j=>v.terms[j]<0?'iw-negative':''))}${note(`Cycle ${k+1} curvature sum: ${number(v.cycles[k],`cycle-${k}`)}`)}</div>`).join('')}</div>`;
+ s+=signedBars(v.terms,C.edges.map(edge),'Signed edge terms: cot δ · (h at head − h at tail)²',v.terms.map(x=>x<0?'iw-negative':''),C.edges.map(([,q])=>[q,-1]));
+ s+=`<div class="iw-two">${COVER.map((c,k)=>`<div>${figure(cycleDrawing(c,colours[k]),`Cycle ${k+1}: ${[...c,c[0]].map(x=>x+1).join(' → ')}<br>Gap sum / π = ${number(sum(CYCLE_COLUMNS[k].map(j=>v.gaps[j]))/PI)}`)}${signedBars(CYCLE_COLUMNS[k].map(j=>v.terms[j]),CYCLE_COLUMNS[k].map(j=>edge(C.edges[j])),`Terms in cycle ${k+1}`,CYCLE_COLUMNS[k].map(j=>v.terms[j]<0?'iw-negative':''),CYCLE_COLUMNS[k].map(j=>[C.edges[j][1],-1]))}${note(`Cycle ${k+1} curvature sum: ${number(v.cycles[k],`cycle-${k}`)}`)}</div>`).join('')}</div>`;
  s+=table('Each edge contribution',['Edge','cot δ','Δh','Term'],C.edges.map(([p,q],j)=>[edge([p,q]),number(v.weights[j],`cot-${j}`),number(h[q]-h[p]),number(v.terms[j],`curvature-${j}`)]));
  return s+note(`Sum of both cycles: ${number(v.total,'curvature-total')}. Matrix value hᵀHh: ${number(v.Q,'curvature-matrix')}. Negative edge terms are marked in red and point left. On these admissible angles each cycle sum is non-negative.`);
 }
@@ -180,7 +181,7 @@ function contourDrawing(model,k) {
  b+=`<polyline points="${g.points.slice(0,k+1).map(([x,y])=>`${X(x)},${Y(y)}`).join(' ')}" fill="none" stroke="var(--inverse)" stroke-width="2"/>`;
  g.points.slice(0,k+1).forEach(([x,y],j)=>b+=dotSvg(X(x),Y(y),j===k?5:2.5,'var(--inverse)'));
  b+=dotSvg(X(0),Y(0),5,'var(--ok)')+text(X(0)+9,Y(0)-9,'θ*')+text(X(g.points[0][0])-8,Y(g.points[0][1])+20,'start','text-anchor="end"');
- [-e,0,e].forEach(x=>{b+=text(X(x),282,fmt(x),'text-anchor="middle"')+text(52,Y(x),fmt(x),'text-anchor="end"');});
+ [-e,0,e].forEach(x=>{const s=fmt(+x.toFixed(3));b+=text(X(x),282,s,'text-anchor="middle"')+text(52,Y(x),s,'text-anchor="end"');});
  b+=text(280,308,'u offset · units of π','text-anchor="middle"')+text(15,145,'v','text-anchor="middle"');
  return svg(`Level sets of Ψ − y·θ on a plane through θ*, with the projected Newton path through step ${k}`,b,560,320);
 }
@@ -316,3 +317,51 @@ select?.addEventListener('change',()=>{
 });
 if(mounted.has(2))updateLine();
 sync();
+// The pictures can be worked by hand. turnLabel moves one label by some part of π, from where the angles stood when the hand
+// took hold, and stops just inside the open gaps. Label 1 is fixed, so moving it moves the others the other way.
+const between=(x,a,b)=>Math.max(a,Math.min(b,x));
+function turnLabel(from,j,part) {
+ const d=lineDomain(from,from.map((_,k)=>Number(k===j)),.002*PI);
+ if(d)part=between(part,Math.min(0,d[0]/PI),Math.max(0,d[1]/PI));
+ const next=from.map((x,k)=>k===0?0:between(j===0?x-part:k===j?x+part:x,-.999,1.999));
+ if(next.join()!==angles.join()) {angles=next;render(sharedSteps);}
+}
+const control=(n,kind)=>mounted.get(n).querySelector(`[data-kind="${kind}"]`);
+// A tap on a row of bars pushes the bar toward the side that was tapped. On a drawing, a tap is a drag of no length unless poke says more.
+const work=(n,drag,grab,poke)=>{if(mounted.has(n))Direct.on(mounted.get(n).querySelector('.iw-result'),{inside:'svg,.workable',drag,grab,tap:(p,e,k)=>{
+ const row=e.target.closest('[data-head]');
+ if(row){const t=row.querySelector('.iw-bar-track').getBoundingClientRect();turnLabel(angles.slice(),Number(row.dataset.head),Number(row.dataset.way)*(e.clientX<t.left+t.width/2?-.05:.05));}
+ else if(!e.target.closest('.workable')){if(poke)poke(p);else{const f=drag(p,e,k);if(f)f(p);}}
+}});};
+// A row of bars. The bar follows the hand, because its label's angle does.
+const rows=(p,e)=>{const row=e.target.closest('[data-head]');if(!row)return null;const from=angles.slice(),j=Number(row.dataset.head),way=Number(row.dataset.way);return q=>turnLabel(from,j,way*(q[0]-p[0])/700);};
+const lap=(q,x,y)=>Math.atan2(q[1]-y,q[0]-x)/(2*PI)+.25,close=(x,to)=>x+Math.round(to-x);
+const onRing=()=>angles.map((a,j)=>({j,at:[170+118*Math.cos(2*PI*(a+turn)-PI/2),170+118*Math.sin(2*PI*(a+turn)-PI/2)]}));
+work(1,(p,e,k)=>{
+ if(k)return rows(p,e);
+ const j=Direct.nearest(onRing(),p).j;
+ return q=>{
+  if(j===0) {turn=between(close(lap(q,170,170),turn),-1,1);render([1]);}
+  else {angles[j]=between(close(lap(q,170,170)-turn,angles[j]),-.999,1.999);render(sharedSteps);}
+ };
+},(p,e,k)=>!k&&!!Direct.nearest(onRing(),p,30));
+work(2,()=>([x])=>{const s=control(2,'t');Direct.set(s,Number(s.min)+(s.max-s.min)*between((x-62)/468,0,1));});
+work(3,(p,e,k)=>k?rows(p,e):([,y])=>Direct.set(control(3,'row'),between(Math.round((y-57)/39)+1,1,5)));
+work(4,p=>{const from=angles.slice(),j=between(Math.round((p[1]-48)/39),0,4);return q=>turnLabel(from,j,(q[0]-p[0])/900);},undefined,
+ p=>turnLabel(angles.slice(),between(Math.round((p[1]-48)/39),0,4),p[0]<300?-.05:.05));
+const five=[0,1,2,3,4].map(j=>({j,at:[110+78*Math.cos(j*2*PI/5-PI/2),110+78*Math.sin(j*2*PI/5-PI/2)]}));
+work(5,(p,e)=>{
+ if(e.target.closest('.workable'))return rows(p,e);
+ const from=angles.slice(),j=Direct.nearest(five,p).j,start=lap(p,110,110);
+ return q=>turnLabel(from,j,close(lap(q,110,110)-start,0));
+},undefined,p=>{const j=Direct.nearest(five,p).j;turnLabel(angles.slice(),j,close(lap(p,110,110)-j/5,0)<0?-.05:.05);});
+work(6,()=>q=>{
+ const g=inverseCache?.geometry;if(!g)return;
+ const at=g.points.map(([x,y],k)=>({k,at:[60+430*(x+g.extent)/(2*g.extent),260-230*(y+g.extent)/(2*g.extent)]}));
+ Direct.set(control(6,'iteration'),Direct.nearest(at,q).k);
+});
+work(7,p=>{
+ const v=stepData(7,angles),from=angles.slice();if(!v.values)return null;
+ const j=v.gaps.reduce((b,x,i)=>Math.abs(58+450*x/PI-p[0])<Math.abs(58+450*v.gaps[b]/PI-p[0])?i:b,0);
+ return q=>turnLabel(from,C.edges[j][1],(q[0]-58)/450-v.gaps[j]/PI);
+});

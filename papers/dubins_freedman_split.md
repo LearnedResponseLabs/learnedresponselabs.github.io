@@ -1,0 +1,18 @@
+# Recovering a Dubins–Freedman split from one random measure
+
+- Question: Keep splitting a line at the same secret ratio, sharing its sand at random. Can the final pattern reveal the ratio?
+- Proposed answer: Yes, if a split can leave sand on both sides. One rule, given the whole pattern exactly, almost surely recovers the ratio and the law of the random shares, except when the sand ends up perfectly even. If each split sends everything one way, with known odds, no single rule works for every ratio.
+- Exact statement: Fix a in (0,1) and a probability law η on [0,1]. Start with unit mass on [0,1]; each interval of length l and mass m gives its left part length al and mass Ym, its right part the rest, with Y drawn afresh from η. The limit is a random measure M with law P(a,η). Theorem 1.1: for a≠b, P(a,η) and P(b,ζ) are mutually singular except in four cases where they coincide: η=ζ=δ_0; η=ζ=δ_1; (δ_a,δ_b), giving Lebesgue measure; (Ber(a),Ber(b)), giving a uniform random point. This is a direct argument for Allaart and Mauldin’s Conjecture 4.2. Theorem 1.2, on the vertical-fiber case of Allaart and Mauldin’s Question 3.2: one Borel rule returns (a,η) from M almost surely whenever η((0,1))>0 and η≠δ_a. Theorem 1.3: for fixed 0<p<1 no Borel rule recovers a almost surely for every (a,Ber(p)), a≠p.
+- Hypotheses:
+  - The same split fraction a in (0,1) at every interval, and mass shares independent with one common law η on [0,1]
+  - The whole limiting measure is seen exactly, in its original coordinates, with no record of the splits
+  - Theorem 1.2: η((0,1))>0, and η=δ_a (perfectly even mass) is excluded; there the rule reports only that case
+  - Recovery is almost sure for each pair (a,η) separately
+  - Theorem 1.3: η=Ber(p), mass p at 1 and 1−p at 0, with p known, 0<p<1, and a ranging over (0,1) except p
+- Limits: No error bound at finite precision. Split fractions that vary from interval to interval are a different problem. For all-or-nothing splits, recovery is possible on some thin sets of ratios; which sets is open.
+- Useful for: identifiability of parameters from one realization of a random measure; mutual singularity of multiplicative cascades; estimating the split ratio of a random cascade; pairwise orthogonality versus complete orthogonality of families of laws.
+- Where: [Theorem 1.1, p. 1](https://learnedresponselabs.github.io/sources/papers/dubins_freedman_split/dubins_freedman_split.pdf#page=1), [Theorem 1.2, p. 2](https://learnedresponselabs.github.io/sources/papers/dubins_freedman_split/dubins_freedman_split.pdf#page=2), [Theorem 1.3, p. 2](https://learnedresponselabs.github.io/sources/papers/dubins_freedman_split/dubins_freedman_split.pdf#page=2).
+- Checked: Finite examples of the construction, the recovery rule and the coin-bias calculation were checked by computer, partly in floating point; such checks cannot test an almost sure limit, and no formalization is reported.
+- Status: proof candidate, external mathematical review pending.
+- Paper: [page](https://learnedresponselabs.github.io/papers/dubins_freedman_split.html), [PDF](https://learnedresponselabs.github.io/sources/papers/dubins_freedman_split/dubins_freedman_split.pdf), [full text as LaTeX](https://learnedresponselabs.github.io/papers/dubins_freedman_split.txt), DOI [10.5281/zenodo.25417389](https://doi.org/10.5281/zenodo.25417389), 2026-12-19.
+- Keywords: Dubins–Freedman construction, random measure, multiplicative cascade, mutual singularity, completely orthogonal family, self-similar measure, local dimension, random distribution function, identifiability, posterior distribution.

@@ -1,0 +1,762 @@
+% Gaussian residuals under adaptive observations of independent blocks
+% Adam Guetz, https://doi.org/10.5281/zenodo.25523863
+% The LaTeX source of the posted version in one file. The PDF is the version to cite: https://learnedresponselabs.github.io/sources/papers/gaussian_residuals/gaussian_residuals.pdf
+% Status: proof candidate, external mathematical review pending.
+% Notes such as "% Theorem 1.1, PDF page 2" were added by matching this text with the PDF, so they can be cited.
+
+\documentclass[11pt,letterpaper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,microtype,amsmath,amsthm,amssymb,booktabs,graphicx,xcolor}
+\usepackage[letterpaper,margin=.96in,headheight=15pt]{geometry}
+\usepackage{fancyhdr,titlesec}
+\definecolor{ink}{HTML}{16364D}
+\definecolor{teal}{HTML}{006F67}
+\definecolor{rust}{HTML}{AD451C}
+\usepackage[colorlinks,linkcolor=teal,citecolor=teal,urlcolor=teal,
+pdftitle={Gaussian residuals under adaptive observations of independent blocks}]{hyperref}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\sffamily\color{ink}PROBABILITY\quad/\quad GAUSSIAN RESIDUALS}
+\fancyhead[R]{\small\sffamily\color{teal}Proof candidate}
+\fancyfoot[C]{\small\color{ink}\thepage}
+\renewcommand{\headrulewidth}{0.3pt}
+\titleformat{\section}{\large\bfseries\color{ink}}{\thesection}{.6em}{}
+\titlespacing*{\section}{0pt}{13pt plus 2pt}{6pt}
+\newtheorem{thm}{Theorem}
+\newcommand{\E}{\mathbb E}
+\newcommand{\PP}{\mathbb P}
+\newcommand{\op}{\mathrm{op}}
+\newcommand{\He}{\mathrm{He}}
+\newcommand{\norm}[1]{\left\|#1\right\|}
+\newcommand{\topic}[1]{\par\medskip\noindent{\bfseries\color{teal}#1}\enspace}
+\newcommand{\1}{\mathbf 1}
+\newcommand{\Var}{\operatorname{Var}}
+\newcommand{\Cov}{\operatorname{Cov}}
+\newcommand{\Law}{\mathcal L}
+\newcommand{\cF}{\mathcal F}
+\newcommand{\bb}{d_{\mathrm{BL}}}
+\newcommand{\RR}{\mathbb R}
+\newcommand{\pr}{\mathsf P}
+\setlength\parindent{1em}
+\setlength\parskip{2pt plus .4pt}
+\setlength\abovedisplayskip{6pt}
+\setlength\belowdisplayskip{6pt}
+\raggedbottom
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\TV}{\operatorname{TV}}
+\newcommand{\Lip}{\operatorname{Lip}}
+\newcommand{\ind}{\mathbf{1}}
+\newtheorem{prop}[thm]{Proposition}
+\setlength{\emergencystretch}{1.5em}
+\author{Adam Guetz}
+\date{December 22, 2026}
+\makeatletter
+\newcommand{\byline}{\par\smallskip\noindent{\small\sffamily\color{teal}\@author\quad/\quad Learned Response Labs\quad/\quad\@date}\par}
+\makeatother
+\hypersetup{pdfauthor={Adam Guetz},bookmarksnumbered=true}
+\begin{document}
+\newcommand{\Et}{\mathbb E_{t-1}}
+\newcommand{\hs}{\mathrm{HS}}
+\newcommand{\Rlaw}{R}
+\newcommand{\fold}{\mathcal F_{t-1}}
+\newcommand{\LHS}{\mathrm{left}}
+\newcommand{\bA}{\mathcal A}
+\noindent{\fontsize{23}{27}\selectfont\bfseries\color{ink}
+Gaussian residuals under adaptive\\observations of independent blocks\par}
+\byline
+\medskip
+\noindent An observer chooses one input, receives a noisy report, then chooses the
+next input and how to measure it. Reports may revisit the same input many
+times. When does the evidence still hidden at every step have an approximately
+Gaussian distribution?
+
+\topic{Two ways to stop.}
+Let $Z,W$ be independent normals of variance $1/2$ and mean zero.
+The full score is $Z+W$. After seeing $Z$, stop if $Z>0$. Otherwise observe $W$.
+Your final prediction is $Y=Z+\1_{\{Z\le0\}}W$. Compare this with a rule
+using an independent fair coin to decide whether to stop halfway.
+Both stop early half the time.
+\begin{center}
+\includegraphics[width=.94\linewidth]{stopping.pdf}
+\end{center}
+\noindent With $\varphi_v$ the centered normal density of variance $v$ and $\Phi$ the standard cdf,
+the two densities of the prediction are
+\[
+  \1_{\{x>0\}}\varphi_{1/2}(x)+\varphi_1(x)\Phi(-x),
+  \qquad \tfrac12\{\varphi_{1/2}(x)+\varphi_1(x)\}.
+\]
+Indeed $Z$ given $Z+W=x$ has mean $x/2$ and variance $1/4$. The first
+density jumps at zero and has third moment $-3/(4\sqrt\pi)$. The second is
+symmetric. Yet in both cases the unobserved remainder given the record is
+normal with mean zero and variance $1/2$ or zero according to when we stop.
+
+\topic{Two kinds of randomness.}
+The law across stopped records depends on which observations induced
+the observer to stop. Our target is the law of the unseen part
+\emph{given} each record. Even for a single input, a new observation
+may change that law without moving the best prediction.
+
+\newpage
+\noindent{\Large\bfseries\color{ink}A report that changes only the variance\par}
+\medskip
+\noindent
+Let $X$ take values $-a,0,a$ with probabilities $1/4,1/2,1/4$, where
+$a=\sqrt2$. A sensor reports whether $X$ is nonzero, getting this right
+with probability $0.9$ in either case.
+\begin{center}
+  \includegraphics[width=.96\linewidth]{variance.pdf}
+\end{center}
+\noindent All three means are zero. The posterior variance moves from one to either
+$0.2$ or $1.8$. Following just the change in the posterior mean of this
+input misses the update entirely.
+
+\topic{The result.}
+For diffuse scores of independent, uniformly bounded inputs, possibly with
+different laws, we give conditions for two approximations. First, the
+covariance left after the reports plus the predictable covariance spent in
+changing the prediction stays close to the original covariance. Second,
+given the record, the full score is approximately normal with its current
+conditional mean and covariance. We bound the maximum error along the
+random record before averaging. This permits data-dependent stopping.
+
+A block may be a vector. Each score is affine in one block when the others
+are fixed, or a mean-square limit of such scores satisfying the conditions.
+Biased bits and variables on finite alphabets are examples. The proof
+accounts separately for changes in the second moment of a block, then
+groups visits by accumulated variance. Its bounds do not depend on how many
+reports the observer requests.
+
+The application to graph statistics includes standardized edges of unequal
+bias and a class of unbounded edge weights. Converting a graph score to an
+actual log likelihood requires the additional assumption in
+Section~\ref{graph}. Sections~\ref{save} and~\ref{charge} explain when
+one can save several predictions for later decisions and how to charge
+for physical readings of a single edge.
+
+\topic{Which quantity has to be small?}
+The number of reports is unrestricted. The number of independent inputs
+enters a logarithmic factor multiplying a norm of the Hessian.
+The latter controls how a report about one input can affect
+the value of measuring others. A joint report about several inputs can
+invalidate the result even for a linear score.
+
+\newpage
+\section{The observation and the score}\label{setting}
+For each $n$, take $M=M_n\to\infty$ independent centered random vectors
+$X_i\in\RR^{r_i}$ with $|X_i|\le B$ uniformly. Use Euclidean norms on
+the blocks and their orthogonal direct sum. Dependence within a block is
+unrestricted. Start with independent random coins. Given the history,
+choose an index $i_t$ and a channel. Conditional on the history and all
+inputs, the law of the next report depends on the inputs only through
+$X_{i_t}$. Assume standard Borel spaces and include controller coins so
+choices are predictable. The channel's unrevealed randomness is private.
+Write $\cF_t$ for the record through report $t$ and $\E_t$ for conditional
+expectation. Pad stops with blank reports.
+
+Let $F=F_n(X)$ be a centered score vector of fixed dimension. Define
+\[
+ Y_t=\E_t F,\quad C_t=\Cov(F\mid\cF_t),\quad
+ K_t=\sum_{s\le t}\E_{s-1}[\Delta Y_s\Delta Y_s^\top],\qquad
+ \Gamma_n=\Cov F .
+\]
+Let $\bb$ test functions bounded by one with Lipschitz constant at most one.
+
+\topic{Direct conditions.}
+Each scalar component $f$ has a specified multiaffine extension in the
+blocks. Write $d_i f=\nabla_i f$ and $H_{ij}=\nabla_j(d_i f)$, so
+$H_{ij}$ maps block $j$ to block $i$, $H_{ii}=0$. For its full Hessian
+$H$ and $a_i=\||d_i f|\|_{16}$, require
+\begin{equation}\label{cond}
+ \sum_i a_i^2=O(1),\qquad \max_i a_i=o(1),\qquad
+     \|\|H\|_{\op}\|_4\,\log^2(2M)=o(1).
+\end{equation}
+The extension is part of the hypothesis when the support lies in an
+affine subspace. Alternatively take centered approximants $F^{(J)}$
+satisfying these conditions for fixed $J$ with
+$\lim_{J\to\infty}\limsup_n\E |F-F^{(J)}|^2=0$. They may use bounded
+functions of independent inputs, one vector per input, with a bound $B_J$.
+The observer can still query the original input.
+
+\begin{thm}[Residuals along the record] % Theorem 1, PDF page 3
+\label{thm}
+Under either condition, uniformly over all such policies,
+\begin{align}
+  \sup_t\|C_t+K_t-\Gamma_n\|_{\op}&\longrightarrow0
+                      &&\text{in probability},\label{conserve}\\
+  \E\sup_t\bb\big(\Law(F\mid\cF_t),N(Y_t,C_t)\big)&\longrightarrow0 .
+                                                       \label{gauss}
+\end{align}
+Times may include the limiting record of a countable stream. Under
+\eqref{cond}, \eqref{conserve} holds in second norm.
+\end{thm}
+\noindent Normals may be singular. The conclusion permits exceptional histories.
+Even with independent signs a stopped prediction $Y_t$ may have a
+non-Gaussian law, as in the stopping example.
+
+\newpage
+
+\section{What one observation changes}\label{updates}
+Take any finite horizon and append one exact reveal of every input.
+Let $N$ denote the end of the augmented record. Earlier posteriors and
+clocks are unaffected. All estimates are independent of $N$.
+For a fixed scalar projection $f$ use scalar $Y,C,K$.
+
+The posterior stays a product under the reference law. Given the past,
+the joint kernel for the selected input and its next report factors from
+all unselected inputs. Conditioning on the report therefore updates just
+the selected factor. This also holds when the bounded block is a function
+of the original input and the channel sees more than that function.
+
+At visit $t$, set $i=i_t$, $m=\Et X_i$, $d=d_i f$ and
+\[
+ z_t=\E_t X_i-m,\quad
+ A_t=\Et[z_t z_t^\top],\quad v_t=\tr A_t,\quad
+ W_t=\E_t[X_iX_i^\top]-\Et[X_iX_i^\top].
+\]
+The raw second-moment increment is $W_t$. Set
+\[
+ g_t=\Et d,\quad D_t=\Et[dd^\top],\quad
+ c_t=\Et[(f-Y_{t-1})d] .
+\]
+Write $\langle U,V\rangle=\tr(U^\top V)$. Direct conditioning gives
+\begin{align}
+ \Delta Y_t &=z_t^\top g_t,\qquad \Delta K_t=g_t^\top A_t g_t,\\
+ \Delta C_t &=2z_t^\top(c_t-D_tm)+\langle W_t,D_t\rangle
+                       -(z_t^\top g_t)^2 .\label{identity}
+\end{align}
+Indeed write $f=b+X_i^\top d$ with $b,d$ independent of $X_i$ given the
+past. The conditional second moment changes by
+$2z_t^\top\Et[bd]+\langle W_t,D_t\rangle$.
+Since $c_t=\Et[bd]+D_tm-Y_{t-1}g_t$, subtracting the change in
+$Y^2$ gives \eqref{identity}. Both linear corrections matter.
+
+\topic{Two special cases.}
+For a standardized Bernoulli input $X=(A-q)/\sqrt{q(1-q)}$,
+\[
+          X^2=1+\frac{1-2q}{\sqrt{q(1-q)}}X.
+\]
+Thus $W_t$ is a fixed multiple of $z_t$, zero for a fair sign.
+For the ternary example on page 2, $v_t=0$ but $W_t=\pm0.8$.
+Charging the raw second-moment error to $v_t$ at the same visit is
+impossible. Its total cost will instead follow from a second martingale.
+
+\topic{A bounded variance.}
+By tensorization, $\Var f\le\sum_i\E\Var(f\mid X_{-i})\le B^2\sum_i a_i^2$.
+For the first inequality, reveal the inputs in order and bound each
+prediction increment in second norm by that of $f-\E[f\mid X_{-i}]$
+using conditional Jensen. Thus each scalar projection has bounded variance.
+
+\newpage
+
+\section{Variance budgets for two martingales}\label{budget}
+For each block let
+\[
+ V_i=\sum_{t:i_t=i}v_t,\quad
+ U_i=\sum_{t:i_t=i}\Et\|W_t\|_{\hs}^2,\qquad V_*=\max_i V_i ,
+\]
+where HS is the Hilbert--Schmidt norm. After any stop the expected future
+sum for $V_i$ is at most $B^2$. This is conditional martingale isometry
+for $\E_t X_i$ with its last exact reveal. For $U_i$ apply the same
+argument to $\E_t[X_iX_i^\top]$ in Hilbert--Schmidt norm, using
+$\|X_iX_i^\top\|_{\hs}=|X_i|^2$. The bound is $B^4$.
+
+If the bound is $b$, each predictable increment is at most $b$.
+After any stop the conditional probability of accumulating a further
+$2b$ is at most $1/2$. Repeating after crossings with overshoot at most
+$b$ bounds the probability of a total of $3bk$ by $2^{-k}$ for positive
+$b$. The zero case is immediate. Hence for every fixed finite $p\ge1$,
+\[
+ \sup_i(\|V_i\|_p+\|U_i\|_p)=O_{p,B}(1),\qquad
+              \|V_*\|_p=O_{p,B}(\log(2M)).
+\]
+The time horizon and block dimensions do not appear.
+
+Put $G_i=\sup_t|\E_t d_i f|$ and $D_i^*=\sup_t\E_t|d_i f|^2$.
+By Jensen and Doob,
+$\|G_i\|_{16}\lesssim a_i$ and $\|D_i^*\|_8\lesssim a_i^2$.
+Since $\sum_i a_i^4=o(1)$,
+\begin{align*}
+ \E\max_t |g_t|^4&\lesssim \sum_i a_i^4=o(1),\\
+ \|K_N\|_4&\le\sum_i\|V_i\|_8\|G_i\|_{16}^2=O(1),\\
+ \E\sum_i(V_i+U_i)(D_i^*)^2&\lesssim_B \sum_i a_i^4=o(1).
+\end{align*}
+By total variance $C_t+K_t$ is a martingale. The conditional variance
+of its increment is bounded by the conditional second moment of
+$\Delta C_t$. Use $|m|\le B$, $|z_t|\le2B$,
+$\|D_t\|_{\hs}\le\Et|d|^2$, and
+$\Et(z_t^\top g_t)^4\le4B^2v_t|g_t|^4$ in \eqref{identity}.
+The last display, applied after conditional expectations, gives
+\begin{equation}\label{remaining}
+ \E\sum_t[\Delta(C_t+K_t)]^2
+       \lesssim_B \E\sum_t c_t^\top A_t c_t+\sum_i a_i^4 .
+\end{equation}
+In particular, observing only a magnitude poses no problem even when
+the first process spends zero and the second spends positive variance.
+
+\newpage
+
+\section{The ordered covariance bound}\label{tree}
+For predictable vectors $\xi_t$ in the selected blocks, suppose
+$J=\sum_t\xi_t^\top A_t\xi_t$ satisfies $\E J\le1$. Put
+$u_t=A_t\xi_t$ and $w_t=A_tg_t$. Conditional martingale isometry gives
+\begin{equation}\label{order}
+ \E\sum_t \xi_t^\top A_t c_t
+       =\E\sum_{t<s}u_t^\top H_{i_t i_s}(X)w_s .
+\end{equation}
+To see this, fix $i_t$ at time $t-1$. From time $t$ on, the prediction
+of $d_{i_t}f$ has increments $\E_{s-1}[H_{i_t i_s}]z_s$ by multiaffinity,
+including zero for $i_s=i_t$. Pair them with the corresponding increments
+of $Y$ and condition back to $t-1$. The term $s=t$ vanishes. The coefficients
+of the remaining conditional Hessians are known before $s$, so under the
+outer expectation we can insert the actual Hessian. Start with bounded
+$\xi$ and then truncate, or use the bounded scores at each fixed $n$ below.
+
+\topic{A pathwise estimate after taking the identity.}
+Group the visits by $j(t)=\lfloor\sum_{r<t}v_r\rfloor$. There are at most
+$L=1+\lfloor\sum_t v_t\rfloor\le 1+MV_*$ groups including gaps.
+Each has weight at most $1+B^2$. Write $J_I,K_I$ for the sums in
+$J,K_N$ over visits in a set $I$.
+Since $|A_t b|^2\le v_t b^\top A_t b$, the sum of the lengths of the
+$u_t$ within a group $I$ is at most $\sqrt{(1+B^2)J_I}$.
+The same bound holds for $w_t$ with $K_I$. Thus same-group pairs cost
+at most $(1+B^2)\|H\|_{\op}\sqrt{J K_N}$ in total.
+
+For any interval of groups, embed each vector into its block in the
+direct sum. By Cauchy--Schwarz within each block,
+\[
+ \left|\sum_{t\in I}u_t\right|^2\le V_* J_I,\qquad
+ \left|\sum_{t\in I}w_t\right|^2\le V_* K_I.
+\]
+Pad the group list to a power of two. Assign each cross-group pair to the
+smallest dyadic interval containing it. At a split with children $I,I'$,
+the contribution pairs the first sum on $I$ with the second on $I'$
+through $H$. Summing disjoint splits at each depth gives
+\[
+ \left|\sum_{t<s}u_t^\top H_{i_t i_s}w_s\right|
+ \le\|H\|_{\op}\sqrt{J K_N}
+          \left(1+B^2+V_*\lceil\log_2 L\rceil\right).
+\]
+The last parentheses have eighth norm $O_B(\log^2(2M))$ by Section~\ref{budget}
+and $\log(1+MV_*)\le\log(2M)+V_*$. No visit count enters.
+
+\newpage
+\noindent Apply H\"older with exponents $4,2,8,8$ to the four factors in
+the last bound. Choose $\xi_t=c_t/(\E\sum_s c_s^\top A_s c_s)^{1/2}$
+when the denominator is positive. Equation~\eqref{order} implies
+\[
+     \left(\E\sum_t c_t^\top A_t c_t\right)^{1/2}
+        \lesssim\|\|H\|_{\op}\|_4\log^2(2M)=o(1).
+\]
+By \eqref{remaining} and Doob we get \eqref{conserve} in second norm,
+using polarization in the vector case. Since $C_N=0$, $K_N$ is close
+to $\Gamma_n$ as well.
+
+\section{Conditional normality along the record}\label{cf}
+Take a fixed direction $l$ of the score vector. Use $g_t$ for the gradient
+prediction of $l^\top F$, put $b_t=l^\top K_t l$ and
+$b=l^\top\Gamma_n l$. Stop just before any visit with $|g_t|>\delta_n$
+or $b_t>b+1$. Both are known before the visit. Section~\ref{budget}
+allows $\delta_n\downarrow0$ slowly enough that the halt probability tends
+uniformly to zero, using also $b_N-b=o_P(1)$ and monotonicity.
+
+For the halted quantities define
+\[
+             Z_t=\exp(i l^\top\widetilde Y_t+\widetilde b_t/2).
+\]
+This is bounded uniformly for fixed $l$. On an admitted step put
+$x=z_t^\top g_t$, $d=g_t^\top A_t g_t$. Then $\Et x=0$,
+$\Et x^2=d$ and $|x|\le 2B\delta_n$. Taylor's formula gives
+\[
+  \left|\Et e^{ix+d/2}-1\right|
+           \le C_B(\Et |x|^3+d^2)\le C_B'\delta_n d .
+\]
+The total admitted $d$ is bounded pathwise. Hence
+$\sup_t|\E_t Z_N-Z_t|\le C_{l,B}\delta_n$ by summing predictable drifts.
+By the final reveals, vanishing halt probability and boundedness,
+\[
+          \|Z_N-\exp(i l^\top F+b/2)\|_2=o(1).
+\]
+Doob bounds the maximum of its conditional errors in the same norm.
+Divide by $e^{b/2}$, use the original path off the halt event, and
+substitute \eqref{conserve} to get
+\[
+ \sup_t\left|\E_t e^{i l^\top F}
+        -\exp\{i l^\top Y_t-l^\top C_t l/2\}\right|=o_P(1).
+\]
+This controls a chosen stopping time and all earlier times on the same
+event. It does not bound the error after conditioning on an exceptional
+history of one's choice.
+
+\newpage
+\topic{From projections to the conditional law.}
+Both laws in \eqref{gauss} have second moment $\E_t|F|^2$, whose supremum
+is tight by the nonnegative maximal inequality. Among laws with second
+moment bounded by $L$, a prescribed bounded Lipschitz accuracy follows
+from sufficiently close agreement of characteristic functions on a finite
+set of rational directions. Otherwise extract weakly converging offending
+pairs with agreement on a growing dense set. Their limits are equal by
+continuity and uniqueness, a contradiction. Now take $L$ large and apply
+the preceding estimate on that finite set. The distance is bounded by two,
+giving convergence in expectation.
+
+\topic{Infinite streams.}
+Apply the argument to each finite initial segment followed by auxiliary
+reveals. Its bounds are independent of the length of that segment.
+Increase the length at fixed $n$. Conditional first and second moments
+converge almost surely to their infinite-record versions. Conditional
+laws converge weakly as well, by martingale convergence on a countable
+determining class. The increasing clock has finite terminal trace almost
+surely by isometry. This includes time infinity and preserves the
+second-norm assertion under \eqref{cond}.
+
+\topic{Scores obtained by approximation.}
+Write $D=F-F^{(J)}$. The two actual conditional laws couple by evaluating
+both scores at the same inputs, with cost bounded by
+$(\E_t|D|^2)^{1/2}$. Its maximum is small in probability by the maximal
+inequality, taking $n$ large first and then $J$. The means obey the same
+bound. By conditional Cauchy--Schwarz the covariance difference is bounded by
+\[
+ (\E_t|D|^2)^{1/2}
+     \big((\E_t|F|^2)^{1/2}+(\E_t|F^{(J)}|^2)^{1/2}\big).
+\]
+The second factor is tight in maximum. Couple the normal laws by one
+standard normal. The positive square root is uniformly continuous on
+bounded sets of positive semidefinite matrices in fixed dimension.
+
+For the clocks expand the difference of outer products of prediction
+increments. Cauchy--Schwarz in the sum over visits and in expectation,
+followed by martingale isometry, gives
+\[
+  \E\sup_t\|K_t-K_t^{(J)}\|_{\op}
+   \le (\|F\|_2+\|F^{(J)}\|_2)\|D\|_2 .
+\]
+The unconditional covariance difference has the same bound. These
+estimates give both parts of Theorem~\ref{thm}. No exact reveal of $F$
+is needed in the original policy. The auxiliary reveals served only to
+bound the original prefixes. \hfill$\square$
+
+\topic{Relation to other normal approximations.}
+Product-space invariance principles \cite{mossel,npr} compare laws when
+the input distributions change. Stable martingale limits \cite{stable}
+describe joint convergence with other information. Here the comparison
+uses the random posterior after each observation of a single input.
+Individual posterior blocks may be arbitrarily concentrated. In particular
+there is no lower bound on a conditional covariance eigenvalue, and the
+supremum over visited times is inside the expectation.
+
+\newpage
+
+\section{Examples and sharp restrictions}\label{examples}
+\topic{Finite alphabets.}
+At each coordinate take a full orthonormal basis of the mean-zero
+functions of the original symbol. Evaluate it at that symbol to obtain
+one vector block. If the symbol has probability $p$, the squared length
+is $1/p-1$, by adding the constant function and using the orthogonality
+of the square weighted basis matrix. Thus a uniform positive lower bound
+on symbol masses suffices. Tensor products give a multiaffine representation
+for every score. The derivative and Hessian requirements in \eqref{cond}
+still matter. Different symbols or laws can be used at different positions.
+
+\topic{Connected graph factors.}
+For a fixed connected simple graph $H$ with $h$ vertices and at least one
+edge, let
+\[
+ Z_H=N_H^{-1/2}\sum_{D\simeq H}\prod_{e\in D} X_e,\qquad
+ N_H=(n)_h/|\operatorname{Aut}H|.
+\]
+Sum over distinct edge sets in the complete graph. Use independent
+centered unit variance edge inputs, possibly of unequal law. The number
+of inputs is $M=\binom n2$. First suppose they are uniformly bounded.
+Then each derivative has coefficient square sum $|E(H)|/M$ by symmetry of
+the placements. The 16th norm is $O_H(M^{-1/2})$ with a constant also
+depending on $B$. Indeed
+$\|a+bX_e\|_{16}^2\le a^2+C_B b^2$ by centering and expansion for
+$|b|\le|a|$, and boundedness otherwise. Iterate with the triangle
+inequality in eighth norm, weighting the coefficient squares by $C_B$
+per edge. This upper bound also works with variances at most one.
+
+For the Hessian $D$ of $Z_H$, $\E\|D\|_{\op}^4\le\E\tr(D^4)=O_H(n^{-1})$.
+In the trace expansion four copies form a cycle. Each shares a
+differentiated edge with each neighbor, with distinct differentiated
+edges in each copy. Every remaining edge must repeat by centering.
+Every vertex therefore occurs at least twice. At $2h$ labels each vertex
+has exactly one partner slot. Each edge forces the same partner copy for
+its two endpoints, so connectivity forces the entire copy to have one
+partner. Its two distinct neighbors prevent this. At most $2h-1$
+labels remain free, and four coefficients cost $O_H(n^{-2h})$.
+For a single edge the Hessian vanishes.
+
+Consequently the theorem applies jointly to any fixed list of these
+scores. In particular, for independent adjacency indicators with biases
+$q_e\in[\epsilon,1-\epsilon]$, use the standardized Bernoulli variables
+of Section~\ref{updates}. Revealing a noisy function of their original
+binary values is allowed.
+
+\newpage
+\topic{Unbounded edge weights.}
+It suffices that the squares of the centered unit variance edge inputs
+are uniformly integrable over all sizes and edges. Truncate at $|X_e|\le L$
+and recenter. The resulting $X_e^{(L)}$ have variance at most one, bound
+$2L$ and uniform second-norm error tending to zero. At fixed $L$ the
+previous derivative and trace bounds apply. Two product differences on
+distinct edge sets are orthogonal since a position used only once
+contributes a centered variable. On each edge set of fixed size $d$,
+telescoping the product and using independence gives second-norm error
+at most $d\sup_e\|X_e-X_e^{(L)}\|_2$. This bound passes to the normalized
+sum by orthogonality. Queries may still concern the original weights.
+
+For distinct shapes the original standardized factors are orthonormal.
+A uniformly square-summable tail of coefficients therefore permits fixed
+linear combinations or series by Theorem~\ref{thm}. First take finitely
+many shapes, then choose the truncation for each such list.
+
+\topic{Three ways to lose the conclusion.}
+For a standardized Bernoulli with success probability $1/M$, the
+normalized sum of $M$ independent copies has a centered Poisson limit.
+Here the gradient is uniformly $M^{-1/2}$ and the Hessian vanishes, but
+uniform integrability of the input squares fails. With fair signs,
+$M^{-1}(\sum_i X_i)^2-1$ has small coordinate derivatives in its
+multilinear representation and Hessian norm tending to two. Its limit
+is a centered chi-square. Finally a report of the sign of a normalized
+sum of independent fair signs leaves an asymptotically half-normal law
+on its positive branch. Such a report queries several blocks together.
+
+\topic{Finite checks.}
+An exact example uses three two-dimensional blocks with respectively
+five, two and four possible values. The first observation reports whether
+the first block vanishes, then four noisy visits can return to previously
+observed inputs. Final exact reports close the experiment.
+The accompanying calculation uses rational posterior masses at all
+1,087 prefixes. Omitting the second-moment term in \eqref{identity}
+changes 946 of the 1,086 updates. Omitting only the old mean correction
+changes 570. Both branches of the first report change conditional variance
+with no mean movement.
+
+The final clock has expectation $131/16$, equal to the original variance.
+For $\xi_t=c_t$, the two sides of \eqref{order} agree exactly. Before
+normalizing $\xi$ the same-group and cross-group contributions are about
+$1.09282$ and $3.75643$. These finite identities test the algebra,
+including the ordering of the indices. They give no asymptotic error bound.
+
+\newpage
+
+\section{An application to the evidence for network growth}\label{graph}
+Under $R=G(n,q)$ with known $q$ bounded away from zero and one, let
+$F=(F_P,F_Q)$ have coordinates
+\[
+ F_a=\sum_{j=1}^{n-2}\beta_{aj}Z_{K_{2,j}},\qquad
+ \beta_{a1}=c/\sqrt2,\qquad
+ \beta_{aj}=\frac{(2+2\ind_{\{j=2\}})c^j\E_{\Lambda_a}p^j}
+                   {(j+1)\sqrt{b_j}}\quad(j\ge2),
+\]
+where $b_2=8$ and $b_j=2j!$ otherwise. These are the scores for weak
+copying with contrast $r=c/\sqrt n$, fresh template-sharing propensities
+$p\sim\Lambda_a$ at each arrival, and uniformly shuffled labels \cite{colors}.
+Use standardization at $q$. The factor counts include each square once.
+The factorial tail gives Theorem~\ref{thm} with $\Gamma_n\to\Gamma$.
+Any one-edge report channel is allowed. No global graph summaries are supplied.
+
+Let $D_a$ be the full density under mechanism $a$ relative to $R$ and
+$D_a(t)=\E_t D_a$ its record density. Write $U_*=\log(D_P/D_Q)$ and
+$U_t=\log(D_P(t)/D_Q(t))$ for the actual full and prefix evidence.
+Assume common support for large $n$. Use arbitrary values where both densities vanish. We assume the shuffled likelihood input
+\begin{equation}\label{input}
+ \Gamma_n\to\Gamma,\quad
+ (F,D_P,D_Q)\ \Rightarrow\
+ (S,e^{S_P-\Gamma_{PP}/2},e^{S_Q-\Gamma_{QQ}/2}),\quad
+ S\sim N(0,\Gamma),\qquad \sup_n\E_R D_a^2<\infty .
+\end{equation}
+Here $\Gamma$ is the limit of the covariance matrices of the pair of
+scores under $R$. The expectation $\E_t$ always uses the reference law.
+For example, start with an edge. Each arriving vertex draws a uniform
+old template and a fresh $p$ with law $\Lambda_a$. Each old target uses
+that template with probability $p$ and otherwise chooses a fresh uniform
+old label. Given the resulting labels $h_i$, new edges are independent
+with probabilities $q(1-c/\sqrt n)+(c/\sqrt n)A_{ih_i}$, with zero
+diagonal. The seed edge persists. All later link probabilities lie strictly
+between zero and one for large $n$. After shuffling, both laws therefore
+support exactly the graphs with at least one edge.
+The comparison in \cite{colors} motivates \eqref{input}. For fixed $q,c$
+the factorial tail gives the covariance limit. Varying backgrounds still
+require the joint input.
+
+Let $l=(1,-1)^\top$, $d_t=l^\top C_t l$, $I=l^\top\Gamma l$ and
+$T_t=l^\top K_t l$. With $\sigma_P=1,\sigma_Q=-1$ we claim
+\begin{thm}[Remaining evidence] % Theorem 2, PDF page 11
+\label{llr}
+For either mechanism $a$, uniformly over single-link policies,
+\begin{equation}\label{true}
+ \E_a\sup_t\bb\!\left(\Law_a(U_*-U_t\mid\cF_t),
+                   N(\sigma_a d_t/2,d_t)\right)\ \longrightarrow\ 0 .
+\end{equation}
+One can replace $d_t$ by $(I-T_t)_+$.
+\end{thm}
+\newpage
+
+\section{Change of measure without a finite exponential moment bound}
+The full tilt in \eqref{input}
+is positive. It gives mutual contiguity with $R$ on the joint space of
+edges and records, uniformly in policies. Indeed $\PP_a(A)\le
+\|D_a\|_2\sqrt{R(A)}$ and $R(A)\le R(D_a\le r)+\PP_a(A)/r$.
+By \eqref{input},
+\[
+           D_a-\exp(F_a-\Gamma_{aa}/2)=o_R(1).
+\]
+This convergence is in probability. The next argument never takes the
+expectation of the untruncated finite exponential.
+
+\topic{Uniform truncation.}
+Put $w_a(x)=e^{x_a-\Gamma_{aa}/2}$ and $w_{a,L}=\min(w_a,L)$ for $L>1$.
+Then
+\[
+ \lim_{L\to\infty}\limsup_n
+       \E_R|D_a-w_{a,L}(F)|=0 .
+\]
+Clip both variables first and use the second moment of $D_a$ for the
+remaining tail. By the nonnegative martingale maximal bound the supremum
+of the conditional expected absolute errors tends to zero in probability
+in the same order of limits. For fixed $L$ the functions $w_{a,L}f$ for
+$\|f\|_\infty,\operatorname{Lip}(f)\le1$ are bounded by $L$ and have
+Lipschitz constants at most $2L$. Apply Theorem~\ref{thm} simultaneously
+to them. Write $\nu_t=N(Y_t,C_t)$. The normal truncation error
+$\sup_t\int(w_a-L)_+\,d\nu_t$ is small in probability as $L$ increases:
+on $\sup_t\E_t|F|^2\le B$, the second moments of $w_a$ under all these
+normals are bounded by a constant depending only on $B,\Gamma$.
+Taking $f=1$ gives
+\begin{equation}\label{prefix}
+ \sup_t\left|D_a(t)-\exp\{Y_{t,a}-\Gamma_{aa}/2+C_{t,aa}/2\}\right|
+                 =o_R(1).
+\end{equation}
+On the same bounded sets the exponential on the right is bounded below
+by a positive constant. Taking logs and normalizing the tilted measures
+are thus valid uniformly in probability. Under $a$, the conditional law of
+$F$ is within $o_{\pr_a}(1)$ in maximum bounded Lipschitz distance of
+$N(Y_t+C_t\mathbf e_a,C_t)$ by completing the square.
+
+\topic{Actual evidence.}
+Under either law, $U_* = l^\top F-(\Gamma_{PP}-\Gamma_{QQ})/2+o_{\pr_a}(1)$.
+For this residual clipped in absolute value at two, the conditional first
+moments vanish uniformly in probability by the maximal inequality under $a$.
+Subtract the log version of \eqref{prefix} for both mechanisms. The limiting
+normal approximation has variance $d_t$ and mean
+\[
+ l^\top C_t\mathbf e_a-(C_{t,PP}-C_{t,QQ})/2=\sigma_a d_t/2 .
+\]
+Translation and fixed projection preserve the approximation, and boundedness
+gives \eqref{true}. Use \eqref{conserve}, contiguity and a common standard normal
+to replace $d_t$ by $(I-T_t)_+$. This gives Theorem~\ref{llr}.
+
+\newpage
+
+\section{Saving evidence at more than one price}\label{save}
+Write
+\[
+ \widehat U_t=Y_{t,P}-Y_{t,Q}-(K_{t,PP}-K_{t,QQ})/2.
+\]
+Equations \eqref{prefix} and \eqref{conserve} show
+$\sup_t|\widehat U_t-U_t|=o_{\pr_a}(1)$ for each mechanism.
+This is useful when the posterior under the product reference is easier to
+update than the two exact likelihoods.
+
+\topic{Ordered stops.}
+Let $\tau_1\le\cdots\le\tau_k$ be stopping times in the same filtration
+with $T_{\tau_j}\to V_j$ in probability for deterministic
+$0\le V_1\le\cdots\le V_k\le I$. Use a fixed finite list. For real $u$
+put $q_a(u)=i u\sigma_a/2-u^2/2$. By \eqref{true}, conditionally at $\tau_j$,
+\[
+ \E_a[e^{iu(U_*-U_{\tau_j})}\mid\cF_{\tau_j}]
+       =\exp\{q_a(u)(I-V_j)\}+o_{L^1(\pr_a)}(1).
+\]
+For $i<j$, apply iterated conditioning to the product of the exponentials
+for $U_{\tau_j}-U_{\tau_i}$ and $U_*-U_{\tau_j}$. The second conditional
+factor is close in first norm to a deterministic nonzero number. Dividing
+by it gives the conditional characteristic function for
+$U_{\tau_j}-U_{\tau_i}$ up to vanishing first norm, with exponent
+$q_a(u)(V_j-V_i)$. This also works from the initial record at time zero.
+Iteration yields joint convergence to Brownian motion with drift
+$\sigma_a/2$ at the listed variance times and $I$, including zero increments.
+The same joint conclusion holds for the saved $\widehat U$'s.
+
+\topic{First crossings.}
+Suppose the clock reaches each target by its potential checkpoint with
+probability tending to one. Use the earlier of first crossing and that
+checkpoint, on the path that continues collecting reports. These are
+ordered stops. Under the approximation version of Theorem~\ref{thm}
+the maximum clock jump vanishes. This holds for each cutoff by the
+maximum derivative estimate, and the clocks are uniformly close by
+Section~\ref{cf}. Thus the stopping clocks approach their targets.
+A saved number becomes available by its checkpoint. No future observation
+determines which earlier value is used.
+
+A decision to continue at a checkpoint selects future records. The joint
+law just proved describes the potential observations before applying that
+selection. For finitely many bands whose boundaries have zero limiting
+probability, restrict the joint law to the band events. Substituting fresh
+unconditional Gaussian marginals among the survivors would discard the
+selection. The stopping example on page 1 exhibits the problem already with two
+decision times.
+
+For a continuum of possible target prices the finite-list proof alone
+does not justify a uniform price approximation. The separate mesh and
+tail argument in \cite{allocation} addresses that question.
+
+\newpage
+
+\section{What is charged to the observer?}\label{charge}
+Here specialize to $q=1/2$, so each standardized edge is a sign.
+For the direct velocity experiment \cite{allocation}, each noisy reading
+of an edge $e$ gives a half log likelihood increment of the form
+$X_e\Delta+\sqrt\Delta\,G$ with $\Delta=1/(4\sigma^2 n^2)$. Couple the
+sequence to values of $X_e t+B_e(t)$ at multiples of $\Delta$. Conditional
+on two endpoints, the intervening Brownian bridge is independent of the
+drift. A randomized observer can draw this bridge once and retain its unused
+part.
+
+For the calculus of signed exits, use only the ordered sequence of exit
+signs at the chosen increasing barriers. At each update the report kernel
+depends only on that link, conditionally on the preceding signs and the
+chosen barriers. The rule may use the pilot signs for all links. The
+posterior given a signed exit at level $y$ has mean $\pm\tanh y$ under
+$R$, since the likelihood ratio of the two drifts at the exit is
+$e^{\pm2y}$. This holds at successive increasing levels by multiplying
+the ratios of the increments. The squared change in posterior mean in
+conditional expectation is the difference of the squared exit magnitudes
+of the posterior means. These are the ideal reports for the clock.
+One must omit the unused bridges and future endpoints from this filtration.
+
+Let $\rho_{e,j}$ be the cumulative Brownian time used through checkpoint
+$j$ on a potential path. On that very path the number of paid readings of
+this link is $\lceil\rho_{e,j}/\Delta\rceil$. Several exits within one
+purchased interval can cost no extra readings. Thus for every checkpoint,
+\[
+  0\le \frac{\Delta}{M}\sum_e\lceil\rho_{e,j}/\Delta\rceil
+             -\frac1M\sum_e\rho_{e,j}<\Delta .
+\]
+This bound costs only one rounding per link cumulatively. If the potential
+prices concentrate below the prescribed ceilings by a fixed slack, a
+finite union bound makes the probability of abort negligible. Up to abort
+the ideal rules can be implemented by ignoring the extra information in
+the physical record. The concentration of those prices and the strict
+residual bounds ensuring crossings are separate inputs of Proposition 7
+in \cite{allocation}. The result here does not price a general oscillator
+trajectory or a report depending jointly on several signs.
+
+\section*{A note on process}
+Learned Response Labs is a research collaboration between the author and AI systems. The author chose the problems and directed the research and review process. OpenAI Codex generated much of the mathematics, text and software for this paper. OpenAI Codex and Anthropic Claude Code reviewed the argument, and corrections from those reviews are included. The accompanying programs check the conditional variance identities on finite examples in exact arithmetic, together with the sign reports and the cost accounting. They do not check the limit theorems.
+
+The author decides whether to circulate the work. This document is a proof candidate pending external mathematical review.
+
+\smallskip
+\newpage
+\begingroup\small
+\renewcommand{\refname}{Sources and comparisons}
+\begin{thebibliography}{9}
+\setlength{\itemsep}{2pt}
+\bibitem{allocation} A. Guetz. \href{https://doi.org/10.5281/zenodo.25485536}{Adaptive Precision and Stopping for Network Growth Decisions}. Zenodo record 25485536, 2026. Theorem 4 and Proposition 7.
+\bibitem{colors} A. Guetz. \href{https://doi.org/10.5281/zenodo.25523790}{What neighbor degrees reveal about network growth}. Zenodo record 25523790, 2026. Sections 1--2 give the model and likelihood input.
+\bibitem{mossel} E. Mossel, R. O'Donnell and K. Oleszkiewicz. \href{https://annals.math.princeton.edu/2010/171-1/p05}{Noise stability of functions with low influences: invariance and optimality}. Comparison across product inputs.
+\bibitem{npr} I. Nourdin, G. Peccati and G. Reinert. \href{https://arxiv.org/abs/0904.1153}{Invariance principles for homogeneous sums}. Normal approximation for independent inputs.
+\bibitem{stable} E. H\"ausler and H. Luschgy. \href{https://arxiv.org/abs/2407.18633}{On stable central limit theorems for multivariate discrete-time martingales}. Martingale array limits.
+\end{thebibliography}
+\endgroup
+
+\end{document}

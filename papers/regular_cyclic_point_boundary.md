@@ -1,0 +1,20 @@
+# The Regular Cyclic Point on the Boundary: Weighted Positivity and Participation Maxima on Collision Cells
+
+- Question: Arrows in the plane form tiles, one for each pair. If some neighbors must line up, is there still a most even arrangement?
+- Proposed answer: Yes. In general, when consecutive columns must be parallel in given groups and every other ordered determinant is positive, exactly one plane maximizes participation, the effective number of equally likely determinants. The maximum is an explicit formula in the group sizes and ignores their order.
+- Exact statement: For C in Gr≥0(k,n) with ordered maximal minors Δ_I ≥ 0, let Part(C) = (Σ Δ_I)² / Σ Δ_I². A collision cell S has disjoint blocks of consecutive nonzero proportional columns and no other vanishing maximal minors. Its block sizes d_1, ..., d_q, singletons included, sum to n, and q ≥ k. Theorem 3: for 1 < k < n, Part has exactly one maximizer on S, fixed by every dihedral symmetry of S. Theorem 4: let θ(x) = Σ arctan(d_a/x) and θ(x_j) = jπ/2. The maximum is x_1²·x_3²···x_(2m−1)² if k = 2m, and n·x_2²·x_4²···x_(2m)² if k = 2m + 1, so it depends only on the multiset of sizes. Theorem 2: for any positive diagonal D and A = (sgn(j − i)), the top m singular pairs of DAD span a totally positive 2m-plane.
+- Hypotheses:
+  - a real k×n matrix with 1 < k < n and nonnegative ordered maximal minors
+  - an open collision cell: blocks of consecutive proportional nonzero columns, and every other maximal minor positive
+  - at least k blocks, counting single columns as blocks
+  - a block may cross the end of the column order, after the sign-twisted cyclic shift
+  - Theorem 2: matrix size N ≥ 3 and 2m ≤ N; in odd rank the plane also contains D·1 and uses a compressed matrix
+  - participation is computed in the fixed standard coordinates
+  - uses comass lemmas of the companion paper on the regular cyclic point
+- Limits: For other boundary cells a maximum is given only when all surviving minors can be equal, besides a reported computation for k = 3, n = 6. Cells with the same block sizes share the same maximum, so the value does not identify the cell.
+- Useful for: maximizing evenness of minors when some columns must be parallel; weighted versions of a cyclically symmetric extremal problem; showing that top eigenvectors of a weighted sign matrix span a totally positive subspace; effective number of bases for vectors with repeated directions.
+- Where: [Theorem 3, p. 2](https://learnedresponselabs.github.io/sources/papers/regular_cyclic_point_boundary/regular_cyclic_point_boundary.pdf#page=2), [Theorem 4, p. 2](https://learnedresponselabs.github.io/sources/papers/regular_cyclic_point_boundary/regular_cyclic_point_boundary.pdf#page=2), [Theorem 2, p. 2](https://learnedresponselabs.github.io/sources/papers/regular_cyclic_point_boundary/regular_cyclic_point_boundary.pdf#page=2), [Corollary 24, p. 17](https://learnedresponselabs.github.io/sources/papers/regular_cyclic_point_boundary/regular_cyclic_point_boundary.pdf#page=17).
+- Checked: Of 23 statements, nine are checked in Lean 4 under stated hypotheses, eight in part or in another form, and six are not formalized; existence and uniqueness in Theorem 3 are checked, the arctangent formula in Theorem 4 is not, and it agrees with numerical maximization on every collision cell with n ≤ 8.
+- Status: proof candidate, external mathematical review pending.
+- Paper: [page](https://learnedresponselabs.github.io/papers/regular_cyclic_point_boundary.html), [PDF](https://learnedresponselabs.github.io/sources/papers/regular_cyclic_point_boundary/regular_cyclic_point_boundary.pdf), [full text as LaTeX](https://learnedresponselabs.github.io/papers/regular_cyclic_point_boundary.txt), DOI [10.5281/zenodo.25271130](https://doi.org/10.5281/zenodo.25271130), 2026-12-15, series The regular cyclic point.
+- Keywords: positroid cell, totally nonnegative Grassmannian, participation ratio, principle of symmetric criticality, Perron-Frobenius theorem, compound matrices, comass, Hermite-Biehler theorem, skew-symmetric matrix, elementary symmetric functions, dihedral symmetry.

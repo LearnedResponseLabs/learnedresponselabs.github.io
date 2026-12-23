@@ -1,0 +1,1323 @@
+% Cluster Rank and Finite Type from the Endpoints of Standard BCFW Diagrams
+% Adam Guetz, https://doi.org/10.5281/zenodo.25445338
+% The LaTeX source of the posted version in one file. The PDF is the version to cite: https://learnedresponselabs.github.io/sources/papers/bcfw_tile_cluster_types_corrected/bcfw_tile_cluster_types_corrected.pdf
+% Status: proof candidate, external mathematical review pending.
+% The numbers and pages of its results are not marked here, so take them from the PDF.
+
+\documentclass[11pt,letterpaper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,microtype,amsmath,amssymb,booktabs,tikz,fancyhdr}
+\usepackage[margin=.88in,top=.93in,bottom=.89in,headheight=15pt]{geometry}
+\usepackage[bookmarksnumbered=true]{hyperref}
+\pdfglyphtounicode{parenleftbig}{0028}
+\pdfglyphtounicode{parenrightbig}{0029}
+\pdfglyphtounicode{parenleftBigg}{0028}
+\pdfglyphtounicode{parenrightBigg}{0029}
+\pdfglyphtounicode{parenlefttp}{239B}
+\pdfglyphtounicode{parenrighttp}{239E}
+\pdfglyphtounicode{parenleftbt}{239D}
+\pdfglyphtounicode{parenrightbt}{23A0}
+\pdfglyphtounicode{parenleftex}{239C}
+\pdfglyphtounicode{parenrightex}{239F}
+\pdfglyphtounicode{summationtext}{2211}
+\pdfglyphtounicode{producttext}{220F}
+\pdfglyphtounicode{uniontext}{22C3}
+\pdfglyphtounicode{summationdisplay}{2211}
+\pdfglyphtounicode{tildewide}{007E}
+\definecolor{ink}{HTML}{192F42}
+\definecolor{sea}{HTML}{00675F}
+\definecolor{rust}{HTML}{A14018}
+\definecolor{slate}{HTML}{475F70}
+\hypersetup{colorlinks=true,urlcolor=sea,linkcolor=sea,citecolor=sea,pdfauthor={Adam Guetz},
+pdftitle={Cluster rank and finite type from the endpoints of standard BCFW diagrams}}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\setlength{\abovedisplayskip}{7pt}
+\setlength{\belowdisplayskip}{7pt}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\sffamily\small\color{slate}STANDARD BCFW TILES\quad / \quad$ m=4$}
+\fancyhead[R]{\sffamily\small\color{sea}PROOF CANDIDATE\quad $\cdot$ \quad20 DEC 2026}
+\fancyfoot[L]{\small\sffamily\color{slate}A. Guetz\qquad$\cdot$\qquad Rank and finite type}
+\fancyfoot[R]{\sffamily\color{sea}\thepage}
+\renewcommand{\headrulewidth}{0.3pt}
+\newcommand{\head}[1]{\newpage\refstepcounter{section}
+\pdfbookmark[1]{\thesection. #1}{s\thesection}
+{\fontsize{19}{23}\selectfont\sffamily\bfseries{\color{sea}\thesection\quad}#1\par}\vspace{3pt}}
+\newcommand{\tbl}[2]{\refstepcounter{table}\label{#1}{\small\sffamily\bfseries\color{sea}Table \thetable.\enspace #2\par}\nopagebreak}
+\newcommand{\code}[1]{\texttt{\small #1}}
+\newcommand{\digest}[1]{\par{\footnotesize\ttfamily\color{slate}#1\par}}
+\newcommand{\Gr}{\operatorname{Gr}}
+\newcommand{\rank}{\operatorname{rank}}
+\newcommand{\subh}[1]{\par\vspace{5pt}{\large\bfseries\sffamily\color{sea}#1\par}\nopagebreak}
+\newcommand{\term}[1]{\textbf{\color{sea}#1}}
+\newcommand{\G}{\operatorname{Gr}}
+\newcommand{\et}{\widetilde E_7}
+\newcommand{\tagref}[2]{\hyperlink{#1}{[#2]}}
+\newcommand{\src}{\tagref{src}{1}}
+\newcommand{\fz}{\tagref{fz}{2}}
+\newcommand{\example}[4]{
+[drawing: see the PDF]}
+\newcommand{\hot}[1]{{\color{rust}\bfseries #1}}
+\tikzset{bcfwedge/.style={draw=ink,line width=.7pt},bcfwmark/.style={draw=rust,line width=1.6pt},
+ nodei/.style={draw=ink,circle,fill=white,inner sep=1pt,minimum size=12pt,font=\sffamily\scriptsize},
+ lab/.style={font=\sffamily\scriptsize,text=slate}}
+\newcommand{\hexcoords}{
+\foreach \j in {0,...,5}{\coordinate (p\j) at ({240-60*\j}:1.05);}
+\fill[sea!5] (p0)--(p1)--(p2)--(p3)--(p4)--(p5)--cycle;
+\draw[bcfwedge] (p0)--(p1)--(p2)--(p3)--(p4)--(p5)--cycle;
+\draw[sea,line width=2pt] (p0)--(p5);}
+\newcommand{\hexsample}[3]{
+[drawing: see the PDF]}
+
+\title{Cluster rank and finite type from the endpoints of standard BCFW diagrams}
+\author{Adam Guetz\\Learned Response Labs}
+\date{December 20, 2026}
+\makeatletter
+\newcommand{\byline}{{\sffamily\color{slate}\textbf{Adam Guetz}\quad
+ Learned Response Labs\hfill\@date\par}}
+\makeatother
+\begin{document}\color{ink}\raggedbottom
+\pdfbookmark[0]{Cluster rank and finite type from the endpoints of standard BCFW diagrams}{title}
+{\fontsize{22}{25}\selectfont\sffamily\bfseries
+Cluster rank and finite type from the\\endpoints of standard BCFW diagrams\par}
+\vspace{3pt}\byline
+\label{sec:introduction}
+\medskip
+\term{Abstract.} In a standard $m=4$ BCFW diagram, each contact of two chords
+contributes one or two vertices to the principal quiver. For any number of chords,
+opening gaps in a fixed nesting forest takes induced subquivers. Polygon dissections
+give the joint contact count. For a uniform diagram the rank $R$ comes from two hypergeometric draws.
+As $k\to\infty$ with $k/n\to\rho$, $R/k\to4\rho-\rho^2$ in mean square.
+At positive density the probability of infinite type tends to one.
+Through four chords, 22 mutation certificates show that infinite type occurs exactly when
+\textbf{four chords share an end and at least two successive start gaps equal one}.
+At five chords rank eight can be finite or infinite. For larger forests, minimal
+sets of contacts forcing infinite type can be arbitrarily large.
+
+\subh{The endpoint test}
+The seed construction of \src\ specifies variables and exchange rules.
+How much can we read directly from the chords? The key is that the forest
+fixes a maximal quiver. Opening gaps simply deletes vertices.
+Take $k\ge0$ and $n\ge k+4$. Write the chords by increasing start
+as $(a_i,a_i+1,c_i,c_i+1)$, with $1\le a_i$, $a_i+1<c_i$, $c_i+1<n$,
+distinct starts and no $a_i<a_j<c_i<c_j$. Put
+\[
+ A=\{a_i\},\quad C=\{c_i\},\quad
+ s=\#\{a\in A:a+1\in A\},\quad h=|A\cap C|.
+\]
+\term{Theorem 1 (rank and recognition).}\label{thm:recognition}
+For every $k$, counting distinct mutable domino functions, the cluster rank is
+\[
+\boxed{\displaystyle r=2(k-|C|)+s+h.}
+\]
+\textbf{For $0\le k\le4$} the following table decides finite cluster type.
+\begin{center}\small
+\begin{tabular}{@{}lll@{}}
+\toprule
+Rank & Principal type & Recognition from the diagram\\
+\midrule
+$0$--$7$ & Finite (rank zero is rigid) & All remaining cases\\
+$8$ & Affine $\et$ & $k=4,\ |C|=1,\ s=2$\\
+$9$ & Full $\G(4,8)$ principal type & $k=4,\ |C|=1,\ s=3$\\
+\bottomrule
+\end{tabular}
+\end{center}
+Both exceptional rows have infinitely many cluster variables. The full case
+has a finite \emph{mutation class of quivers} \tagref{fraser}{4}.
+
+\begin{center}
+\example{1,3,5,6}{Finite}{A=\{1,3,5,6\}}{s=1,\ r=7}\hfill
+\example{1,2,4,5}{Affine}{A=\{1,2,4,5\}}{s=2,\ r=8}\hfill
+\example{1,2,3,4}{Full}{A=\{1,2,3,4\}}{s=3,\ r=9}
+\end{center}
+{\small All three diagrams have $n=10$ and the same end segment $(8,9)$.
+The curves land at slightly different points of that segment for legibility.}
+
+\medskip
+{\small\term{Reading guide.}
+Sections~\ref{sec:corrected-seed}--\ref{sec:restriction} give the rank and restriction proofs.
+Theorem~2 in Section~\ref{sec:counts} counts diagrams by rank.
+Sections~\ref{sec:words}--\ref{sec:landmarks} finish the recognition proof.
+Theorem~3 shows why bounded contact tests fail in general.
+Appendices~\ref{sec:labels}--\ref{sec:flip} treat frozen coefficients separately.
+External review is pending.}
+
+\head{The boundary at five chords}\label{sec:boundary}
+\term{Proposition 1.} For each $k\ge5$ and $n\ge3k-2$, two standard diagrams
+can have the same cluster rank and opposite answers to finiteness.
+
+\subh{Two diagrams at thirteen markers}
+Write $(a,c)$ for the chord joining segments $(a,a+1)$ and $(c,c+1)$.
+A shared end counts twice per repetition. Write $q=k-|C|$ for the
+number of these repetitions and $p=s+h$ for the other contacts.
+\[
+\begin{array}{c@{\qquad}l@{\qquad}ccc}
+&\text{Chords in start order}&p&q&r\\
+\hline
+ X&(1,11),(3,11),(5,11),(7,11),(9,11)&0&4&8\\
+ Y&(1,7),(2,7),(3,7),(5,7),(8,10)&2&3&8
+\end{array}
+\]
+\begin{center}
+[drawing: see the PDF]
+\end{center}
+\term{Proof.} Number surviving vertices from one by chord, then by
+alpha, beta, delta and epsilon, denoted by $a,b,d,e$ in quivers.
+The contact rules of Section~\ref{sec:restriction} give the orders below.
+Apply the mutation formula of Section~\ref{sec:words} from left to right
+without renumbering. Each digit in a word is a pivot, and $ij$ in the
+last column means $i\to j$.
+\begin{center}\small
+\begin{tabular}{@{}clll@{}}
+\toprule
+ & Vertices & Word & All final arrows\\
+\midrule
+$X$ & $d_1,e_1,d_2,e_2,d_3,e_3,d_4,e_4$ & \texttt{274865121} & \texttt{16 21 42 52 53 76 87}\\
+$Y$ & $a_1,d_1,e_1,a_2,d_2,e_2,d_3,e_3$ & \texttt{613245} & \texttt{17 25 32 45 56 61 83}\\
+\bottomrule
+\end{tabular}
+\end{center}
+\begin{center}
+[drawing: see the PDF]
+\end{center}
+The arm lengths identify a finite and an affine tree \fz, \S9.
+Equivalently, in $2I$ minus adjacency, eliminating an arm of length $j$
+subtracts $j/(j+1)$ at the center. The remaining diagonals are $1/30$
+and zero. The first starting quiver also occurs in \tagref{bgz}{9}, Example~1.6.
+
+\subh{Adding isolated chords}
+Write $k=5+t$. To each diagram append $(12+3j,14+3j)$ for $0\le j<t$.
+These new roots have no contact, either with the original chords or with
+each other. They require at most $13+3t=3k-2$ markers and contribute
+no mutable vertex. Both principal matrices are unchanged.\hfill$\square$
+
+\head{The principal seed of a tile}\label{sec:corrected-seed}
+
+A standard Britto--Cachazo--Feng--Witten (BCFW) diagram determines a tile
+of the $m=4$ amplituhedron and a seed obtained by freezing variables in
+a Grassmannian seed \src, Theorem~10.10. Can one see directly from the
+diagram whether mutation gives only finitely many cluster variables?
+Two issues arise. Several labels can name the same function, and the
+arrows depend on which chords touch. We first settle the multiplicities,
+then show that opening a gap only deletes vertices and their incident arrows.
+
+\subh{Chords and contacts}
+Use Definition~7.7 of \src. Abbreviate a chord $(a_i,b_i,c_i,d_i)$ by
+$(a_i,c_i)$, with $b_i=a_i+1$ and $d_i=c_i+1$. Marker $n$ lies beyond all
+four labels of every chord. The intervals $[a_i,c_i]$ have disjoint
+interiors or are nested. Number them by increasing start, independently of
+the numbering in the source. They form an ordered forest, with direct
+containment giving the child relation. Roots are siblings, as are children
+of the same node.
+
+A child $j$ of $i$ is \emph{sticky} if $a_j=a_i+1$ and \emph{same-end} if
+$c_j=c_i$. Successive siblings $i,j$ from left to right are \emph{head-to-tail}
+if $c_i=a_j$. All three refer to endpoint segments. Each end segment is
+specified by its first label $c_i$.
+
+\begin{center}
+[drawing: see the PDF]
+\end{center}
+{\small In $(1,8),(2,4),(4,8)$ the first child is sticky, the last shares
+the outer end, and the two children meet at segment $(4,5)$.
+The choice of child will matter in the exchange relation for epsilon.}
+
+\subh{Which appearances are mutable?}
+The five domino functions per chord belong to the homogeneous coordinate
+ring of the affine cone over $\G(4,n)$. We take the following rules from
+\src, Definitions~9.1, 10.4 and~10.8.
+\begin{center}\small
+\begin{tabular}{@{}ll@{}}
+\toprule
+Appearance & Condition for mutability\\
+\midrule
+$\bar\alpha_i$ & $i$ has a sticky child\\
+$\bar\beta_i$ & $a_i\in C$ or $i$ is a sticky same-end child\\
+$\bar\gamma_i$ & Never\\
+$\bar\delta_i,\bar\epsilon_i$ & $i$ has a same-end child\\
+\bottomrule
+\end{tabular}
+\end{center}
+For a sticky same-end child $j$ of $i$ one has
+$\bar\beta_j=\bar\alpha_i$ (\src, Remarks~9.2 and~10.5).
+If there are $t$ such pairs then the $5k$ appearances give $5k-t$ distinct
+functions \tagref{cluster}{8}, \S6, just before Proposition~6.1. The pairs
+are disjoint and account for the whole deficit. We keep the alpha in each.
+The next section gives a direct way to recover each mutable representative.
+
+\subh{What is being classified?}
+The principal matrix has one row and column per distinct mutable variable.
+Its size $r$ is the cluster rank. Finite type means finitely many cluster
+variables, a property of this matrix \fz. Empty matrices are rigid.
+We compare frozen dominoes separately in Appendix~\ref{sec:flip}. Other
+frozen variables in the ambient cluster may vary between diagrams.
+
+\head{Separating the mutable functions}\label{sec:separation}
+\term{Lemma 1 (mutable coincidences).}
+Within one standard diagram, two distinct mutable appearances give the same
+function precisely for the sticky same-end pairs above. Equality is taken
+before any specialization of the columns.
+
+\term{Proof.}
+Remove the child beta in each stated pair. A remaining mutable beta has
+$a_i\in C$, so it cannot be sticky. Indeed, a chord ending at the later
+of two consecutive starts would begin strictly before the earlier start
+and cross the chord beginning there.
+
+Scale the columns of a $4\times n$ matrix independently. Each maximal
+minor picks up one copy of each of its four column scalars. In a chain
+polynomial every split pair supplies one index to each of its adjacent
+factors in either order (\src, Definitions~3.5 and~3.9). Thus all terms
+have the same column multidegree. Write it as a sorted list
+$w_1,\ldots,w_{4t}$, keeping repetitions. The cluster functions are nonzero,
+so equal functions have equal lists. We recover the representative from
+this list and the diagram.
+
+\subh{If the terminal marker occurs}
+In \src, Notation~9.3 and Theorem~9.4, a plain upward continuation contributes
+$n$ and the four endpoints of each selected ancestor. Moving outwards,
+skip an ancestor when its end segment repeats the preceding pair. Otherwise
+use its two start and two end labels. The modified continuation is plain on a
+nonsticky chord, while on a sticky chord it contributes the preceding start
+label, with a minus sign on the function. Alpha uses the plain rule. Every remaining mutable beta is nonsticky,
+so its tilde is plain. The possibilities with $n$ are
+\begin{center}\small
+\renewcommand{\arraystretch}{1.14}
+\begin{tabular}{@{}lll@{}}
+\toprule
+Function & Initial triple & $(w_{2t-1},w_{2t})$\\
+\midrule
+$\bar\alpha_i$ & $b_i,c_i,d_i$ & $b_i,c_i$\\
+$\bar\beta_i$ & $a_i,c_i,d_i$ & $a_i,c_i$\\
+$\bar\delta_i$ on a nonsticky chord & $a_i,b_i,c_i$ & $a_i,b_i$\\
+\bottomrule
+\end{tabular}
+\end{center}
+Each of the $t-1$ selected ancestors contributes two indices at most $a_i$
+and two at least $c_i$. This gives the displayed pair even at ties.
+
+A chord with a child spans at least three units. A mutable alpha therefore
+has $c_i-b_i\ge2$, and every beta has $c_i-a_i\ge2$. A gap of one
+in the displayed pair identifies a delta and its start. Otherwise the pair
+determines the start within each of the two remaining kinds. An alpha and
+a beta could agree only if $b_i=a_j$ and $c_i=c_j$. There is no intervening
+start, so $j$ is a sticky same-end child of $i$. Its beta was removed.
+
+\subh{If the terminal marker is absent}
+Here $t=1$ in both cases. Epsilon is the single minor
+$\Delta_{a_i b_i c_i d_i}$. For a sticky delta the tilde replaces the
+\emph{entire} continuation by the preceding start $a_i-1$ with a minus sign. No ancestor block remains. Thus the complete sorted lists are
+$(a_i,b_i,c_i,d_i)$ and $(a_i-1,a_i,b_i,c_i)$ respectively.
+The gap $w_3-w_2$ is at least two for a mutable epsilon since $i$ has
+a same-end child. For the delta it is one. We recover the kind and start,
+proving distinctness. The initial equalities come from Remark~9.2.\hfill$\square$
+
+\term{Example.}
+At $n=9$ take $(1,7),(2,5),(3,5),(5,7)$. The alpha at start 2 has
+weight $(1,2,\mathbf{3},\mathbf{5},6,7,8,9)$. Positions 3 and 4 also
+suggest the beta at start 3. These are the same variable.
+Appendix~\ref{sec:labels} gives a different, frozen function with that weight.
+
+\head{The contacts that contribute to rank}\label{sec:contacts}
+\term{The forest.}
+Draw each chord as the interval from its start segment to its end segment,
+using the segment's left label as its coordinate. Intervals are nested or have disjoint
+interiors. Use the minimal strict container to define each child. The increasing start order is preorder in this plane forest. Number
+the chords in that order.
+
+\term{The events.}
+Record $a_i$ on entering node $i$ and $c_i$ on leaving it in a depth-first traversal.
+Write S for entry and T for exit. Children are visited left to right.
+At a tie a descendant closes before its ancestor, and a closing event precedes
+an opening event. The labels of the resulting $2k$ events are weakly increasing.
+
+\begin{center}\small
+\begin{tabular}{@{}clcl@{}}
+\toprule
+Events & Geometric meaning & Minimum increment & Vertices at equality\\
+\midrule
+$\mathrm{S}_i\mathrm{S}_j$ & First child $j$ & 1 & $a_i^*$\\
+$\mathrm{T}_i\mathrm{S}_j$ & Next sibling $j$ & 0 & $b_j^*$\\
+$\mathrm{T}_j\mathrm{T}_i$ & Last child $j$ & 0 & $d_i^*,e_i^*$\\
+$\mathrm{S}_i\mathrm{T}_i$ & Leaf $i$ & 2 & None\\
+\bottomrule
+\end{tabular}
+\end{center}
+Here $a_i^*,b_i^*,d_i^*,e_i^*$ denote the vertices of
+$\bar\alpha_i,\bar\beta_i,\bar\delta_i,\bar\epsilon_i$, respectively.
+A strictly larger increment contributes no vertex at that position.
+
+\subh{Why the table counts each quotient vertex once}
+By \src, Definition 10.4, Remark 10.5 and Definition 10.8, a sticky child
+makes its container's alpha mutable. Consecutive starts force nesting since
+$a_i+1<c_i$ and a crossing is forbidden. There is no room for an intervening
+start, so the sticky child is first. Count these $s$ pairs by the later start
+$a+1$ in each pair.
+
+Each start on an end segment follows an exit at the same label. If several
+chords end there, the last such exit is the outermost of them and is the immediate
+left sibling. This gives exactly $h$ betas. A start $a+1$ following a start $a$
+cannot be an end label. A chord ending at $a+1$ would have to start strictly before
+$a$ and cross the chord starting at $a$. The other mutable beta appearances,
+from sticky same-end children, are precisely aliases of the corresponding alphas.
+They add no vertex. In particular $s+h\le k-1$ for $k>0$, since the first start
+has neither property.
+
+Chords with a given end form a chain. Every intervening container has the
+same end. Consecutive members give a node and its last child, contributing
+two vertices per link. There are $k-|C|$ links, proving the formula. For $k=0$
+the empty seed has rank zero. For $k\le3$ the rank is at most six. At $k=4$
+two or more end segments give $r\le7$, while one end gives $r=6+s$.
+
+\subh{The apparent fourth variable}
+Take $(1,2,4,5)$ and $(2,3,4,5)$ at $n=6$. The beta of chord 2 equals the
+alpha of chord 1. In order $(a_1^*,d_1^*,e_1^*)$ the quiver and its matrix are
+\[
+a_1^*\longrightarrow e_1^*\longrightarrow d_1^*,
+\qquad B=\begin{pmatrix}0&0&1\\0&0&-1\\-1&1&0\end{pmatrix}.
+\]
+Four appearances thus give cluster rank three and linear rank two.
+The three weights are $(2,4,5,6)$, $(1,2,4,6)$ and $(1,2,4,5)$, in matrix order.
+
+\head{One quiver for each forest}\label{sec:restriction}
+In quiver formulas abbreviate $a_i^*,b_i^*,d_i^*,e_i^*$ by $a_i,b_i,d_i,e_i$ respectively. The convention is $B_{uv}=1$ for a single arrow $u\to v$.
+
+\term{Construction.}
+First set every event increment to its minimum. This gives a valid diagram
+(Section~\ref{sec:polygon}). Each nonleaf $i$ then has $a_i,d_i,e_i$, and each nonfirst sibling
+$j$ has $b_j$. Include root siblings in this rule. Form the following arrows,
+skipping any with an absent endpoint. For $i$ with first child $f$ and last child
+$\ell$, draw
+\[
+\begin{array}{ll}
+ a_i\to a_f,\quad e_f\to a_i, & a_i\to e_i\quad\text{only if } f=\ell,\\[2pt]
+ e_i\to d_i,\quad d_i\to d_\ell,\quad d_\ell\to e_i,\quad e_i\to e_\ell .
+ \end{array}
+\]
+For successive siblings $i,j$, draw $b_j\to a_j$ and $b_j\to d_i$.
+
+\term{Lemma 2 (restriction).}
+For any $k$, keep just the vertices in the equality
+column of Section~\ref{sec:contacts} for the given increments. The resulting \emph{induced} quiver is the principal quiver of
+the diagram.
+
+\term{Proof.}
+Here is the complete list of exchange monomials from \src,
+Lemma~10.13 (pp.~56--57). The first column of factors is incoming.
+Brackets mark conditional factors. Let $p$ be the immediate container of $i$,
+and $u,j$ its immediate left and right siblings, when present.
+\begin{center}\small
+\renewcommand{\arraystretch}{1.13}\setlength{\tabcolsep}{9pt}
+\begin{tabular}{@{}llll@{}}
+\toprule
+Rule & Pivot & Incoming & Outgoing\\
+\midrule
+R1 & $\bar\alpha_i$ & $[\bar\beta_i]\,\bar\epsilon_f[\bar\alpha_p]$
+                    & $\bar\alpha_f[\bar\epsilon_i]$\\
+R2 & $\bar\beta_i$ & $\bar\gamma_u$ & $\bar\alpha_i\bar\delta_u$\\
+R3a & $\bar\delta_i$ & $\bar\gamma_\ell\bar\epsilon_i[\bar\delta_p][\bar\beta_j]$
+                      & $\bar\gamma_i\bar\delta_\ell[\bar\epsilon_p]$\\
+R3b & $\bar\epsilon_i$ & $\bar\delta_\ell[\bar\alpha_i][\bar\epsilon_p]$
+                        & $\bar\delta_i\bar\epsilon_\ell[\bar\alpha_p]$\\
+\bottomrule
+\end{tabular}
+\end{center}
+R1 requires a sticky $f$, R2 a left contact and both R3 rules a same-end
+$\ell$. This covers each pivot once by Lemma~1 and Section~\ref{sec:contacts}.
+Drop frozen factors, including all gammas.
+
+In R1 omit $\bar\beta_i$ exactly when $i$ is sticky and same-end to $p$.
+Then $\bar\alpha_p$ already occurs. Otherwise $\bar\beta_i$ survives only
+at a left contact. The only other beta factor, $\bar\beta_j$ in R3a,
+requires a right contact of $i$ with $j$. Neither contact beta can be
+sticky. Thus identification never doubles an exponent. R2 gives exactly
+the sibling arrows with surviving endpoints.
+
+In either column, $\bar\alpha_p$ requires a sticky link to $p$, equivalently
+$i$ first and $a_p$ present. Likewise $\bar\delta_p,\bar\epsilon_p$ require
+$i$ last and $d_p,e_p$ present. In R1 retain $\bar\epsilon_i$ exactly if
+$f$ shares the end. In R3b retain $\bar\alpha_i$ exactly if $\ell$ is sticky.
+Both give $a_i\to e_i$ precisely when $f=\ell$ and both endpoints survive.
+All remaining factors are unconditional, giving exactly the asserted
+restriction.\hfill$\square$
+
+\subh{Why the choice of child matters}
+Take $(1,2,8,9)$, $(2,3,4,5)$ and $(4,5,8,9)$ with $n=10$. Their forest is
+$011$. The first child is sticky, while the last shares the end. Consequently
+$a_1$ and $e_1$ both survive, but the arrow $a_1\to e_1$ is absent. The
+sibling contact contributes $b_3$. The only principal arrow is $e_1\to d_1$,
+so this is $A_1^2\times A_2$. Deciding the R3b factor from the existence of
+\emph{any} sticky child would include an extra factor here.
+
+\subh{Why restriction suffices}
+Finite cluster type passes to principal submatrices. A mutation sequence using
+retained indices restricts to the same sequence on the submatrix by the entry
+formula in Section~\ref{sec:words}. Hence the bound $|B_{ij}B_{ji}|\le3$ at every seed passes
+to the submatrix, and \fz, Theorem 1.8 applies. In particular we need only
+verify finite type on a covering list of larger quivers.
+
+\head{Counting diagrams by rank}\label{sec:counts}
+A hexagon has 14 triangulations, 21 dissections with two diagonals,
+nine with one and one with none. These four numbers give every rank count
+for standard four-chord diagrams, for any ambient size.
+
+\subh{Two kinds of contact}
+Take $k\ge1$, $n\ge k+4$. Write each chord $(a,a+1,c,c+1)$ as $(a,c)$,
+where $1\le a$, $a+1<c$ and $c+1<n$. Starts are distinct and
+$a_i<a_j<c_i<c_j$ is forbidden. For the sets of starts $A$ and ends $C$, let
+\[
+p=\#\{a\in A:a+1\in A\}+|A\cap C|,\qquad q=k-|C|.
+\]
+In the principal matrix, $p$ counts
+single mutable vertices from sticky or head-to-tail contacts, and $q$ counts
+same-end links, each worth two vertices. Thus $r=p+2q$. As before, the beta of a sticky same-end child is counted just once,
+as the alpha of its container.
+
+\term{Theorem 2 (joint count).\label{thm:counts}}
+Let $F_{k,q}$ be the number of ways to draw $k-1-q$ noncrossing diagonals
+in a convex $(k+2)$-gon with fixed vertices. For $0\le p,q\le k-1$, the
+number of diagrams with these two statistics is
+\[
+\boxed{\displaystyle D_{k,n}(p,q)=F_{k,q}\binom{k-1}{p}\binom{n-k-2}{2k-p-q}.}
+\]
+Take a binomial coefficient to be zero if its lower index exceeds its upper
+index. To count one rank, sum over the cells with $p+2q=r$.
+For $k=1,2,3$ the rows of $F$ in increasing $q$ are $(1),(2,1),(5,5,1)$.
+
+\begin{center}
+\hexsample{0}{14 ways}{\draw[bcfwmark] (p0)--(p2) (p0)--(p3) (p0)--(p4);}\hfill
+\hexsample{1}{21 ways}{\draw[bcfwmark] (p0)--(p2) (p0)--(p4);}\hfill
+\hexsample{2}{9 ways}{\draw[bcfwmark] (p1)--(p4);}\hfill
+\hexsample{3}{1 way}{}
+\end{center}
+
+\subh{At four chords and seventeen markers}
+\begin{center}\small
+\renewcommand{\arraystretch}{1.1}\setlength{\tabcolsep}{13pt}
+\begin{tabular}{@{}crrrrr@{}}
+\toprule
+$q$ & $F_{4,q}$ & $p=0$ & $p=1$ & $p=2$ & $p=3$\\
+\midrule
+0&14&2,310&13,860&19,404&6,468\\
+1&21&6,930&29,106&29,106&6,930\\
+2&9&4,158&12,474&8,910&1,485\\
+3&1&462&990&\hot{495}&\hot{55}\\
+\bottomrule
+\end{tabular}
+\end{center}
+At four chords Theorem~1 puts the two exceptional types in the last two cells.
+For any $n\ge8$ they give $3\binom{n-6}{3}$ affine $\widetilde E_7$ diagrams
+and $\binom{n-6}{2}$ full $\mathrm{Gr}(4,8)$ diagrams.
+The other cells total 142,593 here. The type interpretation uses the
+certificates in Section~\ref{sec:words}. The counting formula needs only the endpoints.
+
+\head{Why a polygon appears}\label{sec:polygon}
+\term{1.\ Record the gaps.}
+Traverse the nesting forest depth first, left to right, recording starts on
+entry (S) and ends on exit (T). At ties, close inner chords first and finish all
+exits before opening a chord. Let $L$ denote the number of leaves.
+
+\begin{center}\small
+\setlength{\tabcolsep}{9pt}\renewcommand{\arraystretch}{1.08}
+\begin{tabular}{@{}lrrl@{}}
+\toprule
+Events & Number & Minimum gap & At the minimum\\
+\midrule
+SS, first child & $k-L$ & $1$ & One contribution to $p$\\
+TS, next sibling & $L-1$ & $0$ & One contribution to $p$\\
+TT, last child exit & $k-L$ & $0$ & One contribution to $q$\\
+ST, leaf & $L$ & $2$ & No contact\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Every entry after the first contributes to one of the first two rows.
+A tie across siblings counts once even after several tied exits.
+Consecutive starts force nesting by noncrossing. Arbitrary gap increases
+preserve the forest. Each subtree contains a leaf, so each chord spans
+at least two units. Starts increase strictly and sibling interiors are disjoint.
+The first start is at least 1 and the last exit at most $n-2$, giving
+$n_0=1+(k-L)+2L+2=k+L+3$.
+
+\term{2.\ Encode the same-end choices.}
+Use the last root as the root of a binary tree. At each node put its last
+child on the left and its previous sibling on the right, with a leaf in each
+vacant place. Reading the sibling lists backwards recovers the forest.
+This binary tree has $k+1$ leaves. Mark each internal left link whose
+child shares the node's end. Contract all $q$ marked links in order.
+
+\vspace{2pt}\par\centerline{
+[drawing: see the PDF]}\vspace{4pt}\par
+{\small For $(1,7),(2,4),(4,7),(5,7)$ the end shared by 1, 3 and 4 gives a
+pentagon. Chord 2 gives a triangle spanning sides $(2,3)$ and $(3,4)$.
+Their common edge is $(2,4)$ and the base is $(0,5)$. Here $p=3$, $q=2$, $r=7$.}
+
+For the inverse, expand each internal vertex to a fully left-associated
+binary tree on its $d$ ordered children, marking just the $d-2$ new internal links.
+Each contracted component was a chain of left edges. The contracted
+trees are the ordered dual trees of dissections
+rooted at a fixed base edge. Internal vertices are regions, leaves are the
+other boundary edges in order, and each proper internal subtree spans one
+diagonal joining the endpoints of its boundary interval. These spans recover the dissection. A class of $j$ chords gives $j+1$ children and a region with $j+2$ sides.
+The $k-q$ regions and $k-1-q$ diagonals give $F_{k,q}$ choices.
+
+\term{3.\ Allocate the remaining space.}
+Choose $p$ of the $k-1$ single contacts independently. The
+$u=(k-1-p)+(k-L-q)$ missed contacts each require one extra unit.
+Distribute $n-n_0-u$ further units among those $u$ gaps, the $L$ leaves
+and the two outer gaps. Stars and bars gives
+$\binom{n-n_0+L+1}{u+L+1}=\binom{n-k-2}{2k-p-q}$, independent of $L$.
+A negative remainder gives no diagram. Traversal recovers every choice.
+
+\term{Check.} Each forest with $L$ leaves permits $\binom{k-L}{q}$ ways
+to mark the same-end contacts. For $k=4$ and $q=1$, the numbers of forests by leaf count give $1\cdot3+6\cdot2+6\cdot1+1\cdot0=21$, the number of
+noncrossing pairs of hexagon diagonals.
+
+\head{Summing the count}\label{sec:totals}
+\subh{Recovering the Narayana number}
+The marked-tree argument uses ordinary polygon dissections. Put $N=n-3$
+and $d=k-1-q$. The Kirkman--Cayley formula
+\tagref{polygon}{5}, Corollary~0.2 with $s=1$, gives
+\[
+ F_{k,k-1-d}=\frac{1}{d+1}\binom{k+d+1}{d}\binom{k-1}{d}.
+\]
+For fixed $q$, Vandermonde's identity gives
+\[
+ \sum_{p=0}^{k-1}\binom{k-1}{p}\binom{n-k-2}{2k-p-q}
+ =\binom{N}{2k-q}=\binom{N}{k+1+d}
+\]
+after summing the remaining factors over $p$. Choosing the unmarked
+objects first gives
+\[
+ \binom{N}{k+1+d}\binom{k+1+d}{d}
+ =\binom{N}{k+1}\binom{N-k-1}{d}.
+\]
+Now $\binom{k-1}{d}/(d+1)=\binom{k}{d+1}/k$.
+A second application of Vandermonde gives
+\[
+ \sum_{p,q}D_{k,n}(p,q)
+ =\frac{1}{k}\binom{N}{k+1}\sum_{d=0}^{k-1}
+  \binom{k}{k-1-d}\binom{N-k-1}{d}
+ =\frac1N\binom{N}{k+1}\binom Nk .
+\]
+This recovers the known total in \src, p.~32. The empty diagram contributes
+one at rank zero when $k=0$.
+
+\subh{How often are there infinitely many variables?}
+At $k=4$ the exceptional diagrams have $L=1$ and $n_0=8$. Every closing increment
+between successive ends must be zero. For the full case all first-child increments
+are one. Thus only the two outer gaps and the leaf length can absorb $n-8$
+extra units. There are $\binom{n-6}{2}$ allocations. In the affine case choose
+one of three first-child increments to enlarge, spend one unit on it and
+distribute $n-9$ more among four positions. The two counts are
+\[
+ N_{\rm aff}(n)=3\binom{n-6}{3},\qquad
+ N_{\rm full}(n)=\binom{n-6}{2},\qquad n\ge8.
+\]
+The finite count is the Narayana total minus these two terms.
+For $n=8$ there is just the full square. For $n=9$ the split is
+nine finite, three affine and three full.
+
+\subh{A generating function for one forest}
+With $U=z/(1-z)$, a forest with $L$ leaves contributes to $\sum_D z^{n(D)}y^{r(D)}$ the series
+\[
+  \frac{z^{k+L+3}}{(1-z)^{L+2}}(y+U)^{k-1}(y^2+U)^{k-L}.
+\]
+The two outer gaps and $L$ leaf lengths are free. Each other gap contributes
+its vertices at the minimum, or a positive surplus counted by $U$.
+
+\head{A partition hidden in the endpoints}\label{sec:partition}
+\term{Proposition 2.} Put $N=n-3$. Standard diagrams with $k$ chords
+correspond bijectively to noncrossing partitions of $[N]$ into $N-k$
+blocks. An end used $j$ times gives a block of size $j+1$.
+
+\term{Proof.} For each $(a,c)$ draw the edge $a\to c-1$ on $[N]$.
+No start equals $c-1$, since a chord starting there would cross $(a,c)$.
+Thus the components are stars pointing to their maxima, with isolated
+points allowed. Each edge reduces the number of components by one.
+
+If $x<y<z<w$ alternate between two blocks containing $x,z$ and $y,w$,
+compare their maxima. If the first maximum is smaller, the spokes at
+$x,y$ cross. Otherwise the spokes at $y,z$ cross. Either would force
+crossing chords. Conversely, join each nonmaximum $a$ of a block of
+maximum $b$ to segment $b+1$. A crossing would require $a<a'\le b<b'$
+with $a'$ a nonmaximum in a different block. Then $a'<b$, contradicting
+noncrossing. These constructions are inverse.\hfill$\square$
+
+\begin{center}
+[drawing: see the PDF]
+\end{center}
+{\small The diagrams on page~\pageref{sec:boundary} become these two partitions.
+Open circles are singletons. The common-end sizes are $5$ for $X$ and $4,1$ for $Y$.}
+
+\subh{A second count}
+There are $k$ nonmaxima and $k-q$ nonsingleton blocks. A nonmaximum
+contributes to $p$ exactly when its immediate predecessor belongs to a nonsingleton
+block. A preceding nonmaximum gives a sticky contact and a preceding
+nonsingleton maximum gives a head-to-tail contact.
+
+Delete the singletons. In the remaining partition a first block of size $j$
+gives an ordered node with $j$ children. Recurse on the intervals after its
+successive elements, including the terminal interval. Each other block
+lies in one such interval. Empty intervals give leaves. Writing a block
+element before each child reverses the construction. The $k+1$ leaves
+and $k-q$ internal nodes give the same dissection count $F_{k,q}$
+as before, cf.\ \tagref{pech}{10}.
+
+Of the $2k-q+1$ gaps for reinserting singletons, distinguish those before
+each nonmaximum except the first. Choose $p$ of these $k-1$ to stay
+empty, pay a singleton into each of the others, and distribute the remaining
+singletons among all permitted gaps. This gives
+$\binom{k-1}{p}\binom{N-k+1}{2k-p-q}$ for every reduced partition.
+Thus conditional on $q$, the distribution of $p$ is independent of its shape.
+Deleting singletons can change contacts. Support compression in
+Section~\ref{sec:support-ceiling} preserves them.
+
+\subh{How many chords share each end?}
+Let $b_j$ count the blocks of size $j$, including singletons. The Kreweras
+formula \tagref{kim}{11}, (5), counts
+$N!/((k+1)!\prod_j b_j!)$ partitions of this profile. A weak composition
+of $k$ into $N-k$ slots with $b_j$ entries equal to $j-1$ has
+$(N-k)!/\prod_j b_j!$ orderings. The ratio is constant.
+Thus for a uniform diagram the \emph{unordered} end multiplicities have
+the law of the positive parts of a uniform weak composition. For example,
+at $k=6$, $n=11$ there are seven compositions into two slots.
+Two of them put all six chords at one end.
+
+\head{Two draws give the rank}\label{sec:law}
+Choose a diagram uniformly with $1\le k\le n-4$. Write $P,Q,R$ for
+its random values of $p,q,r$ and $N=n-3$. In $\mathrm{Hyp}(M,K,d)$,
+sample $d$ of $M$ objects without replacement and count the members of
+a distinguished set of size $K$.
+
+\term{Corollary 1 (rank law).}
+\[
+\boxed{\displaystyle
+ Q\sim\mathrm{Hyp}(N-1,k,k-1),\qquad
+ P\mid Q=q\sim\mathrm{Hyp}(N,k-1,2k-q),\qquad R=P+2Q .}
+\]
+The second draw is defined on $\max(0,2k-N)\le q\le k-1$. Its support is
+$\max(0,3k-q-N-1)\le p\le k-1$.
+
+\term{Proof.} Before the second Vandermonde sum in
+Section~\ref{sec:totals}, the terms of fixed $q$ give
+\[
+ \Pr(Q=q)=\frac{\binom{k}{q}\binom{N-k-1}{k-1-q}}
+ {\binom{N-1}{k-1}},\qquad
+ \Pr(P=p\mid Q=q)=
+ \frac{\binom{k-1}{p}\binom{N-k+1}{2k-q-p}}{\binom{N}{2k-q}}.
+\]
+These are the two intersection laws.\hfill$\square$
+
+\term{Sampler.} Choose independent uniform $(k-1)$-subsets $U,V$ of
+$[N-1]$ and $[N]$. Put $q=|U\cap[k]|$, $p=|V\cap[2k-q]|$.
+The second intersection exchanges the sample and marked set sizes,
+preserving its law. Return $p+2q$. No diagram is required.
+
+\begin{center}
+[drawing: see the PDF]
+\end{center}
+{\small Both diagrams in Proposition~1 belong to the highlighted bar. The
+histogram counts 1,345 diagrams of rank eight. Their types can differ.}
+
+\subh{Mean and concentration}
+The means are $\mathbb E Q=k(k-1)/(N-1)$ and
+$\mathbb E[P\mid Q=q]=(k-1)(2k-q)/N$. Substitution gives
+\[
+ \boxed{\displaystyle\mathbb E R=
+ \frac{k(k-1)(4n-k-13)}{(n-3)(n-4)}.}
+\]
+For the histogram above this gives $68/9$. In each sample of size $k-1$, the success indicators have nonpositive
+pairwise covariance. Hence $\operatorname{Var}Q$ and
+$\operatorname{Var}(P\mid Q=q)$ are at most $(k-1)/4$.
+The slope of $\mathbb E[R\mid Q=q]$ is $2-(k-1)/N$. Total variance gives
+$\operatorname{Var}R\le5(k-1)/4$. As $k\to\infty$ with $k/n\to\rho$,
+$R/k$ therefore tends to $4\rho-\rho^2$ in mean square.
+
+\head{The 22 mutation certificates}\label{sec:words}
+Return to $k\le4$. A string records the immediate container of each node in preorder, with
+0 for a root. Balanced parentheses on four pairs give 14 forests. Rows 1--13
+cover every forest except the chain. For fewer nodes append singleton roots
+and then delete the extra vertices, including any new sibling betas.
+
+In the chain $0123$, a broken same-end link deletes $d_i,e_i$ together
+(rows 14--16). Otherwise rank at most seven requires at least two missing
+alphas (rows 17--19). Further deletions preserve finite type by
+Section~\ref{sec:restriction}. Exactly one missing alpha gives rows 20--22.
+
+Number the survivors by chord, then $a,b,d,e$. Read each word left to right
+in these fixed one-based positions. At pivot $t$, negate row and column $t$
+and elsewhere use
+\[
+ B'_{ij}=B_{ij}+[B_{it}]_+[B_{tj}]_+-[-B_{it}]_+[-B_{tj}]_+,\qquad [x]_+=\max(x,0).
+\]
+In the last column $ij$ means $i\to j$. A dash denotes the empty list.
+\begin{center}\small
+\setlength{\tabcolsep}{8pt}\renewcommand{\arraystretch}{1.08}
+\begin{tabular}{@{}llrl l@{}}
+\toprule
+Forest & Omit & Word & Target & All final arrows\\
+\midrule
+\csname @@input\endcsname rows.tex
+\bottomrule
+\end{tabular}
+\end{center}
+The first 19 final quivers are orientations of finite Dynkin forests. The last three
+are trees with arm lengths $1,3,3$, hence affine $\et$.
+For a tree, the underlying graph decides finite type by \fz, Theorems~1.5
+and~1.8 and Propositions~9.2--9.3. A word supplies a positive certificate
+by direct substitution. For instance, the final row has center 5 and arms
+$5$--$4$, $5$--$2$--$3$--$8$ and $5$--$6$--$1$--$7$.
+
+The undeleted chain contains each of the three affine starting quivers
+as an induced subquiver. It too has infinitely many cluster variables.
+The square on the next page identifies its principal matrix and completes
+the proof of Theorem~1.
+
+\head{The square and its one-vertex deletions}\label{sec:landmarks}
+\term{The full case.} Put $\alpha,\epsilon,\delta$ from chord $i$ in row $i$
+for $1\le i\le3$. The undeleted chain has an only child at each step.
+Section~\ref{sec:restriction} gives six arrows to the right, six down and
+four diagonally up and left. These are exactly the mutable arrows of the
+rectangles quiver of $\G(4,8)$, with $X_{ij}$ the rectangle of height $i$
+and width $j$ (\src, Definition~4.12 and Theorem~4.13, p.~15).
+This identifies the principal quiver and finishes the recognition proof.
+\hfill$\square$
+
+\begin{center}
+[drawing: see the PDF]
+\end{center}
+
+\term{Four chords with a common end.}
+The four-chord staircase
+\begin{equation}\label{eq:gr48-diagram}
+ D_{4,8}=\{(1,6),(2,6),(3,6),(4,6)\},\qquad n=8,
+\end{equation}
+has twelve mutable appearances and nine distinct mutables. At $n=8$ this
+also accounts for all nine ambient mutable directions (\src, Theorem~10.10).
+Scott's classification \tagref{scott}{3} agrees with the infinite type.
+The diagram
+\begin{equation}\label{eq:etilde-diagram}
+ D_{\rm aff}=\{(1,7),(2,7),(3,7),(5,7)\},\qquad n=9,
+\end{equation}
+misses just $a_3$ in quiver notation. The diagram at right uses the order
+\[
+(a_1,d_1,e_1,a_2,d_2,e_2,d_3,e_3)
+\]
+before mutation. Let $H$ be the unoriented adjacency matrix of the resulting tree. Its Cartan companion and primitive null vector are
+\begin{equation}\label{eq:etilde-cartan}
+ M=2I-H,\qquad v=(2,3,2,2,4,3,1,1)^{\mathsf T},\qquad Mv=0 .
+\end{equation}
+Indeed $\operatorname{diag}(v)M\operatorname{diag}(v)$ is the graph Laplacian
+with edge weights $v_i v_j>0$. Connectivity gives rank seven and determinant zero.
+Every proper principal submatrix is positive definite. Direct expansion gives
+$\det(xI-M)=x(x-4)(x-3)(x-2)^2(x-1)(x^2-4x+2)$.
+
+\term{The three-chord staircase.}
+\begin{equation}\label{eq:e6-diagram}
+ D_{E_6}=\{(1,5),(2,5),(3,5)\},\qquad n=7 .
+\end{equation}
+Eight mutable appearances give six vertices. Mutating at \texttt{135} in chord order
+$(a_1,d_1,e_1,a_2,d_2,e_2)$ gives arrows \mbox{\texttt{15 23 41 53 56}}, a tree with arms $1,2,2$,
+hence type $E_6$.
+
+\head{No fixed bound on forbidden contacts}\label{sec:obstruction}
+For a fixed forest, call a set of contacts a \emph{witness} if keeping just
+their vertices gives infinite type. Opening one gap deletes the single vertex
+or pair in Section~\ref{sec:contacts}. By Lemma~2, any set containing a
+witness also gives infinite type. Could one always find a small witness?
+
+\term{Theorem 3 (unbounded minimal witnesses).} For each $\ell\ge2$ there is a diagram on $\ell+5$
+chords with $\ell+4$ contacts. It has infinite type, but opening any one
+of its contact gaps gives finite type.
+
+\term{Proof.} A chain of $t$ shared-end links alone has the quiver on
+$d_1,e_1,\ldots,d_t,e_t$ with arrows backwards at distance one and
+forwards at distance two. This is Example~1.6 of \tagref{bgz}{9}.
+Call it a strip. It is finite exactly for $t\le4$. In particular six chords
+at a common end force infinite type, by restriction.
+
+Take two root subtrees. The left is $(1,7),(3,7),(5,7)$. For the right,
+put $b=\ell+6$, $c=b+6$ and take the chain
+\[
+ (7+j,c+\ell-1-j)\quad(0\le j\le\ell-2),\qquad
+ (b,c),\ (b+2,c),\ (b+4,c).
+\]
+Take $n\ge2\ell+13$. There are two shared-end links within each triple,
+one head-to-tail contact at 7 and $\ell-1$ sticky links leading to $(b,c)$.
+All previous right ends decrease strictly. The graph consists of two
+four-vertex strips joined by a path of $\ell$ single vertices, the beta
+at 7 followed by the $\ell-1$ alphas.
+
+\begin{center}
+[drawing: see the PDF]
+\end{center}
+{\small Here $\ell=5$, with local strip indices.
+The first single touches the left $d_1$ and the last touches the right $e_1$.}
+
+The only chordless cycles are oriented triangles. Thus
+\tagref{bgz}{9}, Theorem~1.2 and Propositions~1.4--1.5, reduce finiteness
+to positive definiteness of $2I$ plus adjacency. All positive edge entries
+satisfy the triangle sign condition. On a strip of order $m$ denote this
+matrix by $C_m$. The leading minors of $C_4$ are $2,3,4,4$.
+The first two diagonal entries of $C_4^{-1}$ are both one, and those of
+$C_2^{-1}$ are both $2/3$.
+
+Eliminate the two positive definite strip blocks. The two endpoint diagonals
+of the path drop to one. Alternating signs give the quadratic form
+$\sum_{j=1}^{\ell-1}(x_j-x_{j+1})^2$, singular on constants.
+Opening a single contact on the path sets that coordinate to zero, leaving
+a positive definite form. Opening a shared-end link removes an attachment
+or reduces its strip to order two. The form gains $x_j^2$ or $x_j^2/3$
+at the affected endpoint, positive on nonzero constants. Any detached pair
+is finite. The remaining chordless cycles are still oriented triangles.
+This proves the claim.\hfill$\square$
+
+{\small
+\term{Recognition for a fixed forest.} In the maximal quiver take the induced
+minimal 2-infinite diagrams \tagref{seven}{12}, \S8. Collect the contacts of each.
+Retaining a whole pair preserves the copy. Every infinite quiver contains a
+minimal one by deletion, so discarding supersets gives precisely the minimal
+contact witnesses. Theorem~3 precludes a uniform size bound.\par}
+
+\term{Corollary (positive density).} For uniform diagrams with $k/n\to\rho>0$,
+the probability of finite type is $O(1/n)$.
+
+\term{Proof.} Write $m=N-k$. If $k>5m$, six chords share an end and the strip
+forces infinite type. Otherwise $m\ge N/6$. By Section~\ref{sec:partition},
+the number $X$ of ends carrying at least six chords has the same law as the
+number of parts at least six in a uniform weak composition of $k$ into $m$ parts.
+For large $n$, subtracting six from one specified part gives probability
+$p=\prod_{j=0}^5\frac{k-j}{N-1-j}\to\rho^6$. For two specified parts the
+product runs to $11$, hence is at most $p^2$ by decreasing factors.
+Thus $\operatorname{Var}X\le mp$ and finite type requires $X=0$, of
+probability at most $1/(mp)$ by Chebyshev's inequality.\hfill$\square$
+
+\head{Support reduction with a terminal marker}\label{sec:support-ceiling}
+
+Through four chords rank decides finiteness but can leave the Dynkin product
+undetermined. At $n=9$, $(1,3),(3,5),(5,7)$ gives two isolated betas
+and type $A_1^2$. The diagram $(1,3),(3,7),(4,6)$ gives one beta with an
+arrow to an alpha and type $A_2$. Both have rank two. For this finer
+question a bounded set of diagrams suffices.
+
+\term{Lemma 3 (sharp support bound).}\label{lem:support-ceiling}
+Let $k\ge1$ and
+$S=\bigcup_i\{a_i,b_i,c_i,d_i\}$. Any unused marker before $n$ can be
+deleted. For $n>4k+1$ at least one exists. Iteration until none remains gives the unique
+\emph{support core}, with $|S|+1$ markers. The upper bound $4k+1$ is sharp.
+
+\term{Proof.}
+There are only $4k$ endpoint appearances, and $n\notin S$. Delete any
+$u\notin S\cup\{n\}$ by sending each retained $t$ to
+$t-\mathbf 1_{\{t>u\}}$. The map is strictly increasing on retained labels,
+preserves each pair of consecutive endpoints, and leaves a terminal marker
+beyond the ends. The image is a standard diagram (\src, Remark~7.9).
+The final map is the increasing relabeling of $S\cup\{n\}$, independent of
+deletion order. Since the distinct starts satisfy $a_i\le n-4$ in every diagram, $|S|+1\ge k+4$ after compression.
+The disjoint chords $(4j+1,4j+2,4j+3,4j+4)$ for $0\le j<k$ fill the
+first $4k$ markers and attain the upper bound.\hfill$\square$
+
+\term{Corollary (transport).}\label{cor:type-transport}
+Compression preserves the principal matrix up to simultaneous permutation.
+Order and equality preserve the forest and the same-end and sibling tests.
+Stickiness is the equality $b_i=a_j$ of two retained labels. No new contact
+can appear. Lemmas 1 and 2 now give the same vertices and arrows. One
+terminal marker must remain. Deleting marker 5 of $(1,2,3,4)$ at $n=5$
+would leave an inadmissible end.
+
+\term{Example.}
+At $n=10$ the chords $(2,7),(3,7)$ use $2,3,4,7,8$. Retain these and 10.
+The result is $(1,4),(2,4)$ at $n=6$, the path in Section~\ref{sec:contacts}.
+Deleting just marker 1 reaches the ceiling 9, yet leaves gaps.
+
+\begin{center}
+[drawing: see the PDF]
+\end{center}
+{\small The five occupied markers survive. The boxed terminal marker survives
+as well. The lighter labels have no image.}
+
+\subh{How many cores?}
+Both outer gaps must vanish. Each event at $t$ uses $t,t+1$, so all
+increments are at most two, and this condition also suffices. Each first-child
+gap has two choices, each sibling and closing contact three, and each leaf
+one. Hence a forest with $L$ leaves gives $2^{k-L}3^{k-1}$ cores. Summing
+over forests gives $3^{k-1}\sum_q F_{k,q}$, since the power of two counts
+all choices of marked links. For $k=2,3,4$ this gives $9,99,1215$ cores.
+
+\head{The exact type atlas}\label{sec:finite-table}
+
+\term{Theorem 4 (classification by support, computer-assisted).}\label{thm:main}
+For $0\le k\le4$ and $n\ge k+4$ the principal mutation type of every
+standard diagram is given by the following procedure. For $k=0,1$ return
+the rigid type. Otherwise compress the support, read its row in
+\code{core\_atlas.csv} and take the listed Dynkin product, affine $\et$
+or full $\G(4,8)$ type.
+
+\term{Certificate argument.}
+The small cases have no mutable contacts. Lemma~3 and transport reduce the
+others to the cores. Balanced parentheses enumerate the forests, and the
+allowed increments of Section~\ref{sec:support-ceiling} give each compressed
+key exactly once. Construct the matrix by Lemma~2. For $r\le7$, \code{finite\_words.json} gives a word for every distinct labeled
+matrix, indexed by size and the ordered list of arrows. In the 101 cases
+the lengths $0,1,2,3,4$ occur $60,25,6,7,3$ times. Direct mutation
+gives a forest. Each component is a path, or has a unique branch with arms
+$(1,1,j)$ for $D_{j+3}$ or $(1,2,j)$ for $E_{j+4}$ with $j=2,3$ in the
+latter case. The three affine cores use the last three words of Section~\ref{sec:words}.
+The full square uses Section~\ref{sec:landmarks}.
+\code{verify\_atlas.py} checks each row this way.\hfill$\square$
+
+\tbl{tab:cores}{Support cores by principal type}
+\begin{center}\small
+\begin{tabular}{@{}crrrrr@{}}
+\toprule
+$k$ & Largest core size & Cores & Finite & Affine & Full\\
+\midrule
+2 &9 &9 &9 &0 &0\\
+3 &13 &99 &99 &0 &0\\
+4 &17 &1,215 &1,211 &3 &1\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\term{From cores to diagrams.}
+Let $m=|S|$ and $f=|A\cup C|$, the number of distinct forced unit steps.
+Among the $m-1$ interior gaps precisely $f$ must stay fixed. Distribute
+$n-1-m$ unused markers among the other gaps and the two ends. A core
+has $\binom{n-1-f}{m-f}$ embeddings if $n\ge m+1$, zero otherwise.
+Appendix~\ref{app:type-table} splits the following counts by exact type. The 24 sizes
+include three extra two-chord sizes above the ceiling.
+
+\tbl{tab:census}{Diagram counts, summed over the indicated sizes}
+\begin{center}\small
+\begin{tabular}{@{}ccrrrr@{}}
+\toprule
+$k$ & Ambient $n$ & Diagrams & Finite & Affine & Full\\
+\midrule
+2 & $6$--$12$ & 714 & 714 & 0 & 0\\
+3 & $7$--$13$ & 4,422 & 4,422 & 0 & 0\\
+4 & $8$--$17$ & 268,125 & 266,420 & 1,485 & 220\\
+\midrule
+ & Total & 273,261 & 271,556 & 1,485 & 220\\
+\bottomrule
+\end{tabular}
+\end{center}
+All 251 cells of the joint count, including zeros, agree with the support
+weights. The rank and exact type totals also agree at every size with a
+direct enumeration using the exchange relations.
+
+\head{Reading the certificates}\label{sec:certificates}
+The programs below run with Python 3.9 or later and use only its
+standard library. Run them in the \code{certificates} directory.
+
+\subh{Checks through four chords}
+\term{Recognition.} Run \code{python3 -B verify.py}.
+The file \code{words.tsv} contains the 22 rows in Section~\ref{sec:words}.
+The checker derives the maximal arrows from the forest, deletes the
+indicated vertices, mutates the signed matrix and compares all resulting
+arrows and tree types. It then checks that the rows and the full square
+cover every compressed support through four chords.
+
+\term{Exact labels.} Run \code{python3 -B verify\_atlas.py}.
+The file \code{core\_atlas.csv} uses full four-marker chords ordered by
+start. Each row records the core size, first occurrence, exact label,
+original certificate method, seed digest, frequency and contact signature.
+The checker regenerates the keys, reads the words for finite matrices,
+applies the tests of Theorem~4 and compares each embedding count.
+The digest identifies the earlier seed record. The mutation word supplies
+the mathematical check of the label.
+
+\term{Domino functions.} Run \code{python3 -B verify\_dominoes.py}.
+Add \code{--witnesses FILE} with a new filename to save the ties and
+per-edge witnesses. Each edge record names both diagrams, a side, a
+letter indexed by the start, and a weight missing on the other side.
+The first two entries are the ambient size and the number of chords.
+The included \code{domino\_witnesses.json} uses the same format.
+
+\subh{Counting without enumeration}
+For example, \code{python3 -I ranks.py 4 17} evaluates Theorem~2 and
+prints the counts by cluster rank. In increasing order from 0 to 9 they are
+\[
+(2310,13860,26334,35574,33264,19404,9372,2475,495,55).
+\]
+Their sum is 143,143. For any $k$, \code{rank\_law.py} calculates counts
+and samples ranks by Corollary~1. Try \code{python3 -I rank\_law.py 5 13}.
+Use \code{python3 -B check\_law.py} for the exact probability checks and
+\code{python3 -B boundary.py} for both words in Proposition~1.
+
+\subh{Checks on the construction}\label{sec:constructor}\label{sec:provenance}
+For example, in Section~\ref{sec:contacts} set
+$x=\bar\alpha_1=\bar\beta_2$, $d=\bar\delta_1$ and $e=\bar\epsilon_1$.
+Here R1, R3a and R3b respectively give
+\[
+\begin{aligned}
+ xx'&=\bar\beta_1\bar\epsilon_2+\bar\alpha_2 e,\\
+ dd'&=\bar\gamma_2e+\bar\gamma_1\bar\delta_2,\\
+ ee'&=\bar\delta_2 x+d\bar\epsilon_2 .
+\end{aligned}
+\]
+The shared variable already has its exchange at $x$. There is no R2 pivot.
+The resulting columns in order $(x,d,e)$ are $(0,0,-1)^{\mathsf T}$,
+$(0,0,1)^{\mathsf T}$ and $(1,-1,0)^{\mathsf T}$. These recover the
+same path as the forest construction. Both routes depend on the source
+conventions.
+
+\appendix
+
+\head{Exact types and frequencies}\label{app:type-table}
+The 48 rows split the totals in Tables~\ref{tab:cores} and~\ref{tab:census}.
+The diagram counts sum over $6\le n\le12$ for $k=2$, $7\le n\le13$ for
+$k=3$, and $8\le n\le17$ for $k=4$. Products denote disconnected components.
+Read down the left column first.
+
+\tbl{tab:type-counts}{Principal mutation types by number of chords}
+\medskip
+\begin{minipage}[t]{.47\linewidth}
+\centering\small\renewcommand{\arraystretch}{1.1}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}clrr@{}}
+\toprule
+$k$ & Type & Cores & Diagrams\\
+\midrule
+2 & rigid & 4 & 252\\
+2 & $A_1$ & 3 & 252\\
+2 & $A_2$ & 1 & 126\\
+2 & $A_3$ & 1 & 84\\
+\midrule
+3 & rigid & 20 & 180\\
+3 & $A_1$ & 30 & 840\\
+3 & $A_1^2$ & 5 & 378\\
+3 & $A_1\times A_2$ & 6 & 504\\
+3 & $A_1^2\times A_2$ & 1 & 126\\
+3 & $A_2$ & 16 & 672\\
+3 & $A_3$ & 11 & 756\\
+3 & $A_4$ & 6 & 504\\
+3 & $D_4$ & 1 & 126\\
+3 & $D_5$ & 2 & 252\\
+3 & $E_6$ & 1 & 84\\
+\midrule
+4 & rigid & 112 & 3,080\\
+4 & $A_1$ & 252 & 20,790\\
+4 & $A_1^2$ & 114 & 23,760\\
+4 & $A_1^3$ & 7 & 3,696\\
+4 & $A_2$ & 156 & 19,899\\
+4 & $A_2^2$ & 18 & 6,072\\
+4 & $A_3$ & 108 & 23,232\\
+4 & $A_3^2$ & 4 & 1,584\\
+4 & $A_4$ & 74 & 23,100\\
+\bottomrule
+\end{tabular*}
+\end{minipage}\hfill
+\begin{minipage}[t]{.47\linewidth}
+\centering\small\renewcommand{\arraystretch}{1.1}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}clrr@{}}
+\toprule
+$k$ & Type & Cores & Diagrams\\
+\midrule
+4 & $A_5$ & 21 & 6,336\\
+4 & $A_6$ & 3 & 1,584\\
+4 & $A_7$ & 3 & 990\\
+4 & $D_4$ & 12 & 4,752\\
+4 & $D_5$ & 25 & 11,880\\
+4 & $D_6$ & 7 & 3,960\\
+4 & $E_6$ & 14 & 6,468\\
+4 & $E_7$ & 9 & 4,356\\
+4 & $A_1\times A_2$ & 134 & 35,904\\
+4 & $A_1\times A_3$ & 45 & 16,632\\
+4 & $A_1\times A_4$ & 12 & 5,544\\
+4 & $A_1\times D_4$ & 9 & 5,544\\
+4 & $A_1\times D_5$ & 6 & 3,168\\
+4 & $A_1\times D_6$ & 2 & 990\\
+4 & $A_1^2\times A_2$ & 31 & 14,784\\
+4 & $A_1^2\times A_3$ & 1 & 792\\
+4 & $A_1^2\times D_4$ & 2 & 1,584\\
+4 & $A_1^3\times A_2$ & 1 & 792\\
+4 & $A_1\times A_2^2$ & 5 & 2,376\\
+4 & $A_2\times A_3$ & 16 & 8,316\\
+4 & $A_2\times A_4$ & 7 & 3,960\\
+4 & $A_2\times A_5$ & 1 & 495\\
+\midrule
+4 & $\et$ & 3 & 1,485\\
+4 & $\Gr(4,8)$ & 1 & 220\\
+\bottomrule
+\end{tabular*}
+\end{minipage}
+
+\head{Frozen dominoes and equal column weights}\label{sec:labels}
+Lemma~1 separates mutable functions from one another. The comparison
+on the next page also involves frozen dominoes. To check the complement
+in Definition~10.4, we tested every mutable representative against the
+frozen appearances of its own core. The distinction between a column weight
+and a polynomial matters here.
+
+\subh{Two calculations}
+One calculation reads the chains in \src, Theorem~9.4, with their ordered
+split pairs. The second builds the dominoes by rescaled promotion
+(\src, Definition~9.1, Corollary~9.6 and Lemma~9.7). Each computes the
+column multidegrees and two exact evaluations. For evaluation $e=1,2$
+use column $j$ equal to $(1,x,x^2,x^3)^{\mathsf T}$ with $x=j^e$.
+The chain calculation uses integer minors. The promotion calculation
+substitutes columns by formulas (12)--(14) of \src\ using rational arithmetic
+before rescaling. The two calculations agree at every appearance.
+
+\tbl{tab:domino}{Appearances in the support cores}
+\begin{center}\small
+\begin{tabular}{@{}crrrrr@{}}
+\toprule
+$k$ & Cores & All appearances & Mutable & Identifications & Representatives\\
+\midrule
+2 &9 &90 &9 &1 &8\\
+3 &99 &1,485 &189 &18 &171\\
+4 &1,215 &24,300 &3,402 &297 &3,105\\
+\midrule
+Total &1,323 &25,875 &3,600 &316 &3,284\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\subh{Equal weights, different functions}
+After the identifications, just three mixed pairs have the same weight.
+They are the alpha and gamma at start 2 in
+\[
+ (1,c+2),\ (2,c),\ (3,5),\ (c,c+2),\qquad n=c+4,\quad c=5,6,7 .
+\]
+There are four pairs of raw appearances. At $c=5$ the beta at start 3
+also occurs, since it is the alpha at start 2. For example, when $c=6$
+the common weight is $(1,2,3,6,7,8,9,10)$. Already the first evaluation
+separates each pair.
+\begin{center}\small
+\begin{tabular}{@{}crr@{}}
+\toprule
+$c$ & Alpha at start 2 & Gamma at start 2\\
+\midrule
+5 &52,416 &5,184\\
+6 &241,920 &10,080\\
+7 &829,440 &17,280\\
+\bottomrule
+\end{tabular}
+\end{center}
+This check survives insertion of unused markers. Every chain index is an
+endpoint, the terminal marker, or a sticky predecessor, itself an occupied
+start. The rules selecting ancestors are preserved. Weights simply relabel,
+and the old column values can be assigned to the retained indices of any
+larger matrix. The other columns are arbitrary. No classification of
+coincidences between two frozen variables is needed.
+
+\head{Changing one chord in six graphs}\label{sec:flip}
+
+Fix $(n,k)$ and join two standard diagrams when they share exactly
+$k-1$ whole chords. Compare the ice seeds retaining \emph{only the frozen
+domino variables as coefficients}, with all functions in the same
+coordinate ring. Mutations keep precisely this set of coefficients fixed.
+The tests below are confined to these six graphs.
+
+\term{Computer-checked observation.}
+At every edge in Table~\ref{tab:flip} the two sets of frozen domino
+functions differ. Every mutation preserving those coefficients fixes the same set,
+so no sequence of such mutations connects either endpoint to the other.
+
+\term{Witnesses.}
+Equal sets of functions have equal sets of column multidegrees.
+They also have equal sets of ordered pairs of evaluation values.
+Either discrepancy suffices. We found both at every edge, checking all
+edges even after finding the first discrepancy in each graph.
+
+\tbl{tab:flip}{Edges distinguished by each test}
+\begin{center}\small
+\begin{tabular}{@{}crrrr@{}}
+\toprule
+$(n,k)$ & Diagrams & Edges & By weight & By evaluation\\
+\midrule
+$(7,2)$ &6 &8 &8 &8\\
+$(8,3)$ &10 &15 &15 &15\\
+$(9,3)$ &50 &192 &192 &192\\
+$(8,2)$ &20 &68 &68 &68\\
+$(10,3)$ &175 &1,225 &1,225 &1,225\\
+$(9,4)$ &15 &24 &24 &24\\
+\midrule
+Total &276 &1,532 &1,532 &1,532\\
+\bottomrule
+\end{tabular}
+\end{center}
+For example, at $n=7$ take $(1,3),(3,5)$ and $(1,5),(3,5)$.
+The first alpha of the left diagram is frozen and has weight $(2,3,4,7)$,
+absent from the right frozen set. The supplement gives one missing
+weight per edge. The two edge lists, obtained by direct intersection
+and by grouping common deletions, agree exactly.
+
+\subh{Why the modified continuation matters}
+The last gamma case of \src, Theorem~9.4 (p.~46), requires the
+modified upward continuation indicated by the tilde.
+For $(1,5),(2,4)$ at $n=7$, the second chord is sticky with a different
+end and no head-to-tail sibling. The correct gamma is
+$-\Delta_{2351}=\Delta_{1235}$. The plain continuation gives instead
+\[
+ \langle235\mid21\mid567\rangle
+ =\Delta_{2352}\Delta_{1567}-\Delta_{2351}\Delta_{2567}
+ =\Delta_{1235}\Delta_{2567}.
+\]
+The extra factor is the outer alpha. Gamma is always frozen, so this error
+cannot change the principal calculation. Table~\ref{tab:flip} uses a fresh
+comparison. It makes no prediction for other graphs, for a comparison
+forgetting coefficients, or for the larger ambient frozen sets.
+
+\head{Scope and sources}\label{sec:limitations}
+
+\subh{What the criterion adds}
+The chord model and the Narayana count have earlier path descriptions
+\tagref{kwz}{6}, \tagref{elt}{7}. The variables, coincidences and exchange
+relations come from \src\ and \tagref{cluster}{8}. The restriction lemma
+puts these rules on one quiver per forest. The contact count refines the
+enumeration and gives the rank law. Neither argument needs a bound on $k$.
+
+The finite-type criterion by rank and the exact atlas stop at four chords.
+Theorem~3 concerns induced sets of contacts. The six graphs concern
+only the specified coefficients. No classification of ambient extended
+clusters, general flip theorem, conclusion about $Z_*$ or priority is claimed.
+
+\subh{References}
+{\small\setlength{\parskip}{5pt}
+\hypertarget{src}{[1]} C. Even-Zohar, T. Lakrec, M. Parisi, M. Sherman-Bennett, R. Tessler
+and L. Williams, \href{https://arxiv.org/abs/2310.17727v3}{\emph{Cluster algebras and tilings for the $m=4$ amplituhedron}}, arXiv:2310.17727v3 (2023), \S\S~3--5, 7, 9--10.\par
+\hypertarget{fz}{[2]} S. Fomin and A. Zelevinsky, \href{https://arxiv.org/abs/math/0208229}{\emph{Cluster algebras II: Finite type classification}}, arXiv:math/0208229 (2002), \S\S~1, 9.\par
+\hypertarget{scott}{[3]} J. S. Scott, \href{https://arxiv.org/abs/math/0311148}{\emph{Grassmannians and Cluster Algebras}}, arXiv:math/0311148 (2003), Theorem 5 (preprint).\par
+\hypertarget{fraser}{[4]} C. Fraser, \href{https://arxiv.org/abs/1702.00385}{\emph{Braid group symmetries of Grassmannian cluster algebras}}, arXiv:1702.00385 (2017), p.~8.\par
+
+\hypertarget{polygon}{[5]} J. H. Przytycki and A. S. Sikora,
+\href{https://arxiv.org/abs/math/9811086}{\emph{Polygon dissections and Euler, Fuss, Kirkman and Cayley numbers}}, arXiv:math/9811086 (1998),
+Corollary~0.2.\par
+\hypertarget{kwz}{[6]} S. N. Karp, L. K. Williams and Y. X Zhang,
+\href{https://arxiv.org/abs/1708.09525}{\emph{Decompositions of amplituhedra}}, arXiv:1708.09525 (2017),
+Appendix~A with H. Thomas.\par
+\hypertarget{elt}{[7]} C. Even-Zohar, T. Lakrec and R. J. Tessler,
+\href{https://arxiv.org/abs/2112.02703}{\emph{The Amplituhedron BCFW Triangulation}}, arXiv:2112.02703 (2021),
+Definition~2.1 and Proposition~2.15.\par
+\hypertarget{cluster}{[8]} C. Even-Zohar, T. Lakrec, M. Parisi, M. Sherman-Bennett,
+R. Tessler and L. Williams,
+\href{https://arxiv.org/pdf/2402.15568v1}{\emph{A cluster of results on amplituhedron tiles}}, arXiv:2402.15568v1 (2024),
+\S\S~3, 6.\par
+\hypertarget{bgz}{[9]} M. Barot, C. Geiss and A. Zelevinsky,
+\href{https://arxiv.org/abs/math/0411341}{\emph{Cluster algebras of finite type and positive symmetrizable matrices}}, arXiv:math/0411341 (2004),
+Theorem~1.2, Propositions~1.4--1.5 and Example~1.6.\par
+\hypertarget{pech}{[10]} O. Pechenik,
+\href{https://arxiv.org/abs/1209.1355}{\emph{Cyclic sieving of increasing tableaux and small Schr\"oder paths}}, arXiv:1209.1355 (2012),
+Proposition~2.3 and the discussion following it.\par
+\hypertarget{kim}{[11]} J. S. Kim,
+\href{https://dmtcs.episciences.org/articles/2813/download}{\emph{Chain enumeration of $k$-divisible noncrossing partitions of classical types}},
+p.~811, equation~(5), citing G. Kreweras.\par
+\hypertarget{seven}{[12]} A. Seven,
+\href{https://arxiv.org/abs/math/0406545}{\emph{Recognizing cluster algebras of finite type}}, arXiv:math/0406545 (2004),
+Theorem~3.1 and \S8.\par}
+
+\subh{A note on process}
+{\small
+Learned Response Labs is a research collaboration between the author and
+AI systems. The author chose the problems and directed the research and
+review process. OpenAI Codex and Anthropic Claude Code generated much
+of the mathematics, text, software and supporting material in this project.
+Earlier calculations underwent internal review across the two systems.
+Review of this revision remains incomplete. The computational checks concern the cases specified.
+
+Before release the author checks formal statements and supporting evidence
+in a reading edition. The author decides whether to circulate the work.
+This document is a \textbf{proof candidate pending external review}.\par}
+\end{document}

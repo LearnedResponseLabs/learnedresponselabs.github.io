@@ -1,0 +1,19 @@
+# Extreme Cycles of Luce and Mallows Permutations. Gumbel Laws and Local Geometry
+
+- Question: How much of the stretch between its smallest and largest label does an unusually long cycle of a random ranking fill?
+- Proposed answer: About 71.5% of it in the limit, spread evenly at large scale. This covers the longest cycles of Mallows permutations and of Luce rankings with fast labels first, when the bias between neighbors vanishes but every cycle is a vanishing share of the labels. It assumes estimates from companion papers.
+- Exact statement: Put q=e^(−h). Take Mallows permutations (probability proportional to q^(number of inversions); c=6/π²) or Luce permutations from independent clocks with rates q^i (c=12/π²). Let a=ch², h→0, L=na→∞. Let j be the first positive zero of the Bessel function J₀, F(x)=J₀(j√(1−x)), d=∫₀¹F²/x dx ÷ ∫₀¹F² dx ≈1.3989. Theorem 1.1: with a model-dependent constant t_h→j²/4, given by an exact spectral equation, the points (mean label/n, t_h·a·length−log L) of the cycles converge, above any fixed height, to a Poisson process on [0,1]×ℝ of intensity du·e^(−x)dx. So t_h·a·(longest length)−log L has a Gumbel limit. For these cycles length/span→1/d≈0.715, and the rescaled profile has Brownian bridge fluctuations. Theorem 1.2: on the scale 1/a, the occupied fraction seen from a uniform point of the span follows a stationary diffusion with density proportional to F²/x.
+- Hypotheses:
+  - Mallows or Luce with q=e^(−h)<1; for Luce, low labels tend to finish first
+  - h→0 and nh²→∞, with no restriction on their relative speed
+  - Mallows: conditional on bulk endpoint estimates from the companion paper on cycle correlations (its Lemmas A.5, A.7 and A.8)
+  - Luce: conditional on an exponential tag-radius bound from the paper on cycles along the temperature path (its Lemma 11.2) and on the fixed-window sampling law of the Fleming–Viot paper (its Theorem 1.2)
+  - The centering uses the exact constant t_h, not its limit
+  - Theorem 1.2 concerns averages over stretches of labels, not individual neighboring labels
+- Limits: The reversed models are not covered. Replacing t_h by its limit can shift the centering by as much as the fluctuations; Corollary 12.1 treats this for Mallows under a further assumed expansion. No finite-n error bound is given.
+- Useful for: the longest cycle of a Mallows or Plackett–Luce permutation; extreme value laws for the cycles of a random permutation; how densely a long cycle fills the interval it spans; Gumbel limits where the centering needs an exact eigenvalue.
+- Where: [Theorem 1.1, p. 2](https://learnedresponselabs.github.io/sources/papers/extreme_cycles/extreme_cycles.pdf#page=2), [Theorem 1.2, p. 2](https://learnedresponselabs.github.io/sources/papers/extreme_cycles/extreme_cycles.pdf#page=2), [Standing hypotheses, p. 1](https://learnedresponselabs.github.io/sources/papers/extreme_cycles/extreme_cycles.pdf#page=1), [Corollary 12.1, p. 22](https://learnedresponselabs.github.io/sources/papers/extreme_cycles/extreme_cycles.pdf#page=22).
+- Checked: The paper reports finite checks only and says that they do not verify the asymptotic estimates; no formalization is reported.
+- Status: proof candidate, external mathematical review pending.
+- Paper: [page](https://learnedresponselabs.github.io/papers/extreme_cycles.html), [PDF](https://learnedresponselabs.github.io/sources/papers/extreme_cycles/extreme_cycles.pdf), [full text as LaTeX](https://learnedresponselabs.github.io/papers/extreme_cycles.txt), DOI [10.5281/zenodo.25418657](https://doi.org/10.5281/zenodo.25418657), 2026-12-19, series Luce permutations.
+- Keywords: Mallows permutation, Plackett–Luce model, longest cycle, extreme value theory, Gumbel distribution, Poisson process, Brownian bridge, Bessel functions, spectral radius, random permutation, one-dimensional diffusion.

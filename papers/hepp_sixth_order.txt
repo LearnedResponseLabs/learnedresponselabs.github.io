@@ -1,0 +1,547 @@
+% The Sixth-Order Obstruction for Binary Matroids and Cyclic Graph Gluings
+% Adam Guetz, https://doi.org/10.5281/zenodo.25271118
+% The LaTeX source of the posted version in one file. The PDF is the version to cite: https://learnedresponselabs.github.io/sources/papers/hepp_sixth_order/hepp_sixth_order.pdf
+% Status: proof candidate, external mathematical review pending.
+% Notes such as "% Theorem 1.1, PDF page 2" were added by matching this text with the PDF, so they can be cited.
+
+\documentclass[11pt,letterpaper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,microtype,booktabs,tikz,fancyhdr}
+\usepackage[margin=1.12in,top=1.05in,bottom=1.07in,headheight=15pt]{geometry}
+\definecolor{ink}{HTML}{18364C}
+\definecolor{sea}{HTML}{006E70}
+\definecolor{rust}{HTML}{AD4726}
+\usepackage[colorlinks,linkcolor=sea,citecolor=sea,urlcolor=sea]{hyperref}
+\hypersetup{pdftitle={The Sixth-Order Obstruction for Binary Matroids and Cyclic Graph Gluings},pdfauthor={Adam Guetz}}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\sffamily\color{ink}Adam Guetz}
+\fancyhead[R]{\small\sffamily\color{ink}The sixth-order obstruction for binary matroids}
+\fancyfoot[C]{\thepage}
+\renewcommand{\headrulewidth}{.25pt}
+\newtheorem{thm}{Theorem}
+\renewcommand{\thethm}{\Alph{thm}}
+\newtheorem{lem}{Lemma}[section]
+\newtheorem{prop}[lem]{Proposition}
+\newtheorem{cor}[lem]{Corollary}
+\newcommand{\C}{\mathbb C}
+\newcommand{\Q}{\mathbb Q}
+\newcommand{\R}{\mathbb R}
+\newcommand{\PP}{\mathcal P}
+\newcommand{\LL}{\mathcal L}
+\newcommand{\dd}{\,\mathrm d}
+\newcommand{\arxiv}[1]{\href{https://arxiv.org/abs/#1}{arXiv:#1}}
+\DeclareMathOperator{\trdeg}{trdeg}
+\DeclareMathOperator{\disc}{disc}
+\DeclareMathOperator{\SL}{SL}
+\DeclareMathOperator{\Span}{span}
+\DeclareMathOperator{\atanh}{arctanh}
+\setlength{\emergencystretch}{2em}
+\raggedbottom
+
+\title{\color{ink}\bfseries The Sixth-Order Obstruction for Binary Matroids\\ and Cyclic Graph Gluings}
+\author{Adam Guetz\thanks{Learned Response Labs; ORCID \href{https://orcid.org/0000-0003-0105-4628}{0000-0003-0105-4628}; \texttt{\href{mailto:learnedresponselabs@gmail.com}{learnedresponselabs@gmail.com}}. See ``A note on process'' for authorship and review status.}}
+\date{December 15, 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+Long showed that rank sequences determine the tropical expansion of Feynman periods through degree five for convergent binary matroids, and asked which six-element statistics suffice at the next order. We describe the sixth-order functional on the full space of six-element word relations. The rational kernel of the six-element word map has dimension four, and in an explicit basis the sixth-order functional takes the values $8\zeta(3)^2(4,4,4,-21)$ in dimension four. Consequently, for two matroids with equal rank-word counts the difference of the sixth coefficients is determined by a duality-invariant statistic on four six-element minor types, and four types is the least number for any linear extension on the full space of word relations. The fourth value comes from a relation containing the cycle matroid of $K_4$ and is evaluated by a computer-assisted reduction to iterated integrals. For two cyclic three-terminal halves glued in parallel and crossed, the difference factors as $96\zeta(3)^2\chi(G)\chi(H)$, extending Long's square formula to distinct halves. A fifteen-loop example with unequal halves has coefficient $-864\zeta(3)^2$ in the indicated labelling; its spanning-tree partition counts first differ at index three, where the parallel gluing has the larger count, and a computer-assisted saddle-point comparison shows that the parallel count is larger for all sufficiently large indices, with relative difference asymptotic to $\eta/n$ for some $1.027\cdot10^{-8}<\eta<1.028\cdot10^{-8}$.
+\end{abstract}
+
+\section{The question at the tropical endpoint}
+Let $M$ have ground set $E$ of size $n=2r(E)\ge2$, where $r$ is its rank function. Assume
+\[
+ w(A)=2r(A)-|A|>0\qquad(\varnothing\ne A\subsetneq E).
+\]
+Call such an $M$ admissible. Fix $e_*\in E$, put $x_{e_*}=1$, and set
+\[
+ Z_M(z)=\int_{\mathbb R_+^{n-1}}
+ \left(\sum_{B\ {\rm basis}}\left(\prod_{e\notin B}x_e\right)^{1/z}\right)^{-2z}
+ \prod_{e\ne e_*}dx_e,\qquad z>0 .
+\]
+
+This is the change of variables of Panzer \cite[\S2, p.~8]{Panzer}. Substitution $x_e=u_e^z$ gives the usual projective integral with indices $z$ and dimension $4z$, multiplied by $z^{n-1}$. At $z=1$ it gives the period. At zero its limit is the Hepp bound, obtained by replacing the sum of complementary monomials by their maximum before taking the inverse square.
+
+For an ordering with prefixes $F_j$ let $v(M)$ count the orders giving each word $(r(F_j)-r(F_{j-1}))_{j=1}^n$. This is Derksen's $\mathcal G$-invariant \cite{Derksen}, equivalent to catenary data \cite[Thm.~3.3]{BK}. What does it determine beyond the limit?
+
+Long \cite[Theorem~1.1]{LongTwo} showed that for admissible binary matroids the coefficients through degree five are linear in these counts at fixed size and rank. His eighteen-loop example shows that agreement can fail at degree six. He asks in \cite[\S8]{LongTwo} which six-element statistics suffice. We describe the entire functional on the space of relations among six-element word vectors.
+
+We use two three-edge pieces on ordered terminals $(a,b,c)$. Piece $D$ has edges $ac,bc,bc$ and piece $S$ has edges $ah,hc,bc$ with private vertex $h$. Let $W_{PQ}$ sum the glued cycle matroids over permutations of the second triple, with permutation signs. The functional $K$ of \S\ref{six} measures the contribution of a single six-element block.
+
+Write $\mathcal A(M)$ for the weighted sum of all consecutive six-element minors defined in \S\ref{six}, with the five internal denominators omitted. Extend $v$ linearly to rational combinations of isomorphism types. Write $[i_1\cdots i_6]$ for the matroid represented by the six binary columns whose three-bit masks are $i_j$. Put
+\[
+\begin{aligned}
+R={}&[123456]-4[111246]+4[111247]-[112244]\\
+    &+6[112245]-3[112247]-3[112345].
+\end{aligned}
+\]
+\begin{thm}[Six-element obstruction] % Theorem A, PDF page 2
+\label{full}
+On binary six-element types, $\ker v$ has basis $W_{DD},W_{DS},W_{SS},R$.
+For any admissible binary $M,M'$ with $v(M)=v(M')$ there is a unique expansion
+\[
+ \mathcal A(M)-\mathcal A(M')=aW_{DD}+bW_{DS}+cW_{SS}+dR .
+\]
+Then
+\[
+ [z^6](Z_M-Z_{M'})=8\zeta(3)^2(4a+4b+4c-21d).
+\]
+Here $d$ is the difference of the weighted counts of $M(K_4)$.
+\end{thm}
+
+Write $m_N(M)$ for the coefficient of type $N$ in $\mathcal A(M)$, and $U_{r,n}$ for the uniform rank-$r$ matroid on $n$ elements. Put
+\[
+\begin{array}{ll}
+ N_1=U_{1,2}\oplus U_{1,4},&N_2=U_{1,3}\oplus U_{2,3},\\
+ N_3=U_{1,2}\oplus U_{3,4},&N_4=M(K_4).
+\end{array}
+\]
+\begin{cor}[Four minor types] % Corollary 1.1, PDF page 2
+\label{phi}
+Define
+\[
+ \Phi(M)=4\big(m_{N_1}(M)+m_{N_2}(M)+m_{N_3}(M)\big)-5m_{N_4}(M).
+\]
+Under the hypotheses of Theorem~\ref{full},
+\[
+ [z^6](Z_M-Z_{M'})=8\zeta(3)^2\big(\Phi(M)-\Phi(M')\big).
+\]
+The statistic is invariant under matroid duality. Among rational linear functionals on six-element types extending $K/(8\zeta(3)^2)$ from the full binary word kernel, four is the minimum number of nonzero type coefficients.
+\end{cor}
+\begin{proof}
+The multiplicities of these types in the four signed sums are
+\[
+\begin{array}{c|rrrr}
+ & W_{DD}&W_{DS}&W_{SS}&R\\\hline
+ N_1&1&0&0&0\\
+ N_2&0&1&0&-4\\
+ N_3&0&0&1&0\\
+ N_4&0&0&0&1
+\end{array}
+\]
+Indeed the identity gluings give respectively two parallel classes of sizes two and four, a parallel triple and a triangle, and a parallel pair and a four-cycle. To obtain these direct sums the two pieces must have the same central terminal $c$. Otherwise the three terminal links form a triangle after suppressing subdivisions and parallel edges, giving a connected matroid. With $c$ fixed, exchanging the other terminals gives classes of sizes three and three for $DD$, a parallel pair and a triangle with one doubled edge for $DS$, and two triangles for $SS$. None gives the indicated type. The mixed gluing always has parallel edges, excluding $N_4$. In $R$, $[123456]$ gives $N_4$ and $[111246]$ gives $N_2$ since $2,4,6$ form a circuit whose span excludes column $1$. The only other triple class occurs in $[111247]$, where $2,4,7$ are independent. Thus the row combination $(4,4,4,-5)$ gives $(4,4,4,-21)$ as required.
+
+Duality exchanges $N_1,N_3$ and fixes $N_2,N_4$. Reversing the flag exchanges restriction and contraction and preserves the weights since $w_{M^*}(A)=w_M(E\setminus A)$ for $|E|=2r(E)$. Thus $\Phi(M^*)=\Phi(M)$.
+
+Any extension must use at least one type of each of ranks two and four. A single rank-three type with coefficients $(u,v)$ in $(W_{DS},R)$ would require $21u=-4v$ with $u\ne0$. Hence $4\mid u$, impossible since there are only three permutations of each sign in $W_{DS}$.
+\end{proof}
+This minimum concerns the formal kernel. Whether $d$ can be nonzero for an actual equal-word pair, and whether four types are necessary on such pairs, remain open.
+
+Long's square formula \cite[Theorem~4.2]{LongTwo} concerns two copies of the same graph. Our second result allows different graphs, with distinct shifts in the weights after the six-element block.
+Give each of two finite connected graphs $G,H$ three distinct terminals labelled $1,2,3$. Assume each graph admits an automorphism inducing the cycle $(1\,2\,3)$ on its terminals. Start with disjoint copies and identify each terminal of $H$ with the terminal of $G$ having the same label (parallel) or the label permuted by $\tau=(1\,2)$ (crossed). Keep all edges distinct. Write $Z$ for the function of the resulting cycle matroid. The signed weight $\chi(X)$ defined in \S\ref{weights} counts oriented three-edge configurations in one half, with rational weights for the surrounding edges.
+
+\begin{thm}[Cyclic gluing] % Theorem B, PDF page 3
+\label{tb}
+If the parallel gluing is admissible, so is the crossed gluing. They have identical rank-word counts, and
+\[
+ Z_\parallel(z)-Z_\times(z)=96\zeta(3)^2\chi(G)\chi(H)\,z^6+O(z^7).
+\]
+In particular the degree-six coefficient for two identically labelled copies of $G$ is nonnegative and vanishes precisely when $\chi(G)=0$.
+\end{thm}
+
+Corollary~\ref{negative} gives a nonzero pairing for unequal shifts. In the labelling of \S\ref{unequal} the signed weights are $1$ and $-9$. An odd relabelling on one side reverses the sign. The nonvanishing of the pairing is independent of that choice.
+
+Section~\ref{martin} passes to the counts $M_n$ of partitions into spanning trees studied by Long \cite[\S7]{Sparse}. When $\chi(G)\chi(H)\ne0$ the difference $\Delta M_n$ of the two gluings' counts has an eventually constant nonzero sign (Corollary~\ref{sparse}). For the example the counts first differ at $n=3$, where $\Delta M_3>0$ (Proposition~\ref{firstmartin}), and $\Delta M_n>0$ for all sufficiently large $n$ (Proposition~\ref{eventual}), although the parallel gluing has the smaller integral near $z=0$.
+
+\section{The input from rank sequences}\label{six}
+We use Long's expansion \cite[(2.1)--(2.2), \S2.2]{LongTwo}. To match his basis convention at $\lambda=2$, set $x_e=u_e^{-z}$ in $Z_M$. The common factor from the complementary monomials and the Jacobian leave $z^{n-1}\prod_e u_e^z$ against logarithmic measure with the basis polynomial raised to $-2z$.
+
+For an order of a six-element matroid $N$ write
+\[
+ D_N(y)=\sum_{B\ {\rm basis}}\prod_{j=1}^5 y_j^{r_N(F_j)-|B\cap F_j|},
+ \qquad
+ \Delta_{[5]}f=\sum_{T\subseteq[5]}(-1)^{5-|T|}f(y_T,0_{T^c}).
+\]
+In Long's expansion a nonempty set of $k$ active gaps first contributes in degree at least $k+1$. Cutting at all other gaps gives consecutive minors. If each block has size at most five, the contribution is determined by the word counts. Indeed, cutting words gives a sum of tensors of minor word vectors over flags, by the restriction--contraction coproduct \cite[\S7]{Derksen}. The vectors at each size through five are independent by \cite[Lemma~2.1]{LongTwo}. Thus the tensor determines all tuple multiplicities, also for signed sums. We will use this last observation for proper faces of a six-element block.
+
+The same reasoning gives a general criterion. If a minor-closed class has independent word vectors at every size through $m$, then word counts determine the expansion through degree $m$ for its admissible members. Indeed at most $m-1$ active gaps occur, so every block has size at most $m$.
+
+Only five consecutive active gaps can therefore contribute to a sixth-order difference for equal words. Their local factor is
+\[
+ K(N)=-2\sum_{\text{internal orders}}\int_{[0,1]^5}
+      \Delta_{[5]}\log D_N(y)\prod_{j=1}^5\frac{dy_j}{y_j}.
+\]
+Here the deficit polynomial uses the local rank in $N$. The factor $-2$ comes from differentiating $D_N^{-2z}$ at zero. Write $\mathcal A(M)$ for the formal sum of six-element minors $(M|B)/A$ over flags consisting of an ordered prefix $A$, an unordered six-set $B\setminus A$, and an ordered suffix $E\setminus B$. For $j=|A|$, each flag has weight
+\[
+ \prod_{\substack{1\le i<n\\i\notin\{j+1,\ldots,j+5\}}}w(F_i)^{-1}.
+\]
+There is no factorial here. The functional $K$ already sums all $720$ orders. Extending it linearly, for the pair of Theorem~\ref{full} we have
+\begin{equation}\label{coef}
+ [z^6](Z_M-Z_{M'})=K(\mathcal A(M)-\mathcal A(M')).
+\end{equation}
+
+\paragraph{Conversion of the signed integrals.}
+Our $K$ is $-2$ times Long's $L$. With our labels $(a,b,c)$ his ordered triples are $(a,c,b)$ for $D$ and $(b,c,a)$ for $S$. Their signs are $-1,+1$, respectively, the negatives of his $\eta_D,\eta_S$. The two changes of order therefore cancel the shape signs in \cite[Lemma~4.1]{LongTwo}, giving
+\begin{equation}\label{tc}
+ K(W_{DD})=K(W_{DS})=K(W_{SS})=32\zeta(3)^2.
+\end{equation}
+Each $W_{PQ}$ has zero word image. For a fixed edge order the terminal partition in the second piece passes through just one connected pair before all three terminals connect. Precomposing the identification with the transposition of that pair preserves every prefix rank by the terminal rank formula of \cite[\S4]{LongTwo} and reverses the sign.
+
+\section{The fourth direction and the full functional}\label{fourth}
+\subsection{The word kernel}
+Fix the position of the six-element block. Cut a word into singleton slots outside that block and one six-letter slot inside it. Divide by the outside weights in \S\ref{six} and project onto the six-letter slot. This is a linear operation on words, assigning zero when an outside denominator vanishes. All internal orders of a given flag receive the same multiplier since only the total block rank enters subsequent denominators. Summing over positions gives $v(\mathcal A(M))$ from $v(M)$. Hence the difference in Theorem~\ref{full} lies in the kernel, including when the sum is empty.
+
+The certificate \texttt{kernel.py} fixes a basis in rank $r$ and enumerates the remaining unordered columns, including zero. Row reduction and reordering cover every binary representation. The least basis mask over all permutations identifies isomorphism types. Prefix ranks are maximum intersection sizes with bases. Exact word matrices give
+\[
+\begin{array}{c|rrrrrrr}
+r&0&1&2&3&4&5&6\\\hline
+\text{types}&1&6&16&22&16&6&1\\
+\text{word rank}&1&6&15&20&15&6&1\\
+\text{nullity}&0&0&1&2&1&0&0
+\end{array}
+\]
+The last three columns follow by duality. Different ranks have disjoint support. The script verifies the relation $R$, the mixed relation, the $K_4$ identification by reduced incidence columns, and its absence in the mixed relation. The three $W$ vectors lie in the kernel by \S\ref{six}. They belong to separate ranks 2, 3, 4 and are nonzero by \eqref{tc}. Thus the four vectors form a basis.
+
+\subsection{An absolutely convergent integral}
+
+For a signed relation $U$ of size six put $T_N(x)=\sum_B\prod_{i\in B}x_i$ and
+\[
+ F_U(x)=-2\sum_N U_N\sum_{\sigma\in S_6}\log T_N(x_\sigma),\qquad x_6=1 .
+\]
+Then
+\[
+ 720 K(U)=\int_{(0,\infty)^5}F_U(x)\prod_{i=1}^5 d\log x_i .
+\]
+Indeed on any ordered sector the greedy log terms cancel by the word relation. For each nonempty set of cuts the remaining blocks all have size at most five. By the tensor argument in \S\ref{six} the signed tuple counts vanish. Thus every proper face cancels at fixed ordered gaps, and the log may be replaced by its full fivefold difference. The result is bounded by $C\exp(-\max_i\log x_i+\min_i\log x_i)$ by the mixed derivative estimate of \cite[\S2.1]{LongTwo}, as in the log-space argument of \cite[Appendix~A.1]{LongTwo}. Each of the 720 sectors with fixed sixth coordinate has gap Jacobian one and gives $K(U)$, since the permutation sum already runs over all internal orders. At fixed remaining coordinates every partial integral converges, locally uniformly. This argument also covers disconnected minors.
+
+We may integrate in coordinate order, taking log-polynomial constant terms at zero and infinity term by term. For the combined expression they give the actual integral by linearity and absolute convergence. Individual terms are never presumed integrable. Constant terms use log of the coordinate itself and positive real tangents at both ends.
+
+\subsection{Hyperlogarithms and the boundary at infinity}
+
+The method uses regularized hyperlogarithms as in Panzer \cite{Hyper}. Here are the rules needed to check \texttt{hyper.py}. Words are outermost first. Write $G(a w;x)$ for the iterated primitive of $G(w;x)\,dx/(x-a)$ from zero, with $G(\varnothing;x)=1$ and zero regularized initial value for nonempty words. In particular $G(0^k;x)=\log^k(x)/k!$. Use $J(w)$ for the constant term at infinity. At real positive poles continue above the axis throughout. Avoidance can equivalently use a common ray in the upper half-plane, with $\log x$ continued from the positive axis in both endpoint subtractions.
+
+Each basis polynomial is affine in the first coordinate. A log factor contributes $G(r;x)$ for its root $r$ and a coordinate-independent constant. Integration against $dx/x$ kills the constant in the finite part and sends a word $w$ to $J(0w)$. The same rule applies at every step. Products in the same variable are shuffled. A term is stored as a product of words in successive variables, with letters depending only on later variables, and endpoint constants.
+
+To expand $J(a_1,\dots,a_n)$ in the next variable $y$, use
+\[
+ dJ=\sum_{i=1}^n J(a_1,\ldots,\widehat a_i,\ldots,a_n)
+ \big(d\log(a_{i-1}-a_i)-d\log(a_i-a_{i+1})\big)
+\]
+with outer endpoint infinity and inner endpoint zero. Omit the infinity difference and identically zero differences. This follows by differentiating each kernel in its letter and integrating by parts on the simplex. Identical adjacent letters have zero relative velocity. Fixed endpoint zeros use the same tangential convention. Factoring these rational differences gives logarithmic one-forms. A nonlinear irreducible factor is retained formally as the entire form $d\log p$ (tag \texttt{dlogpoly}). The code checks that no such tag survives collection before any next integration. In particular no nonlinear root is silently omitted. The recursion on word length reconstructs the primitive by prepending one-forms, with the following boundary constant.
+
+\begin{lem}[Concatenation across scales] % Lemma 3.1, PDF page 6
+
+The constant term of $J(a_1,\ldots,a_n)$ at $y=0^+$ is given by the following rule for rational letters in $y$ with the other coordinates fixed and generic.
+For $y\to0^+$ sort all distinct orders $h$ of the nonzero letters in increasing order. Split the word into consecutive possibly empty segments, one per $h$ in this order. In segment $h$ replace letters of that order by their leading coefficients and smaller-magnitude letters by zero. If any larger-magnitude letter occurs discard the split. Multiply the $J$ values of the resulting segments and sum over splits. An empty segment contributes one and a nonempty pure zero segment contributes zero.
+\end{lem}
+\begin{proof}
+Take the ray $x=t e^{i\theta}$ for fixed $0<\theta<\pi$. If $a$ is real then $|x-a|\ge c_\theta(t+|a|)$ for a positive constant $c_\theta$. Separate adjacent scales $y^h$ by cuts at intermediate powers of $y$. Chen concatenation orders segments from largest scale to smallest for outermost-first words. On each segment rescale $x=y^h u$. For a letter on a smaller scale the difference from $du/u$ has integral norm bounded by a constant times its magnitude divided by the lower cut. For a larger letter the integral norm is bounded by the upper cut divided by its magnitude. For same-scale letters replacing the rescaled letter by its limit gives an $O(y)$ integral error on the ray, since the leading coefficients are real nonzero. More explicitly, on a rescaled interval $l<t<L$ the three error bounds for smaller, larger and comparable letters $b$ in the rescaled variable are respectively
+\[
+ C_\theta |b|/l,\qquad C_\theta L/|b|,\qquad
+ C_\theta |b-b_0|\int_0^\infty\frac{dt}{(t+|b_0|)^2},
+\]
+where $b_0\ne0$ is the comparable letter's limit. These follow by subtracting the limiting kernels before taking absolute values. At successive scales $h<h'$ choose the cut at radius $y^{(h+h')/2}$. In the third bound $b-b_0=O(y)$ by rationality after rescaling. Each bound therefore gains a positive power of $y$. For a product on a truncated simplex, telescope one kernel at a time and enlarge the domain of absolute integration to its containing box. Factors on finite segments cost at most powers of $1+|\log y|$. On the two unbounded end segments use tangential subtraction for pure zero initial logs and the common $du/u$ tail at infinity. Equivalently truncate the ray first, remove endpoint zero strings by shuffle, and use the integrable remainders at infinity, which are $O(du/u^2)$ with log powers. Errors then vanish by a positive power times log powers. For example, a discarded tail of a subtracted kernel beyond $T>1$ costs at most $O(T^{-1}(1+\log T)^n)$ after the other $n-1$ integrations. At zero the corresponding bounded kernel gives $O(T^{-1}(1+\log T)^n)$ below $1/T$. Thus removing the truncations in the regularized expression preserves the positive-power gain at intermediate cuts.
+
+The remaining segment endpoint logs are multiples of $\log y$ at cuts on the positive axis. If ray cuts are used their common phase cancels between adjoining segments by concatenation of the pure log transports. The scale changes at the outer endpoints also add only multiples of $\log y$. Taking the constant term gives the stated rule.
+\end{proof}
+
+All expansions are germs for successively small positive coordinates, first variable smallest. For fixed later coordinates the original summed partial integral is analytic across the positive integration path. In a small complex neighborhood this follows by the same sector face bound with small arguments, since all positive-coefficient polynomials there stay in a common open half-plane after factoring the greedy term. More precisely, on a compact interval of the next positive coordinate choose a small complex neighborhood avoiding zero. Sort coordinates by modulus, with gap ratios of modulus at most one. Every face polynomial contains the greedy term $1$ and all remaining monomials have nonnegative real part for sufficiently small arguments, uniformly in the earlier positive coordinates. The mixed derivatives of the logarithm are therefore uniformly bounded on the radial segments used to form the full difference. The same exponential range bound dominates the integrals there, since the fixed coordinate $x_6=1$ anchors the range. This gives holomorphy by dominated integration. Equality with the sum of hyperlogarithm germs propagates by uniqueness of analytic continuation along upper detours at apparent poles. The summed result has removable singularities there. At each coefficient expansion the earlier $J$ integrals use one common upper path, including when real letters merge. Differentiation and scale limits therefore require no arbitrary choices of residues for individual terms.
+
+\subsection{Reduction of endpoint constants}
+
+\texttt{W.words} and \texttt{R.words} give the six letters and integer coefficient per term, before division by 720. All letters at this point belong to $0,1,-1$ and each word has at most one 1. Split the path at 1. A small semicircle contributes only a purely imaginary term when the single 1 occurs, with real regularized factors on either side. Take real parts, since the summed answer is real. For an outer prefix on $(1,\infty)$ invert and reverse, replacing 0 by 0 and each nonzero $a$ by the linear combination of letters $[0]-[a]$. The local scale at 1 has absolute derivative one. Shuffle with the remaining suffix to obtain endpoint words at 1. Here brackets represent one-forms.
+
+\texttt{reduce.py} works in the space on all 729 words at length six. It uses the following rational identities at 1.
+
+\begin{itemize}
+\item Products shuffle. The regularized values of the single letters 0 and 1 vanish.
+\item For convergent words (no leading 1 or trailing 0), substitute $x=(1-t)/(1+t)$, reverse the word and replace the letters $0,1,-1$ by $[-1]-[1],[-1]-[0],[-1]$ respectively. Also for convergent words on 0 and 1 substitute $x=t^2$, giving $2[0]$ and $[1]+[-1]$. These substitutions are applied only to convergent integrals, so no tangential rescaling remains.
+\item For a word ending in a nonzero letter, encode the number of zeros before each nonzero letter plus one, signed by the product of that letter and the preceding nonzero letter (initially +1). Geometric expansion of kernels gives the nested strict sum over decreasing positive integers, with each sign raised to the corresponding integer and an overall factor $(-1)^{\rm depth}$. Multiplying the sums gives stuffle by interleaving or merging equal indices, adding absolute weights and multiplying signs. Compare with shuffle including the depth sign. Convergence for leading alternating signs follows from summation by parts, with tails bounded by log powers divided by the cutoff.
+\item The sole divergent input allowed for stuffle is one single 1 against a convergent word. At finite cutoff $N$ the harmonic factor multiplies the convergent sum up to a vanishing error by the same tail bound. Apply the Abel mean $(1-x)\sum_{N\ge0}x^N$ to the finite stuffle identity. It converts each truncated nested sum into its generating function with $x^{n_1}$ on the largest index. The harmonic term becomes $-\log(1-x)$, with zero constant. This proves the regularized relation including its sign. All lower-weight identities may be multiplied by arbitrary words by shuffle.
+\end{itemize}
+
+Rows are generated by these rules. Modular elimination selects 716 independent rows and columns out of 5,863 rows and 729 columns. The final solve uses exact rationals and checks the full products, so neither modular rank nor completeness of relations is needed. The comparison word is the shuffle square of $(0,0,1)$, representing $\zeta(3)^2$. For both targets the program certifies exact membership of the difference in the row span, with multipliers $720\cdot32$ and $720\cdot(-168)$ respectively. Here $W=W_{DS}$ checks the normalization independently against \eqref{tc}.
+
+\subsection{Conclusion and normalization}
+The exact row identities give $K(R)=-168\zeta(3)^2$. Together with \eqref{tc} and \eqref{coef} this proves Theorem~\ref{full}. In particular a disagreement in the four formal coordinates can be invisible after integration precisely when $4(a+b+c)=21d$.
+
+For Long's $J_M$ with $\lambda=n/r(E)$ and $\lambda r(A)-|A|>0$ on nonempty proper subsets, use these latter weights in $\mathcal A$ and denote the resulting coordinates by $a_\lambda,b_\lambda,c_\lambda,d_\lambda$. Indeed in decreasing basis-variable order the gaps $g_j=z\log(x_j/x_{j+1})$ in \cite[(1.2)]{LongTwo} give the same deficit polynomial with sector factor $D^{-\lambda z}$. The Jacobian cancels $z^{n-1}$ and the exponential factor uses the new weights. All proper cuts still cancel for equal words. The only remaining change in the six-element functional is the multiplier $\lambda/2$ from differentiating the sector factor. Thus
+\[
+ [z^6](J_M-J_{M'})=4\lambda\zeta(3)^2
+ \big(4a_\lambda+4b_\lambda+4c_\lambda-21d_\lambda\big).
+\]
+
+\section{Cyclic gluing and the signed minor difference}
+\subsection{Three terminals}
+Use the hypotheses of Theorem~\ref{tb}. In each half fix a lift $\rho$ of the terminal cycle. Whenever a rotation is specified by its action on a line we choose among $1,\rho,\rho^2$, using the inverse of the chosen map to undo it. We need no assumption on the order of the lift.
+
+A subset in either half induces a partition of the three shared terminals. Encode it by the subspace of differences of terminals in the same component. It is zero, one of three lines, or the full plane. Joint rank equals the sum of half ranks minus the intersection dimension of these subspaces after gluing. This follows from the incidence span argument of \cite[Prop.~2.2]{Long}. The statement applies to every marked subset as well as every outside prefix.
+Indeed, the incidence span consists of vectors summing to zero on each component. Any vector in both spans is supported on the terminals.
+
+For an ordinary edge order the second half visits just one line $p$ on the way from zero to the plane. Apply to the whole second half the unique one of the three rotations sending $p$ to $\tau^{-1}p$, then glue by the crossing. The terminal spaces on the common labels are unchanged. The line in the image before gluing recovers $p$ and hence the rotation. This gives the word bijection. Since every proper nonempty subset occurs as a prefix, positivity transfers to the crossed gluing, and total ranks agree.
+
+\subsection{Surviving flags}
+The cancellation in \cite[\S4.1]{LongTwo} applies to unequal halves as well. Write $\mathcal A_p$ for the weighted minor sum with identification $p$ of the second terminal triple. Cyclic symmetry makes the parallel minus crossed difference equal to $\frac13\sum_p\operatorname{sgn}(p)\mathcal A_p$. As Long observes \cite[\S5.1]{LongTwo}, the chain-of-partitions cancellation in the full alternating sum requires no cyclic symmetry of either half. For fixed local flags the rank formula uses only the two terminal partitions at each outside prefix and at the prefix enlarged by every subset of the marked edges. These observations determine the outside weights and the whole marked minor by contraction.
+
+If either half exhibits at most one connected pair among its observed partitions, a transposition preserving those partitions reverses the sign in this sum. Thus in each half the marks must take the terminals from separate to connected. A reflection of the resulting rank and partition table also cancels, since the marks are unordered. By the local classification in \cite[\S4.1]{LongTwo}, two marks admit such a reflection, forcing three marks on each side. The only surviving tables are $D$ and $S$. This argument uses no equality between the halves. The difference in their weights enters the suffix calculation below.
+\subsection{The signed weight of a half}\label{weights}
+For $X=G,H$ put $w_X(C)=2r_X(C)-|C|$ and $d_X=w_X(E_X)$. The full terminal planes intersect in dimension two, so
+\[
+ 0=w_\parallel(E)=d_G+d_H-4.
+\]
+Each $d_X$ is positive by admissibility applied to a whole half. Thus $d_X=2$ for equal halves. Unequal weights occur already for a terminal triangle and a star with three terminal leaves. They have $d_G=1,d_H=3$ and glue to $K_4$, whose proper nonempty sets of ranks one, two and three have at most one, three and five edges respectively.
+
+For a separating set $A$ (terminal space zero) and a connecting set $B$ (full plane) define
+\[
+ L_X(A)=\frac{\sum_{e\in A} L_X(A-e)}{w_X(A)},\qquad
+ R_X(B)=\frac{\sum_{e\notin B} R_X(B+e)}{w_X(B)-d_X},
+\]
+with base cases $L_X(\varnothing)=R_X(E_X)=1$ in place of the recursions. The denominators used are positive. Pair a nonempty $A$ with the empty opposite half, or a proper $B$ with the full opposite half, and apply admissibility. The latter joint weight is $w_X(B)+d_{\rm other}-4=w_X(B)-d_X$.
+
+For fixed local flags the total outside weight over orders and interleavings is
+\[
+ L_G(A_G)L_H(A_H)R_G(B_G)R_H(B_H).
+\]
+Indeed before the marks the joint denominator is the sum of the two prefix denominators. Split by the last edge of the prefix. Inductively, the two predecessor sums give the current product of $L$'s multiplied by $w_G(A_G)$ and $w_H(A_H)$ respectively. Dividing by their sum gives the product, with an empty side contributing zero to the numerator sum. After the marks both spaces stay full, so the joint denominator is the sum of the two shifted suffix denominators. Splitting by the first suffix edge gives the same induction backwards from the full sets.
+
+For $P=D,S$ define
+\[
+ z_{P,i}(X)=\frac13\sum_{(A,B)}\operatorname{sgn}(a,b,c)L_X(A)R_X(B),
+ \quad z_P(X)=\sum_i z_{P,i}(X),\quad
+ \chi(X)=z_D(X)+z_S(X).
+\]
+Sum over separating $A\subset B$ with $|A|=i$, $B$ connecting, and the unordered triple $B\setminus A$ of type $P$ after contracting $A$. The triple $(a,b,c)$ is ordered as in \S1. For $D$ use increasing terminal degree. For $S$ first add one to each endpoint degree of the direct edge $bc$, giving scores $(1,2,3)$. Rotation makes the mass constant on each parity class, so division by three gives the mass of one even orientation minus that of one odd orientation. Relabelling by an odd permutation reverses $\chi$. In particular a terminal reflection symmetry forces $\chi=0$.
+
+\subsection{Combining the orientations}
+Let $W_{PQ}$ be the formal sum of cycle matroids of $P,Q$ glued by each permutation of the second ordered triple onto the first, weighted by its sign. In particular $W_{DS}=W_{SD}$ by inversion.
+\begin{prop} % Proposition 4.1, PDF page 10
+\label{signed}
+\[
+ \mathcal A_\parallel-\mathcal A_\times
+ =3\sum_{P,Q\in\{D,S\}}z_P(G)z_Q(H)W_{PQ}.
+\]
+\end{prop}
+\begin{proof}
+For relative permutation $p$ and first orientation $\alpha$, the second orientation is $\alpha p$ in the parallel case and $\tau^{-1}\alpha p$ in the crossed case. Subtracting the second masses gives $\operatorname{sgn}(\alpha)\operatorname{sgn}(p)z_Q(H)$. Summing against the first mass gives $3z_P(G)z_Q(H)\operatorname{sgn}(p)$. The outside shuffle already accounts for all positions. Keeping the total prefix length $j$ fixed simply replaces $z_P(G)z_Q(H)$ by $\sum_{i+k=j}z_{P,i}(G)z_{Q,k}(H)$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{tb}]
+By \eqref{coef}, Proposition~\ref{signed} and \eqref{tc}, the sixth coefficient is
+\[
+ 3\sum_{P,Q} z_P(G)z_Q(H)K(W_{PQ})
+ =96\zeta(3)^2\chi(G)\chi(H).
+\]
+The word bijection and \cite[Theorem~1.1]{LongTwo} give agreement at every lower order. For identical halves the two order changes in \S\ref{six} and the factor $1/3$ in the definition of $z_P$ give $3\chi=A_S-A_D$ in Long's notation, recovering \cite[Theorem~4.2]{LongTwo}.
+\end{proof}
+
+\section{A negative coefficient for unequal halves}\label{unequal}
+
+Index the three terminals $T_i$ by $i\in\mathbb Z/3\mathbb Z$ and give each half its own two triples of private vertices $A_i,B_i$. The second half also has a private vertex $h$. For every edge below include its three translates, adding the same index to both subscripts and fixing $h$.
+\[
+\begin{array}{c@{\qquad}ccccc}
+\toprule
+ G & T_0A_0 & T_0A_1 & T_0B_0 & A_0B_0 & A_0B_1\\
+ H & T_0A_0 & T_0B_0 & A_0B_0 & A_0B_1 & A_0h\\
+\bottomrule
+\end{array}
+\]
+\begin{center}
+[drawing: see the PDF]
+\end{center}
+The highlighted edges form the single orbit that differs between the two rows. Glue by matching indices or by interchanging $T_0,T_1$ on the second side. Label $T_i$ by $i+1$ using representatives $0,1,2$. The crossing is then $\tau=(1\,2)$ in Theorem~\ref{tb}.
+
+\begin{cor}[Unequal shifts] % Corollary 5.1, PDF page 11
+\label{negative}
+The two gluings are admissible fifteen-loop graphs with identical rank-word counts. In the displayed labelling,
+\[
+ Z_\parallel(z)-Z_\times(z)=-864\zeta(3)^2z^6+O(z^7).
+\]
+\end{cor}
+\begin{proof}
+The halves are connected and cyclically symmetric. Each has 15 edges. Their ranks are 8 and 9, giving $d_G=1$ and $d_H=3$. The gluings have 16 vertices and 30 edges, hence rank 15 and total weight zero.
+
+For admissibility enumerate vertex subsets $U$ with $2\le |U|\le15$. For each, count the edges whose two endpoints belong to $U$. In both gluings the minimum of $2(|U|-1)-|E(U)|$ is one. This bounds the weight of each nontrivial component of an edge subset on a proper vertex set from below. The weights add over components. A connected spanning proper edge subset $C$ has weight $30-|C|\ge1$.
+
+In each row enumerate every separating prefix set $A$ and disjoint unordered triple of marks. Contract $A$ and retain triples of type $D$ or $S$. Sum the signed products of the two recursions with the factor $1/3$, using the suffix denominator $w_X(B)-d_X$ of \S\ref{weights}. Each term uses twelve outside factors, so scaling each recursion step by $\operatorname{lcm}(1,\ldots,15)=360360$ and dividing out its twelfth power gives the exact sums
+\[
+\begin{array}{crrr}
+\toprule
+ X & z_D(X) & z_S(X) & \chi(X)\\
+\midrule
+ G & -1463/3 & 1466/3 & 1\\
+ H & -570 & 561 & -9\\
+\bottomrule
+\end{array}
+\]
+Theorem~\ref{tb} gives the word equality and the coefficient $96(1)(-9)\zeta(3)^2$.
+\end{proof}
+
+\medskip
+\noindent The three signed contributions in Proposition~\ref{signed} give
+\[
+ \mathcal A_\parallel-\mathcal A_\times
+ =833910W_{DD}-1656363W_{DS}+822426W_{SS}.
+\]
+The two mixed terms combine by inversion. The three multipliers sum to just $-27=3\chi(G)\chi(H)$. Equivalently the four mass differences in Corollary~\ref{phi} are $(833910,-1656363,822426,0)$. They give $\Delta\Phi=-108$ and hence the same coefficient $-864\zeta(3)^2$. Appendix~\ref{allflags} checks the identity before application of $K$ by computing the two positive distributions separately.
+
+An odd relabelling of one half exchanges the two gluing classes and reverses the sign. Each shared terminal has degree five, placing the example outside the four-valent setting of Long's construction. The local calculation leaves the ordering at $z=1$ open.
+
+\section{Separation in the Martin sequence}\label{martin}
+Use the spanning-tree definition in \cite[\S7]{Sparse}. For a graph $X$ with $m$ edges let $M_n(X)$ count unordered partitions into $2n$ spanning trees after replacing every edge by $n$ labelled copies. This definition extends beyond decompletions of four-regular graphs. Write $C_n(X)$ for the number of ordered lists of $2n$ spanning trees of $X$ using every edge $n$ times. Assigning the copies and then forgetting the order gives
+\[
+ M_n(X)=\frac{(n!)^m}{(2n)!}C_n(X).
+\]
+Use $\Delta$ for parallel minus crossed.
+
+\begin{cor}[Sparse separation] % Corollary 6.1, PDF page 12
+\label{sparse}
+Under the hypotheses of Theorem~\ref{tb}, if $\chi(G)\chi(H)\ne0$, then $\Delta M_n$ has a fixed nonzero sign for all sufficiently large $n$.
+\end{cor}
+\begin{proof}
+The two gluings satisfy \cite[(7.1)]{Sparse} by admissibility. Substituting $x_e=u_e^z$ in our integral gives $Z_X(z)=z^{m-1}I_X(z)$ in Long's convention. Theorem~\ref{tb} distinguishes these Mellin families, so \cite[Corollary~7.2 and Theorem~1.1]{Sparse} exclude infinitely many equal counts. For the sign, \cite[Lemma~7.1]{Sparse} identifies $C_n$ with the constant terms and gives lattice period one. Different minima give different exponential rates. With equal minima the dimensions agree and some first saddle coefficient must differ, by \cite[Proposition~2.2 and \S4.1]{Sparse}. Its sign in the asymptotic difference is eventually decisive. The factor converting $C_n$ to $M_n$ is common and positive.
+\end{proof}
+
+\begin{prop}[First unequal index] % Proposition 6.2, PDF page 12
+\label{firstmartin}
+For the labelled example in \S\ref{unequal}, $\Delta M_1=\Delta M_2=0$ and
+\[
+ \Delta M_3=\frac{6^{30}}4\,366876216\cdot1280297664>0 .
+\]
+\end{prop}
+\begin{proof}
+Restrict each tree to each half, keeping all vertices. Each component of either forest must contain a terminal. Denote by $D_0$ the discrete partition, by $P$ the single block, and by $L_i$ the partition with terminal $i$ alone. After identification, two forests glue to a tree precisely for $(D_0,P)$, $(P,D_0)$ or two different lines. Indeed the numbers of components must sum to four by edge count, and the terminal identifications must connect their union.
+
+In half $G$ the sum of the deficits from rank eight over the $2n$ slots is $16n-15n=n$. A discrete slot costs two, a line one and $P$ zero. For a fixed histogram of states, all ordered words have equal counts by permuting slots. Cyclic terminal rotation also preserves counts. If two of the three line frequencies agree, the histogram is fixed by a transposition. Its cyclic orbit is then its full permutation orbit. Summed over that orbit the contribution is unchanged by crossing, since one can relabel the words on this side instead of the opposite side. The same cancellation applies on $H$. Three distinct frequencies require at least $0+1+2=3$ lines, giving equality for $n=1,2$.
+
+At $n=3$ only permutations of frequencies $(2,1,0)$ remain on each side. The same three slots carry lines. The other slots are $P$ on $G$ and $D_0$ on $H$. Let $g_+,g_-$ count ordered lists of six forests of $G$, each component containing a terminal and each edge used three times, whose states are the line words $001,002$ in the first three slots, respectively, and $P$ in the last three. These are counts per ordered word, not per histogram. Define $h_+,h_-$ similarly with $D_0$ at the end. Each orientation gives nine possible line words, from three rotations and three positions of the singleton. Against $001$, compatibility requires a different letter in each position. Of the words of the same orientation two qualify, and of the opposite orientation three qualify. Crossing interchanges the two orientations. Hence
+\[
+ \Delta C_3=-\binom63\,9(g_+-g_-)(h_+-h_-),\qquad
+ \Delta M_3=-\frac{6^{30}}4(g_+-g_-)(h_+-h_-).
+\]
+The finite enumeration below gives
+\[
+\begin{array}{c|rr|r}
+ & + & - & \text{difference}\\\hline
+ G&906217543713&905850667497&366876216\\
+ H&675205279212&676485576876&-1280297664
+\end{array}
+\]
+which yields the claim.
+\end{proof}
+
+\paragraph{Exact enumeration.}
+For each half tabulate the state of all $2^{15}$ edge subsets, rejecting cycles and components missing the terminals. Read edges in a fixed order. Two partial subsets are equivalent if every completion gives the same output. Compute these classes backwards by interning the ordered pairs of exclude and include successors, discarding classes with no valid completion.
+
+Start all $2n$ slots at the empty prefix with weight one. At each edge sum over every choice of $n$ slots to include it and advance all slots, discarding invalid choices. Store the sorted tuple of successor classes and add the old weight for each choice. Sorting preserves multiplicity because permuting slots bijects the choices with identical sorted successors. The final weights count labelled lists by state histogram. Divide by the number of distinct words of that histogram to recover the count per word. In the displayed table this divisor is $6!/(2!\,1!\,3!)=60$. No intermediate count exceeds $20^{15}<2^{128}$.
+
+For a direct check, sum over all histogram pairs and compatible words without the orientation cancellation. This gives the common $M_1=444876$, the common $M_2=628354841006527664357376$ and the same $\Delta M_3$. A second implementation rebuilds the graphs from their orbits, tests connectivity by reachability and counts the four specified words directly with a different edge order. Run \texttt{bash certificates/martin/replay.sh} for both calculations.
+
+The sign at index three is opposite to the sign of $[z^6]\Delta Z$. The next result shows that the sign at index three also holds for every sufficiently large index. Write $I_X(s)$ for Long's Mellin integral of the gluing $X$, so that $Z_X(z)=z^{29}I_X(z)$ as in the proof of Corollary~\ref{sparse}.
+
+\begin{prop}[Eventual sign] % Proposition 6.3, PDF page 13
+\label{eventual}
+For the labelled example in \S\ref{unequal} there is a real $\eta$ with $1.027\cdot10^{-8}<\eta<1.028\cdot10^{-8}$ such that
+\[
+ \lim_{n\to\infty} n\left(\frac{M_{n,\parallel}}{M_{n,\times}}-1\right)
+ =\eta
+ =-\lim_{s\to\infty}s\left(\frac{I_\parallel(s)}{I_\times(s)}-1\right).
+\]
+In particular $\Delta M_n>0$ for all sufficiently large $n$, and $I_\parallel(s)<I_\times(s)$ for all sufficiently large $s$.
+\end{prop}
+\begin{proof}[Outline]
+Rotation symmetry and a Schur complement show that the two gluings share the saddle point, the minimum and the Gaussian factor of Long's asymptotic expansions \cite[Proposition~2.2]{Sparse}. So the two ratios are governed by the first relative corrections, which are $-c_X$ for the counts and $+c_X$ for the integrals by \cite[(2.2)--(2.3)]{Sparse}. Here $c_X$ is a contraction of the cumulants of a weighted random spanning tree at the saddle. An interval computation encloses $c_\parallel-c_\times$ in $(-1028,-1027)\cdot10^{-11}$, and $\eta=c_\times-c_\parallel$. Appendix~\ref{saddle} gives the details.
+\end{proof}
+
+Thus at both real endpoints, $z\to0^+$ and $s\to\infty$, the parallel integral is the smaller, while $\Delta M_n>0$ at $n=3$ and for all sufficiently large $n$. None of these calculations gives an index beyond which $\Delta M_n>0$, the sign at intermediate indices, or the order of the two integrals at $z=1$.
+
+\appendix
+\section{Direct check of the unequal-half distributions}\label{allflags}
+The signed formula in \S\ref{unequal} predicts a difference for each prefix length $j$ by convolving the two local tables. For a separate check, retain all seven splits of the six marks between the halves. The calculation uses neither the classification into $D,S$ nor the reflection cancellation.
+
+\paragraph{Counting.}
+For each half subset store its rank, terminal partition and multiset of predecessor states. Use deletion for prefixes and addition for suffixes. Equal states have equal order sums against any state on the other side, by induction on the recursion length. On pairs of states divide the sum over predecessors on either side by the joint weight computed from the intersection of the terminal spaces. Start with value one at the empty prefix or completed suffix.
+
+For each local choice of prefix and marks, tabulate the rank gain and terminal partition for every subset of the marks. Combine two tables by subtracting the intersection dimension at the enlarged prefix and restoring that at the initial prefix. This gives the rank function of the contracted marked minor. Group by its least basis mask, retaining the prefix length. The code shares the subset routines in \texttt{graph.hpp} with the signed calculation.
+
+To reduce storage, first weight local records by the one-side order sums with denominators $w_X(C)$ before the block and $w_X(C)+4-d_X-2\dim U_X(C)$ after it, where $U_X(C)$ is the terminal space. Divide the joint sums by the corresponding products. A zero initial intersection persists under deletion. A final sum of terminal spaces equal to the plane persists under addition. In these respective cases the denominators add by the dimension formula, so the normalized entry is one by the shuffle recursion. The remaining entries use the full joint sums.
+
+\paragraph{Exact reconstruction.}
+At a proper prefix of size $i$, the positive weight has parity $i$ and is at most $\min(i,30-i)$ since rank is at most both $i$ and 15. Let $b_i$ be the least common multiple of these possible weights. For position $j$, multiply a cell by the product of $b_i$ over the 24 retained gaps. Its scaled mass is an integer between zero and
+\[
+ \frac{30!}{6!}\prod_{i=1}^{29}b_i,
+\]
+since each flag weighs at most one. This bound has 279 bits. The ten distinct primes used for the computation have a 299-bit product, so the Chinese remainder theorem recovers each scaled mass uniquely.
+
+The two distributions have joint support on 1,274 cells of 68 types. Exactly 187 cells differ, on 16 types at positions 5 through 19. Every difference agrees with the signed calculation and the rank-word image vanishes at each of the 25 positions. At positions 0 and 24 the starting weights are zero and $6-2r(N)$ respectively, since the full weight is zero. For each internal word of $N$, an increment $b$ changes the weight by $2b-1$. Use the first five updated weights as denominators and sum the reciprocal products with the word multiplicities. Restoring them at either end of either graph gives the same Hepp bound $2978515436067799/31104$.
+
+\paragraph{Four-type check.}
+The script \texttt{statistic.py} forms the direct sums from uniform bases, tests spanning trees by all vertex cuts and tests binary triples by distinctness and bitwise XOR. It checks Corollary~\ref{phi}'s table and duals, then applies the four rows to the reconstructed distributions.
+
+\paragraph{Reproduction.}
+From the archive root run \texttt{sh replay.sh} for the signed and reconstructed tables in \texttt{certificates/nonzero}. To regenerate the ten residue tables as well, run
+\begin{verbatim}
+sh replay.sh --full
+\end{verbatim}
+\section{Replaying the fourth direction}
+In the accompanying archive run \verb|bash certificates/fourth/replay.sh --full| in a disposable copy with Python, SymPy, python-flint, NumPy and SciPy. The full command regenerates both endpoint tables. Omitting the flag uses the saved tables. The final quadrature is a numerical check without rigorous error bounds.
+
+\section{The first saddle correction for the unequal-half example}\label{saddle}
+Let $X$ be either gluing of \S\ref{unequal}, with $m=30$ edges, $16$ vertices and spanning-tree polynomial $T_X$. Inverting all variables turns the complementary polynomial into $T_X$ without changing integrals or constant terms. So with
+\[
+ f_X(x)=\frac{T_X(x)^2}{\prod_e x_e},\qquad F_X(y)=\log f_X(e^y),\qquad
+ I_X(s)=\int_{\R^{29}}e^{-sF_X(y)}\,dy\quad(y_{30}=0),
+\]
+$I_X$ is Long's integral and $C_n(X)$ is the constant term of $f_X^n$ \cite[Lemma~7.1]{Sparse}. By admissibility (\S\ref{unequal}) and \cite[\S\S2, 7]{Sparse}, $F_X$ has a unique minimum on the chart with positive definite Hessian, and the lattice period is one.
+
+\paragraph{The common saddle.}
+Restrict a spanning tree of the glued graph to each half, as in the proof of Proposition~\ref{firstmartin}. Write $D_X,P_X$ for the weight sums of forests of half $X$, each component meeting a terminal, with all terminals separate or all connected, and $L_X\in\R^3$ for the sums with terminal $i$ isolated and the other two connected. For the gluing permutation matrix $p$ and $J=\mathbf1\mathbf1^{\mathsf T}$,
+\[
+ T_p=D_GP_H+P_GD_H+L_G^{\mathsf T}(J-p)L_H ,
+\]
+since the component counts must sum to four and the union must be connected. Each gluing admits the simultaneous rotation of both halves, conjugated by $p$ on the second half, so the unique minimiser is constant on the ten rotation orbits of edges. At such a point $L_H$ is a multiple of $\mathbf1$ and $(J-p)\mathbf1=2\cdot\mathbf1$, so $T_p$ and its gradient there do not depend on $p$. The two gluings therefore share the minimiser and the minimum value, hence the exponential rate.
+
+\paragraph{The common Gaussian factor.}
+On the sum-zero hyperplane split off the orbit-constant directions, and write $W_X$ for the directions with mean zero on every orbit of half $X$. The invariant block of the Hessian is common, and by rotation averaging it has no mixed terms with $W_G\oplus W_H$. On $W_G\oplus W_H$ the Hessian has blocks
+\[
+ \begin{pmatrix}A&C_p\\C_p^{\mathsf T}&B_0\end{pmatrix},
+ \qquad C_p=-2T_p^{-1}U_G^{\mathsf T}pU_H,\qquad U_X=dL_X|_{W_X}.
+\]
+The pure blocks do not depend on $p$, since the other half sits at its invariant point. Invariant scalar derivatives, including that of $T_p$, vanish on $W_X$. The maps $U_X$ take values in the sum-zero plane of $\R^3$, which $J$ kills. There the symmetric operator $U_GA^{-1}U_G^{\mathsf T}$ commutes with a rotation by $120^\circ$, so it is scalar. As $p$ is orthogonal and preserves that plane, the Schur complement $B_0-C_p^{\mathsf T}A^{-1}C_p$ does not depend on $p$. So the Hessian determinants agree, also after the common change to chart coordinates, and the leading terms in \cite[Proposition~2.2]{Sparse} coincide for the two gluings.
+
+\paragraph{The first correction.}
+At the saddle consider the random spanning tree with probability proportional to its weight, and put $Y_e=2\mathbf 1_{\{e\in\text{tree}\}}-1$. Let $H,T_3,U$ be its cumulant tensors of orders two to four; the mean is zero by stationarity. Since every tree has 15 edges, $F(y+h)-F(y)=2\log\mathbb Ee^{Y\cdot h/2}$, so the derivatives of $F$ of orders two to four are $H/2$, $T_3/4$ and $U/8$. Summing over repeated indices, put
+\[
+\begin{gathered}
+ B=(H+J)^{-1},\qquad Q=U_{ijkl}B_{ij}B_{kl},\qquad v_k=(T_3)_{ijk}B_{ij},\\
+ X=(T_3)_{ijk}(T_3)_{abc}B_{ia}B_{jb}B_{kc},\qquad Y_*=v^{\mathsf T}Bv .
+\end{gathered}
+\]
+Only $B$ on the sum-zero space matters, since every cumulant kills a constant argument. Define
+\[
+ c=-\frac{Q}{16}+\frac{X}{24}+\frac{Y_*}{16}.
+\]
+The expansions of \cite[(2.2)--(2.3)]{Sparse} give $I_X(s)$ and $C_n(X)$ as their common leading terms times $1+c_X/s+O(s^{-2})$ and $1-c_X/n+O(n^{-2})$ respectively. Indeed, after scaling by $s^{-1/2}$ about the minimum the Gaussian has covariance $2B/s$ on the hyperplane. The quartic term contributes $-Q/16$ through its three pairings, and the square of the cubic term contributes $X/24+Y_*/16$ through its six fully mixed and nine singly mixed pairings. On the torus contour through the same saddle the cubic term becomes imaginary and the quartic term changes sign, giving $-c_X$. The factor converting $C_n$ to $M_n$ is common. So both limits in Proposition~\ref{eventual} equal $\pm(c_\times-c_\parallel)$ as stated.
+
+\paragraph{Cumulants.}
+For log weights $y$ let $A_y$ be the reduced oriented incidence matrix with rows scaled by $e^{y_e/2}$, and put $K=A_y(A_y^{\mathsf T}A_y)^{-1}A_y^{\mathsf T}$ and $S=2K-I$. By Cauchy--Binet, weighting each selected edge by $1+z_e$ and substituting $z_e=2t_e/(1-t_e)$ gives
+\[
+ \mathbb E\prod_e(1+t_eY_e)=\det\big(I+\operatorname{diag}(t)S\big).
+\]
+So the mean of $Y_e$ is $S_{ee}$ and $H_{ij}=\delta_{ij}-S_{ij}^2$. At zero mean, expanding principal minors gives $(T_3)_{ijk}=2S_{ij}S_{jk}S_{ki}$, which also covers repeated indices. For distinct $i,j,k,l$, $U_{ijkl}$ is $-2$ times the sum of the products of $S$ along the three unoriented four-cycles on $i,j,k,l$. For an index quadruple with a repeat, listed with its most frequent index first as $(i,i,j,k)$, one has $U_{iijk}=-2H_{ij}H_{ik}$ because $Y_i^2=1$, also when further indices coincide.
+
+\paragraph{Interval certificate.}
+The program \texttt{certificates/martin/saddle.py} uses Arb ball arithmetic at 192 bits. It fixes the orbit of the edges $A_ih$ at log weight zero, and lets $g$ collect one edge mean from each of the other nine orbits. Its Jacobian sums $H/2$ over the column orbits. After four Newton steps it takes the exact dyadic midpoint $a$, the radius $\rho=2^{-96}$ and the midpoint inverse $R$ of the Jacobian at $a$. On the closed box $D=a+[-\rho,\rho]^9$ it checks $\det R\ne0$ and, row by row,
+\[
+ |(Rg(a))_i|+\rho\sum_j\sup_{u\in D}|(I-Rg'(u))_{ij}|<\rho/2 .
+\]
+So $u\mapsto u-Rg(u)$ maps $D$ into itself and $D$ contains the saddle, which is unique by strict convexity. The tenth orbit mean vanishes because the means sum to $2\cdot15-30=0$. The program then sets $S_{ee}=0$ exactly, encloses $B$, $Q$, $X$ and $Y_*$ for both gluings, and checks
+\[
+ -1028\cdot10^{-11}<c_\parallel-c_\times<-1027\cdot10^{-11},
+\]
+with $c_\parallel\approx4.116894587604261$ and $c_\times\approx4.116894597882951$. The certified invertibility of $H+J$ also confirms full rank on the quotient. Repeating at 256 bits gives the same strict inequalities. Run \texttt{python3 certificates/martin/saddle.py} with python-flint and compare with \texttt{certificates/martin/saddle.txt}.
+
+\section*{A note on process}
+Learned Response Labs is a research collaboration between the author and AI systems. The proofs, text, software and other artifacts of this program were primarily generated by AI coding harnesses (OpenAI Codex and Anthropic Claude Code) operating adversarially: results were reviewed in multi-model audits, each system checking work produced by the other. The author designed and directed the research program.\par
+The decision to circulate this note, and the judgment that the process behind it makes the results worth a referee's time, are the author's; the mathematics itself awaits external verification. The results are offered as proof candidates pending external review, and no claim in this note should be treated as established until that review has occurred. The work started from Long's counterexample to the Hepp-bound conjecture \cite{Long}. The exact and interval computations in the accompanying certificates are part of the proofs of Theorem~\ref{full}, Corollary~\ref{negative} and Propositions~\ref{firstmartin} and~\ref{eventual}; the quadratures in them are numerical checks and enter no proof.
+
+\begin{thebibliography}{99}
+\raggedright
+\bibitem{BK} J. E. Bonin and J. P. S. Kung,
+\emph{The $\mathcal G$-invariant and catenary data of a matroid}, \arxiv{1510.00682}.
+\bibitem{Derksen} H. Derksen, \emph{Symmetric and quasi-symmetric functions associated to polymatroids}, \arxiv{0801.4393}.
+\bibitem{Long} C. D. Long, \emph{An irreducible counterexample to the Hepp-bound conjecture}, \href{https://hexagonmath.org/2612.01992v1}{Hexagon 2612.01992v1}, 14 December 2026.
+\bibitem{LongTwo} C. D. Long, \emph{Rank sequences and tropical corrections to the Hepp bound}, \href{https://hexagonmath.org/2612.02241v1}{Hexagon 2612.02241v1}, 15 December 2026.
+\bibitem{Sparse} C. D. Long, \emph{Sparse reconstruction of Laurent polynomial periods and Mellin integrals}, \href{https://hexagonmath.org/2612.02228v1}{Hexagon 2612.02228v1}, 15 December 2026.
+\bibitem{Hyper} E. Panzer, \emph{Algorithms for the symbolic integration of hyperlogarithms with applications to Feynman integrals}, \arxiv{1403.3385}.
+\bibitem{Panzer} E. Panzer, \emph{Hepp's bound for Feynman graphs and matroids}, \arxiv{1908.09820}.
+\end{thebibliography}
+\end{document}

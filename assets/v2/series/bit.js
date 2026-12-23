@@ -27,10 +27,11 @@
     $('bit-budget-out').textContent = kind === 'cap' ? k + (k === 1 ? ' report at most' : ' reports at most') : 'up to ' + k.toFixed(2) + ' on average'; $('bit-error').textContent = now.error.toFixed(4); $('bit-gain').textContent = (all ? '100' : g > .99 ? (Math.floor(1000 * g) / 10).toFixed(1) : (100 * g).toFixed(0)) + '%'; $('bit-gain').className = g >= .99 ? '' : 'hot'; for (const r in rules) $('bit-' + r).setAttribute('aria-pressed', String(r === kind));
     $('bit-say').innerHTML = !k ? 'Nothing is opened, so there is nothing to call out. The stations act alone.' : g >= .99 ? `<b>Done: ${all ? 'all' : 'at least 99%'} of the gain.</b> ${kind === 'seq' ? 'How far down can you take the slider and keep it?' : 'Can another rule get here with fewer reports?'}` : kind === 'cap' ? `At most ${k} on every record, however it looks. That buys ${(100 * g).toFixed(0)}% of what one bit can do.` : kind === 'plan' ? `The number is drawn before looking. That buys ${(100 * g).toFixed(0)}% of what one bit can do.` : `Most records need little checking, so the openings go where they matter. That buys ${(100 * g).toFixed(0)}% of what one bit can do.`;
   }
-  const spot = e => { const p = new DOMPoint(e.clientX, e.clientY).matrixTransform(plot.getScreenCTM().inverse()); return [Math.min(5, Math.max(0, (p.x - 44) / 88)), p.y]; }; let held = false;
+  const spot = p => [Math.min(5, Math.max(0, (p[0] - 44) / 88)), p[1]];
   function choose(r) { kind = r; slider.step = r === 'cap' ? 1 : .01; }
-  function drag(e) { const [k] = spot(e); slider.value = kind === 'cap' ? Math.round(k) : k.toFixed(2); draw(); }
-  plot.addEventListener('pointerdown', e => { e.preventDefault(); const [k, y] = spot(e), far = r => Math.abs(Y(Bit.price(Bit.lottery(r, k)).error) - y), near = Object.keys(rules).sort((a, b) => far(a) - far(b))[0]; if (near !== kind && far(near) < 12 && far(kind) > 16) choose(near); held = true; plot.setPointerCapture(e.pointerId); drag(e); });
-  plot.addEventListener('pointermove', e => { if (held) drag(e); }); for (const n of ['pointerup', 'pointercancel']) plot.addEventListener(n, () => { held = false; }); strip.addEventListener('click', next);
+  function drag(p) { const [k] = spot(p); slider.value = kind === 'cap' ? Math.round(k) : k.toFixed(2); draw(); }
+  // A hand on another curve switches to that rule. Across the record, a tap or every short stretch of a drag draws a new one.
+  Direct.on(plot, { drag: p => { const [k, y] = spot(p), far = r => Math.abs(Y(Bit.price(Bit.lottery(r, k)).error) - y), near = Object.keys(rules).sort((a, b) => far(a) - far(b))[0]; let other = near !== kind && far(near) < 12 && far(kind) > 16 ? near : null; return q => { if (other) { choose(other); other = null; } drag(q); }; } });
+  Direct.on(strip, { tap: next, drag: p => { let x = p[0]; return q => { if (Math.abs(q[0] - x) > 45) { x = q[0]; next(); } }; } });
   slider.oninput = draw; for (const r in rules) $('bit-' + r).onclick = () => { choose(r); draw(); }; $('bit-next').onclick = next; draw(); addEventListener('resize', () => { drawPlot(); drawStrip(); });
 })();

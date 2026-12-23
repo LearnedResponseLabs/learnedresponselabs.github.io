@@ -954,7 +954,10 @@ function startLuce(knots, host) {
       s.u=pick(u-geo.x0);s.v=pick(v-geo.y0);s.scope='pair';
       render();
     }else if(s.scene==='swap'){
-      if(click && drag.owner!=null)follow(Number(drag.owner));
+      if(click){
+        const owner=drag.owner??[...plot.querySelectorAll('[data-owner]')].reduce((b,t)=>{const r=t.getBoundingClientRect(),d=Math.hypot(r.left+r.width/2-e.clientX,r.top+r.height/2-e.clientY);return d<b.d?{d,o:t.dataset.owner}:b},{d:Infinity}).o;
+        if(owner!=null)follow(Number(owner));
+      }
       else if(!click)s.b=m.fromX(clamp(drag.bias+(e.clientX-drag.x)/(rect.width-26),0,1));
       render();
     }else if(click && drag.event!=null)move(+drag.event);

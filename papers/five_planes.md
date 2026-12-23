@@ -1,0 +1,22 @@
+# Five Planes from One Scale
+
+- Question: Two neighboring observers each report three marks and a scale. If one scale is lost, how many hidden planes still fit?
+- Proposed answer: At most three planes fit if the earlier observer’s scale survives, two if the later one’s does, and five if you also forget whose scale it was. These limits are reached for some setups. They count planes with positive coordinates in both observers’ charts, with general marks or marks whose roles are known.
+- Exact statement: A frame is eight vectors in R^5 with every ordered 5×5 minor positive. Two cyclically neighboring starts observe one three-plane that lies in both strict positive charts. After calibration each report is a triple of marks and a scale. Theorem 1: keep both triples and one scale. The number of distinct such planes that fit is at most 3 for the earlier scale, 2 for the later scale, and 5 when the side of the scale is forgotten. The bounds are sharp over the class of frames, on open sets of data. The generic complex counts are 12, 8 and 20. Theorem 8: if unordered marks may be exceptional, the sharp maxima are 6, 4 and 10. Theorem 10: if the two triples may also trade starts, they are 9, 6 and 15.
+- Hypotheses:
+  - a known frame of eight vectors in real five-space with all ordered 5×5 minors positive
+  - two cyclically neighboring starts observing the same three-dimensional plane
+  - the plane lies in both strict positive charts: all six chart coordinates are positive at each start
+  - both reports are regular and uniquely calibrated before a scale is erased
+  - marks are general, or their roles are given; Theorems 8 and 10 treat exceptional unordered marks
+  - exact readings
+  - sharpness is over the class of frames, not for every frame
+  - computer assisted for the examples that attain the maxima (exact rational and interval arithmetic)
+  - uses two companion papers for calibration, mark roles, chart signs and the complex counts
+- Limits: A maximum need not occur for every frame. Without positivity many more planes can fit. The 61,440 solutions for an unknown frame are a lower bound in one example. Noise is not treated.
+- Useful for: counting positive solutions of an underdetermined reconstruction problem; bounding how many configurations share the same incomplete measurements; comparing complex and positive real solution counts; identifiability when one calibration constant is missing.
+- Where: [Theorem 1, p. 3](https://learnedresponselabs.github.io/sources/papers/five_planes/five_planes.pdf#page=3), [Theorem 8, p. 21](https://learnedresponselabs.github.io/sources/papers/five_planes/five_planes.pdf#page=21), [Theorem 10, p. 23](https://learnedresponselabs.github.io/sources/papers/five_planes/five_planes.pdf#page=23), [Theorem 12, p. 26](https://learnedresponselabs.github.io/sources/papers/five_planes/five_planes.pdf#page=26).
+- Checked: Exact rational and interval arithmetic check the explicit examples that attain the bounds; the general upper bounds are a written argument and are not machine checked.
+- Status: proof candidate, external mathematical review pending.
+- Paper: [page](https://learnedresponselabs.github.io/papers/five_planes.html), [PDF](https://learnedresponselabs.github.io/sources/papers/five_planes/five_planes.pdf), [full text as LaTeX](https://learnedresponselabs.github.io/papers/five_planes.txt), DOI [10.5281/zenodo.25503224](https://doi.org/10.5281/zenodo.25503224), 2026-12-21, series The Mullet Transform.
+- Keywords: positive Grassmannian, total positivity, real solutions of polynomial systems, identifiability, variation diminishing, sign changes, interval arithmetic, real enumerative geometry, normal crossings.

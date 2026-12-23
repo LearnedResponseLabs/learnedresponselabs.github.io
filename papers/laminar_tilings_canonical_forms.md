@@ -1,0 +1,18 @@
+# Laminar Split Tilings, Stacked Polytopes and Canonical Forms
+
+- Question: Cut a cloud of points again and again by planes through three of them. Can the pieces fill the whole shape?
+- Proposed answer: With no four points in one plane, tetrahedra can fill it exactly when every point is a corner and the shape is stacked: built from one tetrahedron by capping a face at a time. The filling is then unique. When gaps remain, the tiling still has a canonical form, the whole shape’s minus the gaps’.
+- Exact statement: Let X be n points in general position in R^k, k ≥ 3 (no k + 1 on a hyperplane). A split cuts a cell by the hyperplane through k of its points, with points strictly on both sides, not crossing the interior of a facet inherited from earlier splits; both sides keep the k points. Theorem B (Proposition 4.3): some split sequence ends in k-simplices that fill conv X exactly when X is in convex position and the boundary of conv X is stacked (its graph reduces to K_(k+1) by repeatedly deleting vertices of degree k). The filling is unique, with n − k simplices. Theorem A (k = 3): the union U of the final tetrahedra is a positive geometry with form Ω_U = Σ_T Ω_T = Ω_(conv X) − Σ Ω_Π, over explicit convex pocket pieces Π.
+- Hypotheses:
+  - n points in general position in R^k, no k + 1 on a hyperplane
+  - k ≥ 3
+  - Splits follow the stated rule: spanned by k points of the cell, never crossing the inside of an inherited facet
+  - All final cells are simplices; Proposition 4.7 treats fills in which cells that admit no split are kept as tiles
+  - The canonical-form statement (Theorem A) is for tetrahedral tiles in dimension 3
+- Limits: Points in special position are not covered. When the tiling does not fill, Ω_U can be negative inside a tile (Remark 3.3). For polytopes, the link between compatible splits and stackedness is a remark of Herrmann and Joswig.
+- Useful for: deciding whether recursive hyperplane cuts of a point set leave gaps; triangulating a polytope with as few simplices as possible; computing canonical forms of unions of simplices that are not convex; gradient flows of logarithmic barriers on a simplex; recognizing stacked polytopes from their graphs.
+- Where: [Theorem A, p. 2](https://learnedresponselabs.github.io/sources/papers/laminar_tilings_canonical_forms/laminar_tilings_canonical_forms.pdf#page=2), [Theorem B, p. 2](https://learnedresponselabs.github.io/sources/papers/laminar_tilings_canonical_forms/laminar_tilings_canonical_forms.pdf#page=2), [Proposition 4.3, p. 8](https://learnedresponselabs.github.io/sources/papers/laminar_tilings_canonical_forms/laminar_tilings_canonical_forms.pdf#page=8), [Remark 3.3, p. 5](https://learnedresponselabs.github.io/sources/papers/laminar_tilings_canonical_forms/laminar_tilings_canonical_forms.pdf#page=5).
+- Checked: Seven results, among them Propositions 4.2 and 4.3, are checked in full in Lean 4 and others in part; the theorems on canonical forms and flows are not formalized and were tested by exact computation on finite cases.
+- Status: proof candidate, external mathematical review pending.
+- Paper: [page](https://learnedresponselabs.github.io/papers/laminar_tilings_canonical_forms.html), [PDF](https://learnedresponselabs.github.io/sources/papers/laminar_tilings_canonical_forms/laminar_tilings_canonical_forms.pdf), [full text as LaTeX](https://learnedresponselabs.github.io/papers/laminar_tilings_canonical_forms.txt), DOI [10.5281/zenodo.25214895](https://doi.org/10.5281/zenodo.25214895), 2026-12-14, series Laminar bisections.
+- Keywords: stacked polytope, triangulation, splits of polytopes, general position, convex position, positive geometry, canonical form, logarithmic barrier, cyclic polytope, dual volume.

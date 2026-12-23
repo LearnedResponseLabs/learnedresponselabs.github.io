@@ -1,0 +1,18 @@
+# When Do Triangulations Attain the Minimum Flip Distance?
+
+- Question: A flip makes the smallest change to a triangulation. When can one triangulation be turned into another in the fewest flips conceivable?
+- Proposed answer: Take n points in general position in d dimensions, all corners of their hull, and two triangulations with no common cell or inner wall. At least n − d − 1 flips are needed. That many suffice exactly when the two, glued along their rim, bound a pile of simplices stacked one at a time.
+- Exact statement: Theorem A. Let T, T′ be triangulations of n points in convex and general position in R^(k−1), k ≥ 3, with no common cell and no common interior ridge. Their flip distance is at least n − k, with equality exactly when T ∪ T′, glued along the common boundary, is the boundary of a stacked k-ball (built by gluing k-simplices one at a time along a facet, each adding one vertex). Theorem B: for a generic lift P of the points to R^k, n ≥ k + 1, the triangulations given by the lower and upper hulls are exactly n − k flips apart if and only if the boundary of P is stacked. Theorem E: for the cyclic polytope C(n, 3), n ≥ 5, exactly binom(2m, m) such ordered pairs reach the minimum, m = n − 4.
+- Hypotheses:
+  - The n points are in convex position: every point is a vertex of the hull
+  - General position in R^(k−1) (no k points on a hyperplane), with k ≥ 3
+  - The two triangulations share no cell and no interior ridge (for polygons: no diagonal)
+  - Distance is measured in the graph of all triangulations under bistellar flips, not only regular ones
+  - Theorem B: generic heights and n ≥ k + 1
+- Limits: The lower bound fails without the condition on common interior ridges, already for a hexagon (Remark 3.5). Points in special position are not treated. For polygons the criterion can also be read from work of Sleator, Tarjan and Thurston.
+- Useful for: rotation distance between binary trees; lower bounds on the flip distance between two triangulations; recognizing pairs of triangulations joined by a shortest flip path; cutting a polytope into the fewest simplices; counting pairs of triangulations of a cyclic polytope.
+- Where: [Theorem A, p. 1](https://learnedresponselabs.github.io/sources/papers/bisection_stacked_flip_distance/bisection_stacked_flip_distance.pdf#page=1), [Theorem B, p. 3](https://learnedresponselabs.github.io/sources/papers/bisection_stacked_flip_distance/bisection_stacked_flip_distance.pdf#page=3), [Theorem E, p. 4](https://learnedresponselabs.github.io/sources/papers/bisection_stacked_flip_distance/bisection_stacked_flip_distance.pdf#page=4), [Remark 3.5, p. 8](https://learnedresponselabs.github.io/sources/papers/bisection_stacked_flip_distance/bisection_stacked_flip_distance.pdf#page=8).
+- Checked: The argument is supported by exact enumerations, for example the equivalence on all 52,278 admissible ordered pairs of triangulations of polygons with 5 to 9 vertices; nothing is checked in Lean.
+- Status: proof candidate, external mathematical review pending.
+- Paper: [page](https://learnedresponselabs.github.io/papers/bisection_stacked_flip_distance.html), [PDF](https://learnedresponselabs.github.io/sources/papers/bisection_stacked_flip_distance/bisection_stacked_flip_distance.pdf), [full text as LaTeX](https://learnedresponselabs.github.io/papers/bisection_stacked_flip_distance.txt), DOI [10.5281/zenodo.25214889](https://doi.org/10.5281/zenodo.25214889), 2026-12-14, series Laminar bisections.
+- Keywords: flip distance, bistellar flip, triangulation, stacked ball, stacked polytope, secondary polytope, rotation distance, associahedron, cyclic polytope, cyclohedron, planar 3-tree.

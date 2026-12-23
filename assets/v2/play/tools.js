@@ -28,35 +28,10 @@ function tapAfterSwipe(b,choose){
     };
 }
 
-  // Follow horizontal drags in the SVG coordinate frame, with vertical
-  // scrolling left to the browser. Native sliders are the keyboard controls.
-  function scrub(svg,id,read,tap){
-    const el=$(svg),input=$(id);
-    let drag;
-    el.onpointerdown=e=>{
-      if(e.button!==0||!e.isPrimary)return;
-      drag={x:e.clientX,y:e.clientY,initial:num(id),moved:false,source:e.target};
-      el.setPointerCapture(e.pointerId);
-    };
-    el.onpointermove=e=>{
-      if(!drag||!el.hasPointerCapture(e.pointerId))return;
-      const delta=e.clientX-drag.x;
-      if(!drag.moved && Math.abs(delta)<Math.max(4,Math.abs(e.clientY-drag.y)))return;
-      drag.moved=true;
-      const p=new DOMPoint(e.clientX,e.clientY).matrixTransform(el.getScreenCTM().inverse());
-      input.value=read?read(p.x):drag.initial+delta*(input.max-input.min)/el.getBoundingClientRect().width;
-      input.dispatchEvent(new Event('input'));
-    };
-    el.onpointerup=e=>{
-      if(!drag||!el.hasPointerCapture(e.pointerId))return;
-      if(!drag.moved){
-        if(read){
-          const p=new DOMPoint(e.clientX,e.clientY).matrixTransform(el.getScreenCTM().inverse());
-          input.value=read(p.x);input.dispatchEvent(new Event('input'));
-        }else if(tap)tap(drag.source);
-      }
-    };
-    el.onlostpointercapture=()=>{drag=null};
-  }
-  // Pointer capture reroutes clicks to the SVG root, so the mosaic uses
-  // the original tile target recorded at pointerdown.
+// A drawing that moves a slider. With read, a place on the drawing gives the value. Without it, the drawing turns the slider
+// like a dial, and tap(point, event) says what a tap does.
+function scrub(svg,id,read,tap){
+  const el=$(svg),input=$(id);
+  if(read)Direct.slide(el,input,{pick:([x])=>read(x)});
+  else Direct.turn(el,input,{wide:el.viewBox.baseVal.width,tap});
+}

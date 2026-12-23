@@ -1,0 +1,1068 @@
+% Two excluded minors for interior attainment on positroid cells
+% Adam Guetz, https://doi.org/10.5281/zenodo.25505958
+% The LaTeX source of the posted version in one file. The PDF is the version to cite: https://learnedresponselabs.github.io/sources/papers/positroid_interior_attainment/positroid_interior_attainment.pdf
+% Status: proof candidate, external mathematical review pending.
+% Notes such as "% Theorem 1.1, PDF page 2" were added by matching this text with the PDF, so they can be cited.
+
+\documentclass[11pt]{article}
+\newcommand{\runningtitle}{Two excluded minors for interior attainment}
+\usepackage[letterpaper,margin=1.06in,top=1.03in,bottom=1.07in,headheight=15pt]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage[sc]{mathpazo}
+\usepackage{inconsolata,microtype,booktabs,xcolor,tikz,fancyhdr,titlesec}
+\definecolor{deep}{HTML}{16334A}
+\definecolor{accent}{HTML}{006B68}
+\definecolor{rust}{HTML}{AA4328}
+\usepackage[colorlinks=true,allcolors=accent,bookmarksnumbered=true,pdfauthor={Adam Guetz}]{hyperref}
+\titleformat{\section}{\color{deep}\large\bfseries}{\thesection}{.65em}{}
+\titleformat{\subsection}{\bfseries\color{deep}}{\thesubsection}{.6em}{}
+\titlespacing*{\section}{0pt}{13pt plus 4pt minus 2pt}{5pt plus 1pt}
+\titlespacing*{\subsection}{0pt}{10pt plus 3pt minus 2pt}{4pt plus 1pt}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt plus 2pt minus 1pt}
+\setlength{\abovedisplayskip}{6pt plus 2pt minus 1pt}
+\setlength{\belowdisplayskip}{6pt plus 2pt minus 1pt}
+\setlength{\emergencystretch}{1.8em}
+\setlength{\hfuzz}{.1pt}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{remark}[theorem]{Remark}
+\newcommand{\R}{\mathbb R}
+\newcommand{\C}{\mathbb C}
+\newcommand{\Gr}{\operatorname{Gr}}
+\newcommand{\Part}{\operatorname{Part}}
+\newcommand{\diag}{\operatorname{diag}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\ip}[2]{\langle #1,#2\rangle}
+\newcommand{\norm}[1]{\lVert #1\rVert}
+\newcommand{\rk}{\operatorname{rk}}
+\newcommand{\row}{\operatorname{row}}
+\newcommand{\BB}{\mathcal B}
+\newcommand{\WW}{\mathcal W}
+\newcommand{\od}{\operatorname{diag}}
+\newcommand{\vol}{\operatorname{vol}}
+\newcommand{\sgn}{\operatorname{sgn}}
+\newcommand{\adj}{\operatorname{adj}}
+\newcommand{\e}{\varepsilon}
+\newcommand{\core}{\mathcal C}
+\newcommand{\wt}{\boldsymbol w}
+\newcommand{\ff}{\mathrm f}
+\newcommand{\V}{\mathcal V}
+\newcommand{\abs}[1]{\lvert #1\rvert}
+\newcommand{\arttitle}[2]{\thispagestyle{plain}
+\hypersetup{pdftitle={#1}}
+{\color{deep}\fontsize{23}{26}\selectfont\bfseries #2\par}
+\vspace{4pt}
+{\large Adam Guetz}\enspace{\small Learned Response Labs\enspace $\cdot$\enspace \today}\par
+{\small\href{https://orcid.org/0000-0003-0105-4628}{ORCID 0000-0003-0105-4628}\enspace$\cdot$\enspace
+\href{mailto:learnedresponselabs@gmail.com}{learnedresponselabs@gmail.com}}\par
+\vspace{3pt}
+\textcolor{accent}{\rule{\linewidth}{.65pt}}\par}
+\newenvironment{summary}{\begingroup\small\textbf{Abstract.}\enspace}{\par\endgroup\medskip}
+\newcommand{\processnote}{\section*{A note on process}
+Learned Response Labs is a research collaboration between the author and AI systems. The author chose the problems and directed the research and review process. OpenAI Codex generated much of the mathematics, text and software for this paper. OpenAI Codex and Anthropic Claude Code reviewed the argument, and corrections from those reviews are included. The accompanying programs check the two six-label examples, the side insertions in Appendix~\ref{triangle} and the numerical margins in Section~\ref{weights}. They do not check the general proof.
+
+The author decides whether to circulate the work. This document is a proof candidate pending external mathematical review.
+
+\smallskip
+{\small \copyright\ 2026 Adam Guetz.\enspace Text and figures under
+\href{https://creativecommons.org/licenses/by/4.0/}{CC BY 4.0}.\enspace Original software under
+\href{https://www.apache.org/licenses/LICENSE-2.0}{Apache 2.0}.}}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\color{deep}\runningtitle}
+\fancyhead[R]{\small\sffamily\color{accent}A. GUETZ}
+\fancyfoot[L]{\small\color{deep}Proof candidate\enspace$\cdot$\enspace\today}
+\fancyfoot[R]{\small\color{deep}\thepage}
+\raggedbottom
+\allowdisplaybreaks[1]
+\widowpenalty=8000
+\clubpenalty=8000
+
+\geometry{left=1in,right=1in}
+\begin{document}
+\arttitle{Two excluded minors for interior attainment on positroid cells}
+{Two excluded minors for interior\\attainment on positroid cells}
+\begin{summary}
+For a positroid cell, does every positive choice of label weights have a Plücker participation maximum in the cell itself? We give a proof candidate for an excluded-minor characterization in every rank. The two obstructions have rank three on six labels, with one and two collinear triples respectively. In their absence every maximizer is interior. In their presence a nonempty open set of weights has only boundary maxima. The positive argument uses matchings on an even cycle and flags at a 2-sum. For the converse we find a six-label minor with a column exchange that preserves the required zeros before taking the minor. Two exact certificates give a nonzero derivative and a construction using at most four different weights. A separate argument in rank four locates a loss among the bases containing a prescribed heavy element.
+\end{summary}
+
+\section{The question and the classification}\label{intro}
+Let $M$ be a positroid on an ordered ground set $E$ of size $n$. Thus $M$ is represented by a real matrix of rank $k$ whose ordered maximal minors are nonnegative. Write $\BB(M)$ for its bases and $S_M$ for the cell of row spaces with precisely this support. Represent each row space by its nonnegative unit Plücker vector $p$ and write
+\[
+ s_i>0,\quad d_i=s_i^2,\quad s_I=\prod_{i\in I}s_i,\quad
+ L_s(p)=\sum_{|I|=k}s_I p_I,\qquad
+ V_M(d)=\max_{p\in\overline S_M} L_s(p)^2.
+\]
+At unit weights this is ordinary Plücker participation, $(\sum\Delta_I)^2/\sum\Delta_I^2$. The compact closure always has a maximizer. The original question in \cite[Remark 7]{Boundary} concerns the location of such a maximum. Call $U(M)$ the property that for every positive weighting at least one maximizer belongs to $S_M$. This notion of interior is relative to the given support.
+
+\begin{theorem}[Two excluded minors] % Theorem 1.1, PDF page 1
+\label{main}
+Let $P_6,Q_6$ have rank three on $0,\ldots,5$, with nonbases $123$ and $123,345$, respectively. For every positroid $M$ the following three conditions are equivalent.
+\begin{enumerate}
+\item $U(M)$ holds.
+\item Every maximizer is interior for every positive weighting.
+\item $M$ has neither $P_6$ nor $Q_6$ as a minor.
+\end{enumerate}
+If either minor occurs, a nonempty open set of positive weights has no interior maximizer.
+\end{theorem}
+
+The minor relation here is ordinary matroid containment up to isomorphism. In the six-point cases the possible cyclic orders follow from positivity. Write $ijk$ for an unordered triple and always take a Plücker coordinate in increasing order.
+
+\begin{center}
+[drawing: see the PDF]
+\end{center}
+{\small\textbf{Figure 1.} The three smallest non-2-level positroids. Each highlighted segment contains three marked points. The long dashed chord joins $1$ to $5$. At suitable weights the maximizing configuration puts $0$ on this chord in both of the first two cells. The whirl requires that incidence from the outset.}
+
+A matroid is 2-level if each facet of its base polytope sees at most two levels of vertices in its normal direction. The excluded-minor list in \cite[Theorem 3.9]{GS} and the interval argument below give the three configurations in Figure 1. The whirl $\WW^3$ separates 2-levelness from $U(M)$. At squared weights $(1,1,5,5,5,1)$ for $P_6$ and $(1,1,3,3,3,1)$ for $Q_6$, each closure has a unique maximum losing just $015$. On the whirl all maxima are interior, and uniqueness is a separate question.
+
+The rank-four assertion has a stronger form. A basis through $e$ is a basis containing $e$. For $e$ a nonloop these bases, with $e$ removed, are precisely the bases of the contraction $M/e$.
+
+\begin{theorem}[Loss through the heavy label] % Theorem 1.2, PDF page 2
+\label{lift}
+Let $N$ be a rank-three positroid with a $P_6$ or $Q_6$ restriction. One can choose six cyclically ordered labels using $N$ alone. Give them squared weights $(1,1,a,a,a,1)$ with $a=5$ for a chosen $P_6$ and $a=3$ for a chosen $Q_6$, and give every other label squared weight $\delta$. Denote the result by $d^\delta$.
+For all sufficiently small $\delta>0$ there are an open neighborhood $D_\delta$ of $d^\delta$ and a finite $H_\delta$ with the following property. For every rank-four positroid $M$ with $M/e=N$, $e$ a nonloop, and every choice of squared weights
+\[
+                 d|_{E(N)}\in D_\delta,\qquad d_e>H_\delta,
+\]
+each maximizer on $\overline S_M$ loses at least one basis through $e$. The same $D_\delta,H_\delta$ work for every insertion position of $e$ in the given cyclic order.
+\end{theorem}
+
+The missing basis may depend on the maximizing plane. The smallness condition on $\delta$ comes first. The argument gives no common heavy-weight cutoff as $\delta$ varies and requires no uniqueness in rank four. Duality gives loss of a basis \emph{avoiding} a light deleted label in the corresponding corank-four case.
+
+\textbf{Proof map.} Sections~\ref{structure} and~\ref{positive} reduce the assignment of weights to 3-connected pieces and prove interiority for uniform matroids and whirls. Section~\ref{limits} gives the two boundary certificates. For the classification go next to Sections~\ref{conclusion} and~\ref{extract}. They find a minor with an exchange that remains feasible in its original piece. Section~\ref{weights} gives explicit weights on the whole matroid and an unweighted test using repeated columns. Sections~\ref{three} and~\ref{four} independently locate the loss in a prescribed contraction for Theorem~\ref{lift}. Appendix~\ref{cores} supplies the arithmetic and Appendix~\ref{triangle} the triangular boundary proof. None of these arguments requires continuing the maximum along a path of weights.
+
+\section{Six labels and the decomposition into pieces}\label{structure}
+
+We use the cyclic order on $E$. A rotation of the starting point preserves ordered Plücker coordinates after multiplying the wrapped columns by $(-1)^{k-1}$. Reversing the order changes only a global orientation. Deletions and contractions preserve positroids. For contraction of a nonloop put it first, take it as a pivot, then omit its row and column. Positive duality takes orthogonal complements and alternates the column signs, so after one choice of orientation
+\[
+ p^*_{I^c}=p_I,\qquad L_s(p)^2=\left(\prod_{i\in E}d_i\right)L_{1/s}(p^*)^2.
+\]
+It preserves both closure and exact support. Each of $P_6,Q_6$ is self-dual after rotation by three.
+
+\subsection{Rank-three lines}
+A line on a simple rank-three positroid will mean a rank-two flat with at least three elements. Such lines are cyclic intervals. Otherwise two members $i,k$ alternate with outsiders $j,l$. Using a third member $r$, the sorted Plücker relation $p_{rik}p_{rjl}=p_{rij}p_{rkl}+p_{ril}p_{rjk}$ equates zero with a strictly positive sum. Two lines meet in at most one element. In particular $M(K_4)$ is impossible on six labels, since four three-point intervals would have adjacent starts and share two elements. The possible orders of the other three are exactly the orders in Figure 1 up to dihedral symmetry.
+
+Conversely the three diagrams are realizable. Take the vertices of a strictly convex polygon in order, insert the indicated interior points on its edges and homogenize. The graphic matroid $M(K_4)$ has four three-point lines. Together with the list $M(K_4),P_6,Q_6,\WW^3$ from \cite[Theorem 3.9]{GS}, this proves the assertion on the least size in Figure 1.
+
+\begin{lemma} % Lemma 2.1, PDF page 3
+\label{lines}
+If a simple rank-three positroid has no $Q_6$ restriction and two lines meet, then the two lines cover the ground set or the whole positroid is $\WW^3$.
+\end{lemma}
+\begin{proof}
+Let $F,G$ meet at $p$ with some $y$ outside $F\cup G$. Since the lines are intervals and share only $p$, read them as $F$ ending at $p$ and $G$ starting at $p$. Take two members of $F-p$ in order $u,v$ and two of $G-p$ in order $w,x$. The restriction on $u,v,p,w,x,y$ already has the lines $uvp$ and $pwx$. The only possible further line is $xyu$. This follows either by the interval property on the restriction or by listing the unused consecutive triples. Thus $xyu$ must be a line since otherwise the restriction is $Q_6$.
+
+If $|F|>3$ there are two choices of $u$ with $x,y$ fixed. The line through $x,y$ would then meet $F$ twice, impossible. Similarly $|G|=3$. The line $H$ through $x,u$ contains every outside point $y$. Now apply the size argument to $F,H$, since $w$ is outside their union. It gives $|H|=3$. There is just one outside point and the three triples give $\WW^3$.
+\end{proof}
+
+If two intersecting lines cover the whole set, they are the only possible lines. Any other would meet one in two points. On any six-label restriction containing a triple from one of them, the complementary three either include further points of the same line or all lie on the other line. In the former case the restriction has a line of size at least four. In the latter case it has two disjoint dependent triples. Both possibilities exclude $P_6,Q_6,\WW^3$. Thus such a matroid is 2-level.
+
+Consequently a non-2-level simple rank-three positroid without $Q_6$ either is $\WW^3$ or has pairwise disjoint lines and a $P_6$ restriction. Indeed the excluded-minor list requires a six-label obstruction, and $\WW^3$ itself has intersecting lines.
+
+\subsection{Whirls}
+
+The rank-$r$ whirl $\WW^r$ adds the full rim as a basis to the cycle matroid of an $r$-wheel. Take $\WW^2=U_{2,4}$. For $r\ge3$ the positroid order alternates spokes $A_i$ and rims $B_i$ in the order $A_1,B_1,\ldots,A_r,B_r$, where $B_i$ joins the vertices of $A_i$ and $A_{i+1}$ \cite[Lemmas 3.4--3.5]{Quail}. In the spoke basis $A_i=e_i$, the triangle circuits and signs of single exchanges require
+\begin{equation}\label{cycle}
+ B_i=x_i e_i+y_i e_{i+1}\ (i<r),\qquad
+ B_r=x_r e_r+(-1)^{r-1}y_r e_1,\qquad x_i,y_i>0 .
+\end{equation}
+
+\begin{center}
+[drawing: see the PDF]
+\end{center}
+{\small The incidence cycle of a whirl joins spokes (filled) to rims (open). The two colors give the two perfect matchings. They contribute to the same Plücker coordinate.}
+
+\subsection{The two obstructions cannot occur in a whirl}
+
+The two excluded matroids are 3-connected. In each, sets of two have rank two, sets of four have rank three, and complementary triples cannot both have rank two. Both are nonbinary, since contracting a point outside all the displayed lines and deleting one more point gives $U_{2,4}$.
+
+Neither occurs in a whirl. A six-element minor of a whirl of rank at least four is proper. Deleting a rim from a whirl leaves a graphic matroid, and contracting a spoke gives the dual case. Contracting a rim identifies its incident spokes, giving a smaller whirl with a parallel pair by the cycle description, and deleting a spoke gives the dual case. A simple connected minor on at least three elements cannot need both members of a parallel pair. If one is contracted the other becomes a loop, and otherwise the surviving member can represent either. Apply induction and duality, starting at rank three where the whirl itself differs from both excluded matroids. Uniform minors are uniform.
+
+\subsection{Minors crossing a 2-sum}
+
+By the noncrossing decomposition of positroids \cite[Theorem 7.6]{ARW}, \cite[Theorems 2.7--2.8]{Quail}, one can split into 3-connected pieces, circuits, cocircuits and singleton components by direct sums and 2-sums. The two parts of each 2-sum can be read as intervals. The common marker may be obtained on each side by deleting and contracting the other side down to a representative. In particular the pieces inherit positroid orders.
+
+A 3-connected minor on six elements of a direct sum or 2-sum must occur on one side, with the marker available for a 2-sum. Here are details of the 2-sum assertion in our representable setting. The original block spans $U,V$ share one line $E$. In any minor the connectivity across the surviving cut, namely the sum of the two ranks minus the total rank, is still at most one. Deleting a column cannot increase the intersection dimension, and quotienting by a column in one part cannot increase it either. Thus at most one of the six elements is on one side, say $B$.
+
+Let $U_0\subset U,V_0\subset V$ be the spans of the contracted columns. On $U$ the quotient kernel is
+\[
+            U\cap(U_0+V_0)=U_0+(E\cap V_0).
+\]
+With no $B$ survivor this is just the factor minor obtained by contracting the $A$ columns in question and either contracting or deleting its marker. With one $B$ survivor its image must be nonzero and spanned by the surviving $A$ columns since there are no loops or coloops. Its original column therefore lies in $E+V_0$ and is represented up to a nonzero scalar by the marker in the quotient. In this case $E\cap V_0=0$. This again gives a factor minor.
+
+Each factor occurs as a minor of the 2-sum by the marker construction. Hence avoidance is equivalent to avoidance on all pieces. We will show in Theorem~\ref{marked} that the only 3-connected pieces avoiding both are uniform matroids and whirls.
+
+\section{Why the other matroids retain every basis}\label{positive}
+
+Use the closure order \cite[Section 17, before Lemma 17.3]{Postnikov}. A nonnegative plane is in $\overline S_M$ precisely when its nonzero coordinates are indexed by bases of $M$. In particular, every variation in its own cell is allowed within $\overline S_M$.
+
+\subsection{A short proof for uniform matroids}
+
+The following version of the compound argument of \cite[Theorem 2]{Boundary} uses power iteration directly on decomposable vectors. In ranks zero and $n$ the result is immediate.
+
+\begin{lemma} % Lemma 3.1, PDF page 5
+\label{uniform}
+For the uniform matroid every positive weighting gives a unique maximizing plane, with all coordinates strictly positive.
+\end{lemma}
+\begin{proof}
+Let $r=k$ in even rank. In odd rank adjoin one new first label $*$ with $s_*=1$ and put $r=k+1$. For $|I|=k$ write $\widehat I=I$ or $\{*\}\cup I$ respectively. Define
+\[
+ A_{ij}=s_i s_j\sgn(j-i),\qquad T_{IJ}=\det A_{\widehat I,\widehat J}.
+\]
+For any unit simple vector $p$,
+\begin{equation}\label{rayleigh}
+                  L_s(p)^2=p^{\mathsf T}T p .
+\end{equation}
+Indeed take the rows of a matrix $X$ to be an orthonormal frame for $p$, adjoining the first coordinate vector as an extra first row in odd rank. The Pfaffian of every even principal submatrix of the unweighted sign matrix is one, by expansion along the first row. Hence the Pfaffian of $XAX^{\mathsf T}$ is $L_s(p)$ by multilinearity and alternation in the rows. Its square is the determinant, giving \eqref{rayleigh} by Cauchy--Binet.
+
+Every minor of even order $r$ of the sign matrix is nonnegative. For disjoint row and column sets the rows consist of negatives followed by positives. A nonzero determinant requires distinct counts of initial negatives, and the two counts $0,r$ cannot both occur. Thus only $0,\ldots,r-1$ or $1,\ldots,r$ can occur, giving $2^{r-1}$ by row subtraction. For common indices perturb each tied column slightly left or right independently. The unperturbed determinant is the average by multilinearity. When only one row label differs from the column set, one tie resolution strictly interlaces the sets. Indeed with the exceptional row label first among the two exceptional labels, move the intervening tied columns left and the others right. Transpose if the exceptional labels occur in the opposite order.
+
+Consequently $T$ is symmetric, nonnegative, positive on the diagonal and positive on the edges of the connected graph of single exchanges. Its Perron eigenvalue is simple and normalized powers applied to a coordinate vector converge in direction to the strictly positive eigenvector. Each iterate is simple. In even rank $T$ is an exterior power. In odd rank first wedge with $e_*$, apply the exterior power of $A$, then contract with $e_*$. A contraction by one covector takes a simple vector to a simple vector or zero, as seen in a basis adapted to its kernel. The iterates are nonzero by the diagonal. Thus the Perron direction is also simple, and \eqref{rayleigh} gives the assertion.
+\end{proof}
+
+\subsection{Matchings in a whirl}
+Label the bipartite cycle of the whirl by the $2r$ positive parameters of \eqref{cycle}, one on each incidence. An exchange of spokes for rims gives a determinant of the corresponding submatrix. It is zero unless the removed spokes and inserted rims can be perfectly matched to each other.
+
+For a proper induced subgraph of the cycle there is at most one such matching, since two would differ along a cycle. The corresponding ordered minor is its weight, the product of its edge parameters. Indeed the rim takes the slot of its adjacent removed spoke, preserving cyclic order, and the wrapping sign exactly cancels the ordering sign. The all-rim minor is
+\[
+                           \prod_i x_i+\prod_i y_i .
+\]
+Both summands have positive sign. This description holds for every choice of positive parameters. To see that the support is the whirl directly, a proper selection of rim edges is a forest of paths, including isolated vertices. A basis of the wheel using these edges retains one spoke per path component. Exactly then each rim edge can be matched to a distinct removed spoke, by rooting the path at the retained spoke. The full rim is the extra basis of the whirl.
+
+Thus the unnormalized wedge consists of the weights of all matchings, including $1$ for the empty matching, with the two perfect matchings merged by addition. This also shows directly that the whirl is self-dual under exchanging the two color classes of the cycle.
+
+\subsection{Why the spoke pivot survives}
+
+A maximizer cannot acquire a new loop or coloop, for any positroid. Here is a short proof. Split a unit wedge from the cell into the sectors avoiding and using one ordinary label that is neither loop nor coloop. Rescale that column. Both sector norms can take any positive values on the quarter unit circle while their normalized directions stay fixed. Along a sequence approaching a boundary point pass to limits of both unit directions, using compactness. Every mixture on the same quarter circle is feasible in the closure. Both limiting heights are strictly positive, so optimizing the mixture uses both sectors. This rules out an endpoint at any maximum.
+
+\begin{lemma} % Lemma 3.2, PDF page 6
+\label{pivot}
+At every maximizing plane of a whirl the spoke minor is positive.
+\end{lemma}
+\begin{proof}
+Approach the maximizer by positive parameters. Write $\Lambda$ for the norm of the unnormalized wedge in the spoke chart. Every matching has weight at most $\Lambda$. By the preceding observation each spoke occurs in a surviving basis and each rim is omitted by some surviving basis. There are finitely many labels. Thus for a fixed $c>0$ near the limit each vertex is unmatched in some matching of weight at least $c\Lambda$. Indeed the corresponding normalized minor stays bounded below, and has at most two summands.
+
+Take an edge $uv$, with $u$ a spoke and $v$ a rim. Choose matchings $D_1,D_2$ of weight at least $c\Lambda$ missing $u,v$ respectively. We can redistribute their edges so one matching misses both vertices, preserving the product of the weights. If neither already does, $u,v$ are endpoints of alternating paths in the symmetric difference. They cannot lie on the same path. Its two end edges would have different colors, forcing even length, whereas $u,v$ belong to opposite bipartite classes. Interchange the colors on the path through $v$. This leaves $u$ unmatched in the first matching and frees $v$ there as well.
+
+The matching missing both has weight at least $c^2 \Lambda$, since the other has weight at most $\Lambda$. Adding the edge $uv$ now bounds its parameter by $c^{-2}$. This holds for every edge. Consequently $\Lambda$ stays bounded, and the normalized spoke minor $1/\Lambda$ cannot vanish.
+\end{proof}
+
+\begin{center}
+[drawing: see the PDF]
+\end{center}
+{\small Only the two alternating paths are shown. Switching the short path frees both endpoints for the teal matching.}
+
+\subsection{Opening a zero edge}
+
+By Lemma~\ref{pivot} all parameters have nonnegative finite limits at a maximum, since they are ratios of single-exchange minors to the spoke minor. If an edge is zero, the remaining graph has at most one perfect matching. Each surviving minor has just one term. Let $\mathcal H$ be the surviving bases. By Cauchy--Schwarz,
+\[
+                         L_s(p)^2\le\sum_{I\in\mathcal H}s_I^2 .
+\]
+Equality is attainable with the given zeros. On every remaining edge joining $A_i$ to $B_j$ set its parameter equal to $s_{B_j}/s_{A_i}$. The matching products are then exactly $s_I/s_A$, where $A$ is the set of all spokes. These parameters are in the closure by taking limits from positive ones.
+
+At a global maximum equality is necessary, so all those coordinates are proportional to $s_I$. Increase one zero edge from zero, initially holding the others fixed. The derivative of the normalized height is strictly positive. Indeed, the contributions of the old support to the derivative cancel by unit normalization, every newly opening coordinate has nonnegative derivative, and the corresponding single-exchange minor opens at positive speed. This contradicts maximality. All edges are therefore positive, proving interior attainment for all whirls.
+
+\subsection{Direct sums and 2-sums}
+
+For a disconnected positroid take its noncrossing components \cite[Theorem 7.6]{ARW}, removing an interval component at a time. Supported planes are direct sums because the ranks of the parts add to the full rank. Nonnegative unit wedges then factor, and their squared heights multiply. Every exact-support product lies in the cell, and compactness gives the closure statement. Hence the assertion on every maximizer passes from the factors to the product, and a failure of existence passes up from any factor.
+
+By \cite[Theorems 2.7--2.8]{Quail}, a connected positroid that is not 3-connected can be split across a noncrossing 2-sum. For the cut write the ordinary labels as consecutive blocks $A,B$ and put the common marker $e$ last on the first side and first on the second. Equivalently the marker in each factor may be obtained by contracting and deleting the opposite block down to one representative, so the induced orders work. Write $r_i$ for the factor ranks. A basis is of one of the two types
+\[
+                     D_A\sqcup C_B,\qquad C_A\sqcup D_B ,
+\]
+where $D_i$ avoids $e$ and $C_i$ denotes a basis using $e$ with $e$ removed. The marker is neither a loop nor a coloop.
+
+\subsection{A flag calculation without smoothness assumptions}
+
+On each side take nonnegative simple unit vectors $d'_i,c'_i$ of degrees $r_i,r_i-1$, with supports contained in the respective lists $D_i,C_i$. Require that the smaller plane lie in the larger. Use unit scalar $1$ in degree zero. These compact flag spaces are nonempty by projecting a factor realization away from $e$ and intersecting its row plane with the coordinate hyperplane of $e$. Put
+\[
+           a_i=L_s(d'_i)^2,\qquad b_i=L_s(c'_i)^2 ,
+\]
+using only the ordinary labels on the side. Both are strictly positive, even on the boundary of the flag space.
+
+With marker squared weight $t$, the factor optimum is
+\[
+                         \max_{\rm flags}(a_i+t b_i).
+\]
+For instance a factor wedge on the first side is $\alpha d'_A+\beta c'_A\wedge e$ for $\alpha,\beta\ge0$, $\alpha^2+\beta^2=1$. Here $e$ denotes the marker coordinate vector. Put the marker first on side $B$. These wedges are simple by nesting and feasible by the positroid closure order \cite[Section 17]{Postnikov}. Conversely every exact factor has this form, hence so does every limit by compactness. Optimizing the two coefficients gives the formula and uses both sectors.
+
+For the 2-sum the corresponding formula is
+\begin{equation}
+                  V_M(d)=\max_{\rm flags}(a_A b_B+b_A a_B).       \label{flags}
+\end{equation}
+Indeed the wedges are
+\[
+                 \alpha\, d'_A\wedge c'_B+\beta\, c'_A\wedge d'_B .
+\]
+Nesting gives simplicity by factoring out the two smaller wedges. Conversely an exact sum plane has projection ranks $r_A,r_B$ and dimension $r_A+r_B-1$. Choose orthonormal groups of $r_A-1,r_B-1$ vectors on the respective sides and a single mixed vector between them. Expansion gives the two products. Each product has nonnegative coordinates, so its two factors can be taken nonnegative. Their supports follow from the two basis lists. Compactness and the closure order again give the equality of feasible sets.
+
+At an optimal pair the first flag maximizes its factor problem with $t=a_B/b_B>0$, and the second with $t=a_A/b_A>0$. If every factor optimum is interior for every marker weighting, each flag therefore has both supports full. The optimized sum coefficients are both positive, proving the desired propagation.
+
+\subsection{Propagation of an open set of failure}
+
+\begin{proposition} % Proposition 3.3, PDF page 9
+\label{bad}
+If a factor has a nonempty open set of positive squared weights with no interior maximum, so does the sum.
+\end{proposition}
+\begin{proof}
+Suppose the first factor fails throughout a neighborhood of $(d_A^0,t_0)$ with $t_0>0$. In the second factor choose bases $J+e,J+f$ by exchange. Assign squared weights $R$ on $J$, $t_0$ on $f$ and $1/R$ elsewhere in the second block. As $R\to\infty$,
+\[
+ \frac{a_B}{R^{|J|}}=t_0(d'_{B,J+f})^2+o(1),\qquad
+ \frac{b_B}{R^{|J|}}=(c'_{B,J})^2+o(1).
+\]
+The errors are uniform over flags, since the other coefficients after scaling tend to zero. The two leading terms attain $t_0$ and $1$ simultaneously on the nested coordinate flag.
+
+At $d_A=d_A^0$ both $a_A,b_A$ are uniformly bounded above and bounded away from zero. Thus comparison against that coordinate flag in \eqref{flags}, leaving the first flag fixed, forces both displayed expressions at any optimum to tend to their respective upper bounds. Consequently $a_B/b_B\to t_0$ uniformly over optimal pairs. For $R$ sufficiently large every induced first-factor problem lies in its bad open set. This remains true in a neighborhood of the chosen sum weights by compactness, continuity of the positive ratio and closedness of the maximizing graph. An interior optimum in the sum would yield full factor supports, a contradiction.
+\end{proof}
+
+Thus all uniform factors and whirls have the interior property for all their maximizers. Repeatedly forming sums preserves that quantifier. Proposition~\ref{bad} gives the reverse propagation of an open set of failure from a factor. A general minor need not be a factor in such a decomposition.
+
+\section{The two strict boundary maxima}\label{limits}
+
+We need two six-label computations and a way of passing to larger ground sets. Throughout, $d_i=s_i^2$ denotes a squared weight. A zero weight will be used only in a limit.
+
+\begin{proposition}[Six-label certificates] % Proposition 4.1, PDF page 9
+\label{witness}
+Take $P_6$ at $a=5$ or $Q_6$ at $a=3$ and $d=(1,1,a,a,a,1)$. In each case there is a unique maximizing unit vector $p^0$ on the closure. It loses exactly $015$. On all normalized simple variations preserving the prescribed zero entries to first order it satisfies
+\begin{equation}\label{der}
+ \mathrm d L_s=-\gamma\,\mathrm dp_{015},\qquad
+ \begin{cases}
+ .21190<\gamma<.21192 & (P_6),\\
+ .19<\gamma<.21 & (Q_6).
+ \end{cases}
+\end{equation}
+On the face with $015$ also zero its Hessian is negative definite in local coordinates on the face.
+\end{proposition}
+
+Appendix~\ref{cores} proves the proposition by solving all face equations and comparing with every competing plane. The multiplier in \eqref{der} has a sign. Near either example the other prescribed bases stay positive, and a small opening of $015$ costs height to first order. This is stronger than uniqueness of the optimum.
+
+\subsection{Concentration on a restriction}
+
+Let $N$ be rank three and let $\core$ be a six-label restriction of one of the two types, called the core. Use $d^0$ for the squared weights of Proposition~\ref{witness} on $\core$ and zero elsewhere. Embed $p^0$ by adding zero columns. It is feasible, meaning in $\overline S_N$, by the closure order.
+
+\begin{lemma} % Lemma 4.2, PDF page 10
+\label{concentration}
+As $\sum |d_i-d_i^0|\to0$, every maximizing unit vector on $\overline S_N$ tends in norm to $p^0$, allowing $N$ and its size to vary. In a fixed chart on $135$ the extra columns tend to zero in Frobenius norm.
+\end{lemma}
+\begin{proof}
+The vectors $s$ and $s^0$ have bounded norm, and $\norm{s-s^0}^2\le\sum|d_i-d_i^0|$. Telescoping the difference of their third tensor powers and restricting to increasing triples gives a coefficient difference of norm $o(1)$. Orthogonal projection of a unit wedge onto the core triples is simple or zero, of norm at most one. Its normalization when nonzero is feasible on the core. For any maximizing $p$, comparison with $p^0$ gives
+\[
+ L_{s^0}(p^0)-o(1)\ \le\ L_{s^0}(p)\ \le\
+                  \norm{p|_{\core}}\,L_{s^0}(p^0).
+\]
+Thus $\norm{p|_{\core}}\to1$ and, by compactness in the six-label space and uniqueness, $p|_\core\to p^0|_\core$. The remaining squared mass tends to zero. Entries of the nonpivot columns in a chart with pivot $135$ are signed ratios of minors to the pivot minor, up to a fixed row transformation. This proves the final assertion.
+\end{proof}
+
+\subsection{Parallel copies}
+Suppose a rank-three positroid contains $P_6,Q_6$ or $\WW^3$ as a restriction. None of the three is covered by two rank-two sets. In fact such a cover would require two disjoint three-point lines. This observation ensures that the parallel classes of this positroid after removal of loops are consecutive even before simplification.
+
+To see consecutiveness, quotient by a parallel direction. At least three directions remain in the quotient, by the two-set observation. For two members of the same class, one intervening arc contains two columns independent in the quotient. Completing with these two columns shows that the members are positive multiples of each other. An independent pair across the two arcs would instead force a negative multiplier. Thus the other arc contains only members of the class, and the class is consecutive.
+
+Collapse each such class $J$ into a single column with squared weight $\sum_{i\in J}d_i$. To justify the reduction, take the isometry mapping each new coordinate vector to the normalized vector of the $\sqrt{d_i}$ on its class. Projection by its exterior adjoint preserves the linear height and cannot increase the norm. No basis uses a class twice. The projection respects signs and nonbases, and the reverse isometry respects the cell and limits. For a block across the cut, cyclically rotate first, which preserves ordered signs in rank three. Equality for a maximizing plane forces it into the lifted subspace. Thus all maximizers correspond, including their interior or boundary status. Loops contribute no terms. Every positive collapsed weighting can be obtained from positive individual weights.
+
+For integer squared weights, this construction interprets the weighted problem as ordinary participation on consecutive parallel blocks of the indicated sizes. For example, the $Q_6$ witness on twelve labels loses one of its 118 bases. Its supremum on the open cell is attained only on the closure boundary.
+
+\section{Rank three and the third side}\label{three}
+
+\subsection{Disjoint lines}
+
+Suppose $N$ has rank three, has a $P_6$ restriction and has no $Q_6$ restriction. Reduce to its simplification by Section~\ref{limits}. Its lines are pairwise disjoint by Lemma~\ref{lines} and the covering argument following that lemma. Choose the six labels of a $P_6$ restriction and use the squared weights $d^0$ of Section~\ref{limits}.
+
+Write $Y$ for a matrix representing a plane, with columns $Y_i$. If interior maximizers existed for a sequence of positive weights tending to $d^0$, we could move column $1$ by $Y_1\mapsto Y_1+\tau Y_3$ at each. This preserves its only line and hence all prescribed zeros. Each step is feasible for sufficiently small $\tau$ of either sign. On the unnormalized wedge the velocity is the signed partial permutation replacing $1$ by $3$ in the indicated minors. Its operator norm is at most one. Normalizing subtracts its radial component, so by Lemma~\ref{concentration} the limiting derivative of the height is $-\gamma p^0_{035}<0$. At each interior maximum it must vanish. This gives an open set of failure, which lifts to the original labels by the parallel reduction. In fact the argument is uniform in the number of labels.
+
+\subsection{Two meeting lines}
+
+For a restriction $Q_6$ we need the exact limiting support at small positive outside weights, since an additional parallelism can affect a later contraction. The following statement includes all maximizers.
+
+\begin{theorem}[The triangular boundary] % Theorem 5.1, PDF page 11
+\label{trianglemain}
+Suppose $N$ is a rank-three positroid with the indicated $Q_6$ restriction. For positive squared weights with $\sum_i|d_i-d_i^0|<\varepsilon$, where $\varepsilon>0$ is independent of $N$ and its size, the closure has a unique maximizer. It loses $015$ and keeps the other $17$ allowed core bases. Denote its support by $T$. Use the following rule to find $T$.
+
+First omit loops and keep one representative per parallel class, including all six chosen labels. On this simplification call a maximal rank-two flat containing at least three points a \emph{line}. Let $F,G$ be the lines through $123,345$, respectively. Arcs below run forward in the cyclic order.
+\begin{enumerate}
+\item Put $1,3,5$ at three corners. Place each label strictly between $1,3$ or $3,5$ on the corresponding open side, in strict order.
+\item On the remaining arc from $5$ to $1$, put all labels of $G$ at $5$ and all labels of $F$ at $1$. Place every other label on the open side $51$ in strict order. In particular $0$ is on this open side.
+\item Restore the original parallel classes and loops. The bases of $T$ are the triples of distinct nonzero directions not all on one side.
+\end{enumerate}
+No length or spacing is specified. The proof gives the maximum on this support locally by stationarity. It also excludes competitors on all other supports globally.
+\end{theorem}
+
+\begin{center}
+[drawing: see the PDF]
+\end{center}
+{\small Schematic affine section. Coincidences forced at vertices and parallel copies are suppressed. The number and positions of the additional labels are arbitrary.}
+
+The two line intervals $F,G$ meet at $3$. Every other line is contained in $[5,1]$, since it cannot contain an internal member of either interval or meet one in two points. Hence the rule respects the original incidences, even when a point in $[5,1]$ belongs to $F$ or $G$. Conversely placing the columns in the indicated positions gives a realization of that support. The proof in Appendix~\ref{triangle} first forces the third collinearity by a two-sided variation, then checks that no further coincidence occurs.
+
+Any rank-three minor of a rank-three matroid is a restriction, since contracting a nonloop lowers rank. The disjoint-line argument and Theorem~\ref{trianglemain} therefore give necessity for rank three. Positive duality gives corank three as well.
+
+\section{A lost basis through the contracted label}\label{four}
+
+\subsection{Work on the support that actually occurs}
+
+We argue by contradiction for Theorem~\ref{lift}. Here the old labels, weights and cell refer to $N=M/e$. The six representatives and $a$ will be chosen below from $N$ alone. Suppose there is a sequence $\delta\downarrow0$ for which the stated conclusion fails. For each \emph{fixed} member of this sequence there are counterexamples with old weights tending to $d^\delta$ and $d_e\to\infty$. Indeed we may try neighborhoods of radius $1/j$ and lower bounds $j$. Take a maximizing plane in each counterexample retaining every basis through $e$. Pass to a subsequence with fixed position of $e$, fixed $M$, and fixed actual matroid $K$ of these planes. There are finitely many possibilities. Then
+\begin{equation}\label{actual}
+  \BB(K)\subseteq\BB(M),\qquad
+  \BB(K/e)=\{I:I\cup\{e\}\in\BB(K)\}=\BB(N).
+\end{equation}
+In particular $e$ is a nonloop of $K$. A maximizing plane for $M$ belonging to $S_K$ is maximal over $\overline S_K\subseteq\overline S_M$. Every two-sided variation in $S_K$ must have zero height derivative. This is the only stationarity used. A basis avoiding $e$ can disappear without affecting \eqref{actual}.
+
+\subsection{The possible fourth rows}
+
+Cut the cyclic order with $e$ first, using the usual sign correction on wrapped columns. In a pivot chart with $e$ and three old labels as basis, use the matrix
+\begin{equation}
+                 \begin{pmatrix}1&z\\0&Y\end{pmatrix}.             \label{chart}
+\end{equation}
+The ordered minors containing $e$ are the ordered minors of the three-row matrix $Y$. At an exact point of $S_K$ these give exact support $N$. The row $z$ need not be zero on the three old pivots. Such a normalization can always be imposed by subtracting a row combination of $Y$.
+
+An interval $J$ of old labels in this linear order is \emph{constrained} when $e$ does not lie in its span in $K$. Then $\rk_K J=\rk_N J$. For fixed exact $Y$, the rank conditions on the fourth row reduce to
+\begin{equation}
+                     z_J\in\row Y_J
+                 \quad\text{on constrained intervals }J .        \label{row}
+\end{equation}
+Indeed, intervals through $e$ have rank one plus the corresponding rank in the contraction. Other intervals can add at most one to the rank in the contraction. Thus \eqref{row} preserves all required interval rank upper bounds. This suffices to keep every nonbasis zero by the interval description of positroids \cite[Propositions 5.5--5.6]{ARW}. At a point with exact support $K$, all bases of $K$ stay positive for sufficiently small variations preserving these conditions.
+
+Keep only maximal constrained intervals, ordered by increasing left endpoints $J_1,\ldots,J_m$. The right endpoints also increase. The part of $J_t$ already covered is precisely $O_t=J_t\cap J_{t-1}$, for $t>1$. It may be empty.
+
+\begin{lemma} % Lemma 6.1, PDF page 13
+\label{overlap}
+For each overlap $\rk_N O_t\le2$.
+\end{lemma}
+\begin{proof}
+If the rank were three, the two rows representing $z$ as a combination of $Y$ on the two intervals would have to coincide. Their union would have rank three in both $K$ and $N$ and hence be constrained. This contradicts maximality.
+\end{proof}
+
+\begin{center}
+[drawing: see the PDF]
+\end{center}
+
+\subsection{Gluing local velocities}
+
+Consider a sequence of exact points of \eqref{chart} for which $Y\to Y^*$ in a pivot chart and $z\to0$. At each point suppose $Y$ has a two-sided variation in the exact old cell, with bounded velocity $\dot Y$. We work with the fixed finite ground set. Bounds on first derivatives need not be uniform in the weights ultimately assigned to the old labels.
+
+\begin{lemma} % Lemma 6.2, PDF page 13
+\label{glue}
+Write $z_{J_t}=\ell_tY_{J_t}$ for row covectors $\ell_t$. Suppose for each $t$ we have chosen a local row velocity $g_t=o(1)$ satisfying
+\begin{equation}
+             g_t-\ell_t\dot Y_{J_t}\in\row Y_{J_t}.              \label{local}
+\end{equation}
+On overlaps where $\rk Y^*_{O_t}<\rk_N O_t$, suppose the two local velocities agree exactly. Then the old variation lifts to the exact cell of $K$ with $\dot z=o(1)$.
+\end{lemma}
+\begin{proof}
+On any overlap, $g_{t-1}-g_t$ restricted there belongs to $\row Y_{O_t}$. To see this, $(\ell_{t-1}-\ell_t)Y_{O_t}=0$. The rank stays constant along the old variation, so a left null covector at time zero extends smoothly in the left kernel. Differentiating its identity puts $(\ell_{t-1}-\ell_t)\dot Y_{O_t}$ in the row space. This gives the assertion by \eqref{local}. It also proves that \eqref{local} is independent of the choice of $\ell_t$.
+
+When the overlap rank persists at the limit, solve
+\[
+                   b_tY_{O_t}=(g_{t-1}-g_t)|_{O_t}
+\]
+with $b_t=o(1)$, using a fixed independent set of rows and columns at the limit. On rank-dropping or empty overlaps take $b_t=0$. Put $a_1=0$, $a_t=a_{t-1}+b_t$. Now $g_t+a_tY_{J_t}$ agree on intersections, since agreement with the preceding interval suffices. They give one row $\dot z=o(1)$ satisfying \eqref{local}, with zero velocity on any uncovered labels.
+
+To see that these derivatives are realized, the spaces in \eqref{row} form a smooth bundle along the old curve near each point. In fact the allowed row dimension is
+\[
+ n_{\rm uncov}+\sum_t\rk_N J_t-\sum_{t>1}\rk_N O_t .
+\]
+
+Here $n_{\rm uncov}$ counts uncovered old labels. These are precisely labels parallel to $e$ in $K$, since membership in any constrained interval implies the singleton is itself constrained. Each new local row need only extend the values on its overlap. Those values are in the overlap row space, and restriction from the new row space onto that space is surjective. This proves the count. Write the local conditions using smooth frames for the right kernels of $Y_{J_t}$. The resulting linear system for $z$ has constant rank by the count. Its differentiated equations are exactly \eqref{local} for the assembled row, by differentiating $Y_{J_t}$ times the kernel frame. A smooth local frame for the solution space therefore realizes the prescribed first derivative, by varying the frame coefficients to add any homogeneous velocity. All required signs persist for a small two-sided step. The radius of this step can depend on the point.
+\end{proof}
+
+Two useful choices of $g_t$ are as follows.
+\begin{itemize}
+\item If the interval rank persists at the limit then take a representative $\ell_t=o(1)$ and set $g_t=\ell_t\dot Y_{J_t}$.
+\item If $\dot Y_{J_t}=H_tY_{J_t}$ for any matrix $H_t$, the row space is stationary to first order. Take $g_t=0$, or any $o(1)$ row in $\row Y_{J_t}$. There is no bound required on $H_t$.
+\end{itemize}
+
+\subsection{Two limits in a prescribed order}
+
+On the simplification of $N$ choose one representative per direction, including the six labels selected in the next three cases. Apply the motions there to all copies with their exact proportionalities, leaving old loops fixed. The parallel classes are consecutive cyclically by Section~\ref{limits}. In the linear order cut at $e$ the two ends can contain different copies of one direction. An interval containing a direction need only contain one copy. A row entry $z_j$ need not be proportional across a parallel class of $N$.
+
+All old maximizing planes for $d^\delta$ tend to the embedded six-label optimum as $\delta\downarrow0$ by Lemma~\ref{concentration}. Use the chart with columns $1,3,5$ the coordinate vectors in that order, so the extra columns tend to zero. This pivot uses the positive determinant convention. Appendix~\ref{triangle} reverses the pivot order in the coordinate space and uses minus the determinant. For fixed $\delta>0$ every original nonloop is still nonzero at any old maximum, by the sector rescaling in Section~\ref{positive}. This distinction matters for copies used as interval endpoints.
+
+For the sequence with this $\delta$ fixed, divide the height by $s_e$. Only terms through $e$ remain at the limit. Their unit-wedge projection is the contraction by the coordinate covector at $e$ and has norm at most one. A nonzero projection normalizes to a point of $\overline S_N$ by \eqref{actual}. Conversely adjoining a separate coordinate axis at $e$ to any such old plane is feasible even in $\overline S_K$. Comparison at the limiting weights forces the projection to have norm one, with equality only on such a direct sum. Compactness and uniform convergence allow us to pass to a subsequence tending to the $e$-axis plus an old maximizing plane $Y^*$ at $d^\delta$. In \eqref{chart} choose $z$ zero on the pivot $135$, so $z\to0$ and $Y\to Y^*$. The pivot is available for small $\delta$ uniformly over the old optima. During a variation the pivot need not stay fixed.
+
+In each case below we produce a two-sided motion of the exact old cell with bounded velocity lifting to $S_K$ by Lemma~\ref{glue}. For fixed $\delta$, pass to a further subsequence with converging old velocities. Smoothness of the normalized wedge in the chart and $\dot z=o(1)$ show that the derivative of the divided height tends to the old derivative on the limiting velocity. This derivative must therefore vanish. Only now let $\delta\downarrow0$. The motions on extra labels tend to zero, and on the six labels the limiting derivative of $p_{015}$ is nonzero. No other term affects this last limit, since all off-core coefficients and off-core columns tend to zero. This contradicts \eqref{der}.
+
+\subsection{Disjoint lines}
+
+If there is no $Q_6$ restriction, the presence of $P_6$ forces the lines to be pairwise disjoint by Lemma~\ref{lines} and the covering argument in Section~\ref{structure}. Choose a line $F$ with three independent outsiders, using an existing $P_6$. Take $1$ its first point, $2$ its next and $3$ its last. Read the list of outsiders starting after $3$. Take its longest collinear final segment $H$, which includes at least the last two points. Use $5$ for its first and $0$ for its last point. There is an immediately preceding point $4$, and $450$ is independent. This gives a $P_6$. No other line meets $F$, and the only candidate triple of outsiders is independent.
+
+\begin{center}
+[drawing: see the PDF]
+\end{center}
+
+Use the two-sided shear $\dot Y_1=Y_3$, moving copies proportionally. It preserves the sole line through $1$ and is feasible for small times of either sign in the old cell. At the six-label limit it gives $\dot p_{015}=p^0_{035}>0$. All extra velocities tend to zero in the outer limit.
+
+For a maximal constrained interval $J$ not meeting direction $1$ choose $g=0$. If $J$ meets $1$ and is contained in $H\cup\{1\}$ after ignoring loops, the shear acts on $Y_J$ by an endomorphism of the column space. Indeed $1$ is independent of the span of $H$ in the exact old cell. Choose $g=0$ here too. Every remaining such $J$ either reaches $4$ through $H$, or reaches $2$. In the first case $450$ proves stability of rank three. In the second, $Y_3$ is a linear combination of $Y_1,Y_2$ with bounded coefficients, since the pair remains independent and the line $F$ is exact. Thus even if the full interval rank drops, $\ell_tY_3=o(1)$ by the corresponding entries of $z$. The copies used for this bound have nonzero limiting multipliers at fixed $\delta$. In both cases take $g=\ell_t\dot Y_J$.
+
+If an overlap contains direction $1$, its rank is stable. Either it uses only that direction and loops, or it contains the neighbor $0$ or $2$. Both pairs $01,12$ retain rank two, which suffices by Lemma~\ref{overlap}. On other overlaps the local velocities are zero. Lemma~\ref{glue} gives the lift.
+
+\subsection{Two meeting lines with independent outer arc}
+
+Suppose there is a $Q_6$ restriction. Take the two intersecting lines $F,G$ that it determines. They have at least one outsider. Read $F$ ending at $3$ and $G$ starting there, with $1$ the first point of $F$ and $5$ the last point of $G$. Let $2$ follow $1$ immediately and $4$ precede $5$ immediately. Consider the remaining closed arc $I=[5,1]$.
+
+If $I$ has rank three choose $0$ in it with $015$ independent. This gives a $Q_6$ restriction by the interval property of lines. For fixed sufficiently small $\delta$, the unique maximum on $N$ has the triangular support in Theorem~\ref{trianglemain}. No two distinct directions coincide there, because the labels $1,5$ are the outer endpoints of $F,G$. The labels internal to $I$ lie in strict order on the open side $51$. In particular every overlap rank persists by Lemma~\ref{overlap}.
+
+\begin{center}
+[drawing: see the PDF]
+\end{center}
+
+In the old pivot chart, along the exact sequence, write for $i$ internal to $I$
+\[
+                       Y_i=a_iY_5+b_iY_1-c_iY_3 .
+\]
+Here $a_i,b_i\ge0$, $c_i\ge0$ by the cyclic minors using the three pivot directions, and $a_0,b_0,c_0>0$. Use
+\[
+       \dot Y_i=(c_i/c_0)Y_3\quad(i\in I),\qquad
+       \dot Y_i=0\quad(i\notin I).
+\]
+
+The formula gives zero at both endpoints. This is a common linear motion on $I$ fixing $Y_5,Y_1$. Every old line besides $F,G$ is confined to $I$ since no interior member of either line can lie on another. Thus all prescribed incidences persist for small times. The velocity is bounded even though $c_0$ tends to zero. In fact the nonnegative ordered triples $i,0,1$ for $5<i<0$ and $5,0,i$ for $0<i<1$, with inequalities in the order along the arc, give
+\[
+         \frac{c_i}{c_0}\le\frac{a_i}{a_0}\quad(5<i<0),
+         \qquad
+         \frac{c_i}{c_0}\le\frac{b_i}{b_0}\quad(0<i<1).
+\]
+These bounds also apply to copies in their corresponding positions, with equality for copies of $0$. The denominators $a_0,b_0$ have strictly positive limits even in the outer limit by the surviving six-label minors. The extra velocities therefore tend to zero there. On the six labels only $0$ moves and $\dot Y_0=Y_3$, giving $\dot p_{015}=-p^0_{135}\ne0$ at the limit.
+
+A constrained interval lying in $I$ admits $g=0$ since the motion there is linear. An interval avoiding all moving directions also admits $g=0$. Any other interval reaches from an internal point of $I$ through $1$ to $2$ or through $5$ to $4$, with copies interpreted as above. Its rank stays three by the strict triangle at fixed $\delta$. Use the bounded local representative there. This proves the required lift.
+
+\subsection{A triangle with an extra point on a side}
+
+The remaining possibility is that the whole arc from $5$ to $1$ lies on a line. The old configuration is then a triangle with at least one internal point on every side. It has more than six distinct points because it contains $Q_6$. By rotating the choice of sides, take a side $F$ with at least two internal points. Write its first vertex as $u$, its first two internal points as $1,2$ and its last vertex as $3$. The next side $G$ ends at $5$. Take $4$ immediately before $5$ and take any internal point $0$ of the last side $H$ from $5$ to $u$. These six chosen points have exactly the two forbidden triples of $Q_6$. The only lines are the three sides, since an interval line passing through a vertex and its neighbor is already their side.
+
+For fixed sufficiently small $\delta$, Theorem~\ref{trianglemain} places $u$ at direction $1$ in the limiting maximum. This is the only new parallelism between old directions. Indeed the part of $F$ before $1$ comprises just $u$, and the chosen $5$ is the outer endpoint of $G$. This time one must check agreement even on an overlap whose rank falls.
+
+\begin{center}
+[drawing: see the PDF]
+\end{center}
+{\small The point $u$ belongs to the ambient matroid but lies outside the six chosen labels. Keeping its squared weight small and positive makes the distinction between $u$ and $1$ essential for the lift.}
+
+Use $\dot Y_1=Y_3$ again, moving its copies proportionally and fixing every other column. It preserves $F$, and direction $1$ is internal to $F$. This motion gives the nonzero derivative in the disjoint-line case. Consider maximal constrained intervals meeting direction $1$.
+\begin{itemize}
+\item If $J$ lies in $H\cup\{1\}$ up to loops, the velocity is linear on $J$, since $1$ is independent of $H$ at each exact point. Any row supported on the copies of $1$ there and proportional to their multipliers belongs to $\row Y_J$.
+\item Otherwise $J$ either reaches $2$ or contains $4,5$ and the whole intervening side to $u$. In the first case use $1,2$ to express $Y_3$ with bounded coefficients as in the disjoint-line case. In the second case use the surviving triple $450$. Thus $q_t=\ell_tY_3=o(1)$ and the choice $g_t=\ell_t\dot Y_{J_t}$ is available.
+\end{itemize}
+
+\paragraph{Agreement when the cut splits a class.}
+By Lemma~\ref{overlap} an overlap losing rank must contain both $u$ and $1$ and no other nonloop direction, since this is the only new parallelism. Connect consecutive intervals precisely across such overlaps. Work separately on each connected run, including isolated intervals. On a connecting overlap choose \emph{actual shared labels} $a,b$ representing $u,1$. At each exact point
+\[
+          (\ell_t-\ell_{t-1})Y_a=z_a-z_a=0,\qquad
+          (\ell_t-\ell_{t-1})Y_b=z_b-z_b=0 .
+\]
+Their span is the plane of $F$. Hence $(\ell_t-\ell_{t-1})Y_3=0$. This equality propagates along a run, even when successive pairs of shared labels differ.
+
+On a run with a second-type interval take $q$ equal to that interval's $\ell_tY_3=o(1)$. All second-type intervals on the run give the same value. Otherwise take $q=0$. On first-type intervals set $g_t$ equal to $q$ times the multiplier on each copy of $1$, zero elsewhere. This lies in the row space as shown above. On second-type intervals use $\ell_t\dot Y_{J_t}$, and on intervals missing $1$ take zero. The local velocities tend to zero at fixed $\delta$ and agree on every dropping overlap. Lemma~\ref{glue} supplies the lift between runs. This completes the proof of Theorem~\ref{lift}.
+
+\begin{remark}[A shorter check for maximal intervals] % Remark 6.3, PDF page 17
+\label{maximal}
+In this last case one can also see directly that no overlap of two \emph{maximal} constrained intervals drops rank. Suppose such an overlap contains only copies of $u,1$ and loops, including both directions. It meets the adjacent blocks in that order, since the reverse arc would pass through other directions. The first label of the second interval beyond the first is a loop of $N$, another copy of $1$, or a copy of $2$. Indeed these are the next possible labels, and if the cut intervenes the second interval cannot extend that far. Its $Y$-column lies in the span of the overlap in all cases. In the second interval the row is a linear functional of $Y$, hence the same span relation holds in the full matrix, even for a loop. The first interval could then be extended while staying constrained. The run argument above also works without exploiting this maximality observation.
+\end{remark}
+
+\section{An exchange before taking the minor}\label{conclusion}
+
+\subsection{What the rank-four argument already gives}
+
+Suppose $M$ has rank four and contains $P_6$ or $Q_6$ as a minor. It has a nonloop $e$ whose contraction keeps the desired restriction. Indeed, a sequence reducing the rank to three has just one rank-lowering step. Up to this step all removals are deletions, including contractions of loops. If the rank drops by deletion of a coloop in the current minor, contract it instead. Contraction of this label commutes with the earlier deletions, and all later operations can be taken as deletions. Apply Theorem~\ref{lift}.
+
+For corank four use positive duality, which complements the indices, replaces $d$ by $1/d$ componentwise and contributes a constant squared height factor $\prod_i d_i$. The two forbidden minors are self-dual up to relabeling. Together with Section~\ref{three}, this proves necessity of the exclusions in Theorem~\ref{main} whenever rank or corank is at most four.
+
+The sector statement does not determine the full support of the rank-four maximum, uniqueness, or a uniform rate for sending $d_e$ to infinity. The proof controls one new row by agreeing on successive overlaps. With several new rows, rank conditions can also involve their joint restrictions modulo the old rows.
+
+\subsection{An exchange that forces a loss in every rank}
+
+Suppose an independent set $C$ of size $k-3$ and a disjoint, cyclically ordered six-set $R$ give $(M/C)|_R=P_6$ or $Q_6$ with the indicated labeling. Put $D=E\setminus(C\cup R)$. For distinct $j,i\in R$ consider the condition
+\begin{equation}\label{freer}
+  A+i\in\BB(M)\ \Longrightarrow\ A+j\in\BB(M)
+  \quad (A\subseteq E\setminus\{i,j\},\ |A|=k-1).
+\end{equation}
+In matroid terminology $j$ is freer than $i$, allowing equivalence. Crucially, the test uses $M$ itself.
+
+\begin{proposition}[A single exchange] % Proposition 7.1, PDF page 18
+\label{exchange}
+If \eqref{freer} holds with $j\in\{0,1,5\}$ and $i\in\{2,3,4\}$, there is an open set of failure in $M$. More precisely, use the squared weights from Proposition~\ref{witness} on $R$, sufficiently large squared weights on $C$ and sufficiently small positive ones on $D$. Allow also a sufficiently small change on $R$. At each maximum $p$ there is an $A$ as in \eqref{freer} for which
+\[
+             p_{A+i}>0,\qquad p_{A+j}=0,\qquad A+j\in\BB(M).
+\]
+No ordering of the different weight limits is required.
+\end{proposition}
+
+\begin{proof}
+Divide the height by $\prod_{c\in C}s_c$. Its coefficients converge to zero except at $C\cup J$, $J\subset R$, $|J|=3$, where they converge to the six-label coefficients. The projection of a unit wedge onto this sector has norm at most one. After removing $C$ it is simple or zero, by pivoting on $C$ and restricting the other columns to $R$. The signs are those of positive contraction. Equivalently, to sort $C$ past $J$ one multiplies each retained column by a sign determined by $C$. Thus a nonzero projection normalizes to a point on the six-label closure. Conversely its unique winner embeds in $X=\overline S_M$ by making $C$ coloops and $D$ loops, using the same sign convention and support containment. Comparison forces every maximizing sequence to converge to that embedded winner as the coefficients tend to their limits.
+
+Apply the column motion $Y_j\mapsto Y_j+\tau Y_i$, normalizing the wedge. It preserves all forced zeros by \eqref{freer}. If the asserted $A$ did not exist, every additional zero would also be preserved, since the only changed raw coordinates are $A+j$ with velocities $\pm p_{A+i}$. Both signs of a sufficiently small step would therefore be feasible. The derivative of the rescaled height would vanish.
+
+The normalized velocity is a continuous function of the unit wedge, given by a signed partial permutation followed by subtraction of the radial component. At the limit it is just the same six-label motion up to sign. It respects the prescribed zeros of the minor by \eqref{freer} applied with $C$ included. Its $015$ derivative has magnitude $p^0_{015-j+i}>0$, since $015$ vanishes and its indicated exchange is a basis retained at the witness. Proposition~\ref{witness} gives a limiting height derivative of absolute value $\gamma p^0_{015-j+i}>0$. This contradiction proves the proposition, with uniform thresholds near the stated limit.
+\end{proof}
+
+The loss certified here can occur outside the six-label sector. The advantage over adding one label at a time is that the number of contracted and deleted elements is unrestricted.
+
+\subsection{Where to find the exchange}
+
+We say that a six-label minor has the \emph{specified exchange} if it has the form in Proposition~\ref{exchange} with $j=1$ and $i=2$ consecutive even in the original cyclic order. Reversal of the order and rotation are allowed. In particular the exchange condition is checked before any deletion or contraction.
+
+\begin{theorem}[An exchange on a six-label minor] % Theorem 7.2, PDF page 19
+\label{marked}
+Let $M$ be a 3-connected positroid. If $M$ is neither uniform nor a whirl, $M$ or its positive dual has a $P_6$ or $Q_6$ minor with the specified exchange.
+\end{theorem}
+
+Section~\ref{extract} proves the theorem. We first give its consequences.
+
+\begin{proof}[Proof of Theorem~\ref{main}]
+Each forbidden minor is 3-connected. By Section~\ref{structure}, if one occurs, it occurs in one piece of a direct-sum and 2-sum decomposition. This piece cannot be uniform or a whirl. Apply Theorem~\ref{marked} to the piece, using the new six labels supplied by that theorem. Proposition~\ref{exchange} gives an open set of failure, and positive duality transports this conclusion by reciprocating the weights if necessary. Direct products and Proposition~\ref{bad} give open failure in $M$.
+
+Conversely, if neither minor occurs, each 3-connected piece must be uniform or a whirl by Theorem~\ref{marked} and self-duality of the two minor types. The remaining pieces, circuits, cocircuits and singleton components, are uniform. Section~\ref{positive} proves that every maximizer is interior. This gives both versions of the interior property and the assertion about open failure.
+\end{proof}
+
+The distinction between the two arguments is useful. The exchange theorem finds a suitable minor inside a 3-connected piece. Theorem~\ref{lift} handles a prescribed rank-three contraction and locates a loss among the bases using its contracted label.
+
+\begin{corollary}[Existence of a bad weighting passes up through minors] % Corollary 7.3, PDF page 19
+\label{upwards}
+If a positroid minor has one positive weighting for which no maximum is interior, the original positroid has a nonempty open set of such weightings.
+\end{corollary}
+\begin{proof}
+The minor must itself contain one of the two obstructions. Use transitivity of the minor relation and Theorem~\ref{main}.
+\end{proof}
+The larger weighting here is free to change on every label. This does not assert that an arbitrary given bad weighting extends, or that any particular missing coordinate is inherited.
+
+\section{Selecting the six labels in a 3-connected positroid}\label{extract}
+
+For Theorem~\ref{marked} the main point is to keep two adjacent labels while reducing an interval to a line and its complement to three independent points off the line. We do the two reductions separately. If none of the interval ends gives the desired exchange, the ends alternate. A second choice inside a longer interval then forces all the shortest intervals to be triangles.
+
+\subsection{Noncoordinate facets}
+
+Let $M$ be 3-connected of rank $k$ on $E$, neither uniform nor a whirl. We may assume rank and corank at least three, by simplicity and cosimplicity. Fix a vector representation and write $\langle X\rangle$ for the span of a set of columns. Use
+\[
+         \lambda(X)=\rk X+\rk(E\setminus X)-k
+            =\dim(\langle X\rangle\cap\langle E\setminus X\rangle).
+\]
+Thus $\lambda(X)\ge2$ when both sides have at least two elements.
+
+Let $\mathcal F$ consist of the flats $F$ defining the noncoordinate facets
+$\sum_{h\in F}x_h\le\rk F$ of the base polytope. Write $G=E\setminus F$. We recall the facts we need about these flats.
+\begin{itemize}
+\item The $k$-sets obeying the facet inequalities are exactly the bases. Every $F\in\mathcal F$ is a cyclic interval. Indeed for a connected positroid the polytope has full dimension in $\sum x_h=k$, and the interval inequalities and coordinate bounds describe it \cite[Proposition 5.6]{ARW}. A noncoordinate facet is supported by one of these interval inequalities. Its normal with entries zero and one determines the interval, since normals are taken modulo the all-ones vector and up to a positive multiplier. The family is nonempty by nonuniformity.
+\item Both $M|F$ and $M/F$ are connected. Conversely a flat with both parts connected and $|F|,|G|\ge2$ belongs to $\mathcal F$. Indeed the equality face is the product of the base polytopes of restriction and contraction. Its dimension is $|E|$ minus the sum of their numbers of components \cite[Proposition 1 and Remark 2]{JS}. If a defining interval were not a flat, a loop in the contraction would prevent this connectedness. Each side of a noncoordinate facet has at least two labels, hence at least three by simplicity of $M$ and its dual.
+\item The dual family is exactly the set of complementary intervals, by $x\mapsto\mathbf 1-x$. If no member ends at $j$, every member containing $j$ contains its successor $i$. Thus replacing $i$ by $j$ in a basis missing $j$ preserves the inequalities and gives \eqref{freer}. If no member begins at $j$, use its predecessor instead.
+\end{itemize}
+
+\subsection{Keeping a chosen pair on the line}
+
+Write $p=\rk F$, $b=k-p$ and $W=\langle F\rangle\cap\langle G\rangle$. For different $i,j$ in $F$, we seek $C_F\subseteq F\setminus\{i,j\}$ with
+\begin{equation}\label{pairkeep}
+        C_F+i+j\text{ a basis of }M|F,\qquad
+        \rk(G\cup C_F)=k .
+\end{equation}
+Thus $|C_F|=p-2$ and $\langle C_F\rangle+W=\langle F\rangle$. The second equality of spans follows by intersecting $\langle G\rangle+\langle C_F\rangle$ with $\langle F\rangle$.
+
+\begin{lemma} % Lemma 8.1, PDF page 21
+\label{intersection}
+There is always such a $C_F$. For $z\in F\setminus\{i,j\}$ one can require $z\in C_F$ provided
+\begin{equation}\label{plusone}
+      \rk(U+z)+\rk(E\setminus U)\ge k+3
+      \quad\text{for every }\{i,j\}\subseteq U\subseteq F-z .
+\end{equation}
+\end{lemma}
+\begin{proof}
+On $F\setminus\{i,j\}$ take the matroids obtained from $M$ by contracting $\{i,j\}$ and $G$ respectively and restricting to that ground set. We want a basis of the first spanning the second with rank $k-\rk G$. By the matroid intersection theorem \cite[Theorem 6.1]{Edmonds}, it suffices to find the sum of the first rank on $X$ and the second rank on its complement at least $k-\rk G$ for every $X$. Then a common independent set of that size extends in the first matroid to the desired basis. With $U=X\cup\{i,j\}$ the sum is
+\[
+       \rk U-2+\rk(E\setminus U)-\rk G\ \ge\ k-\rk G
+\]
+by 3-connectivity.
+
+For the additional requirement first contract $\{i,j,z\}$ and $G+z$ respectively and restrict both matroids to $F\setminus\{i,j,z\}$. The triple is independent by \eqref{plusone} at $U=\{i,j\}$. The same sum is now
+\[
+     \rk(U+z)-3+\rk(E\setminus U)-\rk(G+z)
+                     \ \ge\ k-\rk(G+z).
+\]
+Extend the common independent set to a basis in the first matroid and adjoin $z$.
+\end{proof}
+
+\subsection{Selecting the points off the line}
+
+The next fact about a projection of vector configurations has no ordering hypothesis.
+
+\begin{lemma} % Lemma 8.2, PDF page 21
+\label{twodrop}
+Let $(u_g)_{g\in G}$ span a space of dimension $b+2$. Suppose a linear map sends them to vectors $v_g$ spanning a space of dimension $b$ and representing a connected matroid on $G$, with $|G|\ge3$ and $b\ge1$. There is a basis $B$ of the first configuration and three labels in $B$ such that removing any two of the three from $B$ leaves a basis of the second configuration.
+\end{lemma}
+
+\begin{proof}
+For each basis $B$ of the first configuration let
+\[
+      K_B=\left\{(c_g)_{g\in B}:\sum_{g\in B}c_g v_g=0\right\}.
+\]
+It has dimension two. Three coordinate functionals giving distinct nonzero directions on $K_B$ suffice, since imposing zero on any two of those coordinates kills every relation. Suppose no basis works. The coordinate functionals restricted to $K_B$ span its dual, so there are exactly two nonzero directions. Choose a basis $x,y$ of $K_B$ with disjoint nonempty supports $X,Y$. Write $Z=B\setminus(X\cup Y)$. The spans of the $v$-columns in $X$, in $Y$, and in the individual singletons of $Z$ form a direct sum. Indeed every relation is generated by the two relations internal to $X,Y$. All summands are nonzero by connectedness, since a loop would form a separate component. In particular $X,Y$ each have size at least two, so the assumed failure already rules out $b=1$.
+
+Make a bipartite graph. One part consists of these summands, labeled $X,Y$ and $z\in Z$. The other consists of $h\in G\setminus B$. Join $h$ to each summand where the projection of $v_h$ is nonzero. There is a path from $X$ to $Y$, since otherwise the direct sum separates the whole second configuration. Over all $B$, choose a shortest such path.
+
+\begin{center}
+[drawing: see the PDF]
+\end{center}
+{\small\textbf{Figure 2.} Replacing the singleton $z$ in the basis by $h$ makes the projection of $v_{h'}$ onto the first summand nonzero. The drawing shows the case where the next summand is $Y$. Only the indicated paths are drawn.}
+
+If the path begins $X,h,z,h',\ldots$, the coefficient at $z$ in the expansion of $u_h$ in the first basis is nonzero, since it is the coefficient of $v_z$ in the direct sum. Exchange $z$ for $h$. The two relations $x,y$ still span the relation space, extending by zero on $h$. In the new direct sum, $v_h$ replaces the singleton $v_z$. The $X$-component of $v_{h'}$ was zero by shortest length and is now nonzero, since $v_{h'}$ had a nonzero $z$-component and $v_h$ had a nonzero $X$-component. Every later summand on the path had zero component in $v_h$, again by shortest length. All remaining incidences needed for the path therefore persist. This shortens the path, a contradiction.
+
+The shortest path is thus $X,h,Y$. Write $u_h=\sum_{g\in B}a_g u_g$. The coefficients on $X$ are not proportional to $x|_X$ and those on $Y$ are not proportional to $y|_Y$, by the two nonzero projections of $v_h$. Take $t\in X$ with $a_t\ne0$ and exchange $t$ for $h$. In the new relation space $y$ is unchanged, while $x$ becomes the relation with coefficient $x_t/a_t$ at $h$ and coefficients $x_g-(x_t/a_t)a_g$ at the other labels. In this basis of relations the coordinate at $h$ has direction $(1,0)$. The coordinates on $Y$ have nonzero second entries and give at least two distinct directions since $a|_Y$ is not proportional to $y|_Y$. This is the desired contradiction.
+\end{proof}
+
+\begin{lemma} % Lemma 8.3, PDF page 22
+\label{usepair}
+Suppose \eqref{pairkeep} and \eqref{freer} hold for consecutive $j,i$ in $F$. Read $F$ from the end that puts $j$ before $i$. If there is a third label after $i$ forming three distinct nonzero directions with $j,i$ in $(M|F)/C_F$, we obtain the specified exchange of Theorem~\ref{marked}.
+\end{lemma}
+\begin{proof}
+Label the three $1,2,3$ in that order. In $M/C_F$ the columns of $G$ span the whole space, of dimension $b+2$. Quotienting further by the span of $F$ gives the connected matroid $M/F$ of rank $b$. Apply Lemma~\ref{twodrop}. Since $G$ is the complementary interval, name the three selected labels $4,5,0$ in order following $1,2,3$ and put $C_G=B\setminus\{4,5,0\}$. Contract $C_G$ and delete all remaining unchosen labels. The set $C_G$ is independent modulo $F$, so the three directions on the line remain distinct. Each of $4,5,0$ is off that line since it completes $C_G$ to a basis modulo $F$. Together the three are independent since $B$ was a basis before the further quotient.
+
+Thus the six points are simple, with line $123$ and independent triple $450$. A second line must have one point on $123$ and two off it. Since lines are cyclic intervals by Section~\ref{structure}, only $015$ and $345$ are possible. As $025$ is a basis, \eqref{freer} with $C_F\cup C_G$ adjoined implies that $015$ is a basis. We obtain $P_6$ or $Q_6$ with exactly the required pair.
+\end{proof}
+
+\subsection{The interval ends alternate if the exchange is absent}
+
+Suppose that neither $M$ nor its dual has the specified exchange. Let $S,T$ be the sets of first and last labels of the intervals in $\mathcal F$. We claim $S=T$. Suppose $j\in S\setminus T$ and choose $F$ starting at $j$. Use its successor $i$ and take $C_F$ by Lemma~\ref{intersection}. Condition \eqref{freer} holds and descends to $(M|F)/C_F$, since a basis there extends by $C_F$ and a fixed basis modulo $F$.
+
+In this rank-two configuration $j$ has no parallel mate. Indeed a parallel mate of $j$ would form a basis with $i$ but a dependent pair with $j$, contradicting \eqref{freer}. Also $j$ is not a coloop, since $M|F$ is connected and contraction of other elements preserves this fact. Take a basis avoiding $j$. Its two directions both differ from $j$, and one differs also from $i$. This third direction must lie after $i$ in $F$, contradicting Lemma~\ref{usepair}. Reversing order gives the other inclusion.
+
+The same equality holds for the dual, whose endpoint sets are $T+1$ and $S-1$ in cyclic notation. Hence $S=S+2$. It is nonempty and cannot be the entire circle. Indeed, on the periodic list of column labels let $f(j)$ be the first index $t\ge j$ for which column $j$ is spanned by the columns at $j+1,\ldots,t$. This is finite since there are no coloops, and $f(j+n)=f(j)+n$. The signs on wrapped columns have no effect on spans. An interval $[j,l]\in\mathcal F$ gives
+\[
+                       f(j)\le l < f(j-1).
+\]
+Its first element is not a coloop of the restriction, and the preceding element is outside the flat. Such descents cannot hold everywhere. We conclude that $n$ is even and, after rotation, $S=T$ consists of precisely the odd labels. In particular every even label satisfies \eqref{freer} with either neighbor as $i$.
+
+\subsection{A shortest interval from each starting point}
+
+Fix an odd $z$ and choose a shortest interval $F\in\mathcal F$ \emph{starting at $z$}. We need the following consequence of minimality.
+\begin{lemma} % Lemma 8.4, PDF page 23
+\label{spanmin}
+For $U\subseteq F-z$, if the column $z\in\langle U\rangle$ then $W\subseteq\langle U\rangle$.
+\end{lemma}
+\begin{proof}
+Choose a circuit through $z$ contained in $U+z$ and let $L$ be its closure. Then $L\subseteq F$ and $\langle L\rangle\subseteq\langle U\rangle$. The restriction to $L$ is connected because the circuit is connected and spans $L$, and there are no loops.
+
+All labels of $G$ lie in one component $P$ of $M/L$. Indeed further contraction of $F\setminus L$ gives the connected matroid $M/F$, and contracting a direct sum cannot join components. If $W$ were not contained in $\langle L\rangle$, the images of the spans of $G$ and $F$ modulo $\langle L\rangle$ would have a nonzero intersection. Hence $P$ would also contain at least one element of $F\setminus L$.
+
+In that case $F'=E\setminus P$ is a proper subset of $F$ containing $L$. Contracting $F'$ leaves the connected component $P$, so $F'$ is flat. Its restriction is connected as well. For each other component $H$ of $M/L$, the restriction to $L\cup H$ must be connected. Otherwise, since $L$ is connected and $H$ is connected after contraction, $H$ would be separate from $L$. Then $\rk H=\rk_{M/L} H$ and $\rk(E\setminus H)=k-\rk_{M/L}H$, separating $H$ in $M$. This is impossible. The restrictions to $L\cup H$ all share $L$, proving the assertion for $F'$, also when $F'=L$. The two sizes are at least three, so $F'$ defines a noncoordinate facet. As a cyclic interval contained in $F$ and containing $z$, it starts at $z$. This contradicts the choice of $F$.
+\end{proof}
+
+We now show that $F$ is a triangle. It has size at least three, and its size is odd since both ends have odd labels and $n$ is even. If it has size at least five, denote its first four labels by $z,u,v,w$ in order. Both $u$ and $w$ satisfy \eqref{freer} with $i=v$.
+
+Since $\dim W\ge2$, we have $p+\rk(G+z)\ge p+\rk G\ge k+2$. First suppose that $p+\rk(G+z)\ge k+3$. This forces $p\ge3$. Take any $\{u,v\}\subseteq U\subseteq F-z$. If $z$ is outside $\langle U\rangle$, 3-connectivity gives \eqref{plusone}. Otherwise Lemma~\ref{spanmin} gives $W\subseteq\langle U\rangle$. The intersection of $\langle U\rangle$ and $\langle E\setminus U\rangle$ contains $W+\langle z\rangle$, whose dimension is
+\[
+                  p+\rk(G+z)-k\ \ge\ 3.
+\]
+Thus \eqref{plusone} again holds. Choose $C_F$ containing $z$ by Lemma~\ref{intersection} with $j=u,i=v$. The same no-parallel-mate and no-coloop argument as before gives a third direction, necessarily after $v$ since $z$ was contracted. Lemma~\ref{usepair} is a contradiction.
+
+The remaining case is $p+\rk(G+z)=k+2$. Then $\dim W=2$ and $z\in\langle G\rangle$. Instead choose $C_F$ with $j=w,i=v$ by the first part of Lemma~\ref{intersection}. Since $|C_F|=p-2=k-\rk G$ and $G\cup C_F$ spans, $z$ cannot belong to $C_F$. Nor can it be spanned by $C_F+v$. Otherwise Lemma~\ref{spanmin} puts $W$ in that span, whereas $\langle C_F\rangle+W=\langle F\rangle$ has dimension $p$ and $C_F+v$ has size $p-1$. The same applies with $w$ in place of $v$. Thus $w,v,z$ give three distinct directions, in the required order on reversing $F$. Again apply Lemma~\ref{usepair}.
+
+Every shortest interval from an odd label therefore has size three. Its rank is two by connectedness and simplicity. We have all the triangles starting at odd labels. Applying the same proof to the dual gives all the triads starting at even labels. If $n=2r$, the odd columns span in $M$ and the even columns span in the dual. The ranks sum to $2r$, so both ranks are $r$ and both spanning sets are bases. Each even column lies in the span of its neighboring odd columns, with both coefficients nonzero by simplicity. Ordered signs give precisely \eqref{cycle}. The matching calculation of Section~\ref{positive} identifies the resulting matroid as a whirl. This contradiction proves Theorem~\ref{marked}.
+
+\section{An explicit choice of weights}\label{weights}
+
+The proof through 2-sums established an open set of failure by taking limits. We now give a single scale that works even for a long chain of 2-sums. This also converts the arbitrary-weight question into an unweighted question about repeating labels.
+
+\begin{theorem} % Theorem 9.1, PDF page 24
+\label{fourweights}
+Let a positroid on $n$ labels have either forbidden minor. Put $R=10^{12}n$. In the positroid or its positive dual one can choose a contraction set $C$, a deletion set $D$, and the remaining six labels as $P_6$ or $Q_6$, so that every maximum loses a basis for the following squared weights.
+\[
+ d_c=R\quad(c\in C),\qquad d_j=1/R\quad(j\in D),\qquad
+ (d_0,\ldots,d_5)=(1,1,a,a,a,1).
+\]
+Here $a=5$ for $P_6$ and $a=3$ for $Q_6$. In the dual case reciprocate the weights to return to the original problem. The same failure holds in an open neighborhood of these weights.
+\end{theorem}
+
+We give the construction. Use Theorem~\ref{marked} on an obstructed 3-connected piece $P$ from the proof of Theorem~\ref{main}. If needed take the dual of the whole matroid. Duality commutes with the decomposition by complementation of the two lists of bases at a 2-sum. Write $M$ for the resulting matroid. In $P$ use the minor supplied by Theorem~\ref{marked} with $1,2$ consecutive. We must allow either or both of these to be markers.
+
+\subsection{Representatives of a piece}
+
+Going up the decomposition from $P$ to $M$ we designate one representative in $M$ for every label of $P$ and a fixed set $C'$ of additional elements. For a basis $I$ of $P$ let $\iota(I)$ consist of its representatives together with $C'$. There are two properties.
+\begin{enumerate}
+\item This realizes $P$ as a minor by contracting $C'$ and deleting all unassigned elements. In particular $\iota(I)$ is a basis.
+\item For every nonnegative unit vector $q$ in the \emph{exact cell} of $M$ there is a nonnegative linear isometry
+\[
+         \Phi:\R^{\BB(P)}\longrightarrow\R^{\BB(M)},\qquad q=\Phi p,
+         \quad p\in S_P .
+\]
+Here and below we identify planes with unit Plücker vectors. The map takes $S_P$ into $S_M$. A row of $\Phi$ indexed by $\iota(I)$ has entries zero except possibly in column $I$.
+\end{enumerate}
+
+For a direct sum fix a basis on the opposite side and use its labels as the added contraction set. The isometry uses the actual unit wedge on that side as a tensor factor. For a 2-sum write the side on the path first and the attached side second. Choose bases $J+e,J+f$ of the attached factor as in Proposition~\ref{bad}, with marker $e$. Represent $e$ by $f$, contract $J$, and delete all remaining ordinary labels of the attached factor. The two basis lists in Section~\ref{positive} prove the first assertion.
+
+Use the exact flag representation of $q$ from that section. Tensor each coordinate of the first factor avoiding $e$ with $c'_B$ and each coordinate using $e$, after removing $e$, with $d'_B$. The tensors for different coordinates have disjoint supports and unit norm. Both sectors use the actual fixed flag on the attached side. The two coefficients of the mixed wedge give $p$ on the first side, and the flag calculation shows that varying $p$ within its cell stays feasible upstairs. At a representative basis the first-factor coordinate is determined. This gives the second property for a single step. Compose the representatives and the isometries along the path, reading the flags from the whole plane downwards. If a represented or contracted label is itself a marker at the next step, replace it by its representative there. The newly contracted $J$ joins $C'$. The row property is preserved under composition.
+
+\subsection{A uniform perturbation estimate}
+
+Apply the representatives to the selected six-label minor of $P$. They give $C,D$ and six ordinary labels for $M$. Write $q_0$ for the embedded unit winner and $p_0$ for the same embedding in $P$. Thus $q_0$ is supported on $\iota(I)$ with values $(p_0)_I$. In the two basis spaces write $\omega_0,\eta_0$ for the limiting height coefficients restricted to the selected sectors, as in Proposition~\ref{exchange}. Both are zero off their respective sectors. For any $q=\Phi p$ as above we have
+\begin{equation}\label{isoineq}
+       \norm{p-p_0}\le\norm{q-q_0},\qquad
+       0\le \Phi^{\mathsf T}\omega_0\le\eta_0
+       \quad\text{coordinatewise for the second comparison}.
+\end{equation}
+Indeed $q_{\iota(I)}\le p_I$ by the row property, giving the inner product comparison with the two unit winners. The same row property applies to every term of $\omega_0$. We do not require $\Phi p_0=q_0$.
+
+Write $h_0=\ip{\omega_0}{q_0}=\ip{\eta_0}{p_0}$. Appendix~\ref{cores} gives
+\begin{equation}\label{numericconstants}
+   h_0\le\norm{\eta_0}<20,\quad
+   h_0-\ip{\omega_0}{q}\ge3\norm{q-q_0}^2,\qquad
+   \gamma p^0_{025}>.003 .
+\end{equation}
+Here $p^0$ denotes the original six-label vector. For the first bound even all twenty squared coefficients sum to at most $1+9a+9a^2+a^3\le396$. For the second, write $R_0$ for the normal residual of Appendix~\ref{cores}. The table gives $h_0-\sqrt3\,\norm{R_0}>6$. Equation~\eqref{coremargin} gives the result on the six labels. If the sector projection has norm $t>0$, normalize it to $v$ as in Proposition~\ref{exchange}. Its deficit upstairs is $(1-t)h_0$ plus $t$ times the six-label deficit. This is at least $6(1-t\ip{p^0}{v})$. The case $t=0$ is immediate. Finally in the notation of the appendix, $m_{025}=sb>.35$ and the three squared row norms of the scaled matrix are at most $7,15,12$, respectively. Hence $\sqrt{T}\le\sqrt{7\cdot15\cdot12}<36$ for the wedge norm there. Use $\gamma>.19$ and $p^0_{025}=\sqrt a\,m_{025}/\sqrt{T}$.
+
+Divide the actual height coefficients by $\prod_{c\in C}s_c$, obtaining $\omega$. For the proposed weights the sector is unchanged. The squared norm of all the other coefficients has the upper bound
+\[
+ \epsilon^2=\norm{\omega-\omega_0}^2
+ \ \le\ \prod_{i=0}^5(1+d_i)
+           \left(\prod_{c\in C}(1+1/d_c)\prod_{j\in D}(1+d_j)-1\right)
+ \ \le\ 1728\,\frac{10^{-12}}{1-10^{-12}} .
+\]
+Indeed one sums over arbitrary subsets, with at least one omitted contraction or one used deletion. The sum of the small factors $1/d_c,d_j$ is at most $10^{-12}$, so the product is bounded by the geometric series. In particular $\epsilon<10^{-4}$. Only this last strict bound will be needed and it persists under sufficiently small changes of all the weights, with $\epsilon$ defined by the norm.
+
+\subsection{The derivative on the selected piece}
+
+Suppose a maximum $q$ is interior, and choose $\Phi,p$ as in \eqref{isoineq}. Comparing with $q_0$ in \eqref{numericconstants} gives
+\[
+ 3\norm{q-q_0}^2\le\ip{\omega-\omega_0}{q-q_0},
+ \qquad \norm{p-p_0}\le\epsilon/3 .
+\]
+Reverse the whole order if needed and choose the cut in $P$ so that $1,2$ occur consecutively in this order. We use the exchange condition in $P$ only, regardless of whether it holds for the representatives in $M$. Let $A$ be the raw velocity of adding column $2$ to column $1$. It is a nonnegative partial permutation on the basis space by adjacency and \eqref{freer}. Put $\nu(p)=\ip p{Ap}$. The normalized variation has velocity $Ap-\nu(p)p$ and admits both signs in $S_P$. Composition with $\Phi$ therefore gives a two-sided variation in $S_M$.
+
+Because $Ap\ge0$, \eqref{isoineq} bounds the first term of the derivative from above. Also $\ip\omega q\ge h_0-\epsilon$, $0\le\nu(p)\le1$ and $|\nu(p)-\nu(p_0)|\le2\norm{p-p_0}$. Consequently
+\begin{align*}
+ \ip{\omega}{\Phi Ap}-\nu(p)\ip{\omega}{q}
+ &\le \ip{\eta_0}{A p_0}-\nu(p_0)h_0
+                  +2\epsilon+60\norm{p-p_0}\\
+ &\le -\gamma p^0_{025}+22\epsilon <0 .
+\end{align*}
+The identity for the limiting derivative follows from Proposition~\ref{witness}. The raw $015$ velocity is positive since $1,2$ are consecutive, and normalization does not affect it at zero. The strict sign contradicts interior optimality and proves Theorem~\ref{fourweights}. The scalar bounds in this argument can be checked with \texttt{scale.py}.
+
+\begin{corollary}[An unweighted test by repeating labels] % Corollary 9.2, PDF page 26
+\label{repeatlabels}
+A positroid on $n$ labels satisfies $U(M)$ if and only if every consecutive parallel expansion using at most $5\cdot10^{24} n^2$ copies per label has an interior maximum for ordinary participation. It suffices to test positive integer multiplicities taking at most four distinct values within this bound.
+\end{corollary}
+\begin{proof}
+Rotate first if a block crosses the cut. For a block of $m$ consecutive copies use the unit vector with entries $1/\sqrt m$. The projection and reverse isometry of Section~\ref{limits} give squared weight $m$ on the original label. The calculation works in every rank because the blocks are consecutive and a basis meets each block at most once. In an exact expansion the nonloop copies are parallel with positive multipliers by taking the same completing basis. The reverse isometry preserves exact support, so interior attainment is equivalent in the two problems. Loops contribute nothing.
+
+If $U(M)$ fails, apply Theorem~\ref{fourweights}. Multiply all squared weights by $R$ in the first case or by $aR$ after reciprocation in the dual case. This preserves the optima and gives integers at most $5R^2$ with at most four distinct values.
+\end{proof}
+The bound serves to make the test finite. It is deliberately coarse. No expansion is needed to use the weighted certificate.
+
+\subsection{A rank-five example on ten labels}
+
+Take labels $1,\ldots,10$ and prescribe that a basis may use at most two of the first three labels and at most three of the first six. To see directly that this is a positroid, put
+\[
+   (h_1,\ldots,h_{10})=(2,2,2,3,3,3,5,5,5,5),\qquad
+   Y_{ji}=\begin{cases}120^{i(j-1)}&j\le h_i,\\0&j>h_i,\end{cases}
+       \quad 1\le j\le5 .
+\]
+In any ordered maximal minor, if the diagonal hits a zero, some initial segment has too few rows for any nonzero term. Otherwise the diagonal has strictly largest exponent by rearrangement. It outweighs all other terms together, since there are at most $119$ others. The two restrictions above say exactly when the diagonal survives.
+
+\begin{center}
+[drawing: see the PDF]
+\end{center}
+{\small\textbf{Figure 3.} The brackets show the two rank constraints. Numbers above the six filled circles give their labels in the minor. Contract the two squares and delete the two hollow circles.}
+
+Contract $9,10$ and delete $5,6$. The only missing triple is $123$. Column $1$ can be moved toward column $2$ since the two labels occur together in both constraints. The derivative argument thus applies directly, with the identity isometry and $R=10^{13}$. Every maximum loses a basis. The first three labels form a circuit. The first seven have rank four, and adjoining any one of the last three raises the rank to five. Thus the first seven form a hyperplane and the last three a cocircuit. Neither the matroid nor its dual is paving.
+
+\appendix
+\section{Two calculations in the same chart}\label{cores}
+
+This appendix establishes Proposition~\ref{witness}. Only rational arithmetic is necessary. In particular no global search, assumption of symmetry or sign test on a sampled set of weights is used. The script \texttt{cores.py} checks the inequalities in both appendices.
+
+\subsection{A comparison over the entire closure}
+
+For a real unit simple three-vector $p$ let $Q$ project orthogonally to the normal space of the cone of simple vectors at $p$. For every unit simple $q$,
+\begin{equation}\label{coarse}
+             \norm{Qq}\le\sqrt3\,(1-|\ip pq|).
+\end{equation}
+To see this use principal pairs for the two planes. The three factors of $q$, up to sign, can be written $c_i u_i+t_i v_i$, where $u_i$ are orthonormal in the first plane, $v_i$ orthonormal in its complement, $c_i,t_i\ge0$ and $c_i^2+t_i^2=1$. The terms with at most one $v_i$ span tangent directions by multilinearity. Thus the squared normal norm is at most $\sum_{i<j}t_i^2t_j^2$. Each $t_it_j\le1-c_ic_j\le1-\prod c_i$, giving \eqref{coarse}.
+
+For $w_I=s_I$, suppose a modified vector $W$ agrees with $w$ on all bases except $015$, with $W_{015}=1+\gamma$. At a feasible $p$ with $p_{015}=0$, let $h=L_s(p)$ and suppose $R=W-hp$ is normal. Then for every feasible $q$,
+\begin{equation}\label{coremargin}
+ h-L_s(q)\ge \gamma q_{015}
+            +\tfrac12(h-\sqrt3\,\norm R)\norm{p-q}^2 .
+\end{equation}
+Indeed $\ip pq\ge0$, and $\ip Rq=\ip R{Qq}$. If both coefficients are positive, this proves global uniqueness, the derivative formula by normality, and negative definiteness on the smooth face by the quadratic margin.
+
+\subsection{The candidate and the intervals}
+
+Take $d=(1,1,a,a,a,1)$ and unscaled columns
+\[
+ C=\begin{pmatrix}
+ r&0&-u&0&f&1\\
+ -z&0&b&1&c&0\\
+ s&1&g&0&-v&0
+ \end{pmatrix},
+ \qquad m_I=-\det C_I,\qquad P_I=s_I m_I.
+\]
+Here the scalar entry $s$ has no subscript. The actual matrix is $C\diag(s_i)$. In this fixed pivot chart $m_{135}=1$ and $m_{015}=z,m_{123}=u,m_{345}=v$. Set $z=u=0$ in both cases and also $v=0$ for $Q_6$. The free entries are $y=(r,s,b,c,g,f,v)$ in the one-line case and the first six in the two-line case. Define
+\[
+ S=\sum_I d_I m_I,\quad T=\sum_I d_I m_I^2,\quad
+ F_j=2T S_j-S T_j,\qquad d_I=\prod_{i\in I}d_i ,
+\]
+where subscripts on $S,T$ denote partial derivatives. For a solution to $F_{\rm free}=0$ put $p=P/\sqrt T$, $h=S/\sqrt T$. At a vanishing coordinate $I$ opened by $j=z,u$ or the applicable $v$, set
+\[
+                  W_I=s_I-\frac{F_j}{2T s_I}.
+\]
+In particular $\gamma=-F_z/(2T)$. Since $m_I$ is exactly the opening variable, each correction cancels just one derivative of $S/\sqrt T$. With the radial identity $\ip Wp=h$, the nine derivatives prove normality on the full cone.
+
+Let $X$ be the box of radius $10^{-14}$ about the center $y_0$ specified below. Each free coordinate varies independently even when two centers agree.
+\begin{center}
+\begin{tabular}{@{}lcc@{}}
+\toprule
+Coordinates & $P_6$, $a=5$ & $Q_6$, $a=3$\\
+\midrule
+$r,b$ & $.734144471964106305$ & $.7801899524736174$\\
+$s,c$ & $.480289350548763429$ & $.7801899524736174$\\
+$g,f$ & $.840942290111385539$ & $.8666115028431064$\\
+$v$ & $.545997868246060311$ & fixed at zero\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Let $J$ be the Jacobian of the free equations, $A=J(y_0)^{-1}$. Direct rational bounds in the maximum and induced row-sum norms give
+\[
+ \norm{A F_{\rm free}(y_0)}_\infty<10^{-15},\qquad
+ \sup_{y\in X}\norm{I-AJ(y)}_\infty<10^{-7}.
+\]
+Thus $y\mapsto y-AF_{\rm free}(y)$ takes the closed box strictly inside itself and is a contraction. Every unscaled surviving minor exceeds $.23$ on $X$. A small positive $z$ opens the missing basis while preserving all required zeros.
+
+\begin{center}
+\begin{tabular}{@{}lll@{}}
+\toprule
+Enclosed quantity & $P_6$ & $Q_6$\\
+\midrule
+$S^2/T$ & $(357.05888,357.05889)$ & $(114.16759,114.16760)$\\
+$\gamma$ & $(.21190,.21192)$ & $(.19,.21)$\\
+$W_{123}$ & $(-.02884,-.02882)$ & $(-.005,0)$\\
+$W_{345}$ & unchanged & $(-.005,0)$\\
+$\norm R^2$ & $(14,15)$ & $(0,5)$\\
+\bottomrule
+\end{tabular}
+\end{center}
+In the last row use $\norm W^2-h^2$ with unchanged sums of squares $370,117$ respectively. Both rows of examples satisfy $h^2>3\norm R^2$. Equation~\eqref{coremargin} proves the proposition.
+
+For reproduction differentiate each minor by replacing one column by its coordinate velocity. For mixed partials replace both indicated columns, with zero for two derivatives on the same column. Compute
+\[
+ J_{ij}=2T S_{ij}+2T_j S_i-S T_{ij}-S_j T_i
+\]
+on the free indices. Evaluate the Jacobian at the exact decimal center and invert by rational elimination. Enclose each product on $X$ by the extreme endpoint products, sums by endpoint sums and reciprocals by interchanging positive endpoints. The script uses these operations without rounding and treats every printed decimal as rational.
+
+There is a second way to check the Jacobian. Each minor is affine in each variable separately, so $S,T$ have separate degrees at most one and two, respectively. Their exact first partials follow by centered differences of step one. The resulting $F_i$ has separate degree at most three. Thus for $f(t)=F_i(y+t e_j)$ one has
+\[
+           J_{ij}(y)=\frac{8(f(1)-f(-1))-(f(2)-f(-2))}{12}.
+\]
+The program \texttt{differences.py} expands the determinants by permutations, confirms the center data and rechecks the two inverse estimates on both boxes by this formula. The shifted evaluations are polynomial evaluations and need not describe nonnegative planes.
+
+\section{Proof of the triangular boundary theorem}\label{triangle}
+
+First simplify the original rank-three $N$ and omit loops, using Section~\ref{limits}. Summing a block of squared weights does not increase the $\ell^1$ deviation. In this appendix let $Y^0$ denote $C\diag(s_i^0)$ at the $Q_6$ solution of Appendix~\ref{cores}, extended by zero columns. Use the pivot chart fixing the columns $1,3,5$ to $e_3,\sqrt3\,e_2,e_1$ respectively. The orientation of a triple is minus the determinant in this chart. By Lemma~\ref{concentration} the columns at every maximum converge to $Y^0$ in Frobenius norm as the weight error tends to zero.
+
+\subsection{The third incidence must hold}
+
+Suppose $015$ were still positive along such a sequence of maxima. Each would have exactly the $Q_6$ support on the six chosen labels. Its actual matroid may have additional zeros elsewhere. Work in this actual matroid, simplifying it temporarily with the six representatives retained. Its parallel copies have positive multipliers by Section~\ref{limits}. Treat them proportionally in every motion below and leave any loops fixed.
+
+If $1$ is internal to the line through $123$, move it with velocity $Y_3$. This preserves its only line. The same works with $5$ internal to the line through $345$. In the remaining case $1,5$ are the outer endpoints of these lines. On the arc $I=[5,1]$ write
+\[
+ Y_i=a_iY_5+b_iY_1-c_iY_3,\qquad
+ \dot Y_i=(c_i/c_0)Y_3,\qquad
+ \dot Y_i=0\ \text{off } I .
+\]
+The three coefficients are nonnegative by ordered minors, with $c_0>0$. Copies of the endpoints have zero velocity. The motion on $I$ is linear and fixes the two endpoints. Every other line is confined to this arc, as in Section~\ref{three}. All these motions therefore preserve the required zeros. At each exact point a sufficiently small step of either sign preserves all strict signs.
+
+The minors in cyclic order $i,0,1$ before $0$ and $5,0,i$ after $0$ give
+\[
+   c_i/c_0\le a_i/a_0\quad(5<i<0),\qquad
+   c_i/c_0\le b_i/b_0\quad(0<i<1)
+\]
+in the order of the arc. The two denominators $a_0,b_0$ stay bounded away from zero. This bounds each extra velocity by a uniform constant times its column norm, also on copies. The same bound for a moved copy of $1$ or $5$ follows from the fixed pivot. Hence the extra velocities tend to zero in Frobenius norm.
+
+Pass to a subsequence with the same moving core label. The derivative of $p_{015}$ at the six-label limit is $p^0_{035}$, $p^0_{013}$ or $-p^0_{135}$, respectively, all nonzero. Moving a pivot is allowed when evaluating the normalized wedge. Its differentiation is continuous with dimension-independent bounds here by multilinearity, the product bound on wedge norms and the nonzero fixed pivot at time zero. The height derivative must be zero at each maximum and so tends to zero, contrary to \eqref{der}. This proves $p_{015}=0$ at every maximum for sufficiently small weight error.
+
+\subsection{A linear space of allowed columns}
+
+At such a maximum the core has exactly its three specified lines. Each intervening column lies in the span of the endpoints of its arc. One can see this directly with no assumption on the other zeros. In cyclic order take endpoints $L,R$ and an internal core column $m$ that is a strictly positive combination of them. For a column $j$ between $L$ and $m$, the minors on $L,j,R$ and $j,m,R$ are nonnegative and are negative multiples of one another. Both vanish. For $j$ after $m$ use $L,m,j$ instead of $j,m,R$. The coefficients of $Y_j$ in the two endpoints are nonnegative, by minors using the opposite vertex.
+
+A column on the arc $51$ also in $F$ must be in the span of $1,3$, so is forced onto the ray of $1$. The same holds for $G$ and $5$. These linear restrictions give a fixed space of matrix entries $\mathcal A$, with the three vertex columns fixed. Each other column varies in its two-dimensional side plane or, for forced coincidences, in the one-dimensional span of its vertex. Every nearby maximizer is represented here. Conversely every matrix here with nonnegative ordered minors is feasible, by the ordering of lines in Section~\ref{three}. The bases of the strict triangle are exactly those of Theorem~\ref{trianglemain}, since a line not along a side meets a triangle boundary in at most two points.
+
+For variable columns $Y$ put
+\[
+ D=YY^{\mathsf T},\qquad
+ S=\sum_{i<j<k}s_i s_j s_k(-\det Y_{ijk}),\qquad
+ H=\frac{S}{\sqrt{\det D}},\qquad \lambda=\frac{S}{\det D}.
+\]
+On $\mathcal A$ at $(Y^0,s^0)$ the height $H$ is stationary with negative definite Hessian. On the core this is the restricted Hessian of Proposition~\ref{witness}. All mixed derivatives with extra columns vanish there, since the numerator ignores those columns and each contributes quadratically to $D$. In an extra-column direction $U$ the second derivative of $\log H$ is
+\[
+                       -\operatorname{tr}((D^0)^{-1}UU^{\mathsf T}).
+\]
+The strict concavity margin for $\log H$ is uniform, from the fixed core and the smallest eigenvalue of $(D^0)^{-1}$. On a fixed small Frobenius ball it persists for all sufficiently close weights. Indeed $S$ is a pairing with a row wedge, and $\det D$ is the squared wedge norm. Both have dimension-independent bounds through three derivatives and stay away from zero there. The gradient at the center tends to zero uniformly. Thus on the ball boundary the quadratic loss dominates the linear term. Maximizing on the ball gives a unique interior stationary point before sign constraints. It tends uniformly to the center by the same estimate and depends analytically on the weights by the implicit function theorem. Once feasible, it beats every other candidate nearby, which suffices by the convergence above.
+
+\subsection{Where an extra column first appears}
+
+For each nonpivot column $i$ put $Y_i=s_i c_i$ at the stationary point when $s_i>0$. Use the same notation for pivots. On its allowed subspace the stationarity equation reads
+\begin{equation}
+ \left.\lambda\adj(D)c_i\right|_{\rm allowed}
+      = \left.\partial_{Y_i}S/s_i\right|_{\rm allowed}.
+ \label{station}
+\end{equation}
+Restriction here means equality against every allowed test vector. The right side is a polynomial in the weights and other columns after cancelling $s_i$. The matrix on the left is positive definite, so $c_i$ extends analytically to zero weight. For a forced vertex copy its limiting multiplier is strictly positive. Substituting that vertex in the right side gives a sum of nonnegative terms including the positive term from the other two vertices.
+
+Use the endpoint coordinate axes of a side in cyclic order. Let $M_2$ be the corresponding $2$ by $2$ principal submatrix of $\lambda\adj(D)$ and set
+\[
+    h=\sum_j s_j (Y_j)_{\rm opposite},\qquad
+    J=\begin{pmatrix}0&1\\-1&0\end{pmatrix}.
+\]
+The opposite coordinate is on the remaining axis. In a neighborhood of the limit, $h>0$. For two successive free side labels $i,j$ in cyclic order,
+\begin{equation}
+                  M_2(c_i-c_j)=hJ(d_i c_i+d_j c_j).
+                  \label{shift}
+\end{equation}
+
+Indeed all spectator pairs avoiding $i,j$ cancel when subtracting \eqref{station}. A triple using both contributes the planar determinant in endpoint coordinates times the opposite coordinate of its spectator, with positive sign for the cyclic order. Its two derivatives give $Jc_j$ and $-Jc_i$. The factors $d_j,d_i$ arise from the label weight and column scaling together. No point forced onto a vertex interrupts the list of free side labels.
+
+At the limit there is one core middle label $m$ on each side. Applying \eqref{shift} along the strings of vanishing weights, the limiting rescaled vectors strictly before and after $m$ are respectively
+\[
+           c_m+d_m h M_2^{-1}J c_m,\qquad
+           c_m-d_m h M_2^{-1}J c_m .
+\]
+The following rational enclosures use the core values from Appendix~\ref{cores}. The endpoint axes for $1,3,5$ are the unit vectors $e_3,e_2,e_1$, respectively.
+\begin{center}
+\begin{tabular}{ccc}
+\toprule
+Side & Before the middle & After the middle\\
+\midrule
+$13$ & $(1.07,1.09)\times(.25,.28)$ & $(.64,.67)\times(1.28,1.31)$\\
+$35$ & $(1.28,1.31)\times(.64,.67)$ & $(.25,.28)\times(1.07,1.09)$\\
+$51$ & $(.98,1.02)\times(.55,.58)$ & $(.55,.58)\times(.98,1.02)$\\
+\bottomrule
+\end{tabular}
+\end{center}
+For reproduction use $D^0=C\diag(d^0_{\core})C^{\mathsf T}$, the $Q_6$ box in Appendix~\ref{cores} in all six independent variables, and $1.27727<\lambda<1.27744$. Form the two-by-two cofactors of $D^0$ and use the two-by-two inverse formula with rational interval arithmetic. The script \texttt{cores.py} performs these operations. The insertion limits are uniform in the number of labels. In \eqref{station} the terms containing at least one extra spectator have total norm bounded by
+\[
+ 2\left(\sum_{i\ {\rm extra}} s_i\norm{Y_i}\right)\left(\sum_j s_j\norm{Y_j}\right)=o(1)
+\]
+by Cauchy--Schwarz. The core-only terms depend only on the insertion interval and converge uniformly, as do the inverses on the finitely many allowed subspaces. The same applies to forced vertex copies. Thus every free column has both endpoint coordinates strictly positive.
+
+\subsection{Why no two free columns coincide}
+
+First-order limits on a string of extra labels agree, so they do not by themselves give strict order. For neighbors $i,j$ put $v=d_i c_i+d_j c_j$ in side coordinates. By \eqref{shift},
+\[
+ (d_i+d_j)\det(c_i,c_j)
+       =(c_i-c_j)^{\mathsf T}Jv
+       =h(Jv)^{\mathsf T}M_2^{-1}(Jv)>0 .
+\]
+Every side is therefore strictly ordered between the forced endpoint copies. This proves feasibility and exact support $T$. The strict concavity comparison and the parallel lifts complete the proof of Theorem~\ref{trianglemain}.
+
+\begin{samepage}
+\processnote
+\begin{thebibliography}{99}\small
+\bibitem{ARW} F. Ardila, F. Rincón and L. K. Williams, \emph{Positroids and non-crossing partitions}, \href{https://arxiv.org/abs/1308.2698}{arXiv:1308.2698}.
+\bibitem{GS} F. Grande and R. Sanyal, \emph{Theta rank, levelness, and matroid minors}, \href{https://arxiv.org/abs/1408.1262}{arXiv:1408.1262}.
+\bibitem{Edmonds} M. Goemans, \emph{Lecture notes on matroid intersection}, MIT 18.453, 2 May 2017, \href{https://math.mit.edu/~goemans/18453S17/matroid-intersect-notes.pdf}{Theorem 6.1}.
+\bibitem{Boundary} A. Guetz, \emph{The regular cyclic point on the boundary: weighted positivity and participation maxima on collision cells}, version 1, 2026, \href{https://doi.org/10.5281/zenodo.25271130}{doi:10.5281/zenodo.25271130}.
+\bibitem{JS} M. Joswig and B. Schröter, \emph{Matroids from hypersimplex splits}, \href{https://arxiv.org/abs/1607.06291}{arXiv:1607.06291}.
+\bibitem{Postnikov} A. Postnikov, \emph{Total positivity, Grassmannians, and networks}, \href{https://arxiv.org/abs/math/0609764}{arXiv:math/0609764}.
+\bibitem{Quail} J. Quail, \emph{Ternary and quaternary positroids}, \href{https://arxiv.org/abs/2403.06956v3}{arXiv:2403.06956v3}.
+\end{thebibliography}
+
+\end{samepage}
+\end{document}

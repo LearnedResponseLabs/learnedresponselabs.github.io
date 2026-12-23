@@ -1,0 +1,2091 @@
+% A Universal Laurent Gröbner Basis for the Positive Tropical Grassmannian
+% Adam Guetz, https://doi.org/10.5281/zenodo.25214885
+% The LaTeX source of the posted version in one file. The PDF is the version to cite: https://learnedresponselabs.github.io/sources/papers/positive_gr37_laurent_complete_intersections/positive_gr37_laurent_complete_intersections.pdf
+% Status: proof candidate, external mathematical review pending.
+% Notes such as "% Theorem 1.1, PDF page 2" were added by matching this text with the PDF, so they can be cited.
+
+\documentclass[11pt,letterpaper]{article}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs,tabularx,array}
+\usepackage{enumitem}
+\usepackage{xcolor}
+\usepackage{xurl}
+\usepackage[round,authoryear]{natbib}
+\usepackage{hyperref}
+
+\definecolor{PaperBlue}{HTML}{1F4E79}
+\definecolor{PaperGray}{HTML}{4B5563}
+\hypersetup{
+  colorlinks=true,
+  linkcolor=PaperBlue,
+  citecolor=PaperBlue,
+  urlcolor=PaperBlue,
+  pdftitle={A Universal Laurent Groebner Basis for the Positive Tropical Grassmannian},
+  pdfauthor={Adam Guetz},
+  pdfsubject={Positive tropical Grassmannians, Laurent initial ideals, and cluster mutations},
+  pdfkeywords={positive tropical Grassmannian, Pluecker ideal, Laurent Groebner basis, complete intersection, weak separation}
+}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{lemma}[theorem]{Lemma}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{example}[theorem]{Example}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\Gr}{\operatorname{Gr}}
+\newcommand{\Trop}{\operatorname{Trop}}
+\newcommand{\Dr}{\operatorname{Dr}}
+\newcommand{\inw}{\operatorname{in}}
+\newcommand{\rank}{\operatorname{rank}}
+\newcommand{\Spec}{\operatorname{Spec}}
+\newcommand{\ZZ}{\mathbb Z}
+\newcommand{\QQ}{\mathbb Q}
+\newcommand{\RR}{\mathbb R}
+\newcommand{\cP}{\mathcal P}
+\newcommand{\cE}{\mathcal E}
+\newcommand{\cL}{\mathcal L}
+\newcommand{\cW}{\mathcal W}
+\newcommand{\relint}{\operatorname{relint}}
+
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0.5em}
+\setlist[itemize]{leftmargin=1.5em,itemsep=0.25em,topsep=0.35em}
+\setlist[enumerate]{leftmargin=1.8em,itemsep=0.25em,topsep=0.35em}
+\raggedbottom
+
+\title{\textbf{A Universal Laurent Gr\"obner Basis for the Positive Tropical Grassmannian}}
+\author{Adam Guetz\thanks{Learned Response Labs; ORCID \href{https://orcid.org/0000-0003-0105-4628}{0000-0003-0105-4628}; \texttt{\href{mailto:learnedresponselabs@gmail.com}{learnedresponselabs@gmail.com}}. See ``A note on process'' for authorship and review status.}}
+\date{December 15, 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Fix $2\le k\le n-2$ and invert every Pl\"ucker variable. We construct one fixed list of $\binom nk-k(n-k)-1$
+three-term square-move Pl\"ucker quadrics whose weighted initial forms generate the full Laurent initial ideal of
+the Pl\"ucker ideal at \emph{every} weight of $\Trop^+\Gr(k,n)$, boundary faces and the origin included. The positive tropical hypersurfaces of the same list cut out $\Trop^+\Gr(k,n)$, lower-dimensional cones included, and no member can be omitted. Consequently every
+positive Laurent initial degeneration is a smooth, geometrically integral complete intersection. It is a torus,
+even abstractly over an algebraic closure, exactly when all the fixed initial forms are binomials, that is, when no
+short Pl\"ucker relation has three tied terms: such a tie in $XU=A+B$ would make $A/B$ and $1+A/B$ nonconstant units differing by one, a pair that cannot exist on a torus. From a rectangular seed, each remaining Pl\"ucker variable enters by a square
+move among variables already available. This order makes every initial form an elimination equation, even at a
+tie, and gives an algorithm, polynomial in the number of Pl\"ucker variables, that compiles the list without
+traversing the mutation graph. The list is not claimed to be an ordinary tropical basis, nor a universal basis over
+arbitrary weights or monomial orders. An independent final section carries the construction to chirotopes: for a
+uniform realizable chirotope, a seed of $k(n-k)+1$ Pl\"ucker coordinates whose signed closure reaches every
+coordinate gives equality of the chirotropical Dressian and Grassmannian, and the relations that first release
+each coordinate then generate every Laurent initial ideal on that support. In rank three this equality was
+conjectured by Cachazo, Early and Zhang and proved by Antolini and Early for six, seven and eight elements. Among the
+$4{,}381$ uniform realizable rank-three classes on nine elements, an exact search finds such seeds for $1{,}271$, giving the
+equality for each; for the other $3{,}110$ it rules out such seeds, which leaves the equality open there. The
+census data and checking scripts accompany the paper.
+\end{abstract}
+
+\section{Introduction and main theorem}\label{sec:introduction}
+
+Two facts make the positive tropical Grassmannian accessible.  Its support
+is cut out by the signed three-term Pl\"ucker relations
+\citep{SpeyerWilliamsPositiveDressian2020,ArkaniHamedLamSpradlin2021}, and
+Pl\"ucker clusters are the maximal weakly separated collections, which are
+connected by square moves \citep{Scott2006,OhPostnikovSpeyer2015}.  We turn
+that connectedness into a direct closure compiler for a fixed irredundant
+subset of the three-term relations.  The subset already cuts out the positive
+tropical support, and at every weight of that support its initial forms
+generate the \emph{scheme-theoretic} Laurent initial ideal, that is, the
+initial ideal with every Pl\"ucker coordinate inverted.  This uniform theorem,
+Theorem~\ref{thm:main}, is the main result; the finite census of
+Appendix~\ref{sec:signed-extension} belongs to a separate signed criterion.
+
+\paragraph{The known chart and the fixed generators.}
+At the level of the tropical support the chart is not new.
+\citet[Theorem~4.1 and Proposition~2.5]{SpeyerWilliams2005} parametrize
+$\Trop^+\Gr(k,n)$ modulo lineality piecewise linearly;
+\citet[Proposition~3.15]{SpeyerWilliamsPositiveDressian2020}, building on
+\citet[Corollary~3.5]{SpeyerWilliams2005}, show that such a parametrization
+and the tropical coordinates of one cluster are mutually inverse; and
+\citet[Theorem~7.3 and Corollary~7.4]{ArkaniHamedLamSpradlin2021} give the
+chart for every positroid cluster, by iterated three-term substitutions.
+\citet[Example~2.6]{BrandenburgLohoSinn2024} record the complete three-term
+family as positive-tropical generators.  These results describe the support
+and its charts.  What we believe is new is scheme-theoretic: a fixed
+irredundant list of original Pl\"ucker quadrics, uniform in $(k,n)$, whose
+initials generate the full Laurent initial ideal, with every Pl\"ucker
+coordinate inverted, at every positive weight, boundary weights included.
+
+Fix integers $2\le k\le n-2$ and set
+\begin{equation}\label{eq:ND}
+ \begin{aligned}
+  \cP_{k,n}&=\binom{[n]}k,&
+  N=N_{k,n}&=\binom nk,&
+  D=D_{k,n}&=k(n-k)+1,\\
+  R=R_{k,n}&=\binom{n}{k-2}\binom{n-k+2}{4}.&&&
+ \end{aligned}
+\end{equation}
+Write
+\[
+ S=S_{k,n}=\QQ[p_I^{\pm1}:I\in\cP_{k,n}]
+\]
+and let $I_{k,n}$ denote the Pl\"ucker ideal, extended to $S$ when no
+ambiguity can result.  All weighted initials use the minimum convention.
+The rest of the paper proves the following theorem and draws its
+consequences.
+
+\begin{theorem}[Fixed positive generators and universal Laurent weight basis] % Theorem 1.1, PDF page 2
+\label{thm:main}
+There is a fixed ordered list $\cE_{k,n}$ of exactly $N-D$ original
+three-term square-move Pl\"ucker quadrics, depending only on $(k,n)$ and not
+on a weight.  After ordering the nonseed variables by first introduction,
+write its members as
+\[
+ F_j=x_ju_j-A_j-B_j,
+ \qquad 1\le j\le N-D,
+\]
+where $u_j,A_j,B_j$ use only seed variables and earlier $x_i$.  Then:
+\begin{enumerate}[label=(\alph*)]
+\item the fixed positive tropical equations cut out the complete positive
+  tropical Grassmannian:
+  \begin{equation}\label{eq:fixed-positive-generators}
+  \Trop^+\Gr(k,n)=
+  \left\{w\in\RR^N:
+  w(x_j)+w(u_j)=\min\{w(A_j),w(B_j)\}\text{ for every }j\right\};
+  \end{equation}
+  moreover, this fixed list is irredundant as a set of positive-tropical
+  generators;
+\item projection to the $D$ seed coordinates is a piecewise
+  integral-linear homeomorphism, with inverse defined chronologically by
+  \begin{equation}\label{eq:tropical-recurrence}
+    w(x_j)=\min\{w(A_j),w(B_j)\}-w(u_j);
+  \end{equation}
+  it is equivariant for Pl\"ucker lineality and descends to a chart of
+  dimension $(k-1)(n-k-1)$ after quotienting the full lineality space;
+\item for every $w\in\Trop^+\Gr(k,n)$ one has
+  \begin{equation}\label{eq:main-equality}
+   \inw_w(I_{k,n}S)
+   =\big\langle\inw_w(F):F\in\cE_{k,n}\big\rangle,
+  \end{equation}
+  and every fixed initial is a chronological equation
+  \[
+    x_j u_j-A_j,\qquad x_j u_j-B_j,
+    \qquad\text{or}\qquad x_j u_j-A_j-B_j,
+  \]
+\item the quotient in \eqref{eq:main-equality} is an iterated localization
+  of a Laurent polynomial ring in $D$ variables;
+\item $\Spec(S/\inw_w(I_{k,n}S))$ is a smooth geometrically integral
+  complete intersection of dimension $D$ in the ambient Pl\"ucker torus;
+  and
+\item if the $N-D$ fixed initials are all binomial, then their exponent
+  rows generate a primitive rank-$(N-D)$ lattice and the degeneration is a
+  connected $D$-dimensional complete-intersection subtorus.
+\end{enumerate}
+The list may be compiled deterministically from the standard rectangular
+seed by monotone Horn closure under the two orientations of all $R$ short
+Pl\"ucker relations.  This constructs no mutation-graph vertices and uses
+output-sensitive time and space $O(k(N+R))$, where
+\begin{equation}\label{eq:relation-count}
+ 24R=N k(k-1)(n-k)(n-k-1).
+\end{equation}
+The bound is polynomial in the explicit output scale $N$ and in $n$, not in
+the bit length of the pair $(k,n)$.
+At $w=0$, the theorem gives the undeformed Laurent presentation
+\begin{equation}\label{eq:undeformed}
+ I_{k,n}S=\langle\cE_{k,n}\rangle.
+\end{equation}
+Thus $\cE_{k,n}$ recognizes and controls the entire \emph{positive tropical}
+support, including boundaries, but is not asserted to be an ordinary tropical
+basis or a universal basis over arbitrary weights or monomial orders.
+\end{theorem}
+
+\begin{corollary}[Projective very-affine degeneration] % Corollary 1.2, PDF page 3
+\label{cor:projective}
+Quotienting the common Pl\"ucker scaling gives a smooth geometrically
+integral complete-intersection degeneration of the projective very-affine
+Grassmannian of dimension
+\[
+ D-1=k(n-k).
+\]
+\end{corollary}
+
+For a weight $w$ and a short Pl\"ucker relation $F$, let $M_w(F)$ be the
+set of monomials of $F$ of least $w$-weight.  The \emph{short-relation fan}
+$\Sigma^+_{k,n}$ is the fan structure on $\Trop^+\Gr(k,n)$ whose relatively
+open cones are the nonempty sets of weights with prescribed sets $M_w(F)$
+for all short relations $F$; it is the restriction to $\Trop^+\Gr(k,n)$ of
+the common refinement of the inner normal fans of the Newton polytopes of
+the short relations.  Its maximal cones are exactly the strict cones of
+Definition~\ref{def:strict} (Corollary~\ref{cor:strict-torus}).
+
+\begin{corollary}[What the fixed list detects] % Corollary 1.3, PDF page 3
+\label{cor:separation}
+For $w,v\in\Trop^+\Gr(k,n)$ the following are equivalent:
+\begin{enumerate}[label=(\alph*)]
+\item $M_w(F)=M_v(F)$ for every $F\in\cE_{k,n}$;
+\item $\inw_w(I_{k,n}S)=\inw_v(I_{k,n}S)$;
+\item $M_w(F)=M_v(F)$ for every short Pl\"ucker relation $F$.
+\end{enumerate}
+Thus the Laurent initial ideal is constant on each relatively open cone of
+$\Sigma^+_{k,n}$ and takes different values on different cones.
+\end{corollary}
+
+\begin{corollary}[Minimum size] % Corollary 1.4, PDF page 3
+\label{cor:minimum}
+A set of short Pl\"ucker relations whose positive tropical hypersurfaces cut
+out $\Trop^+\Gr(k,n)$ has at least $N-D$ members, and a generating set of
+$I_{k,n}S$ has at least $N-D$ elements.  The list $\cE_{k,n}$ has exactly
+$N-D$ members and is of both kinds.
+\end{corollary}
+
+\paragraph{Hypotheses and scope.}
+The theorem concerns only weights in $\Trop^+\Gr(k,n)$. Positivity refers to the tropical support, not to the signs of the entries of $w$.  It is a statement in the Laurent ring $S$, in which every
+Pl\"ucker coordinate is inverted: it says nothing about the unsaturated
+affine initial ideal in the polynomial Pl\"ucker ring or about components in
+the coordinate boundary, and the list is not asserted to be a reduced
+lexicographic or graded reverse lexicographic Gr\"obner basis there.
+Part~(f) needs every fixed initial to be binomial: at a boundary weight
+where some fixed initial keeps all three terms, the degeneration is a smooth
+complete intersection by part~(e), but it is not a torus
+(Corollary~\ref{cor:strict-torus}).
+Irredundancy in part~(a) means that no member of the list can be removed,
+and Corollary~\ref{cor:minimum} shows that no family of fewer short
+relations will do; minimum cardinality among all positive-tropical
+generating sets, which may contain longer polynomials, is not claimed.
+Corollary~\ref{cor:separation} concerns Laurent initial ideals only: the
+unsaturated affine initial ideals can differ within one cone of
+$\Sigma^+_{k,n}$ (Section~\ref{sec:algorithm}).  Sch\"onness over the entire tropical Grassmannian is not asserted
+(Section~\ref{sec:related}).  The compiler is not asserted to be optimal or to
+produce a shortest mutation walk.
+
+The construction is concrete.  Starting from the rectangular seed, release
+a crossing variable whenever the other crossing variable and the four side
+variables of a short Pl\"ucker relation are known, and keep the first
+release of each nonseed variable.  Mutation connectedness shows that this
+closure reaches all $N$ variables, though no mutation path is ever built.
+On the positive tropical support each retained initial keeps the crossing
+monomial and one or both outer monomials, so elimination is
+subtraction-free; specializing the seed to all ones shows that nothing
+localized vanishes.  The fixed-initial quotient is then a smooth domain of
+the expected dimension, and a dimension squeeze gives
+\eqref{eq:main-equality}.  Part (a) comes from lifting the tropical
+recurrence, without cancellation, to positive points over a valued field.
+
+On strict maximal positive cones every fixed initial is binomial.  The
+first-introduction columns give a unit triangular minor, hence a primitive
+lattice and an explicit character map, for every $k$.  Up to an integral
+unimodular change of coordinates, this character map agrees with the
+Early--Lam ladder chart on every common full-dimensional linearity cell.
+
+\paragraph{Further prior work.}
+The positive Dressian equality is due to
+\citet[Theorem~3.9]{SpeyerWilliamsPositiveDressian2020} and
+\citet[Theorem~9.2]{ArkaniHamedLamSpradlin2021}; the Grassmannian cluster
+structure to \citet{Scott2006}; purity and mutation connectedness of weakly
+separated collections to \citet{OhPostnikovSpeyer2015}.  Seed-associated toric degenerations go back to
+\citet{RietschWilliams2019} and \citet{BossingerFangFourierHeringLanini2018},
+and every initial binomial ideal of $I_{2,n}$ is prime
+\citep[Corollary~4.4]{SpeyerSturmfels2004}.  Small very-affine Grassmannians
+are known to be sch\"on.  In particular, writing $\Gr_0(k,n)$ for the open
+cell on which no Pl\"ucker coordinate vanishes, every initial degeneration of
+$\Gr_0(3,7)$ is smooth and irreducible \citep[Theorem~1.2]{Corey2021}, so
+the smoothness and integrality in part (e) are known at $(k,n)=(3,7)$ for every tropical weight, and $\Gr_0(3,8)$ is
+sch\"on \citep{CoreyLuber2023}.
+
+\paragraph{Signed extension.}
+Section~\ref{sec:signed} runs the same closure on the big pairs of
+a uniform realizable chirotope.  Whenever some $D$-element seed closes, this
+gives equality of the chirotropical Dressian and Grassmannian, and
+the relations that first release each coordinate then generate the Laurent
+initial ideal at every weight of that support
+(Theorem~\ref{thm:signed-laurent}).  A finite
+census, reported with its evidence status in
+Appendix~\ref{sec:signed-extension}, applies this criterion to all
+$4{,}381$ rank-three classes on nine elements; where it finds no such seed,
+the equality is left open.  For six and seven elements,
+Proposition~\ref{prop:orthant-canonical}, proved there only in outline,
+identifies the resulting orthant-chart forms with canonical forms.  Nothing
+else in the paper depends on Section~\ref{sec:signed} or on that appendix.
+
+\section{Positive tropical support and lineality}\label{sec:positive}
+
+Let $S_0\in\binom{[n]}{k-2}$ and let $a<b<c<d$ be cyclically ordered outside
+$S_0$.  The signed three-term relation is
+\begin{equation}\label{eq:three-term}
+ F_{S_0;a,b,c,d}
+ =p_{S_0ab}p_{S_0cd}-p_{S_0ac}p_{S_0bd}
+  +p_{S_0ad}p_{S_0bc}=0.
+\end{equation}
+Its crossing monomial is the negative middle term.  The positive tropical
+condition is
+\begin{equation}\label{eq:positive-condition}
+ w_{S_0ac}+w_{S_0bd}
+ =\min\{w_{S_0ab}+w_{S_0cd},
+         w_{S_0ad}+w_{S_0bc}\}.
+\end{equation}
+Consequently the initial form of \eqref{eq:three-term} is, up to sign,
+exactly one of
+\begin{equation}\label{eq:initial-trichotomy}
+\begin{split}
+ &p_{S_0ac}p_{S_0bd}-p_{S_0ab}p_{S_0cd},\\
+ &p_{S_0ac}p_{S_0bd}-p_{S_0ad}p_{S_0bc},\\
+ &p_{S_0ac}p_{S_0bd}-p_{S_0ab}p_{S_0cd}
+                         -p_{S_0ad}p_{S_0bc}.
+\end{split}
+\end{equation}
+The third case is the positive boundary case in which all three monomials
+tie.  In particular, a positive initial is never a monomial and never an
+outer-only binomial.
+
+Following \citet[Definition~2.3]{BrandenburgLohoSinn2024}, a finite subset
+$G\subset I_{k,n}$ is a set of \emph{positive-tropical generators} if the
+intersection of its positive tropical hypersurfaces equals the positive
+tropicalization of the variety.  This signed notion is weaker than being an
+ordinary tropical basis.  The complete family of three-term Pl\"ucker
+relations is a set of positive-tropical generators by the positive Dressian
+equality below \citep[Example~2.6]{BrandenburgLohoSinn2024};
+Theorem~\ref{thm:main}(a) extracts the fixed subfamily $\cE_{k,n}$.
+
+\begin{definition} % Definition 2.1, PDF page 5
+\label{def:strict}
+A positive weight is \emph{strict} if exactly one outer expression attains
+the minimum in every relation \eqref{eq:positive-condition}.  A strict
+positive signature records those binary choices.  Its cone is
+\emph{full-dimensional} if it has dimension $(k-1)(n-k-1)$ modulo Pl\"ucker
+lineality, equivalently ambient dimension $D$ after lineality is restored.
+\end{definition}
+
+The equality
+\begin{equation}\label{eq:positive-dressian}
+ \Trop^+\Gr(k,n)=\Dr^+(k,n)
+\end{equation}
+is \citet[Theorem~3.9]{SpeyerWilliamsPositiveDressian2020}; see also
+\citet[Theorem~9.2]{ArkaniHamedLamSpradlin2021}.  It identifies the support
+defined by \eqref{eq:positive-condition} with the positive tropical
+Grassmannian itself, not only a prevariety.  The proof below uses it for the
+trichotomy \eqref{eq:initial-trichotomy} and for properness of the Laurent
+initial ideal.
+
+The real Pl\"ucker lineality space is
+\begin{equation}\label{eq:lineality}
+ \cL_{k,n}=\left\{
+  \left(\sum_{i\in I}\alpha_i\right)_{I\in\cP_{k,n}}:
+  \alpha\in\RR^n
+ \right\}.
+\end{equation}
+It has dimension $n$.  The positive fan modulo lineality has dimension
+$(k-1)(n-k-1)$, and
+\begin{equation}\label{eq:dimension-accounting}
+ (k-1)(n-k-1)+n=k(n-k)+1=D.
+\end{equation}
+Adding an element of $\cL_{k,n}$ does not change the initial ideal.  The
+Pl\"ucker ideal is homogeneous for the corresponding $\ZZ^n$-grading; every
+multihomogeneous component is shifted uniformly, and the initial ideal is
+generated by initial forms of multihomogeneous elements.
+
+Let $e_i^{\mathrm{inc}}\in\ZZ^{\cP_{k,n}}$ be the incidence vector of
+$k$-subsets containing $i$, and let ${\bf1}$ be the global all-one vector.
+
+\begin{lemma}[Saturated integral lineality] % Lemma 2.2, PDF page 6
+\label{lem:lineality}
+The integral points in the real lineality space have basis
+\[
+ e_1^{\mathrm{inc}},\ldots,e_{n-1}^{\mathrm{inc}},{\bf1}.
+\]
+In particular, the integral lineality lattice is saturated.
+\end{lemma}
+
+\begin{proof}
+The omitted incidence vector satisfies
+\[
+ e_n^{\mathrm{inc}}=k{\bf1}-\sum_{i=1}^{n-1}e_i^{\mathrm{inc}}.
+\]
+Conversely, suppose an integral vector in the real lineality space has
+$v_I=\sum_{i\in I}\alpha_i$.  For distinct $r,s$, choose a
+$(k-1)$-subset disjoint from them and compare the two coordinates obtained by
+adjoining $r$ and $s$.  This gives $\alpha_r-\alpha_s\in\ZZ$.  Write
+$\alpha_i=\alpha_n+z_i$ with $z_i\in\ZZ$ and $z_n=0$.  Integrality of one
+$k$-subset coordinate gives $k\alpha_n\in\ZZ$, and hence
+\[
+ v=\sum_{i<n}z_i e_i^{\mathrm{inc}}+(k\alpha_n){\bf1}.
+\]
+The displayed generators are independent, proving the claim.
+\end{proof}
+
+\section{Direct compilation of the fixed list}\label{sec:walk}
+
+Two $k$-subsets are weakly separated in the usual cyclic sense.  Every
+maximal weakly separated collection in $\binom{[n]}k$ has $D$ elements.  If
+a collection contains
+\[
+ p_{S_0ab},\ p_{S_0bc},\ p_{S_0cd},\ p_{S_0ad},\ p_{S_0ac},
+\]
+a square move replaces the old crossing variable $p_{S_0ac}$ by the new
+crossing variable $p_{S_0bd}$, with exchange equation
+\[
+ p_{S_0ac}p_{S_0bd}
+ =p_{S_0ab}p_{S_0cd}+p_{S_0ad}p_{S_0bc}.
+\]
+Purity and mutation connectedness are due to
+\citet{OhPostnikovSpeyer2015}; the exchanges are compatible with the
+Grassmannian cluster structure of \citet{Scott2006}.
+
+Write $[a]=\{1,\ldots,a\}$, with $[0]=\varnothing$.  We use the standard
+rectangular seed
+\begin{equation}\label{eq:rectangular-seed}
+ \cW_0=\{[k]\}\cup
+ \left\{
+ [a]\cup\{b,b+1,\ldots,b+k-a-1\}:
+ \begin{array}{l}
+ 0\le a\le k-1,\\[-0.2em]
+ a+2\le b\le n-k+a+1
+ \end{array}
+ \right\}.
+\end{equation}
+It has $D$ elements and is a maximal weakly separated collection.
+
+For each short relation, form two oriented rules.  The rule targeting
+$p_{S_0ac}$ has prerequisites $p_{S_0bd}$ and the four side variables; the
+other rule reverses the two crossing variables.  Let $C$ be the least set of
+Pl\"ucker variables containing $\cW_0$ and closed under all these rules.
+
+\begin{proposition}[Direct closure compiler] % Proposition 3.1, PDF page 6
+\label{prop:compiler}
+The closure $C$ is all of $\cP_{k,n}$.  Retaining the first rule that releases
+each nonseed variable gives exactly $N-D$ chronological short Pl\"ucker
+relations.  A prerequisite-counter implementation with a deterministic FIFO
+queue uses no mutation-graph vertices and has output-sensitive time and space
+$O(k(N+R))$.
+\end{proposition}
+
+\begin{proof}
+Fix $I\in\cP_{k,n}$.  The singleton $\{I\}$ extends, by finiteness, to a
+maximal weakly separated collection $\cW_I$.  Mutation connectedness gives a
+square-move path from $\cW_0$ to $\cW_I$.  Induct along this path.  If every
+variable of a source collection lies in $C$, then the old crossing variable
+and all four side variables of its next mutation lie in $C$.  The
+corresponding oriented rule therefore adds the new crossing variable, so the
+target collection also lies in $C$.  It follows that $I\in C$.  Since $I$ was
+arbitrary, $C=\cP_{k,n}$.
+
+Closure is monotone, so processing enabled rules in any fixed order cannot
+block a later release.  Beginning with $D$ seed variables, the first releases
+introduce each of the other $N-D$ variables exactly once.
+
+There are $R$ short relations, two oriented rules per relation, and five
+prerequisite slots per rule.  Store each missing incidence once, decrement it
+once when its variable is released, and enqueue each rule once when its count
+reaches zero.  Thus, after interning the Pl\"ucker keys, the event work and
+storage are $O(N+R)$.  Charging $O(k)$ for constructing and hashing a
+length-$k$ key gives $O(k(N+R))$.  Direct factorial cancellation gives
+\eqref{eq:relation-count}.
+\end{proof}
+
+Order the first-released target variables as $x_1,\ldots,x_{N-D}$.  The
+retained signed equation at step $j$ has the form
+\begin{equation}\label{eq:chronological-exchange}
+ F_j=x_j u_j-A_j-B_j,
+\end{equation}
+where $u_j$ is the old crossing variable and $A_j,B_j$ are the two outer
+quadratic monomials.
+
+\begin{lemma}[Chronology] % Lemma 3.2, PDF page 7
+\label{lem:chronology}
+Every variable occurring in $u_j,A_j,B_j$ belongs to $\cW_0$ or to
+$\{x_1,\ldots,x_{j-1}\}$.
+\end{lemma}
+
+\begin{proof}
+The releasing rule requires the old crossing variable and all four side
+variables to have been released already.  No later target can therefore occur
+in \eqref{eq:chronological-exchange}.
+\end{proof}
+
+The fixed list
+\[
+ \cE_{k,n}=\{F_1,\ldots,F_{N-D}\}
+\]
+is independent of $w$.  No weight-specific signature table, cluster
+traversal, or Gr\"obner computation is used to construct it.  It depends on
+the displayed seed and the fixed relation/FIFO ordering conventions; these
+are not asserted to be canonical or optimal.
+
+\begin{lemma}[Universal unit minor] % Lemma 3.3, PDF page 7
+\label{lem:unit-minor}
+Choose either binomial in the first two lines of
+\eqref{eq:initial-trichotomy} for each $F_j$.  The resulting exponent rows,
+restricted to the first-introduction columns $x_1,\ldots,x_{N-D}$, form a
+triangular matrix with diagonal entries $\pm1$.
+\end{lemma}
+
+\begin{proof}
+Both binomial choices contain $x_ju_j$.  Lemma~\ref{lem:chronology} says that
+every other variable in the selected binomial appeared earlier.  The
+coefficient of the new-variable exponent is therefore $\pm1$, while every
+later first-introduction column has coefficient zero.  Ordering rows and
+columns chronologically gives the claimed unit triangular minor.
+\end{proof}
+
+\section{Boundary elimination and proof of the main theorem}\label{sec:proof}
+
+The main point is that a three-way boundary tie does not obstruct the
+chronological elimination.  It replaces one monomial numerator by a sum of
+two monomials.
+
+\begin{lemma}[One Laurent elimination] % Lemma 4.1, PDF page 8
+\label{lem:one-elimination}
+Let $A$ be a domain, let $u\in A^\times$, and let $0\ne f\in A$.  Then
+\[
+ A[x^{\pm1}]/\langle ux-f\rangle\cong A[f^{-1}].
+\]
+\end{lemma}
+
+\begin{proof}
+Send $x$ to $f/u$.  Its inverse maps to $u/f$, so this defines a map to
+$A[f^{-1}]$.  Conversely, $f=ux$ is a unit in the quotient, hence the map
+$A\to A[x^{\pm1}]/\langle ux-f\rangle$ extends across $A[f^{-1}]$.
+The two maps are inverse.
+\end{proof}
+
+Fix $w\in\Trop^+\Gr(k,n)$ and put
+\begin{equation}\label{eq:Jw}
+ J_w=\big\langle\inw_w(F_j):1\le j\le N-D\big\rangle\subset S.
+\end{equation}
+By \eqref{eq:initial-trichotomy}, write
+\[
+ \inw_w(F_j)=x_ju_j-f_j,
+\]
+where before earlier substitutions $f_j$ is $A_j$, $B_j$, or $A_j+B_j$.
+
+\begin{proposition}[Iterated localization] % Proposition 4.2, PDF page 8
+\label{prop:localization}
+There are nonzero Laurent polynomials $g_1,\ldots,g_{N-D}$ in the seed
+variables such that
+\begin{equation}\label{eq:iterated-localization}
+ S/J_w\cong
+ \QQ[p_I^{\pm1}:I\in\cW_0]
+ [g_1^{-1},\ldots,g_{N-D}^{-1}].
+\end{equation}
+Consequently $J_w$ is prime, has height $N-D$, and is generated by a regular
+sequence.  Its quotient is smooth and geometrically integral of dimension
+$D$.
+\end{proposition}
+
+\begin{proof}
+Put $r=N-D$, set $R_0=\QQ[p_I^{\pm1}:I\in\cW_0]$, and write
+\[
+ J_j=\langle\inw_w(F_1),\ldots,\inw_w(F_j)\rangle,
+ \qquad J_0=0.
+\]
+Induction on $j$ shows that there are nonzero $g_1,\ldots,g_j\in R_0$ such
+that, with $R_j=R_0[g_1^{-1},\ldots,g_j^{-1}]$,
+\begin{equation}\label{eq:stage-j-quotient}
+ S/J_j\cong
+ R_j[x_{j+1}^{\pm1},\ldots,x_r^{\pm1}].
+\end{equation}
+For $j=0$, this is the decomposition of $S$ into its seed and nonseed
+Laurent variables.  Assume the assertion through $j-1$.  Under that
+identification, Lemma~\ref{lem:chronology} puts $u_j$ and the substituted
+numerator $f_j$ in $R_{j-1}$, with $u_j$ a unit and with neither expression
+involving $x_j,\ldots,x_r$.
+
+It remains to prove $f_j\ne0$.  Specialize every seed variable to $1$ and
+perform the same recurrences.  Initially every value is the positive rational
+number $1$.  At every later step, $u_j,A_j,B_j$ have positive rational
+values.  The chosen numerator is one of the two positive monomials or their
+sum, so it evaluates positively, and $x_j=f_j/u_j$ does as well.  Thus the
+specialization remains defined and no $f_j$ is the zero rational function.
+
+Because $R_{j-1}=R_0[g_1^{-1},\ldots,g_{j-1}^{-1}]$, clear a denominator
+that is already a unit there: choose $h_j\in R_{j-1}^{\times}$ so that
+$g_j=h_jf_j$ lies in $R_0$.  Then $g_j\ne0$ and
+\[
+ R_{j-1}[f_j^{-1}]=R_{j-1}[g_j^{-1}]=R_j.
+\]
+Lemma~\ref{lem:one-elimination}, with the future Laurent variables carried
+along freely, proves \eqref{eq:stage-j-quotient}.  At stage $j-1$ the
+ambient quotient is a domain and $u_jx_j-f_j$ is a nonzero element involving
+the still-free variable $x_j$; it is therefore a nonzero divisor.  Induction
+proves \eqref{eq:iterated-localization} and shows directly that the original
+ordered equations form a regular sequence of length $N-D$.  Finally, a
+localization of a Laurent polynomial ring remains a geometrically integral
+smooth domain.  It is of finite type over $\QQ$ and its fraction field
+$\QQ(p_I:I\in\cW_0)$ has transcendence degree $|\cW_0|=D$, so its Krull
+dimension is $D$ \cite[Lemma~10.116.1, Tag~00P0]{Stacks}.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+The trichotomy in part (c) is \eqref{eq:initial-trichotomy} together with
+Lemma~\ref{lem:chronology}.  Proposition~\ref{prop:localization} proves part
+(d) and the asserted geometric properties of the fixed-initial quotient.
+
+Set $K_w=\inw_w(I_{k,n}S)$.  Every generator of $J_w$ is an initial form of
+an element of $I_{k,n}S$, so
+\begin{equation}\label{eq:containment}
+ J_w\subseteq K_w.
+\end{equation}
+The ideal $K_w$ is proper: by \eqref{eq:positive-dressian}, $w$ lies in the
+actual tropicalization of the very-affine Grassmannian, equivalently its
+Laurent initial ideal is not the unit ideal.
+
+Moreover,
+\begin{equation}\label{eq:dimension-preservation}
+ \dim S/K_w=\dim S/I_{k,n}S=D.
+\end{equation}
+To see this, note first that $K_w=\inw_w(I_{k,n})S$, because Laurent
+monomials are units.  The weights with the same initial ideal of the
+homogeneous ideal $I_{k,n}$ as $w$ form the relative interior of a rational
+polyhedral cone \citep[Theorem~2.5.3 and Corollary~2.5.12]{MaclaganSturmfels2015},
+so after replacing $w$ by a rational point of that cone and scaling we may
+assume $w\in\ZZ^N$.  Let
+\[
+ \varphi:S[t]\longrightarrow(S/I_{k,n}S)[t^{\pm1}],\qquad
+ p_I\longmapsto t^{-w_I}p_I,\quad t\longmapsto t,
+\]
+and put $A=S[t]/\ker\varphi$.  As a subring of a domain, $A$ is a
+finitely generated $\QQ$-domain.  Inverting $t$ gives
+$A[t^{-1}]\cong(S/I_{k,n}S)[t^{\pm1}]$, which has the same fraction field
+and dimension $D+1$; hence $\dim A=D+1$.  Next,
+$A/tA\cong S/K_w$.  Indeed, for $f\in I_{k,n}S$ with minimal $w$-weight
+$W$, the element $t^{-W}f(t^{w}p)$ lies in $S[t]$ and in $\ker\varphi$, and
+reduces to $\inw_w(f)$ at $t=0$.  Conversely, if $g=\sum_jt^jg_j\in\ker\varphi$,
+the coefficient of each power of $t$ in $\varphi(g)$ is an element $h$ of
+$I_{k,n}S$, and the part of $h$ coming from $g_0$ is either zero or the
+initial form $\inw_w(h)$, since every other term of $h$ has larger
+$w$-weight; so $g_0\in K_w$.
+Since $K_w$ is proper, $t$ is a nonzero nonunit of $A$.  By Krull's
+principal ideal theorem every minimal prime $P$ over $tA$ has height one, and
+in a finitely generated domain over a field $\dim A/P=\dim A-\operatorname{ht}P=D$.
+So every irreducible component of $\Spec(S/K_w)$ has dimension $D$, which is
+\eqref{eq:dimension-preservation}.
+
+By Proposition~\ref{prop:localization}, $S/J_w$ is a finite-type
+$D$-dimensional domain.  If \eqref{eq:containment} were strict, the image of
+$K_w$ would be a nonzero proper ideal in that domain.  Every prime over it
+would have positive height, forcing $\dim S/K_w\le D-1$, contrary to
+\eqref{eq:dimension-preservation}.  Hence $J_w=K_w$, proving
+\eqref{eq:main-equality}, hence part (c); together with
+Proposition~\ref{prop:localization}, this also proves part (e).
+
+If every fixed initial is binomial, Lemma~\ref{lem:unit-minor} makes their
+exponent-row lattice primitive of rank $N-D$.  Dividing the generators by
+Laurent monomials gives the trivial-character lattice ideal.  A basis of the
+primitive lattice extends to a basis of $\ZZ^N$, and the induced monomial
+torus automorphism sends the ideal to
+\[
+ \langle z_1-1,\ldots,z_{N-D}-1\rangle.
+\]
+This proves part (f).  Finally, $w=0$ makes every initial equal the original
+trinomial $F_j$, so \eqref{eq:main-equality} specializes to
+\eqref{eq:undeformed}.
+\end{proof}
+
+It remains to prove the recognition and chart assertions in parts (a) and
+(b).  Put
+\[
+ \cP(\cE_{k,n})=
+ \left\{w\in\RR^N:
+ w(x_j)+w(u_j)=\min\{w(A_j),w(B_j)\}\text{ for every }j\right\}.
+\]
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}(a)--(b)]
+First let $w$ be the valuation of a positive point of the very-affine
+Grassmannian.  In every exchange identity
+\[
+ x_ju_j=A_j+B_j
+\]
+the two summands on the right have positive leading coefficients.  They
+cannot cancel, so
+\[
+ \operatorname{val}(x_j)+\operatorname{val}(u_j)
+ =\min\{\operatorname{val}(A_j),\operatorname{val}(B_j)\}.
+\]
+The equations define a closed polyhedral set, and taking valuation closures
+gives
+\[
+ \Trop^+\Gr(k,n)\subseteq\cP(\cE_{k,n}).
+\]
+
+For the converse, use the ordered Hahn field
+$\mathbb K=\RR((t^{\RR}))$, with valuation in $\RR$ and positivity defined
+by the leading coefficient.  Take $w\in\cP(\cE_{k,n})$.  For every seed
+variable $p_I\in\cW_0$, set $p_I(t)=t^{w_I}$.  Proceed chronologically and
+define
+\begin{equation}\label{eq:positive-hahn-recurrence}
+ x_j(t)=\frac{A_j(t)+B_j(t)}{u_j(t)}.
+\end{equation}
+All previously constructed coordinates are positive nonzero Hahn elements;
+hence so are the numerator, denominator, and new coordinate in
+\eqref{eq:positive-hahn-recurrence}.  Even when the two outer valuations tie,
+their positive leading coefficients add rather than cancel.  Inductively,
+\[
+ \operatorname{val}(x_j(t))
+ =\min\{w(A_j),w(B_j)\}-w(u_j)=w(x_j).
+\]
+The constructed point satisfies every equation in $\cE_{k,n}$.  By the
+already proved undeformed presentation \eqref{eq:undeformed}, it therefore
+lies in the very-affine Grassmannian and has valuation exactly $w$.
+
+This Hahn-field construction is compatible with the usual Puiseux-closure
+definition.  For rational seed weights the same recurrence uses positive
+real Puiseux series.  Rational seed vectors are dense in $\RR^D$, while the
+tropical recurrence
+\[
+ \Phi_{k,n}:\RR^{\cW_0}\longrightarrow\RR^{\cP_{k,n}},
+ \qquad
+ w(x_j)=\min\{w(A_j),w(B_j)\}-w(u_j),
+\]
+is continuous.  Closing the rational image gives the full real image, so
+$\cP(\cE_{k,n})\subseteq\Trop^+\Gr(k,n)$ in the standard convention.  This
+proves \eqref{eq:fixed-positive-generators}.
+
+The map $\Phi_{k,n}$ leaves the seed coordinates unchanged and each later
+coordinate is the minimum of two integral linear forms minus an integral
+linear form.  It is therefore piecewise integral-linear.  Literal projection
+to $\cW_0$ is a left inverse, while the fixed equations force every nonseed
+coordinate recursively, so it is also a right inverse on the image.  This
+proves the PL-homeomorphism assertion.
+
+Every square-move equation is homogeneous for the $\ZZ^n$ Pl\"ucker
+multigrading.  If
+\[
+ \ell_I(\alpha)=\sum_{i\in I}\alpha_i,
+\]
+then induction in the recurrence gives
+\[
+ \Phi_{k,n}(s+\ell(\alpha)|_{\cW_0})
+ =\Phi_{k,n}(s)+\ell(\alpha).
+\]
+Thus the chart is equivariant for the full rank-$n$ lineality space
+\eqref{eq:lineality}; after quotienting, its dimension is
+$D-n=(k-1)(n-k-1)$.
+
+Finally, fix $j$ and follow the recurrence from any seed vector through
+order $j-1$.  Instead of the prescribed value
+\[
+ r_j=\min\{w(A_j),w(B_j)\}-w(u_j),
+\]
+assign $w(x_j)=r_j+1$, and then resume the recurrence for every later
+variable.  All fixed positive equations except the $j$th hold.  The $j$th
+fails, and later equations cannot alter the already assigned coordinate.
+Because $F_j$ is itself a signed Pl\"ucker relation, this weight is not in
+$\Trop^+\Gr(k,n)$.  Deleting any fixed equation therefore strictly enlarges
+the positive prevariety.  The list is irredundant, as claimed.
+\end{proof}
+
+\begin{remark}[Prior chart theorems] % Remark 4.3, PDF page 11
+\label{rem:chart-prior}
+The global piecewise-linear chart in part (b) is not new; the prior chart
+theorems are recalled in Section~\ref{sec:introduction}.  In particular,
+\citet[Theorem~7.3]{ArkaniHamedLamSpradlin2021} prove that projection to a
+positroid cluster identifies the positive Dressian with the corresponding
+real coordinate space, with integral piecewise-linear transition maps, and
+their proof also proceeds by iterated three-term substitutions.  The point here is the
+fixed realization by exactly $N-D$ original Pl\"ucker equations and its
+simultaneous Laurent weight-Gr\"obner property.  The deletion argument
+proves irredundancy of this list; Corollary~\ref{cor:minimum} gives minimum
+size among families of short relations, not among all positive-tropical
+generating sets.
+\end{remark}
+
+\begin{proof}[Proof of Corollary~\ref{cor:projective}]
+The equations are homogeneous for common Pl\"ucker scaling.  Choose a seed
+index $I_0\in\cW_0$.  The diagonal action
+$\lambda\cdot p_I=\lambda p_I$ of $\mathbb G_m$ on the Pl\"ucker torus is
+free, and every orbit meets the section $p_{I_0}=1$ exactly once.  Thus this
+section represents the geometric quotient; on coordinate rings it is
+equivalently the degree-zero subring of $S/J_w$, generated by the ratios
+$p_I/p_{I_0}$.
+
+Applying $p_{I_0}=1$ to \eqref{eq:stage-j-quotient} replaces the
+$D$-variable seed Laurent ring by a Laurent polynomial ring in $D-1$
+variables.  The same nonzero $g_j$ become their dehomogenizations; their
+nonvanishing also follows from the all-one specialization used above.
+Hence the quotient section is an iterated localization of a
+$(D-1)$-variable Laurent polynomial ring.  It is smooth and geometrically
+integral of dimension $D-1$.  The same stage-by-stage display leaves the
+$N-D$ dehomogenized equations a regular sequence in the
+$(N-1)$-dimensional ambient quotient torus, so the complete-intersection
+codimension is unchanged.
+\end{proof}
+
+\begin{proof}[Proof of Corollary~\ref{cor:separation}]
+The initial form $\inw_w(F)$ is the sum of the terms of $F$ whose monomials
+lie in $M_w(F)$.  So (a) gives the same fixed initials at $w$ and $v$, and
+Theorem~\ref{thm:main}(c) gives (b).  Clearly (c) implies (a).
+
+Assume (b) and write $K$ for the common ideal; it is proper, as shown in the
+proof of Theorem~\ref{thm:main}.  Grade $S$ by $w$-weight, so that each
+Laurent monomial is homogeneous.  The ideal $K$ is generated by the
+homogeneous elements $\inw_w(f)$, $f\in I_{k,n}S$, so every homogeneous
+component of an element of $K$ lies in $K$.  Let $F$ be a short relation.
+Then $\inw_v(F)\in K$, and by \eqref{eq:initial-trichotomy} it has two or
+three terms.  A homogeneous component consisting of one term would be a
+unit of $S$ in $K$.  So $\inw_v(F)$ has a single component: all monomials
+in $M_v(F)$ have the same $w$-weight.  The sets $M_v(F)$ and $M_w(F)$ each
+contain at least two of the three monomials of $F$ (by
+\eqref{eq:initial-trichotomy}), so they share one, and
+its $w$-weight is the least.  Hence $M_v(F)\subseteq M_w(F)$, and
+exchanging $w$ and $v$ gives (c).
+
+The sets of weights with prescribed $M_w(F)$ for all short $F$ are the
+relatively open cones of the common refinement in the definition of
+$\Sigma^+_{k,n}$; membership in $\Trop^+\Gr(k,n)$ depends only on these
+sets, by \eqref{eq:positive-condition} and
+\eqref{eq:positive-dressian}.  The final assertion is therefore the
+equivalence of (b) and (c).
+\end{proof}
+
+\begin{proof}[Proof of Corollary~\ref{cor:minimum}]
+Let $w^0_I=\sum(n-j)$, the sum over pairs $i<j$ in $I$; it is the
+valuation of the Vandermonde point $p_I=\prod_{i<j\in I}(x_j-x_i)$ with
+$x_i=t^{n-i}$.  Take a short relation with indices $S_0;a<b<c<d$.  For
+$y,z\notin S_0$ the weight $w^0_{S_0yz}$ is a sum of contributions of the
+single indices $y$ and $z$ with respect to $S_0$, plus $n-\max(y,z)$.  The
+single-index contributions are the same for all three monomials of the
+relation, and the pair contributions are $(n-b)+(n-d)$ for
+$p_{S_0ab}p_{S_0cd}$ and $(n-c)+(n-d)$ for both $p_{S_0ac}p_{S_0bd}$ and
+$p_{S_0ad}p_{S_0bc}$.  Thus every short relation satisfies
+\eqref{eq:positive-condition} at $w^0$, with the crossing monomial and
+$p_{S_0ad}p_{S_0bc}$ tied and $p_{S_0ab}p_{S_0cd}$ larger by $c-b>0$.  By
+Theorem~\ref{thm:main}(a), $w^0\in\Trop^+\Gr(k,n)$, and it is strict for
+every short relation at once.
+
+Hence there is a neighbourhood $U$ of $w^0$ on which each short relation
+keeps its strict choice, so that on $U$ its positive tropical hypersurface
+is the hyperplane on which the crossing monomial and $p_{S_0ad}p_{S_0bc}$
+have equal weight.  For a set $\mathcal G$ of $m$ short relations, the
+intersection of their positive tropical hypersurfaces meets $U$ in
+$U\cap L$, for a linear subspace $L$ of dimension at least $N-m$.  On $U$
+every recurrence \eqref{eq:tropical-recurrence} is linear, so by
+Theorem~\ref{thm:main}(b) the set $U\cap\Trop^+\Gr(k,n)$ is $U\cap L'$ for
+the $D$-dimensional graph $L'$ of a linear map from the seed coordinates.
+If $\mathcal G$ cuts out $\Trop^+\Gr(k,n)$, then $U\cap L=U\cap L'$, so $L=L'$ and
+$N-m\le D$.
+
+For the second assertion, $I_{k,n}S$ is prime and $S/I_{k,n}S$ has
+dimension $D$ (the case $w=0$ of Proposition~\ref{prop:localization} and
+Theorem~\ref{thm:main}(c)), so $I_{k,n}S$ has height $N-D$ in the
+$N$-dimensional domain $S$.  By Krull's height theorem an ideal generated
+by $m$ elements has minimal primes of height at most $m$, so $m\ge N-D$.
+Theorem~\ref{thm:main}(a) and \eqref{eq:undeformed} show that $\cE_{k,n}$
+is of both kinds.
+\end{proof}
+
+\section{Strict cones, character lattices, and ladder charts}\label{sec:strict}
+
+Theorem~\ref{thm:main} needs neither genericity nor lattice theory.  On a
+strict full-dimensional positive cone, however, all three-term initials are
+binomial and the complete exponent lattice has a useful explicit
+description.
+
+Let $C_\sigma$ be such a cone, let $w\in\relint(C_\sigma)$, and let
+$L_\sigma\subset\ZZ^{\cP_{k,n}}$ be the lattice generated by the exponent
+differences of \emph{all} selected positive three-term binomials.
+
+\begin{proposition}[The complete selected lattice] % Proposition 5.1, PDF page 12
+\label{prop:lattice}
+The $N-D$ rows indexed by $\cE_{k,n}$ form a $\ZZ$-basis of $L_\sigma$.
+Thus $L_\sigma$ is primitive of rank $N-D$, and
+\[
+ \inw_w(I_{k,n}S)=I_{L_\sigma}.
+\]
+\end{proposition}
+
+\begin{proof}
+Lemma~\ref{lem:unit-minor} gives a primitive rank-$(N-D)$ sublattice
+$L'_\sigma\subseteq L_\sigma$.  Every selected exponent row annihilates the
+$D$-dimensional ambient span of $C_\sigma$, using
+\eqref{eq:dimension-accounting}.  Hence $\rank L_\sigma\le N-D$.
+The two lattices have the same rational span, and a primitive sublattice is
+the full integral lattice in that span.  Therefore
+$L'_\sigma=L_\sigma$.  The ideal equality is Theorem~\ref{thm:main}.
+\end{proof}
+
+Give the $D$ variables in $\cW_0$ the standard basis of $\ZZ^D$.  At a
+retained strict exchange, let $p_Ap_B$ be the selected outer monomial, let
+$p_O$ be the old crossing variable, and let $p_N$ be the new one.  Define
+\begin{equation}\label{eq:character-recurrence}
+ a_N=a_A+a_B-a_O.
+\end{equation}
+Collect the character rows $a_I$ into $A_\sigma\in\ZZ^{N\times D}$.
+
+\begin{proposition}[Table-free character map] % Proposition 5.2, PDF page 12
+\label{prop:character}
+The seed minor of $A_\sigma$ is the identity and
+\[
+ L_\sigma=\ker_{\ZZ}(A_\sigma^{\mathsf T}).
+\]
+Thus $A_\sigma^{\mathsf T}:\ZZ^N\to\ZZ^D$ is surjective, and Laurent normal
+forms reduce to integer character arithmetic after the strict choices are
+known.
+\end{proposition}
+
+\begin{proof}
+The identity seed minor gives surjectivity.  Each recurrence
+\eqref{eq:character-recurrence} says that its selected introduction row
+annihilates $A_\sigma$.  Hence
+$L_\sigma\subseteq\ker_{\ZZ}(A_\sigma^{\mathsf T})$.  Both are primitive of
+rank $N-D$ by Proposition~\ref{prop:lattice} and surjectivity, so equality
+follows.
+\end{proof}
+
+We next compare these characters with the positive ladder coordinates of
+\citet{EarlyLamNoncrossing2026}.  Put
+\[
+ q=(k-1)(n-k-1),
+\]
+and let $T_{k,n,\ZZ}$ be their rank-$q$ integral noncrossing-coordinate
+lattice.  Their tropical ladder map
+\[
+ \rho:T_{k,n}\longrightarrow\Trop^{>0}X(k,n)
+\]
+is piecewise integral linear because each Pl\"ucker coordinate is a minimum
+of integer path-weight forms.  Their planar-basis duality gives integral
+functionals $u_J^t$ satisfying $u_J^t(h_K)=\delta_{JK}$ and, modulo
+lineality, the reconstruction
+\begin{equation}\label{eq:Psi-integral}
+ \Psi(\pi)=\sum_Ju_J^t(\pi)t_J.
+\end{equation}
+Thus $\Psi$ is an integral lattice homomorphism; this does not follow merely
+from a set-theoretic bijection on integer points.
+
+Fix a full-dimensional common cell $C$ on which $\rho$ is linear and whose
+image has strict signature $\sigma$.  Let $\rho_C$ be its integer slope map
+modulo saturated lineality.  Lift those slopes and adjoin the lineality basis
+from Lemma~\ref{lem:lineality}.  In row notation this gives
+\begin{equation}\label{eq:ladder-matrix}
+ B_C[I]=\bigl(\rho_C[I],\mathbf1_{1\in I},\ldots,
+ \mathbf1_{n-1\in I},1\bigr)\in\ZZ^{q+n}=\ZZ^D.
+\end{equation}
+
+\begin{theorem}[Integral ladder/character equivalence] % Theorem 5.3, PDF page 13
+\label{thm:ladder}
+The matrix $B_C$ is primitive of rank $D$, and
+\[
+ L_\sigma=\ker_{\ZZ}(B_C^{\mathsf T}).
+\]
+Consequently there is a unique $U_C\in\operatorname{GL}(D,\ZZ)$ such that
+\[
+ B_C=A_\sigma U_C.
+\]
+\end{theorem}
+
+\begin{proof}
+Early--Lam prove $\Psi\rho=\operatorname{id}$ on positive configuration
+space.  Equation~\eqref{eq:Psi-integral} makes $\Psi$ an integral left
+inverse of the slope map on $C$, so
+$\rho_C(T_{k,n,\ZZ})$ is a split primitive rank-$q$ sublattice modulo
+lineality.  Lemma~\ref{lem:lineality} supplies a saturated rank-$n$
+lineality lattice.  Together they give a primitive rank-$(q+n)=D$ column
+lattice for $B_C$.
+
+Every selected binomial annihilates $B_C$: its ladder coordinates vanish
+because its monomials tie on $C$, and its lineality coordinates vanish by
+Pl\"ucker multihomogeneity.  Therefore
+$L_\sigma\subseteq\ker_{\ZZ}(B_C^{\mathsf T})$.  Both lattices are primitive
+of rank $N-D$, so equality follows.  The column lattices of $A_\sigma$ and
+$B_C$ are then the same primitive integral annihilator of $L_\sigma$; their
+ordered bases differ by a unique unimodular matrix.
+\end{proof}
+
+Strictness can be read off the fixed list and off the geometry of the
+degeneration.
+
+\begin{corollary}[Strictness, tori and maximal cones] % Corollary 5.4, PDF page 13
+\label{cor:strict-torus}
+For $w\in\Trop^+\Gr(k,n)$ the following are equivalent:
+\begin{enumerate}[label=(\alph*)]
+\item every fixed initial $\inw_w(F_j)$ is a binomial;
+\item $w$ is strict;
+\item $\Spec(S/\inw_w(I_{k,n}S))$ is a subtorus of the Pl\"ucker torus,
+  that is, a closed subgroup isomorphic to a torus;
+\item over an algebraic closure $\overline{\QQ}$,
+  $\Spec(S/\inw_w(I_{k,n}S))$ is isomorphic as a variety to a torus.
+\end{enumerate}
+Moreover, the strict weights form a dense open subset of
+$\Trop^+\Gr(k,n)$, every strict cone is full-dimensional, and the maximal
+cones of $\Sigma^+_{k,n}$ are exactly the strict cones.
+\end{corollary}
+
+\begin{proof}
+Write $K_w=\inw_w(I_{k,n}S)$ and $V=\Spec(S/K_w)$.  By
+\eqref{eq:initial-trichotomy}, $w$ is strict exactly when every short
+relation has a binomial initial form, so (b) implies (a).  If (a) holds, the
+proof of Theorem~\ref{thm:main}(f) gives a monomial automorphism of the
+ambient torus taking $K_w$ to $\langle z_1-1,\ldots,z_{N-D}-1\rangle$; so $V$
+is the subgroup $\{z_1=\cdots=z_{N-D}=1\}\cong\mathbb G_m^D$, which gives
+(c) and (d).
+
+Suppose (b) fails.  Then some short relation $F=F_{S_0;a,b,c,d}$ has all
+three monomials of least weight, and $F$ itself lies in $K_w$.  Write it as
+$XU-A-B$ up to sign, with $X=p_{S_0ac}$, $U=p_{S_0bd}$,
+$A=p_{S_0ab}p_{S_0cd}$ and $B=p_{S_0ad}p_{S_0bc}$.  At the identity of the
+torus $F$ takes the value $\pm1$, so $V$ does not contain the identity and
+(c) fails.  For (d), note that $p_{S_0ab},p_{S_0bc},p_{S_0cd},p_{S_0ad}$ and
+$p_{S_0ac}$ are pairwise weakly separated, and extend them to a maximal
+weakly separated collection $\cW$.  The proof of
+Proposition~\ref{prop:compiler} uses of $\cW_0$ only that it is a maximal
+weakly separated collection, and Lemma~\ref{lem:chronology},
+Proposition~\ref{prop:localization} and the squeeze in the proof of
+Theorem~\ref{thm:main}(c), whose other ingredients concern $K_w$ alone, use
+only chronology and \eqref{eq:initial-trichotomy}.  So they hold with $\cW$ in place of
+$\cW_0$: $S/K_w$ is a localization of the Laurent polynomial ring in the
+variables of $\cW$, and the same holds after extending scalars to
+$\overline{\QQ}$.  In particular the four side variables are algebraically
+independent in the coordinate ring $\overline{\QQ}[V]$.  Hence $u=A/B$ is a
+unit of $\overline{\QQ}[V]$ outside $\overline{\QQ}$, and so is
+$1+u=XU/B$, since $XU=A+B$ on $V$.  In
+$\overline{\QQ}[t_1^{\pm1},\ldots,t_D^{\pm1}]$ the units are the $ct^\alpha$
+with $c\ne0$, and if $ct^\alpha$ and $1+ct^\alpha$ are both units then
+$\alpha=0$.  An isomorphism of varieties induces an isomorphism of
+coordinate rings over $\overline{\QQ}$, so (d) fails.
+
+For the remaining assertions, fix a short relation $F$ and a collection
+$\cW$ as above.  By the proof of Theorem~\ref{thm:main}(b) with $\cW$ in
+place of $\cW_0$ \citep[see also][Theorem~7.3]{ArkaniHamedLamSpradlin2021},
+restriction to the coordinates of $\cW$ is a homeomorphism of
+$\Trop^+\Gr(k,n)$ onto $\RR^{\cW}$.  The crossing monomial always attains
+the minimum, so $F$ fails to be strict at $w$ exactly when $w(A)=w(B)$, a
+proper linear hyperplane in these coordinates.  The weights at which $F$ is
+not strict therefore form a closed nowhere dense subset of
+$\Trop^+\Gr(k,n)$, and the strict weights, the complement of finitely many
+such sets, form a dense open subset.  At a strict weight $w$ every fixed
+relation has $w(A_j)\ne w(B_j)$, so the recurrence
+\eqref{eq:tropical-recurrence} is linear near the seed coordinates of $w$,
+and by Theorem~\ref{thm:main}(b) a neighbourhood of $w$ in
+$\Trop^+\Gr(k,n)$ is a $D$-dimensional linear piece on which every short
+relation keeps its strict choice.  So every strict cone is
+full-dimensional.  Finally, membership in $\Trop^+\Gr(k,n)$ depends only on
+the sets $M_w(F)$, so $\Sigma^+_{k,n}$ is a subfan of a complete fan: the
+closure of each cone is a union of cones, and a cone that meets the closure
+of another is one of its faces.  By density the closures of the finitely
+many strict cones cover $\Trop^+\Gr(k,n)$, so every cone is a face of a
+strict cone, and a cone that is not strict is a proper face and not
+maximal.  A strict cone has dimension $D$, and $\Trop^+\Gr(k,n)$ is
+homeomorphic to $\RR^D$, so a strict cone is not a proper face of any cone.
+\end{proof}
+
+\section{The \texorpdfstring{$\Gr(3,7)$}{Gr(3,7)} case}\label{sec:gr37}
+
+This section gives one example of Theorem~\ref{thm:main} and of
+Corollary~\ref{cor:separation}.  The exact computations that test the
+implementation of Theorem~\ref{thm:main} are calibration checks, not the
+source of its uniformity; they are listed in Appendix~\ref{sec:replay}.
+
+For $\Gr(3,7)$ one has $N=35$, $D=13$ and $N-D=22$.  Modulo lineality,
+$\Trop^+\Gr(3,7)$ has $693$ maximal cones
+\citep[Proposition~7.1]{SpeyerWilliams2005}, and there are exactly $693$
+strict signatures (Appendix~\ref{sec:replay}).  Distinct strict signatures
+differ on some short relation, so by Corollary~\ref{cor:separation} their
+Laurent initial ideals differ.  By Proposition~\ref{prop:lattice} these
+ideals are the lattice ideals $I_{L_\sigma}$, and a lattice ideal determines
+its lattice, so the $693$ strict lattices $L_\sigma\subset\ZZ^{35}$ are
+pairwise distinct; an exhaustive computation of them agrees.  The same
+holds for the strict cones of every $\Gr(k,n)$, which are full-dimensional
+by Corollary~\ref{cor:strict-torus}, so that
+Proposition~\ref{prop:lattice} applies.  The separation is a
+statement about Laurent initial ideals and the fan $\Sigma^+_{k,n}$; the
+unsaturated affine initial ideals are finer
+(Section~\ref{sec:algorithm}).
+
+\begin{example}[One $\Gr(3,7)$ strict basis] % Example 6.1, PDF page 15
+\label{ex:n7}
+One strict signature begins with
+\[
+ p_{125}p_{134}-p_{124}p_{135},\qquad
+ p_{126}p_{134}-p_{124}p_{136},\qquad
+ p_{127}p_{134}-p_{124}p_{137}.
+\]
+The fixed compiler selects 22 exchanges.  Their exponent rows contain a unit
+$22\times22$ triangular minor and generate the same lattice as all 105
+short-relation initials.  A monomial change of coordinates reduces
+Laurent normal form to setting $z_1=\cdots=z_{22}=1$ and keeping 13 free
+Laurent coordinates.
+\end{example}
+
+\section{Algorithmic consequences}\label{sec:algorithm}
+
+The theorem gives two exact interfaces.
+
+\paragraph{Arbitrary weights.}
+Evaluate the $N-D$ signed comparisons in
+\eqref{eq:fixed-positive-generators}.  If any fails, the weight is not in
+$\Trop^+\Gr(k,n)$.  If all pass, the weight is in $\Trop^+\Gr(k,n)$, the
+same comparisons return the binomial and trinomial initials, and
+Theorem~\ref{thm:main} says that these generate the full Laurent initial
+ideal.  No omitted three-term relation needs to be checked.
+
+\paragraph{Weights known to be positive.}
+If membership in $\Trop^+\Gr(k,n)$ is known in advance, for example from a
+positive parametrization, evaluate only the $N-D$ fixed exchanges.  Boundary
+ties return trinomials; no generic perturbation or Gr\"obner fallback is
+needed.
+
+Proposition~\ref{prop:compiler} also removes the need to search the mutation
+graph for a covering sequence of moves: the compiler visits no cluster, and its
+cost is the operation count $O(k(N+R))$ proved there.  For $\Gr(3,7)$ the $13$
+seed variables determine the remaining $22$ Pl\"ucker variables in $22$
+successive exchanges.  The same exchange order works for every positive
+tropical weight, including those on cone boundaries, where a fixed initial
+form can keep all three terms.  By Corollary~\ref{cor:separation}, the same
+comparisons also decide whether two positive weights have the same Laurent
+initial ideal.
+
+The fixed list needs no precomputed Gr\"obner fan, and it returns a Laurent
+initial presentation.  A tie pattern of the three-term relations identifies
+the Laurent initial ideal (Corollary~\ref{cor:separation}) but need not
+identify a cone of the finer affine Gr\"obner fan, which records the
+unsaturated initial ideals.  At $\Gr(3,6)$ the positive
+part of the Gr\"obner fan has $52$ maximal cones, while the three-term tie
+patterns give $48$ \citep[Proposition~6.1]{SpeyerWilliams2005}: the
+Gr\"obner fan subdivides each of two bipyramids into three cones.
+
+\section{A signed closure criterion}\label{sec:signed}
+
+This section carries the closure construction of
+Proposition~\ref{prop:compiler} beyond the positive chirotope.  Nothing
+earlier in the paper depends on it.  Proposition~\ref{prop:signed-candidate}
+concerns signed tropical supports, and Theorem~\ref{thm:signed-laurent}
+carries the Laurent initial-ideal statement of Theorem~\ref{thm:main} to
+the same supports.  The finite census that applies the criterion, exact
+checks of Theorem~\ref{thm:signed-laurent}, and the comparison of
+orthant-chart forms with canonical forms, which is proved only in outline,
+are in Appendix~\ref{sec:signed-extension}.
+
+Let $\chi$ be a uniform realizable rank-$k$ chirotope on $[n]$.  The
+chirotropical Dressian $\Dr^\chi(k,n)$, cut out by the signed three-term
+tropical Pl\"ucker relations, and the chirotropical Grassmannian
+$\Trop^\chi G(k,n)$, cut out by the signed tropical hypersurfaces of all
+polynomials in the Pl\"ucker ideal, were introduced by
+\citet{CachazoEarlyZhang2023}; we follow the formulation of
+\citet[Definitions~2.3 and~2.4]{AntoliniEarly2024}.  In rank three,
+\citet[Conjecture~13.6]{CachazoEarlyZhang2023} conjecture that
+$\Trop^\chi G(3,n)=\Dr^\chi(3,n)$ for every $n$.
+\citet[Theorem~1.1]{AntoliniEarly2024} prove this for $n=6,7,8$.  They also
+show that the two differ for a rank-four chirotope on eight elements, and
+they record the rank-three question as open \citep[Section~8]{AntoliniEarly2024}.
+\citet[Definition~13.3]{CachazoEarlyZhang2023} define $\Trop^\chi G(k,n)$
+instead as $\Dr^\chi(k,n)\cap\Trop G(k,n)$.  Every signed tropical
+hypersurface lies in the ordinary one, so the set of Antolini--Early lies in
+that of Cachazo--Early--Zhang, which lies in $\Dr^\chi(k,n)$; an equality
+with $\Dr^\chi(k,n)$ in the first formulation therefore implies it in the
+second.
+
+Say that $\chi$ satisfies the sign condition of a short Pl\"ucker relation
+when, after substituting the signs of $\chi$, its three terms do not all
+have the same sign.  A uniform realizable chirotope satisfies every such
+condition.  Put $q_I=\chi_Ip_I$.  After multiplication by a sign, each
+short Pl\"ucker relation then takes the form
+\[
+ q_Xq_U=q_Aq_B+q_Cq_E.
+\]
+Call the uniquely signed monomial $q_Xq_U$ the \emph{big term} and
+$\{X,U\}$ its \emph{big pair}.  A rule releases either factor of the big
+term when the other five coordinates are known.  A $D$-element seed is
+\emph{good} when its monotone closure under all such rules contains every
+Pl\"ucker coordinate.  Reorientation leaves each big pair unchanged, and
+relabeling transports the rules.  For the positive chirotope the big pair
+is the crossing pair, and the rules are those of
+Proposition~\ref{prop:compiler}.
+
+\begin{proposition}[Signed reconstruction] % Proposition 8.1, PDF page 16
+
+\label{prop:signed-candidate}
+If $S$ is a good seed, coordinate restriction identifies the signed
+nonzero affine cone with $\RR_{>0}^{D}$ by a birational map restricting to a
+diffeomorphism.  The first-release identities give a chronological
+subtraction-free inverse.  Every rational vector in $\Dr^\chi(k,n)$ has
+an explicit real Puiseux lift with leading signs $\chi$; for arbitrary
+real vectors the same construction works over the real Hahn field.
+Consequently
+\[
+ \Dr^\chi(k,n)=\Trop^\chi G(k,n),
+\]
+and restriction to $S$ is a piecewise integral-linear homeomorphism onto
+$\RR^S$.
+\end{proposition}
+
+\begin{proof}
+The function field of the affine cone has transcendence degree $D$.
+The chronological relations express every coordinate rationally in the
+$D$ seed coordinates, so those coordinates are algebraically independent.
+The recursive rational functions therefore satisfy every sign-twisted
+Pl\"ucker-ideal identity, not merely the selected short relations.
+On the positive orthant, every numerator and denominator in the recursion
+is positive.  Thus the rational inverse is defined everywhere on that
+orthant and lands in the desired sign chamber.  Restriction is its inverse
+because the same relations hold at every point of the chamber.
+
+For a signed tropical vector $w$, each release satisfies
+\[
+ w_X=\min\{w_A+w_B,w_C+w_E\}-w_U.
+\]
+Hence all coordinates are determined by the restriction of $w$ to $S$.
+Set the seed values to $t^{w_s}$ and apply the rational recursion.  Positive
+leading coefficients prevent cancellation, so the resulting point has
+exactly the prescribed valuations and signs.  Ordinary real Puiseux series
+suffice for rational weights; the real Hahn field $\RR((t^{\RR}))$ handles
+arbitrary real weights.  In any polynomial vanishing at this point,
+minimum-valuation terms cannot all have the same adjusted sign.  This gives
+membership in every signed tropical hypersurface of the Pl\"ucker ideal.
+The reverse containment follows from the short relations.  Conversely,
+every real seed-weight vector lifts by this recursion, which gives the
+claimed coverage and the piecewise integral-linear inverse.
+\end{proof}
+
+The construction is equivariant for positive column scaling.  The seed
+multidegrees have rank $n$, since all Pl\"ucker coordinates are recovered
+equivariantly and their scaling action has rank $n$.  The invariant
+character lattice is saturated.  A basis for it gives a rational quotient
+chart whose positive part is $\RR_{>0}^{D-n}$.  Thus the construction
+also supplies the birational positive-orthant hypothesis of
+\citet[Conjecture~6.2]{AntoliniEarly2024}, for this sufficient condition.
+It does not settle that conjecture for arbitrary birational positive charts.
+
+Positive-case reconstruction is already present in
+\citet[Theorem~3.9 and its proof]{SpeyerWilliamsPositiveDressian2020}
+and \citet[Theorems~7.3 and~9.2]{ArkaniHamedLamSpradlin2021}.
+\citet[Section~13.1, following Question~13.8]{CachazoEarlyZhang2023}
+already identify the extension of that method to other chirotopal
+components, through surjectively positive parametrizations, as a natural
+strategy toward their conjecture, and observe that suitable
+parametrizations are not evident.  The good-seed hypothesis here supplies a
+sufficient coordinate criterion for carrying out this strategy; the
+strategy itself is theirs.
+
+\paragraph{Laurent initial ideals.}
+A good seed also gives the scheme-theoretic conclusions of
+Theorem~\ref{thm:main}(c)--(f) on the signed support.  The ring $S$ is also
+the Laurent polynomial ring in the $q_I$, and passing from $p$ to $q$
+multiplies each monomial by a sign without changing its weight, so initial
+forms and initial ideals may be computed in the coordinates $q$.  Fix a good
+seed $\cW$ and a deterministic order of the rules.  Order the coordinates
+outside $\cW$ by first release as $x_1,\dots,x_{N-D}$, and let
+\[
+ F_j=x_ju_j-A_j-B_j
+\]
+be the relation, normalized as above, whose rule first releases $x_j$: its
+big term is $x_ju_j$, and $A_j,B_j$ are its other two monomials.  Write
+$\cE^\chi=\{F_1,\dots,F_{N-D}\}$.  Each $F_j$ is, up to sign, a short
+Pl\"ucker relation, so $\cE^\chi\subset I_{k,n}S$.
+
+\begin{theorem}[Signed Laurent initial ideals] % Theorem 8.2, PDF page 17
+\label{thm:signed-laurent}
+Let $\chi$ be a uniform realizable rank-$k$ chirotope with a good seed
+$\cW$, and let $w\in\Dr^\chi(k,n)$.  Then:
+\begin{enumerate}[label=(\alph*)]
+\item every $\inw_w(F_j)$ is $x_ju_j-A_j$, $x_ju_j-B_j$ or
+  $x_ju_j-A_j-B_j$;
+\item $\inw_w(I_{k,n}S)=\big\langle\inw_w(F):F\in\cE^\chi\big\rangle$;
+\item the quotient in (b) is an iterated localization of the Laurent
+  polynomial ring in the $D$ variables of $\cW$, and the $N-D$ initial
+  forms, in order, are a regular sequence.
+\end{enumerate}
+At $w=0$ this gives $I_{k,n}S=\langle\cE^\chi\rangle$.
+\end{theorem}
+
+\begin{proof}
+The rule that first releases $x_j$ requires the other five coordinates of
+its relation to be known.  So every variable of $u_j$, $A_j$ and $B_j$ lies
+in $\cW$ or in $\{x_1,\dots,x_{j-1}\}$, as in Lemma~\ref{lem:chronology}.
+
+(a) In the coordinates $q$, the big term is the only term of $F_j$ with its
+sign.  In the minimum convention, $w\in\Dr^\chi(k,n)$ means that in every
+short relation the least weight of a term is attained by terms of both
+signs.  For $F_j$ this says $w(x_j)+w(u_j)=\min\{w(A_j),w(B_j)\}$, which
+gives the three cases.
+
+(c) Write $\inw_w(F_j)=x_ju_j-f_j$ with $f_j$ equal to $A_j$, $B_j$ or
+$A_j+B_j$, and put $J_w=\langle\inw_w(F_j):1\le j\le N-D\rangle$.  The proof
+of Proposition~\ref{prop:localization} applies word for word, with $\cW$ in
+place of $\cW_0$.  Chronology puts $u_j$ and $f_j$ in the ring of the
+earlier stages, with $u_j$ a unit.  Setting every seed variable to $1$ keeps
+every value positive, since each step divides a positive monomial, or a sum
+of two, by a positive monomial; so no $f_j$ is zero.
+
+(b) Put $K_w=\inw_w(I_{k,n}S)\supseteq J_w$.  The argument for
+\eqref{eq:dimension-preservation} uses only that $I_{k,n}$ is homogeneous,
+that $S/I_{k,n}S$ is a domain of dimension $D$, and that $K_w$ is proper; it
+then gives $\dim S/K_w=D$.  The squeeze at the end of the proof of
+Theorem~\ref{thm:main} then gives $J_w=K_w$, since a nonzero ideal of the
+$D$-dimensional domain $S/J_w$ would lower the dimension.  It remains to show that
+$K_w$ is proper.  At $w=0$, $K_0=I_{k,n}S$ is proper, which proves
+$I_{k,n}S=\langle\cE^\chi\rangle$.  For general $w$, work over the real
+Hahn field $\RR((t^{\RR}))$ as in Proposition~\ref{prop:signed-candidate}:
+set $q_I(t)=t^{w_I}$ for $I\in\cW$ and, chronologically,
+$x_j(t)=(A_j(t)+B_j(t))/u_j(t)$.  Every coordinate is nonzero with a
+positive leading coefficient $c_I$, and by (a) and induction it has
+valuation $w_I$.  The point satisfies every $F_j$, so by the case $w=0$ it
+is a zero of $I_{k,n}S$.  If $f\in I_{k,n}S$ has least $w$-weight $m$ on
+its terms, the coefficient of $t^m$ in $f(q(t))=0$ is $\inw_w(f)(c)$.  So
+every element of $K_w$ vanishes at the point $c$ of the torus, and $K_w$ is
+proper.
+\end{proof}
+
+\begin{corollary} % Corollary 8.3, PDF page 18
+\label{cor:signed-ci}
+Under the hypotheses of Theorem~\ref{thm:signed-laurent}, for every
+$w\in\Trop^\chi G(k,n)$ the Laurent initial degeneration
+$\Spec(S/\inw_w(I_{k,n}S))$ is a smooth geometrically integral complete
+intersection of dimension $D$ in the Pl\"ucker torus.  If every
+$\inw_w(F_j)$ is a binomial, it is a connected $D$-dimensional subtorus in the $q$-coordinates and a translate of that subtorus by $\chi$ in the original $p$-coordinates.
+\end{corollary}
+
+\begin{proof}
+By Proposition~\ref{prop:signed-candidate},
+$\Trop^\chi G(k,n)=\Dr^\chi(k,n)$, so Theorem~\ref{thm:signed-laurent}
+applies.  Its part (c) gives the first statement, as in
+Proposition~\ref{prop:localization}.  For the second, chronology makes the
+exponent rows triangular with diagonal entries $\pm1$ in the columns
+$x_1,\dots,x_{N-D}$, and the proof of Theorem~\ref{thm:main}(f) applies in the $q$-coordinates. Returning to $p_I=\chi_I q_I$ translates this subgroup by $\chi$.
+\end{proof}
+
+The proof of Corollary~\ref{cor:separation} uses only
+Theorem~\ref{thm:main}(c), properness of the Laurent initial ideals, and the
+fact that the minimum-term set of every short relation has at least two
+members.  On $\Dr^\chi(k,n)$ these are supplied by
+Theorem~\ref{thm:signed-laurent}(b), its proof, and the definition of
+$\Dr^\chi(k,n)$.  So for a chirotope with a good seed and
+$w,v\in\Dr^\chi(k,n)$, equal minimum-term sets on $\cE^\chi$, equal Laurent
+initial ideals, and equal minimum-term sets on all short relations are
+again equivalent.
+
+The census of Appendix~\ref{sec:signed-extension} finds good seeds for $3$,
+$8$, $73$ and $1{,}271$ rank-three classes on six, seven, eight and nine
+elements, and Corollary~\ref{cor:signed-ci} applies to each of them.  For
+$n\le8$ smoothness of every initial degeneration is already known, since
+$\Gr_0(3,n)$ is sch\"on \citep{Corey2021,CoreyLuber2023}; what is new there
+is the fixed list of generators.  The theorem says nothing about classes
+without a good seed, about the coordinate boundary, or about equality of
+fans.
+
+\section{Related work}\label{sec:related}
+
+Section~\ref{sec:introduction} lists the results this paper builds on.  Two
+of them are close in method: the proof of the positive Dressian equality by
+\citet{SpeyerWilliamsPositiveDressian2020} already uses a Pl\"ucker cluster
+and three-term mutation, and the chart of
+\citet{ArkaniHamedLamSpradlin2021} is proved by iterated three-term
+substitution.  Subtraction-free recovery of minors from chamber
+minors by local determinantal moves goes back to Fomin and Zelevinsky
+\citep[Theorem~17]{FominZelevinsky2000}.  The direct closure compiler is a
+constructive consequence in this neighborhood; we do not claim a new cluster
+chart or an optimal compiler.
+
+The weak thin Schubert cell results of
+\citet{BakerHuhKimKummerLorscheid2025} are close prior art on the sufficiency
+of three-term relations.  Their field-valued comparison is set-theoretic, and
+the canonical bijection they obtain is in general not an isomorphism of the
+underlying algebraic structures.  Theorem~\ref{thm:main} is narrower in
+support but scheme-theoretic there: for positive Grassmannian weights over
+$\QQ$, an explicit fixed subset of initial square moves generates the full
+Laurent initial ideal, with every Pl\"ucker coordinate inverted, and presents
+a smooth domain.  Likewise, the
+irredundant subfamily of the positive-tropical generators of
+\citet{BrandenburgLohoSinn2024} extracted by Theorem~\ref{thm:main}(a) is a
+signed support statement, distinct from an ordinary tropical basis, while
+the weight-Gr\"obner property of the same subfamily controls the full
+Laurent initial ideal.
+
+\citet{Bossinger2022} relates seed valuations, Khovanskii bases, totally
+positive tropical subfans and Gr\"obner toric degenerations; this is the
+closest neighbor to the strict subtorus case; the earlier seed-associated
+toric degenerations are recalled in Section~\ref{sec:introduction}.  General binomial and
+lattice-ideal theory is due to \citet{EisenbudSturmfels1996}; prime cones,
+matching fields, valuations and cluster toric degenerations provide further
+context \citep{MohammadiShaw2020,BossingerMohammadiNajeraChavez2020,Zaffalon2024}.
+
+Small-case sch\"onness is stronger in a different direction:
+\citet{Corey2021} proves $\Gr_0(3,7)$ sch\"on and records the known cases
+$\Gr_0(2,n)$ and $\Gr_0(3,6)$, and \citet{CoreyLuber2023} prove $\Gr_0(3,8)$
+sch\"on.  Theorem~\ref{thm:main} is uniform in $(k,n)$ but only on the positive
+tropical support; it does not assert sch\"onness on the full
+tropicalization.  Finite fan computations include \citet{SpeyerWilliams2005},
+whose Propositions~6.1 and~7.1 give the $48$ and $693$ maximal cones of the
+positive parts of $\Gr(3,6)$ and $\Gr(3,7)$,
+\citet{HerrmannJensenJoswigSturmfels2009}, and
+\citet{BendleBoehmRenSchroeter2024}, who compute the positive part of
+$\Gr(3,8)$.  The finer positive affine Gr\"obner fan, its non-prime ideals
+and its relation to cluster fans are studied by
+\citet{BossingerDrummondGlew2023}; those affine ideals can change while their
+Laurent saturations stay fixed.
+
+The ladder comparison uses the integral noncrossing duality and path formulas
+of \citet{EarlyLamNoncrossing2026}.  Their scaffold geometry
+\citep{EarlyLamScaffolds2026} is a useful guide but is not needed by the
+proofs or the fixed-list query.
+
+For the signed extension, the chirotropical Dressian and Grassmannian, their
+conjectured equality in rank three, and the class data on up to nine
+elements are due to \citet{CachazoEarlyZhang2023}.  \citet{AntoliniEarly2024}
+prove that equality for $n\le 8$, give a rank-four counterexample, and state
+the birational-chart conjecture whose hypothesis a good seed supplies.  The
+order types are those of \citet{AichholzerAurenhammerKrasser2002}.
+Section~\ref{sec:signed} follows the parametrization strategy that
+\citet[Section~13.1]{CachazoEarlyZhang2023} identify, with a coordinate
+criterion for when it applies.  \citet[Theorem~A]{KuhrsLisitsyn2026} show
+that for $6\le n\le 9$ the closures of the strata of uniform rank-three
+oriented matroids are the regions of a positive arrangement on $\Gr(3,n)$.
+They work with orthant coordinates locally at the corners of a
+compactification \citep[Lemma~4.5 and Proposition~4.8]{KuhrsLisitsyn2026},
+and for seven points their computation of the real combinatorial rank rests
+on the equality $\Dr^\chi(3,7)=\Trop^\chi G(3,7)$ of
+\citet[Theorem~1.1]{AntoliniEarly2024}
+\citep[Proposition~4.8 and Theorem~4.6]{KuhrsLisitsyn2026}.  Their class
+counts for six and seven points agree with ours.  They give no global
+orthant chart of a chirotope stratum.  Their Remark~4.11 identifies the
+integrands of Cachazo, Early and Zhang with canonical forms for
+$6\le n\le 8$; Proposition~\ref{prop:orthant-canonical} adds, for six and
+seven points, the identification of each good seed's orthant-chart form with
+the canonical form.
+
+We know of no earlier statement combining the fixed list, the whole positive
+support and the scheme-theoretic Laurent initial ideal.  This describes the
+literature we have checked, not a claim of priority, and we would welcome
+pointers, especially from the literatures on Khovanskii and SAGBI bases and
+on sch\"on compactifications.
+
+\appendix
+
+\section{Implementation checks}\label{sec:replay}
+
+The proof of Theorem~\ref{thm:main} is uniform: it uses no fan census, Smith
+normal form or Gr\"obner computation.  Exact computations test its
+implementation.  They are calibration checks, not the source of uniformity.
+\begin{itemize}
+\item \emph{Compiler.}  Twelve cases up to $\Gr(6,12)$ give $73{,}290$ short
+  relations and $146{,}580$ oriented rules, each processed exactly once, and
+  $2{,}413$ retained chronological exchanges; no cluster is constructed.  A
+  separately written implementation rebuilds the same released variables and
+  retained equations.
+\item \emph{Strict cones.}  In twelve cases with $k=2,3,4,5$: nine walks with
+  arbitrary strict choices, six complement transports, sixteen comparisons
+  with the ladder charts of Theorem~\ref{thm:ladder} up to $\Gr(4,9)$, and two
+  comparisons with saturations computed in Singular.
+\item \emph{Boundary weights.}  In cases from $\Gr(2,5)$ to $\Gr(4,9)$,
+  $7{,}277$ exact candidate weights yield $6{,}935$ positive boundary weights,
+  including the origin, mixed binomial and trinomial profiles, and
+  all-trinomial profiles.  Twenty-six selected boundary weights and sixteen
+  complement transports of them pass every check, and at six of them the full
+  weighted initial ideal, computed independently with Gfan \citep{JensenGfan2011} and Singular,
+  equals the saturated ideal of the fixed initials.
+\item \emph{Part (a).}  In seven cases from $\Gr(2,5)$ to $\Gr(4,9)$, all $417$
+  sampled seed-chart weights satisfy every one of the $149{,}625$ omitted
+  three-term relations, each of the $239$ fixed equations has an explicit
+  deletion witness, and $21$ lineality-equivariance checks pass.
+\item \emph{Corollaries~\ref{cor:separation} and~\ref{cor:minimum}.}  A
+  search of the seed chart finds $5$, $14$, $42$, $48$ and $693$ strict
+  signatures for $\Gr(2,5)$, $\Gr(2,6)$, $\Gr(2,7)$, $\Gr(3,6)$ and
+  $\Gr(3,7)$, each with an exact witness weight and with pairwise distinct
+  character matrices.  The counts are exact: the search branches on the
+  strict sides of the short relations in turn, and every branch it does not
+  take is certified empty by nonnegative rational multipliers under which
+  its strict inequalities sum exactly to zero (Gordan's theorem); there are
+  $61{,}572$ such certificates at $\Gr(3,7)$.  The witnesses, the
+  certificates and a checking script accompany the census data
+  (Appendix~\ref{sec:signed-extension}).  In nine cases from $\Gr(2,4)$ to $\Gr(4,8)$, for
+  $80{,}288$ ordered pairs of sampled positive weights and every short
+  relation $F$, $\inw_v(F)$ vanishes on the variety of the fixed initials
+  at $w$ exactly when $M_v(F)=M_w(F)$; the same holds for the eleven
+  chirotope classes with a good seed on six and seven elements.  At
+  $\Gr(2,5)$, $\Gr(2,6)$ and $\Gr(3,6)$, saturations computed in Macaulay2
+  without using the theorem give equal Laurent initial ideals at $28$
+  weights each exactly when the patterns agree.  In $13$ cases up to
+  $\Gr(4,9)$ and $\Gr(3,10)$ the weight $w^0$ is strict on every short
+  relation, and the local equations have rank $N-D$.
+\end{itemize}
+
+The code of these calibration checks is not distributed with this version;
+it is available from the author on request.
+
+\subsection{Chronological moves and connectivity of nonnegative fibers}
+\label{sec:markov-comparator}
+
+At a strict weight $w$ the fixed binomials give a lattice basis of $L_\sigma$
+(Proposition~\ref{prop:lattice}).  A lattice basis need not connect the
+nonnegative fibers $(u+L_\sigma)\cap\ZZ_{\ge0}^N$; a Markov basis does.  A
+finite comparison asked whether the moves the chronological basis lacks for
+this purpose are the information lost when the affine initial ideal
+$J=\inw_w(I_{k,n})$ is replaced by its Laurent saturation
+\[
+ K=J:\Bigl(\textstyle\prod_I p_I\Bigr)^\infty.
+\]
+It covered $76$ strict positive weights: one each on $\Gr(2,5)$, $\Gr(2,6)$,
+$\Gr(2,7)$, $\Gr(3,6)$ and $\Gr(3,7)$; one in each strict cone of $\Gr(2,5)$,
+$\Gr(2,6)$ and $\Gr(2,7)$ ($5$, $14$ and $42$ weights); and ten weights on
+$\Gr(3,7)$ at which $J\ne K$.  The answer is no.  In degree two, the sum over nonempty degree-two fibers of the number of components under $J$ minus one per fiber equals $\dim_\QQ K_2-\dim_\QQ J_2$ in
+all $76$ cases; it is $1$--$3$ at the ten $\Gr(3,7)$ weights, where the
+chronological basis lacks $119$--$121$ Markov moves, and it is $0$ at the
+other $66$ weights, where the chronological basis still lacks $2$--$118$.  One
+containment holds in all $76$ cases: every Markov move that $J$ misses is
+also missed by the chronological basis, as it must be, since the
+chronological binomials lie in $J$.  Most of the gap is the general
+difference between a lattice basis and a Markov basis, not a feature of the
+chronological choice.  For two of the ten $\Gr(3,7)$ weights the complete
+Graver basis of the lattice was computed; each has $52{,}262$ elements, of
+degrees $2$ to $9$.  None of this changes Theorem~\ref{thm:main} or gives a
+canonical meaning to an individual missing move.
+
+\section{The signed census}\label{sec:signed-extension}
+
+This appendix applies the criterion of Section~\ref{sec:signed} to the
+uniform realizable rank-three chirotopes on six to nine elements, records
+exact checks of Theorem~\ref{thm:signed-laurent}, and compares orthant-chart
+forms with canonical forms.  Its evidence differs from
+that of Theorem~\ref{thm:main}.  The class counts, good seeds and exclusions
+are exact finite computations, rechecked by separately written
+implementations.  The equalities at
+nine elements follow from these finite data and
+Proposition~\ref{prop:signed-candidate}.  Proposition~\ref{prop:orthant-canonical}
+is proved only in outline.  The data accompany the paper; the files are
+listed at the end of this appendix.
+
+\paragraph{Never-releasable coordinates.}
+Call a coordinate \emph{never releasable} if it lies in no big pair.  Such
+a coordinate is never the target of a rule, so every good seed contains all
+of them.  Consequently, more than $D$ never-releasable coordinates exclude a
+good seed.
+
+\begin{lemma}[Single-flip criterion] % Lemma B.1, PDF page 21
+\label{lem:single-flip}
+Let $\chi\in\{\pm1\}^{\binom{[n]}{k}}$ satisfy the sign condition of every
+short Pl\"ucker relation.  For a $k$-subset $B$, let $\chi^{(B)}$ differ from
+$\chi$ only in the sign of the $B$-coordinate.  Then $B$ is never releasable
+if and only if $\chi^{(B)}$ also satisfies every such sign condition.
+\end{lemma}
+
+\begin{proof}
+The six coordinates of a short relation are distinct.  Changing the sign of
+a factor of the big term makes all three terms agree in sign, which
+violates that relation's condition.  Changing the sign of a factor of
+either other term leaves both signs present.  Relations not involving $B$
+are unchanged.
+\end{proof}
+
+Lemma~\ref{lem:single-flip} is elementary.  Reading these sign flips as
+mutations of the oriented matroid, and mutations as simplicial cells of the
+dual arrangement, would need further imported results; nothing below uses
+that reading.
+
+\paragraph{Finite scope of the criterion.}
+Exact reduction of the order-type data
+\citep{AichholzerAurenhammerKrasser2002} gives $4$, $11$, $135$, and $4381$
+reorientation-and-relabeling classes for $n=6,7,8,9$, in agreement with
+\citet[Section~6.1]{CachazoEarlyZhang2023}.  For each $n$, an independent
+reduction by projective cyclic intersection orders reproduces the complete
+partition.  Each class is represented by its first record in that database,
+and the chirotope of a record with points $a_1,\dots,a_n\in\ZZ^2$ is
+$\chi_{ijk}=\operatorname{sign}\det(\hat a_i,\hat a_j,\hat a_k)$ for
+$i<j<k$, where $\hat a=(1,a)\in\ZZ^3$.  Two chirotopes lie in one class when
+they differ by a relabeling of $[n]$ and a reorientation
+$\chi_{ijk}\mapsto\varepsilon_i\varepsilon_j\varepsilon_k\chi_{ijk}$ with
+$\varepsilon\in\{\pm1\}^n$; in rank three the global sign change is such a
+reorientation.  Since reorientation leaves big pairs unchanged and
+relabeling transports them, whether a class has a good seed does not depend
+on the representative.  For the four six-line arrangement types
+$0,\mathrm I,\mathrm{II},\mathrm{III}$ of
+\citet[Table~1]{CachazoEarlyZhang2023}, exhaustive enumeration gives,
+respectively, $34,42,24,0$ good seeds among the $\binom{20}{10}$
+possibilities.  These correspond to Antolini--Early types $4,3,2,1$.
+The zero count shows that the condition is not necessary for the signed
+equality, which holds for type $\mathrm{III}$ by
+\citet[Theorem~1.1]{AntoliniEarly2024}.
+
+For seven, eight, and nine elements every class is decided:
+\begin{center}
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+$(k,n)$ & Classes & A good seed found & Exactly excluded\\
+\midrule
+$(3,7)$ & 11 & 8 & 3\\
+$(3,8)$ & 135 & 73 & 62\\
+$(3,9)$ & 4381 & 1271 & 3110\\
+\bottomrule
+\end{tabular}
+\end{center}
+Each exclusion is exact.  Either the class has more than $D$
+never-releasable coordinates, or every completion of its never-releasable
+set to $D$ coordinates was enumerated and none is good.  At $(3,8)$, where
+$D=16$, a first search found seeds for $57$ classes and excluded $39$, those
+with $12$ to $16$ never-releasable coordinates.  The other $39$ classes,
+with $9$ to $11$, were then enumerated in full, $655{,}037{,}361$
+completions in all, by two separately written implementations that agree
+class by class on the $7{,}878$ good seeds: $16$ classes have one and $23$
+do not.  At $(3,9)$, where
+$D=19$, two classes have $20$ and $21$ never-releasable coordinates.  The
+other $2993$ exclusions enumerate $924{,}791{,}246{,}057$ completions in
+total.  They cover every class with $15$ to $19$ never-releasable
+coordinates, every class with $13$ or $14$ except the $31$ that have a
+good seed, and every class with $12$ except the $287$ that have one.  The
+$31$ classes, and the $34$ classes with $12$ whose seeds were found only by
+enumeration, were enumerated in full: each has between $87$ and $847$ good
+seeds.  The remaining $200$ classes, with $10$ or $11$ never-releasable
+coordinates, were decided in a later run: $85$ have a good seed, and $115$
+($1$ with $10$ and $114$ with $11$) are excluded by complete enumeration.
+No threshold in the number of never-releasable coordinates is
+asserted.  In the first census, every saved seed, every exclusion and every
+good-seed count was rechecked by a separately written implementation.  The
+later $200$ classes were decided by two separately written implementations,
+which agree on every class.  The representative chirotope, never-releasable
+set and outcome of every class, a good seed for every class that has one,
+the number of completions enumerated for every exclusion, and separate
+manifests for the first census ($1{,}186$ classes with a good seed, $2{,}995$
+excluded) and the later run ($85$ and $115$) accompany the paper, with a
+checking script, listed at the end of this appendix.
+
+For $n\le 8$, equality is already known \citep[Theorem~1.1]{AntoliniEarly2024},
+and the census only measures the reach of the criterion.  For $n=9$,
+Proposition~\ref{prop:signed-candidate} gives
+$\Dr^\chi(3,9)=\Trop^\chi G(3,9)$ for each of the $1{,}271$ classes with a good seed, the $1{,}186$ found in the
+first census and the $85$ found in the later run.  These are cases of
+\citet[Conjecture~13.6]{CachazoEarlyZhang2023} beyond the range of
+\citet[Theorem~1.1]{AntoliniEarly2024}; the alternating class is covered by
+the positive case.  This is equality of supports, not of fans.  For each of
+these classes, Theorem~\ref{thm:signed-laurent} also makes the first-release
+relations of its good seed a Laurent weight basis at every weight of the
+support.  For the other $3{,}110$
+classes an exclusion rules out good seeds, and so rules out this criterion,
+but nothing more: whether $\Dr^\chi(3,9)=\Trop^\chi G(3,9)$ for those classes
+remains open, and the census gives no evidence either way.
+
+The rank-four example of \citet[Section~8]{AntoliniEarly2024}, whose
+chirotropical Dressian is strictly larger than its chirotropical
+Grassmannian, has twenty never-releasable coordinates, against $D=17$.  So
+no good seed exists there, consistently with the strict inequality.  Its
+twenty never-releasable coordinates agree with the twenty simplicial cells
+listed there.
+
+\paragraph{Non-Pl\"ucker coordinates.}
+For the type-$\mathrm{III}$ representative with negative minors
+$146,156,256$, consider
+\[
+ X=p_{145}p_{236}-p_{123}p_{456},\qquad
+ Y=p_{125}p_{346}-p_{126}p_{345}.
+\]
+Exact rational realizations in the same chamber give all four nonzero
+sign combinations, as well as $X=0$ and $Y=0$.  For example, take the first
+three columns to be the identity, columns four and five to be
+$(26,-21,19)^{\mathsf T}$ and $(21,-13,11)^{\mathsf T}$, and column six to be
+$(2270/1133,-1,113/103)^{\mathsf T}$.  Every minor is nonzero with the
+specified signs, while $X=0$ and $Y=6573/103$.
+A fixed-sign extension by these two functions therefore cannot cover the
+whole chamber.  An exact catalogue of $52$ three-monomial identities gives
+ten good extended seeds in each of the two opposite-sign regions, but none
+in either same-sign region.  This is a bounded statement about the stated
+identities; other rational parametrizations remain possible.
+
+\paragraph{Checks of Theorem~\ref{thm:signed-laurent}.}
+For the three six-element and eight seven-element classes with a good seed,
+the theorem was checked by exact computation in Macaulay2, with the seed
+given in the data.  The weights are the origin, weights computed by the
+recurrence from random integer seed values, and weights from seed values in
+$\{0,1\}$ or $\{0,1,2\}$, at which some fixed initials keep all three
+terms; at six elements they also include three earlier specified weights per
+class.  There are $87$ weights at six elements and $56$ at seven, $85$ of
+them with a three-term initial, and each satisfies every signed three-term
+condition.  At each weight the weighted initial ideal of the full Pl\"ucker
+ideal was computed, and each of its generators was shown to lie in the
+Laurent ideal of the fixed initials: at both sizes by substituting the
+chronological parametrization, and at six elements also by saturating that
+ideal, which has dimension $10$ every time.  Two controls
+behave as expected.  Deleting the last fixed relation at the origin leaves a
+saturated ideal of dimension $11$.  At a weight from another class's support
+outside $\Dr^\chi(3,6)$, some fixed initial loses its big term, and in two of
+three such tests the fixed initials no longer generate.  Type
+$\mathrm{III}$ has no good seed, and the theorem does not apply to it.
+
+\paragraph{Orthant forms and canonical forms.}
+\citet{KuhrsLisitsyn2026} treat the closure $\sigma$ of the stratum $S_\chi$
+of a uniform rank-three chirotope as a region of a positive arrangement on
+the configuration space $X(3,n)$, in the framework of
+\citet{BrownDupont2025}, so $\sigma$ has a canonical form $\omega(\sigma)$.
+A good seed gives a second differential form on the same space.  Let $V$ be
+a saturated integral basis, with rows $v_1,\dots,v_d$ and $d=2n-8$, of the
+characters of the seed torus that are trivial on column scaling.  Put
+$x_j=\prod_{s\in S}q_s^{v_{j,s}}$ and
+$\omega_S=\mathrm{dlog}\,x_1\wedge\dots\wedge\mathrm{dlog}\,x_d$.
+
+\begin{proposition}[Orthant forms are canonical; outline only] % Proposition B.2, PDF page 24
+
+\label{prop:orthant-canonical}
+Let $n\in\{6,7\}$, and let $\chi$ be one of the $11$ classes on $n$ elements
+that have a good seed ($3$ for $n=6$ and $8$ for $n=7$).  For every good
+seed $S$ of $\chi$, the form $\omega_S$ equals the canonical form
+$\omega(\sigma)$ up to one global sign.  With $\sigma$ oriented by
+$dx_1\wedge\dots\wedge dx_d$, and with the residue and boundary conventions
+of \citet{BrownDupont2025}, the sign is $(-1)^{d(d+1)/2}$: it is $+1$ for
+$n=6$ and $-1$ for $n=7$.
+\end{proposition}
+
+\begin{proof}[Outline of proof]
+The recursion of Proposition~\ref{prop:signed-candidate} inverts seed
+restriction on the nonzero cone.  Quotienting by column scaling through an
+integral section of $V$ identifies $X(3,n)$ with an open subset $W$ of the
+torus with coordinates $x$, and $S_\chi$ with its positive orthant.  Every
+Pl\"ucker ratio becomes a quotient of positive Laurent polynomials, and
+every component of the complement of $W$ is cut out by a factor of one of
+them.  A smooth projective refinement of the normal fan of the Minkowski
+sum of their Newton polytopes and a lattice cube gives a toric
+compactification.  An embedded resolution of the remaining boundary
+\citep[Theorem~3.4]{BierstoneMilman2011} is an isomorphism away from it and
+yields a smooth projective compactification with simple normal crossing
+boundary.  A Laurent polynomial with positive coefficients has initial
+forms with positive coefficients on every face, so it does not vanish on the
+nonnegative part of the toric variety.  The resolution is therefore an
+isomorphism near that nonnegative part, which is the closure of $\sigma$, and
+there the boundary is the toric boundary.  At a torus-fixed point the
+positive polynomials have monomial initial forms, so the point is a corner of
+the toric boundary only and $\sigma$ is a single orthant there.  The residue
+of $\omega_S$ is the determinant of the cone's rays, and the iterated boundary
+of the orthant is $(-1)^{d(d+1)/2}$ times the same determinant
+\citep[Section~6.6, Proposition~6.10 and Example~6.11]{BrownDupont2025}.
+Every other corner $c$ lies over a point of a torus orbit $O_\tau$ that is
+not torus-fixed.  Near $c$ each character $x_j$ is a unit times a monomial in
+the toric coordinates of $O_\tau$, so the valuation vector of every boundary
+divisor through $c$ lies in the span of the rays of $\tau$, and the valuation
+matrix of the characters has rank at most $\dim\tau<d$; the residue of $\omega_S$ at
+$c$ vanishes.  Such a corner is not in the closure of $\sigma$, whose corners
+are torus-fixed by the previous step, so the boundary coefficient vanishes
+too.  The pair has genus zero for
+$6\le n\le 9$ \citep[Proposition~3.7]{KuhrsLisitsyn2026}.  A logarithmic
+top form on such a pair is determined by its corner residues
+\citep[Proposition~2.17 and Corollary~2.18]{BrownDupont2025}, which gives the
+equality.
+\end{proof}
+
+The finite inputs were checked exactly on all $2{,}013$ good seeds, $100$
+for $n=6$ and $1{,}913$ for $n=7$.  In each of two matrix
+gauges, every form has only simple poles, and they lie exactly on the
+never-releasable coordinates of its class that are nonconstant in that
+gauge; each never-releasable coordinate is shown to be a wall by an
+explicit one-parameter family of matrices.  For the alternating class on six
+elements, each of its $34$ good-seed forms agrees exactly, up to sign, with the form
+given by the integrand of \citet[Eq.~(3.15)]{CachazoEarlyZhang2023b}.  By
+\citet[Proposition~4.2]{KuhrsLisitsyn2026}, the corresponding lifted
+regions of $\Gr(3,n)$ then have canonical forms obtained from $\omega_S$.
+The $4$ classes with no good seed, one for $n=6$ and three for $n=7$, are
+not covered, and nothing is claimed for $n\ge 8$.
+
+\citet[Remark~4.11]{KuhrsLisitsyn2026} show that for $6\le n\le 8$ the
+integrands of \citet{CachazoEarlyZhang2023b} equal $\pm\lambda\,\omega(\sigma)$
+for a single constant $\lambda$, so for $n=6,7$ the canonical forms were
+already known as these integrands.  What Proposition~\ref{prop:orthant-canonical}
+adds is the identification, seed by seed, of the orthant-chart form
+$\omega_S$ of every good seed with $\omega(\sigma)$, with its sign.
+
+\paragraph{Data.}
+The census of this appendix is distributed with this version of the paper
+(15 December 2026) as the archive \texttt{laurent\_census\_release.zip} among
+the supplementary files of its record,
+\url{https://doi.org/10.5281/zenodo.25214885}, with a README that fixes the
+conventions above.  The archive contains the $4{,}381$ nine-element
+class representatives, each with its database record, chirotope and
+never-releasable set (\texttt{classes\_n9.tsv}); the outcome of every class
+in the first census and in the later run, with a good seed for each class
+that has one, the number of completions enumerated for each exclusion and
+the exact number of good seeds where it was counted
+(\texttt{n9\_first\_run.tsv}, \texttt{n9\_later\_run.tsv}); a manifest of
+totals for each run (\texttt{n9\_first\_run\_manifest.json},
+\texttt{n9\_later\_run\_manifest.json}); the same data for six, seven and
+eight elements (\texttt{classes\_n6\_n8.tsv}); and a checking script
+(\texttt{check\_census.py}, Python~3 standard library only).  The script
+checks that every class appears exactly once, recomputes every
+never-releasable set from its chirotope, checks that every
+listed seed is good, recounts the six-element good seeds, re-enumerates the
+smaller exclusions, and checks both manifests.  It does not repeat the class
+reduction or the large enumerations.  A second script
+(\texttt{check\_representatives.py}) computes a canonical form of each
+representative chirotope under relabeling and reorientation and checks that
+the representatives are pairwise inequivalent; it does not check their
+realizability or that the list of classes is complete.  The archive also contains the
+strict-signature witnesses and emptiness certificates of
+Appendix~\ref{sec:replay} for $\Gr(2,5)$, $\Gr(2,6)$, $\Gr(2,7)$,
+$\Gr(3,6)$ and $\Gr(3,7)$
+(\texttt{strict\_cells\_certificates.json.gz}) and a checker in the
+standard library (\texttt{check\_strict\_cells.py}), which checks that each
+of the five cases is present once, recomputes
+each witness's signature exactly and verifies every certificate in
+rational arithmetic, so that the counts $5$, $14$, $42$, $48$ and $693$ are
+exact.
+
+\section*{A note on process}
+Learned Response Labs is a research collaboration between the author and AI
+systems.  The proofs, text and software of this paper were primarily
+generated by AI coding harnesses (OpenAI Codex and Anthropic Claude Code)
+working adversarially: results were reviewed in multi-model audits, each system checking work produced by the other.  The author
+designed and directed the research program: the choice of problems, the
+review architecture, and the cross-domain references that shaped it.
+\par
+Within the program, the arguments have been read independently of their
+drafting, the main argument of Sections~\ref{sec:walk}--\ref{sec:proof}
+more than once, and the pinpoint citations were checked against their
+sources.  The main finite computations were recomputed with independently
+written code, and the initial-ideal comparisons with three computer algebra
+systems (Gfan, Singular and Macaulay2).  Proposition~\ref{prop:orthant-canonical}
+is proved only in outline.  No external review has taken place.
+\par
+Parts of the argument are formalized in Lean~4 with Mathlib, as proof
+candidates that are not yet publicly released.  With the cited results of
+\citet{OhPostnikovSpeyer2015} (purity, square moves and mutation
+connectedness) stated as named hypotheses, the formalization proves that the
+closure of Proposition~\ref{prop:compiler} releases every Pl\"ucker
+coordinate with exactly $N-D$ chronological releases; that these releases
+generate the kernel of the map from the Laurent ring onto the algebra
+generated by the maximal minors of a generic $k\times n$ matrix, with those
+minors inverted; and that this algebra has Krull dimension $D$.  The
+initial-ideal statements and the geometric conclusions are not formalized.
+\par
+The decision to circulate this document, and the judgment that the process
+behind it makes the results worth a referee's time, are the author's; the
+mathematics itself awaits external verification, which is exactly what this
+document requests.  Accordingly, the results are offered as \emph{proof
+candidates pending external review}, and no claim in this document should be
+treated as established until that review has occurred.
+
+\begin{thebibliography}{33}
+\providecommand{\natexlab}[1]{#1}
+\providecommand{\url}[1]{\texttt{#1}}
+\expandafter\ifx\csname urlstyle\endcsname\relax
+  \providecommand{\doi}[1]{doi: #1}\else
+  \providecommand{\doi}{doi: \begingroup \urlstyle{rm}\Url}\fi
+
+\bibitem[Aichholzer et~al.(2002)Aichholzer, Aurenhammer, and
+  Krasser]{AichholzerAurenhammerKrasser2002}
+Oswin Aichholzer, Franz Aurenhammer, and Hannes Krasser.
+\newblock Enumerating order types for small point sets with applications.
+\newblock \emph{Order}, 19\penalty0 (3):\penalty0 265--281, 2002.
+\newblock \doi{10.1023/A:1021231927255}.
+
+\bibitem[Antolini and Early(2025)]{AntoliniEarly2024}
+Dario Antolini and Nick Early.
+\newblock The chirotropical {G}rassmannian.
+\newblock \emph{Le Matematiche}, 80\penalty0 (1):\penalty0 123--142, 2025.
+\newblock \doi{10.4418/2025.80.1.4}.
+
+\bibitem[Arkani-Hamed et~al.(2021)Arkani-Hamed, Lam, and
+  Spradlin]{ArkaniHamedLamSpradlin2021}
+Nima Arkani-Hamed, Thomas Lam, and Marcus Spradlin.
+\newblock Positive configuration space.
+\newblock \emph{Communications in Mathematical Physics}, 384:\penalty0
+  909--954, 2021.
+\newblock \doi{10.1007/s00220-021-04041-x}.
+
+\bibitem[Baker et~al.(2025)Baker, Huh, Kim, Kummer, and
+  Lorscheid]{BakerHuhKimKummerLorscheid2025}
+Matthew Baker, June Huh, Donggyu Kim, Mario Kummer, and Oliver Lorscheid.
+\newblock Representation theory for polymatroids, 2025.
+\newblock URL \url{https://arxiv.org/abs/2507.14718}.
+\newblock arXiv:2507.14718.
+
+\bibitem[Bendle et~al.(2024)Bendle, B{\"o}hm, Ren, and
+  Schr{\"o}ter]{BendleBoehmRenSchroeter2024}
+Dominik Bendle, Janko B{\"o}hm, Yue Ren, and Benjamin Schr{\"o}ter.
+\newblock Massively parallel computation of tropical varieties, their positive
+  part, and tropical {G}rassmannians.
+\newblock \emph{Journal of Symbolic Computation}, 120:\penalty0 102224, 2024.
+\newblock \doi{10.1016/j.jsc.2023.102224}.
+
+\bibitem[Bierstone and Milman(2012)]{BierstoneMilman2011}
+Edward Bierstone and Pierre~D. Milman.
+\newblock Resolution except for minimal singularities {I}.
+\newblock \emph{Advances in Mathematics}, 231\penalty0 (5):\penalty0
+  3022--3053, 2012.
+\newblock \doi{10.1016/j.aim.2012.08.002}.
+
+\bibitem[Bossinger(2022)]{Bossinger2022}
+Lara Bossinger.
+\newblock Tropical totally positive cluster varieties, 2022.
+\newblock arXiv:2208.01723.
+
+\bibitem[Bossinger et~al.(2018)Bossinger, Fang, Fourier, Hering, and
+  Lanini]{BossingerFangFourierHeringLanini2018}
+Lara Bossinger, Xin Fang, Ghislain Fourier, Milena Hering, and Martina Lanini.
+\newblock Toric degenerations of {$\mathrm{Gr}(2,n)$} and {$\mathrm{Gr}(3,6)$}
+  via plabic graphs.
+\newblock \emph{Annals of Combinatorics}, 22\penalty0 (3):\penalty0 491--512,
+  2018.
+\newblock \doi{10.1007/s00026-018-0395-z}.
+
+\bibitem[Bossinger et~al.(2021)Bossinger, Mohammadi, and
+  Ch{\'a}vez]{BossingerMohammadiNajeraChavez2020}
+Lara Bossinger, Fatemeh Mohammadi, and Alfredo~N{\'a}jera Ch{\'a}vez.
+\newblock Families of {Gr{\"o}bner} degenerations, {G}rassmannians and
+  universal cluster algebras.
+\newblock \emph{SIGMA. Symmetry, Integrability and Geometry: Methods and
+  Applications}, 17:\penalty0 059, 2021.
+\newblock \doi{10.3842/SIGMA.2021.059}.
+
+\bibitem[Bossinger et~al.(2023)Bossinger, Drummond, and
+  Glew]{BossingerDrummondGlew2023}
+Lara Bossinger, James~M. Drummond, and Ryan Glew.
+\newblock Adjacency for scattering amplitudes from the {Gr{\"o}bner} fan.
+\newblock \emph{Journal of High Energy Physics}, 2023\penalty0 (11):\penalty0
+  002, 2023.
+\newblock \doi{10.1007/JHEP11(2023)002}.
+
+\bibitem[Brandenburg et~al.(2023)Brandenburg, Loho, and
+  Sinn]{BrandenburgLohoSinn2024}
+Marie-Charlotte Brandenburg, Georg Loho, and Rainer Sinn.
+\newblock Tropical positivity and determinantal varieties.
+\newblock \emph{Algebraic Combinatorics}, 6\penalty0 (4):\penalty0 999--1040,
+  2023.
+\newblock \doi{10.5802/alco.286}.
+
+\bibitem[Brown and Dupont(2025)]{BrownDupont2025}
+Francis Brown and Cl{\'e}ment Dupont.
+\newblock Positive geometries and canonical forms via mixed {H}odge theory.
+\newblock \emph{Communications in Mathematical Physics}, 406\penalty0
+  (11):\penalty0 Article 267, 2025.
+\newblock \doi{10.1007/s00220-025-05399-y}.
+\newblock arXiv:2501.03202.
+
+\bibitem[Cachazo et~al.(2024{\natexlab{a}})Cachazo, Early, and
+  Zhang]{CachazoEarlyZhang2023}
+Freddy Cachazo, Nick Early, and Yong Zhang.
+\newblock Color-dressed generalized biadjoint scalar amplitudes: Local
+  planarity.
+\newblock \emph{SIGMA. Symmetry, Integrability and Geometry: Methods and
+  Applications}, 20:\penalty0 016, 2024{\natexlab{a}}.
+\newblock \doi{10.3842/SIGMA.2024.016}.
+
+\bibitem[Cachazo et~al.(2024{\natexlab{b}})Cachazo, Early, and
+  Zhang]{CachazoEarlyZhang2023b}
+Freddy Cachazo, Nick Early, and Yong Zhang.
+\newblock Generalized color orderings: {CEGM} integrands and decoupling
+  identities.
+\newblock \emph{Nuclear Physics B}, 1004:\penalty0 116552, 2024{\natexlab{b}}.
+\newblock \doi{10.1016/j.nuclphysb.2024.116552}.
+
+\bibitem[Corey(2021)]{Corey2021}
+Daniel Corey.
+\newblock Initial degenerations of {G}rassmannians.
+\newblock \emph{Selecta Mathematica}, 27\penalty0 (4):\penalty0 Article 57,
+  2021.
+\newblock \doi{10.1007/s00029-021-00679-6}.
+
+\bibitem[Corey and Luber(2023)]{CoreyLuber2023}
+Daniel Corey and Dante Luber.
+\newblock The {G}rassmannian of 3-planes in $\mathbb{C}^8$ is sch{\"o}n.
+\newblock \emph{Algebraic Combinatorics}, 6\penalty0 (5):\penalty0 1273--1299,
+  2023.
+\newblock \doi{10.5802/alco.302}.
+
+\bibitem[Early and Lam(2026{\natexlab{a}})]{EarlyLamNoncrossing2026}
+Nick Early and Thomas Lam.
+\newblock Noncrossing duality and the geometry of positive tropical linear
+  spaces, 2026{\natexlab{a}}.
+\newblock arXiv:2604.25212.
+
+\bibitem[Early and Lam(2026{\natexlab{b}})]{EarlyLamScaffolds2026}
+Nick Early and Thomas Lam.
+\newblock Scaffolds for higher tropical {G}rassmannians: Foundations,
+  2026{\natexlab{b}}.
+\newblock arXiv:2604.25211.
+
+\bibitem[Eisenbud and Sturmfels(1996)]{EisenbudSturmfels1996}
+David Eisenbud and Bernd Sturmfels.
+\newblock Binomial ideals.
+\newblock \emph{Duke Mathematical Journal}, 84\penalty0 (1):\penalty0 1--45,
+  1996.
+
+\bibitem[Fomin and Zelevinsky(2000)]{FominZelevinsky2000}
+Sergey Fomin and Andrei Zelevinsky.
+\newblock Total positivity: Tests and parametrizations.
+\newblock \emph{The Mathematical Intelligencer}, 22\penalty0 (1):\penalty0
+  23--33, 2000.
+\newblock \doi{10.1007/BF03024444}.
+
+\bibitem[Herrmann et~al.(2009)Herrmann, Jensen, Joswig, and
+  Sturmfels]{HerrmannJensenJoswigSturmfels2009}
+Sven Herrmann, Anders~N. Jensen, Michael Joswig, and Bernd Sturmfels.
+\newblock How to draw tropical planes.
+\newblock \emph{Electronic Journal of Combinatorics}, 16\penalty0 (2):\penalty0
+  R6, 2009.
+
+\bibitem[Jensen(2011)]{JensenGfan2011}
+Anders~N. Jensen.
+\newblock {Gfan}: A software system for {Gr{\"o}bner} fans and tropical
+  varieties, 2011.
+\newblock URL \url{https://math.au.dk/~jensen/software/gfan/gfan.html}.
+\newblock Software.
+
+\bibitem[Kuhrs and Lisitsyn(2026)]{KuhrsLisitsyn2026}
+Arne Kuhrs and Artyom Lisitsyn.
+\newblock Positive geometry of oriented matroid strata, 2026.
+\newblock URL \url{https://arxiv.org/abs/2611.32956}.
+\newblock arXiv:2611.32956.
+
+\bibitem[Maclagan and Sturmfels(2015)]{MaclaganSturmfels2015}
+Diane Maclagan and Bernd Sturmfels.
+\newblock \emph{Introduction to Tropical Geometry}, volume 161 of
+  \emph{Graduate Studies in Mathematics}.
+\newblock American Mathematical Society, Providence, RI, 2015.
+
+\bibitem[Mohammadi and Shaw(2019)]{MohammadiShaw2020}
+Fatemeh Mohammadi and Kristin Shaw.
+\newblock Toric degenerations of {G}rassmannians from matching fields.
+\newblock \emph{Algebraic Combinatorics}, 2\penalty0 (6):\penalty0 1109--1124,
+  2019.
+\newblock \doi{10.5802/alco.77}.
+
+\bibitem[Oh et~al.(2015)Oh, Postnikov, and Speyer]{OhPostnikovSpeyer2015}
+Suho Oh, Alexander Postnikov, and David~E. Speyer.
+\newblock Weak separation and plabic graphs.
+\newblock \emph{Proceedings of the London Mathematical Society}, 110\penalty0
+  (3):\penalty0 721--754, 2015.
+\newblock \doi{10.1112/plms/pdu052}.
+
+\bibitem[Rietsch and Williams(2019)]{RietschWilliams2019}
+Konstanze Rietsch and Lauren Williams.
+\newblock Newton--{O}kounkov bodies, cluster duality, and mirror symmetry for
+  {G}rassmannians.
+\newblock \emph{Duke Mathematical Journal}, 168\penalty0 (18):\penalty0
+  3437--3527, 2019.
+\newblock \doi{10.1215/00127094-2019-0028}.
+
+\bibitem[Scott(2006)]{Scott2006}
+Joshua~S. Scott.
+\newblock {G}rassmannians and cluster algebras.
+\newblock \emph{Proceedings of the London Mathematical Society}, 92\penalty0
+  (2):\penalty0 345--380, 2006.
+\newblock \doi{10.1112/S0024611505015571}.
+
+\bibitem[Speyer and Sturmfels(2004)]{SpeyerSturmfels2004}
+David Speyer and Bernd Sturmfels.
+\newblock The tropical {G}rassmannian.
+\newblock \emph{Advances in Geometry}, 4\penalty0 (3):\penalty0 389--411, 2004.
+
+\bibitem[Speyer and Williams(2005)]{SpeyerWilliams2005}
+David~E. Speyer and Lauren~K. Williams.
+\newblock The tropical totally positive {G}rassmannian.
+\newblock \emph{Journal of Algebraic Combinatorics}, 22:\penalty0 189--210,
+  2005.
+\newblock \doi{10.1007/s10801-005-2513-3}.
+
+\bibitem[Speyer and Williams(2021)]{SpeyerWilliamsPositiveDressian2020}
+David~E. Speyer and Lauren~K. Williams.
+\newblock The positive {D}ressian equals the positive tropical {G}rassmannian.
+\newblock \emph{Transactions of the American Mathematical Society, Series B},
+  8:\penalty0 330--353, 2021.
+\newblock \doi{10.1090/btran/67}.
+
+\bibitem[{The Stacks project authors}(2025)]{Stacks}
+{The Stacks project authors}.
+\newblock {The Stacks project}.
+\newblock \url{https://stacks.math.columbia.edu}, 2025.
+
+\bibitem[Zaffalon(2024)]{Zaffalon2024}
+Francesca Zaffalon.
+\newblock \emph{Positroid Stratification, Tropicalization and Toric
+  Degenerations of {G}rassmannians}.
+\newblock PhD thesis, KU Leuven, 2024.
+\newblock URL \url{https://lirias.kuleuven.be/4179339}.
+
+\end{thebibliography}
+
+\end{document}

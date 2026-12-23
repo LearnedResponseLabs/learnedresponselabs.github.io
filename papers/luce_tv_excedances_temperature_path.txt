@@ -1,0 +1,1330 @@
+% Total Variation, Fluctuations and Extremal Excedances of Luce Permutations Along a Temperature Path
+% Adam Guetz, https://doi.org/10.5281/zenodo.25027252
+% The LaTeX source of the posted version in one file. The PDF is the version to cite: https://learnedresponselabs.github.io/sources/papers/luce_tv_excedances_temperature_path/luce_tv_excedances_temperature_path.pdf
+% Status: proof candidate, external mathematical review pending.
+% Notes such as "% Theorem 1.1, PDF page 2" were added by matching this text with the PDF, so they can be cited.
+
+\documentclass[11pt]{amsart}
+
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[utf8]{inputenc}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{microtype}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{enumitem}
+\usepackage[margin=1.1in]{geometry}
+\usepackage[hidelinks]{hyperref}
+
+\setlength{\emergencystretch}{2em}
+\hypersetup{pdftitle={Total Variation, Fluctuations and Extremal Excedances of Luce Permutations Along a Temperature Path},pdfauthor={Adam Guetz}}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{conjecture}[theorem]{Conjecture}
+\newtheorem{hypothesis}[theorem]{Hypothesis}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{remark}[theorem]{Remark}
+\newtheorem{observation}[theorem]{Observation}
+\newtheorem*{remarkun}{Remark}
+
+\numberwithin{equation}{section}
+
+\newcommand{\E}{\mathbb{E}}
+\renewcommand{\Pr}{\mathbb{P}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\PD}{\mathrm{PD}(1)}
+\newcommand{\GEM}{\mathrm{GEM}(1)}
+\newcommand{\Exp}{\mathrm{Exp}}
+\newcommand{\Var}{\operatorname{Var}}
+\newcommand{\Cov}{\operatorname{Cov}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\TV}{d_{\mathrm{TV}}}
+\newcommand{\dd}{\,\mathrm{d}}
+\newcommand{\one}{\mathbf{1}}
+\newcommand{\ind}[1]{\mathbf{1}\{#1\}}
+\newcommand{\eps}{\varepsilon}
+
+\title[Total variation, fluctuations and extremal excedances]{Total Variation, Fluctuations and\\ Extremal Excedances of Luce Permutations\\ Along a Temperature Path}
+\author{Adam Guetz}
+\thanks{Learned Response Labs; ORCID \href{https://orcid.org/0000-0003-0105-4628}{0000-0003-0105-4628}; \texttt{\href{mailto:learnedresponselabs@gmail.com}{learnedresponselabs@gmail.com}}. See ``A note on process'' for authorship and review status. The paper's page is at \href{https://learnedresponselabs.github.io/papers/luce_tv_excedances_temperature_path.html}{\mbox{\nolinkurl{https://learnedresponselabs.github.io/papers/luce_tv_excedances_temperature_path.html}}}.}
+\date{December 15, 2026}
+
+\begin{document}
+
+\begin{abstract}
+For a Luce permutation with rates $e^{\beta a(i)}$ and $\beta\ge0$, departure from uniformity and the freezing of local ranks for the linear profile $a(i)=1-i/n$ occur
+on widely separated scales of $\beta$. If the values $a(i)\in[0,1]$ have limiting variance $v$ and
+$\beta\sqrt n\to\lambda<\infty$, the total-variation distance to the uniform permutation converges to
+$2\Phi(\lambda\sqrt v/2)-1$; for $a(i)=i/n$ this is $2\Phi(\lambda/(4\sqrt3))-1$. At $\beta=dn$ with $d>0$ fixed,
+the excedance count of the two monotone arrangements fluctuates on different scales: with the fast labels first,
+$a(i)=1-i/n$, it satisfies a central limit theorem on the scale $\sqrt n$, whereas with the fast labels last it is
+$\lfloor n/2\rfloor$ plus an integer of order one whose law converges along each parity of $n$, to limits that depend
+on the parity. With the fast labels first the fraction of labels whose finishing position exceeds their label
+converges in probability to an explicit function $f(d)$. Its limit as $d\to0$, taken after $n\to\infty$, is
+$\exp(-e^{-\gamma})\approx0.570376$, where $\gamma$ is Euler's constant, although the permutation frozen at zero
+temperature, the identity, has no excedances. With the fast labels last, the expected number of fixed points
+converges along odd $n$ and along even $n$ to two limits that add up to one. When the values are arranged on the
+linear grid $\{1-k/n:1\le k\le n\}$, some arrangement makes the expected excedance fraction tend to one if and only if
+$\beta\to\infty$, and at $\beta=dn$ the least expected number of labels that are not excedances is $(\log n)/d+O(1)$;
+for large $n$ the only optimal arrangements are cyclic shifts of the grid with the wrapped values in reverse order,
+and the bounded term is asymptotically a nonconstant periodic function of $\log n$.
+The constant in that term is $\E[1/(1+\sum_{j\ge1}B_jq^j)]$, where $q=e^{-d}$ and the $B_j$ are independent
+Bernoulli$(1-q)$ variables; it equals $\log2$ at $q=1/2$ and tends to $e^{-\gamma}$ as $d\to0$.
+The cycles of the same path, which change at the scale $\sqrt n$, are treated in a companion paper.
+\end{abstract}
+
+\maketitle
+
+\section{Introduction}\label{sec:intro}
+
+Let $\theta_1,\dots,\theta_n>0$ and let $T_1,\dots,T_n$ be independent with
+$T_i\sim\Exp(\theta_i)$. With probability one the clocks are distinct, and we
+put $\sigma(i)=1+\#\{j:T_j<T_i\}$, the finishing position of label $i$. The
+finishing order $\pi=\sigma^{-1}$ has the Plackett--Luce law
+\[
+\Pr(\pi_1,\dots,\pi_n)=\prod_{k=1}^{n}\frac{\theta_{\pi_k}}{\sum_{j\ge k}\theta_{\pi_j}},
+\]
+which is why $\sigma$ is called a Luce permutation~\cite{Luce,Plackett}. Fix
+values $a(i)\in[0,1]$ and set $\theta_i=e^{\beta a(i)}$, with $\beta\ge0$ an
+inverse temperature. The two monotone arrangements are
+\[
+\text{fast labels last: } a(i)=i/n,\qquad
+\text{fast labels first: } a(i)=1-i/n .
+\]
+At $\beta=0$ the permutation is uniform. As $\beta\to\infty$ it freezes to a
+single permutation when the values $a(i)$ are distinct (with ties, the labels
+of equal value stay uniformly ordered among themselves): to the
+reversal $i\mapsto n+1-i$ when the fast labels come last and to the identity
+when they come first. With the exponential noise fixed, the log-rates move on
+a straight line in $\beta$, so each pair of labels swaps its order at most
+once; we call this one-parameter family the \emph{temperature path}. With
+$a(i)=i/n$ the weights are geometric, $\theta_i=q^{-i}$ with $q=e^{-\beta/n}$,
+the scaling $n(1-q)\approx\beta$ of a Mallows permutation~\cite{Mallows} with
+parameter $q$; the two laws differ, but the analogy is a useful guide.
+
+One example shows the two scales of this note. Take the fast labels first,
+$a(i)=1-i/n$, as in Figure~\ref{fig:path}, and write $\sigma(i)$ for the
+finishing position of label $i$. The values have limiting variance $1/12$, so
+when $\beta\sqrt n\to\lambda<\infty$ the total-variation distance to the
+uniform permutation tends to $2\Phi(\lambda/(4\sqrt3))-1$
+(Theorem~\ref{thm:tv}); the theorem itself allows any values in $[0,1]$ whose
+population variance converges, the limit then being $2\Phi(\lambda\sqrt v/2)-1$.
+At $\beta=dn$ with $d>0$ fixed, the fraction of labels with $\sigma(i)>i$
+converges in probability to an explicit $f(d)$ (Theorem~\ref{thm:exc}), and
+$f(d)\to\exp(-e^{-\gamma})\approx0.570376$ as $d\to0$
+(Proposition~\ref{prop:exc-zero}). That limit is taken after $n\to\infty$: the
+identity, the permutation frozen at zero temperature, has no excedances.
+
+\begin{figure}[tp]
+\centering
+\includegraphics[width=\textwidth]{figures/path_scales.pdf}
+\caption{The scales along one temperature path, fast labels first, $n=4000$.
+Top: one sample, with the exponential noise held fixed, at
+$\beta=n^{-1/2},1,\sqrt n,n$; each dot is a point $(i,\sigma(i))$, the
+largest cycle is orange and its normalised length is printed below each
+panel. Bottom, on a logarithmic $\beta$ axis: Monte Carlo means over $400$
+permutations at each of $56$ values of $\beta$ of $L_1/n$, of the number of
+cycles divided by $n$, and of the excedance fraction; and total variation to
+uniform at $n=4000$, estimated from $2400$ exact likelihood ratios at each
+value (dots). The smooth purple curve is the asymptotic profile
+$2\Phi(\beta\sqrt n/(4\sqrt3))-1$ of Theorem~\ref{thm:tv}, a limit as
+$\beta\sqrt n$ converges, drawn as a reference, not the finite-$n$ distance.
+The dashed blue curve is the fixed-$\beta$ excedance limit (shown for
+$\beta\le n/10$), and the dash-dotted curve is the profile $f(\beta/n)$ of
+Theorem~\ref{thm:exc}. The dotted grey line at $0.624$ is $\E L_1/n$ under
+the Poisson--Dirichlet law; the cycle curves belong to the companion
+paper~\cite{Cycles}, from which the figure is reproduced.}
+\label{fig:path}
+\end{figure}
+
+Different statistics change at different scales of $\beta$
+(Figure~\ref{fig:path}). Total variation to uniform makes its transition at
+$\beta\sim n^{-1/2}$ (Section~\ref{sec:tv}). For fixed $\beta$ the permuton
+limit is non-uniform with an explicit density (Borga, Chatterjee and
+Diaconis~\cite{BCD}). The cycles change at $\beta\sim\sqrt n$, leaving the
+Poisson--Dirichlet regime proved for slowly growing temperatures by
+Long~\cite[Theorem~1.1 and Corollary~10.5]{Long}. Above that threshold, with $d=\beta/n\le1$, the expected
+length of the cycle through any specified label is of order
+$d^{-2}=n^2/\beta^2$; this is the scale studied in the companion
+paper~\cite{Cycles}. Local excedances freeze at $\beta\sim n$
+(Section~\ref{sec:exc}), and the permutation freezes completely at
+$\beta=n\log n$, with a Gumbel profile~\cite[Proposition~11.4]{Cycles}. These are not all first
+departures from uniform behaviour: the excedance fraction already changes
+when $\beta$ is fixed and nonzero. The two scales treated here are two at which an exact limiting profile follows from elementary arguments, local
+asymptotic normality at $\beta\sim n^{-1/2}$ and a local coupling at
+$\beta\sim n$; the two sections share no argument, and neither needs the
+matching estimates on which the cycle results rest. Subsection~\ref{sec:exc-fluct}
+adds the fluctuations of the excedance count at $\beta\sim n$, on the scale
+$\sqrt n$ with the fast labels first and of order one with the fast labels
+last, and Subsection~\ref{sec:exc-optarr} asks which arrangement of the values
+makes the most labels excedances. Section~\ref{sec:mallows}
+gives the corresponding total-variation profile for Mallows permutations,
+Section~\ref{sec:numerics} collects numerical checks, and
+Section~\ref{sec:open} lists open problems.
+
+The answer to that question is the main result of Section~\ref{sec:exc}. Take
+the values on the grid $\{1-k/n:1\le k\le n\}$ and $\beta=dn$, and put
+$q=e^{-d}$ and $c=1-q$. For the number $N_n$ of excedances, the two monotone
+arrangements and the best one compare as follows.
+\begin{center}
+\begin{tabular}{lll}
+\toprule
+Arrangement & $N_n$ & \\
+\midrule
+fast labels first & $nf(d)+O_{\mathbb P}(\sqrt n)$, Gaussian fluctuations & Theorem~\ref{thm:exc-clt}\\
+fast labels last & $\lfloor n/2\rfloor+O_{\mathbb P}(1)$, limit laws depending on parity & Theorem~\ref{thm:exc-last}\\
+best arrangement & $\E N_n=n-(\log n)/d+O(1)$ & Propositions~\ref{prop:exc-arr}, \ref{prop:exc-opt}\\
+\bottomrule
+\end{tabular}
+\end{center}
+So the macroscopic arrangement does not decide the excedance fraction at this
+scale: shifting the fast-first values cyclically by about $(\log n)/d$
+positions leaves only $O(\log n)$ labels that are not excedances, and no
+arrangement does better by more than a constant. For large $n$ the optimum is
+described exactly (Theorem~\ref{prop:exc-eventual}). Every optimal arrangement
+is a cyclic shift $E_h$ of the grid in which the $h$ values that wrap around
+appear in reverse order, and the least expected number of labels that are not
+excedances is
+\[
+\frac{\log n}d+\frac{\log(Kc)}d+v_n+\frac{q^{v_n}}c+O\Bigl(\frac{\log n}n\Bigr),
+\]
+where $v_n=\lceil t_n\rceil-t_n$ and $t_n=\log(nKc)/d$. The bounded term thus
+oscillates with $\log n$ and has no limit. The constant $K$ has a closed form
+(Proposition~\ref{prop:K}): if $R$ is the rank of the first of independent
+exponential clocks with rates $1,q,q^2,\dots$, and the $B_j$ are independent
+Bernoulli$(1-q)$ variables, then
+\[
+K=\E q^{R-1}=\E\Bigl[\frac1{1+\sum_{j\ge1}B_jq^j}\Bigr].
+\]
+At $q=1/2$ the sum is a uniform variable written in binary, so $K=\log2$; and
+$K\to e^{-\gamma}$ as $d\to0$, so that the limit $\exp(-e^{-\gamma})$ of the
+excedance fraction above is $e^{-K}$ with $K$ taken in the same limit.
+Finally, Proposition~\ref{prop:shift} identifies the optimal shift: away from
+windows of width $O(1/n)$ around the integers it is $\lceil u_n\rceil$, where
+$u_n=t_n-t_n/(dn)$, and for infinitely many $n$ this differs from
+$\lceil t_n\rceil$, the shift that minimizes the leading approximation
+$h+nKq^h$ to the cost.
+
+\section{Total variation to uniform: the scale \texorpdfstring{$\beta\sim n^{-1/2}$}{beta ~ 1/sqrt(n)}}\label{sec:tv}
+
+In this section the arrangement plays no role. For each $n$ take values
+$a_{n,1},\dots,a_{n,n}\in[0,1]$ and $\beta=\beta_n\ge0$, and let $P_\beta$ be
+the Plackett--Luce law of the finishing order $\pi$ with rates
+$\theta_i=e^{\beta a_i}$. Let $U$ be the uniform law, and $v_n=\frac1n\sum_i(a_i-\bar a)^2$
+the population variance of the values. Since $U$ is invariant under
+relabelling, $\TV(P_\beta,U)$ depends only on the multiset of values.
+
+\begin{theorem}[Total-variation profile] % Theorem 2.1, PDF page 4
+\label{thm:tv}
+Suppose $v_n\to v\in[0,1/4]$ and $\beta_n\sqrt n\to\lambda\in[0,\infty]$. If
+$\lambda<\infty$ then
+\[
+\TV(P_{\beta_n},U)\longrightarrow2\Phi\bigl(\lambda\sqrt v/2\bigr)-1 .
+\]
+If $\lambda=\infty$ and $v>0$, the distance tends to one. For $a(i)=i/n$, so
+that $v=1/12$, the limit is $2\Phi(\lambda/(4\sqrt3))-1$.
+\end{theorem}
+
+\begin{proof}[Proof for $\lambda<\infty$]
+\emph{An exact identity.} Let $R_k=\{\pi_k,\dots,\pi_n\}$ be the labels not
+yet finished at step $k$, $m_k=n-k+1$, and
+$K_R(\beta)=\log\bigl(|R|^{-1}\sum_{j\in R}e^{\beta a_j}\bigr)$. Since
+$n!=\prod_km_k$,
+\[
+\frac{\dd P_\beta}{\dd U}(\pi)=n!\,P_\beta(\pi)=e^{\mathcal L},\qquad
+\mathcal L=\sum_{k=1}^n\bigl(\beta a_{\pi_k}-K_{R_k}(\beta)\bigr),
+\]
+and $\TV(P_\beta,U)=\E_U[(1-e^{\mathcal L})^+]$.
+
+\emph{Expansion.} $K_R$ is the cumulant generating function of a variable
+uniform on the values in $R$, which lie in $[0,1]$. Every tilted third central
+moment of such a variable is at most one in absolute value, so
+$K_R(\beta)=\beta\mu_R+\beta^2\sigma_R^2/2+\varrho_R(\beta)$ with
+$|\varrho_R(\beta)|\le\beta^3/6$, where $\mu_R$ and $\sigma_R^2$ are the mean
+and population variance of the values in $R$. Hence
+\[
+\mathcal L=\beta\mathcal M_n-\frac{\beta^2}2\sum_k\sigma^2_{R_k}+O(n\beta^3),
+\qquad\mathcal M_n=\sum_k\bigl(a_{\pi_k}-\mu_{R_k}\bigr),
+\]
+and $n\beta^3\to0$.
+
+\emph{Quadratic variation.} Under $U$, given $\pi_1,\dots,\pi_{k-1}$, the label
+$\pi_k$ is uniform on $R_k$. So $\xi_k=\beta(a_{\pi_k}-\mu_{R_k})$ is a
+martingale difference sequence with $|\xi_k|\le\beta$ and conditional
+variance $\beta^2\sigma^2_{R_k}$. Under $U$, $R_k$ is a uniform random subset
+of size $m=m_k$, and for sampling without replacement from values in $[0,1]$
+\[
+\E\sigma_R^2=v_n\frac{n}{n-1}\cdot\frac{m-1}{m},\qquad\Var\sigma^2_R\le\frac Cm .
+\]
+For $m\ge2$, $\frac{m}{m-1}\sigma_R^2$ is the average of
+$(x-y)^2/2$ over the unordered pairs in the sample; for $m=1$,
+$\sigma_R^2=0$. The variance bound can be seen directly for sampling without
+replacement. Put $A=m^{-1}\sum_{i\in R}a_i$ and
+$B=m^{-1}\sum_{i\in R}a_i^2$, so $\sigma_R^2=B-A^2$.
+For $n\ge2$, the finite-population sample-mean formula gives
+$\Var A,\Var B\le1/(4m)$, since both populations lie in $[0,1]$.
+Also $\Var(A^2)\le4\Var A$, because squaring is $2$-Lipschitz on $[0,1]$.
+Thus
+$\Var(\sigma_R^2)\le2\Var B+2\Var(A^2)\le5/(2m)$.
+Hence
+$\E\bigl|\frac1n\sum_k\sigma^2_{R_k}-v_n\bigr|\le\frac1n\sum_{m=1}^n(C/m+C/\sqrt m)=O(n^{-1/2})$,
+and $\beta^2\sum_k\sigma^2_{R_k}\to\lambda^2v$ in probability.
+
+\emph{Martingale central limit theorem.} The increments are bounded by
+$\beta\to0$, so the conditional Lindeberg condition holds trivially, and by
+the martingale central limit theorem~\cite[Corollary~3.1]{HH}
+$\beta\mathcal M_n\Rightarrow N(0,\lambda^2v)$. Therefore
+$\mathcal L\Rightarrow Z\sim N(-s^2/2,s^2)$ with $s=\lambda\sqrt v$.
+
+\emph{The limit.} The function $\varphi(l)=(1-e^l)^+$ is bounded and
+continuous, so $\TV\to\E\varphi(Z)$. If $s=0$, then $Z=0$ almost surely and
+the limit is zero, as claimed. For $s>0$,
+$\E\varphi(Z)=\Pr(Z<0)-\E[e^Z;Z<0]$. The exponential tilt
+of $Z$ is $N(s^2/2,s^2)$, so $\E[e^Z;Z<0]=\Phi(-s/2)$, and
+$\E\varphi(Z)=\Phi(s/2)-\Phi(-s/2)=2\Phi(s/2)-1$.
+\end{proof}
+
+\begin{proof}[Proof for $\lambda=\infty$, $v>0$]
+Relabel so that $a_1\le\dots\le a_n$, and let $I$ be the number of pairs
+$i<j$ with $\sigma(i)>\sigma(j)$, that is, pairs in which the label with the
+larger value finishes first. Under $P_\beta$,
+$\Pr(\sigma(i)>\sigma(j))=g_0(\beta(a_j-a_i))$ with $g_0(t)=1/(1+e^{-t})$,
+while under $U$ it is $1/2$. Since $g_0(t)-1/2\ge c_0\min(t,1)$ for $t\ge0$,
+and $\min(\beta\Delta,1)\ge\min(\beta,1)\Delta^2$ for $\Delta\in[0,1]$,
+\[
+G:=\E_\beta I-\E_UI\ge c_0\sum_{i<j}\min(\beta(a_j-a_i),1)\ge c_0\min(\beta,1)\,n^2v_n,
+\]
+using $\sum_{i<j}(a_j-a_i)^2=n^2v_n$. Under $P_\beta$ the clocks are
+independent, so indicators of disjoint pairs are independent; only pairs of
+pairs sharing an index covary, and there are at most $n^3$ of those, so
+$\Var_\beta I\le n^3$. Under $U$, $\Var_UI=n(n-1)(2n+5)/72\le n^3/12$. The
+event $\{I-\E_UI>G/2\}$ has $P_\beta$-probability at least
+$1-4n^3/G^2$ and $U$-probability at most $4n^3/G^2$, by Chebyshev, and
+\[
+\frac{4n^3}{G^2}\le\frac{C}{\min(\beta,1)^2nv_n^2}\longrightarrow0
+\]
+when $\beta\sqrt n\to\infty$ and $v>0$.
+\end{proof}
+
+When $v>0$, the same test gives total variation tending to one for every
+$\beta$ bounded away from zero, including fixed $\beta$ and $\beta\to\infty$,
+which covers the rest of the path. The condition is needed: constant values
+give the uniform permutation at every temperature.
+
+\begin{remark}[Local asymptotic normality and riffle shuffles] % Remark 2.2, PDF page 5
+\label{rem:bd}
+The profile of Theorem~\ref{thm:tv} is an instance of a general principle
+from Le Cam's theory of local asymptotic normality: whenever the
+log-likelihood ratio of a sequence of laws against a reference law is, under
+the reference law, asymptotically $N(-s^2/2,s^2)$, the total-variation
+distance tends to $2\Phi(s/2)-1$, by the computation at the end of the proof
+above. The profile $2\Phi(2^{-j}/(4\sqrt3))-1$ that Bayer and
+Diaconis~\cite[Theorem~2]{BD} obtain for $\frac32\log_2n+j$ riffle shuffles is
+the same profile as for $a(i)=i/n$ with $2^{-j}$ in place of $\beta\sqrt n$, an analogy rather
+than a structural link between Luce permutations and riffle shuffles.
+\end{remark}
+
+\section{Excedances: the scale \texorpdfstring{$\beta\sim n$}{beta ~ n}}\label{sec:exc}
+
+Take the fast labels first, label $i$ having rate $e^{\beta(1-i/n)}$, and
+$\beta=dn$ with $d>0$ fixed. Write $T_i=e^{-\beta a(i)}E_i$ with $E_i$ standard exponential, and $G_i=\log E_i$.
+Then $\log T_i=G_i-\beta(1-i/n)$, so up to a common constant label $i$ has the
+\emph{key} $G_i+di$, and $\sigma(i)$ is the rank of its key. Let
+$\mathcal E_n=\#\{i:\sigma(i)>i\}/n$ be the excedance fraction. The variable
+$G=\log E$ has density $e^{g-e^g}$, $F_G(s)=\Pr(G<s)=1-\exp(-e^s)$, and
+$\E G=-\gamma$, with $\gamma$ Euler's constant.
+
+\begin{theorem}[Excedance profile] % Theorem 3.1, PDF page 5
+\label{thm:exc}
+$\mathcal E_n\to f(d)$ in probability, where
+\[
+f(d)=\int_{\R}e^{g-e^g}\,\Pr\bigl(A_\infty(g)>B_\infty(g)\bigr)\dd g,
+\]
+and $A_\infty(g)$, $B_\infty(g)$ are independent sums of independent
+Bernoulli variables,
+\begin{align*}
+A_\infty(g)&=\sum_{j\ge1}\mathrm{Ber}\bigl(p_j(g)\bigr),& p_j(g)&=1-\exp(-e^{g-dj}),\\
+B_\infty(g)&=\sum_{j\ge1}\mathrm{Ber}\bigl(q_j(g)\bigr),& q_j(g)&=\exp(-e^{g+dj}).
+\end{align*}
+\end{theorem}
+
+\begin{proof}
+\emph{Exact local form.} For label $i$ let
+$A_i=\#\{j>i:\text{key}_j<\text{key}_i\}$ and
+$B_i=\#\{j<i:\text{key}_j>\text{key}_i\}$. Then
+$\sigma(i)=1+(i-1-B_i)+A_i$, so $\sigma(i)-i=A_i-B_i$ and $i$ is an excedance
+if and only if $A_i>B_i$.
+
+\emph{The finite sums.} Given $G_i=g$, the indicators
+$\ind{G_{i+j}+d(i+j)<g+di}=\ind{G_{i+j}<g-dj}$, $1\le j\le n-i$, are independent
+with probabilities $p_j(g)$, and the indicators
+$\ind{G_{i-j}>g+dj}$, $1\le j\le i-1$, are independent with probabilities
+$q_j(g)$. So $A_i$ and $B_i$ are the truncations of $A_\infty(g)$ and
+$B_\infty(g)$ to $n-i$ and $i-1$ terms.
+
+\emph{Uniformly small tails.} $p_j(g)\le e^{g-dj}$ and
+$q_j(g)\le\exp(-e^ge^{dj})$. Put
+\[
+\delta_K(g)=\min\Bigl(1,\sum_{j>K}\bigl(p_j(g)+q_j(g)\bigr)\Bigr).
+\] Then
+$\delta_K(g)\to0$ for each $g$, the probability that truncating at $K$ terms
+changes $A$ or $B$ given $g$ is at most $\delta_K(g)$, and by dominated
+convergence $\delta_K=\E\delta_K(G)\to0$ as $K\to\infty$, independently of
+$n$ and $i$.
+
+\emph{Mean.} Fix $\eps>0$ and $K$. Once $n$ is large enough that
+$\eps n\ge K+1$, every $i$ with $\eps n\le i\le(1-\eps)n$ has
+$\min(i-1,n-i)\ge K$, so $A_i$, $B_i$, $A_\infty(G_i)$ and $B_\infty(G_i)$ agree
+with their truncations to $K$ terms except on an event of probability at most
+$2\delta_K$, and $|\Pr(\sigma(i)>i)-f(d)|\le2\delta_K$. The labels outside this
+range are a fraction at most $2\eps+1/n$, so
+$\limsup_n|\E\mathcal E_n-f(d)|\le2\delta_K+2\eps$. As $K$ and $\eps$ were
+arbitrary, $\E\mathcal E_n\to f(d)$.
+
+\emph{Concentration.} Let $Y_i$ be the excedance indicator computed from the
+keys of the labels $i-K,\dots,i+K$ only. Then
+$\Pr(Y_i\ne\ind{\sigma(i)>i})\le\delta_K$, and $Y_i,Y_k$ are independent when
+$|i-k|>2K$. So $\Var(\frac1n\sum_iY_i)\le(4K+1)/n$ and
+$\E|\mathcal E_n-\frac1n\sum_iY_i|\le\delta_K$. Let $n\to\infty$ and then
+$K\to\infty$.
+\end{proof}
+
+\begin{proposition}[The small-$d$ limit] % Proposition 3.2, PDF page 6
+\label{prop:exc-zero}
+$f(d)\to\exp(-e^{-\gamma})\approx0.570376$ as $d\to0$.
+\end{proposition}
+
+\begin{proof}
+Fix $g$. Then $d\,\E A_\infty(g)=d\sum_{j\ge1}F_G(g-dj)$ is a monotone
+Riemann sum converging to $\int_0^\infty F_G(g-u)\dd u=\E(g-G)^+$, and
+$d^2\Var A_\infty\le d^2\E A_\infty\to0$, so $dA_\infty(g)\to\E(g-G)^+$ in
+$L^2$. In the same way $dB_\infty(g)\to\E(G-g)^+$. The difference of the two
+limits is $g-\E G=g+\gamma$. So for $g\ne-\gamma$,
+$\Pr(A_\infty>B_\infty\mid g)\to\ind{g>-\gamma}$, and by dominated
+convergence $f(0+)=\Pr(G>-\gamma)=\Pr(E>e^{-\gamma})=\exp(-e^{-\gamma})$.
+\end{proof}
+
+In the subsequent limit $d\to0$, the conditional probability of a local
+excedance given noise $g$ tends to $\ind{g>\E G}$ for $g\ne\E G$.
+This is a limit statement, not an exact criterion at fixed $d$.
+
+\begin{remark}[Agreement with the fixed-$\beta$ limit] % Remark 3.3, PDF page 6
+\label{rem:fixed-beta}
+For fixed $\beta$ the excedance fraction converges to
+\[
+\mathcal E_\infty(\beta)=\int_0^1\exp\bigl(-r(x)F_\beta^{-1}(x)\bigr)\dd x,
+\qquad F_\beta(t)=\int_0^1\bigl(1-e^{-r(y)t}\bigr)\dd y,
+\]
+where $r(x)=e^{-\beta x}$ is the normalised rate at position $x$. This is the
+mass above the diagonal of the Luce permuton of Borga, Chatterjee and
+Diaconis~\cite{BCD}; their permuton is absolutely continuous, so the diagonal
+carries no mass, and the statement follows from their permuton limit. Here
+$F_\beta(t)=[\mathrm{Ein}(t)-\mathrm{Ein}(te^{-\beta})]/\beta$ with
+$\mathrm{Ein}(z)=\int_0^z(1-e^{-u})u^{-1}\dd u$, and
+$\mathrm{Ein}(t)=\log t+\gamma+o(1)$ as $t\to\infty$. For fixed $x\in(0,1)$
+this gives $F_\beta^{-1}(x)=\exp(\beta x-\gamma+o(1))$ as $\beta\to\infty$, so
+$r(x)F_\beta^{-1}(x)\to e^{-\gamma}$ and, by dominated convergence,
+$\mathcal E_\infty(\beta)\to\exp(-e^{-\gamma})$. So the limits $n\to\infty$
+then $\beta\to\infty$, and $\beta=dn$ then $d\to0$, agree, although the
+zero-temperature permutation, the identity, has no excedances.
+\end{remark}
+
+\begin{remark}[Fast labels last] % Remark 3.4, PDF page 7
+
+With keys $G_i-di$ the frozen permutation is the reversal. A label at
+macroscopic distance from the middle is an excedance with probability
+tending to one if it lies in the first half and to zero if it lies in the
+second half, so $\mathcal E_n\to1/2$ for every fixed $d>0$ in the regime
+$\beta=dn$. This does not make the whole temperature path constant. At fixed
+$\beta$, use the permuton integral in the preceding remark with
+$r(x)=e^{\beta x}$ (a common rescaling of rates does not matter); its derivative at $\beta=0$ is $-1/72$. Indeed, write $t_\beta(x)=F_\beta^{-1}(x)$, so
+$t_0(x)=-\log(1-x)$ and $\mathcal E_\infty(0)=\int_0^1(1-x)\dd x=\frac12$.
+Differentiating $F_\beta(t_\beta(x))=x$ at $\beta=0$, where
+$\partial_\beta F_\beta(t)=\int_0^1yte^{-t}\dd y=\frac12te^{-t}$ and
+$\partial_tF_0(t)=e^{-t}$, gives $\partial_\beta t_\beta=-t_0/2$; and
+$\partial_\beta r=x$. Hence, with $u=1-x$,
+\[
+\frac{\dd}{\dd\beta}\mathcal E_\infty\Big|_{\beta=0}
+=-\int_0^1(1-x)\Bigl(x-\frac12\Bigr)t_0(x)\dd x
+=\int_0^1u\Bigl(\frac12-u\Bigr)\log u\dd u=-\frac18+\frac19=-\frac1{72}.
+\]
+Replacing $\beta$ by $-\beta$ exchanges the two arrangements, so with the fast
+labels first the derivative at $\beta=0$ is $+1/72$; a central finite
+difference of the integral confirms both values numerically to six digits.
+\end{remark}
+
+\begin{proposition}[Fixed points with the fast labels last] % Proposition 3.5, PDF page 7
+\label{prop:fix}
+Let $\sigma$ be the Luce permutation with the fast labels last, $\pi=\sigma^{-1}$, with $\beta=dn$ and $d>0$ fixed, and let
+$D=A_\infty(G)-B_\infty(G)$, where $G$ has density $e^{g-e^g}$ and, given
+$G=g$, the sums $A_\infty(g)$ and $B_\infty(g)$ are as in
+Theorem~\ref{thm:exc}. Then the expected number of fixed points of $\pi$
+converges to $\Pr(D\text{ even})$ along odd $n$ and to $\Pr(D\text{ odd})$
+along even $n$. In particular the two limits add up to one. Moreover
+\[
+\Pr(D\text{ even})=\frac12\Bigl(1+\E\prod_{j\ge1}\bigl(1-2p_j(G)\bigr)\bigl(1-2q_j(G)\bigr)\Bigr),
+\]
+which tends to $\frac12$ as $d\to0$ and to $1$ as $d\to\infty$.
+\end{proposition}
+
+\begin{proof}
+\emph{Reduction to the fast labels first.} With the fast labels last, label
+$i$ has key $G_i-di$. Put $j=n+1-i$ and $G'_j=G_{n+1-j}$; then the key of
+label $i$ is $G'_j+dj$ up to a common constant, so $\sigma(i)=\sigma'(n+1-i)$,
+where $\sigma'$ is the permutation with the fast labels first built from the
+independent variables $G'_j$. Since $\pi=\sigma^{-1}$, $\pi$ and $\sigma$ have the
+same fixed points. Hence $i$ is a fixed point of $\pi$ if and only
+if $D'_j:=\sigma'(j)-j=n+1-2j$, and
+\[
+\E\,\#\{i:\pi(i)=i\}=\sum_{j=1}^n\Pr\bigl(D'_j=n+1-2j\bigr).
+\]
+The values $m=n+1-2j$ are the integers in $[1-n,n-1]$ with the parity of
+$n+1$, each taken once.
+
+\emph{Limit of each term.} By the proof of Theorem~\ref{thm:exc},
+$D'_j=A_j-B_j$, where $A_j$ and $B_j$ are the truncations of $A_\infty(G)$
+and $B_\infty(G)$ to $n-j$ and $j-1$ terms. For fixed $m$ the index
+$j=(n+1-m)/2$ has both $n-j$ and $j-1$ tending to infinity, so
+$\Pr(D'_j=m)\to\Pr(D=m)$, by the uniformly small tails in that proof.
+
+\emph{Domination.} Under the same coupling $|D'_j|\le A_j+B_j\le
+A_\infty(G)+B_\infty(G)$, so $\Pr(D'_j=m)\le\Pr(A_\infty+B_\infty\ge|m|)$,
+and $\sum_{m\in\mathbb Z}\Pr(A_\infty+B_\infty\ge|m|)\le1+2\,\E(A_\infty+B_\infty)$.
+This is finite: since $\E e^{-tE}=1/(1+t)$ for a standard exponential $E$,
+\[
+\E A_\infty=\sum_{j\ge1}\frac{e^{-dj}}{1+e^{-dj}}\le\frac1{e^d-1},\qquad
+\E B_\infty=\sum_{j\ge1}\frac1{1+e^{dj}}\le\frac1{e^d-1}.
+\]
+Dominated convergence over $m$ gives
+$\E\,\#\{i:\pi(i)=i\}\to\sum_{m\equiv n+1\ (2)}\Pr(D=m)$, which is
+$\Pr(D\text{ even})$ for odd $n$ and $\Pr(D\text{ odd})$ for even $n$.
+
+\emph{The parity formula.} Given $G=g$, $(-1)^D=(-1)^{A_\infty+B_\infty}$ is a
+product of independent factors with means $1-2p_j(g)$ and $1-2q_j(g)$; the
+product converges because $\sum_j(p_j+q_j)<\infty$. Taking expectations gives
+the formula for $\Pr(D\text{ even})=\frac12(1+\E(-1)^D)$.
+
+\emph{The limits in $d$.} As $d\to\infty$, for fixed $g$,
+$\sum_j(p_j(g)+q_j(g))\le e^g/(e^d-1)+\sum_{j\ge1}\exp(-e^{g+dj})\to0$, so
+the product tends to $1$. As $d\to0$, fix $g\ne0$. If $g>0$, the indices
+$j\ge1$ with $g-dj\in[-\log2,0]$ number at least $(\log2)/d-1$, and for them
+$p_j(g)\in[1-e^{-1/2},1-e^{-1}]$, so $|1-2p_j(g)|\le0.27$. If $g<0$, the
+indices $j\ge1$ with $g+dj\in[-\log2,0]$ number at least
+$\min(\log2,|g|)/d-1$, and for them $q_j(g)\in[e^{-1},e^{-1/2}]$, so
+$|1-2q_j(g)|\le0.27$. Every other factor has absolute value at most one, so
+the product tends to $0$. In both limits the product is bounded by one in
+absolute value, and dominated convergence in $g$ finishes the proof.
+\end{proof}
+
+\begin{remark}[The reflected limits] % Remark 3.6, PDF page 8
+
+For $d\le1$, and by its proof for every fixed $d>0$, the companion
+paper~\cite[Theorem~2.5]{Cycles} describes the odd cycles of $\pi$ through two reflections $S_d\circ r_0$ (odd $n$) and $S_d\circ
+r_{1/2}$ (even $n$) of a bijection $S_d$ of $\mathbb Z$, where
+$r_a(i)=2a-i$ and $S_d(i)-i$ has the law of $D$ for every $i$. Fixed points
+are cycles of length one, and the computation above, applied to $S_d$
+directly, gives expected fixed-point counts $\Pr(D\text{ even})$ for
+$S_d\circ r_0$ and $\Pr(D\text{ odd})$ for $S_d\circ r_{1/2}$: a point $i$
+is fixed by $S_d\circ r_a$ exactly when $S_d(j)-j=2a-2j$ for $j=2a-i$. So the
+two reflected limits have expected fixed-point counts adding up to exactly
+one. The identity says nothing about the number of longer odd cycles.
+\end{remark}
+
+\subsection{Fluctuations}\label{sec:exc-fluct}
+
+Throughout this subsection and the next, $d>0$ is fixed unless said otherwise, and
+$N_n=n\mathcal E_n$ is the number of excedances. Let $(G_k)_{k\in\Z}$ be
+independent with density $e^{g-e^g}$, give position $k$ the key $G_k+dk$, and
+for an interval $I$ of integers (finite or not) and $i\in I$ put
+\[
+D_i^I=\#\{k\in I:k>i,\ G_k+dk<G_i+di\}-\#\{k\in I:k<i,\ G_k+dk>G_i+di\},
+\qquad D_i=D_i^{\Z}.
+\]
+By the proof of Theorem~\ref{thm:exc}, with the fast labels first the vector
+$(\sigma(i)-i)_{1\le i\le n}$ has the law of $(D_i^{[1,n]})_{1\le i\le n}$, and
+$D_i$ has the law of the variable $D=A_\infty(G)-B_\infty(G)$ of
+Proposition~\ref{prop:fix}. A shift of all positions adds a common constant
+to all keys, so $(D_{i+1})_{i\in\Z}$ has the law of $(D_i)_{i\in\Z}$.
+
+\begin{lemma}[Displacement tails] % Lemma 3.7, PDF page 8
+\label{lem:disp-tail}
+Put $c_d=2/(1-e^{-d})$. For $h\ge1$ the keys of two positions at distance $h$
+are inverted with probability $1/(1+e^{dh})\le e^{-dh}$. For $r\ge0$,
+$\Pr(|D_i^I|\ge r)\le c_de^{-dr}$, and if $[i-r,i+r]\subset I$ then
+$\Pr(D_i^I\ne D_i)\le c_de^{-dr}$.
+\end{lemma}
+
+\begin{proof}
+With $G_k=\log E_k$, the key at $i+h$ is below the key at $i$ if and only if
+$E_{i+h}e^{dh}<E_i$, which has probability $1/(1+e^{dh})$. For $r=0$ both bounds hold because
+$c_d>1$; let $r\ge1$. Since $D_i^I$ is
+a difference of two nonnegative counts, $|D_i^I|\ge r$ forces $r$ inverted
+pairs on one side of $i$, and then one of them is at distance at least $r$;
+a union bound over distances $h\ge r$ on both sides gives
+$2\sum_{h\ge r}e^{-dh}=c_de^{-dr}$. If $[i-r,i+r]\subset I$, then $D_i^I$ and
+$D_i$ differ only if some pair $\{i,k\}$ with $|k-i|>r$ is inverted, which has
+probability at most $2\sum_{h>r}e^{-dh}\le c_de^{-dr}$.
+\end{proof}
+
+\begin{theorem}[Central limit theorem, fast labels first] % Theorem 3.8, PDF page 8
+\label{thm:exc-clt}
+Take the fast labels first and $\beta=dn$. Put $Y_i=\ind{D_i>0}$, so that
+$\E Y_i=f(d)$. The series
+\[
+\sigma_d^2=\sum_{j\in\Z}\Cov(Y_0,Y_j)
+\]
+converges absolutely, $0<\sigma_d^2<\infty$, $\E N_n=nf(d)+O(1)$,
+$\Var N_n=n\sigma_d^2+o(n)$, and
+$\sqrt n\,(\mathcal E_n-f(d))\Rightarrow N(0,\sigma_d^2)$.
+\end{theorem}
+
+\begin{proof}
+\emph{Covariances.} Write $Y_i^{(r)}=\ind{D_i^{[i-r,i+r]}>0}$, a function of
+the keys at $i-r,\dots,i+r$; by Lemma~\ref{lem:disp-tail},
+$\Pr(Y_i^{(r)}\ne Y_i)\le c_de^{-dr}$. For $j\ne0$ let $r=\lfloor|j|/3\rfloor$.
+Then $2r<|j|$, so $Y_0^{(r)}$ and $Y_j^{(r)}$ are independent, and since
+$|XY-X'Y'|\le|X-X'|+|Y-Y'|$ for indicators,
+$|\Cov(Y_0,Y_j)|\le4c_de^{-d\lfloor|j|/3\rfloor}$. The covariances are
+absolutely summable, and by stationarity
+$\Var\sum_{i=1}^nY_i=\sum_{|j|<n}(n-|j|)\Cov(Y_0,Y_j)=n\sigma_d^2+o(n)$.
+
+\emph{Boundary.} Label $i$ is an excedance exactly when
+$D_i^{[1,n]}>0$, and $[i-r_i,i+r_i]\subset[1,n]$ for
+$r_i=\min(i-1,n-i)$. By Lemma~\ref{lem:disp-tail} and the triangle inequality
+in $L^2$,
+$\bigl\|N_n-\sum_{i=1}^nY_i\bigr\|_2\le\sum_{i=1}^n(c_de^{-dr_i})^{1/2}\le
+2c_d^{1/2}/(1-e^{-d/2})$, which is bounded in $n$. Hence
+$\E N_n=nf(d)+O(1)$ and $\Var N_n=n\sigma_d^2+o(n)$.
+
+\emph{Positive variance.} Condition on the unordered pair of keys
+$\{G_i+di,G_{i+1}+d(i+1)\}$ for each odd $i<n$, and on the remaining key if
+$n$ is odd. The ranks occupied by each pair are then determined, the
+assignments within different pairs are conditionally independent, and the
+contribution of the pair $(i,i+1)$ to $N_n$ depends only on its own
+assignment. Rescale the clocks to $T_k=e^{dk}E_k$ (a common factor changes
+nothing), and let $H_i$ be the event that $T_i,T_{i+1}\in[e^{di},e^{d(i+1)}]$,
+every $T_k$ with $k<i$ lies below $e^{di}$ and every $T_k$ with $k>i+1$ lies
+above $e^{d(i+1)}$. It is measurable for the conditioning and
+\[
+\Pr(H_i)\ge\bigl(e^{-1}-e^{-e^d}\bigr)\bigl(e^{-e^{-d}}-e^{-1}\bigr)
+\prod_{h\ge1}\bigl(1-e^{-e^{dh}}\bigr)\exp\Bigl(-\sum_{h\ge1}e^{-dh}\Bigr)=:\eta_d>0 .
+\]
+On $H_i$ the pair occupies ranks $i,i+1$, so its contribution is $1$ if the
+two clocks are swapped and $0$ otherwise. Given the unordered values
+$x<y$ (normalised by $e^{di}$, so $x,y\in[1,e^d]$), the two assignments have
+density ratio $\exp\bigl((y-x)(1-e^{-d})\bigr)\in[1,e^{(e^d-1)(1-e^{-d})}]$, so the
+conditional variance of the contribution is at least a constant $v_d>0$. By
+the law of total variance, $\Var N_n\ge\lfloor n/2\rfloor\eta_dv_d$, and therefore
+$\sigma_d^2\ge\eta_dv_d/2>0$.
+
+\emph{Gaussian limit.} Let $r=\lceil4\log n/d\rceil$. By
+Lemma~\ref{lem:disp-tail} the centred sums of $Y_i$ and of $Y_i^{(r)}$ over
+$[1,n]$ differ by at most $2n(c_de^{-dr})^{1/2}=O(1/n)$ in $L^2$. The
+sequence $(Y_i^{(r)})$ is $2r$-dependent. Cut $[1,n]$ into consecutive blocks
+of $\lfloor n^{1/3}\rfloor$ sites separated by gaps of $2r$ sites, discarding
+a final incomplete block. The retained block sums are independent and bounded
+by $n^{1/3}$. The omitted sites number $O(n^{2/3}r+n^{1/3})$, and a sum of
+bounded $2r$-dependent variables over $m$ sites has variance at most
+$m(4r+1)$, so the omitted part has variance $O(n^{2/3}\log^2n)=o(n)$. Hence
+the retained part has variance $n\sigma_d^2+o(n)$, the Lindeberg condition
+holds trivially because each block sum is $o(\sqrt n)$, and the retained
+centred sum divided by $\sqrt n$ converges to $N(0,\sigma_d^2)$. The
+$L^2$ comparisons above, and $\E N_n=nf(d)+O(1)$, transfer the limit to
+$(N_n-nf(d))/\sqrt n$.
+\end{proof}
+
+\begin{theorem}[Fast labels last: no Gaussian fluctuations] % Theorem 3.9, PDF page 9
+\label{thm:exc-last}
+Take the fast labels last, $\beta=dn$, and $n=2m+\omega$ with
+$\omega\in\{0,1\}$. Let
+\[
+B_\omega=\sum_{z\in\Z}\Bigl(\ind{D_z>1+\omega-2z}-\ind{2z>1+\omega}\Bigr).
+\]
+The sum has almost surely finitely many nonzero terms, $B_\omega$ has
+moments of all orders, and $N_n-m\to B_\omega$ along each parity of $n$, in
+total variation with error $O(ne^{-dn/4})$, and under the common-key coupling
+($N_n$ and $B_\omega$ built from the same keys, as in the proof) in every
+$L^p$, $1\le p<\infty$, with error $O(ne^{-dn/(4p)})$.
+Moreover $\Var B_\omega>0$,
+\[
+\E B_0=-\tfrac12\Pr(D\text{ odd}),\qquad \E B_1=\tfrac12\Pr(D\text{ odd}),
+\]
+and $\Var N_n\to\Var B_\omega$, so $n\Var(\mathcal E_n)\to0$.
+\end{theorem}
+
+\begin{proof}
+\emph{Reduction.} As in the proof of Proposition~\ref{prop:fix}, label $i$
+of the permutation with the fast labels last has the rank of position
+$j=n+1-i$ in the fast-first order. Index those positions by $z=j-m$, which
+runs over $I_m=[1-m,m+\omega]$; ranks shift with positions, so
+$\sigma(i)-j=D_z^{I_m}$ in law, jointly in $z$. Label $i$ is an excedance
+when $j+D_z^{I_m}>n+1-j$, that is when $D_z^{I_m}>t_z:=1+\omega-2z$. The
+frozen reversal ($D\equiv0$) has exactly $m$ excedances, the $z\in I_m$
+with $t_z<0$, so
+$N_n-m=\sum_{z\in I_m}\bigl(\ind{D_z^{I_m}>t_z}-\ind{t_z<0}\bigr)$ in law.
+
+\emph{Tails.} A summand, finite or infinite, is nonzero only if $D$ and $0$
+lie on different sides of the threshold, which forces $|D_z^{I}|\ge
+\max(|t_z|,1)$. By Lemma~\ref{lem:disp-tail} these probabilities are at most
+$c_de^{-d\max(|t_z|,1)}$, which is summable in $z$. So $B_\omega$ has finitely
+many nonzero terms almost surely, $\E\sum_z|\text{summand}_z|<\infty$, and
+$\|B_\omega\|_p\le\sum_z(c_de^{-d\max(|t_z|,1)})^{1/p}<\infty$.
+
+\emph{Coupling.} Use the same keys on $I_m\subset\Z$. For $|z|\le m/2$ the
+distance from $z$ to the complement of $I_m$ is at least $m/2-1$, so
+$\Pr(D_z^{I_m}\ne D_z)\le c_de^{-d(m/2-1)}$. For $|z|>m/2$ we have
+$|t_z|\ge m-2$, and both summands vanish except with probability at most
+$2c_de^{-d(m-2)}$; summed over these $z$ this is a geometric tail of the same order.
+A union bound gives $\Pr(N_n-m\ne B_\omega)=O(me^{-dm/2})$. Each summand
+difference lies in $\{-1,0,1\}$, so its $L^p$ norm is its probability of being
+nonzero to the power $1/p$, and summing these gives an $L^p$ error
+$O(me^{-dm/(2p)})$. In particular $\Var N_n\to\Var B_\omega<\infty$.
+
+\emph{Mean.} By stationarity each $D_z$ has the law of $D$, and the summands
+are absolutely summable in expectation, so
+$\E B_\omega=\E\sum_{t\equiv1+\omega\,(2)}\bigl(\ind{D>t}-\ind{0>t}\bigr)$,
+the sum running over integers $t$ of the parity of $1+\omega$. For a given
+value of $D$ the inner sum counts, with sign, the thresholds of that parity
+lying in $[0,D)$ or $[D,0)$; it equals $\lfloor D/2\rfloor$ when $\omega=0$ (odd
+thresholds) and $\lceil D/2\rceil$ when $\omega=1$ (even thresholds). Since
+$\E A_\infty=\E B_\infty=\sum_{h\ge1}(1+e^{dh})^{-1}$ (proof of
+Proposition~\ref{prop:fix}), $\E D=0$, and
+$\E\lfloor D/2\rfloor=-\frac12\Pr(D\text{ odd})$,
+$\E\lceil D/2\rceil=\frac12\Pr(D\text{ odd})$.
+
+\emph{Positive variance.} Index ranks by $I_m$ as well, so that the rank of
+position $z$ is $z+D_z^{I_m}$, and let $z_0=0$ if $\omega=0$ and $z_0=1$ if
+$\omega=1$. Condition on all keys other than those at $z_0,z_0+1$ and on the
+unordered pair of these two keys. The two positions then occupy known ranks
+$a<b$, and the other summands are fixed. The thresholds are
+$t_{z_0}=1-\omega$ and $t_{z_0+1}=-1-\omega$, so in both parities the two
+positions contribute to $N_n$ $\ind{a>1}+\ind{b>0}$ when $z_0$ takes rank $a$, and
+$\ind{b>1}+\ind{a>0}$ after exchanging the two keys; the difference is
+$\ind{a=1}-\ind{b=1}$. Let $H$ be the event of the previous proof for the pair
+$z_0,z_0+1$ (both clocks between the natural clocks of $z_0$ and $z_0+1$, all
+other clocks on their own sides). On $H$, $(a,b)=(z_0,z_0+1)$, exactly one of
+$a,b$ equals $1$, and the exchange changes $N_n$ by exactly one. The event $H$
+is measurable for the conditioning, has probability at least $\eta_d$ for every
+$m\ge1$, and the exchange has conditional probability bounded away from $0$ and
+$1$ as before. Hence $\Var N_n\ge\eta_dv_d$ for every $n\ge2$, and
+$\Var B_\omega=\lim\Var N_n\ge\eta_dv_d>0$.
+\end{proof}
+
+\begin{corollary}[Excedances and anti-excedances balance] % Corollary 3.10, PDF page 10
+\label{cor:exc-balance}
+With the fast labels last and $\beta=dn$,
+$\E\#\{i:\sigma(i)>i\}-\E\#\{i:\sigma(i)<i\}\to0$. Equivalently
+$\E N_n-\frac n2\to-\frac12\lim\E\#\{i:\sigma(i)=i\}$ along each parity of
+$n$, the limit of the expected number of fixed points being the one in
+Proposition~\ref{prop:fix}.
+\end{corollary}
+
+\begin{proof}
+For even $n$, $\E N_n-\frac n2=\E N_n-m\to-\frac12\Pr(D\text{ odd})$; for odd $n$,
+$\E N_n-\frac n2\to\frac12\Pr(D\text{ odd})-\frac12=-\frac12\Pr(D\text{ even})$.
+Compare with Proposition~\ref{prop:fix} (where $\sigma$ and $\pi$ have the same
+fixed points) and use that excedances, anti-excedances and fixed points add up
+to $n$.
+\end{proof}
+
+\subsection{Optimal arrangements}\label{sec:exc-optarr}
+
+We now let the arrangement of the values vary.
+
+\begin{proposition}[Arrangements] % Proposition 3.11, PDF page 10
+\label{prop:exc-arr}
+Let the values $a(i)$ be any permutation of $\{1-k/n:1\le k\le n\}$ (or, for
+(iii), any values in $[0,1]$), and $\beta=\beta_n$.
+\begin{enumerate}[label=(\roman*)]
+\item If $\beta_n>1$, the cyclic shift $a(i)=1-p(i)/n$, where $p(i)\in[1,n]$
+and $p(i)\equiv i+h\pmod n$, with $h=\lceil n/\sqrt{\beta_n}\rceil$, has
+$\E(1-\mathcal E_n)\le h/n+n/(h\beta_n)\le 2/\sqrt{\beta_n}+1/n$.
+\item If $\beta=dn$ with $d>0$ fixed and $h=\lceil(\log n)/d\rceil$, the same
+shift has $\E(1-\mathcal E_n)\le(h+c_d)/n=O((\log n)/n)$.
+\item For every arrangement and every $n\ge4$,
+$\E\mathcal E_n\le1-e^{-\beta}/40$.
+\end{enumerate}
+Hence the largest limiting excedance fraction over arrangements of the grid
+$\{1-k/n\}$ is $1$ if and only if $\beta_n\to\infty$.
+\end{proposition}
+
+\begin{proof}
+(i) Label $i\le n-h$ has the value, and so the key, of fast-first position
+$p(i)=i+h$, and it fails to be an excedance only if the displacement of
+position $i+h$ in the fast-first order on $[1,n]$, with $d_n=\beta_n/n$, is at
+most $-h$. That forces at least $h$ inverted pairs with earlier positions,
+whose expected number is at most
+$\sum_{k\ge1}(1+e^{d_nk})^{-1}\le1/(e^{d_n}-1)\le n/\beta_n$. Markov's
+inequality and the at most $h$ remaining labels give the bound.
+(ii) As in (i), with Lemma~\ref{lem:disp-tail} in place of Markov's inequality:
+each label $i\le n-h$ fails with probability at most $c_de^{-dh}\le c_d/n$.
+(iii) Let $U=\{i:i>n/2\}$ and consider the first $k=\lfloor n/4\rfloor$
+finishers. Before each of them at least $n/4$ labels of $U$ remain among at
+most $n$, and the rates differ by a factor at most $e^\beta$, so by the
+sequential description of the Luce law each of these finishers lies in $U$
+with conditional probability at least $1/(1+4e^\beta)\ge e^{-\beta}/5$. A label
+$i\in U$ that finishes in position $s\le n/4<i$ is not an excedance. So
+$\E(n-N_n)\ge\lfloor n/4\rfloor e^{-\beta}/5\ge ne^{-\beta}/40$ for $n\ge4$.
+\end{proof}
+
+The shift in (ii) is optimal up to an additive constant.
+
+\begin{proposition}[The least number of non-excedances] % Proposition 3.12, PDF page 11
+\label{prop:exc-opt}
+Let $\beta=dn$ with $d>0$ fixed, put $q=e^{-d}$ and $c=1-q$, and let $L_n$ be the
+least value of $\E(n-N_n)$, the expected number of labels $i$ with $\sigma(i)\le i$,
+over the arrangements of the grid $\{1-k/n:1\le k\le n\}$. With
+$S_n=(1+\log(ndc))/d$,
+\[
+\frac{nS_n}{n+S_n}\le L_n\le\Bigl\lceil\frac{\log n}d\Bigr\rceil+c_d
+\]
+for all $n$ large enough, depending on $d$. In particular
+$L_n=(\log n)/d+O_d(1)$.
+\end{proposition}
+
+\begin{proof}
+The upper bound is Proposition~\ref{prop:exc-arr}(ii). For the lower bound,
+give fast-first position $j\in[1,n]$ the value $1-j/n$, so that its rate is
+proportional to $q^j$, and let $R_j$ be the finishing position of the label
+placed there. An arrangement places label $i$ at a position $p(i)$, for a
+permutation $p$; then $\sigma(i)=R_{p(i)}$ and
+\[
+\E(n-N_n)=\sum_{i=1}^nF_{i,p(i)},\qquad F_{ij}=\Pr(R_j\le i).
+\]
+If $j\ge i$ and the clock at $j$ rings first among the positions $i,\dots,n$,
+at most $i-1$ clocks ring before it, so $R_j\le i$. If $j<i$ and the clock at
+$j$ rings before every clock at the positions $i,\dots,n$, then $R_j\le i-1$.
+Since $\sum_{k=i}^nq^k\le q^i/c$, for $h\ge0$ and $r\ge1$
+\[
+F_{i,i+h}\ge\frac{q^{i+h}}{\sum_{k=i}^nq^k}\ge cq^h,\qquad
+F_{i,i-r}\ge\frac{q^{i-r}}{q^{i-r}+\sum_{k=i}^nq^k}\ge\frac c{c+q^r}.
+\]
+We show that $F_{i,i+h}\ge(S_n-h)/(n+S_n)$ for every $i$ and every shift $h$
+with $1\le i+h\le n$, once $n$ is large. Since $\sum_i(p(i)-i)=0$, summing
+these bounds over $i$ with $h=p(i)-i$ gives $L_n\ge nS_n/(n+S_n)$.
+
+For $h\ge0$, use $e^y\ge e\cdot y$ for real $y$ (the tangent line at $y=1$). With
+$y=d(S_n-h)$ and $e^{dS_n}=e\,ndc$ it gives
+$ncq^h=nce^{-dS_n}e^{d(S_n-h)}\ge S_n-h$, and so
+$(n+S_n)cq^h\ge S_n-h$ once $S_n\ge0$. For $h=-r$ with $1\le r\le n-1$, the
+bound $c/(c+q^r)\ge(S_n+r)/(n+S_n)$ is equivalent to $c(n-r)\ge(S_n+r)q^r$.
+If $r\le n/2$, the left side is at least $cn/2$ and the right side at most
+$S_n+1/(ed)$, since $rq^r\le1/(ed)$; as $S_n=O(\log n)$, the inequality holds
+for large $n$. If $r>n/2$, the left side is at least $c$ and the right side at
+most $(S_n+n)q^{n/2}\to0$. Finally $nS_n/(n+S_n)\ge S_n-S_n^2/n=(\log
+n)/d+O_d(1)$.
+\end{proof}
+
+For large $n$ the optimal arrangements and the bounded term can be described exactly. As in the
+last proof, give fast-first position $j\in[1,n]$ the rate $q^j$, let $R_j$ be its finishing position,
+$F_{ij}=\Pr(R_j\le i)$, and describe an arrangement by the permutation $p$ that places label $i$ at
+position $p(i)$, so that its cost is $\sum_iF_{i,p(i)}$. For $0\le h<n$ let $E_h$ be the arrangement
+\[
+p=(h+1,h+2,\dots,n,\;h,h-1,\dots,1),
+\]
+the cyclic shift by $h$ with the $h$ wrapped positions in reverse order.
+
+\begin{theorem}[Eventual form of the optimal arrangements] % Theorem 3.13, PDF page 12
+\label{prop:exc-eventual}
+Let $\beta=dn$ with $d>0$ fixed, $q=e^{-d}$, $c=1-q$ and $L_n$ as in
+Proposition~\ref{prop:exc-opt}. Let $(Z_k)_{k\in\Z}$ be independent with $Z_k\sim\Exp(q^k)$ and
+\[
+K=\int_0^\infty\Pr\bigl(\#\{k\le0:Z_k>t\}>\#\{k\ge1:Z_k\le t\}\bigr)\dd t .
+\]
+Then $c\le K\le1/c$, and the following hold.
+\begin{enumerate}[label=(\roman*)]
+\item For all $n$ large enough, depending on $d$, every arrangement attaining $L_n$ is $E_h$ for some $h$.
+\item $L_n=\min_{h\in\mathbb Z_{\ge0}}\bigl(h+nKq^h\bigr)+O_d((\log n)/n)$. Equivalently, with
+$t_n=\log(nKc)/d$ and $v_n=\lceil t_n\rceil-t_n$,
+\[
+L_n=\frac{\log n}d+\frac{\log(Kc)}d+v_n+\frac{q^{v_n}}c+O_d\Bigl(\frac{\log n}n\Bigr).
+\]
+\end{enumerate}
+The function $\varphi(v)=v+q^v/c$ is strictly convex on $[0,1]$ with $\varphi(0)=\varphi(1)=1/c$, and
+the fractional parts $v_n$ are dense in $[0,1]$, so $L_n-(\log n)/d$ has no limit; its limit points
+form the interval $\log(Kc)/d+\varphi([0,1])$.
+\end{theorem}
+
+\begin{proof}
+Constants $C$ depend on $d$ only; ``$n$ large'' means $n\ge n_0(d)$.
+
+\emph{Slow positions.} Scale time by $q^{-i}$: position $i+k$ becomes the clock $Z_k$, $1-i\le k\le n-i$.
+For $h\ge1$ and $i+h\le n$, $R_{i+h}\le i$ exactly when $Z_h$ is below the $i$th smallest $M$ of the
+other clocks, so $F_{i,i+h}=\E(1-e^{-q^hM})$. Almost surely only finitely many $Z_k$, $k\ge1$, ring
+before any fixed time, since $\sum_{k\ge1}\Pr(Z_k\le t)\le t/c$. Let $K_i$ be the mean of the $i$th
+smallest of the clocks $Z_k$, $k\ge1-i$. It exceeds $t$ exactly when
+$\#\{1-i\le k\le0:Z_k>t\}>\#\{k\ge1:Z_k\le t\}$. This event grows with $i$ and requires some $Z_k>t$
+with $k\le0$, which has probability at most $B(t)=\sum_{a\ge0}e^{-tq^{-a}}$; here $\int_0^\infty
+B=1/c$ and $\int_0^\infty2tB(t)\dd t=2/(1-q^2)$. Hence $K_i$ increases to $K\le1/c$, $K\ge K_1=c$
+(the minimum of $Z_k$, $k\ge0$, has rate $1/c$), and $K-K_i\le\int\sum_{a\ge i}e^{-tq^{-a}}\dd t=q^i/c$.
+Moreover $M$ is at least this order statistic, and, at any threshold $t$, $M>t$ while that order statistic is at most $t$ only if one of the omitted clocks
+($k=h$ and $k>n-i$, of total rate at most $q^h/c$) rings before $t$ while some $Z_k$, $k\le0$, exceeds $t$;
+so $K_i\le\E M\le K_i+(q^h/c)\int tB$, and $\E M^2\le2/(1-q^2)$. Since $0\le x-(1-e^{-x})\le x^2/2$,
+\begin{equation}\label{eq:slow}
+F_{i,i+h}=K_iq^h+O(q^{2h}),\qquad \Pr(R_{i+h}=i)=(K_i-qK_{i-1})q^h+O(q^{2h})\quad(K_0=0),
+\end{equation}
+uniformly in $i$ and $n$, the second from $F_{i,i+h}-F_{i-1,(i-1)+(h+1)}$. Both coefficients are at least
+$c^2$, since $K_i-qK_{i-1}\ge cK_i$. So there is $h_0$ such that for $h_0\le h<h'$ and $i+h'\le n$
+\begin{equation}\label{eq:slowdiff}
+F_{i,i+h}-F_{i,i+h'}\ge\tfrac{c^3}2q^h,\qquad \Pr(R_{i+h}=i)-\Pr(R_{i+h'}=i)\ge\tfrac{c^3}2q^h,\qquad
+\Pr(R_{i+h}=i)\ge\tfrac{c^2}2q^h .
+\end{equation}
+For $r\ge1$ the bound $F_{i,i-r}\ge c/(c+q^r)$ of the last proof gives $1-F_{i,i-r}\le q^r/c$ and
+$F_{i,i-r}\ge c/(c+q)=c$.
+
+\emph{Late ranks of fast positions.} We show that $\Pr(R_i\ge r)<\Pr(R_j=r)$ whenever $i<j<r\le n$ and
+$m=r-j\ge m_0(d)$. On $\{R_i\ge r\}$ at least $m$ positions after $j$ ring before position $i$. Given
+$T_i=t$, the probability of this is at most $t^m$ times the $m$th elementary symmetric function of
+$q^{j+1},q^{j+2},\dots$, which is $q^{mj}q^{m(m+1)/2}\prod_{\ell=1}^m(1-q^\ell)^{-1}$; as
+$\E T_i^m=m!\,q^{-im}$,
+\[
+\Pr(R_i\ge r)\le m!\,q^{m(m+1)/2}q^{(j-i)m}\,P_q,\qquad P_q=\prod_{\ell\ge1}(1-q^\ell)^{-1}.
+\]
+For the lower bound scale the clock at $j$ to rate one. Then $R_j=r$ if $T_j=t\ge1$, every position
+before $j$ rings before $t$ (probability at least $\pi_q=\prod_{\ell\ge1}(1-e^{-q^{-\ell}})>0$), the
+$m$ positions $j+1,\dots,r$ ring before $t$ (probability at least $\prod_{\ell=1}^m tq^\ell/(1+tq^\ell)$,
+by $1-e^{-x}\ge x/(1+x)$), and the positions after $r$ ring after $t$ (probability at least
+$e^{-tq^{m+1}/c}$). Fix $\eps>0$ with $q(1+2\eps)<1$. Then $\prod_{\ell\ge1}(1+tq^\ell)\le C_\eps e^{\eps
+t}$, and $q^{m+1}/c\le\eps$ for large $m$, so
+\[
+\Pr(R_j=r)\ge\frac{\pi_q}{C_\eps}q^{m(m+1)/2}\int_1^\infty t^me^{-(1+2\eps)t}\dd t
+\ge\frac{\pi_q}{2C_\eps}q^{m(m+1)/2}\frac{m!}{(1+2\eps)^{m+1}}
+\]
+for large $m$, as the integral over $[0,1]$ is at most $1/(m+1)$. The ratio of the two bounds is at most
+$C(q(1+2\eps))^m\to0$, uniformly in $i,j,r,n$.
+
+\emph{Localization.} Let $A_n(h)=h+nKq^h$ and $s_n=\min_{h\in\mathbb Z_{\ge0}}A_n(h)$. The differences
+$A_n(h+1)-A_n(h)=1-nKcq^h$ increase, so the minimum is at $h^*=\lceil t_n\rceil$, where
+$nq^{h^*}\le1/(Kc)$. By \eqref{eq:slow}, the cyclic shift by $h^*$ costs at most
+$h^*+(n-h^*)Kq^{h^*}+Cnq^{2h^*}$, so $L_n\le s_n+C/n$. For the lower bound let
+$b=\lceil\sqrt{\log n}\,\rceil$, so that $ncq^b/\log n\to\infty$. By \eqref{eq:slow} and $K-K_i\le q^i/c$
+there are $a_n=K-O(q^b)$ with $F_{i,i+h}\ge a_nq^h$ for $i,h\ge b$; put $s=\min_{h\in\mathbb Z_{\ge0}}(h+na_nq^h)$, so
+that $s=s_n-O(q^b)$ and $s=O(\log n)$. Exactly as in the proof of Proposition~\ref{prop:exc-opt}, with
+$s$ in place of $S_n$, $F_{i,i+h}\ge(s-h)/(n+s)-\delta_i$ for all valid $i,h$, where $\delta_i=s/(n+s)$
+for $i<b$ and $\delta_i=0$ otherwise: for $i,h\ge b$ because $na_nq^h\ge s-h$; for $0\le h<b$
+because $F_{i,i+h}\ge cq^b\ge s/n$; for $i<b$ trivially; and for $h<0$ as there. Write
+$e_i=F_{i,p(i)}-(s-h_i)/(n+s)$ with $h_i=p(i)-i$. Since $\sum_ih_i=0$, an optimal $p$ has
+$\sum_ie_i=L_n-ns/(n+s)\le s_n-s+s^2/n+C/n\to0$, and as $\sum_i\delta_i=O((\log n)^{3/2}/n)$,
+\[
+\eps_n:=\sup_p\sum_i\max(e_i,0)\longrightarrow0,
+\]
+the supremum over optimal arrangements. A label with $0\le h_i\le H$ has $e_i\ge cq^H-s/(n+s)$; one with
+$h_i\ge\eta n$ has $e_i\ge(\eta n-s)/(n+s)$; a wrapped label, $h_i=-r<0$, has $e_i\ge c-(s+r)/(n+s)$, and
+if $R\le r\le(1-\eta)n$ also $e_i\ge\eta-q^R/c-s/(n+s)$. Taking $q^R/c\le\eta/2$, we find $g_n\to\infty$ and
+$\eta_n\to0$ such that, for large $n$, in every optimal arrangement each displacement $h_i$ lies in
+$[g_n,\eta_nn]$ or is at most $-(1-\eta_n)n$. In particular a wrapped label $i$ has $i\ge(1-\eta_n)n$ and
+$p(i)\le\eta_nn$.
+
+\emph{Exchanges.} Let $p$ be optimal and $n$ large. For labels $i,i+1$ with positions $j=p(i)$ and
+$l=p(i+1)$, exchanging the two positions changes the cost by $\Pr(R_j=i+1)-\Pr(R_l=i+1)$, which is
+therefore nonnegative. (a) If $i$ is wrapped and $i+1$ is not, then
+$\Pr(R_j=i+1)\le1-F_{i,j}\le q^{i-j}/c\le q^{(1-\eta_n)n}/c$, while $l-(i+1)\in[g_n,\eta_nn]$ and
+\eqref{eq:slowdiff} give $\Pr(R_l=i+1)\ge\frac{c^2}2q^{\eta_nn}$, which is larger: a contradiction. So
+the wrapped labels are the last ones, $n-w+1,\dots,n$. (b) If $i,i+1\le n-w$ and $j>l$, then
+\eqref{eq:slowdiff} in row $i+1$ gives $\Pr(R_l=i+1)>\Pr(R_j=i+1)$: so $p$ increases on $[1,n-w]$.
+(c) If $i,i+1>n-w$ and $j<l$, the bound on late ranks with positions $j<l$ and rank $i+1$, where
+$i+1-l\ge(1-2\eta_n)n$, gives $\Pr(R_j=i+1)<\Pr(R_l=i+1)$: so $p$ decreases on $[n-w+1,n]$. (d) If a
+label $i\le n-w$ has a position $j$ below the position $l$ of a wrapped label $r$, exchanging them
+changes the cost by $(F_{i,l}-F_{i,j})+(F_{r,j}-F_{r,l})\le-\frac{c^3}2q^{j-i}+q^{r-l}/c<0$, by
+\eqref{eq:slowdiff} and $1-F_{r,l}\le q^{r-l}/c$, since $j-i\le\eta_nn$ and $r-l\ge(1-\eta_n)n$. So the
+wrapped labels hold the positions $1,\dots,w$, and $p=E_w$. This proves (i).
+
+\emph{The cost of $E_h$.} Let $C_n(h)$ be the cost of $E_h$. Its wrapped labels have backward displacement magnitudes at least $n-2h+1$, so by \eqref{eq:slow} and $\sum_i(K-K_i)\le q/c^2$,
+\[
+C_n(h)=h+(n-h)Kq^h+O\bigl(q^h+nq^{2h}+hq^{n-2h}\bigr)\qquad(1\le h\le n/2).
+\]
+For an optimal $E_w$, the bound $F_{i,i+w}\ge cq^w$ gives $L_n\ge w-o(1)+\frac c2nq^w$; with
+$L_n\le s_n+C/n\le A_n(\lceil(\log n)/d\rceil)+C/n\le(\log n)/d+1+K+C/n$ and $z=w-(\log n)/d$ this gives
+$z+\frac c2e^{-dz}\le C$, so $|z|\le C$. Hence $nq^w=O(1)$, and the error terms above, together with
+$wKq^w$, are $O((\log n)/n)$ at $h=w$ and at $h=h^*$. Therefore $s_n-C(\log n)/n\le A_n(w)-C(\log
+n)/n\le L_n\le C_n(h^*)\le s_n+C(\log n)/n$. Finally $nKq^{t_n}=1/c$ gives
+$s_n=A_n(t_n+v_n)=t_n+v_n+q^{v_n}/c$, which is (ii). Since $\varphi''>0$ and $\varphi(1)=1+q/c=1/c$,
+$\varphi$ is nonconstant; since $t_n\to\infty$ and $t_{n+1}-t_n\to0$, the $v_n$ are dense in $[0,1]$.
+\end{proof}
+
+\begin{remark} % Remark 3.14, PDF page 14
+
+In Proposition~\ref{prop:exc-arr}(ii) the empirical law of $(i/n,a(i))$ converges to that of the fast labels
+first, yet the excedance fraction tends to $1$ rather than $f(d)$. At the scale
+$\beta\sim n$ the excedance fraction is not a function of the macroscopic
+arrangement, so optimization at this scale must distinguish arrangements with
+the same macroscopic limit. The grid matters in Propositions~\ref{prop:exc-arr}
+and~\ref{prop:exc-opt}: constant values give the uniform permutation at every
+temperature, whose expected excedance fraction is $(n-1)/(2n)$.
+\end{remark}
+
+The constant $K$ of Theorem~\ref{prop:exc-eventual} has a closed form.
+
+\begin{proposition}[The constant of the optimal cost] % Proposition 3.15, PDF page 14
+\label{prop:K}
+Let $d>0$, $q=e^{-d}$, $c=1-q$, and let $K$ and the clocks $Z_k$ be as in
+Theorem~\ref{prop:exc-eventual}. Let $R=1+\#\{j\ge1:Z_j<Z_0\}$ be the rank of $Z_0$ among the clocks
+$Z_j$, $j\ge0$, and let $B_1,B_2,\dots$ be independent with $\Pr(B_j=1)=c=1-\Pr(B_j=0)$. Then
+\[
+K=\E q^{R-1}=\int_0^\infty e^{-t}\prod_{j\ge1}\bigl(q+ce^{-tq^j}\bigr)\dd t
+=\E\Bigl[\frac1{1+\sum_{j\ge1}B_jq^j}\Bigr].
+\]
+Consequently $1/(1+q)<K<1$, $K=\log2$ when $q=1/2$, and $K\to e^{-\gamma}$ as $d\to0$.
+\end{proposition}
+
+\begin{proof}
+\emph{The rank form.} Since $\sum_{j\ge0}\Pr(Z_j\le t)\le t/c$, only finitely many of the clocks
+$Z_j$, $j\ge0$, ring before any fixed time. So their order statistics $T_1<T_2<\cdots$ are defined
+and $R$ is finite; put $T_0=0$. For $i\ge1$ the clocks $Z_k$, $k\ge1-i$, have the joint law of
+$q^{i-1}Z_{k+i-1}$, so the constant $K_i$ of the proof of Theorem~\ref{prop:exc-eventual} is
+$q^{i-1}\E T_i$. Let $N'(t)=\#\{j\ge1:Z_j\le t\}$. Fewer than $i$ clocks have rung by time $t$
+exactly when $N'(t)\le i-2$, or $N'(t)=i-1$ and $Z_0>t$. As $Z_0$ is independent of $N'$,
+\[
+\Pr(T_i>t)=\Pr\bigl(N'(t)\le i-2\bigr)+e^{-t}\Pr\bigl(N'(t)=i-1\bigr).
+\]
+The clocks $Z_j$, $j\ge1$, have the joint law of $q^{-1}Z_{j-1}$, so the $(i-1)$th smallest of them
+has the law of $q^{-1}T_{i-1}$, and the first term integrates over $t$ to $q^{-1}\E T_{i-1}$. The
+second integrates to $\Pr(N'(Z_0)=i-1)=\Pr(R=i)$. Hence $\E T_i=q^{-1}\E T_{i-1}+\Pr(R=i)$, that is
+$K_i=K_{i-1}+q^{i-1}\Pr(R=i)$ with $K_0=0$, and
+\[
+K_i=\sum_{r=1}^iq^{r-1}\Pr(R=r)\longrightarrow\E q^{R-1}.
+\]
+As $K_i$ increases to $K$, $K=\E q^{R-1}$.
+
+\emph{The integral and the Bernoulli form.} Given $Z_0=t$, $N'(t)$ is a sum of independent indicators
+with $\Pr(Z_j\le t)=1-e^{-tq^j}$, so
+$\E[q^{R-1}\mid Z_0=t]=\prod_{j\ge1}\bigl(1-c(1-e^{-tq^j})\bigr)=\prod_{j\ge1}(q+ce^{-tq^j})$;
+integrating against the density $e^{-t}$ of $Z_0$ gives the integral. Each factor equals
+$\E e^{-tB_jq^j}$, so by independence and dominated convergence the product is $\E e^{-tS}$ with
+$S=\sum_{j\ge1}B_jq^j\le q/c$, and by Tonelli's theorem
+$\int_0^\infty e^{-t}\E e^{-tS}\dd t=\E[1/(1+S)]$.
+
+\emph{Consequences.} $\E S=\sum_{j\ge1}cq^j=q$ and $S$ is not almost surely constant, so Jensen's
+inequality for the strictly convex function $x\mapsto1/(1+x)$ gives $K>1/(1+q)$, and $K<1$ because
+$\Pr(S>0)>0$. At $q=1/2$ the $B_j$ are fair binary digits, so $S$ is uniform on $[0,1]$ and
+$K=\int_0^1\dd x/(1+x)=\log2$. For the limit $d\to0$ fix $t>0$. Given $Z_0=t$,
+$\Pr(Z_j\le t)=1-\exp(-e^{\log t-dj})=p_j(\log t)$, so $R-1$ has the law of $A_\infty(\log t)$ of
+Theorem~\ref{thm:exc}. By the proof of Proposition~\ref{prop:exc-zero}, $dA_\infty(g)\to\E(g-G)^+$ in
+$L^2$ as $d\to0$, and, substituting $s=te^{-u}$,
+\[
+\E(\log t-G)^+=\int_0^\infty\bigl(1-\exp(-te^{-u})\bigr)\dd u=\int_0^t\frac{1-e^{-s}}s\dd s=\mathrm{Ein}(t).
+\]
+So, given $Z_0=t$, $q^{R-1}=e^{-d(R-1)}$ converges in probability to $H(t)=e^{-\mathrm{Ein}(t)}$. It
+lies in $[0,1]$, so $\E[q^{R-1}\mid Z_0=t]\to H(t)$, and dominated convergence gives
+$K\to\int_0^\infty e^{-t}H(t)\dd t$. Since $\mathrm{Ein}'(t)=(1-e^{-t})/t$, the derivative of $tH(t)$
+is $e^{-t}H(t)$. Moreover $tH(t)\to0$ as $t\to0$, and $tH(t)=\exp(\log t-\mathrm{Ein}(t))\to e^{-\gamma}$
+as $t\to\infty$, because $\mathrm{Ein}(t)=\log t+\gamma+o(1)$ (Remark~\ref{rem:fixed-beta}). Hence the
+integral is $e^{-\gamma}$.
+\end{proof}
+
+So the small-$d$ limit of Proposition~\ref{prop:exc-zero} is $f(0+)=\exp(-e^{-\gamma})=\exp(-\lim_{d\to0}K)$.
+In both limits the constant enters through $\E G=-\gamma$: $\mathrm{Ein}(t)-\log t=\E(\log t-G)^+-\log t$
+tends to $-\E G$ as $t\to\infty$.
+
+The minimizer $\lceil t_n\rceil$ of the leading approximation $h+nKq^h$ in
+Theorem~\ref{prop:exc-eventual}(ii) need not be the optimal shift: a correction of order $(\log n)/n$ to the threshold decides it outside the windows below.
+
+\begin{proposition}[The optimal shift] % Proposition 3.16, PDF page 15
+\label{prop:shift}
+Let $\beta=dn$ with $d>0$ fixed, let $q$, $c$, $K$, $t_n$, $L_n$ and $E_h$ be as in
+Theorem~\ref{prop:exc-eventual}, and put $u_n=t_n-t_n/(dn)$. There is a constant $C_d$ such that the
+following hold for all $n$ large enough, depending on $d$.
+\begin{enumerate}[label=(\roman*)]
+\item Every arrangement attaining $L_n$ is $E_w$ for an integer $w$ with
+$u_n-C_d/n\le w\le u_n+1+C_d/n$. In particular, if the distance from $u_n$ to the nearest integer
+exceeds $C_d/n$, then $E_{\lceil u_n\rceil}$ is the only optimal arrangement; otherwise only $E_m$ and
+$E_{m+1}$ can be optimal, where $m$ is the integer nearest to $u_n$.
+\item For every large integer $m$, the size $n=\lfloor e^{dm}/(Kc)\rfloor+1$ has $\lceil t_n\rceil=m+1$,
+while $E_m$ is its only optimal arrangement.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+Constants $C$ depend on $d$ only, and $n$ is large. By Theorem~\ref{prop:exc-eventual}(i) every
+optimal arrangement is some $E_w$, and the last step of its proof gives $|w-(\log n)/d|\le C$, so
+$|w-t_n|\le C_1$. Let $H_n$ be the set of integers $h$ with $|h-t_n|\le C_1+1$; as $t_n\to\infty$,
+$H_n\subset[1,n/2]$. For $h\in H_n$, $q^h\le C/n$, so the error term in the expansion of the cost $C_n(h)$ of $E_h$ in that proof is
+$O(1/n)$:
+\[
+C_n(h)=h+(n-h)Kq^h+O(1/n)\qquad(h\in H_n).
+\]
+Hence, for $h,h+1\in H_n$, using $nKcq^{t_n}=1$ and $Kq^{h+1}=O(1/n)$,
+\[
+C_n(h+1)-C_n(h)=1-Kq^h\bigl(c(n-h)+q\bigr)+O(1/n)=1-q^{h-t_n}\Bigl(1-\frac hn\Bigr)+O(1/n).
+\]
+Now $q^{t_n-u_n}=e^{-t_n/n}=1-h/n+O(1/n)$, because $|h-t_n|\le C$ and $t_n=O(\log n)$; as
+$q^{h-t_n}\le q^{-C_1-1}$, this gives $q^{h-t_n}(1-h/n)=q^{h-u_n}+O(1/n)$. Therefore
+\[
+\Delta_n(h):=C_n(h+1)-C_n(h)=1-q^{h-u_n}+\rho_n(h),\qquad|\rho_n(h)|\le C_2/n .
+\]
+Since $u_n=t_n+O((\log n)/n)$, every $h\in H_n$ has $|h-u_n|\le C_1+2$, and for $|x|\le C_1+2$ the
+number $1-q^x$ has the sign of $x$ and $|1-q^x|\ge\kappa|x|$ with $\kappa=de^{-d(C_1+2)}$. Put
+$C_d=C_2/\kappa$. Then $\Delta_n(h)>0$ if $h>u_n+C_d/n$, and $\Delta_n(h)<0$ if $h<u_n-C_d/n$.
+
+(i) Let $E_w$ be optimal. Then the integers $w-1,w,w+1$ lie in $H_n$, and
+$C_n(w)\le C_n(w\pm1)$. So $\Delta_n(w)\ge0$, which forces $w\ge u_n-C_d/n$, and $\Delta_n(w-1)\le0$,
+which forces $w-1\le u_n+C_d/n$. If $u_n$ is farther than $C_d/n$ from every integer, the only
+integer in $[u_n-C_d/n,u_n+1+C_d/n]$ is $\lceil u_n\rceil$, and since an optimal arrangement exists
+it is $E_{\lceil u_n\rceil}$. Otherwise $|u_n-m|\le C_d/n$, and once $2C_d/n<1$ the interval contains
+only $m$ and $m+1$.
+
+(ii) With $n=\lfloor e^{dm}/(Kc)\rfloor+1$ we have $e^{dm}<nKc\le e^{dm}+Kc$. Hence $t_n>m$ and, as
+$e^{dm}\ge(n-1)Kc$, $t_n-m\le\log(1+Kce^{-dm})/d\le1/(d(n-1))$; so $\lceil t_n\rceil=m+1$. Also
+$m-u_n=t_n/(dn)-(t_n-m)\ge\bigl(t_n-n/(n-1)\bigr)/(dn)$, which exceeds $C_d/n$ for large $m$ because
+$t_n\to\infty$, and $m-u_n\le t_n/(dn)\le1/2$. So $u_n$ is farther than $C_d/n$ from every integer,
+$\lceil u_n\rceil=m$, and by (i) $E_m$ is the only optimal arrangement.
+\end{proof}
+
+The two candidate costs in (ii) differ by $O((\log n)/n)$, so the value of $L_n$ in
+Theorem~\ref{prop:exc-eventual}(ii) is unaffected.
+
+\section{A Mallows analogue}\label{sec:mallows}
+
+With $a(i)=i/n$ the Luce weights are geometric, $\theta_i=q^{-i}$ with
+$q=e^{-\beta/n}$. We compare this law with the Mallows law proportional to $q^{\operatorname{inv}(\sigma)}$, using the same parameter $q$ (Section~\ref{sec:intro}).
+The Mallows law has a total-variation profile of the same Gaussian form, at
+the scale $n^{3/2}(1-q)\asymp1$, that is $\beta\asymp n^{-1/2}$. The result
+is independent of the Luce results: its proof uses the independence of the
+Lehmer digits in place of the martingale of Section~\ref{sec:tv}.
+
+\begin{proposition}[Mallows] % Proposition 4.1, PDF page 16
+\label{prop:mallows-tv}
+If $n^{3/2}(1-q)\to\lambda\in[0,\infty)$, then
+$\TV(\mathrm{Mallows}(n,q),U)\to2\Phi(\lambda/12)-1$. If $0<q<1$ and $n^{3/2}(1-q)\to\infty$, the distance tends to one.
+\end{proposition}
+
+\begin{proof}
+Write $\delta=-\log q$, so $n^{3/2}\delta\to\lambda$. Under $U$ the Lehmer
+digits $D_1,\dots,D_n$ of $\sigma$ are independent, $D_i$ uniform on
+$\{0,\dots,i-1\}$, and the inversion number is $\sum_iD_i$. Since the Mallows
+normalising constant is $\prod_i(1+q+\dots+q^{i-1})=n!\prod_i\E_Uq^{D_i}$, the
+log-likelihood ratio of Mallows against $U$ is
+\[
+\Lambda=\sum_{i=1}^n\xi_i,\qquad \xi_i=-\delta D_i-\log\E_Ue^{-\delta D_i},
+\]
+a sum of independent terms. Each satisfies $|\xi_i-\E\xi_i|\le2\delta n\to0$,
+and $\sum_i\Var\xi_i=\delta^2\sum_i(i^2-1)/12\to s^2=\lambda^2/36$. The
+cumulant expansion of $\log\E e^{-\delta D_i}$ has vanishing third term, since
+$D_i$ is symmetric about its mean, so
+$\E\xi_i=-\delta^2\Var D_i/2+O(\delta^4i^4)$ and
+$\E\Lambda=-s^2/2+o(1)+O(\delta^4n^5)\to-s^2/2$. By the Lindeberg central limit
+theorem, whose condition holds trivially for uniformly vanishing increments,
+$\Lambda\Rightarrow Z\sim N(-s^2/2,s^2)$ under $U$ (for $\lambda=0$, $Z=0$).
+Finally $\TV(\mathrm{Mallows}(n,q),U)=\E_U(1-e^\Lambda)^+$, and $x\mapsto(1-e^x)^+$
+is bounded and continuous, so the distance tends to
+\[
+\E(1-e^Z)^+=\Pr(Z<0)-\E\bigl[e^Z;Z<0\bigr]=\Phi(s/2)-\Phi(-s/2)=2\Phi(\lambda/12)-1,
+\]
+because under the tilt by $e^Z$ the law of $Z$ is $N(s^2/2,s^2)$.
+Now let $n^{3/2}(1-q)\to\infty$; then $\delta\ge1-q$ and $n^{3/2}\delta\to\infty$.
+Under Mallows the digits are again independent, with $\Pr(D_i=k)\propto e^{-\delta k}$
+on $\{0,\dots,i-1\}$; write $\Var_s$ and $\E_s$ for this law with $\delta$
+replaced by $s$. Each $\Var_s D_i\le(i-1)^2/4$, so $\Var_\delta I\le n^3$ and
+$\Var_UI\le n^3$ for the inversion number $I=\sum_iD_i$. If $si\le1$, the
+probabilities of the tilted law lie within a factor $e$ of $1/i$, so
+$\Var_sD_i=\min_c\E_s(D_i-c)^2\ge e^{-1}(i^2-1)/12$. Since
+$\frac{\dd}{\dd s}\E_sD_i=-\Var_sD_i$,
+\[
+\Delta=\E_UI-\E_\delta I=\sum_i\int_0^\delta\Var_sD_i\dd s
+\ge c\sum_{i=2}^n i^2\min(\delta,1/i),
+\]
+which is at least $c\delta n^3$ if $\delta\le1/n$ and at least $cn^2$
+otherwise; in both cases $\Delta/n^{3/2}\to\infty$. The event
+$\{I<\E_UI-\Delta/2\}$ has $U$-probability at most $4n^3/\Delta^2$ and
+Mallows probability at least $1-4n^3/\Delta^2$, by Chebyshev's inequality, so
+the distance tends to one.
+\end{proof}
+
+\begin{remark} % Remark 4.2, PDF page 17
+
+We have not found this profile stated in the literature. The published bounds we know are coupling bounds of the form $1-q^{k^2}$
+(Gladkich and Peled~\cite[Claim~4.12]{GP}) and universality of pattern counts when
+$n^{3/2}(1-q)\to0$ (Dubach~\cite[Corollary~2.2]{Dubach}). A numerical check, with exact
+Mallows probabilities evaluated over $20\,000$ uniform Lehmer codes, gives
+$0.133$, $0.501$, $0.817$, $0.987$ at $\lambda=2,8,16,30$ for $n=200$, and
+$0.132$, $0.496$, $0.821$, $0.989$ for $n=2000$, against the predicted
+$0.132$, $0.495$, $0.818$, $0.988$.
+\end{remark}
+
+\section{Numerical checks}\label{sec:numerics}
+
+The checks below enter no proof.
+
+\emph{Total variation (Theorem~\ref{thm:tv}).} With $a(i)=i/n$ we estimated $\TV=\E_U[(1-n!P_\beta(\pi))^+]$ from exact
+Plackett--Luce probabilities over $4000$ uniform permutations ($1500$ at
+$n=4000$); standard errors are $0.001$--$0.009$. Writing $x=\beta\sqrt n$:
+\begin{center}
+\begin{tabular}{lccccccc}
+\toprule
+$x$ & 0.5 & 1 & 2 & 4 & 8 & 16 & 32\\
+\midrule
+prediction & 0.058 & 0.115 & 0.227 & 0.436 & 0.752 & 0.979 & 1.000\\
+$n=100$ & 0.057 & 0.112 & 0.229 & 0.435 & 0.747 & 0.976 & 1.000\\
+$n=1000$ & 0.055 & 0.111 & 0.225 & 0.433 & 0.748 & 0.974 & 1.000\\
+$n=4000$ & 0.059 & 0.115 & 0.226 & 0.424 & 0.767 & 0.980 & 1.000\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\emph{Excedances (Theorem~\ref{thm:exc}).} Numerical integration gives $f(0.1)=0.551387$, $f(0.3)=0.510799$,
+$f(1)=0.330892$ and $f(3)=0.049670$, to six places; simulation at $n=8000$ gives $0.552$, $0.511$,
+$0.331$ and $0.049$. At $d=0.01$ simulation gives $0.567$ at $n=8000$. The
+closed form of the fixed-$\beta$ limit $\mathcal E_\infty(\beta)$ gives $0.5703$ at $\beta=1000$ and
+$0.5704$ at $\beta=30\,000$.
+
+\emph{Fixed points with the fast labels last (Proposition~\ref{prop:fix}).} The bias $\Pr(D\text{ even})-\frac12$ is $4.9\times10^{-2}$ at $d=1$,
+$1.5\times10^{-3}$ at $d=1/2$ and $1.4\times10^{-5}$ at $d=0.3$, so the
+parity bias disappears quickly as $d\to0$; at $d=3$, $\Pr(D\text{ even})=0.905$,
+close to the single fixed point of the frozen reversal at odd $n$. Simulation
+of $20\,000$ permutations at $n=2001$ and $n=2000$ gives mean fixed-point
+counts $0.546$ and $0.457$ at $d=1$ (limits $0.549$ and $0.451$), and $0.904$
+and $0.096$ at $d=3$ (limits $0.905$ and $0.095$).
+
+\emph{Fluctuations (Theorems~\ref{thm:exc-clt} and~\ref{thm:exc-last}).}
+Two-dimensional numerical integration of the covariance series gives
+$\sigma_d^2=0.138480$, $0.175048$, $0.111644$ and $0.046979$ at $d=0.5,1,2,3$;
+simulated stationary covariances give $0.13847$, $0.17506$ and $0.11166$ at
+$d=0.5,1,2$, with standard errors at most $6\times10^{-5}$. With the fast
+labels last, the limit $\E B_0=-\frac12\Pr(D\text{ odd})$ is $-0.249261$,
+$-0.225729$, $-0.116724$ and $-0.047302$ at the same $d$, and numerical
+integration of the exact mean $\E(N_n-m)$ at $n=80$ and $81$ agrees with
+$\mp\frac12\Pr(D\text{ odd})$ to $2\times10^{-9}$.
+
+\emph{Optimal arrangements (Proposition~\ref{prop:exc-opt}, Theorem~\ref{prop:exc-eventual} and Proposition~\ref{prop:shift}).} A cyclic shift
+has the right leading term but need not be optimal. We computed the matrix
+$F_{ij}$ of the proof exactly, in rational arithmetic, at $q=1/2$. For $n=6$ the
+unique arrangement minimising $\E(n-N_n)$ is $p=(3,4,5,6,2,1)$, with value
+$2.645991$; the best cyclic shift, $p=(3,4,5,6,1,2)$, gives $2.649682$, worse by
+$0.003691$. For $n=7$ and $8$ the unique minimiser is again
+$(3,\dots,n,2,1)$, ahead of the shift $(3,\dots,n,1,2)$ by
+$4.19\times10^{-4}$ and $2.87\times10^{-5}$. At $n=12$ an exact assignment
+computation gives the minimiser $(3,\dots,12,2,1)$, ahead of the best shift by
+only $2.68\times10^{-12}$. We used exact arithmetic to certify this ordering.
+These minimisers are the arrangement $E_2$ of Theorem~\ref{prop:exc-eventual}. It differs from
+the shift by $2$ only on the last two labels, and the difference of the two costs is
+$\Pr(R_2=n)-\Pr(R_1=n)$, which explains its size. The same exact computation (rank laws by the
+subset recursion over finished positions, the assignment with an exact dual certificate, and every
+optimal assignment listed) gives a unique optimum of the form $E_h$ for $q=1/2$, $2\le n\le17$, and
+for $q=1/3$, $2\le n\le16$, for $q=2/3,3/4$, $2\le n\le15$, and for $q=4/5$, $2\le n\le14$. For small $d$ the form sets in later: at $q=9/10$ the unique
+optimum is $E_h$ for $n\le4$, $9\le n\le12$ and $n=15,16$, but not for $5\le n\le8$ or $n=13,14$, near
+the values of $n$ where the optimal $h$ increases; for instance it is $(2,4,5,6,7,8,3,1)$ at $n=8$ and
+$(3,4,6,7,\dots,13,5,2,1)$ at $n=13$. In binary64 quadrature we counted a match when the least computed cost among the $E_h$ was less than
+$10^{-10}$ above the computed assignment minimum. This test cannot resolve the order of wrapped
+positions or certify exact optimality. At $q=9/10$ it matched throughout $20\le n\le160$ but failed
+at $n=19$. At $q=4/5$ it matched throughout $2\le n\le90$, and at $q=19/20$ throughout
+$46\le n\le120$ with a failure at $n=45$.
+
+\emph{The constant $K$ (Proposition~\ref{prop:K}).} Quadrature of the definition of $K$ agrees with
+the product integral of Proposition~\ref{prop:K} to $2\times10^{-13}$ at
+$q=1/5,1/3,1/2,2/3,3/4,4/5,9/10$ (for instance $K=0.581944$ at $q=9/10$), and Monte Carlo estimates of
+$\E q^{R-1}$ from simulated clocks agree within two standard errors. At $q=1/2$ the product integral
+agrees with $\log2$ to $35$ digits. The partial sums $\sum_{r\le i}q^{r-1}\Pr(R=r)$ agree with the
+means $K_i$ of the order statistics to $10^{-14}$ for $i\le6$ at $q=1/2$ and $4/5$. As $d\to0$,
+$(K-e^{-\gamma})/d$ is $0.1944$ at $d=0.1$ and $0.19458$ at $d=0.005$.
+
+\emph{The optimal shift (Proposition~\ref{prop:shift}).} In the exact computations above, at $q=1/2$
+and $n=12,13$ the optimum $E_2$ is $E_{\lceil u_n\rceil}$, while $\lceil t_n\rceil=3$. For each sweep $n_0\le n\le N$ we compared in binary64 only the shifts $E_h$ with $\max(0,\lfloor t_{n_0}\rfloor-4)\le h\le\lceil t_N\rceil+4$, computing each cost as an integral over the clock of each position with
+the positions farther than a fixed distance dropped (changing each cost by less than $10^{-13}$); for
+$n\le14$ these costs agree with the exact ones to $6\times10^{-13}$. In these sweeps ``cheapest'' and ``fails'' refer only to this search window. The cheapest $E_h$ is
+$E_{\lceil u_n\rceil}$ for every $n$ from $133$ to $10^6$ at $q=1/2$. At $q=1/3,2/3,3/4,4/5$, for $n$
+starting respectively at $83,227,321,415$ and ending at $10^6$, it is $E_{\lceil u_n\rceil}$ except for $2$, $5$, $17$ and $37$ values of
+$n$, at each of which $u_n$ lies within $5/n$ above an integer $m$ and $E_m$ is cheapest; at $q=9/10$
+($859\le n\le2\times10^5$) the same holds for $181$ values of $n$, with $u_n$ within $35/n$ above
+$m$. These bounds describe the sampled ranges. The rule $\lceil t_n\rceil$ fails for about $m$
+consecutive values of $n$ just above $e^{dm}/(Kc)$, for each $m$ in range: at $q=1/2$, for instance,
+for $739\le n\le746$, where $E_8$ is cheapest and $\lceil t_n\rceil=9$.
+
+\section{Open problems}\label{sec:open}
+
+At $\beta=dn$ the fluctuations of the excedance count are described for both
+monotone arrangements (Theorems~\ref{thm:exc-clt} and~\ref{thm:exc-last});
+for other arrangements, and at fixed $\beta$, they are open. Over arrangements
+of the grid the largest limiting excedance fraction at this scale is one, and
+the least expected number of labels that are not excedances is
+$(\log n)/d+O(1)$ (Propositions~\ref{prop:exc-arr} and~\ref{prop:exc-opt}).
+For large $n$ the optimizers are cyclic shifts with the wrapped positions
+reversed, the bounded correction is asymptotically periodic in $\log n$
+(Theorem~\ref{prop:exc-eventual}), its constant $K$ has a closed form
+(Proposition~\ref{prop:K}), and the optimal shift is $\lceil u_n\rceil$ away from windows of width
+$O(1/n)$ around the integers (Proposition~\ref{prop:shift}). How large $n$ must be is open: the
+proof gives no explicit bound, and for small $d$ the exact optima at moderate
+$n$ are not of this form (Section~\ref{sec:numerics}). Numerically $K$ decreases as $q$ increases,
+and $(K-e^{-\gamma})/d$ converges as $d\to0$; we have proofs of neither. The optimization at
+fixed $\beta$ is also open.
+More broadly, the scales $n^{-1/2}$, $1$,
+$\sqrt n$, $n$ and $n\log n$ of the same path suggest asking which further
+statistics change at each scale and whether their limits have explicit
+profiles.
+
+\section*{A note on process}
+Learned Response Labs is a research collaboration between the author and AI systems. The proofs, text,
+software and other artifacts of this program were primarily generated by AI coding harnesses
+(OpenAI Codex and Anthropic Claude Code) operating adversarially: results were reviewed in multi-model
+audits, each system checking work produced by the other. The author designed and directed the research
+program. \par The total-variation and excedance results were first written as two sections of the
+companion paper~\cite{Cycles}; they are separated here because they share no argument with the cycle
+results. Theorems~\ref{thm:tv} and~\ref{thm:exc} and Propositions~\ref{prop:exc-zero} and~\ref{prop:mallows-tv} are stated
+in Lean~4, in the folder \texttt{luce/} of the library \texttt{positive-geometry-lean}, version 0.6.3 (Zenodo, \url{https://doi.org/10.5281/zenodo.25242583}); none is proved there. The other numbered results are not stated in Lean. The
+numerical checks enter no proof. \par
+The decision to circulate this document is the author's; the mathematics itself awaits external
+verification. Accordingly, the results are offered as \emph{proof candidates pending external review},
+and no claim in this document should be treated as established until that review has occurred.
+
+\begin{thebibliography}{99}
+
+\bibitem{BD}
+D.~Bayer and P.~Diaconis,
+\emph{Trailing the dovetail shuffle to its lair},
+Ann. Appl. Probab. \textbf{2} (1992), no.~2, 294--313.
+
+\bibitem{BCD}
+J.~Borga, S.~Chatterjee and P.~Diaconis,
+\emph{Permuton and local limits for the Luce model},
+arXiv:2509.07729.
+
+\bibitem{Dubach}
+V.~Dubach,
+\emph{Classical patterns in Mallows permutations},
+Electron. J. Probab. \textbf{31} (2026); arXiv:2410.17228.
+
+\bibitem{GP}
+A.~Gladkich and R.~Peled,
+\emph{On the cycle structure of Mallows permutations},
+Ann. Probab. \textbf{46} (2018), no.~2, 1114--1169; arXiv:1601.06991.
+
+\bibitem{Cycles}
+A.~Guetz,
+\emph{Cycles of Luce permutations along a temperature path},
+preprint, 2026, Zenodo, \url{https://doi.org/10.5281/zenodo.24910728}; also Hexagon 2612.00566.
+
+\bibitem{HH}
+P.~Hall and C.~C.~Heyde,
+\emph{Martingale Limit Theory and Its Application},
+Academic Press, New York, 1980.
+
+\bibitem{Long}
+C.~D.~Long,
+\emph{Poisson--Dirichlet Universality for Luce Permutations with No Limiting
+Rate Mass at Zero},
+manuscript, version~4, 3~December 2026,
+\url{https://hexagonmath.org/abs/2612.00052v4}.
+
+\bibitem{Luce}
+R.~D.~Luce,
+\emph{Individual Choice Behavior: A Theoretical Analysis},
+Wiley, New York, 1959.
+
+\bibitem{Mallows}
+C.~L.~Mallows,
+\emph{Non-null ranking models. I},
+Biometrika \textbf{44} (1957), 114--130.
+
+\bibitem{Plackett}
+R.~L.~Plackett,
+\emph{The analysis of permutations},
+J. Roy. Statist. Soc. Ser. C \textbf{24} (1975), no.~2, 193--202.
+
+\end{thebibliography}
+
+\end{document}

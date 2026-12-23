@@ -1,0 +1,19 @@
+# Perturbative Closure and Functional Transcendence in a Deformed Sunrise Integral
+
+- Question: Every term of an infinite series is built from the same three functions. Can the sum escape them?
+- Proposed answer: Yes, for a twisted sunrise integral from physics. Every term in its expansion combines 1, the untwisted integral and its derivative, with fractions of polynomials as coefficients. Yet the sums, as functions of momentum, at twists of different nonzero sizes below 1, satisfy no polynomial relation, even with all the terms given.
+- Exact statement: For real |t| < 1 and s < 9 let S_t(s) = ∫_(R²) du dv/(H + tC − s), with x = e^u, y = e^v, H = (1+x+y)(1+1/x+1/y), C = (x−y)(y−1)(1−x)/(xy). S = S_0 is the equal-mass sunrise integral in two dimensions. Theorem A: S_t = Σ_k t^(2k) J_k(s) converges for |t| < 1, and all s-derivatives of all J_k lie in Q(s) + Q(s)S + Q(s)S′. For real 0 < |t_i| < 1 with distinct squares, the 2m functions S_(t_i), ∂_s S_(t_i) are algebraically independent over the field generated over C(s) by all J_k, their derivatives and the absolute elliptic periods of the whole pencil. Theorem B: at s = 1 the least order of a homogeneous linear differential equation in t over C(t) for S_t is four. Corollary 6.2: for polynomial differential equations it is three.
+- Hypotheses:
+  - The equal-mass sunrise integral in two dimensions, first for real momentum variable s < 9 and then continued analytically
+  - The deformation adds t times an alternating term to the denominator; it is not a change of the three masses
+  - The deformations t_i are real, with 0 < |t_i| < 1 and pairwise distinct squares (S_(−t) = S_t)
+  - Independence is of functions of s, near s = 2, over the field of all coefficients and elliptic periods
+  - Theorem B is at the fixed momentum s = 1, in the variable t
+  - One differential equation used in the proof is computer assisted, by an exact polynomial computation
+- Limits: The statements are about functions. They say nothing about particular values: the arithmetic of numbers such as S_(1/2)(1) stays open. The physical integral with three different masses is not covered.
+- Useful for: deciding whether a deformed Feynman integral stays in the span of finitely many master integrals; algebraic independence of solutions of inhomogeneous Picard–Fuchs equations; differential Galois groups with a unipotent part; integration by parts recurrences for a whole family of numerators.
+- Where: [Theorem A, p. 2](https://learnedresponselabs.github.io/sources/papers/alternating_sunrise/alternating_sunrise.pdf#page=2), [Theorem B, p. 2](https://learnedresponselabs.github.io/sources/papers/alternating_sunrise/alternating_sunrise.pdf#page=2), [Lemma 3.1, p. 5](https://learnedresponselabs.github.io/sources/papers/alternating_sunrise/alternating_sunrise.pdf#page=5), [Corollary 6.2, p. 11](https://learnedresponselabs.github.io/sources/papers/alternating_sunrise/alternating_sunrise.pdf#page=11).
+- Checked: Scripts archived with the paper check exact polynomial identities and rational enclosures, and make numerical comparisons that enter no proof; nothing is checked in Lean.
+- Status: proof candidate, external mathematical review pending.
+- Paper: [page](https://learnedresponselabs.github.io/papers/alternating_sunrise.html), [PDF](https://learnedresponselabs.github.io/sources/papers/alternating_sunrise/alternating_sunrise.pdf), [full text as LaTeX](https://learnedresponselabs.github.io/papers/alternating_sunrise.txt), DOI [10.5281/zenodo.25271110](https://doi.org/10.5281/zenodo.25271110), 2026-12-15, series Feynman integrals and periods.
+- Keywords: sunrise integral, Feynman integrals, elliptic curves, Picard–Fuchs equation, algebraic independence, functional transcendence, differential Galois theory, integration by parts, monodromy, hypergeometric functions, local mirror symmetry.

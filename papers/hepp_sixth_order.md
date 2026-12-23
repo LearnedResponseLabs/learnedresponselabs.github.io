@@ -1,0 +1,19 @@
+# The Sixth-Order Obstruction for Binary Matroids and Cyclic Graph Gluings
+
+- Question: How a network connects up, edge by edge, fixes its Feynman expansion through order five. What is needed for order six?
+- Proposed answer: Four extra counts: when two networks agree on how their ranks grow, the sixth terms differ by 8ζ(3)² times the difference of one weighted count of four kinds of six-element pieces. Four is the fewest possible for a linear rule on the full space of relations. This covers graphs and binary matroids with convergent integrals.
+- Exact statement: Let M be a binary matroid on E with rank function r, |E| = 2r(E) and 2r(A) > |A| for every nonempty proper A. Z_M(z) is the integral that gives the Feynman period at z = 1 and tends to the Hepp bound as z → 0. Theorem A and Corollary 1.1: if M and M′ have equal counts of rank-increment words over all orderings of E, then [z⁶](Z_M − Z_M′) = 8ζ(3)²(Φ(M) − Φ(M′)). Here Φ = 4(m_1 + m_2 + m_3) − 5m_4, with m_i the weighted counts of six-element minors of types U_(1,2)⊕U_(1,4), U_(1,3)⊕U_(2,3), U_(1,2)⊕U_(3,4) and M(K_4). Theorem B: for halves G, H joined at three terminals in parallel or crossed, Z_∥ − Z_× = 96ζ(3)²χ(G)χ(H)z⁶ + O(z⁷). This answers a question of Long, who showed that the word counts determine the coefficients through degree five.
+- Hypotheses:
+  - Binary matroids, which include graphs, with |E| = 2r(E) ≥ 2 and 2r(A) − |A| > 0 for every nonempty proper subset A
+  - The two matroids have equal rank-word counts, that is, the same G-invariant of Derksen
+  - The minors are the consecutive six-element minors of flags, each counted with a product of inverse weights
+  - The minimum of four types is for linear functionals on the full formal space of word relations
+  - Theorem B: finite connected graphs, each with an automorphism that permutes its three terminals cyclically, and a convergent parallel gluing
+  - Computer assisted: the kernel of the word map by enumeration, and the value on the relation containing M(K_4)
+- Limits: It compares two matroids and gives no formula for the sixth coefficient of one. Whether the M(K_4) count can matter, or all four counts are needed, for an actual pair is open. It says nothing about which period is larger at z = 1.
+- Useful for: comparing Feynman periods or Hepp bounds of graphs with equal rank statistics; matroid invariants finer than the G-invariant or catenary data; expansions of integrals of spanning-tree polynomials near the tropical limit; counting partitions of a multigraph into spanning trees.
+- Where: [Theorem A, p. 2](https://learnedresponselabs.github.io/sources/papers/hepp_sixth_order/hepp_sixth_order.pdf#page=2), [Corollary 1.1, p. 2](https://learnedresponselabs.github.io/sources/papers/hepp_sixth_order/hepp_sixth_order.pdf#page=2), [Theorem B, p. 3](https://learnedresponselabs.github.io/sources/papers/hepp_sixth_order/hepp_sixth_order.pdf#page=3), [Corollary 5.1, p. 11](https://learnedresponselabs.github.io/sources/papers/hepp_sixth_order/hepp_sixth_order.pdf#page=11).
+- Checked: The exact and interval computations that form part of the argument are archived with scripts that replay them, and numerical integration serves only as a check; nothing is checked in Lean.
+- Status: proof candidate, external mathematical review pending.
+- Paper: [page](https://learnedresponselabs.github.io/papers/hepp_sixth_order.html), [PDF](https://learnedresponselabs.github.io/sources/papers/hepp_sixth_order/hepp_sixth_order.pdf), [full text as LaTeX](https://learnedresponselabs.github.io/papers/hepp_sixth_order.txt), DOI [10.5281/zenodo.25271118](https://doi.org/10.5281/zenodo.25271118), 2026-12-15, series Feynman integrals and periods.
+- Keywords: Feynman periods, Hepp bound, binary matroids, G-invariant, catenary data, matroid minors, tropical limit, zeta values, spanning trees, Martin sequence, hyperlogarithms.

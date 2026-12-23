@@ -1,0 +1,1451 @@
+% One bit to coordinate a simulated record
+% Adam Guetz, https://doi.org/10.5281/zenodo.25558180
+% The LaTeX source of the posted version in one file. The PDF is the version to cite: https://learnedresponselabs.github.io/sources/papers/one_bit_record_coordination/one_bit_record_coordination.pdf
+% Status: proof candidate, external mathematical review pending.
+% Notes such as "% Theorem 1.1, PDF page 2" were added by matching this text with the PDF, so they can be cited.
+
+\newcommand{\shorttitle}{One bit to coordinate a simulated record}
+\documentclass[12pt,letterpaper]{article}
+\usepackage[T1]{fontenc}
+\pdfglyphtounicode{parenleftbig}{0028}
+\pdfglyphtounicode{parenrightbig}{0029}
+\pdfglyphtounicode{parenleftBig}{0028}
+\pdfglyphtounicode{parenrightBig}{0029}
+\pdfglyphtounicode{parenleftbigg}{0028}
+\pdfglyphtounicode{parenrightbigg}{0029}
+\pdfglyphtounicode{parenleftBigg}{0028}
+\pdfglyphtounicode{parenrightBigg}{0029}
+\pdfglyphtounicode{bracketleftbig}{005B}
+\pdfglyphtounicode{bracketleftBig}{005B}
+\pdfglyphtounicode{bracketleftbigg}{005B}
+\pdfglyphtounicode{bracketleftBigg}{005B}
+\pdfglyphtounicode{bracketrightbig}{005D}
+\pdfglyphtounicode{bracketrightBig}{005D}
+\pdfglyphtounicode{bracketrightbigg}{005D}
+\pdfglyphtounicode{bracketrightBigg}{005D}
+\usepackage{lmodern,microtype,amsmath,amssymb,amsthm,mathtools}
+\usepackage[left=1.04in,right=1.04in,top=1.00in,bottom=1.04in,headheight=15pt]{geometry}
+\usepackage{booktabs,array,fancyhdr,graphicx,enumitem,tikz,titlesec}
+\usetikzlibrary{calc,arrows.meta,positioning}
+\usepackage[colorlinks=true,linkcolor=teal!70!black,citecolor=teal!70!black,urlcolor=teal!70!black]{hyperref}
+\definecolor{ink}{HTML}{173047}
+\definecolor{sea}{HTML}{007468}
+\definecolor{hot}{HTML}{B2462F}
+\definecolor{fog}{HTML}{E5F1EF}
+\definecolor{line}{HTML}{9BAEB7}
+\definecolor{purple}{HTML}{5F4788}
+\pagestyle{fancy}\fancyhf{}\fancyhead[L]{\small\sffamily\color{ink}\shorttitle}
+\fancyhead[R]{\small\sffamily\color{sea}Proof candidate}
+\fancyfoot[C]{\small\sffamily\thepage}
+\renewcommand{\headrulewidth}{.25pt}
+\titleformat{\section}{\Large\bfseries\sffamily\color{ink}}{\color{sea}\thesection}{.65em}{}
+\titleformat{\subsection}{\large\bfseries\sffamily\color{ink}}{\thesubsection}{.5em}{}
+\setlist{topsep=3pt,itemsep=2pt,parsep=1pt}
+\setlength{\emergencystretch}{2em}
+\setlength{\parindent}{1em}
+\setlength{\parskip}{2.4pt}
+\raggedbottom
+\allowdisplaybreaks
+\newtheoremstyle{main}{9pt}{7pt}{\normalfont}{}{\color{sea}\sffamily\bfseries}{.}{.55em}{}
+\theoremstyle{main}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\newtheorem{prop}{Proposition}
+\newtheorem{cor}{Corollary}
+\newcommand{\R}{\mathbb R}
+\newcommand{\E}{\mathbb E}
+\newcommand{\Prb}{\mathbb P}
+\newcommand{\ind}{\mathbf 1}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\sgn}{\operatorname{sgn}}
+\newcommand{\Var}{\operatorname{Var}}
+\newcommand{\op}{\mathrm{op}}
+\newcommand{\ceil}[1]{\lceil #1\rceil}
+\newcommand{\floor}[1]{\lfloor #1\rfloor}
+\newcommand{\abs}[1]{\lvert #1\rvert}
+\newcommand{\norm}[1]{\lVert #1\rVert}
+\newcommand{\dd}{\,\mathrm d}
+\hypersetup{pdfauthor={Adam Guetz},pdfdisplaydoctitle=true,bookmarksnumbered=true}
+\author{Adam Guetz\thanks{Learned Response Labs. \href{https://orcid.org/0000-0003-0105-4628}{ORCID 0000-0003-0105-4628}.
+  \href{mailto:learnedresponselabs@gmail.com}{\texttt{learnedresponselabs@gmail.com}}.
+  See \hyperref[sec:process]{\emph{A note on process}} for authorship and review status.}}
+\date{\today}
+\makeatletter
+\newcommand{\paperheading}{
+  \thispagestyle{empty}
+  \begingroup
+  \let\thanks\footnote
+  \renewcommand{\thefootnote}{\fnsymbol{footnote}}
+  \noindent{\color{ink}\sffamily\bfseries\@author}\hfill
+  {\small\color{sea}\sffamily\bfseries PROOF CANDIDATE\quad\@date}\par
+  \endgroup
+  \setcounter{footnote}{0}
+  \vspace{5pt}\hrule height .7pt\vspace{10pt}}
+\newcommand{\guideheading}{
+  \thispagestyle{empty}
+  \noindent{\color{ink}\sffamily\bfseries Adam Guetz}\hfill
+  {\small\color{sea}\sffamily\bfseries READING GUIDE\enspace$\cdot$\enspace PROOF CANDIDATE\quad\@date}\par
+  \vspace{5pt}\hrule height .7pt\vspace{10pt}}
+\makeatother
+\newcommand{\blocktitle}[1]{\par\medskip\noindent\textbf{\color{ink}#1.}\enspace}
+\newcommand{\figtext}[2]{\par\vspace{3pt}\noindent\begin{minipage}{.96\linewidth}\small\textsf{\bfseries\color{sea}Figure #1.}\enspace #2\end{minipage}\par}
+
+\hypersetup{pdftitle={One bit to coordinate a simulated record},pdfsubject={Access and common messages in finite-experiment comparison}}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\Bin}{\operatorname{Bin}}
+\newcommand{\Poi}{\operatorname{Pois}}
+\newcommand{\KL}{\operatorname{KL}}
+\newcommand{\TV}{\operatorname{TV}}
+\newcommand{\seq}{\mathrm{seq}}
+\newcommand{\plan}{\mathrm{plan}}
+\newcommand{\capk}{\mathrm{cap}}
+\newcommand{\allm}{\mathrm{all}}
+\newcommand{\val}{\mathcal V}
+\newcommand{\OH}{\mathcal O}
+\newcommand{\HH}{\mathcal H}
+\newcommand{\Prz}{\mathbb P_0}
+\newcommand{\Pro}{\mathbb P_1}
+\newcommand{\Ez}{\mathbb E_0}
+\newcommand{\Eo}{\mathbb E_1}
+\newcommand{\Cr}{C_{\rm joint}}
+\newcommand{\Cp}{C_{\rm loc}}
+\newcommand{\hatu}{\widehat u}
+\newcommand{\tv}{\widetilde v}
+\newcommand{\nrm}{\mathcal N}
+\newcommand{\prc}{\mathfrak p}
+\newcommand{\st}{\mathfrak s}
+\newcommand{\MM}{\mathsf M}
+\newcommand{\loc}{\rm loc}
+\newcommand{\Act}{\mathcal A}
+\newcommand{\bbT}{\mathbb T}
+\renewcommand{\arraystretch}{1.16}
+\linespread{1.014}
+\begin{document}
+\paperheading
+\noindent{\LARGE\sffamily\bfseries\color{ink}One bit to coordinate a simulated record}\par
+\medskip
+\noindent{\large\sffamily\color{sea}How much does the sender have to see?}\par
+\medskip
+
+\noindent\textbf{Abstract.}
+Each site reads a bit twice. A disagreement gives a fresh fair sign and may carry a flag. The task is to simulate the record of a more accurate experiment, moving from $3/4$ to $13/16$ accuracy per reading. We minimize worst-word total variation when each site produces its own output and a coordinator sends one common message. Shared randomness is free. At two sites we give the exact price of access. On long words with many rare flags, local simulation loses a constant factor in the overlap with the target. One bit recovers that factor.
+
+A hard cap then requires inspecting nearly nine tenths of the word. Randomizing the count in advance reduces the mean to under one fifth. With sequential inspection the sharp mean is of order the reciprocal flag probability. Three symbols achieve the same leading overlap at the least cost possible with arbitrary messages.
+
+\begin{center}
+[drawing: see the PDF]
+\end{center}
+
+\figtext{1}{For an unrestricted message, the share of the gain from coordination determines two different access prices. The top endpoints require only three symbols. At each strict interior share, attaining the minimum cost requires a growing alphabet.}
+
+\blocktitle{Accuracy}
+We resolve a multiplicative constant in an exponentially small overlap, and distinguish this criterion from a fixed additive tolerance in total variation.
+\newpage
+\section{The information available to each site}\label{sec:setup}
+For an unknown $n$-bit word, each position gets two independent readings with per-reading accuracy $p=3/4$. An agreement supplies the reported sign. A tie supplies a fresh fair sign. Independently, a tie is disclosed with probability $r$. On disclosure we can write $*$ in place of the fair sign and restore it later with no loss. Noise and disclosure are independent across positions given the word. The target uses the same format and rate with accuracy $q=13/16$. The respective flag probabilities are
+\[
+                 u=3r/8,\qquad v=39r/128=(13/16)u.
+\]
+
+One source record is available. Site $i$ sees its own symbol. A coordinator may inspect sites, adaptively choosing distinct indices, then send one common symbol from an alphabet of size $\MM$ to all sites. Each site produces its own reply using its symbol, the message and randomization. Arbitrary shared and private randomness independent of the truth and record is free. No site learns whether it was inspected or sees any other part of the transcript. Only the simulated record reaches the recipient. The coordinator may use all observed signs. Our constructions query only whether a reported symbol is $*$.
+
+\blocktitle{Costs}
+A hard cap allows $k$ queries. A planned mean allows a random count fixed before any observation, with expectation at most $k$. Locations may depend on previous answers, but the full count is charged. A sequential mean allows stopping as data arrive, with expectation at most $k$ for every truth. We write $\MM=\infty$ for an arbitrary finite alphabet which may grow with $n$. With $k=n$ this permits every joint kernel.
+
+Write $D$ for the infimal worst-word total variation and $O=1-D$ for the corresponding best overlap. On a fixed truth, overlap is $\sum_y\min\{P(y),Q(y)\}$ for achieved and target probabilities, one minus half their $\ell^1$ distance. The unrestricted problem is a directed Le Cam deficiency \cite{lecam}. Here locality restricts the kernels used in that comparison.
+\newpage
+
+\subsection{Three access thresholds}
+We take $r\to0$ and $N=nu\to\infty$ unless stated otherwise. Write
+\[
+ \ell=\log(13/9),\quad M=e^\ell,\quad
+ \alpha=\frac{\log(13/12)}{\ell},\quad
+ \beta=\frac{3\alpha}{1-\alpha},\quad
+ \theta=\frac{-\log\beta}{\ell},\quad \chi=1-\theta .
+\]
+Use $B(r)$ from \eqref{eq:saddle} at the actual rate. The scale is $W_n=B(r)^n/\sqrt n$. Put
+\[
+ C_0=(2\pi\alpha(1-\alpha))^{-1/2},\quad
+ a_*=(1-1/M)/\ell,\qquad
+ \Cp=\frac{C_0}{\theta\chi\ell},\qquad
+ \Cr=\frac{C_0 a_*^\theta}{\chi(1-\beta)} .
+\]
+
+\begin{theorem}[Cost of the full coefficient] % Theorem 1, PDF page 3
+\label{th:main}
+With no message, $O/W_n\to\Cp=10.51919795\ldots$ even with shared randomness. With full access, one bit gives the unrestricted limit $\Cr=10.53399195\ldots$. The following are sharp asymptotic thresholds for $O/W_n\to\Cr$.
+\[
+\begin{array}{lcc}
+\toprule
+  &\MM=2 &3\le\MM\le\infty\\
+\midrule
+\text{Cap, fraction of sites} & .89394268 & .89394268\\
+\text{Planned mean, fraction of sites} & .17441316 & .15431171\\
+\text{Sequential mean, expected flags}&226.92922330 &198.12763761\\
+\bottomrule
+\end{array}
+\]
+The table gives rounded limits. For mean budgets the requisite condition is that the lower limit of $k/n$ or $ku$, respectively, be at least the exact listed threshold, given in \eqref{eq:prices}. For a cap, the location inside the transition window matters. Write $\hatu,\tv$ for the tilted input and output flag probabilities from \eqref{eq:tilt}. The exact condition is
+\begin{equation}
+              h_n^+\to0,\qquad
+        h_n=\frac{n\tv-k\hatu}{\sqrt{n\tv}},\quad h_n^+=\max(h_n,0).
+        \label{eq:cap}
+\end{equation}
+\end{theorem}
+\newpage
+
+\subsection{The cost of partial accuracy}
+Define the recovered share of the coordination gain by
+\[
+          \frac{O-O_{\MM=1}}{O_{\rm joint}-O_{\MM=1}} .
+\]
+Here $O_{\rm joint}$ is the best overlap with arbitrary joint processing. Its advantage over local simulation is positive for all sufficiently large lengths. Even at full access, the relative improvement in overlap is only about $.141\%$. Keeping the sharp coefficient is a more demanding task than keeping the exponential rate.
+
+\begin{theorem}[Partial gains] % Theorem 2, PDF page 4
+\label{th:overview}
+With unrestricted messages the entire limiting share is determined by a scalar allocation for either mean budget, given in Theorem~\ref{th:mean}. At every fixed share strictly between zero and one, achieving that share at its least asymptotic mean cost requires $\MM\to\infty$. Arbitrarily slow divergence suffices. At share one, three symbols suffice at the least cost and two symbols require strictly more.
+\end{theorem}
+
+For example, at half the gain the least planned fraction is $.02393543\ldots$ and the least sequential budget is $28.42631577\ldots$ expected flags. Bounded alphabets can give intermediate gains. The impossibility concerns simultaneously approaching the requested gain and its unrestricted minimum cost.
+
+\blocktitle{The transition for a cap}
+At $h_n\to+\infty$ even an unrestricted message loses all the gain. For $h_n\to h\in(0,\infty)$ one bit obtains a strictly positive share, while unrestricted messages still lose a strictly positive share. Section~\ref{sec:window} gives the unrestricted share throughout this transition by a one-dimensional normal integral and a monotone equation. Section~\ref{sec:prefix} gives the joint mean price of opening sites and sending bits. Sections~\ref{sec:finite} and \ref{sec:checks} check finite and limiting examples.
+
+\blocktitle{Order of the argument}
+We start with a finite example. We then account for arbitrary local maps by a change of measure on both flags and errors. An integer rounding effect determines the distribution a message must produce. After solving the access problem under a mean constraint, we price the number of messages needed to realize that distribution. The cap calculation uses the number of flags actually available to the sender.
+\newpage
+
+\section{The first strict loss occurs at two sites}\label{sec:two}
+For one site, keeping the input sign and retaining an input flag with probability $v/u$ gives variation $q-p$. Here and below an unretained flag gives a fair sign. No rule can do better, since guessing the truth has advantage $q-p$ at the target under uniform truth. At $r=0$ just copy the sign.
+
+For two sites write
+\[
+   b=v/u=13/16,\quad A=p-u/2,\quad a=q-v/2,\quad
+   c_*=2bq-p(1+b^2)=77/1024 .
+\]
+Use the constant $b$ also at $r=0$.
+
+\begin{theorem}[Exact price of one common bit] % Theorem 3, PDF page 5
+\label{th:two}
+At either mean budget $k\ge0$, for $\MM\ge2$,
+\[
+ \boxed{\displaystyle
+ D=\frac{25}{256}+
+         \frac{u^2}{4(p-u)}\,(c_*-Ak)_+.}
+\]
+With $\MM=1$ take $k=0$. A cap of one site suffices for the unrestricted cost $25/256$. If $r>0$, the least mean achieving that cost is $c_*/A$.
+\end{theorem}
+
+\begin{proof}
+Give each truth probability $1/4$. A perfect unflagged word pays one, a perfect single sign with the other site flagged pays
+\[
+               w=\frac{A}{2(p-u)}\in[1/2,3/4],
+\]
+and everything else pays zero. At the target the expected payment is $T=a^2+2wav$. For the source, any upper bound on the expected payment of an admissible protocol gives a lower bound on worst-word TV by subtraction from $T$. A second lower bound is $q^2-p^2=25/256$ from guessing the whole word after fair completion. Its source value follows from independence and the two optimal single guesses.
+\newpage
+
+\blocktitle{No inspection}
+Condition on all coins. At a native sign the conditional probability of being correct is $h=A/(1-u)\ge p$. Whenever an unflagged sign is sent, the native sign is optimal if available. Thus the pair of marginal probabilities of correct and flagged output lies below the upper boundary of the convex hull of
+\[
+            C=(A,u),\qquad G=(p,0),\qquad E=(0,1).
+\]
+Indeed, for a fixed frequency of flags, erase the least reliable inputs first. Under uniform truth the sites are independent given the coins before any inspection. The expected payment is bilinear in these pairs and nondecreasing in the correct probabilities. Its maximum is
+\[
+        S=A^2+2wAu=p(A+wu)
+\]
+at $CC$ or $CG$. The value at $GG$ is $p^2\le S$. A product involving $E$ gives at most $wp\le p^2$.
+
+\blocktitle{Arbitrary inspection}
+After seeing both inputs the source can obtain at most $h^2,wh,w/2$ at respectively zero, one and two flags. Compare all numbers of announcements using $1/2\le w\le h$. The mean is
+\[
+                 S'=S+\frac{u^2A}{4(p-u)}.
+\]
+The decision to make any inspection precedes the data, so it has probability at most $\min(k,1)$. Consequently
+\[
+   D\ \ge\ \max\{q^2-p^2,\ T-S-k(S'-S)\}.
+\]
+Substitution gives the claimed lower bound. If there is no message, sites can receive no information from the inspection, so the bound with $k=0$ still applies.
+\newpage
+
+\blocktitle{An attaining rule}
+Randomize the order of the sites uniformly. Set
+\[
+        t=\min\{k,c_*/A\},\qquad
+        y=b^2+\frac{c_*-At}{p-u}.
+\]
+With probability $t$ the coordinator opens the first site and broadcasts whether it is flagged. Copy both sites unless both have flags. In that case keep the first flag and fill the second. This uses just the broadcast and each site's own observation. With probability $y$ copy both sites, and with the remaining probability fill any flag on the second site. These last two branches use no inspection. The three probabilities are nonnegative since $t+y$ is decreasing in $t$ for $u>0$ and $b^2+c_*/(p-u)\le 661/768$.
+
+The two-flag output mass is $u^2y\ge v^2$. The mass on correct single signs is
+\[
+    2uAy+up(1-t-y)+t(2uA+u^2/2)=2va.
+\]
+The remaining single signs cover the target errors, since their error odds are at least the target odds. With two reported signs, every cell containing an error is covered already by the inputs without flags. Indeed with $B_-=1-p-u/2$ and $b_-=1-q-v/2$, one has $B_-\ge b_-$ and $AB_-\ge ab_-$ by substitution for $0\le u\le3/8$.
+
+Only the perfect full word can be short. Fairly completing the flags gives the original probability $p^2$ of a perfect guess. Thus the shortage is $q^2-p^2+(u^2y-v^2)/4$. Permutation and sign symmetry make this the actual TV for every word. For a hard cap of one take the mean-optimal lottery at $k=1$.
+\end{proof}
+
+At full disclosure the local price is $3431/32768$. A one-bit message following an inspection on $77/576$ of records saves $231/32768$. This is a decision about which flags to keep on a single record. No further measurements are acquired.
+\newpage
+
+\section{How the input and reply are weighted}\label{sec:tilt}
+We give the change of measure in detail because the converse must apply to local responders who can see different parts of the record. We need to keep track of which native signs are changed, even when the overall counts look right.
+
+\subsection{Symmetry and the one-site optimization}
+Average over coordinate permutations and independent sign flips, and undo the action on the reply. The sites can do this using the shared seed and a relabeling of their roles. Coordinate permutation requires no transfer of observations. Worst-word mean cost and worst-word TV cannot increase by averaging. Under uniform truth, each input flag has probability $u$ and, when present, conceals a fair independent bit. Each native input sign is fair with probability of correctness $p'=(p-u/2)/(1-u)$. All observations are independent across positions.
+
+Call the number of input flags $F$, the number of output flags $G$ and the number of wrong output signs $e$. After averaging, the overlap is the sum of the cell minima at $(G,e)$ under uniform truth. For a protocol without averaging this sum is an upper bound on its worst-word overlap, by aggregation. Only the inequalities that give a lower bound on achievable performance will require an actual symmetric protocol.
+
+List correct, wrong and flagged in that order. Put
+\[
+ Q=(q-v/2,1-q-v/2,v),\qquad
+ R(z)=(p-z/2,1-p-z/2,z).
+\]
+The law $R(z)$ copies native signs, keeps each input flag with probability $z/u$ and fills the rest fairly. Define
+\begin{equation}
+ B=B(r)=\min_{0<t<1}\max_{0\le z\le u}
+                       \sum_i R_i(z)^{1-t}Q_i^t .
+ \label{eq:saddle}
+\end{equation}
+Let $t,z$ denote the optimizing pair, and $L_i=Q_i/R_i(z)$.
+\newpage
+
+For fixed $t$ the objective is strictly concave in $z$. Its derivative divided by $1-t$ is $L_*^t-(L_+^t+L_-^t)/2$. At $z=v$ this is positive because $(L_++L_-)/2<1$. At $z=u$ it is negative since $L_+L_-\ge(v/u)^2$ and $L_+>L_-$, by substitution. The optimized function of $t$ is strictly convex, by comparison at the optimizer for an intermediate $t$. It tends to one at both ends and is smaller inside. Differentiating at its unique minimum gives
+\begin{equation}
+   L_*^t=\tfrac12(L_+^t+L_-^t),\qquad
+        \sum_i R_i(z)L_i^t\log L_i=0 .
+  \label{eq:sad}
+\end{equation}
+Here $v<z<u$. For small $r$ the power stays away from the ends by comparison to $z=v$ and the value at power $1/2$. Passing to limits in the two equations using $z/u$ as variable gives $t\to\theta$ and
+\[
+ \ell_r=\log(L_+/L_-)\to\ell,\qquad
+ \omega_r=\frac{\log(L_+/L_*)}{\ell_r}\to
+       \omega=\frac{\log(2/(1+\beta))}{\log(1/\beta)} .
+\]
+Indeed the limiting tilted probability of an error is $\alpha$ by the second equation. Its odds are $\beta/3$.
+
+\blocktitle{The two flag probabilities}
+Set
+\begin{equation}
+ \gamma=L_*^t/B,\qquad
+ \hatu=u\gamma,\qquad \tv=z\gamma,\qquad
+ \mu=n\tv,\qquad \pi_g=\Prb(\Bin(n,\tv)=g).
+ \label{eq:tilt}
+\end{equation}
+We have $\gamma\to H=(1-\alpha)(1+\beta)/(2p)=.95689353\ldots$ and
+\begin{equation}
+   \delta_r=\frac{\tv}{\hatu}=\frac{z}{u}
+                \ \longrightarrow\ \delta=p M^\omega=.89394267\ldots .
+   \label{eq:delta}
+\end{equation}
+The last identity uses $v/u=q$. Both means $n\hatu,\mu$ have order $N$, with a gap of that same order.
+\newpage
+
+\subsection{A charge for changing a native sign}
+Write $\Prz$ for the physical law under uniform truth, including all random seeds. The tilted observation law $\Pro$ replaces the input flag chance $u$ by $\hatu$ and leaves the conditional observation signs and all independent coins unchanged. Couple both by allowing independent fair signs even at flags, where the site does not see the extra sign. Set
+\[
+ m_g=n\frac{\log L_+}{\ell_r}-\omega_r g,\qquad
+     \phi_g=\{m_g\},\qquad S_{ge}=\ell_r(m_g-e).
+\]
+Here $S_{ge}$ is the sum of the log likelihoods $\log L_i$ over the output. We use the actual $r$ in $\phi_g$ regardless of the speed of convergence.
+
+Under uniform truth condition on the observations and the coins, so the reply is fixed. The true bits remain independent. Multiply their conditional probabilities by $e^{tS_{ge}}$ and renormalize. At an input flag the normalizer is $L_*^t$ whether we keep or guess. At a native input the largest normalizer is
+\[
+       s=p'L_+^t+(1-p')L_-^t,\qquad
+       B=(1-u)s+uL_*^t .
+\]
+Copying realizes $s$. Erasing or reversing has normalizer at most $L_*^t<s$. Let $w$ be the product of the actual normalizers divided by the corresponding maxima. If $D'$ native signs are altered,
+\[
+       0\le w\le \eta^{D'},\qquad
+          \eta=L_*^t/s\le\eta_0<1
+\]
+for an absolute $\eta_0$ throughout small $r$. Define
+\begin{equation}
+                    x_g=\Eo[w\ind_{\{G=g\}}].
+                  \label{eq:x}
+\end{equation}
+This vector is a subprobability. It records the location and the penalty of each reply. Including private coins in the conditioning only fixes a deterministic response in this computation.
+\newpage
+
+Let $K(e)$ be the conditional law of the error count after that renormalization, and let $Q_g^*(e)$ be its target counterpart under the product tilt $R_i(z)L_i^t/B$. For the actual output and target cell masses $P_{ge},Q_{ge}$ we have
+\begin{equation}
+\begin{aligned}
+ B^{-n}P_{ge}&=e^{-tS_{ge}}\Eo[w\ind_{\{G=g\}}K(e)],\\
+ B^{-n}Q_{ge}&=e^{(1-t)S_{ge}}\pi_g Q_g^*(e).
+\end{aligned}
+\label{eq:exact}
+\end{equation}
+In the first identity the product of maximum normalizers, divided by $B^n$, changes exactly the distribution of input flags. The true bits are integrated out. No change of the information protocol is involved.
+
+For a copied sign, a guessed sign and a target sign respectively the tilted error probabilities are
+\[
+    c_1=(1-p')L_-^t/s,\quad c_2=L_-^t/(2L_*^t),\quad
+    c_3=R_-(z)L_-^t/(B-z L_*^t).
+\]
+The first and third tend to $\alpha$. For any sign type, including a reversal, the error probability stays bounded away from zero and one. The centering relation is
+\begin{equation}
+ m_\mu=(n-\mu)c_3=(n-n\hatu)c_1+(n\hatu-\mu)c_2 .
+ \label{eq:center}
+\end{equation}
+The first equality uses zero tilted mean in \eqref{eq:sad}. For the second, average over the flag retention rule $z/u$, which gives the same tilted law. The formula for $m_g$ extends to real $g$ here.
+
+\blocktitle{An exact observation}
+For the purpose of estimating the optimal overlap, native deletion can sometimes matter in small words. The factor $w$ lets us price any such choice instead of ruling it out. A bounded number of deletions could change the fractional part $\phi_G$ by a fixed amount.
+\newpage
+
+\section{The limiting allocation of output flags}\label{sec:phase}
+Use the limiting $\beta,\theta,\ell$ and set $\rho=M\beta>1$. For a phase $v_0$ modulo one define
+\[
+ \HH_{v_0}(x,y)=\sum_{j\in\mathbb Z}
+              \min\{x\beta^{v_0-j},y\rho^{v_0-j}\}.
+\]
+Below we often write $v_0=\phi$. Only in this function and its supporting lines do we replace likelihood powers by their limits.
+
+\begin{lemma}[Overlap by phase] % Lemma 1, PDF page 12
+\label{lem:phase}
+For arbitrary symmetric protocols, uniformly as $r\to0$ and $N\to\infty$,
+\begin{equation}
+ \frac{1}{W_n}\sum_{g,e}\min(P_{ge},Q_{ge})
+       = C_0\sum_g\HH_{\phi_g}(x_g,\pi_g)+o(1).
+ \label{eq:price}
+\end{equation}
+The cell formula holds also before symmetrizing. It then prices the aggregated overlap. Moreover for any $x,x'\ge0$ of total mass at most one,
+\[
+ \left|\sum_g\big(\HH_{\phi_g}(x_g,\pi_g)-
+                    \HH_{\phi_g}(x'_g,\pi_g)\big)\right|
+                           \le C\norm{x-x'}_1^\chi .
+\]
+\end{lemma}
+\begin{proof}
+For $g>(1-\epsilon)n$ with small fixed $\epsilon>0$, $S_{ge}<-c'n$ because $\log L_*$ stays strictly negative. Use the target in \eqref{eq:exact}. Otherwise there are linearly many output signs, and at least a third are of one type. The largest conditional tilted probability of any error count is $O(1/\sqrt n)$ by the binomial bound at the mode, also for the target. If we keep a collection of routes of total tilted weight $a$ and a set of outputs of tilted target mass $b_0$, their overlap divided by $W_n$ is at most
+\[
+                     C(a^{1-t} b_0^t+e^{-c''n}).
+\]
+\newpage
+
+Indeed sum the two exponential bounds at a fixed $g$, splitting the integer sum where they cross. This gives $C x_g^{1-t}\pi_g^t$ for the restricted masses. Then use H\"older's inequality. The same argument with limiting parameters gives $\HH_\phi(x,y)\le Cx^\chi y^\theta$. Subadditivity in $x$ gives the stated continuity bound.
+
+Choose $a_n\uparrow\infty$ so slowly that $a_n\sqrt N=o(\min(N,\sqrt n))$. We can discard routes outside
+\[
+   |F-n\hatu|\le a_n\sqrt N,\qquad
+   |G-\mu|\le a_n\sqrt N,\qquad D'\le a_n
+\]
+with error $o(1)$ after normalization, by the overlap bound, concentration, and $\eta_0^{a_n}$. Here the second removal uses the target mass bound, including in the model sum. At $|e-m_g|\le K_0$ for any fixed $K_0$ the two conditional probabilities $K(e),Q_g^*(e)$ times $\sqrt n$ tend uniformly to $C_0$. Their means differ from $e$ by $o(\sqrt n)$ by \eqref{eq:center}. For the input posterior, the $O(N+a_n)$ guesses and reversals have fluctuations $o(\sqrt n)$ in probability. Condition on these, use Stirling at the center of the remaining binomial with $n-o(n)$ trials, and the uniform bound at its mode. The target estimate is direct.
+
+The tails at $|e-m_g|>K_0$ contribute $O(e^{-c K_0})$ in both expressions by summing geometric series, using the source on the left and the target on the right. Thus on a fixed band we can replace the conditional probabilities by $C_0/\sqrt n$ and the two exponential bases by their limits with error $o(1)$ after summation against the available masses. Taking $j=e-\floor{m_g}$ and then $K_0\to\infty$ proves \eqref{eq:price}.
+\end{proof}
+\newpage
+
+\subsection{Why a uniform phase still has a price}
+Let $\bbT=\R/\mathbb Z$, with uniform probability $\dd\phi$ and representatives in $[0,1)$. Write $Z_g=(g-\mu)/\sqrt\mu$ and let $\nrm$ be standard normal probability.
+\begin{lemma}[Uniform phase on count intervals] % Lemma 2, PDF page 14
+\label{lem:uniform}
+If $J$ is binomial with variance tending to infinity, then for every bounded Riemann integrable function $f$ on $\bbT$,
+\[
+ \E[f(b-\omega_r J)\ind_{\{J\in I\}}]
+       =\Prb(J\in I)\int_{\bbT} f(\phi)\dd\phi+o(1)
+\]
+uniformly in the shift $b$ and in intervals $I$. Consequently, under $\pi$ the pair $(Z_g,\phi_g)$ tends to $\nrm\otimes\dd\phi$.
+\end{lemma}
+\begin{proof}
+By unique prime factorization $\alpha$ is irrational. By Gelfond--Schneider \cite{gs} it is transcendental since $(13/9)^\alpha=13/12$. Thus $\beta$ is transcendental. A rational $\omega=i/j$ would give $2^j\beta^i=(1+\beta)^j$ for $0<i<j$, which is impossible. For each fixed nonzero Fourier frequency the partial sums of its exponentials along $-\omega_r J$ are bounded uniformly for small $r$. Summation by parts bounds the contribution on every interval by a constant times the largest binomial atom, which tends to zero by Stirling. Approximate continuous functions by trigonometric polynomials and use continuous upper and lower envelopes in integral for Riemann integrable functions. The last assertion follows by the binomial central limit theorem.
+\end{proof}
+
+In particular terms of the form $\pi_g f(\phi_g)$ can be normalized by the limiting phase integral. This independence also holds on any interval carrying a fixed positive probability. The conditional version will be important when a sender cannot see some of the contributing flags.
+\newpage
+
+\subsection{The optimum and the requirement for equality}
+For $x,y>0$, $\HH_\phi(x,y)$ is the minimum of the lines
+\begin{equation}
+      s_j(\phi)x+t_j(\phi)y,\qquad
+ s_j(\phi)=\frac{\beta^{\phi-j}}{1-\beta},\quad
+ t_j(\phi)=\frac{\rho^{\phi-j}}{\rho-1},\quad j\in\mathbb Z.
+ \label{eq:lines}
+\end{equation}
+Split the series at $j=\floor{\phi+\log_M(y/x)}$. Write
+\[
+       y_*=\log_M a_*,\quad
+       m(\phi)=M^{\phi-\ceil{y_*+\phi}},\quad
+       m_-=\frac1{Ma_*},\quad m_+=\frac1{a_*}.
+\]
+Its range up to endpoints is $[m_-,m_+]$ with $m_+-m_-=\ell$. For $\phi$ uniform, it has the same law as $m_- M^U$ with $U$ uniform on $[0,1]$. In particular it has mean one. At $x=m(\phi)y$ two minimizing lines meet with slopes bracketing $\lambda_*=\beta^{-y_*}/(1-\beta)$. Thus
+\begin{equation}
+ \HH_\phi(x,y)\le
+ y\HH_\phi(m(\phi),1)+\lambda_*(x-y m(\phi)).
+ \label{eq:contact}
+\end{equation}
+With unit total mass the integrated upper bound gives $\Cr/C_0$. To check the integral, put $v_0=\ceil{y_*+\phi}-y_*-\phi$. The value at the contact for unit $y$ is
+\[
+          \rho^{-y_*-v_0}\left(\frac1{1-\beta}+\frac1{\rho-1}\right).
+\]
+Integrate over $0<v_0<1$. At $x=y=1$ the integral of $s_0+t_0$ is $1/(\theta\chi\ell)=\Cp/C_0$. The ratio $\Cr/\Cp$ is strictly greater than one by strict concavity of $x^\theta$ applied to $x=e^{-\ell U}$.
+\newpage
+
+\begin{lemma}[Rigidity of the leading coefficient] % Lemma 3, PDF page 16
+\label{lem:rigid}
+The normalized overlap of symmetric protocols tends to $\Cr$ if and only if
+\[
+                  \sum_g |x_g-\pi_g m(\phi_g)|\to0.
+\]
+In that case $\Eo w\to1$. Under $\Pro$ the unweighted law of $(Z_G,\phi_G)$ tends to $\nrm\otimes m(\phi)\dd\phi$.
+\end{lemma}
+\begin{proof}
+Use \eqref{eq:contact} with Lemmas~\ref{lem:phase} and \ref{lem:uniform}. Attainment forces both the mass shortfall $1-\sum_g x_g$ and the sum of the nonnegative slacks to tend to zero. Outside any fixed neighborhood of the unique switch $y_*+\phi\in\mathbb Z$ the two contact slopes stay a fixed distance on either side of $\lambda_*$. Hence there the slacks bound the absolute deviations times a positive constant. The candidate masses $\pi_g m(\phi_g)$ sum to $1+o(1)$, and only $O(\epsilon)+o(1)$ of that mass lies in an $\epsilon$ neighborhood of the switch. By the total mass bound the same is true of the actual allocation, for each fixed $\epsilon$. Shrink the neighborhood. Conversely $\ell^1$ approximation suffices by Lemma~\ref{lem:phase}. The unweighted assertion follows from $0\le w\le1$.
+\end{proof}
+
+\blocktitle{What the sender must influence}
+An independent retention rule at probability $\delta_r$ gives $x=\pi$ exactly and the local coefficient $\Cp$. A sender aiming for $\Cr$ must instead produce, to vanishing error, the oscillating ratio $m(\phi_g)$. Its range is approximately $[.82738,1.19511]$. This requirement is stronger than matching the normal law on the scale $\sqrt\mu$. In particular, it has to hold simultaneously at low and high output counts.
+\newpage
+
+\section{What remains unknown after inspection}\label{sec:local}
+
+Under $\Pro$ expose all seeds and the hypothetical native sign at each site. These signs are independent fair bits independent of the flags. This is conditioning for a converse. A responder still uses only its own observed symbol and the message. Given a stopped transcript of the coordinator, the unread flag indicators remain independent Bernoulli variables of parameter $\hatu$. Padding a query protocol to any larger fixed count preserves this assertion for the smaller remaining set.
+
+\begin{lemma}[Two kinds of residual counts] % Lemma 4, PDF page 17
+\label{lem:leaves}
+Pad a protocol to $k$ queries if desired. Let $f$ be the number of observed flags. Up to $o(1)$ total tilted weight, its leaves can be separated into two classes.
+\begin{enumerate}[label=(\roman*)]
+ \item In the first, $G\le f+o(\sqrt\mu)$ except on events of total weight $o(1)$.
+ \item In the second the phase of $G$ is asymptotically uniform on count intervals for upper bounds. Precisely, for a bounded nonnegative Riemann integrable $b$ and interval $I$,
+ \[
+   \Eo[w b(\phi_G)\ind_{\{G\in I\}}\mid\text{leaf}]
+   \le \Prb_1(G\in I\mid\text{leaf})\int b+o(1)
+ \]
+ uniformly on these leaves. If $\Eo w\to1$, the same relation for unweighted expectations is an equality, with summed errors $o(1)$, also for signed $b$.
+\end{enumerate}
+The bounds allow arbitrary message size.
+\end{lemma}
+
+\begin{proof}
+At a leaf the actual message is fixed. Choose $b_n\uparrow\infty$ with $b_n=o(\sqrt\mu)$. If more than $b_n$ queried native signs change, use $w\le\eta_0^{b_n}$. Count also the unread sites at which the response would change the hypothetical native sign if the site were unflagged.
+\newpage
+
+If this count exceeds $b_n$, the conditional tilted weight is at most $(\hatu+(1-\hatu)\eta_0)^{b_n}$. Discard both types of leaves. On the others expose the flags at those at most $b_n$ exceptional unread sites. Refine the leaf by these values. The resulting output count has the conditional form
+\begin{equation}
+                 G=g_0+J,\qquad 0\le g_0\le f+2b_n,
+          \qquad J\sim\Bin(l,\hatu),
+          \label{eq:leaf}
+\end{equation}
+since each remaining site either keeps or fills a flag. If $l\hatu\le \mu^{1/8}$, use Markov's inequality at $\mu^{1/4}$ for $J$. Otherwise the variance diverges uniformly. Apply Lemma~\ref{lem:uniform} conditionally using $w\le1$. If $\Eo w\to1$, discarded probability is $o(1)$ as well, and the unweighted estimate follows directly.
+\end{proof}
+
+\blocktitle{Short inspections}
+Suppose $(\mu-k\hatu)/\sqrt\mu\to+\infty$. Then the first class contributes $o(1)$ mass at $|Z_G|\le T$ for each fixed $T$, since the padded flag count under $\Pro$ is $\Bin(k,\hatu)$. The same argument applies on an event on which a procedure stops by $k$, even if the procedure reads more on other paths. In this case bound the probability of an unusually large observed count by the unconditional padded probability. One must not assert a conditional binomial distribution given that a rule stopped early.
+
+Apply \eqref{eq:lines} with $j=0$ on this central band. The source term with $s_0$ contributes at most $\int s_0+o(1)$ by the second class. The target contributes at most $\int t_0+o(1)$. The omitted overlap tends uniformly to zero as $T\to\infty$, by the mass bound. Hence $O/W_n\le\Cp+o(1)$. Independent retention realizes the reverse limit. With no message take $k=0$, since any inspection has no effect on the replies.
+\newpage
+
+\subsection{A shortfall of even a fixed number of standard deviations}
+Suppose $h_n\to h\in(0,\infty)$ in \eqref{eq:cap}. If $\Cr$ were achieved, take a continuous $b$ on the circle with $\int b=0$, $|b|\le1$ and $\int b m=\zeta>0$. Such a $b$ exists since $m$ is not constant. By Lemma~\ref{lem:rigid}, for every real $t_0$ we would have
+\[
+       \Eo[b(\phi_G)\ind_{\{Z_G>t_0\}}]\to
+                       \zeta\,\overline\Phi(t_0),
+\]
+where $\overline\Phi$ is the standard normal upper tail. In Lemma~\ref{lem:leaves} the second class contributes $o(1)$. The first class contributes at most
+\[
+   \Prb_1\big\{(\Bin(k,\hatu)-\mu)/\sqrt\mu>
+                        t_0-o(1)\big\}+o(1)
+                       \longrightarrow\overline\Phi(t_0+h).
+\]
+But $\overline\Phi(t_0+h)\le e^{-ht_0-h^2/2}\overline\Phi(t_0)$, a contradiction for large $t_0$. Applied on subsequences this proves that $h_n^+\to0$ is necessary, including a strict upper bound below $\Cr$ at each positive limiting $h$. Section~\ref{sec:window} will give the actual unrestricted limit.
+
+\blocktitle{Why shared randomness does not close the gap}
+After the seed is fixed, any significant randomness in the unread contribution to the flag count averages away the phase. The remaining replies can put a deliberate bias on the phase only up to the count that was actually available, to first order on the normal scale. This is why a small shift of the cap can prevent equality even when the leading fraction of sites is correct.
+\newpage
+
+\section{Two proposed records suffice}\label{sec:bitprotocol}
+First let the coordinator inspect the entire record. Use independent arrays of shared uniforms to make two proposals. Each copies every native sign, keeps each flag independently with probability $\delta_r=z/u$, and fills the rest fairly. Given the input flag count $F=f$, the two proposed counts $G_1,G_2$ are independent $\Bin(f,\delta_r)$ variables. Unconditionally each has the tilted distribution $\pi$.
+
+Send the first index with probability
+\begin{equation}
+       \frac{1+m(\phi_{G_1})-m(\phi_{G_2})}{2},
+       \label{eq:coin}
+\end{equation}
+and otherwise the second. This is valid since $m_+-m_-=\ell<1$. Each site needs only the bit and its own two proposed replies. Under the tilted law, conditional on a typical $F$, either phase has limiting mean payment $\int m=1$ by Lemma~\ref{lem:uniform}. The resulting tilted probability at $g$ is
+\[
+ \Eo\left[\Prb_1(G_1=g\mid F)
+    \left(1+m(\phi_g)-\Eo[m(\phi_{G_2})\mid F]\right)\right].
+\]
+Summing absolute errors against $\pi_g m(\phi_g)$ costs $o(1)$. All native signs are kept, so $w=1$. This proves sufficiency by Lemma~\ref{lem:rigid}.
+
+\blocktitle{Making proposals near the cap}
+Inspect a uniformly chosen set of $k$ sites specified by the shared seed. Fill every uninspected flag fairly. At inspected sites replace the retention probability by
+\[
+            d_n=\min\{\mu/(k\hatu),1-\mu^{-3/4}\}.
+\]
+We use this prescription when $h_n^+\to0$, or $h_n\to h>0$ finite. Then $d_n$ stays bounded away from zero, and $F_k d_n(1-d_n)$ diverges in tilted probability, with $F_k$ the observed flag count. Thus the two conditional phases can again be used in \eqref{eq:coin}.
+\newpage
+
+A single proposal now has tilted count distribution $P_k=\Bin(k,\hatu d_n)$. Its mean is $\mu-h_n^+\sqrt\mu+o(\sqrt\mu)$ and its variance is asymptotic to $\mu$. Stirling's formula on bounded $Z_g$ intervals gives
+\[
+                \frac{P_k(g)}{\pi_g}
+          =e^{-h Z_g-h^2/2}+o(1)
+\]
+uniformly there if $h_n^+\to h\in[0,\infty)$. Both tails can be made small. In particular when $h=0$ the two count distributions have vanishing variation, proving sufficiency throughout \eqref{eq:cap}.
+
+\begin{prop}[One bit inside the transition] % Proposition 1, PDF page 21
+\label{pr:inter}
+For a positive finite limit $h$ the one-bit lower limit of $O/W_n$ is strictly greater than $\Cp$.
+\end{prop}
+\begin{proof}
+Use the same proposals, with $m$ in \eqref{eq:coin} replaced by $b=1+\epsilon(s_0-\int s_0)$. Take $\epsilon>0$ small enough that $b$ is positive with oscillation at most one. Mix this procedure with independent retention over the entire word, using the coordinated procedure with a small fixed probability $\tau$. Neither the local sites nor the coordinator needs a further message to know the branch.
+
+The limiting allocation relative to $\pi$ at standardized count $z_0$ and phase $\phi$ is
+\[
+    1-\tau+\tau b(\phi)e^{-hz_0-h^2/2}.
+\]
+This follows from the conditional proposal argument, the local count ratio and Lemma~\ref{lem:uniform}. Integrate $\HH_\phi(\cdot,1)$ against $\nrm\otimes\dd\phi$ for the coefficient divided by $C_0$. At $\tau=0$ the derivative is $\epsilon\Var(s_0(U))>0$ for a uniform $U$. Indeed the slope at unit mass is $s_0$ except on a null set. For $\tau\le1/2$ the argument is bounded below by $1/2$, giving bounded slopes and an integrable difference quotient. This supplies the strict improvement.
+\end{proof}
+\newpage
+
+\section{Which records can receive a long inspection?}\label{sec:screen}
+A long inspection is useful on a subset of records. The relevant probability of this subset is its \emph{tilted} probability. In this section a long inspection will be called activation. We first calculate its price without specifying how the coordinator uses the resulting information.
+
+\blocktitle{Two different criteria for activation}
+Put $j_n=\ceil{(\log N)^2/u}$, and write $\tau$ for the inspection count. We may take $j_n<n$.
+\begin{itemize}
+\item For a planned count call the event $\tau\ge \delta_r n-n N^{-1/4}$ active. If $k/n\to b_0$, the upper limit of its probability under either law is at most $\min(1,b_0/\delta)$ by Markov. Conversely one can use a count $\ceil{\delta_r n+nN^{-1/4}}$ with any prescribed limiting activation probability $A$, at limiting cost $\delta A$.
+\item For a sequential count call $\tau\ge j_n$ active. Even reaching this count has physical probability tending to zero if $ku$ is bounded. Its tilted probability may be positive. We show that it costs the same to first reach $j_n$ and then read the entire word on a suitably chosen event.
+\end{itemize}
+In either case the inactive event is limited by a cap with $h_n\to+\infty$. Its contribution to any nonnegative central phase price is therefore at most its tilted probability times the \emph{average} price, up to $o(1)$ by Lemma~\ref{lem:leaves}.
+
+\subsection{A scalar cost}
+Put $c=-\log H$, $d=1-H$, $D_1=d-Hc>0$. With $w_0(y)=0$ for $y<0$, define
+\[
+ w_0(y)=1+\frac1d\int_{(y-c)_+}^y w_0(s)\dd s\quad(y\ge0),
+ \qquad I(y)=\frac1d\int_0^{y_+}w_0(s)\dd s .
+\]
+These equations specify the continuous solution on the nonnegative half-line by successive intervals of length $c$.
+\newpage
+
+\begin{theorem}[Cost of activation] % Theorem 4, PDF page 23
+\label{th:screen}
+For $0\le A<1$ the least limiting sequential cost in units of expected flags for tilted activation probability at least $A$ is
+\begin{equation}
+      \st(A)=\max_{L\ge0}\left\{\frac{A e^L}{D_1}-I(L)\right\}.
+         \label{eq:cost}
+\end{equation}
+Put $\st(1)=+\infty$. The function is continuous and strictly increasing up to one. If $A\le D_1/d$ the maximum is at zero and the cost is $A/D_1$. Otherwise take the unique $L>0$ with
+\begin{equation}
+           \frac{D_1}{d}\,e^{-L}w_0(L)=A .
+           \label{eq:boundary}
+\end{equation}
+There are attaining sequences which open every site on activation. Their decision to activate is based only on the first $j_n$ inspected flag indicators, independently of all proposal coins.
+\end{theorem}
+
+\begin{proof}
+For $y\ge0$, $v_0(y)=e^{-y}w_0(y)$ satisfies
+\[
+          v_0(y)=1+\frac Hd\int_{(y-c)_+}^y v_0(s)\dd s .
+\]
+Differentiate on successive intervals to verify this identity. The operator has contraction factor $Hc/d<1$. Iteration starting at one on the nonnegative half-line shows monotonicity. Strict increase follows on $(0,c)$ and then by $v_0'(y)=(H/d)(v_0(y)-v_0(y-c))$ on $y>c$, or by the positive terms of the iteration. The limit is $d/D_1$. In particular
+\[
+           e^{-y}I(y)\longrightarrow 1/D_1,
+   \qquad z_0\longmapsto I(L+\log z_0)\quad\text{is convex on }z_0>0.
+\]
+For the latter the derivative above the zero portion is $e^L v_0(L+\log z_0)/d$. Differentiating the objective in \eqref{eq:cost} now gives the asserted maximizing rule, strict increase of the value and continuity for $A<1$.
+\newpage
+
+\subsection{From a finite number of observations to the lower bound}
+Under $\Prz$, a new query brings an independent flag with probability $u$. Under $\Pro$ this probability is $\gamma u$. Conditional signs, the seed and chosen indices give no further likelihood factor. Let $X_j$ be the log likelihood of $\Pro$ to $\Prz$ on the first $j$ observations, padded if needed. A flag adds $\log\gamma\to-c$ and no flag adds
+\[
+              \log((1-\gamma u)/(1-u))=du+o(u).
+\]
+Fix $T>0$, $m_T=\floor{T/u}$ and a boundary parameter $L\ge0$. For $j\le m_T$ the argument $y=L+X_j$ is bounded above. The conditional expected increment of $I(y)$ is at most $u+o_T(u)$ uniformly. Indeed for $y>0$,
+\[
+         d I'(y)+I(y-c)-I(y)=1
+\]
+by the defining equation for $w_0$. The right derivative on $[0,\infty)$ is continuous there. A step from $y\le0$ can only increase the function to at most $I(du+o(u))=u+o(u)$. Summing the drift bound until $\min(\tau,m_T)$ gives
+\begin{equation}
+\begin{aligned}
+ u\Ez\tau+I(L)+o_T(1)
+ &\ge \Ez[I(L+X_\tau)\ind_{\{\tau<m_T\}}]\\
+ &\quad +e_T I\left(L+\log(A_T/e_T)\right),
+\end{aligned}
+ \label{eq:exit}
+\end{equation}
+where $e_T=\Prz(\tau\ge m_T)$ and $A_T=\Pro(\tau\ge m_T)$. The final term is zero if $e_T=0$. Otherwise use the convexity just proved and the mean likelihood $A_T/e_T$ on that event.
+
+For bounded cost $e_T=O(1/T)$ and $A_T$ is at least the probability of activation for all sufficiently large $n$ at each $T$. First let $n$ and then $T$ grow. Using the limit of $e^{-y}I(y)$ proves the lower bound for each $L$. This also works when the latter probability has only a lower limit.
+\newpage
+
+For completeness the cost diverges as $A\uparrow1$. In fact the relative entropy bound for the event of reaching $m_T$, with the log likelihood summed through $\min(\tau,m_T)$, gives
+\[
+       (c-d+o(1))u\Ez\tau \ge \KL(e_T\Vert A_T).
+\]
+This follows from the mean of the single-step log likelihood and Jensen's inequality on each event. Thus any attainable cost is at least $-\log(1-A)/(c-d)$ in the limit. We next show attainability at \eqref{eq:cost} for all $A<1$.
+
+\blocktitle{A consequence for any least-cost sequence}
+If $A>0$ and the limiting cost and activation probability equal $\st(A)$ and $A$, respectively, then
+\begin{align}
+ &\lim_{T\to\infty}\limsup_{n\to\infty}
+          \Pro(m_T\le\tau<j_n)=0,\label{eq:reach}\\
+ &\lim_{n\to\infty}\Pro(\tau<m_S,\ L+X_\tau\ge\epsilon)=0
+            \quad(S,\epsilon>0\text{ fixed}).\label{eq:nodrop}
+\end{align}
+Indeed at the maximizing $L$, the last term in \eqref{eq:exit} is $e^L A_T/D_1+o(1)$ as $T\to\infty$, uniformly for $A_T$ bounded below. Neither a persistent excess in $A_T$ nor a positive contribution from the first expectation is possible. For fixed $S<T$ the likelihood through $m_S$ is bounded above by a constant depending on $S$. The positive lower bound $I(\epsilon)$ on the indicated event then gives \eqref{eq:nodrop}. These consequences will control dependence between a decision to read and the proposed replies.
+
+\blocktitle{The process behind the formula}
+On time scale $u$ the count process tends to a Poisson process. Under rate one its log likelihood against rate $H$ in our specified direction is $X(t)=dt-cJ(t)$ with $J(t)$ the arrival count. The price \eqref{eq:cost} concerns a long inspection having vanishing ordinary probability. A test with fixed positive ordinary probability has a different cost.
+\newpage
+
+\subsection{A rule that realizes the bound}
+If $L>0$ start reading. For $L=0$ start with probability $Ad/D_1$. On a start, keep reading until $L+X_j<0$ or $j=j_n$. At the latter time, if still nonnegative, open the remaining sites. In the negligible case of a last-step downcrossing, the formal event $\tau\ge j_n$ may differ from continuing. We can equally use the decision at $j_n-1$.
+
+To compute the limits first run the Poisson process at ordinary rate one. On a start let $\sigma$ be its first downcrossing below $-L$. Before that time $I(L+X)$ has mean drift one and $w_0(L+X)$ has mean drift zero with killing below zero. Integrate the derivative between jumps and sum jump differences. The expected sum of a bounded predictable payment equals its time integral at rate one, first for left-step payments by independent increments, then by approximation with bounded left limits through each fixed horizon. This yields
+\[
+ \begin{aligned}
+ \Ez[\ind_{\{\sigma>T\}}w_0(L+X(T))]&=w_0(L),\\
+ \Ez[\ind_{\{\sigma>T\}}I(L+X(T))]&=I(L)+\Ez(\sigma\wedge T).
+ \end{aligned}
+\]
+At a jump below zero both functions vanish. Time at exactly zero is immaterial to the integrals, and the start at $L=0$ uses $w_0(0)=1$.
+
+Change the left sides to rate $H$ by multiplying by $e^{-X(T)}$. Under that law $X(T)/T\to D_1>0$ almost surely. Both weighted functions are bounded. The limits give, on a start,
+\[
+    \Pro(\sigma=\infty)=e^{-L}w_0(L)D_1/d,\qquad
+    \Ez\sigma=e^L\Pro(\sigma=\infty)/D_1-I(L).
+\]
+Including the start coin gives $A$ and \eqref{eq:cost}.
+\newpage
+
+On a bounded interval the discrete first downcrossing converges to this stopped experiment under both laws. One direct coupling uses a Poisson rate $-\log(1-p_0)/u$ to reproduce the indicators in successive intervals of length $u$ with $p_0=u$ or $\gamma u$. The chance of any multiple arrival before fixed $T$ tends to zero. Arrival times have continuous laws, so with probability one no jump lands on the boundary. Linear drift between arrivals and convergence of the jump sizes give convergence of survival at $T$ and of the bounded stopped times.
+
+\blocktitle{Control beyond fixed time}
+For some absolute $b>0$ and all sufficiently small $u$,
+\[
+    \Ez e^{X_j/2}=\Eo e^{-X_j/2}
+        =(\sqrt{\gamma}u+\sqrt{(1-u)(1-\gamma u)})^j
+        \le e^{-bju}.
+\]
+The coefficient of $u$ in one minus the base tends to $(1-\sqrt H)^2/2>0$. Ordinary survival through $j$ is at most $e^{L/2-bju}$. Under the tilted law the probability of any later downcrossing on a surviving path, conditional on the first $j$ observations, is at most $\min(1,e^{-L-X_j})$. Use the nonnegative likelihood martingale $e^{-X}$ and stop at a downcrossing or a finite horizon. Thus the unconditional bound for such a late failure is $e^{-L/2-bju}$.
+
+The conditional check therefore has the asserted limiting power and mean time. The additional ordinary cost of reading the entire record on survival is at most $N e^{L/2-b(j_n-1)u}=o(1)$. This proves the theorem, including divergence by the preceding entropy bound.
+\end{proof}
+
+The formulas use an expected number of flags because each query is chosen before its value is known. In particular, if the coordinator is allowed a fixed fraction of sites in sequential mean, the cost of this check for any fixed $A<1$ is eventually negligible on that scale.
+\newpage
+
+\section{The unrestricted price at every mean budget}\label{sec:value}
+Put $A_3=1-m_-=.172619244718\ldots$. This is the smallest share of mass we must be able to move freely when the remaining mass gives a uniform phase. To describe the lower part of the curve define for $0\le T\le1$
+\begin{align}
+ s(T)&=\frac{\beta^T}{1-\beta},\qquad
+ P(T)=T s(T)+\int_T^1 s(v_0)\dd v_0,\nonumber\\
+ Z(T)&=1-T+\frac{M^T-1}{\ell},\qquad
+ J(T)=\frac1{\theta\chi\ell}+
+                \int_0^T s(v_0)(M^{v_0}-1)\dd v_0 .
+ \label{eq:pz}
+\end{align}
+For $0\le A\le A_3$ choose the unique $T\in[0,1]$ with $A=1-1/Z(T)$. Use
+\[
+          \val(A)=C_0 Z(T)^{-\chi}J(T),
+                 \qquad \val(A)=\Cr\quad(A\ge A_3).
+\]
+
+\begin{theorem}[Mean access at arbitrary accuracy] % Theorem 5, PDF page 28
+\label{th:mean}
+For unrestricted messages the following limits hold.
+\begin{align*}
+      k/n\to b_0,\quad\text{planned mean}\qquad&
+              O/W_n\ \longrightarrow\ \val(\min(1,b_0/\delta)),\\
+      ku\to x,\quad\text{sequential mean}\qquad&
+              O/W_n\ \longrightarrow\ \val(\st^{-1}(x)).
+\end{align*}
+Set $\st^{-1}(\infty)=1$. The function $\val$ increases strictly and continuously from $\Cp$ to $\Cr$ on $[0,A_3]$. Any alphabet sizes tending to infinity suffice.
+\end{theorem}
+
+The least activation for half the gain is $.02677512848\ldots$. No fresh data are acquired. The full record has to be generated from the first observation in all cases.
+\newpage
+
+\subsection{A family of supporting prices}
+Here is a useful local calculation also needed for a cap. For $l>0$ put $v_0=\{\phi-\log_M l\}$, and set
+\begin{equation}
+ \begin{aligned}
+ x_{l,T}(\phi)&=l\left[1+(M^{v_0}-1)\ind_{\{v_0<T\}}\right],\\
+ b_{l,T}(\phi)&=l^{-\theta}\min\{s(v_0),s(T)\}.
+ \end{aligned}
+ \label{eq:profiles}
+\end{equation}
+The latter is a slope of an upper supporting line of the concave function $x\mapsto\HH_\phi(x,1)$ at the former. Indeed
+\[
+               \HH_\phi(lx,1)=l^\chi\HH_{v_0}(x,1)
+\]
+by shifting the integer index. At $x=1$ the slope is $s(v_0)$ for $v_0>0$. At $v_0=0$ the admissible slopes fill $[s(1),s(0)]$. The next knot is at $M^{v_0}$ for $v_0>0$. At that knot the two slopes $s(v_0)$ and $s(v_0+1)$ bracket $s(T)$ if $v_0\le T$. At $v_0=0$ the portion of the line used for the increase has length zero. Define the intercept
+\[
+        a_{l,T}(\phi)=\HH_\phi(x_{l,T}(\phi),1)-
+                             b_{l,T}(\phi)x_{l,T}(\phi).
+\]
+Averaging over the circle, \eqref{eq:profiles} gives
+\begin{equation}
+\begin{aligned}
+  \int x_{l,T}&=lZ(T),&
+    \int\HH_\phi(x_{l,T},1)&=l^\chi J(T),\\
+  \int b_{l,T}&=l^{-\theta}P(T),&
+    \sup b_{l,T}&=l^{-\theta}s(T).
+\end{aligned}
+  \label{eq:averages}
+\end{equation}
+The additional mass beyond $l$ is placed where the slope is maximal. The height $l$ will account for the contribution of unrevealed phases.
+\newpage
+
+\begin{proof}[Proof of Theorem~\ref{th:mean}]
+Pass to any subsequence with limiting tilted activation probability $A<A_3$. Use $l=1-A=1/Z(T)$ and abbreviate the average and maximum of the corresponding price $b_{l,T}$ by $P_*$ and $R_*$. By \eqref{eq:price}, the normalized overlap divided by $C_0$ is at most
+\begin{equation}
+       \int a_{l,T}+(1-A)P_*+A R_*+o(1)
+                      = l^\chi J(T)+o(1).
+              \label{eq:upperavg}
+\end{equation}
+Indeed on $|Z_g|\le K$ the target term is bounded by the full intercept integral up to $o(1)$, since intercepts are nonnegative. The inactive source contributes at most its tilted mass times $P_*$ by Lemma~\ref{lem:leaves} and the short inspection bound. Active mass can pay at most $R_*$ per unit. The omitted overlap tends to zero as $K\to\infty$ by Lemma~\ref{lem:phase}. This proof allows probability to escape from the central band and does not treat the escaped phases as uniform.
+
+For $A\ge A_3$ simply use $\Cr$. At $A=0$ our formula gives $\Cp$ and at $A=A_3$ the profile with $T=1$ equals $m$ up to endpoint choices. To verify strict increase, compare any two profiles with $A'<A$. Integrating the supporting inequality for the smaller mass $A'$ bounds the value at $A$ from above by its value at $A'$ plus $C_0(A-A')(R'_*-P'_*)$. Reversing the comparison gives the lower bound with $R_*-P_*$. This is positive for $T<1$. Use an intermediate point for the last endpoint. Continuity follows by the explicit formulas. The activation upper bounds prove both converses.
+\newpage
+
+\blocktitle{Implementation}
+For $0<A\le A_3$, $l=1-A$, the required density of the active phase is
+\begin{equation}
+       f_T(\phi)=\frac{(M^{v_0}-1)\ind_{\{v_0<T\}}}{Z(T)-1},
+       \qquad v_0=\{\phi-\log_M l\}.
+       \label{eq:activedensity}
+\end{equation}
+It is bounded at fixed $T>0$ and integrates to one. Use independent retention on the inactive branch. On the active branch generate many independent proposals conditional on the input. For a planned mean use the near-cap rule of Section~\ref{sec:bitprotocol} with the slightly enlarged count of Section~\ref{sec:screen}. For the sequential mean use the full-word proposals. Accept each proposal of count $g$ with probability $f_T(\phi_g)/\sup f_T$, and send the first accepted index. Declare a default if no proposal is accepted. This uses only the shared seed and the message. Default can have its own symbol.
+
+In the planned case each individual proposal count has law $\pi+o(1)$ in variation under $\Pro$ conditional on activation. In the sequential case the initial check can use a fixed order randomized independently of the proposals. The first $j_n$ input flags have total count $O_{\Prb_1}((\log N)^2)$, also conditionally on activation of positive limiting probability. The other sites are independent of the check. By Stirling on bounded normal intervals, adding this $o_{\Prb_1}(\sqrt\mu)$ count of possible retained flags to the independent remaining count gives $\pi+o(1)$ in variation. Use the same reasoning on the inactive branch.
+
+Conditionally on the inspected flags, the proposal phases converge to uniform on typical records. Thus the conditional acceptance chance is bounded below with probability tending to one, and the normalization in the law of a successful index tends to one for the weight $f_T$. Boundedness gives an $\ell^1$ error $o(1)$ after averaging, for any diverging number of proposals. The total allocation approaches $\pi_g x_{l,T}(\phi_g)$ as required. All replies keep native signs.
+\newpage
+
+For budgets larger than needed take $A=A_3$, and for zero activation simply use independent retention. If a sequence of mean budgets converges to a positive threshold from below, one can thin the procedure before starting by an independent coin with probability tending to one, using independent retention on the omitted branch. This restores the exact budget at each length. The coefficient is unchanged by the continuity bound of Lemma~\ref{lem:phase}. This completes the proof.
+\end{proof}
+
+\subsection{Examples of the price of accuracy}
+Divide the sequential entries by $u=3r/8$ to get numbers of sites. The planned entries are fractions of $n$. Prices are rounded limits for unrestricted messages.
+\[
+\begin{array}{rrrr}
+\toprule
+ \text{Gain recovered}&\text{Tilted activation}&\text{Planned}&\text{Sequential}\\
+\midrule
+   1\%&.00031518&.00028176&.33433\\
+  10\%&.00364721&.00326040&3.86878\\
+  25\%&.01062505&.00949819&11.27052\\
+  50\%&.02677513&.02393543&28.42632\\
+  75\%&.05297771&.04735903&56.96025\\
+  90\%&.08217144&.07345655&89.68444\\
+  99\%&.12942588&.11569932&144.93532\\
+ 100\%&.17261924&.15431171&198.12764\\
+\bottomrule
+\end{array}
+\]
+The unrestricted allocation initially puts all of the additional mass on a short interval of phases. As $A\downarrow0$, $T\sim\sqrt{2A/\ell}$ by expansion of $Z$. The peak density needed on activation is asymptotic to $2/T$. At the other end $T=1$ the support covers the whole circle. The distinction between these support requirements is responsible for the different message sizes below.
+\newpage
+
+\section{The exact message cost of full coordination}\label{sec:lottery}
+Let
+\[
+  A_2=m_+-1=.195105535407\ldots,\qquad
+  A_3=1-m_-=.172619244718\ldots .
+\]
+We will show that the mean thresholds in Theorem~\ref{th:main} are
+\begin{equation}
+ \begin{array}{c|cc}
+       &\text{planned } k/n&\text{sequential }ku\\
+  \hline
+       \MM=2&\delta A_2&\st(A_2)\\
+       \MM\ge3&\delta A_3&\st(A_3).
+ \end{array}
+       \label{eq:prices}
+\end{equation}
+The smaller number $A_3$ is necessary even for unrestricted messages by Theorem~\ref{th:mean}. To see why $A_2$ is necessary we first bound the density that can be generated by a choice of replies.
+
+\begin{lemma}[A bound per message] % Lemma 5, PDF page 33
+\label{lem:alphabet}
+Suppose $\MM$ is fixed, and tilted activation has limiting probability $A$. On $|Z_G|\le K$ and any fixed phase interval $I$, the upper limit of the tilted weight of replies is at most
+\[
+                       (1-A+\MM A)|I| .
+\]
+The active part alone has upper limit at most $\MM A|I|$.
+\end{lemma}
+\begin{proof}
+The inactive part has bound $(1-A)|I|$ by the argument following Lemma~\ref{lem:leaves}. On the active part, in the planned case condition on the seed and hypothetical signs before inspecting. In the sequential case condition also on the prefix through $j_n$ that determines activation. With tilted probability tending to one this prefix contains $o(\mu)$ flags. For each message in turn, force that message without observing anything further. The response then has exactly the form used in Lemma~\ref{lem:leaves} with a short transcript. Its first class has negligible central weight. Its second class contributes at most $|I|+o(1)$ conditionally. Sum these bounds over the possible messages. This argument permits the eventual choice to depend on all remaining data.
+\end{proof}
+\newpage
+
+By Lemma~\ref{lem:rigid} full recovery forces $\int_I m\le(1-A+\MM A)|I|$, by increasing $K$. Shrink $I$ toward the maximum from the appropriate side. At $\MM=2$ this gives $A\ge A_2$, as claimed. No independence among proposals has been assumed.
+
+\subsection{Two proposals with a more selective lottery}
+To attain the thresholds we can use independent proposals conditionally on the observed flags, as in Section~\ref{sec:bitprotocol}. On the planned active branch use a count just above $\delta_r n$ as in Section~\ref{sec:screen}. Use ordinary independent retention on the inactive branch, which is known from the shared seed. In the sequential case prepare the same full-word proposals on both branches. A failure to activate sends index one. The responders need not know whether the procedure was active.
+
+Rotate the phase by setting $y=\{\phi-\log_M m_-\}$. Up to endpoints $m(\phi)=m_- M^y$. For $j=2,3$ the desired active density in this coordinate is
+\[
+               f_j(y)=1+\frac{m_-M^y-1}{A_j}.
+\]
+Each has integral one, and $f_2(1)=2$. In contrast $f_3(0)=0$ and $2<f_3(1)=\ell/A_3<3$. The last inequalities follow by substituting $M=13/9$ (already $.3677<\ell<.3678$ suffices).
+
+For two uniform proposals choose a threshold $C$ independently, with distribution function
+\[
+       F_2(y)=\int_0^1 t f_2'(ty)\dd t\qquad (0\le y\le1).
+\]
+This is increasing and nonnegative. It has mass $f_2'(0)/2$ at zero and $F_2(1)=f_2(1)-1=1$. If at least one proposal is at or above $C$, return the larger. Otherwise return a uniformly chosen index.
+\newpage
+
+Given $C=c_0$, this rule has density $c_0$ below $c_0$ and $2y$ above. Mixing yields density
+\[
+        2y F_2(y)+\int_{(y,1]} t\dd F_2(t) .
+\]
+Its derivative for $0<y<1$ is $2F_2(y)+yF_2'(y)=f_2'(y)$, by differentiating $y^2F_2(y)=\int_0^y t f_2'(t)\dd t$. Both densities integrate to one. Thus this single bit supplies the full required bias at activation $A_2$. The simpler rule \eqref{eq:coin} works when every record can use the coordinator, but its direct linear modification at $A_2$ would sometimes demand an invalid probability.
+
+\subsection{Three proposals at the unrestricted cost}
+Put $g(y)=f_3(y)/y$, extended by its right limit at zero. The Taylor series of $(M^y-1)/y$ gives $g',g''>0$. Use
+\[
+     F_3(y)=y^{-3}\int_0^y t^2 g'(t)\dd t
+          =\int_0^1 x^2g'(xy)\dd x
+             \qquad(0<y<1).
+\]
+This is increasing with an initial atom $g'(0)/3$ at zero. At $1-$ its limit is $f_3(1)-2$, strictly between zero and one by integration by parts. Place the remainder at one. If the largest of three proposals reaches $C$, choose the largest. Otherwise choose the larger of the first two.
+
+Given threshold $c_0$ the density is $2c_0 y$ below $c_0$ and $3y^2$ above. The average density divided by $y$ equals
+\[
+               3y F_3(y)+2\int_{(y,1]}t\dd F_3(t).
+\]
+Its derivative $3F_3(y)+yF_3'(y)=g'(y)$ gives the required density, since both densities integrate to one. This proves the selection claim with three symbols.
+\newpage
+
+\subsection{From continuous lotteries to the record}
+Conditional on the observed input flags and the active branch, the proposals have independent counts. Each has a phase distribution converging to uniform in probability, by the diverging conditional binomial variance. This remains true for the sequential procedure because the event uses only flag observations, before the proposal coins are used. For each fixed number of proposals, the conditional distribution functions of their rotated phases converge uniformly to that of $U$ uniform on $[0,1]$. This follows by testing a finite grid and then refining it. The maximum tie mass therefore tends to zero.
+
+Fixing the phase of one candidate, the probability of its selection depends on comparisons of the other phases to this one and to the random threshold. The error in this probability relative to uniform competitors is bounded by a constant times the maximum distribution-function error, including ties. This follows by conditioning on the threshold and using the finite intervals it defines together with the fixed candidate. Possible atoms of $C$ at zero and one cause no problem with the half-open phase convention.
+
+Summing the selection probabilities over candidate indices gives the required relative density $f_j$ at that phase up to an error tending to zero in mean. As in the proof of Theorem~\ref{th:mean}, the unconditioned individual count law given the active branch is $\pi+o(1)$ in variation, as is the default on the inactive branch. Thus the overall tilted allocation is within $o(1)$ in $\ell^1$ of
+\[
+              \pi_g[1-A_j+A_j f_j(y_g)]=\pi_g m(\phi_g)
+\]
+apart from a phase endpoint of vanishing mass. Lemma~\ref{lem:rigid} proves attainment.
+
+This proves \eqref{eq:prices} and completes Theorem~\ref{th:main}. In particular a sequential mean tending to infinity in units of expected flags is unnecessary for this task. The branch on which a large fraction of the word is read only needs a fixed positive probability under the auxiliary law. Elsewhere the default reply already supplies the uniform part of the required phase distribution.
+\newpage
+
+\section{Why the cheapest partial gains need more symbols}\label{sec:alphabet}
+It remains to establish the last assertion of Theorem~\ref{th:overview}. Fix a gain strictly between zero and one, with corresponding activation $0<A<A_3$, cutoff $0<T<1$ and $l=1-A$. Suppose either mean price is attained asymptotically. Strict increase in Theorem~\ref{th:mean} and the access bounds force tilted activation probability tending to $A$. Write $\Act$ for the active event. We claim that for every closed interval $B_0$ with interior contained, along with its endpoints, in
+\[
+            \{\phi:T<\{\phi-\log_M l\}<1\},
+\]
+we have
+\begin{equation}
+ \lim_{K\to\infty}\limsup_n
+ \Pro\big(\Act,\ \{D'\ge1\}\cup\{|Z_G|>K\}\cup\{\phi_G\in B_0\}\big)=0 .
+ \label{eq:must}
+\end{equation}
+
+Indeed, revisit the upper bound \eqref{eq:upperavg} on $|Z_G|\le K$. Each active path is charged at $R_*$, whether or not it produces central mass. On the indicated event its contribution on the band is bounded away from $R_*$. For a changed sign this follows from $w\le\eta_0$, outside the band the contribution is zero, and on $B_0$ the price $b_{l,T}$ is strictly smaller than $R_*$. The loss per such path is uniform in $K$. The remaining error in the upper bound tends to zero as $K$ increases. Equality proves \eqref{eq:must}.
+
+\blocktitle{The obstruction}
+Even if several proposed records have highly dependent counts, they can all put their phase in $B_0$ together with positive probability. A sequential sender might try to spend its long inspections only where this will not occur. We must rule out this dependence. A marginal density bound per message would by itself be insufficient.
+\newpage
+
+\subsection{Fixing the response maps}
+Suppose along a subsequence at most $m$ messages suffice. Pad to $m$ if needed. Freeze all random coins and hypothetical signs, independently of the flags. Call this the environment. Each message now determines the response at each site for both possible flag indicators.
+
+Discard any message that changes at least one hypothetical native sign. For any given environment, such a message can have $D'=0$ only if a specified site is flagged, of probability $\hatu$. The union over the $m$ messages costs $o(1)$ in probability, even for a sender that sees all flags. For each remaining message $j$ there is a fixed set $S_j$ on which the flags are retained. Discard also messages with
+\[
+                        \big||S_j|-\delta_r n\big|>nN^{-1/4}.
+\]
+For any fixed $K$ their unconditional chance given the environment of a central count $|Z_{G_j}|\le K$ is $o(1)$ uniformly by Chebyshev. Their mean discrepancy is at least $\gamma N^{3/4}$ and the variance is $O(N)$. A finite union suffices here as well.
+
+Call it a miss when all remaining candidates have phases in $B_0$, including the case when the list is empty. By \eqref{eq:must},
+\begin{equation}
+                    \Pro(\Act,\text{miss})\to0.
+             \label{eq:nomiss}
+\end{equation}
+This event is defined on all flags, including ones the sender does not inspect. We will derive a contradiction.
+
+\blocktitle{Selection of environments}
+For a planned count choose active environments with conditional miss probability tending to zero, which exist by \eqref{eq:nomiss}. For a sequential procedure, we need a fixed sequence of environments where the first part of a least-cost decision still behaves as in the unconditioned problem.
+\newpage
+
+For the sequential case we can select environments and a subsequence with the following conditional statements, all under $\Pro$.
+\begin{enumerate}[label=(\alph*)]
+ \item Activation has probability at least $A/2$, and activation with a miss has probability tending to zero.
+ \item For each fixed $S,\epsilon>0$, the probability of $\tau<m_S$ with $L+X_\tau\ge\epsilon$ tends to zero.
+ \item Along some fixed $T_i\uparrow\infty$, the upper limit as $n$ grows of the probability of $m_{T_i}\le\tau<j_n$ tends to zero as $i\to\infty$.
+\end{enumerate}
+To see this, the first lower bound holds on a set of environments of probability bounded below, say by $A/4$. By \eqref{eq:reach} choose increasing $T_i$ so the unconditional upper limits of the last probabilities are less than $A2^{-3i-8}$. For any fixed first $j$ such times, the chance that any corresponding conditional probability exceeds $2^{-i}$ is less than $A/16$ for large $n$, by Markov and summation. For the first $j$ positive rational pairs in (b), and the miss condition in (a), the conditional errors can also be made less than $1/j$ outside a set of probability less than $A/16$, by \eqref{eq:nodrop} and \eqref{eq:nomiss}. Take a diagonal sequence. Monotonicity extends (b) to real bounds.
+
+\blocktitle{Decomposing candidate counts}
+Use these environments from now on. Pass to a further subsequence with a constant number $m'$ of retained candidates. It is positive by the assumed vanishing of active misses. Group sites by their vector $a\in\{0,1\}^{m'}$ of memberships in the $S_j$. Let $n_a$ be the group size. Pass again so $n_a/n\to p_a$ and $n_a\hatu$ tends to a finite number or infinity for each group. Call the respective groups small and large.
+\newpage
+
+The event $E_0$ that all small groups have no flags has probability bounded below by a strictly positive constant, since their total tilted mean is bounded. For every large group the phase of minus $\omega_r$ times its flag count becomes uniform by Lemma~\ref{lem:uniform}. The same holds conditionally on $E_0$ and any history through $m_S$ for fixed $S$. There are at most $m_S\hatu=O(S)$ units of mean removed from each diverging group. The remaining groups are conditionally independent and past counts give only shifts.
+
+All candidates can land inside $B_0$ simultaneously. In fact
+\[
+                         \sum_{a\ {\rm large}}p_a a
+                                      =\delta\mathbf 1
+\]
+because each retained set has limiting fractional size $\delta$ and small groups have $p_a=0$. The vector of phases on $E_0$ is a common offset plus a sum of the vectors $a$ times their group phases. One can cancel the common offset and put every coordinate at the midpoint of $B_0$ by choosing group phases proportional to $p_a/\delta$, taking residues modulo one. A fixed small box about these phases still works, uniformly over the offset. Hence the conditional probability of a miss has a strictly positive lower limit, uniform in the indicated histories. The lower bound can be chosen independently of the fixed $S$, with the starting length allowed to depend on $S$.
+
+This already contradicts the selected planned case, since activation there is predetermined. In the sequential case it remains to show that a positive mass of checks reaches the specified histories despite conditioning on $E_0$.
+
+\blocktitle{An initial history}
+Choose $s>0$ with $Hs<A/4$. With the fixed environments the all-zero flag path must reach $m_s$ for large lengths. Otherwise activation would require a flag in the first $m_s$ queries, of probability at most $m_s\hatu<A/2$ by padding, contrary to (a). Conditional on $E_0$ the probability of the all-zero prefix through $m_s$ is at least $(1-\hatu)^{m_s}$, bounded away from zero.
+\newpage
+
+\subsection{The sender cannot discard all of these histories}
+At the end of the all-zero prefix $L+X_{m_s}\ge ds/2$ for large lengths. Pad the inspection sequence with unused sites as necessary. Conditional on $E_0$ and this prefix, all further queries either have a fresh flag of probability $\hatu$ or a forced zero. Couple by independent uniforms. The increments of $X$ are then bounded below, step by step, by independent increments under $\Pro$ without conditioning. For those increments the exponential of minus their partial sum is a mean-one martingale. The chance of ever dropping by $ds/4$ or more is at most $e^{-ds/4}$ by stopping at the first such drop or the horizon.
+
+Consequently with probability bounded below independently of fixed $S>s$, $E_0$ holds, the zero prefix occurs, and $L+X_j\ge ds/4$ through $m_S$ from the end of the prefix. By (b) this implies
+\[
+             \liminf_n\Pro(E_0,\tau\ge m_S)\ge c_1>0 .
+\]
+The same $c_1$ works for every fixed $S>s$. Conditional on these histories and $E_0$, the simultaneous-phase argument gives a further positive factor $c_2$. Thus
+\[
+             \liminf_n\Pro(\text{miss},\tau\ge m_S)\ge c_1 c_2 .
+\]
+All probabilities here are in the chosen environments. Take $S=T_i$ and apply (c) with $i$ sufficiently large. A positive mass of active misses remains, contradicting (a).
+
+This proves necessity of a diverging alphabet for the least cost of any strict interior share under either mean convention. Sufficiency was proved by the proposal rule in Theorem~\ref{th:mean}. It completes Theorem~\ref{th:overview}.
+
+\blocktitle{Interpretation}
+At the full optimum the active component can have positive density on the entire circle. At the cheapest interior optimum active replies have to avoid an interval. A bounded family of possible replies can all miss that requirement at once. This conclusion needs the least-cost condition, especially when access can depend on the observed flags.
+\newpage
+
+\section{The entire transition under a hard cap}\label{sec:window}
+Suppose $h_n\to h\in(0,\infty)$ in \eqref{eq:cap}. Pad to $k$ sites. The limiting distribution of $Z_{F_k}=(F_k-\mu)/\sqrt\mu$ under $\Pro$ is normal with mean $-h$ and unit variance. Its density relative to $\nrm$ is
+\[
+                          b(z_0)=e^{-hz_0-h^2/2}.
+\]
+The available mass for a deliberate change of phase is therefore scarcer at larger standardized counts. We use $z_0$ for that standardized coordinate and retain $z$ for the one-site optimizer.
+
+\begin{theorem}[A cap in the normal window] % Theorem 6, PDF page 42
+\label{th:window}
+Fix a trial price $p_0>0$ and use $P,Z,J$ of \eqref{eq:pz}. For $0\le T\le1$ put
+\[
+           l(T)=\left(P(T)/p_0\right)^{1/\theta},
+             \qquad D(T)=l(T)(Z(T)-1).
+\]
+For each $z_0$ choose $T=T(z_0)$ by
+\[
+                 D(T)=\min\{b(z_0),D(1)\}.
+\]
+Write $l=l(T(z_0))$. There is a unique $p_0$ with $\int l Z(T)\dd\nrm=1$. At that price the unrestricted coefficient is
+\begin{equation}
+       \boxed{\displaystyle\lim \frac{O}{W_n}
+                      =C_0\int l^\chi J(T)\dd\nrm .}
+       \label{eq:window}
+\end{equation}
+It lies strictly between $\Cp$ and $\Cr$. Any alphabet tending to infinity suffices for this limit. No bounded alphabet attains it.
+\end{theorem}
+
+In contrast to a mean budget, here a fluctuation of the available count can be decisive. For a finite length the appropriate center is $n\delta_r$, as in \eqref{eq:cap}.
+\newpage
+
+\subsection{Monotonicity and the dual bound}
+The function $D$ increases strictly from zero. Indeed $P'=T s'$ gives $l'/l\ge-\ell$, while $Z'=M^T-1>\ell(Z-1)$ on $T>0$. For a fixed positive $b(z_0)$ the product $lZ$ decreases strictly with $p_0$. This is direct on the saturated branch $T=1$. Otherwise $T$ increases with $p_0$ and $lZ=b(z_0)Z/(Z-1)$. At either end of the price range, $lZ$ is bounded above and below by positive constants times $p_0^{-1/\theta}$. Integration and continuity give the unique price.
+
+Use the profile \eqref{eq:profiles} at these $l,T$ for each $z_0$. Its average price is always $p_0$. Its peak price
+\[
+             R(z_0)=p_0\,s(T)/P(T)
+\]
+is nondecreasing. Indeed $P(T)/s(T)=T+(1-\beta^{1-T})/(\theta\ell)$ increases strictly up to one and $T(z_0)$ is nonincreasing. Moreover $R=p_0$ on $T=1$ and $R>p_0$ and strictly increasing on $T<1$. The function is bounded and uniformly continuous.
+
+For a reply at $g$ charge $b_{l,T}(\phi_g)$, evaluated at $z_0=Z_g$. In the first class of Lemma~\ref{lem:leaves}, this is at most $R(Z_{F_k})+o(1)$ outside a negligible set. In the second class the conditional expected charge on a bounded central band is at most $p_0+o(1)$. To see this, partition that band into intervals of fixed small mesh. On each take the upper envelope of the prices over the standardized interval and use the phase bound for that interval. The average envelope is at most $p_0+o(1)$ as the mesh shrinks, uniformly. Indeed the parameters vary continuously and the phase price is continuous except for a moving jump at a single residue. The sweep of that jump has vanishing length.
+\newpage
+
+Let $a(\phi,z_0)=a_{l,T}(\phi)$ be the intercept of the supporting line. Lemmas~\ref{lem:phase} and \ref{lem:uniform} give the upper limit of $O/(C_0 W_n)$ at most
+\begin{align*}
+       \iint a(\phi,z_0)\dd\phi\dd\nrm
+           +\int R(z_0)b(z_0)\dd\nrm
+       &=\int l^\chi J(T)\dd\nrm .
+\end{align*}
+The target intercept limit follows by joint convergence since the bounded intercept is continuous off a set of product measure zero. Remove tails after taking the limit on each central band as in \eqref{eq:upperavg}. For the equality, the source charge in the proposed profile is $p_0 l+R D(T)$ by \eqref{eq:averages}. We have $\int(l+D(T))\dd\nrm=1$ and
+\[
+                 (R-p_0)(b-D(T))=0
+\]
+pointwise. This explains why the proposed profile prices even a move to a lower count than the one seen.
+
+\blocktitle{Strict decrease}
+The value in \eqref{eq:window} decreases strictly with $h$. Indeed keep the supporting prices for the smaller $h$ and apply them to the larger one. The intercept is unchanged, and $\int R b\dd\nrm$ strictly decreases by the shift of the normal law through the increasing part of $R$. Continuity and the limits $\Cr$ at zero and $\Cp$ at infinity follow by dominated convergence in the mass and value equations. The normalizing prices stay bounded above and away from zero by the same comparison of $lZ$ to $p_0^{-1/\theta}$, and at each endpoint the limiting mass equation has a unique solution.
+
+\subsection{Realizing the bound by a common message}
+Split the desired allocation into the two terms
+\[
+          \pi_g y(\phi_g,Z_g) +\pi_g l(Z_g),\qquad
+                y(\phi,z_0)=x_{l,T}(\phi)-l.
+\]
+Here $l(z_0)$ means $l(T(z_0))$. The first term will change the phase distribution. Its phase mean at $z_0$ is $D(T)$. The second will move mass between standardized counts. We give rules for both. All schemes query the same first $k$ sites in a shared random order, and all copy native signs.
+
+On observing $F_k=f$, use the first branch with probability $D(T(Z_f))/b(Z_f)$. The complementary probability pays for the second. These fractions are between zero and one on the entire real line. The tilted total masses converge to $\int D(T)\dd\nrm$ and $\int l\dd\nrm$, respectively. We can first work on $|Z_f|\le K$ and let $K$ grow at the end.
+\newpage
+
+\blocktitle{Changing the phase}
+On the first branch form independent proposals as in Section~\ref{sec:bitprotocol}, keeping each inspected flag with probability $1-\mu^{-3/4}$ and filling all uninspected flags. The trial count $G'$ has conditional variance tending to infinity uniformly on the band, and $Z_{G'}-Z_f$ tends to zero in probability. Its unconditional tilted law is binomial with standardized mean tending to $-h$, variance before standardization asymptotic to $\mu$. On bounded bands,
+\begin{equation}
+       \Pro(G'=g)/\pi_g = b(Z_g)+o(1)
+                 \label{eq:trials}
+\end{equation}
+uniformly by Stirling.
+
+Choose an index by rejection with weight $y(\phi_{G'},Z_f)$ divided by a common upper bound. Conditional mean weight tends to $D(T(Z_f))$, bounded away from zero on the band. This convergence is uniform by Lemma~\ref{lem:uniform}, subdivision and upper and lower envelopes as for the price. With a diverging number of proposals the fall-back probability vanishes there. After accounting for the branch probability, the count measure therefore agrees up to $o(1)$ in $\ell^1$ with the law of $G'$ weighted by
+\[
+                           y(\phi_{G'},Z_f)/b(Z_f)
+\]
+on the band. Replace $Z_f$ by $Z_{G'}$ including at the edges of the band. The error tends to zero in mean because the two coordinates differ by $o(1)$ in probability and the limiting joint count-phase distribution gives zero mass to the discontinuity curves. Specifically, the latter convergence follows from Lemma~\ref{lem:uniform} applied to $G'$ and the normal limit for a trial. Equation~\eqref{eq:trials} now yields the first desired term there.
+
+\blocktitle{Moving the remaining mass}
+On the second branch the available input count has limiting density $b-D(T)$ relative to $\nrm$. We want density $l$ with a uniform conditional phase. Both densities relative to Lebesgue measure are continuous, with equal integrals.
+\newpage
+
+Divide a fixed symmetric band into intervals of equal width. Transfer masses from the input intervals to the desired output intervals according to any nonnegative table with their given marginal masses. For example take a product table after reducing the larger total by a common factor to match the smaller one. Use arbitrary default behavior on residual paths. Tails and the unmatched total become negligible with the band.
+
+For an interval transfer with displacement $\Delta$ of the left endpoint, send an index specifying the following response.
+\begin{itemize}
+\item For $\Delta<0$ retain inspected flags with probability $1+\Delta/\sqrt\mu$ using fresh local coins and fill all other flags.
+\item For $\Delta\ge0$ retain all inspected flags, also retaining flags among the next $\floor{\Delta\sqrt\mu/\hatu}$ sites in the shared order. These extra sites are available for large $n$ since $(n-k)\hatu$ has order $\mu$. They need no query.
+\end{itemize}
+For each fixed displacement the hypothetical reply count $G'$ before conditioning on the source interval or transfer is binomial under $\Pro$, with mean $\mu+(\Delta-h)\sqrt\mu+o(\sqrt\mu)$ and variance asymptotic to $\mu$. Further $Z_{G'}-Z_{F_k}\to\Delta$ in probability since the change has variance $O(\sqrt\mu)$.
+
+Thus the law weighted by the second-branch selection and the source interval tends in local mass to the translated density. More explicitly one can replace the bounded piecewise continuous weight on $Z_{F_k}$ by that same weight on $Z_{G'}-\Delta$, at vanishing $\ell^1$ cost. Stirling gives the translated continuous density at the lattice points times $1/\sqrt\mu$ with summed error $o(1)$ on the band. Replacing each original density by its interval averages costs its $L^1$ approximation error under all transfers combined, since translation preserves this error and the row probabilities sum to at most one. For these constant densities the table gives precisely the desired interval averages.
+\newpage
+
+Refine the mesh, then enlarge the band. The two constructions approximate the desired allocation in $\ell^1$, proving \eqref{eq:window} by Lemma~\ref{lem:phase}. For any fixed accuracy only finitely many transfers and finitely many proposals are needed for all sufficiently large lengths. A diagonal choice uses any diverging alphabet. The strict bounds on the limit follow from Sections~\ref{sec:local} and \ref{sec:bitprotocol}.
+
+\subsection{Why a fixed alphabet loses inside the window}
+Suppose at most $m$ messages suffice. Above the saturation point where $T(z_0)<1$, $T$ decreases strictly to zero as $z_0\to+\infty$. Choose a finite interval $I$ of positive length sufficiently far to the right and sufficiently short that
+\begin{equation}
+       \{\phi:\{\phi-\log_M l(z_0)\}\le T(z_0)
+                         \text{ for some }z_0\in I\}
+               \subset \operatorname{int}(B_0),\qquad m|B_0|<1
+                 \label{eq:small}
+\end{equation}
+for a closed arc $B_0$ of the circle. Use enough margin to include a neighborhood of $I$ as well. This is possible by continuity.
+
+Consider paths with $Z_{F_k}\in I$. To achieve equality in the dual bound, apart from a probability tending to zero, these paths must be in the first class of Lemma~\ref{lem:leaves}, have $D'=0$, and satisfy
+\begin{equation}
+           |Z_G-Z_{F_k}|\le\epsilon,\qquad \phi_G\in B_0
+                   \label{eq:capmust}
+\end{equation}
+for every sufficiently small fixed $\epsilon>0$. To justify this, the second class pays at most $p_0$ on average, strictly below $\inf_I R$. In the first class, a changed sign loses a fixed factor, and a downward displacement of at least $\epsilon$ loses a positive amount by strict increase of $R$ there. Upward displacements are negligible. On the indicated neighborhood the price off $B_0$ is uniformly below its maximum.
+\newpage
+
+For these assertions first bound the loss of active central paths and of paths outside a large output band by charging zero for the latter in the central sum. Then let the band grow, exactly as in \eqref{eq:must}. Discarded leaves in Lemma~\ref{lem:leaves} have negligible weight and hence their probability on $I$ must vanish as well.
+
+Freeze the seed and the hypothetical signs as in Section~\ref{sec:alphabet}. Except with vanishing probability, the actual message on these paths has a retention set $S$ with no change to any hypothetical native sign. Only sets with $||S|\hatu-\mu|\le\mu^{3/4}$ need be considered, by Chebyshev and a union bound. On first-class paths choosing this message there are at most $\mu^{1/8}/\hatu$ unread sites in $S$. Uniformly on the specified paths, in the sense of convergence of the exceptional probability to zero,
+\begin{equation}
+           F_k-G=(k-|S|)\hatu+o_{\Prb_1}(\sqrt\mu).
+                    \label{eq:predict}
+\end{equation}
+Indeed the unread part of $S$ contributes $o_{\Prb_1}(\sqrt\mu)$ by conditioning on the transcript. The number of queried sites outside $S$ is $k-|S|$ plus the unread size in $S$. Its product with $\hatu$ is at most $2\mu^{3/4}$ for large $n$. In the padded queries, the centered flags at indices outside this fixed $S$ have mean zero given the past. Sum them only through the first $\ceil{2\mu^{3/4}/\hatu}$ such queries. By orthogonality the second moment is at most $2\mu^{3/4}+1$. Chebyshev proves \eqref{eq:predict}, before selecting the message, with a union over at most $m$ choices. This use of predictability allows all indices to depend on past observations.
+\newpage
+
+In view of \eqref{eq:capmust} and \eqref{eq:predict}, only sets with
+\[
+               \big|(|S|-k)\hatu\big|\le 2\epsilon\sqrt\mu
+\]
+need to be counted on $I$ up to vanishing probability. For any such fixed candidate, the unconditional count given the environment is $\Bin(|S|,\hatu)$, irrespective of how sites might be queried. It must land in the $\epsilon$-enlargement of $I$ after standardization, with phase in $B_0$. By Lemma~\ref{lem:uniform} its probability of doing so is bounded above by
+\[
+       |B_0| \left[\Prb\{\mathcal N(-h,1)\in I\}
+                        +O(\epsilon)\right]+o(1)
+\]
+where the notation inside the probability denotes a normal variable. The estimate is uniform by the binomial central limit theorem on this range of means. Sum over messages, average the environments and let $\epsilon\downarrow0$. The answer is strictly less than the limiting probability that $Z_{F_k}\in I$, by \eqref{eq:small}. This contradicts \eqref{eq:capmust} and proves Theorem~\ref{th:window}.
+
+\blocktitle{Two different reasons for needing a large alphabet}
+For the least planned or sequential mean at an interior accuracy, all the fixed candidates can be on the wrong part of the circle together. For a cap in the normal window, the optimum instead calls for increasingly selective use of a small interval on the circle as the observed count rises. Rare high counts have small but positive limiting mass. Discarding them can give very accurate approximations at finite precision while preventing asymptotic equality.
+\newpage
+
+\section{When communication is charged in expected bits}\label{sec:prefix}
+A growing alphabet need not cost many bits on average. Allow a binary prefix-free codebook specified by the shared seed, known to all sites before observation. It may use the empty string only on a seed with one possible message. Neither elapsed time nor a separate silence indicator is free. Charge the expected length under each physical truth, with bound $e_n$ tending to $e_0$. Write $s_*=\min(1,e_0)$. Alphabet sizes may grow.
+
+\begin{theorem}[Two resource constraints] % Theorem 7, PDF page 50
+\label{th:prefix}
+Under the assumptions of Theorem~\ref{th:mean}, the coefficients for planned and sequential mean budgets with this additional constraint are, respectively,
+\[
+ \boxed{\displaystyle
+  \val\!\left(\min\{s_*,b_0/\delta\}\right),
+        \qquad \val\!\left(s_*\st^{-1}(x/s_*)\right).}
+\]
+Use zero activation at $s_*=0$. With a hard cap satisfying $h_n^+\to0$ the coefficient is $\val(s_*)$. At a positive finite limiting $h$, the unrestricted optimum \eqref{eq:window} requires and admits expected length tending to one.
+\end{theorem}
+
+\begin{proof}
+Let $s_n$ be the probability of a seed offering more than one message. On such a seed every codeword has length at least one. Thus $s_n\le\min(1,e_n)$. On the other seeds skip all inspection without changing the output. Pass to a limit $s$ along a subsequence. For planned access the limiting tilted activation is at most $\min(s,b_0/\delta)$. For sequential access with $s>0$, conditional on the seeds allowing communication, apply Theorem~\ref{th:screen} with mean at most $x/s$ in the limit. The lower bound there uses only the physical mean at uniform truth. The overall tilted activation is at most $s\st^{-1}(x/s)$. This expression is nondecreasing in $s$ by convexity of $\st$ and $\st(0)=0$. When $s=0$ use the trivial activation bound $s$. Apply the phase price \eqref{eq:upperavg}.
+\newpage
+
+For a cap with $h_n^+\to0$, use only availability of a nontrivial message for the upper bound, treating all seeds with such a message as active. When $h_n\to h>0$, a seed with no communication contributes at most $p_0$ in the source part of the window bound by Lemma~\ref{lem:leaves} with zero queries. The full source charge is $\int R b\dd\nrm>p_0$. The padded count has the same distribution at each seed. Consequently a nonvanishing probability of seeds with one codeword would give a strict loss.
+
+\blocktitle{Short physical messages}
+For planned access use an active seed of probability the required $A$ (truncate at $A_3$). For a cap sufficient for full coordination, use such a seed with the specified $k$ and use the retention rule of Section~\ref{sec:bitprotocol} in the rejection construction. In the positive window use all seeds. These cases involve inspecting a deterministic count $k'$ on each active seed with $k'u$ proportional to $N$. On the inspected sites require
+\[
+                   F_{k'}\le(1+H) k'u/2
+\]
+before running the original message choice. Otherwise send a default index. The condition has probability tending to one under $\Pro$ and probability $O(1/N)$ under the physical law by Chebyshev. Changing replies on a set of tilted probability $o(1)$ has $o(1)$ effect on the coefficient by Lemma~\ref{lem:phase}.
+
+For sequential access use a seed capable of communication with probability $s_*$ and on such a seed run the activation check for conditional probability $A/s_*$. Here $A$ is the required overall activation, again truncated at $A_3$. For finite $x$ and positive $s_*$ this conditional probability is less than one. Inactive records send the default if on a communicating seed. The probability of the expensive branch under the physical law is $o(1/N)$. At infinite $x$ approximate by a sequence of finite conditional budgets. On all one-message seeds use the empty code and independent retention.
+\newpage
+
+Encode the default by $0$ and other choices by $1$ followed by a fixed-length index. We can take the maximum length to grow so slowly that it is $o(N)$, using the diagonal constructions. The expected length in excess of one per communicating seed tends to zero, uniformly over truths since only flag indicators are used. If a vanishing relative budget adjustment is needed, mix before starting with a seed allowing only an empty word and independent retention. With zero limiting budget use the no-communication rule. This proves the bounds.
+\end{proof}
+
+\begin{cor}[Expected length at the least mean inspection cost] % Corollary 1, PDF page 52
+\label{cor:bits}
+For a desired positive share up to and including one, let $A\in(0,A_3]$ be its least activation. At the least planned cost $\delta A$ the least asymptotic expected length is $A$ bits. At the least sequential cost $\st(A)$ it is
+\[
+                         \min(1,Ad/D_1)\text{ bits}.
+\]
+\end{cor}
+\begin{proof}
+The first assertion follows from strict increase up to $A_3$. For the second, one needs $s_*\st(A/s_*)\le\st(A)$. The ratio $\st(a)/a$ is constant up to $D_1/d$ and strictly increasing thereafter. For the latter use the maximizing $L>0$ in \eqref{eq:cost}, where $I(L)>0$, and compare with the same $L$ at a larger argument. This proves the stated criterion.
+\end{proof}
+
+At half of the gain we therefore have an optimal planned rule costing about $.02678$ expected bits and an optimal sequential rule costing one. At one percent the two figures are about $.000315$ and $.01441$. Each of these least-cost interior limits requires a diverging number of possible messages. Expected length counts how much is actually sent under the physical law, while the overlap is sensitive to a different set of records.
+
+At full gain use the three-symbol rule and lengths $1,2,2$ on active seeds with the short word indexing proposal one. The same default modification works without increasing the number of symbols. A shared seed deciding whether communication is available is essential to the sub-bit interpretation.
+\newpage
+
+\section{A finite word and dependent proposals}\label{sec:finite}
+The next example concerns one long word at a fixed small disclosure rate. Throughout this section evaluate $M,\ell,\theta,\beta,\rho$ and the phase scores at the actual saddle, meaning $\ell=\ell_r$, $\theta=t$, $M=e^{\ell_r}$, $\beta=e^{-t\ell_r}$, $\rho=M\beta$.
+
+\begin{prop}[Finite coordination] % Proposition 2, PDF page 53
+\label{pr:finite}
+Let $n=10^{18}$ and $u=2\cdot10^{-13}$, giving $200000$ expected physical input flags. In units of $W_n$ the following bounds hold.
+\[
+\begin{array}{lr}
+\toprule
+ \text{Protocol}&\text{Normalized overlap}\\
+\midrule
+ \text{Independent retention}&>10.51919779\\
+ \text{Any local rule without messages}&<10.52157159\\
+ \text{Simple one-bit choice \eqref{eq:coin}, actual bases}&>10.53313184\\
+ \text{Corrected one-bit choice}&>10.533991927\\
+ \text{Arbitrary joint processing}&<10.533991974\\
+\bottomrule
+\end{array}
+\]
+The simple choice recovers over $93\%$ of the actual gain from coordination. The corrected choice misses less than $3.73\cdot10^{-6}$ of it.
+\end{prop}
+
+These bounds concern a finite kernel and finite count sums. For the corrected rule we establish existence of valid choice probabilities by bounding a convergent series on counts. The calculation does not require constructing that entire vector or generating a record of the indicated length. We give details of the enclosures to separate this result from extrapolation of a limiting formula.
+
+\blocktitle{A finite auxiliary problem}
+Keep the actual $\pi$ and phases and maximize $\sum_g\HH_{\phi_g}(x_g,\pi_g)$ over all nonnegative allocations of unit total mass. We first realize its exact optimum with a single common bit. This auxiliary problem uses flat error probabilities. We separately control the error in that replacement.
+\newpage
+
+\subsection{An exact correction for two correlated proposals}
+Generate the two full-word proposals of Section~\ref{sec:bitprotocol}. Let $P$ act on functions of the first count by taking the conditional mean at the second count, under the tilted observations. It is reversible for $\pi$ by exchangeability. Given a first mask, the second mask has independent entries with retention probabilities
+\[
+    d_0=\delta_r\ \text{on its flags},\qquad
+    a=\tv(1-d_0)/(1-\tv)\ \text{elsewhere}.
+\]
+Thus $P$ is the count transition of independent updates each copying the old indicator with probability $\sigma=d_0-a$ and otherwise refreshing from $\operatorname{Bernoulli}(\tv)$. In particular
+\begin{equation}
+ \operatorname{osc}(P^j v_0)
+   \le\min(1,n\sigma^j)\operatorname{osc}(v_0).
+ \label{eq:mix}
+\end{equation}
+Couple by identical refreshes, and bound the chance any site has never refreshed. Oscillation denotes maximum minus minimum.
+
+Write the desired allocation as $\pi_g x_g^*$ where $\sum\pi_g x_g^*=1$. If
+\begin{equation}
+             v_0=\sum_{j=0}^\infty P^j(x^*-1),\qquad
+                     \operatorname{osc}(v_0)\le1,
+ \label{eq:correction}
+\end{equation}
+then replace $m(\phi_{G_i})$ in \eqref{eq:coin} by $v_0(G_i)$. The selected count has density $1+v_0-Pv_0=x^*$ relative to $\pi$. The series converges since the terms are centered and \eqref{eq:mix} is summable. This argument also gives a general criterion for correcting a choice between two proposals. Treating the proposed records as unconditionally independent would omit the $Pv_0$ term.
+\newpage
+
+\subsection{Bounding the oscillation for every starting count}
+At a common price $\lambda=\beta^{-y}/(1-\beta)$ the optimizing ratios in the finite auxiliary problem are
+\[
+             x^*_g=M^{\phi_g-\ceil{y+\phi_g}}
+\]
+with any intermediate value between the two limits at a switch. Choose $y$ so the mean is one, splitting ties if necessary. This is possible since the mean decreases from infinity to zero with increasing $y$, constant between jumps. The support proof is \eqref{eq:contact}. Up to a constant scale $c_0$ the profile is a translate of
+\[
+   F_s(v_0)=\frac{s\,e^{s\{v_0\}}}{e^s-1},\quad s=\ell ,
+\]
+including possible intermediate values at the jump. Its continuous mean is one, and its oscillation is $\ell$.
+
+To bound $P x^*$, each site in the second mask can be generated by using a fair random indicator with probability $2a$, then using a suitable Bernoulli law otherwise. Indeed both success probabilities are in $[a,1-a]$. Independent choices give a number of fair indicators of mean $36288.91188\ldots$. Except with probability below $10^{-45}$ at least $33000$ are available, by the binomial lower-tail bound $\exp(-(m-k)^2/(2m))$ at mean $m$ and count $k$. Reserve that many and condition on everything else. The remaining phase is a translate of $-\omega_r J$, $J\sim\Bin(33000,1/2)$.
+
+For all translates the expectation of $F_\ell$ is between $.99918996$ and $1.00081057$, including the preceding exception. For $F_{-\theta\ell}$ the corresponding bounds are $.99960191$ and $1.00039821$. To verify this, keep $|J-16500|\le1400$, whose discarded mass is below $10^{-45}$ by $2e^{-2(1400)^2/33000}$. Sort the 2801 residues by phase. The sum is monotone in the shift between successive jumps. Evaluate both sides of each jump by a partial sum of the weights, multiplying the wrapped terms by $e^s$. Add the omitted contribution using $F_s<2$.
+\newpage
+
+With $l_0,u_0$ the respective lower and upper bounds for the first expectation, averaging $P x^*$ gives $c_0\le1/l_0$. From \eqref{eq:mix}, applying it after the first transition,
+\[
+ \operatorname{osc}(v_0)
+  \le\frac1{l_0}\left[\ell+
+             (u_0-l_0)\left(370+\frac{n\sigma^{370}}{1-\sigma}\right)\right]
+  <.983 .
+\]
+This proves \eqref{eq:correction} is feasible. A direct choice using the translated $F_\ell$ with phase mean one instead gives the ratio $1+m-Pm$, within $.000811$ of the knot $m$ of \eqref{eq:coin}. For its common price $\lambda_*=\beta^{-\log_M a_*}/(1-\beta)$, the slope on either adjacent piece differs from $\lambda_*$ by at most $\lambda_*(1/\beta-1)$. The error is smaller than the distance to the next knot, bounded below by $\ell/M$. The supporting line for $m$ therefore bounds the loss in the finite auxiliary optimum by
+\[
+              \lambda_*(1/\beta-1)\max\{1-l_0,u_0-1\}.
+\]
+Both actual and optimal allocations have total one, so the linear terms at the common price cancel.
+
+\blocktitle{Local converse}
+Again freeze the hypothetical signs and all coins for a protocol without communication. Replies changing at least 5000 native signs have $w<10^{-45}$. If more than 10000 sites could change a native sign, the chance that fewer than 5000 such changes actually occur is at most $(4\hatu)^{5000}<10^{-45}$. Use the union bound on 5000 flags among the first 10000 exceptional positions. In this case one may bound the \emph{entire} contribution of that environment directly by using the moment bound $(\eta+(1-\eta)\hatu)^{10000}<10^{-45}$.
+\newpage
+
+Otherwise expose the flags on exceptional sites. The remaining count is a binomial plus a shift of at most 10000. At mean below $100000$ the chance of reaching $164371$ including this shift is below $10^{-45}$ by the binomial upper-tail bound $\exp(-(k-m)^2/(2k))$ for $k>m$. At larger means reserve $33000$ fair indicators as above, now with mean at least $200000$ available. Thus on the central band the expectation of the nonnegative source price $s_0(\phi)=F_{-\theta\ell}(\phi)/(\theta\ell)$ is at most $1.00039821/(\theta\ell)$ with the slightly sharper endpoint in the calculation. Restricting to the central band cannot raise the full expectation.
+
+\subsection{Returning to actual error counts}
+Use the tilted bands
+\[
+     184668\le f\le198088,\qquad 164371\le g\le177791.
+\]
+Their missing tilted masses are individually below $\epsilon=10^{-45}$ by binomial tail estimates. In an upper bound on the scaled overlap, dropping these tails and the high-penalty routes costs at most
+\[
+           \sqrt n\left[(2\epsilon)^{1-t}+\epsilon^t\right]
+                        <5\cdot10^{-13}
+\]
+by \eqref{eq:exact} and H\"older on all cells. Exceptional environments in the local argument can equivalently be included via the nonnegative price with negligible mass.
+
+On the retained counts the tilted probabilities of any error total times $\sqrt n$ are at most $.966753332251$. For the input law use the mode of the copied-sign binomial with at least $n-198088-5000$ trials. Convolution cannot raise its maximum. For the target use its binomial mode. For constructions keeping every native sign, on $|e-m_g|\le300$ both scaled probabilities are at least $.966753328001$. Indeed the number of wrong guesses is between zero and $f-g$. Check the endpoints of the resulting interval of native error indices by unimodality and evaluate the target analogously. These statements use $c_1,c_3$ at the finite rate.
+\newpage
+
+Outside the width 300 band the loss in the flat lower estimate is bounded by
+\[
+          \frac{\beta^{300}}{1-\beta}+
+                  \frac{\rho^{-300}}{1-\rho^{-1}}<10^{-21}.
+\]
+Removing the input and output tails in that estimate costs at most $30(\epsilon^t+\epsilon^{1-t})<10^{-18}$ by the geometric-series bound of Lemma~\ref{lem:phase} with the finite bases.
+
+\blocktitle{The last allocation}
+On the 13421 retained output counts maximize with unit available mass. This is an upper bound after discarding other outputs. It is a lower bound on the full auxiliary optimum before charging tails in the constructed rule. For details take
+\[
+ K=\sum_{g\ \mathrm{central}}\pi_g M^{\phi_g},\qquad
+ j=\floor{\log_M K}.
+\]
+Start at allocations $\pi_g M^{\phi_g-j-1}$, and raise them to $\pi_g M^{\phi_g-j}$ in order of increasing phase until exhausting the unit supply. The slopes decrease in this order, and all preceding slopes at all counts are larger. This proves optimality, including the partially served count. For the local upper bound use instead the single line $s_0 x+t_0\pi_g$, summing the second term over the same outputs and using the source price estimate above. For independent retention use $x=\pi$.
+
+Combining the bounds yields, in units of $W_n$, a gap below $4.628\cdot10^{-8}$ between the arbitrary upper and corrected lower bounds, and a gap above $.01242$ between the corrected lower and local upper bounds. Using unrounded bounds gives a missed fraction below $.000003726$. This proves Proposition~\ref{pr:finite}. The denominator in the gain fraction is the optimal joint overlap minus the optimal no-message overlap. Simply using independent retention in place of that last optimum would not suffice for this comparison.
+\newpage
+
+\section{Calculation details and checks}\label{sec:checks}
+In the normal window, half the limiting gain occurs strictly between $h=2.77160053010$ and $h=2.77160053011$. For comparison, at one standard deviation the gain is still over $99\%$ of the full gain. The following shares are rounded.
+\[
+\begin{array}{rrr}
+\toprule
+ h&\text{Normalized overlap}&\text{Share recovered}\\
+\midrule
+ .5&10.533991923&.999997688\\
+ 1&10.533890245&.993124805\\
+ 1.5&10.532942746&.929078622\\
+ 2&10.530817323&.785410747\\
+ 2.5&10.528084894&.600712384\\
+ 3&10.525417838&.420432867\\
+ 4&10.521616429&.163476794\\
+\bottomrule
+\end{array}
+\]
+\blocktitle{A check independent of the root finder}
+For a trial price $p_0$ let $a=\int lZ\dd\nrm$ and $b_1=\int l^\chi J\dd\nrm$. The answer divided by $C_0$ lies between
+\[
+                b_1/\max(1,a)\quad\text{and}\quad
+                              b_1+p_0(1-a).
+\]
+For the lower bound scale down an overweight profile, or add a uniform-phase component to an underweight one. Both keep the phase-changing demand at most $b$. Use concavity for the scaling. The upper bound is the same supporting-line argument as in Section~\ref{sec:window}, using $\int(l+D(T))\dd\nrm=a$.
+
+For $f=lZ$ or $l^\chi J$, integrate in the cutoff variable using
+\[
+ \E f(T)=f(1)-\int_0^1 f'(t)\Phi\big(\log(D(t))/h+h/2\big)\dd t .
+\]
+This uses $D(t)>0$ for $t>0$ and the possible atom at one. Use $t=e^{-x}$ for $0\le x\le24$. The omitted integral is bounded by $100e^{-24}$ times the displayed normal probability at $e^{-24}$.
+\newpage
+
+For the tail estimate use $|l'/l|\le\ell$, $l<2$, $Z<2$, $Z'<1$, $J<22$, $J'=sZ'<7$ at $5\le p_0\le6$. For stable integration evaluate $Z(t)-1$ as $\ell t^2\,{}_1F_1(1,3,\ell t)/2$, directly by the exponential power series. The two bracketing shares for half recovery are greater than $.5000000000018$ and less than $.4999999999984$, respectively. The enclosures use directed ball arithmetic, including branch checks on the logarithms in complex quadrature.
+
+\blocktitle{A different numerical comparison}
+A numerical linear program discretizes $Z_g$ and the circle at $h=1,2,3$. It pays each cell according to the minimum of the lines \eqref{eq:lines}. Split mass into a uniform portion per interval and a nonnegative remainder per phase. Constrain every upper tail of the remainder by the corresponding upper tail of a normal with mean $-h$. This permits moving deliberate phase bias down in count. Only total mass constrains the uniform part. The program uses no threshold ansatz. At the returned allocations we re-evaluate every minimum over the full integer set. With 82 count intervals and 128 phases, the respective absolute differences from the continuous shares are below $.000052,.000401,.000689$. Grid errors need not decrease at every refinement. These comparisons are diagnostics.
+
+\blocktitle{Other checks}
+The two-site test enumerates 729 products of deterministic local maps and compares with all replies conditional on each full input at 33 rational rates. The proposed kernels are evaluated at seven budgets per rate on all four true words. For the threshold lotteries, condition on the threshold $c_0$ and take a test point $y$. The selected CDF is $y^j$ for $c_0\le y$ and $c_0 y^{j-1}$ otherwise. Summing the positive threshold series through degree 38, including endpoint atoms, gives agreement with the desired overall CDF within $10^{-60}$ at 513 points for each lottery.
+
+For the sequential boundary the recursion can be evaluated directly by
+\[
+ w_0(L)=\sum_{j=0}^{\floor{L/c}}\frac{(-1)^j}{j!}
+   e^{(L-jc)/d}\left(\frac{L-jc}{d}\right)^j
+\]
+for $L\ge0$, with constant factor one when $j=0$. Differentiate on successive intervals to verify the identity. Use $I(L)=w_0(L)-1+I(L-c)$.
+\newpage
+
+\section{Relation to earlier work and limits}
+\blocktitle{Simulation and shared randomness}
+The objective is a constrained form of comparison of statistical experiments \cite{lecam}. Harsha, Jain, McAllester and Radhakrishnan \cite{hjmr} study exact remote generation with shared random bits, charging expected communication. Cuff \cite{cuff} studies distributed synthesis of a memoryless channel, varying both description rate and common randomness. Here the coordinator must pay to inspect a noisy record and cannot see the truth. Each responder already has its local symbol. We ask about the probability mass of agreement with a target experiment, in a regime in which the TV error itself tends to one.
+
+Without a message our problem is close to non-interactive simulation, in which separate parties process correlated observations to approximate a joint law \cite{nis}. The survey \cite{survey} covers related tasks. Shared randomness has also been used to simulate broadcast channels, with separate messages \cite{broadcast} or a common one \cite{common}. The receivers there have no observations of their own. Choosing one of several independent samples to approximate a target law is studied in \cite{rejection}. Our two proposals are built from the same local observations.
+
+\blocktitle{Known exponential rates}
+Suppose $n$ uses of one channel simulate $n$ uses of another with shared randomness, and the capacity is insufficient. Oufkir, Yao and Berta \cite{interconversion} determine the exact exponential rate at which the overlap decays. For simulation from noiseless messages the rate is in \cite{exponents}. Their protocols may also encode the input before the source channel. Here the word is measured as given. Evaluating their formula for our two instruments gives the following rounded values, in natural logarithms.
+\[
+\begin{array}{lrrrr}
+\toprule
+ r&0&.01&.1&1\\
+\midrule
+ \text{Rate from \cite{interconversion}}&.00287388&.00288211&.00295957&.00486589\\
+ -\log B(r)&.00287388&.00288754&.00301692&.00572843\\
+\bottomrule
+\end{array}
+\]
+At small positive $r$ the numerical difference is about $.00054\,r$. Since $nr\to\infty$ in our limit, a difference of this size separates the two exponential scales by an unbounded factor. This comparison is numerical. We compare exponentials only. The fixed-channel theorem gives no uniform error estimate here as disclosure decreases. Our results concern the coefficient on the scale $W_n$, how much of it one common bit recovers and how much of the record must be inspected.
+
+\blocktitle{Sequential decisions}
+Classical testing for Poisson alternatives includes optimal likelihood exit rules \cite{ps}. The function $w_0/d$ in Section~\ref{sec:screen} is a scale function of a process with downward jumps \cite{scale}. Our proof uses the defining equation to handle the case of a vanishing ordinary probability of activation, including randomization before starting. The role of this testing problem comes from a likelihood tilt of the output overlap. The coordinator receives only the actual record.
+
+\blocktitle{Continuity with earlier calculations}
+The one-round finite problem and its decision rewards are treated in \cite{paired}. Here a single record is available throughout. The sender pays to inspect it for a message that coordinates the replies.
+
+At full access, attaining the unrestricted price can require three messages at five sites \cite{finite}. At fixed length, matching the first $d$ powers of a small disclosure rate can require an alphabet growing with $d$ \cite{precision}. Theorem~\ref{th:main} compares the leading coefficient of the overlap as $nu\to\infty$ and $r\to0$ together.
+
+\blocktitle{Limits}
+All long-word coefficients here use the specified accuracies and independent disclosure. The ratio of the gain to the entire overlap is small. Different objectives, including a fixed tolerance in TV or a charge for the local computation, may value coordination very differently. We have not determined the entire profile for a fixed finite alphabet at suboptimal costs, or a rate of alphabet growth to achieve a specified vanishing deficit. The finite bound for a corrected choice does not assert exact finite equality with the best joint rule. We make no priority claim.
+
+\section*{A note on process}
+\phantomsection\label{sec:process}\addcontentsline{toc}{section}{A note on process}
+{\small
+\noindent Learned Response Labs is a research collaboration between the author and AI systems.
+The proofs, text, software and other artifacts of this program were primarily generated by AI coding harnesses (OpenAI Codex and Anthropic Claude Code) operating adversarially: results were reviewed in multi-model audits, each system checking work produced by the other. The author designed and directed the research program.
+
+The calculations include exact two-site comparisons, interval bounds on the constants and quadrature, and a finite-word estimate. The discretized linear programs provide a separate numerical comparison. The large-word claims require the limiting arguments in the text.
+
+The decision to circulate this paper, and the judgment that the process behind it makes the results worth a referee's time, are the author's. The results are offered as proof candidates pending external review.
+
+\smallskip
+\noindent\copyright\ 2026 Adam Guetz. Text and figures are licensed under
+\href{https://creativecommons.org/licenses/by/4.0/}{CC BY 4.0} and original software under
+\href{https://www.apache.org/licenses/LICENSE-2.0}{Apache 2.0}.\par}
+
+\begin{thebibliography}{99}
+\small\setlength{\itemsep}{.25em}
+\bibitem{lecam} L. Le Cam (1964).
+\href{https://doi.org/10.1214/aoms/1177700372}{Sufficiency and approximate sufficiency}.
+\emph{Annals of Mathematical Statistics} 35, 1419--1455.
+\bibitem{hjmr} P. Harsha, R. Jain, D. McAllester and J. Radhakrishnan (2007).
+\href{https://home.ttic.edu/~dmcallester/communication.pdf}{The communication complexity of correlation}. Manuscript dated March 4.
+\bibitem{cuff} P. Cuff (2012).
+\href{https://arxiv.org/abs/1208.4415}{Distributed channel synthesis}. arXiv:1208.4415.
+\bibitem{nis} S. Kamath and V. Anantharam (2015).
+\href{https://arxiv.org/abs/1505.00769}{On non-interactive simulation of joint distributions}. arXiv:1505.00769.
+\bibitem{survey} M. Sudan, H. Tyagi and S. Watanabe (2019).
+\href{https://arxiv.org/abs/1904.09563}{Communication for generating correlation: A unifying survey}. arXiv:1904.09563.
+\bibitem{broadcast} M. X. Cao, N. Ramakrishnan, M. Berta and M. Tomamichel (2022).
+\href{https://arxiv.org/abs/2212.11666}{Channel simulation: Finite blocklengths and broadcast channels}. arXiv:2212.11666.
+\bibitem{common} M. A. Managoli and V. M. Prabhakaran (2024).
+\href{https://arxiv.org/abs/2405.05211}{Broadcast channel synthesis from shared randomness}. arXiv:2405.05211.
+\bibitem{rejection} A. Block and Y. Polyanskiy (2023).
+\href{https://arxiv.org/abs/2302.04658}{The sample complexity of approximate rejection sampling with applications to smoothed online learning}. arXiv:2302.04658.
+\bibitem{interconversion} A. Oufkir, Y. Yao and M. Berta (2025).
+\href{https://arxiv.org/abs/2509.15200}{Strong converse exponent of channel interconversion}. arXiv:2509.15200.
+\bibitem{exponents} A. Oufkir, M. X. Cao, H.-C. Cheng and M. Berta (2024).
+\href{https://arxiv.org/abs/2410.07051}{Exponents for shared randomness-assisted channel simulation}. arXiv:2410.07051.
+\bibitem{ps} G. Peskir and A. N. Shiryaev (2000).
+\href{https://doi.org/10.1214/aos/1015952000}{Sequential testing problems for Poisson processes}.
+\emph{Annals of Statistics} 28, 837--859.
+\bibitem{scale} A. Kuznetsov, A. E. Kyprianou and V. Rivero (2011).
+\href{https://arxiv.org/abs/1104.1280}{The theory of scale functions for spectrally negative L\'evy processes}. arXiv:1104.1280.
+\bibitem{gs} E. W. Weisstein.
+\href{https://mathworld.wolfram.com/GelfondsTheorem.html}{Gelfond's theorem}.
+\emph{MathWorld}. Statement and historical references.
+\bibitem{paired} A. Guetz. \emph{Exact Deficiency of Repeated Binary Experiments with Partial Tie Disclosure}.
+\href{https://doi.org/10.5281/zenodo.25558174}{doi:10.5281/zenodo.25558174} (2026). Finite count programs and reward thresholds.
+\bibitem{finite} A. Guetz. \emph{One bit, five sites and the value of adaptive inspection}. \href{https://doi.org/10.5281/zenodo.25558177}{doi:10.5281/zenodo.25558177} (2026).
+\bibitem{precision} A. Guetz. \emph{How many messages preserve a rare signal?} \href{https://doi.org/10.5281/zenodo.25558184}{doi:10.5281/zenodo.25558184} (2026).
+\end{thebibliography}
+
+\end{document}

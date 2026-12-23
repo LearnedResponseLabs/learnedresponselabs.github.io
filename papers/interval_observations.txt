@@ -1,0 +1,812 @@
+% Interval Observations, Alcoved Polytopes, and Reconstruction from Marginals
+% Adam Guetz, https://doi.org/10.5281/zenodo.25271120
+% The LaTeX source of the posted version in one file. The PDF is the version to cite: https://learnedresponselabs.github.io/sources/papers/interval_observations/interval_observations.pdf
+% Status: proof candidate, external mathematical review pending.
+% Notes such as "% Theorem 1.1, PDF page 2" were added by matching this text with the PDF, so they can be cited.
+
+\documentclass[11pt]{article}
+\usepackage[letterpaper,margin=1.03in,vmargin=.94in,headheight=15pt]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amsthm,amssymb,booktabs,microtype,tikz,fancyhdr}
+\definecolor{ink}{HTML}{123552}
+\definecolor{sea}{HTML}{006C68}
+\usepackage[colorlinks,linkcolor=sea,citecolor=sea,urlcolor=sea,pdfauthor={Adam Guetz},pdftitle={Interval Observations, Alcoved Polytopes, and Reconstruction from Marginals}]{hyperref}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\color{ink}Interval observations and reconstruction}
+\fancyhead[R]{\small\color{sea}Preprint \enspace$\cdot$\enspace December 2026}
+\fancyfoot[C]{\thepage}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\F}{\mathcal F}
+\newcommand{\R}{\mathbb R}
+\newcommand{\ind}{\mathbf 1}
+\newcommand{\vol}{\operatorname{vol}}
+\newcommand{\conv}{\operatorname{conv}}
+\newcommand{\od}{\operatorname{odds}}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\E}{\mathbb E}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\card}[1]{\lvert #1\rvert}
+\setlength{\emergencystretch}{1.5em}
+\raggedbottom
+\linespread{.975}
+\AtBeginDocument{\setlength{\abovedisplayskip}{7pt}\setlength{\belowdisplayskip}{7pt}}
+\title{Interval Observations, Alcoved Polytopes,\\[4pt] and Reconstruction from Marginals}
+\author{Adam Guetz\thanks{Learned Response Labs. ORCID \href{https://orcid.org/0000-0003-0105-4628}{0000-0003-0105-4628}.
+\href{mailto:learnedresponselabs@gmail.com}{\texttt{learnedresponselabs@gmail.com}}.
+See \hyperref[process]{A note on process} for authorship and review status.}}
+\date{December 15, 2026}
+\makeatletter
+\renewcommand{\@maketitle}{
+\begin{center}
+{\LARGE\bfseries\color{ink}\@title\par}
+\medskip
+{\large\@author\par}
+{\small\@date\par}
+\end{center}}
+\makeatother
+\begin{document}
+\maketitle
+\thispagestyle{fancy}
+\begin{abstract}
+Can one recover a family of binary worlds from a single weighted average of its members?
+For forbidden sites and required interval hits in a known order, the answer is yes.
+Given positive product odds, a queue recovers the constraints from one-site marginals
+in linear arithmetic time, without knowing the conditioning probability.
+Exact distance observations on a line generate a subclass with
+$\binom{2n+1}{n}$ nonempty supports on $n$ optional sites. Balanced walks encode these
+supports, and their convex hulls are alcoved polytopes.
+For $n\ge2$ the unique closest uniform vertex barycenters belong to the cube
+and the cube without its zero vertex. Their infinity distance is $1/[2(2^n-1)]$.
+For known product odds and bounded changes to those odds, we determine the
+sharp worst-case error threshold and characterize equality. Throughout the
+recoverable regime, a linear number of scalar marginal readings suffices.
+\end{abstract}
+
+\section{Interval observations and the inverse question}
+Place optional sites at $1,\ldots,n$ and permanently occupied sites at $0,n+1$.
+A world $x\in\{0,1\}^n$ records the occupied optional sites. Write
+$T(x)=\{0,n+1\}\cup\{i:x_i=1\}$. An observation at an integer interval
+$J=[a,b]\subseteq[1,n]$ returns
+\[
+ d_J(x)=\min_{i\in T(x)}\max\{a-i,0,i-b\}.
+\]
+A history is a finite list of intervals and answers. Its \emph{support} $S$ is the set of worlds giving every listed answer. We consider only nonempty supports, including the whole cube from the empty history. Two histories are equivalent if they give the same support. A support is \emph{reachable} if some history gives it. We condition on exactly these answers, with no extra weighting from the choice of queries.
+
+Fix known finite odds $w_i>0$ of independent occupation before conditioning. The observed vector is
+\begin{equation}\label{mean}
+ Z_S(w)=\sum_{x\in S}\prod_i w_i^{x_i},
+ \qquad p_i=\frac{\sum_{x\in S}x_i\prod_j w_j^{x_j}}{Z_S(w)}.
+\end{equation}
+Every binary point of $S$ is a vertex of $P(S)=\conv S$. Indeed a convex combination attaining a binary value in one coordinate forces that value in every contributing point. Thus $p$ is a weighted vertex barycenter. Can it determine the polytope when even the number of vertices is unknown?
+
+\begin{theorem}[Reconstruction] % Theorem 1.1, PDF page 1
+\label{main}
+Let $S$ be any nonempty family defined by forbidden sites and required hits on intervals of the remaining ordered sites. Given the order, $w$ and the exact vector $p$ in \eqref{mean}, one can recover $S$ as a list of forbidden sites and minimal required intervals with surviving endpoints using $O(n)$ arithmetic operations, comparisons and memory cells. Neither $Z_S(w)$ nor reachability by distance observations is required. In particular $p$ determines $P(S)$.
+\end{theorem}
+
+The output describes a possibly exponential set. Section~\ref{inverse} proves the result by tracing which occupied sites may follow each other. Sections~\ref{class}--\ref{geo} describe the objects recovered. Section~\ref{stable} uses these prefix weights to test whether an interval can be empty, even when only noisy one-site marginals are available.
+
+Several ingredients are known. The staircase that the queue recovers, the recovery of an interval antichain from it, and the local Dyck encoding are due to Boldi and Vigna \cite{antichains,stair}. The forward prefix recurrence is Lin's terminal-reliability recurrence \cite{lin}, and the volume computation follows the alcove method of Lam and Postnikov \cite{lp}. What the sections below add is the inverse step from normalized one-site marginals to the unknown staircase, and the stability analysis of Section~\ref{stable}. The comparisons are with the specific sources cited; no claim of priority is made.
+
+\paragraph{Relation to reconstruction from moments.}
+Chow parameters include the degree-zero and degree-one Fourier coefficients of a Boolean function. Chow established uniqueness for threshold functions \cite{chow}. De et al.\ study approximate reconstruction \cite{approx}. With unit odds, \eqref{mean} supplies normalized first moments of the indicator of $S$, omitting its mass. Our supports can also lie outside the halfspace class. For the clauses $[1,2],[3,4]$, the accepted vectors $1010,0101$ have the same midpoint as the rejected vectors $1100,0011$, precluding strict separation. Other models use sampled satisfying assignments \cite{sat} or joint path visits \cite{paths}. Here only individual visit probabilities are given.
+
+In the language of graphical models, complementing the survivor bits gives
+a random independent set of the clause hypergraph with activities $1/w_i$.
+Bresler, Gamarnik and Shah learn an unknown graph from joint independent-set
+samples \cite[Section 2]{hard}. Their inverse mean problem \cite[Section 2]{back}
+instead fixes the graph and seeks its parameters. Here the activities are known
+and the interval hyperedges are unknown.
+
+The site order is essential. Replace the two clauses above by hits on $\{1,3\}$ and $\{2,4\}$, consecutive pairs in the order $1,3,2,4$. Each family has nine worlds, six containing each site. Thus even the full Chow parameters agree, although $1100$ belongs only to the second family.
+
+\paragraph{A running example.}
+On three sites require hits in $[1,2]$ and $[2,3]$. The five worlds are
+$010,011,101,110,111$. With unit odds the mean is $(3,4,3)/5$.
+The ordinary volume centroid is $(5/8,3/4,5/8)$. The distinction matters even for this small pyramid.
+\begin{figure}[ht]
+\centering
+[drawing: see the PDF]
+\caption{The base $x_2=1$ is a square and the apex is $101$. The right panel is the symmetry section $x_1=x_3$. At height $x_2=y$ the full horizontal slice has area $y^2$.}
+\end{figure}
+
+\section{Classification by forbidden sites and hits}\label{class}
+For an answer zero require at least one occupied site in the queried interval. For an answer $r>0$, all sites in $[a-r+1,b+r-1]$ are absent and $[a-r,b+r]$ must contain a hit. Only the two ends can provide it. An answer larger than $\min(a,n+1-b)$ is impossible. A hit containing a permanent site is automatic.
+
+Collect the forbidden sites in $Z$. Call all other sites, including the permanent sites, \emph{survivors}. Trim each remaining hit interval to its first and last surviving sites. Discard duplicate intervals and those properly containing another. An empty trimmed clause would contradict consistency. Write $\mathcal H$ for this antichain. The same reduction applies to any family in Theorem~\ref{main}.
+
+\begin{lemma}[Entailment] % Lemma 2.1, PDF page 3
+\label{entail}
+For any family in Theorem~\ref{main}, take physical intervals in $[0,n+1]$. The forbidden sites are exactly the optional sites absent in every world. A physical interval must contain an occupied site if and only if it contains a member of $\mathcal H$ or a permanent site. Both $Z$ and $\mathcal H$ are uniquely determined by $S$.
+\end{lemma}
+\begin{proof}
+Occupying all survivors satisfies every clause. For an interval containing no clause and no permanent site, occupy all survivors outside it. Every clause still has a surviving endpoint outside the interval. This establishes the criterion and identifies $\mathcal H$ as the minimal forced hits on optional sites.
+\end{proof}
+
+\begin{theorem}[Gap rule] % Theorem 2.2, PDF page 3
+\label{gap}
+Let $Z$ be a set of forbidden sites and $\mathcal H$ an antichain of nonempty optional intervals whose endpoints survive. They describe a reachable support exactly when for each consecutive pair of survivors $i<j$ with $j>i+1$, the interval $[i,j]$ contains a permanent site or a clause.
+\end{theorem}
+\begin{proof}
+Each excluded site in the gap was excluded by a positive reading. The excluded run of that reading lies entirely in the gap. Its two shell sites therefore lie in $[i,j]$, and one of them must be occupied. Apply Lemma~\ref{entail}.
+
+Conversely prescribe a zero reading on every clause and distance one on each $[i+1,j-1]$ in the statement. Each latter reading excludes exactly that run and asks for a hit at one of its two neighbors. The hypothesis already entails this hit after all runs are excluded. Thus the prescribed answers cut out precisely the given support.
+\end{proof}
+
+A singleton clause forces presence. Every other survivor can be omitted from the all-survivors world, so its value is unresolved. For instance, if only the middle of three sites is absent and its neighbors are unresolved, the clause $[1,3]$ is mandatory. Merely deleting the middle site from a free cube would miss this constraint.
+
+\section{Status fibers and balanced walks}\label{walk}
+Record the individual statuses as a word $s\in\{0,1,?\}^n$, with $?$ denoting an unresolved site. Let $m_0,\ldots,m_k$ be the lengths of the runs of question marks between its $k$ fixed sites, including empty runs at either end or between consecutive facts. Write $C_m=\binom{2m}{m}/(m+1)$.
+
+\begin{theorem} % Theorem 3.1, PDF page 3
+\label{fib}
+Every status word occurs, with exactly $\prod_{i=0}^k C_{m_i}$ reachable supports. Ordered by inclusion of world sets, its fiber is a product of distributive lattices. The total number of reachable supports is $\binom{2n+1}{n}$.
+\end{theorem}
+\begin{proof}
+Singleton hits are fixed. A maximal run of zeros with two unresolved neighbors forces their pair as a clause on survivors by Theorem~\ref{gap}. No other minimal hit can cross that gap, since it would contain the pair. No nonsingleton minimal hit contains a forced presence. Thus all free choices are antichains of nonsingleton intervals inside the individual unresolved runs. Conversely any such choices together with the fixed hits satisfy the gap rule and preserve all statuses.
+
+Within a run the intervals containing a required hit form an upward closed set under containment. The minimal elements recover the chosen antichain. By Lemma~\ref{entail} the order on supports reverses inclusion of these sets. Union and intersection make each factor distributive. For a run of length $m$, shortening $[a,b]$ to $[a,b-1]$ identifies the underlying poset with intervals on $m-1$ positions. Empty runs give trivial factors.
+
+For $m\ge1$ the run factor is the Clarke--Cormack--Burkowski lattice studied by Boldi and Vigna
+\cite{antichains}, with the empty-interval top removed and the order reversed.
+We give their local Dyck encoding \cite[Theorems 3--4]{stair} in valley coordinates. In an antichain, list the starts $a_i$ and ends $b_i$ of the original intervals in increasing order. Both lists increase strictly. Use $(a_i,b_i-1)$ as the valleys of a north-east lattice path from $(0,0)$ to $(m,m)$ above or on the diagonal. A valley is an east step followed by a north step. Strict increase and $1\le a_i\le b_i-1\le m-1$ uniquely prescribe nonempty runs on or above the diagonal. Conversely the valleys of any such path give the antichain. Reflection counts these paths by $\binom{2m}{m}-\binom{2m}{m-1}=C_m$.
+
+Read north and east as $+1$ and $-1$. Wrap each run path with an initial $+1$ and final $-1$, obtaining a positive excursion of length $2m+2$. Concatenate excursions, starting above zero. At each fixed site switch sides for a one and stay on the same side for a zero, reflecting the next excursion when necessary. This is a balanced walk of length $2n+2$. A return at time $2i$ records a fixed site $i$, and the signs on either side distinguish its value. Cutting at every return, reflecting negative excursions and removing their outer steps inverts the construction. The first step is positive, leaving $n$ positive steps to place among $2n+1$ positions.
+\end{proof}
+
+The factorization counts choices of relations. Even with independent prior bits, the mandatory bridge in $\,?0?\,$ couples the two unresolved sites after conditioning. At seven sites there are $C_7=429$ distinct supports with no individual fact established.
+
+\section{The geometry of interval hits}\label{geo}
+Delete the fixed coordinates and renumber the $d$ unresolved sites in order. Remove singleton hits. No remaining clause contains a forced presence, since it would contain a singleton clause. Both surviving endpoints are therefore unresolved. Deletion preserves their strict orders and hence the antichain. Retain the physical index map to restore the deleted coordinates. Let $\F$ be the antichain so obtained and put
+\[
+ P_{\F}=\{x\in[0,1]^d:\ x(I):=\textstyle\sum_{i\in I}x_i\ge1
+                 \text{ for all } I\in\F\}.
+\]
+Each $I$ has length at least two. In dimension zero take the unique point to have normalized volume one. Conversely any such antichain occurs with no fixed coordinates, by asking for zero distance on its intervals. With specified fixed sites the bridge conditions of Theorem~\ref{gap} still apply.
+
+\subsection{Alcoves and cyclic orders}
+The following is a lower-bound specialization of the type-A alcove construction \cite{lp}. Ayyer, Josuat-Verg\`es and Ramassamy \cite[Theorem 2.3]{ajr} count circular extensions for upper bounds on consecutive sums. In the present direction each required interval excludes a pattern. Cyclic orders are taken up to rotation with orientation retained. A pattern on some labels is read after deleting the other labels.
+
+\begin{theorem} % Theorem 4.1, PDF page 4
+\label{vol}
+The polytope $P_{\F}$ is the convex hull of precisely the reduced compatible binary vectors. It admits a unimodular triangulation, and
+\[
+ d!\vol(P_{\F})=
+ \#\{\text{cyclic orders of }0,\ldots,d\text{ avoiding }
+ (a-1,a,\ldots,b)\text{ for every }[a,b]\in\F\}.
+\]
+\end{theorem}
+\begin{proof}
+Write $s_0=0$, $s_j=\sum_{i=1}^j x_i$, and $u_j=\{s_j\}$.
+The cumulative change of coordinates is unimodular. The walls $s_j-s_i\in\Z$ include the bounding hyperplanes of the cube and the clauses. In the open cube off these walls all fractional parts are distinct. Starting at $u_0=0$, their increasing order determines a cyclic order. Conversely, on each strict ordering simplex of $u_1,\ldots,u_d$ in the unit cube, recover
+\[
+ x_j=u_j-u_{j-1}+\ind_{\{u_j<u_{j-1}\}}.
+\]
+Each simplex thus maps by an integral affine map with determinant one to an open alcove. Its closure has integral vertices and normalized volume one.
+
+Each $x_j$ is the positive circular increment from $u_{j-1}$ to $u_j$. Starting at $u_{a-1}$, the accumulated increments through $u_b$ total less than one exactly when the labels $a-1,a,\ldots,b$ occur in this order on a single circuit. Equality lies on a wall. Thus we retain precisely the stated alcoves. Since the point with every coordinate $3/4$ satisfies every inequality strictly, the polytope is full dimensional for $d>0$. The retained closures cover it, including boundary points, and meet face to face by the common hyperplane arrangement. Their vertices are integral in the cube. Every compatible binary vector is extreme by the argument preceding Theorem~\ref{main}.
+\end{proof}
+
+\begin{proposition}[Facets] % Proposition 4.2, PDF page 5
+\label{facets}
+For $d>0$ the facets are exactly the clause equalities $x(I)=1$, all upper bounds $x_i=1$, and the lower bounds $x_i=0$ for which $i$ belongs to no two-site clause.
+\end{proposition}
+\begin{proof}
+On a clause $I$ set each entry to $1/|I|$. Set all outside coordinates to $1-\eta$ with $0<\eta<1/(2|I|)$. Every other clause has an outside site. If it has only one such site, it has an inside site as well. Hence every other inequality is strict. For an upper bound set all remaining entries to $3/4$. This also works for a lower bound unless a two-site clause contains $i$. In that case $x_i+x_j\ge1$ and $x_j\le1$ imply $x_i\ge0$, and equality forces $x_j=1$ as well. This face has codimension at least two. A full-dimensional intersection of finitely many halfspaces has no further facets.
+\end{proof}
+
+\paragraph{Counting worlds.}
+The lattice count $L(t)=|tP_{\F}\cap\Z^d|$ at $t=1$ gives $|S|$, since each fixed coordinate has a unique restoration.
+For the example, fixing the middle integer coordinate to $j$ leaves $j+1$ choices on either side. Hence $L(t)=\sum_{j=0}^t(j+1)^2$. The normalized volume is two, with cyclic words $0321$ and $0213$ in Theorem~\ref{vol}.
+\par
+The vertex polynomial and the Ehrhart count serve different purposes. Recording the monomial of each point at $t=1$ gives $Z_S$ after restoring the fixed sites. Its logarithmic derivatives give the measurements in \eqref{mean}. Ordinary volume weights each full-dimensional alcove equally regardless of its vertices' weights. For general results on Ehrhart series of alcoved polytopes see \cite{bj}.
+
+\section{Reconstruction from one vertex barycenter}\label{inverse}
+We now prove Theorem~\ref{main}. The proof needs only the interval structure after the absent sites have been removed. In this section retain forced presences as singleton clauses. Positivity makes $p_i=0$ equivalent to absence, and $p_i=1$ equivalent to forced presence. Renumber all survivors, including the sentinels, as $0,1,\ldots,m,m+1$. Carry their odds and marginals with them. Set $w_{m+1}=1$ and $p_0=p_{m+1}=1$.
+
+\subsection{Which jumps are allowed?}
+For $0\le i\le m$ let
+\[
+ F_i=\min\big(\{b:[a,b]\text{ is a minimal clause with }a>i\}
+                     \cup\{m+1\}\big).
+\]
+The occupied sites of a world give an increasing path from $0$ to $m+1$. A jump from $i$ to $j>i$ is legal precisely for $j\le F_i$. A longer jump skips a whole clause, and every missed clause is skipped by some jump. The frontier $F$ is nondecreasing. Because distinct minimal clauses have strictly increasing left and right endpoints, the clauses are exactly
+\begin{equation}\label{rise}
+ [i+1,F_i]\qquad(0\le i<m,\ F_i<F_{i+1}).
+\end{equation}
+Shift each clause to $[a-1,b-1]$. For $i<m$, the staircase $\rho(i)$ of
+Boldi and Vigna \cite[Theorem 3]{stair} is the least shifted right endpoint
+among shifted clauses starting at or after $i$, or $m$ if none exists.
+Thus $F_i=1+\rho(i)$. We seek this staircase from visit probabilities.
+
+Ignoring direction gives a unit interval graph \cite[Proposition 4.1]{sw}.
+The sentinels connect exactly when consecutive occupied sites are adjacent,
+since any edge crossing a gap implies the edge across that gap by monotonicity.
+Lin \cite[Theorem 3]{lin} computes terminal reliability given the graph.
+We observe individual occupancies conditional on connection.
+
+\subsection{Turning probabilities into expiration times}
+Let $A_i$ be the sum of weights of prefixes through $i$ including its odds, and $B_i$ the sum over suffixes starting there excluding its odds. We use $A_0=B_{m+1}=1$ and $Z=B_0$. Every legal prefix at $i$ joins every legal suffix there. Therefore
+\[
+ p_i=A_iB_i/Z,\qquad
+ A_j=w_j\!\!\sum_{i<j\le F_i}\!\! A_i,\qquad
+ B_i=\sum_{i<t\le F_i} w_t B_t .
+\]
+Before conditioning, reaching $j\le m$ from the left sentinel has probability
+$A_j\prod_{k=1}^j(1+w_k)^{-1}$ by summing legal prefixes. Multiply by the
+probability that $j+1,\ldots,F_j$ all fail (zero if they include the right
+sentinel) to obtain Lin's failure increment \cite[Eq.~(3-1)]{lin}.
+Lin reads $F_j$ from the graph. We must infer it from $p$.
+Each site belongs to the all-survivors path, so these masses are positive. Introduce
+\[
+ R_j=\sum_{t=1}^j w_tB_t/Z,\qquad R_0=0,
+ \qquad L_j=\sum_{i<j\le F_i} A_i.
+\]
+The key identities are
+\begin{equation}\label{deadline}
+ \boxed{\quad R_j-R_{j-1}=\frac{p_j}{L_j},
+        \qquad R_{F_i}=R_i+\frac{p_i}{A_i}.\quad}
+\end{equation}
+The first follows from $A_j=w_jL_j$, the second from the suffix recurrence. The strictly increasing sequence $R$ is a clock. At insertion the algorithm knows a site's expiration value on that clock even though its expiration index is unknown.
+
+\begin{proof}[Proof of Theorem~\ref{main}]
+Store triples $(i,A_i,D_i)$ in a first-in, first-out queue, with $D_i=R_i+p_i/A_i$. Initialize it with $(0,1,1)$, live weight $L=1$ and current clock $R=0$.
+For $j=1,\ldots,m+1$ perform the following operations.
+\begin{enumerate}
+\item Compute $A_j=w_j L$ and advance $R$ by $p_j/L$.
+\item Remove all leading triples with $D_i=R$, subtracting their $A_i$ from $L$. If any were removed and $j\le m$, emit $[i+1,j]$ for the last removed index $i$.
+\item If $j\le m$, append $(j,A_j,R+p_j/A_j)$ and add $A_j$ to $L$.
+\end{enumerate}
+Immediately before step 1 the queue contains exactly the predecessors with $i<j\le F_i$, in increasing order. This holds initially. Under the invariant the advance gives $R_j$ by \eqref{deadline}. The deadlines are ordered since $F$ is nondecreasing. Strict increase of the clock shows that the removed indices are exactly those with $F_i=j$. For $j\le m$ the last such index is followed by a strictly larger frontier value, including when its successor is the new index $j$. This proves the emission rule by \eqref{rise}. Step 3 restores the invariant.
+
+Restore physical endpoints using the survivor list. The unique clauses and absent sites specify the whole support by Lemma~\ref{entail}. Each triple enters and leaves once. The algorithm uses exact comparisons and linear arithmetic work, including when $m=0$. Bit costs can grow. At unit odds the free cube has $A_j=2^{j-1}$ for $j\ge1$, while a global hit gives $p_j=2^{n-1}/(2^n-1)$ for optional sites.
+\end{proof}
+
+\begin{center}
+\small
+\begin{tabular}{@{}cccccl@{}}
+\toprule
+$j$ & $p_j$ & $L_j$ & $A_j$ & $R_j$ & Emission\\
+\midrule
+1 & $3/5$ & 1 & 1 & $3/5$ & none\\
+2 & $4/5$ & 2 & 2 & $1$ & $[1,2]$\\
+3 & $3/5$ & 3 & 3 & $6/5$ & $[2,3]$\\
+4 & $1$ & 5 & 5 & $7/5$ & none\\
+\bottomrule
+\end{tabular}\hspace{1em}
+[drawing: see the PDF]
+\end{center}
+In the example each predecessor contributes on $(R_i,D_i]$ from the open circle to the solid dot. At clock $1$ the live rows are $0,1$. Row $0$ expires and emits $[1,2]$ before row $2$ enters. At $7/5$ rows $2,3$ expire together at the sentinel, where $A_4=Z=5$.
+
+To recognize valid inputs require $p\in[0,1]^n$, no overshoot of the first deadline and an empty queue after the sentinel. Each new deadline must be at least the last queued deadline if one remains. If the queue is empty, $D_j=R_j+p_j/A_j>R_j$ exceeds every removed deadline. Thus removal times $F_i$ are nondecreasing with $i<F_i\le m+1$, giving the frontier of \eqref{rise}.
+
+Set $b_i=p_i/A_i$ including $b_{m+1}=1/A_{m+1}$. Each deadline gives $b_i=R_{F_i}-R_i=\sum_{i<j\le F_i}w_j b_j$. Backward induction gives $b_i=b_{m+1}B_i$. Since $b_0=1$, we have $b_{m+1}=1/B_0=1/Z$. Thus the family reproduces $p$. Theorem~\ref{gap} optionally tests reachability.
+
+\section{Stability under bounded fields}\label{stable}
+For unit odds compare the whole cube with the support requiring a hit on $[1,n]$. Removing the empty world changes each marginal by only
+\[
+ \frac{1}{2(2^n-1)}.
+\]
+This is the unique closest pair of uniform vertex barycenters for $n\ge2$.
+The same two supports determine the worst-case precision even when the odds can change.
+
+\subsection{Separation between mean maps}\label{meanmaps}
+A field $\theta$ changes the odds to $w_i e^{\theta_i}$. Put
+\[
+ \Psi_S(\theta)=\log \sum_{x\in S}\Big(\prod_i w_i^{x_i}\Big)e^{\theta\cdot x}.
+\]
+Differentiating the finite sum gives $\nabla\Psi_S=\E_{S,\theta}X$ and $\nabla^2\Psi_S=\operatorname{Cov}_{S,\theta}(X)$. The covariance describes local response for one support. To distinguish two supports define
+\[
+ d_H(S,T)=\max_{\|\theta\|_\infty\le\log H}
+ \|\nabla\Psi_S(\theta)-\nabla\Psi_T(\theta)\|_\infty,\qquad H\ge1.
+\]
+The maximum exists by compactness. The field cap applies separately to each
+measurement. Jiang, Sivak and Thomson \cite{spin} also vary local fields to
+learn a network, using spin samples and Fisher information. Here each query
+returns one or more coordinate means under the selected field with a specified
+absolute tolerance.
+
+Fix $R\ge1$ and common known odds $w\in[1/R,R]^n$. The support stays fixed, the
+fields are set exactly, and each reported coordinate may err by at most $\eps$,
+without independence or averaging guarantees. For either the class of Theorem~\ref{main}
+or its reachable subclass, write
+\[
+ D_n(H,R)=\min_{w\in[1/R,R]^n}\min_{S\ne T}d_H(S,T).
+\]
+The minima exist by continuity and compactness. If two responses differ by at
+most $2\eps$ at every field, their midpoint gives a common transcript even under
+adaptive questioning. Conversely, a menu separating each pair by more than
+$2\eps$ identifies the support by eliminating inconsistent candidates.
+
+\begin{theorem}[Sharp stability and uniqueness] % Theorem 6.1, PDF page 8
+\label{frontier}
+Let $n\ge2$ and $H,R\ge1$. Put
+\[
+ K=H/R,\qquad q=K/(1+K),\qquad s=q^{n-1},\qquad
+ a=\max\{1/K,\sqrt{1-s}\}.
+\]
+For either class,
+\begin{equation}\label{gapformula}
+ D_n(H,R)=G_n(K):=\frac{as}{(1+a)(1+a-s)}.
+\end{equation}
+The only minimizing odds vector has every entry $R$. The unique minimizing
+unordered pair there is the cube and the cube with its zero vertex removed.
+Recovery for every disclosed odds vector and every support is possible exactly when $2\eps<G_n(K)$.
+\end{theorem}
+
+\begin{theorem}[Scalar measurements] % Theorem 6.2, PDF page 8
+\label{linear}
+Under the hypotheses of Theorem~\ref{frontier}, suppose $2\eps<G_n(K)$.
+The following worst-case bounds suffice for exact reconstruction.
+\begin{center}
+\normalfont\begin{tabular}{@{}lrrr@{}}
+\toprule
+ & Field settings & Scalar readings & Arithmetic work\\
+\midrule
+$H\le R$ & $1$ & $n$ & $O(n)$\\
+$H>R$ & $22n+1$ & $25n$ & $O(n^2)$\\
+\bottomrule
+\end{tabular}
+\end{center}
+Any algorithm with a hard cap on scalar readings and worst-case success
+probability greater than $1/2$ needs a cap of at least $n$.
+\end{theorem}
+
+For $n=1$ the free bit has distances $Hw_1/(1+Hw_1)$ and $H/(H+w_1)$
+to the two fixed bits. Their mutual distance is one, so $D_1(H,R)=H/(H+R)$.
+The midpoint and elimination arguments again give the strict recovery criterion.
+
+A setting can supply several requested coordinates. The arithmetic count includes
+writing the fields and allows exact real operations, comparisons and a square
+root. It excludes producing the readings. Section~\ref{economy} gives a smaller
+setting count for a range of errors including $1/4$.
+
+\paragraph{The extremal example.}
+The empty history gives the cube. Observing distance zero on $[1,n]$ deletes
+exactly its zero vertex. With prior odds $R$ throughout, let $t$ be the effective
+odds at one site and $x$ the free probability that all other sites are vacant.
+The change in that marginal is
+\begin{equation}\label{cube}
+ g_t(x)=\frac{t}{1+t-x}-\frac{t}{1+t}
+       =\frac{x}{2-x+t+(1-x)/t}.
+\end{equation}
+It increases with $x$, whose maximum $s$ occurs at full suppression of all
+other sites. The maximizing $t$ is $\sqrt{1-s}$ clipped to $[1/K,HR]$, hence
+$a$. This gives the upper bound in \eqref{gapformula} and the obstruction at
+equality. Write $G=G_n(K)$. We will use $G<s/(1+a)\le q^n$.
+
+\subsection{A test at the first unknown jump}\label{residual}
+The central difficulty is that a single endpoint can miss a change in a clause.
+For example, at unit odds the supports requiring respectively $[1,2]$ and
+$[2,3]$ on three sites both give site 2 marginal $2/3$. Yet the first interval
+is required in only one support. We use the probability of skipping the entire
+interval. Its coefficients depend only on earlier decisions.
+
+\paragraph{Choice of odds and fixed sites.}
+Write $z_j=w_j e^{\theta_j}$. If $K>1$, every effective odds in $[1/K,K]$
+is legal by division by $w_j$. Call these endpoints low and high. Read all
+coordinates at high odds, then for each survivor read it alone with its odds
+low and all others high. If $K\le1$, use just one vector for both steps and
+for the entire reconstruction, with
+\[
+ z_j=\min\{1/K,\max\{K,w_j\}\}.
+\]
+Indeed $Hw_j\ge K$ and $w_j/H\le1/K$. Each free bit value in this single vector has
+probability at least $q$.
+
+After fixing absent sites to zero, the all-survivors world has probability at
+least $q^n$ in the first test, even before conditioning on the hits. Whenever a
+survivor can be vacant, the world with just that vacancy among survivors is
+feasible by upward closure and has probability at least $q^n$ in its second test.
+Thus differing statuses give separation greater than $G$. Below threshold a
+reported value's closed $\eps$-band contains zero in the first test exactly for
+an absence, and one in the second exactly for a forced presence.
+
+Delete both kinds of fixed sites and save the forced singletons. Their weight
+factors cancel. In contrast to Section~\ref{inverse}, $m$ now counts only
+unresolved sites. If $m<2$ we are done. Otherwise there are no singleton
+clauses and $F_i\ge i+2$ for $0\le i<m$.
+
+\paragraph{The scan.}
+Start at $i=0,b=2$. In row $i$ raise $b$ to at least $i+2$, retaining the
+previous endpoint if larger. Test whether $I=(i,b]$ must be hit. On a miss
+advance $b$ and repeat. On a hit record $F_i=b$ and advance $i$. At $b=m+1$
+record the sentinel without a query. Monotonicity gives $F_i\ge b$ at every
+test, so the two answers mean $F_i=b$ and $F_i>b$, respectively. There are
+at most $2m$ tests. Recover the clauses by \eqref{rise} and restore physical
+labels and the saved statuses.
+
+\paragraph{A residual with known coefficients.}
+Use low odds on $I$ and high elsewhere for $K>1$, or the single vector above
+for $K\le1$. For these base odds compute
+\[
+ A_0=1,\qquad L_j=\sum_{h<j\le F_h} A_h,\qquad A_j=z_jL_j
+ \quad(1\le j\le b).
+\]
+
+\begin{lemma}[Frontier residual] % Lemma 6.3, PDF page 9
+\label{residuallemma}
+For any positive base odds, the rows before $i$ and the bound $F_i\ge b$
+determine $c_j=A_i/L_j$ for $j\in I$. With $p_0=1$ we have
+\begin{equation}\label{res}
+ E=\Pr(i\text{ occupied and }I\text{ empty})
+   =p_i-\sum_{j\in I}c_jp_j=P-\sum_{j\in I} h_jp_j .
+\end{equation}
+Here $P=p_i$ and $h_j=c_j$ except that for $i=1$ one can take
+$P=1$ and $h_j=c_j+\ind[j\le F_0]/L_j$.
+\end{lemma}
+\begin{proof}
+For destinations through $b$, all earlier rows are known and every
+predecessor from $i$ onward reaches the destination. Given occupancy
+at $j\in I$, the predecessor is $i$ with probability $A_i/L_j$ by suffix
+cancellation. Subtract these disjoint next visits from $p_i$.
+For $i=1$ eliminate $p_1$ using first arrivals,
+$p_1=1-\sum_{j=2}^{F_0}p_j/L_j$, since $L_1=1$ and $F_0\le b$.
+\end{proof}
+
+\paragraph{How large is a miss?}
+Write $\rho$ for the free probability of feasibility on reduced sites,
+$v_j=1/(1+z_j)$, $v=\max_{j\in I}v_j$ and $B=vq^{m-1}/\rho$.
+On a miss no clause lies inside $I$, so the empty interior with full exterior is feasible. Its free
+probability includes one factor $v$ and $m-1$ factors at least $q$.
+For $i\ge2$ one may also leave site 1 vacant, since site 2 stays occupied
+and there are no singletons. Summing both assignments removes a factor charged
+at $q$. Hence
+\begin{equation}\label{witness}
+ E\ge B\quad(i=0,1),\qquad E\ge B/q\quad(i\ge2).
+\end{equation}
+On a hit $E=0$.
+
+\paragraph{Turning readings into bounds.}
+Let $r_j$ be the ratio of feasibility probabilities with site $j$ vacant
+versus occupied, averaging over the other free bits. Upward closure gives
+$0\le r_j\le1$. Changing just its odds to $t$ gives response $t/(t+r_j)$.
+Use $t=a$ for $K>1$ and $t=z_j$ otherwise. In both cases $g_t(s)\ge G$.
+Indeed for $K\le1$ the convex denominator in \eqref{cube} is largest on
+$[K,1/K]$ at $1/K$, exceeding its value at $K$ by $s(1/K-K)$.
+
+\begin{lemma}[Ratio separation] % Lemma 6.4, PDF page 10
+\label{ratiolemma}
+For $t>0$, two ratios in $[0,1]$ differing by at least $s$ give responses
+separated by at least $g_t(s)$, with equality only for $\{1-s,1\}$.
+\end{lemma}
+\begin{proof}
+For ratios $r,r+\delta$ the gap $t\delta/((t+r)(t+r+\delta))$
+decreases strictly with $r$. At $r=1-\delta$ it is $g_t(\delta)$,
+strictly increasing in $\delta$.
+\end{proof}
+Thus below threshold, intersecting
+the reported band with $[t/(1+t),1]$ and inverting gives a ratio interval of
+width strictly less than $s$. Convert it to base marginal bounds
+$\ell_j,u_j$ by $r\mapsto z_j/(z_j+r)$.
+
+\paragraph{Decision.}
+Declare a hit precisely when
+\[
+ \sum_{j\in I}h_j u_j\ge P_-,\qquad
+ P_-=\begin{cases}1&i\le1,\\ \ell_i&i\ge2.\end{cases}
+\]
+Every hit passes. On a miss, let $r_j^-$ be the lower ratio bound.
+Since $p_j\le z_jv_j/\rho$ and $s\le q^{m-1}$,
+\begin{equation}\label{loss}
+ u_j-p_j=(r_j-r_j^-)\frac{u_jp_j}{z_j}< B u_j\quad(j\in I).
+\end{equation}
+Similarly $p_i-\ell_i<(B/K)\ell_i$ for $i\ge2$, because $v_i/v\le1/K$.
+This last ratio is $1/K$ for high versus low odds, and otherwise follows
+from $v_i\le1-q$ and $v\ge q$. A false hit would imply, using $B\le1$,
+\[
+ E<P-(1-B)\sum_{j\in I} h_j u_j\le P-(1-B)P_-.
+\]
+For $i\le1$ the right side equals $B$. For $i\ge2$ it is at most
+$B(1+1/K)\ell_i\le B/q$. Both contradict \eqref{witness}.
+This constructs a decoder for every $2\eps<G$. Any pair at distance below $G$
+would defeat it by midpoint replies at half that distance. This establishes
+\eqref{gapformula} and the strict recovery criterion.
+
+\subsection{When can equality hold?}
+Suppose $d_H(M,T)=G$. The fixed statuses agree. At the first differing
+frontier row $i$, exchange names so that $b=F_i^T<F_i^M$.
+Thus $M$ allows a miss and $T$ requires a hit. Both use exactly the same
+coefficients in \eqref{res}. At the test odds of the preceding subsection,
+the ratios differ by at most $s$. A positive difference $r_j^M-r_j^T=s$
+forces $r_j^M=1$ by Lemma~\ref{ratiolemma}.
+
+Use $B,\rho$ for $M$. Direct subtraction as in \eqref{loss} gives
+\[
+ \frac{p_j^T-p_j^M}{p_j^T}
+ =(r_j^M-r_j^T)\frac{p_j^M}{z_j}
+ \le s\frac{p_j^M}{z_j}\le\frac{s v_j}{\rho}\le B
+ \qquad(j\in I).
+\]
+For $i\ge2$ the reversed difference satisfies
+$(p_i^M-p_i^T)/p_i^T\le s v_i/\rho\le B/K$.
+As $E_T=0$, this yields $E_M\le P_M-P_T+B P_T$.
+For $i\ge2$ the bound is at most $(B/q)p_i^T<B/q$ since $i$ is unresolved.
+This is impossible by \eqref{witness}.
+
+For $i=0,1$ the bound is $B$, so equality holds throughout the interior
+comparison for every $j\in I$ by positivity of $h_j$. Hence $s=q^{m-1}$,
+giving $m=n$. Also $p_j^M=z_jv_j/\rho$, so occupancy guarantees feasibility.
+Since $r_j^M=1$, vacancy does too. The free product has full support, hence
+$M$ is the cube. The first differing row must be zero. Equality in the
+witness forces $b=n$, since any exterior bit could otherwise vary freely
+and contribute additional mass. All minimal clauses of $T$ end at $n$,
+so just one remains, say $[l,n]$. If $l>1$, site 1 has unchanged marginal,
+contrary to the strictly positive difference $B p_1^T$. Thus $l=1$.
+
+If some $w_k<R$, choose a different pivot. For $K\ge1$ odds $a$ are legal
+there. For $K<1$ all interior vacancy factors equal $v$ by saturation.
+Now $I$ is the whole line, so witness equality gives $v^n=vq^{n-1}$.
+Thus $v=q$ and the single field already realizes $a=1/K$ everywhere.
+Keep odds $a$ at the pivot and suppress all other sites by $1/H$.
+The vacancy product in \eqref{cube} exceeds $s$ because of site $k$,
+contradicting equality. This completes Theorem~\ref{frontier}.
+
+\paragraph{Preplanned fields.}
+When $K>1$ every test above can be drawn from a fixed menu.
+For physical triples $1\le x\le j\le y\le n$ with $x<y$, use odds $a$ at
+$j$, low on the rest of $[x,y]$, high elsewhere. Span $I$ by its physical
+endpoints, extending left through $i$ when it is the pivot. Fixed sites
+inside do not affect the law on unresolved sites. Since $|I|\ge2$, adding
+the all-high field and the $n$ individual suppressions gives at most
+$1+\binom{n+2}{3}$ settings. The next construction reduces the number
+actually used by adapting to the replies.
+
+\subsection{Linear measurement cost}\label{budget}
+For $K\le1$ all the bounds already come from one vector. To implement the
+scan in linear work, accumulate $C_b=\sum_{j=1}^b u_j/L_j$, $C_0=0$.
+The decision sum is $A_i(C_b-C_i)$ plus $C_{F_0}-C_1$ only for $i=1$.
+Old terms stay valid because the incoming edges were known when computed.
+As $b$ advances, add each prefix weight to the running sum once and remove
+it once at expiration, dropping all ties together.
+
+For $K>1$ a direct test in Section~\ref{residual} can cost $m$ readings.
+Reserve this test for intervals of length $d=b-i$ with $n-d\le8$.
+Such tests have $i\le8$ and $b\ge n-8$. Since $i+b$ increases strictly
+and lies in $[n-8,n+8]$ at these tests, there are at most 17 of them.
+The remaining intervals leave enough slack for cheaper tests.
+
+\paragraph{One shared vector for $1<K\le2$.}
+Set every site low and use Lemma~\ref{residuallemma} in its first form,
+recomputing prefixes at these odds. On a miss, condition the free law
+first on all clauses wholly outside $I$. This leaves the interior independent.
+Both neighbors $i,b+1$ are occupied with probability at least $(1-q)^2$
+under this conditioning, since each has at least its free occupancy even
+after fixing the other present. Sentinels are automatic. Together with an
+empty interior they satisfy every crossing clause, and no clause lies wholly
+inside. Conditioning further on feasibility only increases this event's
+probability. Hence $E\ge q^d(1-q)^2$ on a miss, versus zero on a hit.
+
+Since $p_j\ge1-q$, nonnegativity of $E$ gives $\sum c_j\le1/(1-q)$.
+Substitution of the noisy readings thus costs at most $(K+2)\eps$ in
+absolute error. Twice this error is strictly below
+\[
+ 4G\le4q^n\le4(2/3)^9q^d<q^d/9\le q^d(1-q)^2 .
+\]
+Compare the estimate to half the miss bound. The vector can be reused
+regardless of dependence among errors.
+
+\paragraph{Conditioning on the successor for $K>2$.}
+Use high odds through $i$, low odds on $(i,b)$, odds $a$ at $b$ and high
+odds beyond it. Consider the response
+$U=\Pr(X_b=1\mid X_{b+1}=1)$. An occupied successor satisfies every clause
+crossing it, leaving the suffix independent of the prefix. The prefix mass
+with $b$ occupied is $aL_b$. With $b$ vacant, sum $A_h$ over $h<b$ that
+can jump to $b+1$. On a miss the latter mass divided by $L_b$ equals
+\[
+ r=1-\frac{1}{L_b}\sum_{h<i,\ F_h=b} A_h .
+\]
+Indeed every $h$ from $i$ to $b-1$ can then reach $b+1$. On a hit at least
+$h=i$ also expires, so the ratio is at most $r-c_b$.
+
+To bound $c_b$, project each prefix counted by $L_b$ onto its part strictly
+before $i$ and append occupied $i$ when $i>0$. The incoming jump remains
+legal since it can only shorten. For each projected prefix, summing freely
+over the original bit $i$ and the $d-1$ intervening bits costs at most
+$(1+K)/K$ times $(1+1/K)^{d-1}$ times the projected weight. At $i=0$ only
+the intervening bits are free. Thus $L_b\le A_i(1+1/K)^d$ and $c_b\ge q^d$.
+Consequently the miss value $a/(a+r)$ and the hit lower bound
+$a/(a+r-c_b)$ differ by at least
+\[
+ g_a(q^d)\ge (q^d/s)G\ge(1+1/K)^8G .
+\]
+
+\begin{lemma}[Simulated conditioning] % Lemma 6.5, PDF page 12
+\label{simlemma}
+Let $0\le f\le1$, $x=\E f$ and $h=\Pr(A)\ge1/2$. Let $y$ be the mean
+of $f$ after multiplying weights on $A$ by $K>1$ and renormalizing. Then
+\[
+ U=\E[f\mid A]=y+\frac{y-x}{(K-1)h}.
+\]
+From readings of $x,y,h$ with errors at most $\eps$, clipping and substitution
+recover $U$ within $(1+8/(K-1))\eps$.
+\end{lemma}
+\begin{proof}
+Reweighting gives $y=(x+(K-1)hU)/(1+(K-1)h)$. Solve for $U$.
+Clip the noisy $x,y$ to $[0,1]$ and $h$ to $[1/2,1]$. The difference
+$y-x$ incurs error at most $2\eps$ and the reciprocal of $h$ at most
+$4\eps$. Their magnitudes are bounded by one and two respectively.
+The claimed error follows by the product difference bound.
+\end{proof}
+If $b=m$, read the pivot directly. Otherwise apply Lemma~\ref{simlemma}
+with $f=X_b$ and $A=\{X_{b+1}=1\}$. Set the successor odds to one
+and read $x=p_b$ and $h=p_{b+1}\ge1/2$ by upward closure. Change only
+those odds to $K$ and read $y=p_b$. Since
+\[
+ (1+1/K)^8\ge1+8/K+28/K^2\ge1+8/(K-1)\qquad(K\ge2),
+\]
+the midpoint of the computed miss value and hit lower bound separates
+the answers strictly.
+
+\paragraph{Accounting.}
+Classification costs at most $1+n$ settings and $2n$ readings. The 17
+exceptional tests cost at most $17n$ of each. The other tests together
+cost at most $4n$ settings and $6n$ readings, including the shared-vector
+case. Recomputing each prefix sum by a queue costs linear work per test,
+as does writing each field. This yields the upper bounds of Theorem~\ref{linear}.
+
+\paragraph{Why at least $n$ readings?}
+Every singleton support is reachable by observing the distance at each
+individual site. Noiseless replies are allowed at every tolerance $\eps$.
+On these supports each such reading reveals just one bit, regardless of the field. For fixed random
+coins, a depth-$k$ decision tree has at most $2^k$ leaves, each correct
+for at most one world. Averaging over uniform worlds and then over the
+coins gives success at most $2^{k-n}$. This proves the lower bound.
+One vector already suffices on this subfamily, so the argument leaves
+open the optimal number of settings for $K>1$.
+
+\subsection{A smaller setting budget at larger errors}\label{economy}
+For a range of larger error tolerances, a different scan needs just one
+endpoint reading per step whenever recovery is possible. Here the pivot is chosen from the
+error tolerance.
+
+\begin{theorem}[Sharp field cap] % Theorem 6.6, PDF page 13
+\label{sharp}
+Let $n\ge2$, $R\ge1$ and $(\sqrt5-2)/2\le\eps<1/2$. The odds are known and lie in $[1/R,R]$. Consider either all families in Theorem~\ref{main} or only reachable supports. For either class, exact recovery under the error model above for every allowed vector of odds and every support in the class is possible exactly when
+\begin{equation}\label{cap}
+ H>\frac{R}{\left((1+2\eps)^2/(8\eps)\right)^{1/(n-1)}-1}.
+\end{equation}
+Above this threshold at most $2n$ fields suffice. After an initial vector measurement only one coordinate is read per field.
+\end{theorem}
+
+\begin{proof}
+Write $t=(1-2\eps)/(1+2\eps)$, so $0<t\le(\sqrt5-1)/2$, equivalently $1-t^2\ge t$. Condition \eqref{cap} is equivalent to
+\[
+ q^{n-1}>1-t^2,\qquad q=H/(H+R).
+\]
+
+\emph{Necessity.}
+If $q^{n-1}\le1-t^2$, the cube and global hit at odds $R$ have separation
+at most $(1-t)/(1+t)=2\eps$ by \eqref{cube}, even for $H<R$. Their midpoint
+obstructs recovery at equality as well.
+
+\emph{Reducing to unit odds.}
+Let $K=H/R$ and suppose \eqref{cap} holds. An effective odds vector $z_i\in[1/K,K]$ is realized by multipliers $e^{\theta_i}=z_i/w_i\in[1/H,H]$. Thus we design effective odds directly. Here $q=K/(K+1)$ and $K>(1-t^2)/t^2\ge1/t>1$, so $H>R$ and $1/K<t<K$.
+Even if the maximizing pivot is clipped at $1/K$, the legal choice $t$
+gives $G_n(K)\ge g_t(s)>g_t(1-t^2)=2\eps$ by \eqref{cube}.
+
+\emph{The scan.}
+First set all effective odds to $K$. Pairing each world missing a survivor with the world adding it shows its probability is at least $q$. Absent sites have probability zero. Since $q\ge q^{n-1}>1-t^2>2\eps$, thresholding at $q/2$ identifies the survivors.
+
+Renumber the $m$ optional survivors and start with $a=b=1$. While $b\le m$ test whether $[a,b]$ is required to be hit. On a miss increase $b$. On a hit record $[a,b]$, increase $a$, and set $b$ to the larger of $b$ and the new $a$. Only the last record at a given $b$ is kept.
+
+At every test the interval $[a,b-1]$ can be empty. Initially it is empty. After a miss it is the old interval, and after a hit it is a subset of the previous interior or empty. Thus each first hit has the least possible right endpoint $b(a)$. This endpoint is nondecreasing since a hit required on $[a+1,b]$ is also required on $[a,b]$. Hence only records with equal right endpoints can be nested, and only the last of these is minimal. The scan uses at most $2m-1$ tests if $m>0$ by strict increase of $a+b$ from at least 2 to at most $2m$. No test is needed if $m=0$.
+
+\emph{Reading the pivotal coordinate.}
+Use effective odds $1/K$ on $[a,b-1]$, $t$ at $b$, and $K$ on all other sites. Work under the reference product law after fixing absences to zero and before imposing the hits. Put $k=b-a$, $\ell=m-1-k$, $u=q^k$, $v=q^\ell$. The interior is empty with probability $u$ and the exterior full with probability $v$. They involve disjoint sites.
+
+Let $\rho_h$ be the probability of feasibility with the pivot fixed to $h\in\{0,1\}$, over the same random remaining sites. Then $p_b=t\rho_1/(\rho_0+t\rho_1)$. On a miss a full exterior suffices, so $\rho_0\ge v$. On a hit a vacant pivot requires a nonempty interior, so $\rho_0\le1-u$. Every configuration feasible at zero remains feasible at one. The empty-interior, full-exterior event is feasible only at one by the scan invariant and upward closure. Hence $\rho_1\ge \rho_0+uv$. It follows that
+\[
+ \text{miss:}\quad p_b\le L=\frac{t}{t+v},
+ \qquad
+ \text{hit:}\quad p_b\ge U=\frac{t(1-u+uv)}{1-u+t(1-u+uv)}.
+\]
+\par\clubpenalty=10000\noindent\emph{Separation.} Put $\alpha=(1-u)/(t(1-u+uv))$, $\beta=t/v$, $c=1-t^2$ and $x=1/v\ge1$. Since $uv=q^{m-1}>c$, we have $u>cx$. The first fraction below decreases strictly with $u$, so
+\[
+ t(\alpha+\beta)=\frac{1-u}{1-u+uv}+t^2x
+ <1-\frac{c}{1-c(x-1)}+t^2x
+ \le 2t^2+(t^2-c^2)(x-1)\le 2t^2 .
+\]
+Indeed $0\le c(x-1)<1$, so $1/(1-c(x-1))\ge1+c(x-1)$, and $c\ge t$.
+By convexity of $z\mapsto1/(1+z)$,
+\[
+ U-L=\frac1{1+\alpha}+\frac1{1+\beta}-1
+ >\frac2{1+t}-1=2\eps .
+\]
+Threshold the reported coordinate at $(U+L)/2$. This certifies every scan decision and completes the reconstruction.
+\end{proof}
+
+At $\eps=1/4$ the critical cap is $R/((9/8)^{1/(n-1)}-1)$.
+
+For smaller errors the general criterion in Theorem~\ref{frontier} still
+applies, including the branch where the optimal pivot is at the field boundary.
+For instance, at two sites the pivot moves into the interior when
+$K^2>K+1$, by comparing $1/K$ with $\sqrt{1-q}$.
+
+\subsection{How strong must the intervention be?}
+
+Figure~\ref{fig:curve} illustrates the following limit.
+\begin{corollary}[Limiting separation] % Corollary 6.7, PDF page 14
+\label{limit}
+As $n\to\infty$, let $K=H/R$ vary with $n$. If $K/n\to c$ in
+$[0,\infty]$, then $G_n(K)\to F(c)$, where
+\[
+ F(0)=0,\qquad
+ F(c)=\frac{1-\sqrt{1-e^{-1/c}}}{1+\sqrt{1-e^{-1/c}}}
+ \quad(0<c<\infty),\qquad F(\infty)=1 .
+\]
+For fixed $K$ the separation decays exponentially. For $K\le1$ it equals
+$(1-q)q^n/(1-q^n)$, while for fixed $K>1$ it is asymptotic to $q^{n-1}/4$.
+\end{corollary}
+\begin{proof}
+Write $s=\exp(-(n-1)\log(1+1/K))$. If $K=o(n)$, then
+$\log(1+1/K)\ge1/(K+1)$ gives $G_n(K)\le s\to0$.
+For $c>0$, including infinity, $K\to\infty$ and
+$1-s\ge1-q=1/(1+K)>1/K^2$ eventually. Thus $a=\sqrt{1-s}$ and
+$G_n(K)=(1-a)/(1+a)$. Now $s\to e^{-1/c}$ for finite $c>0$ and
+$s\to1$ for $c=\infty$. For fixed $K>1$, $s\to0$ also makes the
+pivot interior eventually, giving $G_n(K)=s/(1+a)^2\sim s/4$.
+For $K\le1$ substitute $a=1/K$ directly into \eqref{gapformula}.
+\end{proof}
+
+\begin{figure}[ht]
+\centering
+[drawing: see the PDF]
+\caption{Limiting separation against the ratio $c=H/(nR)$ on a logarithmic
+horizontal scale. At quarter error the required gap is strictly above $1/2$.
+The critical ratio in \eqref{cap} tends to $c_*=1/\log(9/8)$.}
+\label{fig:curve}
+\end{figure}
+
+\section*{A note on process}\label{process}
+Learned Response Labs is a research collaboration between the author and AI systems. The proofs, text,
+software and other artifacts of this program were primarily generated by AI coding harnesses
+(OpenAI Codex and Anthropic Claude Code) operating adversarially: results were reviewed in multi-model
+audits, each system checking work produced by the other. The author designed and directed the research
+program. Finite computations were used to test the statements on small instances; they cover only the
+instances tested and enter no proof. No claim of priority is made.
+\par
+The decision to circulate this note, and the judgment that the process behind it makes the results
+worth a referee's time, are the author's; the mathematics itself awaits external verification. The
+results are offered as proof candidates pending external review, and no claim in this note should
+be treated as established until that review has occurred.
+
+\footnotesize
+\begin{thebibliography}{99}
+\setlength{\itemsep}{1pt}
+\bibitem{ajr} A. Ayyer, M. Josuat-Verg\`es and S. Ramassamy.
+\href{https://doi.org/10.5802/ahl.33}{Extensions of partial cyclic orders and consecutive coordinate polytopes}.
+\emph{Annales Henri Lebesgue} 3 (2020).
+\bibitem{antichains} P. Boldi and S. Vigna.
+\href{https://arxiv.org/abs/1510.03675}{On the lattice of antichains of finite intervals}. arXiv:1510.03675 (2015).
+\bibitem{stair} P. Boldi and S. Vigna.
+\href{https://arxiv.org/abs/2610.41385}{The lattice of antichains of intervals: Dyck paths, level sets, and sweep dimension}. arXiv:2610.41385 (2026).
+\bibitem{hard} G. Bresler, D. Gamarnik and D. Shah.
+\href{https://papers.neurips.cc/paper/5319-structure-learning-of-antiferromagnetic-ising-models.pdf}{Structure learning of antiferromagnetic Ising models}. NeurIPS (2014).
+\bibitem{back} G. Bresler, D. Gamarnik and D. Shah.
+\href{https://arxiv.org/abs/1409.3836}{Hardness of parameter estimation in graphical models}. arXiv:1409.3836 (2014).
+\bibitem{bj} E. Bullock and Y. Jiang.
+\href{https://arxiv.org/abs/2412.02787}{The Ehrhart series of alcoved polytopes}. arXiv:2412.02787 (2024).
+\bibitem{chow} C. K. Chow.
+\href{https://doi.org/10.1109/FOCS.1961.24}{On the characterization of threshold functions}.
+Second Annual Symposium on Switching Circuit Theory and Logical Design (1961), 34--38.
+\bibitem{approx} A. De, I. Diakonikolas, V. Feldman and R. A. Servedio.
+\href{https://doi.org/10.1145/2590772}{Nearly optimal solutions for the Chow parameters problem and low-weight approximation of halfspaces}. \emph{J. ACM} 61 (2014), no.~2, Article~11.
+\bibitem{sat} A. De, I. Diakonikolas and R. A. Servedio.
+\href{https://www.cs.columbia.edu/~rocco/Public/soda15-full.pdf}{Learning from satisfying assignments}. SODA (2015).
+\bibitem{spin} J. Jiang, D. A. Sivak and M. Thomson.
+\href{https://arxiv.org/abs/1903.10474}{Active learning of spin network models}. arXiv:1903.10474 (2019).
+\bibitem{lp} T. Lam and A. Postnikov.
+\href{https://doi.org/10.1007/s00454-006-1294-3}{Alcoved polytopes I}. \emph{Discrete Comput. Geom.} 38 (2007), 453--478.
+\bibitem{lin} M.-S. Lin.
+\href{https://doi.org/10.1109/24.994911}{A linear-time algorithm for computing $K$-terminal reliability on proper interval graphs}. \emph{IEEE Trans. Reliability} 51 (2002), 58--62.
+\bibitem{paths} M. G. Rabbat, M. A. T. Figueiredo and R. D. Nowak.
+\href{https://www.lx.it.pt/~mtf/rabbat_figueiredo_nowak.pdf}{Network inference from co-occurrences}.
+\emph{IEEE Transactions on Information Theory} 54 (2008).
+\bibitem{sw} J. Shareshian and M. L. Wachs.
+\href{https://arxiv.org/abs/1405.4629}{Chromatic quasisymmetric functions}. \emph{Adv. Math.} 295 (2016), 497--551; arXiv:1405.4629.
+\end{thebibliography}
+\end{document}

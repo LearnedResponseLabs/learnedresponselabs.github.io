@@ -1,0 +1,297 @@
+% Haar rigidity and absolute Plücker participation on rank-three Fourier planes
+% Adam Guetz, https://doi.org/10.5281/zenodo.25485532
+% The LaTeX source of the posted version in one file. The PDF is the version to cite: https://learnedresponselabs.github.io/sources/papers/fourier_plucker_participation/fourier_plucker_participation.pdf
+% Status: proof candidate, external mathematical review pending.
+% Notes such as "% Theorem 1.1, PDF page 2" were added by matching this text with the PDF, so they can be cited.
+
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,microtype,amsmath,amssymb,amsthm,booktabs}
+\usepackage[margin=1in]{geometry}
+\usepackage{xcolor}
+\definecolor{ink}{HTML}{15586A}
+\usepackage[colorlinks,allcolors=ink,pdfauthor={Adam Guetz},pdftitle={Haar rigidity and absolute Plucker participation on rank-three Fourier planes}]{hyperref}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{prop}[theorem]{Proposition}
+\newcommand{\T}{\mathbb T}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\C}{\mathbb C}
+\newcommand{\R}{\mathbb R}
+\newcommand{\dd}{\,\mathrm d}
+\newcommand{\abs}[1]{\left|#1\right|}
+\DeclareMathOperator{\supp}{supp}
+\title{Haar rigidity and absolute Plücker participation\\ on rank-three Fourier planes}
+\author{Adam Guetz\\{\small Learned Response Labs}}
+\date{December 21, 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+Which three rows of a discrete Fourier matrix distribute the absolute values of their maximal minors most evenly? We give a proof candidate that a sequence is asymptotically optimal exactly when the shortest integer relation between its two frequency differences tends to infinity. The key is uniqueness of Haar probability for an absolute determinant integral on the two-torus, even among singular measures. A strictly negative Fourier coefficient at each nonzero frequency gives a deficit for every relation. The limiting participation, divided by the number of minors, lies between $0.7732$ and $0.7736$. At the opposite extreme, equality in a universal lower bound detects exactly the zero-valued mirror critical points.
+\end{abstract}
+
+\section{The extremal question}
+For a three-plane represented by a full row rank matrix $C\in\C^{3\times n}$, put
+\[
+ P(C)=\frac{(\sum_J|\Delta_J(C)|)^2}{\sum_J|\Delta_J(C)|^2},
+ \qquad N_n=\binom n3 .
+\]
+Here $J$ runs over unordered triples of columns. Changing row basis multiplies every minor by the same nonzero scalar. By Cauchy--Schwarz, $P$ is at most the number of nonzero minors, with equality precisely when their moduli agree.
+
+Fix $n\ge4$, $\zeta=e^{2\pi i/n}$ and a three-element set $I\subset\Z/n\Z$.
+Write $C_I=(\zeta^{fj})_{f\in I,\,0\le j<n}$, $P(I)=P(C_I)$ and $M_n=\max_I P(I)$.
+Karp identifies these planes with the cyclic fixed points and with mirror critical points at parameter one \cite{Karp}. The positive representative comes from $\{-1,0,1\}$. On the positive Grassmannian the proposed sharp value is $n\cot^2(\pi/n)$ \cite{Positive}. Its ratio to $N_n$ tends to $6/\pi^2$. The present question allows every Fourier triple. At seven columns the difference set $\{0,1,3\}$ already beats the positive plane.
+
+Choose a base frequency and subtract it to get $\{0,a,b\}$. Define
+\[
+ \Lambda_I=\{(r,s)\in\Z^2:ra+sb\equiv0\pmod n\},\qquad
+ \ell(I)=\min_{(r,s)\in\Lambda_I\setminus\{0\}}(|r|+|s|).
+\]
+Changing the ordering or base acts by one of finitely many invertible integral changes of coordinates, so divergence of $\ell$ is independent of these choices.
+
+The smallest examples show why both support and variation matter. At six columns a plane with twenty nonzero minors and one with eighteen tie for first place. At seven every maximizing triple has all thirty-five minors nonzero, with just two distinct moduli. Section~\ref{finite} derives both classifications. The large-order question has a different answer in terms of the relations that persist as the number of columns grows.
+
+\newpage
+\begin{theorem} % Theorem 1.1, PDF page 2
+\label{main}
+Let $h$ be Haar probability on $T=\T^2$, where $\T$ is the complex unit circle. For three independent draws $x_i=(z_i,w_i)$ from $h$, put $v(x_i)=(1,z_i,w_i)^t$ and
+\[
+ H=\mathbb E\abs{\det(v(x_1),v(x_2),v(x_3))},\qquad L=H^2/6 .
+\]
+Then $M_n/N_n\to L$. For any sequence of triples with $n\to\infty$ the following conditions are equivalent.
+\begin{enumerate}
+\item $P(I)/N_n\to L$.
+\item The empirical laws $p_I=n^{-1}\sum_{j=0}^{n-1}\delta_{(\zeta^{aj},\zeta^{bj})}$ converge weakly to $h$.
+\item $\ell(I)\to\infty$.
+\end{enumerate}
+The triples $\{0,1,\lfloor\sqrt n\rfloor\}$ attain the limit along all integer orders.
+\end{theorem}
+
+The proof separates two issues. The character test for a cyclic lattice rule explains the equivalence of the last two conditions. The first equivalence requires a strict extremal statement about measures. A large projective period alone cannot suffice. For example, $\{0,1,2\}$ has period $n$ but always admits the relation $(2,-1)$.
+
+\paragraph{Context.}
+The finite Hessian argument below is an instance of Lorentzian theory \cite[Theorems 2.16 and 2.25]{BH}. Its support consists of bases of a represented matroid. On finite spanning support the Hermitian determinant polynomial has coefficients $|\Delta_J|^2$. Since the support is squarefree, the logarithmic midpoint with the all-ones basis polynomial has coefficients $|\Delta_J|$ and is Lorentzian by \cite[Theorem 4.16 and Lemma 5.7]{BHKL}. Our projection proof also supplies the equality information. Compare the optimization of squared real parallelepiped volume in \cite[Theorem 5.1]{Bilyk}. Here the second moment is already fixed on the Fourier family. The proof below is self-contained apart from standard facts of linear algebra, measure theory and Fourier analysis.
+
+\section{A mixed determinant inequality}
+Write $D(x,y,z)=|\det(v(x),v(y),v(z))|$. Let $T_3(p,q,r)$ denote its integral against $p\otimes q\otimes r$ for finite real signed measures. Set $F(p)=T_3(p,p,p)$ and $A_x(q,r)=T_3(\delta_x,q,r)$. Common translation of all three points preserves $D$ by multiplication of rows by phases. Thus $F(h)=A_x(h,h)=H>0$ for all $x$, where positivity follows from a neighborhood of any independent triple.
+
+Dividing each column by its base entry preserves absolute minors. Orthogonality of the rows and Cauchy--Binet give $\sum_J|\Delta_J|^2=n^3$. Repeated indices contribute zero to the ordered sum and every unordered triple occurs six times. Hence
+\begin{equation}\label{norm}
+ F(p_I)=\frac6{n^3}\sum_J|\Delta_J|,\qquad
+ \frac{6P(I)}{n^3}=\frac{F(p_I)^2}{6},\qquad
+ \frac{P(I)}{N_n}=\frac{n^2}{(n-1)(n-2)}\frac{F(p_I)^2}{6}.
+\end{equation}
+
+\begin{lemma} % Lemma 2.1, PDF page 2
+\label{slice}
+Fix $x$ and project $v(y)$ orthogonally to $v(x)^\perp\cong\C^2$. Write $r_y$ for the projected length and $Q_y$ for the orthogonal projector onto its line, chosen arbitrarily at zero. Then
+\[
+ D(x,y,z)=\sqrt{3/2}\,r_y r_z\|Q_y-Q_z\|_{\rm F}.
+\]
+If $\int r_y\dd\tau(y)=0$, then $A_x(\tau,\tau)\le0$, with equality precisely when the pushforward of $r_y\dd\tau(y)$ by $Q$ is zero.
+\end{lemma}
+\begin{proof}
+The anchor length is $\sqrt3$. For unit projected vectors $u,v$, the squared two-column volume is $1-|u^*v|^2$, half the squared Frobenius distance of their projectors. This proves the identity, including the zero cases.
+
+Hermitian matrices form a real Euclidean space. For a compactly supported signed measure $\nu$ of mass zero there, integrate
+\[
+ \|u-v\|=\frac1{2\sqrt\pi}\int_0^\infty
+ (1-e^{-t\|u-v\|^2})t^{-3/2}\dd t
+\]
+against $\nu\otimes\nu$. The formula follows by integration by parts. Total variation and compact support justify the interchange. The constant term cancels at each $t$. The Gaussian energy is strictly positive for nonzero $\nu$, since Fourier inversion integrates $|\widehat\nu|^2$ against an everywhere positive Gaussian and the Fourier transform determines $\nu$. Applying this to the weighted pushforward proves the claim. See also \cite[Theorem 3.16]{Lyons}.
+\end{proof}
+
+\begin{prop} % Proposition 2.2, PDF page 3
+\label{mixed}
+For any probability $p$ and finite real signed measure $u$,
+\[
+ F(p)T_3(p,u,u)\le T_3(p,p,u)^2 .
+\]
+Moreover $F^{1/3}$ is concave on probabilities.
+\end{prop}
+\begin{proof}
+First use a common finite support of distinct points $x_i$, with all $p_i>0$. If their columns do not span, the cubic vanishes identically there. Otherwise set
+\[
+ (A_i)_{jk}=D(x_i,x_j,x_k),\quad A=\sum_i p_i A_i,\quad
+ b=Ap,\quad R=\operatorname{diag}(p_i/b_i).
+\]
+Distinct columns are pairwise independent because their first entries equal one. Each pair extends to a basis from the spanning support. Thus $A$ has positive off-diagonal entries and $b_i=p^t A_i p>0$.
+
+Lemma~\ref{slice} makes $A_i$ nonpositive on a hyperplane, so it has at most one positive eigenvalue. Its form is therefore nonpositive on the $A_i$-orthogonal complement of $p$. Subtracting the component along $p$ gives
+\[
+ u^t A_i u\le (u^t A_i p)^2/b_i=(Au)_i^2/b_i .
+\]
+Sum with weights $p_i$ to get $A\preceq ARA$. Thus $S=R^{1/2}AR^{1/2}$ satisfies $S\preceq S^2$ and fixes $R^{-1/2}p>0$. By irreducibility and Perron--Frobenius, one is its simple largest eigenvalue. Every other eigenvalue is nonpositive since $\lambda\le\lambda^2$. Congruence gives the same positive index for $A$. Subtracting the component along $p$ once more gives the displayed inequality.
+
+The gradient and Hessian of $F$ at $p$ are $3Ap$ and $6A$. Differentiating $F^{1/3}$ twice gives precisely the asserted sign. Continuity handles boundary weights. For general measures approximate $p$ and the two Jordan parts of $u$ on common finite supports, preserving their masses. Product integrals converge by continuity on the compact product and bounded total variations. The same approximation for two probabilities and their mixtures extends concavity.
+\end{proof}
+
+\section{Why equality determines the law}
+Define $K(u,v)=T_3(h,u,v)$. For a probability $p$ put $B=K(p,p)$. By translation invariance $T_3(p,h,h)=H$. Applying Proposition~\ref{mixed} first at $p$ in direction $h$ and then at $h$ in direction $p$ gives
+\begin{equation}\label{chain}
+ HF(p)\le B^2,\qquad HB\le H^2.
+\end{equation}
+Since $B\ge0$, this gives $F(p)\le H$. The issue is whether the middle quantity can conceal a second maximizer.
+
+\begin{theorem} % Theorem 3.1, PDF page 4
+\label{strict}
+For every nonzero finite real signed measure $\sigma$ on $T$ of total mass zero, $K(\sigma,\sigma)<0$. Consequently $h$ uniquely maximizes $F$ over all Borel probabilities on $T$.
+\end{theorem}
+\begin{proof}
+Proposition~\ref{mixed} at $h$ gives $HK(\sigma,\sigma)\le K(h,\sigma)^2=0$. Suppose equality holds. Test the same nonpositive form on $\sigma+t(\delta_x-h)$ for both signs of $t$. The linear term must vanish. Symmetry of $T_3$ gives
+\[
+ A_x(\sigma,h)=K(\sigma,\delta_x)=K(\sigma,h)=0
+ \qquad(x\in T).
+\]
+At this anchor let $s=\int r_y\dd\sigma(y)/\int r_y\dd h(y)$, with positive denominator since only the anchor projects to zero. Lemma~\ref{slice} gives
+\[
+ 0\ge A_x(\sigma-sh,\sigma-sh)=A_x(\sigma,\sigma)+s^2H .
+\]
+The average of $A_x(\sigma,\sigma)$ over $x$ is zero. Thus at almost every anchor $s=0$ and the weighted projected pushforward of $\sigma$ vanishes.
+
+It remains to recover the original signed measure. Rotate the anchor to $(1,1)$. In projective coordinates the projected line is
+\[
+ (z,w)\longmapsto[z-1:w-1],
+\]
+since the linear map $(a,b,c)\mapsto(b-a,c-a)$ has the same kernel as orthogonal projection. Outside the circles $z=1$, $w=1$, $z=w$, the map is injective. Indeed, for a fixed ratio $t\ne0,1$ we require $|w|=1$ and $|1-t+tw|=1$. These are distinct circles, with one intersection already at $w=1$, so at most one admissible point remains. The excluded circles away from the anchor have images $0,\infty,1$, disjoint from the other images.
+
+For each fixed point the anchors placing it on an excluded circle have Haar measure zero. Tonelli applied to $h\otimes|\sigma|$ therefore gives an equality anchor whose exceptional union has zero $|\sigma|$-mass. On each compact set in its complement the line map is a homeomorphism onto its image and $r_y$ is bounded below by a positive constant. Injectivity and the vanishing pushforward give zero restriction there. A compact exhaustion yields $\sigma=0$.
+
+Finally $K(p-h,p-h)=B-H$. Equality $F(p)=H$ forces $B=H$ by \eqref{chain}, hence $p=h$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{main}]
+By \eqref{norm}, convergence of the normalized participation to $L$ is equivalent to $F(p_I)\to H$. Weak compactness of probabilities on $T$, continuity of $F$ and Theorem~\ref{strict} force every subsequential limit to equal $h$. Conversely weak convergence to $h$ suffices.
+
+For $m=(r,s)$ write $\chi_m(z,w)=z^rw^s$ and $\widehat p(m)=\int\overline{\chi_m}\dd p$. Summing a geometric progression gives
+\[
+ \widehat p_I(m)=\mathbf 1_{\{m\in\Lambda_I\}}.
+\]
+By density of trigonometric polynomials, convergence to Haar is equivalent to eventual exclusion of each fixed nonzero $m$. Every bounded set of integer pairs is finite, so this is precisely $\ell(I)\to\infty$.
+
+For $a=1$, $b=\lfloor\sqrt n\rfloor$ and any fixed nonzero pair, $r+sb$ is eventually nonzero and smaller than $n$ in absolute value. These triples give the lower limit for the maxima. The upper limit follows from \eqref{chain} and \eqref{norm}.
+\end{proof}
+
+\section{The cost of a relation}
+Let $e=(1,1)$ and $k(t)=K(\delta_e,\delta_t)$. The kernel is continuous, satisfies $k(t^{-1})=k(t)$, and has $k(e)=0$ and $\widehat k(0)=H$, where coefficients use Haar probability. Common translation gives $K(\delta_x,\delta_y)=k(x^{-1}y)$.
+
+\begin{theorem} % Theorem 4.1, PDF page 5
+\label{deficit}
+For $m\ne0$ put $w_m=-\widehat k(m)$. Then $w_m=w_{-m}>0$ and $\sum_{m\ne0}w_m=H$. For a Fourier triple define $E_I=\sum_{m\in\Lambda_I\setminus\{0\}}w_m$. Then
+\[
+ L-\frac{6P(I)}{n^3}\ \ge\ L\left[1-\left(1-\frac{E_I}{H}\right)^4\right].
+\]
+In particular a nonzero relation $m$ gives $E_I\ge2w_m$.
+\end{theorem}
+\begin{proof}
+For $\sigma=(\Re\chi_m)h$, orthogonality gives $K(\sigma,\sigma)=\widehat k(m)/2$. Theorem~\ref{strict} gives the sign. The rectangular Fejér means of $k$ at $e$ converge to zero. More explicitly, with $t_+=\max(t,0)$,
+\[
+ H-\sum_{m\ne0}w_m\prod_{i=1}^2(1-|m_i|/j)_+\longrightarrow0 .
+\]
+Monotone convergence proves the sum rule. Absolute convergence and Fourier uniqueness now identify the series with $k$ everywhere, including at atoms. Termwise integration gives
+\[
+ H-K(p,p)=\sum_{m\ne0}w_m|\widehat p(m)|^2.
+\]
+For $p_I$ this equals $E_I$, and both $m$ and $-m$ contribute for each nonzero relation. Since $0\le B\le H$, squaring $F(p_I)/H\le(B/H)^2$ gives the result by \eqref{norm}.
+\end{proof}
+
+A bound on $\ell(I)$ leaves finitely many possible short relations. The minimum of their positive weights gives a uniform gap. A lower bound for the weights would make this bound explicit in terms of length alone. The normalization matters here. The ratio $P(I)/N_n$ can exceed $L$ at finite $n$.
+
+\section{Projective period and the mirror value}
+Set $W(I)=n\sum_{f\in I}\zeta^f$, the mirror value in the normalization of Long \cite[Sections 2 and 5]{Long}. Let $d$ be the least positive integer such that the $d$th powers of the three roots agree. This is the projective period of the columns. After division by one root the frequencies define a triple $I'$ of $d$th roots.
+
+\begin{prop} % Proposition 5.1, PDF page 5
+\label{minimum}
+With subscripts indicating the order and the same definition for $P_3$,
+\[
+ P_n(I)=(n/d)^3P_d(I'),\qquad
+ P_n(I)\ge n^3/27.
+\]
+Equality in the bound is equivalent to $W(I)=0$, or equivalently $d=3$.
+\end{prop}
+\begin{proof}
+Each independent triple downstairs has $(n/d)^3$ lifts with identical modulus. Repeated classes contribute zero, so both minor sums acquire the same factor. Each column has norm $\sqrt3$. Hadamard's inequality gives
+\[
+ n^3=\sum_J|\Delta_J|^2\le 3\sqrt3\sum_J|\Delta_J|.
+\]
+Equality requires every nonzero minor to attain the Hadamard bound. Columns $0,1,2$ form a Vandermonde basis. Orthogonality of the first two forces the three roots to sum to zero. For three unit numbers with zero sum, each pair sum has modulus one, hence the angle between each pair is $2\pi/3$. Conversely such a triple has period three and three mutually orthogonal column classes. Exactly $(n/3)^3$ minors survive, all with the same modulus.
+\end{proof}
+
+Thus the bound is attained precisely when $3\mid n$. Otherwise it is strict for every triple. This detects the exceptional sector of Long's rank-three construction using only column geometry. It makes no assertion about chart coverage outside the critical family.
+
+\subsection{Two small orders}\label{finite}
+Multiplying exponents by a unit modulo $n$ permutes columns. Translation multiplies columns by phases. Both preserve participation, though they can change the mirror value.
+
+\begin{center}
+\begin{tabular}{clrrl}
+\toprule
+$n$ & Frequency representative & Count & Nonzero minors & $P$\\
+\midrule
+6 & $0,1,2$ & 6 & 20 & $18$\\
+  & $0,1,3$ & 12 & 18 & $18$\\
+  & $0,2,4$ & 2 & 8 & $8$\\
+\midrule
+7 & $0,1,2$ & 21 & 35 & $7\cot^2(\pi/7)$\\
+  & $0,1,3$ & 14 & 35 & $17+12\sqrt2$\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+At six the cyclic gaps up to reflection are $(1,1,4),(1,2,3),(2,2,2)$ with the counts shown. For consecutive frequencies the Vandermonde modulus is a product of three chord lengths. The same three gap patterns for column triples give $\sqrt3,2\sqrt3,3\sqrt3$, respectively. For the mixed orbit the columns are $(1,z,z^3)^t$. The two same-parity triples vanish. Otherwise subtracting the two columns of equal parity gives modulus $2\sqrt3$ for the determinant. These different spectra give the same participation. Proposition~\ref{minimum} gives the third row.
+
+At seven there are seven midpoints and three unsigned steps. Two different midpoints for one progression would force three times their difference to vanish. The remaining triples are the translates of $\pm\{0,1,3\}$. Indeed the set has no reflection center, and multiplication by two translates it. For progressions the regular cyclic evaluation in \cite{Positive} gives
+\[
+ 7\cot^2(\pi/7)<70000/2209<32<17+12\sqrt2.
+\]
+For the first inequality integrate $\tan'(x)=1+\tan^2 x>1+x^2$ on $0<x<\pi/2$. At $x=\pi/7>157/350$ this gives $\tan x>x+x^3/3>47/100$.
+
+Translate the difference set to $\{1,2,4\}$ and write $u=\zeta+\zeta^2+\zeta^4$. Its six ordered differences exhaust the nonzero residues, so $|u|^2=2$ and $u+\bar u=-1$. Off-diagonal column Gram entries are $u$ or $\bar u$. A three-column Gram determinant is $9+2\Re V$, where the cyclic product $V$ is, up to conjugation, $u^3=2-u$ or $2u$. Thus the squared moduli are $14$ or $7$. Their sum is $343$, forcing multiplicities $14$ and $21$. Consequently
+\[
+ M_7=\frac{(14\sqrt{14}+21\sqrt7)^2}{343}=17+12\sqrt2.
+\]
+
+\section{Bounding the limiting constant}
+Let $g$ be uniform on the grid of pairs of $m$th roots of unity, $m\ge3$, and $G=F(g)$. For $c=\sin(\pi/m)/(\pi/m)$,
+\begin{equation}\label{grid}
+ c^2H\le G\le H,\qquad G^2/6\le L\le G^2/(6c^4).
+\end{equation}
+The upper bound on $G$ follows from \eqref{chain}. For the lower bound give each phase row an independent grid rotation uniform over one grid spacing. Round each phase to the nearest vertex of its row's rotated grid. Given the rotations, independent Haar inputs give independent uniform vertices. Undoing the rotations preserves the absolute determinant, so its expectation is $G$. Given the inputs, each angular error is uniform on $[-\pi/m,\pi/m]$, so the rounded phase has mean $c$ times its input. Each determinant term uses one entry per phase row. Independence between rows makes the conditional mean of the rounded determinant $c^2$ times the original. Apply Jensen's inequality.
+
+\paragraph{Reproducible calculation.}
+The accompanying \texttt{certify.py} uses $m=128$ and $S=10^8$. By translation take the first column to be $(1,1,1)^t$. For the remaining phase exponents $(a,b),(c',d)$ and $\omega=e^{2\pi i/m}$, the determinant is
+\[
+ \omega^{a+d}-\omega^{b+c'}-\omega^a-\omega^d+\omega^b+\omega^{c'} .
+\]
+Each real and imaginary root component is replaced by an integer divided by $S$, with error below $1/S$ checked by interval arithmetic. Hence the modulus error is below $6\sqrt2/S<9/S$. Sum the floors of the scaled approximate moduli over all $m^4$ choices. Swapping the phase rows permits restriction to $b\le a$ with weight two for strict inequality. The sum is
+\[
+ U=57\,818\,324\,947\,068\,304 .
+\]
+Each squared integer norm is at most $72S^2$. Floating square roots only suggest floors, checked by squaring consecutive integers. The block sums fit signed 64-bit integers and the total uses arbitrary precision. With $A=U/(m^4S)$ one has $A-9/S<G<A+10/S$. Using $c>1-(22/(7\cdot128))^2/6$ by $\sin x>x-x^3/6$ at $x=\pi/128$ and $\pi<22/7$ in \eqref{grid} gives
+\[
+ \boxed{0.7732144601<L<0.7735254440}.
+\]
+These decimal bounds rely on the interval evaluations in the accompanying calculation. Relative to the positive benchmark, $(L-6/\pi^2)/(1-6/\pi^2)$ lies between $42.15\%$ and $42.24\%$. The limit leaves open which triples maximize participation at each finite order.
+
+\section*{A note on process}
+{\small
+Learned Response Labs is a research collaboration between the author and AI systems. The author chose the problems and directed the research and review process. OpenAI Codex generated much of the mathematics, text and software for this paper. OpenAI Codex and Anthropic Claude Code reviewed an earlier version. The numerical check covers the grid calculation in Section 6. Review of this revision remains incomplete.
+
+The author decides whether to circulate the work. This document is a proof candidate pending external mathematical review.\par}
+
+\begin{thebibliography}{9}
+\bibitem{BHKL} M. Baker, J. Huh, M. Kummer and O. Lorscheid,
+\emph{Lorentzian polynomials and matroids over triangular hyperfields 1: Topological aspects}, \href{https://arxiv.org/abs/2508.02907}{arXiv:2508.02907}.
+\bibitem{Bilyk} D. Bilyk et al.,
+\emph{Optimal measures for multivariate geometric potentials},
+\href{https://arxiv.org/abs/2303.14258}{arXiv:2303.14258}.
+\bibitem{BH} P. Brändén and J. Huh, \emph{Lorentzian polynomials},
+\href{https://arxiv.org/abs/1902.03719}{arXiv:1902.03719}.
+\bibitem{Positive} A. Guetz, \emph{The regular cyclic point maximizes Plücker participation on the positive Grassmannian},
+\href{https://hexagonmath.org/pdf/2612.01068v1}{Hexagon 2612.01068v1} (2026).
+\bibitem{Karp} S. N. Karp, \emph{Moment curves and cyclic symmetry for positive Grassmannians}, \href{https://arxiv.org/abs/1805.06004}{arXiv:1805.06004}.
+\bibitem{Long} C. D. Long, \emph{Plabic charts and Grassmannian mirrors},
+\href{https://hexagonmath.org/2612.03367}{Hexagon 2612.03367v1} (2026).
+\bibitem{Lyons} R. Lyons, \emph{Distance covariance in metric spaces},
+\href{https://arxiv.org/abs/1106.5758}{arXiv:1106.5758}.
+\end{thebibliography}
+\end{document}

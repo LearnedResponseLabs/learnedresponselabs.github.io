@@ -1,0 +1,807 @@
+% Testing Network Growth through Adaptive Oscillator Measurements
+% Adam Guetz, https://doi.org/10.5281/zenodo.25485528
+% The LaTeX source of the posted version in one file. The PDF is the version to cite: https://learnedresponselabs.github.io/sources/papers/adaptive_growth_dynamics/adaptive_growth_dynamics.pdf
+% Status: proof candidate, external mathematical review pending.
+% Notes such as "% Theorem 1.1, PDF page 2" were added by matching this text with the PDF, so they can be cited.
+
+\documentclass[11pt,letterpaper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,microtype,amsmath,amsthm,amssymb,booktabs,graphicx,xcolor}
+\usepackage[letterpaper,margin=1.04in,headheight=14pt]{geometry}
+\usepackage{fancyhdr,tikz}
+\usetikzlibrary{arrows.meta,calc,positioning}
+\definecolor{ink}{HTML}{10364F}
+\definecolor{sea}{HTML}{036F69}
+\definecolor{rust}{HTML}{B04B2E}
+\definecolor{pale}{HTML}{D5E4E8}
+\usepackage[colorlinks,linkcolor=sea,citecolor=sea,urlcolor=sea,pdfauthor={Adam Guetz}]{hyperref}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\color{ink}\shortname}
+\fancyhead[R]{\small\color{ink}Adam Guetz}\fancyfoot[C]{\thepage}
+\renewcommand{\headrulewidth}{0.3pt}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{prop}[theorem]{Proposition}
+\newtheorem{cor}[theorem]{Corollary}
+\newcommand{\E}{\mathbb E}
+\newcommand{\R}{\mathbb R}
+\newcommand{\PP}{\mathbb P}
+\newcommand{\op}{\mathrm{op}}
+\newcommand{\TV}{\operatorname{TV}}
+\newcommand{\KL}{\operatorname{KL}}
+\newcommand{\Var}{\operatorname{Var}}
+\newcommand{\Cov}{\operatorname{Cov}}
+\newcommand{\He}{\operatorname{He}}
+\newcommand{\norm}[1]{\lVert #1\rVert}
+\newcommand{\one}{\mathbf{1}}
+\newcommand{\dd}{\,\mathrm{d}}
+\newcommand{\arx}[1]{\href{https://arxiv.org/abs/#1}{arXiv:#1}}
+\setlength{\emergencystretch}{1.4em}
+\allowdisplaybreaks[2]
+\author{Adam Guetz\\ \small Learned Response Labs}
+\date{December 21, 2026}
+
+\newcommand{\shortname}{Testing network growth through motion}
+\newcommand{\Tr}{\mathcal T}
+\newcommand{\cost}{\mathcal C}
+\newcommand{\proj}{\mathsf P}
+\newcommand{\Hz}{\mathcal H}
+\hypersetup{pdftitle={Testing Network Growth through Adaptive Oscillator Measurements}}
+\title{\color{ink}\bfseries Testing Network Growth through\\Adaptive Oscillator Measurements}
+\widowpenalty=5000
+\clubpenalty=5000
+\begin{document}
+\maketitle
+\begin{abstract}
+How many readings of a moving network reveal how it grew? We consider one randomly relabeled graph grown by weak template copying. An observer resets phases, chooses a noisy scalar reading of the ensuing Kuramoto motion and can change the entire experiment after each answer. Assume the mean number of exact queries is $o(n^2/\log(n+1))$. With a single initially displaced oscillator, even a mean of $o(n^4)$ readings leaves competing sharing laws indistinguishable. A second displacement of at most $\rho\le\pi/3$ changes the sharp order for positive advantage to
+$n^4/[1+\min\{n,\rho(e^{T/2}-1)\}]^2$ for horizons $1\le T\le3\log n$.
+A fixed randomized list attains this order. The converse compares the full stopped records, even with all degrees and local triangle counts. Its key step hides two disjoint links in random degree-preserving switches and bounds the information needed to simulate the observer. Below the threshold, a single normal observation of copying strength can simulate the entire experiment. We give a proof candidate and separate this statistical comparison from recovery of the graph.
+\end{abstract}
+
+\section{The measurement that makes a difference}\label{sec:intro}
+A graph grows by copying examples. Each arriving vertex might consult a single example for its entire row, or make a fresh decision about sharing at each link. These rules can agree on how often two targets consult the same example and disagree on how often three do. Suppose the graph is hidden inside a network of oscillators. Can an experimenter tell which rule was used?
+
+There are two kinds of access. The observer can choose \emph{where to look} after every noisy answer. The observer can also choose \emph{where to perturb} the initial phases. Give the first freedom without restriction. At time $2\log n$, going from one freely displaced oscillator to two, the second allowed even a small fixed angle, changes the number of readings from order $n^4$ to order $n^2$. The time unit here makes the maximal angular speed at most one.
+
+To see where these powers come from, advance one oscillator by a quarter turn. Another oscillator has initial velocity either zero or $1/n$ according to the link between them. At fixed noise a direct measurement of that link costs order $n^2$ repetitions for constant reliability. Now put the first oscillator opposite the aligned population and displace a second one slightly. A small input across their link grows approximately as $e^{t/2}$. There is also an indirect input, even with the link absent. Both effects enter the threshold for a useful comparison. The harder question is why a different procedure, perhaps one that never tries to learn a link, cannot do better in order.
+
+\subsection{Growth with a fresh propensity at each arrival}
+Fix a final size $n$. Start from a single edge. At old size $k$, draw a uniform template $l$ from the old vertices and, independently, a propensity $p$ of law $\Lambda$ on $[0,1]$. Each old target $i$ uses $h_i=l$ with probability $p$, otherwise drawing $h_i$ uniformly from the old vertices. The choices are independent conditional on $l,p$. With $A$ the old simple adjacency, including $A_{ii}=0$, add the links independently given the templates, with probabilities
+\[
+       (1-r)/2+r A_{ih_i},\qquad r=c/\sqrt n,\qquad 0\le c\le C.
+\]
+The draws are fresh at every arrival. The final uniform random permutation hides the initial edge as well as the chronology. Write $\theta=(c,\Lambda)$ and $P_\theta$ for the resulting law. All assertions concern sufficiently large $n$, with $C$ fixed.
+
+The two examples in the opening paragraph are
+\begin{equation}\label{matched}
+ H:\quad \Lambda=(1-\phi^2)\delta_0+\phi^2\delta_1,
+ \qquad E:\quad \Lambda=\delta_\phi,\qquad 0<\phi<1 .
+\end{equation}
+Two targets both opt in with probability $\phi^2$ under either mechanism. Three do so with probabilities $\phi^2$ and $\phi^3$, respectively. Independent uniform draws may coincide as well. A single propensity drawn once for the entire graph would specify a different model.
+
+\subsection{Observation and cost}
+The same graph persists across all trials. In the rotating frame of identical oscillators,
+\begin{equation}\label{motion}
+    \dot\vartheta_i=\frac1n\sum_j A_{ij}\sin(\vartheta_j-\vartheta_i).
+\end{equation}
+At a reset all phases agree except for one arbitrary displacement and an optional second displacement of absolute size $a\le\pi/3$ relative to the common phase. Each reading can use a fresh reset or a point on a previously started trajectory, with no other actuation during that trajectory. The elapsed time $t$ since its reset lies in $[0,3\log n]$. A reading gives a chosen smooth function of the lifted phases and normalized velocities plus fresh independent Gaussian noise. The known standard deviation has a fixed positive lower bound. After division by it, the noiseless function $\Psi$ satisfies
+\begin{equation}\label{sensor}
+    \sum_i|\partial_i\Psi|+\sum_{i,j}|\partial_i\partial_j\Psi|\le C_0
+\end{equation}
+on the box of relative phases $[-5\pi/2,5\pi/2]^n$ and velocities $[-2,2]^n$, restoring the commanded common angle and known turns in its argument. For example, one may read a single phase, its sine, a velocity or a weighted average with bounded absolute weight sum.
+
+A policy uses independent randomization. It may use all previous replies, actions and supplied data to choose all aspects of the next reading or to stop. There is no free monitoring. A common measurable rule is used at every parameter. We assume standard Borel records. The stopped record $\Tr$ includes the actions, their outcomes, the stopping decision and all side information given to the policy. We may include its independent random seed.
+
+For the converse also allow $Q$ exact queries. Each returns the sum of polynomially many polynomially bounded integers, each a specified function of the induced graph on at most three specified vertices. The polynomial bounds are fixed. Every specification may depend on earlier replies. Define
+\begin{equation}\label{cost}
+ g(a,t)=1+\min\{n,a(e^{t/2}-1)\},\qquad
+ \cost=\sum_{\rm readings} g(a,t)^2+n^2\log(n+1)Q .
+\end{equation}
+Giving every degree and the number of triangles through every vertex costs $O(n^3\log n)$ in \eqref{cost}, negligible on the scale below. Querying all pairwise overlaps separately is outside this allowance.
+
+\begin{theorem}[The stopped experiment] % Theorem 1, PDF page 3
+\label{main}
+If $\E_{\theta_n}\cost=o(n^4)$ along even one parameter sequence, there are parameter-independent randomized maps from one $G_c\sim N(c/\sqrt2,1)$ to records with total variation error tending uniformly to zero over $\theta$. If the degrees are supplied, there are such maps in the other direction as well. In particular
+\[
+ \sup_{c,\Lambda,\Lambda'}\TV\big(P_{c,\Lambda}^{\Tr},P_{c,\Lambda'}^{\Tr}\big)\to0 .
+\]
+With degrees supplied, the limiting total variation at strengths $c,c'$ is $2\Phi(|c-c'|/(2\sqrt2))-1$, where $\Phi$ is the standard normal distribution function.
+\end{theorem}
+
+\begin{theorem}[Price of displacement] % Theorem 2, PDF page 3
+\label{price}
+Fix two distinct laws $\Lambda,\Lambda'$ and a common $c>0$. With all readings at times $t\le T$ for $1\le T\le3\log n$ and allowed second angle $0\le\rho\le\pi/3$, put
+\[
+                    M(n,T,\rho)=n^4/g(\rho,T)^2.
+\]
+If under one of the two laws the mean number of readings is $o(M)$ and $\E Q=o(n^2/\log(n+1))$, then the record laws have vanishing total variation. This includes all degrees and local triangle counts. Conversely, for every fixed $b>0$, a randomized list fixed before the first answer, with at most $bM$ readings, yields equal-prior success with limit inferior strictly above $1/2$. This construction uses accurate resets, fixed positive Gaussian noise and no side information.
+\end{theorem}
+The advantage need not be large, or uniform over vanishing $b$. The mean premise allows high expenditure on rare histories. For example, at $2\log n$ a policy may start with single displacements and then switch to large probes on selected histories. If the respective expected counts under the same law are $o(n^4)$ and $o(n^2)$, Theorem~\ref{main} still applies. Neither theorem prices the precision of phase preparation or the cost of computation.
+
+\begin{figure}[htbp]
+\centering
+[drawing: see the PDF]
+\caption{If $T/\log n\to u$ and $\rho=n^{-v+o(1)}$, the reading exponent is $4-2\min(1,(u/2-v)_+)$. For the left endpoint take $T\ge1$. Changing the observed label was allowed on every curve.}
+\label{fig:price}
+\end{figure}
+
+\subsection{Relation to other experiments}
+Timme \cite{timme} reconstructs connectivity from stationary responses to driving. Shandilya and Timme \cite{shandilya} use collective trajectory data. Here the observer purchases scalar measurements of unforced motion after chosen starts. Query models for planted subgraph detection \cite{hmp,hul} also ask what can be learned without the full graph. Here the alternatives arise from growth and a single query can combine the effects of many links. The likelihood calculation builds on the motif expansion in \cite{motif}, where exact counts and refitted parameters are the observations and comparison of interest. The present alternatives are compared at specified parameters. We give the likelihood argument for arbitrary fresh sharing laws below.
+
+The proof has two different uses of simulation. An auxiliary two-party protocol \emph{bounds} the information that can reach a decision. It need only approximate the physical experiment under independent fair edges. The normal experiment in Theorem~\ref{main} then \emph{generates} the observed records under the growth laws. It uses a different kernel. Section~\ref{sec:design} gives the positive test before the longer converse.
+
+\section{What a shuffled graph retains}\label{sec:likelihood}
+Let $R$ be the reference law of independent fair edges. Use its extension by the common experimental randomness whenever a record is present. Write $X_{ij}=2A_{ij}-1$, with $X_{ii}=-1$. A copy means a distinct edge set. For $j\ge1$ define
+\[
+ F_j=K_{2,j},\qquad N_j=(n)_{j+2}/a_j,\qquad
+ Z_j=\frac1{\sqrt{N_j}}\sum_{F\simeq F_j}\prod_{e\in F}X_e ,
+\]
+where $(n)_k$ is the falling factorial, $a_2=8$ and otherwise $a_j=2\cdot j!$. The two vertices in the first class are called centers, even at $j=1$. Define
+\begin{align}
+ \alpha_1&=1,\qquad \alpha_j=\int p^j\dd\Lambda(p)\quad(j\ge2),\nonumber\\
+ \nu_j&=2+2\one_{\{j=2\}},\qquad
+ b_j=\frac{\nu_j}{(j+1)\sqrt{a_j}},\qquad
+ \beta_j=c^j\alpha_j b_j .\label{beta}
+\end{align}
+In particular $b_1=1/\sqrt2$, $b_2^2=2/9$, $b_3^2=1/48$. For finite multiplicities $m=(m_j)$ let $U_m$ sum products on \emph{ordered, vertex-disjoint} copies, with $m_j$ slots of type $j$, divided by $\prod_j N_j^{m_j/2}$. The empty product is one.
+
+\begin{lemma}[Shuffled likelihood] % Lemma 3, PDF page 4
+\label{likelihood}
+The likelihood $L_\theta=dP_\theta/dR$ has uniformly bounded moments of every fixed positive integer order. With $\He$ the probabilists' Hermite polynomials,
+\begin{align}
+ &\lim_{D\to\infty}\limsup_{n\to\infty}\sup_\theta
+ \left\|L_\theta-\sum_{\sum j m_j\le D}
+             U_m\prod_j\frac{\beta_j^{m_j}}{m_j!}\right\|_{2,R}=0,\label{expand}\\
+ &\hspace{16mm}U_m-\prod_j\He_{m_j}(Z_j)\longrightarrow0
+       \quad\text{in }L^2(R)\text{ for fixed }m.\label{hermite}
+\end{align}
+Each fixed vector of the $Z_j$ converges under $R$ in distribution and moments to independent standard normals. For two fixed parameters the limiting equal-prior success using the whole graph is
+\begin{equation}\label{full}
+             S_*=\Phi\big(\norm{\beta-\beta'}_2/2\big).
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+We give details because convergence in distribution of a few scores could miss a residual signal in an adaptive record.
+
+\paragraph{A row bound.}
+In a fixed order $\pi$, write the density as $L^\pi=2A_{\pi_1\pi_2}\prod_{k=2}^{n-1}(1+\Delta_k)$, suppressing parameters. In chronological coordinates let $X^{[k]}$ be the old sign matrix and $y$ the new row. Conditional on the old graph, the row density is
+\[
+ 1+\Delta_k=\int\frac1k\sum_{l=1}^k\prod_{i=1}^k(1+y_i B_{il})\dd\Lambda(p),
+ \qquad B=\frac c{\sqrt n}X^{[k]}
+       \left(pI+(1-p)\frac{\one\one^\top}{k}\right).
+\]
+In particular the increments are conditionally centered. When
+$\norm{X^{[k]}}_{\op}^2\le Lk$, $L\ge1$, the squared sum of the linear coefficients is $O(L/n)$ by the operator bound. For $j\ge2$ and fixed $p$, allow repeated indices in the squared tensor norm. With $G=B^\top B$ the squared coefficient sum is at most
+\[
+ \frac{\sum_{l,m}|G_{lm}|^j}{k^2j!}
+ \le\frac{C_1^j L}{n j!}(k/n)^{j-1}.
+\]
+Indeed $\max|G_{lm}|\le C^2 k/n$ and
+$\norm{G}_F^2\le\norm{B}_{\op}^2\norm{B}_F^2=O(Lk^3/n^2)$. Jensen permits the mixture. For any fixed even $b$, the squared $b$-norm of a multilinear sum of independent signs is at most its coefficient squares weighted by $K_b^j$ at degree $j$. Expand the scalar inequality $\norm{u+y_i v}_b^2\le u^2+K_bv^2$, then use the triangle inequality in $L^{b/2}$ and iterate. Thus
+\[
+ \E_R(|\Delta_k|^b\mid X^{[k]})\le C_b(L/n)^{b/2},\qquad
+ \E_R((1+\Delta_k)^b\mid X^{[k]})\le e^{C_b' L/n}.
+\]
+The second estimate uses centering, with an exponential dominating the resulting polynomial for $L/n>1$.
+
+Put $L_*=\max\{1,\max_{2\le k<n}\norm{X^{[k]}}_{\op}^2/k\}$. For large $L$, $\PP_R(L_*>L)\le C_2e^{-\kappa L^2}$. For a fixed unit vector the off-diagonal quadratic form has a subgaussian tail by independence and the bounded sum of squared coefficients. A $1/4$-net with at most $9^k$ points controls the norm to a factor two. The tail is $O(e^{-\kappa' L k})$ at $\sqrt{Lk}$, and a violation requires $k\ge L$ by the entry bound. Sum over $k$. Stop the product before the first violating old size at level $L$. Successive conditioning bounds its $2b$-moment by $2^{2b}e^{C_{2b}'L}$. On $h-1<L_*\le h$ the product stopped at $h$ is the actual product. Cauchy--Schwarz and summation over integers $h$ give the asserted moments, including after averaging the order.
+
+\paragraph{Leading connected terms.}
+In particular $\E_R|\Delta_k|^b=O_b(n^{-b/2})$. With probability tending to one every increment has absolute value below $1/2$, and the sum of expected absolute cubes vanishes. The log of the product \emph{excluding the seed} is therefore $\sum_k(\Delta_k-\Delta_k^2/2)+o_P(1)$. At degree $j$ in $y$, retain
+\[
+ D_{kj}=\frac{c^j\alpha_j}{n^{j/2}k}
+ \sum_{\substack{I\subseteq[k],\,|I|=j\\ l\in[k]\setminus I}}
+               \prod_{i\in I}y_iX_{il}.
+\]
+For fixed $I$, each average of a nonempty column product has fourth norm $O_j(k^{-1/2})$. Outside $I$ this follows by expanding an independent centered fourth moment, and at most $j$ internal columns remain. At $j\ge2$ every assignment except full opt-in contributes at least two averages, counting the common nonempty group as one. This costs $O_j(1/k)$ in second norm. Deleting internal columns costs the same, including the sole diagonal at $j=1$. Orthogonality in $y$ gives squared error $O_j(n^{-j}k^{j-2})$, summable to $o(1)$.
+
+Retain $j\le J$ and $k\ge\epsilon n$. The discarded squared increments sum in expectation to at most $O(\epsilon+\sum_{j>J}C_3^j/j!)+o(1)$ by the row estimates. Martingale orthogonality gives this bound for the squared norm of the sum of errors. Cauchy--Schwarz controls the first norm of the difference of sums of squares. All cutoffs will be removed \emph{after} the graph limit.
+
+\paragraph{Two orders of the same graph.}
+Write $S_j^\pi$ for the retained $j$ sum with factor $c^j\alpha_j$ omitted. Each eligible copy has a unique representation in a given order. Its latest vertex must be one of the two centers, with all four choices allowed on the square since the opposite vertex then determines the second center. Thus
+\[
+ \Var_R S_j^\pi=n^{-j}\sum_{k\ge\epsilon n}^{n-1}
+           \binom{k-1}{j}/k\to t_{j,\epsilon}=
+                      (1-\epsilon^j)/(j\,j!),\quad
+ \Cov_R(S_j^\pi,Z_j)\to b_{j,\epsilon}=
+              \frac{\nu_j}{\sqrt{a_j}}\int_\epsilon^1 s^j\dd s .
+\]
+For the latter, a proposed latest rank $s$ contributes $1/s$ in the rescaled coefficient, and the other ranks are below it with limiting probability $s^{j+1}$. For independent uniform $\pi,\pi'$ on the same graph the conditional covariance of $S_j^\pi,S_j^{\pi'}$ converges in second norm over the orders to $b_{j,\epsilon}^2$. In the covariance sum over identical copies the expectation factors. In its second moment the fraction of overlapping pairs is $O(1/n)$, all rescaled coefficients are bounded, and disjoint rank vectors converge to independent uniforms in either order.
+
+For any fixed mixed moment of these scores and the $Z_j$, a term with nonzero expectation repeats every edge and hence every vertex. Of $v$ total vertex slots, assignments using fewer than $v/2$ labels contribute $o(1)$, since coefficients are $O_{J,\epsilon}(n^{-v/2})$ in product. At equality each vertex has exactly one mate. Every incident edge forces the mates of its endpoints into the same copy. Connectivity gives identical pairs, disjoint across pairs. Allowing different pairs to intersect in the covariance sums costs $O_{J,\epsilon}(1/n)$. This gives the Gaussian moments conditional on the orders up to vanishing errors, and then their limits by the covariance calculation. The same count for the second moment of $\sum_k(\sum_{j\le J}D_{kj})^2$ on the retained rows forces internal pairing in each square, since the two copies there share the latest vertex. This sum converges in second norm to $\sum_{j\le J}c^{2j}\alpha_j^2 t_{j,\epsilon}$.
+
+Remove copies meeting either seed in the linear scores at squared cost $O_{J,\epsilon}(1/n)$. The two seeds are disjoint with high probability and independent of the remaining scores conditional on the orders. Removing the cutoffs now gives the joint limit of $L^\pi,L^{\pi'}$ with any fixed score prefix. Each has the form
+\[
+ S\exp\left\{\sum_j\beta_j G_j+\sqrt{T_0-B_0}\,G_0-T_0/2\right\},
+ \qquad T_0=\sum_{j\ge1}\frac{c^{2j}\alpha_j^2}{j\,j!},
+ \quad B_0=\sum_j\beta_j^2 .
+\]
+Here the two copies share the $G_j$, $j\ge1$, but have independent standard normal remainders $G_0$ and independent seed factors $S$ equal to zero or two with equal probability. This follows by the covariance decomposition and the log approximation. It remains valid along convergent sequences of $c$ and all propensity moments.
+
+\paragraph{Completeness in second norm.}
+Since $L_\theta=\E_\pi L^\pi$, uniform integrability gives
+$\E_R L_\theta^2=\E_{R,\pi,\pi'}L^\pi L^{\pi'}\to e^{B_0}$. One order gives $\E_R L_\theta\prod_j\He_{m_j}(Z_j)\to\prod_j\beta_j^{m_j}$. In mixed moments with disjoint blocks $U_m$, identical pairs can link different blocks only. This is precisely the Hermite rule obtained by multiplying one generating function $\exp(tx-t^2/2)$ per block and type and taking Gaussian expectation. Expanding the square of the difference gives \eqref{hermite}. The limiting squared tail in \eqref{expand} is consequently
+\[
+                 e^{B_0}-\sum_{\sum j m_j\le D}
+                     \prod_j\frac{\beta_j^{2m_j}}{m_j!}.
+\]
+It vanishes uniformly by replacing $|\beta_j|$ in the positive tail by $C^j b_j$ and using subsequence compactness of $c$ and the moments. Thus the shuffled likelihoods converge jointly under $R$ to the Gaussian tilts
+$\exp(\beta\cdot G-\norm\beta^2/2)$, with the same normals for all parameters in a fixed comparison. Uniform integrability and the Gaussian midpoint test give \eqref{full}.
+\end{proof}
+
+Two consequences will be useful. First, at common $c>0$, distinct sharing laws have distinct shifts. Equality of even propensity moments would determine the distribution of $p^2$ on $[0,1]$ by polynomial approximation, hence that of $p$. At $\phi=1/2$, \eqref{matched} gives $S_*$ about $0.50432$ at $c=1$ and $0.56155$ at $c=2$. Even complete graph observation can leave a substantial probability of error.
+
+Second, any event of vanishing probability along one parameter sequence has vanishing reference probability. Indeed
+\[
+    R(B)\le R(L_{\theta_n}\le u)+P_{\theta_n}(B)/u .
+\]
+Pass to convergent subsequences as above and send $u$ down to zero, using strict positivity of the limiting tilt. In the other direction the uniform second moment suffices. Both transfers hold after appending any common conditional experiment given the graph.
+
+\section{A fixed experiment attaining the order}\label{sec:design}
+We first turn a hidden link into a weak binary signal, then remove the unknown variation in reliability across links. Work on the event that every degree divided by $n$ is $1/2+O(\sqrt{\log n/n})$ and every distinct pair has $n/4+O(\sqrt{n\log n})$ common neighbors. Independent bounded sum estimates and a union bound give this under $R$, hence with high probability under growth.
+
+\subsection{The indirect response}
+Start label $i$ at $\pi$, label $p$ at $a\in(0,\pi/3]$ and all others at zero. Let $\ell=A_{ip}$ and put
+\[
+ y(t)=\tan((\pi-\vartheta_i(t))/2),\quad k=\tan(a/2),\quad
+ v(t)=2\arctan(k e^{-t/2}).
+\]
+For $1\le t\le3\log n$ and $a e^{t/2}/n\le\pi/3$ we claim, uniformly in $a,t$ and the labels,
+\begin{align}
+ y(t)&=\frac{e^{t/2}}n\{\ell L_a(t)+H_a(t)\}
+                   +o\big(a(e^{t/2}-1)/n\big),\label{response}\\
+ L_a(t)&=k^{-1}\log\frac{1+k^2}{1+k^2 e^{-t}},\qquad
+ H_a(t)=\tfrac12\big[L_a(t)-e^{-t/2}(a-v(t))\big].\nonumber
+\end{align}
+The term $H_a$ survives with the direct link absent. In particular, when $a\to0$ and $ae^{t/2}/n\to1$, the two leading tangent values tend to $1/4$ and $3/4$.
+
+\begin{proof}
+All phases stay in $[0,\pi]$ by the endpoint signs and the sum is conserved. With $u=\pi-\vartheta_i$ set
+\[
+ b(t)=n^{-1}\sum_{j\ne i} A_{ij}\cos\vartheta_j,\quad
+ F(t)=\sum_{j\ne i} A_{ij}\sin\vartheta_j,\quad J(t)=\int_0^t b(s)\dd s.
+\]
+Then $0\le F\le a+u$, $|b-\deg(i)/n|\le(a+\pi)/n$ and
+$y'=by+F(1-y^2)/(2n)\le(\deg(i)/n+1/n)y+a/(2n)$ since $u\le2y$.
+Thus there is no pole, $y\le C a(e^{t/2}-1)/n$, $J(t)=t/2+o(1)$ and
+\begin{equation}\label{variation}
+ y(t)=\frac{e^{J(t)}}{2n}\int_0^t e^{-J(s)}F(s)(1-y(s)^2)\dd s .
+\end{equation}
+The integrand divided by $a$ is bounded by $C(e^{-s/2}+1/n)$.
+
+On a fixed interval $[0,B]$, $u=O_B(a/n)$. Each ordinary phase, excluding $i,p$, is $O_B(a/n)$ by bounding the derivative at a maximum with the remaining total phase and using $\sin(\vartheta_i-\vartheta_j)\le u+\vartheta_j$. The probe equation gives $\vartheta_p=v+o_B(a)$ since $v'=-\sin(v)/2$. On the ordinary vertices $U$ put $z=n\vartheta_U$, $p_U=A_{Up}$, $i_U=A_{Ui}$ and let $L$ be their induced Laplacian divided by $n$. Taylor expansion gives
+\[
+ z'=-Lz+p_U\sin v+o_{B,\infty}(a).
+\]
+By the simultaneous degree and common-neighbor estimates,
+$L(p_U-\one/2)=(p_U-\one/2)/2+o_\infty(1)$ and
+$i_U^\top(p_U-\one/2)/n=o(1)$. These follow by summing each adjacency row against $p_U$, with two deletions. Split $p_U$ into its constant and centered parts. The semigroup is a contraction in maximum norm, so the centered part contributes $o_B(a)$ to $i_U^\top z/n$ after integration. The constant part gives
+\[
+ F(s)=\ell\sin v(s)+\tfrac14\int_0^s\sin v(w)\dd w+o_B(a).
+\]
+In \eqref{variation} insert this expression up to $B$. Beyond $B$ the normalized tail costs $O(e^{-B/2}+(\log n)/n)$ for both formulas, using $\int_0^\infty\sin v=2a$. Take $n$ large, then $B$ large. Direct integration, including the factor $1/2$, gives $L_a$ and $H_a$ in \eqref{response}.
+\end{proof}
+
+We have $0\le H_a\le L_a/2$ and $L_a\asymp a(1-e^{-t/2})$ by the integrals. Since $L_a\le k\le a\tan(\pi/6)/(\pi/3)$, the larger leading tangent is at most $\sqrt3/2$. The map $y\mapsto 2y/(1+y^2)$ has positive derivative bounded away from zero there. Take $a=\min(\rho,(\pi/3)n e^{-T/2})$ when the amplified term in \eqref{cost} exceeds one. Otherwise set just $i$ at $\pi/2$ and read the initial velocity at $p$, exactly $\ell/n$. Threshold the noisy sine or velocity midway between its two predicted values. On the simultaneous event the sign returned has mean $X_{ip}\theta_{ip}$ with
+\[
+               1\ge\theta_{ip}\ge q=\kappa g(\rho,T)/n
+\]
+for a fixed sufficiently small $\kappa>0$ depending on the noise. The lower bound follows from the normal density on a bounded interval. The unknown reliabilities depend on the graph. Simply treating all these signs as independent outputs of one channel could bias a motif sum.
+
+\subsection{Removing the variation in reliability}\label{factory}
+Here is an explicit randomized version of the degree elevation used in Bernoulli factories \cite{np,hnp}. Given independent reports with plus probability $p=(1+s\theta)/2$, $s\in\{-1,1\}$ and $\theta\ge q$, the output is a sign of mean $s/2$. Its random number of reports can be chosen in advance.
+
+Set $F(z)=1/2+G((2z-1)/q)/4$, where $G(u)=(15/8)(u-2u^3/3+u^5/5)$ for $|u|\le1$ and $\operatorname{sgn}(u)$ outside. Put $H(z)=z(1-z)F''(z)$ and $b_m=F-H/(2m)$. Given $k$ pluses in $4m$ reports, write $z=k/(4m)$ and let $X$ be the proportion in a uniform $m$-subset. The number
+\[
+ d_m(k)=b_{4m}(z)-\E[b_m(X)\mid k]
+\]
+is computable without $p$ and has absolute value at most $5/(m q^2)^{3/2}$. Indeed $X$ has mean $z$, variance $3z(1-z)/(4m-1)$ and centered fourth moment at most $7/(16m^2)$. For the fourth moment randomly partition into groups of four and independently draw one per group. The conditional sum has mean $mz$ and each summand has variance and centered fourth moment at most $1/4$. Expansion gives the bound. Taylor expansion of $F$ to second order now cancels the leading variance correction. The residual costs at most $3/(32q^2m^2)$, the third-order error at most $5\sqrt7/(8q^3m^{3/2})$ and variation of $H$ at most $11/(4q^3m^{3/2})$, using $\norm{F''}_\infty\le3/q^2$ and Lipschitz bounds $30/q^3,11/q^3$ for $F'',H$.
+
+Let $m_0=\lceil16/q^2\rceil$. With probability $3/4$ use $m_0$ reports and return plus with probability $1/2+(b_{m_0}(k/m_0)-1/2)/(3/4)$. With probability $w_l=(7/32)8^{-l}$ for each $l\ge0$, take $4m$ reports at $m=4^l m_0$ and return plus with probability $1/2+d_m(k)/w_l$. The bounds above put all probabilities in $[0,1]$. The unconditional sum telescopes to $F(p)$ since a uniform subset has the original binomial law before conditioning. The number of readings divided by $m_0$ has fixed distribution of mean $5/2$.
+
+\begin{proof}[Proof of the upper bound in Theorem~\ref{price}]
+Use one standardized sign on each link of $\lfloor\delta n\rfloor$ preassigned vertices. Draw all counts first. Abort with a fair decision before measuring if they exceed three times the number of links times $m_0$. The probability of abort tends to zero by the law of large numbers, and a small fixed $\delta>0$ meets any prescribed budget fraction. In the uncapped construction on the good event the signs are conditionally independent given the graph, with the same crossover probability $1/4$. Couple to that ideal channel everywhere at the cost of the exceptional probability and abort.
+
+Choose a fixed $j\ge2$ with $\Delta\beta_j\ne0$. Under $R$ the ideal outputs are independent fair signs. Form $Z_j$ with the subset normalization on these outputs. Its limiting mean difference by Lemma~\ref{likelihood} is $2^{-2j}\delta^{(j+2)/2}\Delta\beta_j$: each of the $2j$ edges contributes a factor $1/2$, and the fraction of copies enters through its square root. Second moments under growth are bounded by the reference fourth moments and Cauchy--Schwarz. Clip the statistic at a sufficiently large fixed magnitude and rescale to a randomized test. Its advantage stays positive. Only this bounded decision is transferred through the coupling.
+\end{proof}
+
+\section{How two hidden links control a whole test}\label{sec:switches}
+An event of the record can depend on every earlier reading. To test it, write $V\in[0,1]$ for its indicator or a randomized decision. Under $R$ the record likelihood is $\E_R[L_\theta\mid\Tr]$. By \eqref{expand} it suffices to control $\E_R[V U_m]$ whenever $m_j>0$ for some $j\ge2$. We now give a sufficient condition on an auxiliary simulation. Its two participants can do unlimited local computation.
+
+\begin{lemma}[An interactive comparison] % Lemma 4, PDF page 9
+\label{bilinear}
+Let $x,y$ be independent vectors of independent fair signs. Let $\Pi$ contain the public randomness and all exchanged bits of an interactive protocol, with fresh private coins allowed. For any measurable $0\le V(\Pi)\le1$ and real rectangular $K$,
+\[
+ \big|\E[V x^\top K y]\big|\le
+     \frac{\pi}{2\sqrt2}\norm K_{\op}\sqrt{I(x,y;\Pi)}
+\]
+with information in nats. The sender and continuation are determined by the public history. Almost sure termination at independence suffices.
+\end{lemma}
+\begin{proof}
+For $K\ne0$ put $D=K/\norm K_{\op}$. Use coordinatewise correlated standard normal vectors $G,H$ of the row dimension with cross covariance $uI$. The two parties locally form
+$x=\operatorname{sgn}(G)$ and
+$y=\operatorname{sgn}(D^\top H+(I-D^\top D)^{1/2}J)$ with independent private standard normal $J$. Start with bounded transcripts and fix the public randomness. Theorems 4 and 5, equations (56) and (65), of Hadar et al.\ \cite{hlps}, after discarding the extra input from the divergence, give
+\[
+ \KL(P_u^\Pi\Vert P_0^\Pi)\le u^2 I_u(G,H;\Pi)
+                  \le u^2 I_u(x,y;\Pi).
+\]
+The second inequality uses the channel through both signs. Integrate over the common tape. The rightmost information is continuous at zero since the alphabets at fixed dimension and bit cap are finite conditional on the tape, with the input entropy bounded by the log alphabet size. Pinsker bounds the absolute derivative of $\E_u V$ at zero by $\sqrt{I_0(x,y;\Pi)/2}$. The two pre-sign vectors have cross covariance $uD$. Differentiating their Gaussian density at zero multiplies it by their $D$-bilinear form. For fixed dimension a polynomial times a Gaussian dominates the derivative locally. The conditional means given signs at zero give derivative $(2/\pi)\E_0[Vx^\top D y]$. For unbounded protocols truncate, scoring zero on incomplete transcripts. Their information is no larger and bounded convergence at independence completes the proof.
+\end{proof}
+
+\subsection{The random partition}
+Take four random disjoint sets $A_1,A_2,B_1,B_2$ each of even size $h=2\lfloor n/12\rfloor$, and let $U$ be the remaining vertices. Within each of the two rectangles $A_1\times A_2$, $B_1\times B_2$ pair rows and columns uniformly and independently. In each resulting $2\times2$ block reveal all entries unless the signs alternate along each row and column. In that case reveal only that they alternate. Reveal all edges outside the rectangles. Write $\mathcal D$ for this information including the partition and pairings. The two lists $x,y$ of unrevealed orientations are independent vectors of independent fair signs conditional on $\mathcal D$. All degrees are already determined. Only edges internal to one of the two disjoint groups $A_1\cup A_2$ and $B_1\cup B_2$ can remain private.
+
+\begin{figure}[htbp]
+\centering
+[drawing: see the PDF]
+\caption{Mark two opposite links of one square inside a motif. The other two links (dashed) remain public. Their random signs are essential to the operator norm estimate. Each private rectangle has its own independent switches.}
+\label{fig:switch}
+\end{figure}
+
+\begin{prop}[Simulation criterion] % Proposition 5, PDF page 10
+\label{criterion}
+Suppose a protocol given $\mathcal D$ and the two private lists can simulate the visible record with $o(1)$ expected total variation error conditional on the graph and $\mathcal D$, under $R$. Suppose
+$I(x,y;\Pi\mid\mathcal D)=o(n^2)$ for its full conversation, including the shared tape. The actual observer is unaware of the artificial partition and disclosures. Then for every fixed $m$ containing a type $j\ge2$,
+\[
+                         \norm{\E_R[U_m\mid\Tr]}_2\to0 .
+\]
+\end{prop}
+
+\begin{proof}
+Select two centers and two leaves of the indicated component and place them in $A_1,A_2,B_1,B_2$ in center, leaf, center, leaf order. All other labels must lie in $U$. Use injections from a fixed abstract representation, counting automorphisms by the constant multiplicity, including eight for the square. For $v$ total vertices, averaging the restriction multiplies the original sum by $h^4(|U|)_{v-4}/(n)_v$, bounded away from zero. Up to bounded deterministic normalization the restricted sum is
+\begin{equation}\label{cross}
+ S=\sum_{ij,kl} K_{ij,kl} X_{ij}X_{kl},\qquad
+ K_{ij,kl}=n^{-2} X_{il}X_{kj} Z_{ik}^{\circ}.
+\end{equation}
+Here $Z^\circ$ sums the remaining products after deleting the four displayed edges and the two now isolated leaves, fixing $i,k$, and using normalization $n^{-(v-4)/2}$. For a lone square it is one. Every neutral vertex still occurs in an edge. Orthogonality with bounded multiplicity and the fixed-degree moment bound give uniformly bounded second and fourth moments. The array uses neither private rectangle nor either crossed rectangle. Thus $\E\norm K_F^2=O(1)$, and clipping $Z^\circ$ at magnitude $L$ costs $O(1/L)$ in root mean squared Frobenius norm.
+
+For the clipped matrix,
+\[
+ \norm{K^{(L)}}_{\op}\le n^{-2}L
+           \norm{X_{A_1B_2}}_{\op}\norm{X_{B_1A_2}}_{\op}.
+\]
+Indeed view the input as a $B_1\times B_2$ matrix, multiply on the right by the transpose of the first crossed rectangle, transpose, multiply entrywise by the clipped array, and multiply on the right by the second crossed rectangle. The two independent crossed matrices each have expected squared operator norm $O(n)$ by the two-sphere net bound for a sign matrix. The squared operator norm on the left has expectation $O(L^2/n^2)$.
+
+Let $P_1,P_2$ insert the private lists on their switch positions, with columns $\epsilon=(1,-1,-1,1)^\top$ on disjoint supports. Their operator norms are at most two. The double switched part is $S_*=x^\top P_1^\top K P_2y$. Its second norm is bounded by the Frobenius estimate, with clipping error $O(1/L)$. Applying Lemma~\ref{bilinear} conditionally to a simulated decision and then Cauchy--Schwarz gives a correlation with $S_*$ bounded by
+\[
+                O(1/L)+O(L/n)\sqrt{I(x,y;\Pi\mid\mathcal D)}.
+\]
+Returning to the actual conditional decision changes this by $o(1)$ by the assumed error and the second norm. Take $n$ large and then $L$ large.
+
+It remains to undo the switches for the actual decision. For a single block, the first sign if alternating, zero otherwise, equals
+\[
+    \chi=\tfrac18\sum_e\epsilon_e
+                  \left(X_e+\prod_{f\ne e}X_f\right)
+\]
+with products inside the block. For fixed weights $w$, average $\sum_{\rm blocks}(\epsilon^\top w_{\rm block})\chi$ over pairings at fixed signs. The linear part equals $\lambda_h\langle X,\proj w\rangle$, where $\proj$ subtracts row and column means and adds the grand mean, and $\lambda_h=(h/(h-1))^2/8$. Indeed the three other corners average over the other columns, the other rows and the positions in neither. Each cubic support identifies its block and omitted corner. A block occurs with probability $(h-1)^{-2}$. Orthogonality gives squared cubic norm at most
+\[
+   \frac{4}{64(h-1)^4}\sum_{\rm possible\ blocks}
+          (\epsilon^\top w_{\rm block})^2
+     \le\frac{\norm w_F^2}{4(h-1)^2}.
+\]
+The tensor product of the two independent averaging maps therefore costs $O(\norm K_F/h)$ in second norm beyond their linear projections. On each side the expected squared Frobenius loss from the projection is $O(\E\norm K_F^2/h)$. In a fixed row or column the different terms are orthogonal by the two crossed signs in \eqref{cross}, independently of $Z^\circ$. Consequently
+$\norm{\E_{\rm pairs}S_*-\lambda_h^2 S}_2=o(1)$.
+The true decision ignores the pairings and colors at fixed graph. Undo them in that order. We get $o(1)$ correlation with $U_m$ uniformly over bounded tests. Take the positive and negative parts of the sign test for $\E_R[U_m\mid\Tr]$ and interpolate its vanishing first norm with its bounded fourth norm.
+\end{proof}
+
+\section{Paying for an adaptive experiment}\label{sec:simulation}
+
+\subsection{Keeping the conditional distributions under control}
+Conditional on the exterior $\mathcal D$, the transcript at every public prefix preserves independence \emph{between} the lists $x,y$. Indeed a fixed history has likelihood a function of $x$ times a function of $y$ given the public coins. Within a list the coordinates can become highly dependent. The following additional disclosures are for the simulator alone.
+
+\begin{lemma} % Lemma 6, PDF page 12
+\label{regularize}
+At any prescribed stages we can arrange, just after that stage, for every direction $u$,
+\[
+ \E[(u^\top(x-\E x))^4]\le C\norm u_2^4,
+\]
+and likewise for $y$, with all expectations conditional on the current public prefix. The total information, including these disclosures, is at most twice the information charged to the other messages in the resulting protocol.
+\end{lemma}
+\begin{proof}
+Fix a finite $1/2$-net of unit vectors for each nonempty list. If some signed net direction $v$ and integer $l\ge8$ satisfy
+$p=\PP(v^\top(x-\E x)\ge l)>e^{-l^2/16}$, disclose the event as one bit. Check both lists, always in public deterministic order, updating after each bit. Only $l$ up to twice the square root of the dimension can occur. Centering gives $p<1$, so the possible support strictly decreases on either answer. When the procedure stops, integrating the resulting two-sided tail bound gives the desired fourth moment on the net. The fourth norm on the sphere is bounded by the net maximum plus half the supremum on the sphere.
+
+For $Z=(x,y)$ each disclosure costs at most
+$p(1+\log(1/p))\le(5/64)p l^2$ nats and contributes at least $p l^2$ to expected squared movement of the posterior mean. Over any finite padded transcript, expected squared increments sum by orthogonality to $\E\norm{\E[Z\mid\Pi]}^2\le2 I(Z;\Pi)$, conditional throughout on the original exterior. The last bound follows from entropy subadditivity relative to independent fair signs and Pinsker on each coordinate. Thus the charge is at most $5/32$ of total information. Absorb it and pass to the limit by bounded martingale convergence of the posterior on a finite alphabet. The accounting starts before any pass tests.
+\end{proof}
+
+\subsection{The two approximation budgets}
+First cap \eqref{cost} deterministically by $a_n=o(n^4)$, marking the first unaffordable action before giving its answer. At the outset both parties disclose the following $n$ quantities, centered cuts for each possible distinguished vertex $r$:
+\begin{equation}\label{cut}
+ C_r=\frac1n\sum_{\substack{u<v\\u,v\ne r}}
+                 (A_{uv}-1/2)(A_{ru}-A_{rv})^2.
+\end{equation}
+Each summand involves only three vertices, hence at most one private group. Sending the two partial integer sums after clearing denominators costs $O(\log n)$ bits per cut. The same rule simulates all $Q$ exact queries, with only the requested totals visible. Check the degree and cut bounds below. Also check the centered adjacency block norms in Section~\ref{sec:saturated}. All tests are public or local after these disclosures. A failed test uses a dummy continuation. Its probability is $o(1)$ under $R$. Other typical graph estimates will be used only to bound errors. In particular, we never condition the private distributions on a joint event that would destroy their independence.
+
+Before each noisy reply apply Lemma~\ref{regularize}. At the resulting prefix freeze the setting and the conditional distributions. We use two constructions.
+\begin{itemize}
+\item If $a e^{t/2}\le n$, Section~\ref{sec:pair} gives an additive approximation to the standardized noiseless reading $\mu$,
+\[
+        m_0+f_1(x)+f_2(y),\qquad |f_1|+|f_2|\le C g/n
+\]
+with public $m_0$. Its conditional squared error, multiplied by the simultaneous good graph indicator \emph{inside} the expectation, is at most
+\begin{equation}\label{slote}
+       C g^2 n^{-4}\big(1+n^{-2}\E[\Gamma_*^4\mid\text{prefix}]\big),
+           \qquad \E_R\Gamma_*^4=O(\log^2 n).
+\end{equation}
+\item If $a e^{t/2}>n$, then $g\asymp n$. Section~\ref{sec:saturated} gives a shared Gaussian of variance one with a mean approximating $\mu$ to conditional squared error $O(n^{-2})$, for $O(1)$ expected bits. All messages are included, even rejected attempts.
+\end{itemize}
+
+In the first case each party adds a private independent $N(0,1/4)$ noise to its $f_i$ and sends the result rounded to mesh $n^{-3}$ and clipped at $\pm n$, in a fixed-length encoding. Add $m_0$ and an independent public $N(0,1/2)$ draw. Return only this number on the original scale. Compare each message with its rounded centered Gaussian. Data processing and the Gaussian divergence formula bound the conditional information by $2\E(f_1^2+f_2^2)\le Cg^2/n^2$. This use of private noise matters. Revealing it could make the message almost noiseless. For divergence of the visible reply from the physical one, condition on the same two private unrounded noises in both constructions. Only variance $1/2$ remains. The divergence is bounded by the expected squared mean difference including both rounding errors, which have second moments $O(n^{-6})$ by Gaussian tails. Integrate the fresh public draw here. For information one can instead include the entire public tape from the outset, since unused draws are independent.
+
+For a fixed graph, analysis partition and policy seed, a simulated visible transition is a mixture over auxiliary histories producing that prefix. The true transition depends only on the graph and visible past. Convexity in the first argument and the chain rule thus bound
+$\KL(\text{simulated path}\Vert\text{physical path})$ by a sum evaluated \emph{along simulated paths}. This orientation permits exactly the conditional estimates above. Pad stopped paths with a common symbol. Average with the good indicator, dropping it on nonnegative moment bounds. The factor $g^2$ in \eqref{slote} is predictable, so unconditioning each term and using the cap pathwise bounds the expectation of $\sum g^2\Gamma_*^4$ by $a_n\E_R\Gamma_*^4$. Consequently
+\begin{align}
+ I(x,y;\Pi\mid\mathcal D)&\le C(n\log n+a_n/n^2)=o(n^2),\label{info}\\
+ \E_R[\one_{\rm good}\KL(\text{simulated}\Vert\text{physical}
+                  \mid\text{graph, partition, seed})]&\le C a_n/n^4=o(1).
+ \label{pathkl}
+\end{align}
+The first line uses Lemma~\ref{regularize} and the actual costs of the remaining messages. Conditional Pinsker and the one-time exceptional probability give the error required by Proposition~\ref{criterion}.
+
+\subsection{Constructing the normal experiment}\label{sec:transfer}
+\begin{proof}[Proof of Theorem~\ref{main} given the two constructions]
+For a mean budget choose $a_n=o(n^4)$ dominating the mean by a diverging factor. The chance of a marked overrun tends to zero under the charged law by Markov and under $R$ and all parameters by the transfers after Lemma~\ref{likelihood}. A bounded decision on the uncapped experiment can be replaced off this exceptional event by its capped counterpart. Cauchy--Schwarz and the same fourth-moment interpolation yield Proposition~\ref{criterion} for the original record.
+
+Write $W=Z_1$. With $S_i=2\deg(i)-(n-1)$,
+\[
+                W=\frac{\sum_i S_i^2-n(n-1)}{2\sqrt{N_1}} .
+\]
+Under $R$ couple $W$ to an exact standard normal $G$ by randomizing uniformly within the jump of its distribution function $F_n$ at $W$ and taking the inverse normal cdf. Thus $W=F_n^{-1}(\Phi(G))$ almost surely. Convergence of quantiles and all fixed moments implies $W-G\to0$ in every fixed finite norm. This avoids asserting total variation convergence of a lattice variable to a continuous one.
+
+In \eqref{expand} first fix $D$ and project onto the record. All terms with a square or larger component vanish by Proposition~\ref{criterion}. By \eqref{hermite} and the coupling the rest equal the projections of
+$\sum_{j=0}^D(c/\sqrt2)^j\He_j(G)/j!$ up to vanishing second norm. The normal series has uniform squared tail $\sum_{j>D}(c^2/2)^j/j!$. Sending $D$ to infinity and using contraction gives
+\[
+ \sup_\theta\norm{\E_R[L_\theta\mid\Tr]-
+       \E_R[\exp(cG/\sqrt2-c^2/4)\mid\Tr]}_2\to0 .
+\]
+Given $G_c$, set $w=F_n^{-1}(\Phi(G_c))$, draw a reference graph conditional on $W=w$, and simulate the policy. This has the second displayed likelihood, hence the required uniform accuracy. If $W$ is observed, the surviving polynomial in $W$ was already measurable. On the enlarged space with the independent quantile randomization the record likelihood is therefore close in second norm to the unprojected normal tilt. Randomizing the observed $W$ gives the reverse map. Total variation contracts under a common channel, and the normal midpoint comparison gives the asserted value.
+\end{proof}
+Monotonicity of $g$ now gives the lower bound in Theorem~\ref{price}. The remaining sections establish the two constructions used above.
+
+\section{Small and intermediate second displacements}\label{sec:pair}
+We establish \eqref{slote}. The delicate situation is a first displacement chosen so accurately that its own motion nearly cancels the input from the second one. A forward Lipschitz bound alone can then overcharge a long trajectory.
+
+Rotate and reflect the initial phases so that the distinguished labels $1,2$ start at $s(0)\in[0,\pi]$, $|p(0)|=a\le\pi/3$, with all other phases zero. These local names may change at each query. Write $v=(s,p)$, $h$ for the other phases, $N=n-2$, $Q_0=I-\one\one^\top/N$, $\gamma=N/(2n)$ and $E=L-\gamma Q_0$ for the remaining Laplacian divided by $n$ with its mean removed. Use $D_i=\deg(i)$, $d_i=D_i/n$, the two binary columns $a_r=A_{U r}$ on the remaining set $U$, and
+\[
+ e=A_{12},\qquad R_{12}=a_1^\top a_2/n,\qquad
+ \Gamma_{12}=a_1^\top E a_2,\qquad k=\Gamma_{12}/n .
+\]
+Set $\lambda=(e,R_{12},k)$, $\Gamma_*=\max_{i\ne j}|\Gamma_{ij}|$ taking each pair with its own deletion. Below $O_*$ allows fixed powers of $1+\log n$. We write $A_t=e^{t/2}$, $B_t=1+a A_t$ in this section, so $B_t\asymp g$ when $a A_t\le n$.
+
+\subsection{A simultaneous graph event}
+With $R$-probability tending to one, for every pair and $r=1,2$,
+\begin{align}
+ |d_i-1/2|&=O(\sqrt{\log n/n}),&
+ |C_i|+\Gamma_*&=O(\sqrt{\log n}),\nonumber\\
+ \norm E_{\op}&=O_*(n^{-1/2}),&
+ \norm{E^j f}_\infty&=O_*(n^{-j/2})\quad(1\le j\le3),\label{event}\\
+ a_r^\top E a_r&=C_r+O_*(n^{-1/2}),&
+ a_r^\top E^2a_r&=V_r+O_*(n^{-1/2}),\nonumber\\
+ a_1^\top E^2a_2&=O_*(n^{-1/2}),&
+ V_r&=\frac{(D_r-e)(N-D_r+e)}{2n^2}.\nonumber
+\end{align}
+Here $f$ is either column or any indicator of one of their four binary patterns. To see this, use the net estimate for the centered adjacency and a union bound for diagonal degree fluctuations. Each $f$ is independent of $E$ with independent entries of common mean. Subtract that mean and apply a bounded sum tail bound to every row of $E^j$. Conditional on both columns,
+\begin{equation}\label{gamma}
+ \Gamma_{12}=\frac1n\sum_{u<w\ \mathrm{in}\ U}
+    (A_{uw}-1/2)(a_{1u}-a_{1w})(a_{2u}-a_{2w})
+\end{equation}
+is subgaussian at constant scale, giving also $\E_R\Gamma_*^4=O(\log^2 n)$. The same cut estimate applies to \eqref{cut}. The difference in the first quadratic form from the full cut is, up to sign,
+$\sum_{u\in U}(a_{3-r,u}-1/2)(a_{ru}-e)^2/n$, with a centered independent sum given $a_r,e$.
+
+For the second quadratic form, each entry of $Ea_r$ is a signed centered sum across the cut divided by $n$. Conditional on the column, within either side these sums are independent. Their second moments total $V_r$. Clip the squares at $K\log n/n$ with $K$ large. The tail losses are smaller than any prescribed inverse power by increasing $K$. Bounded sum concentration on each side gives the claimed error. For the mixed square condition on $E,a_2$ and use $\norm{E^2a_2}_2=O_*(n^{-1/2})$ and independence of $a_1$. These estimates admit the union over pairs. Only the degree and cut bounds here are tested by the protocol.
+
+\subsection{Eliminating the aligned population}
+Put $\bar a_r=(D_r-e)/N$, $K_{rr}=C_r/n$, $K_{12}=K_{21}=k$. On an input history $v$ use the following filters, initialized at zero:
+\begin{align}
+ J_{r0}'&=\sin v_r-\gamma J_{r0},&
+ J_{rj}'&=J_{r,j-1}-\gamma J_{rj}\quad(j=1,2),\nonumber\\
+ m&=(s(0)+p(0)-s-p)/N,&
+ H&=m\one+\sum_{r=1}^2(a_r-\bar a_r\one)J_{r0}/n,\label{filters}\\
+ l'&=-\gamma l+Q_0\sum_r (a_r\odot H)\cos v_r/n .\nonumber
+\end{align}
+The symbol $\odot$ means componentwise product. Define
+\begin{align}
+ U_r&=a_r^\top(H-l)-\sum_q K_{rq}J_{q1}+V_r J_{r2}/n,\qquad
+ W_r=a_r^\top(H\odot H),\nonumber\\
+ \mathcal F_r(v)&=-d_r\sin v_r+\frac en[\sin(v_{3-r}-v_r)+\sin v_r]
+          +\frac{\cos v_r}{n}U_r+\frac{\sin v_r}{2n}W_r .\label{pairfield}
+\end{align}
+For these two scalar equations only the four pattern counts matter, in order $00,10,01,11$:
+\[
+ N-D_1-D_2+2e+nR_{12},\quad D_1-e-nR_{12},\quad
+ D_2-e-nR_{12},\quad nR_{12}.
+\]
+Thus six scalar filters $J$ and four values of $l$ suffice. Use these same counts in the mean subtraction even for artificial $\lambda$ in a fixed bounded box containing all possible values. Counts may then be signed. This defines a smooth reduced system $v'=\mathcal F(v)$.
+
+\begin{lemma}[Field error] % Lemma 7, PDF page 15
+\label{field}
+Let $W(t)=a+\sup_{u\le t}|s(u)-\pi|$ on the physical path. On \eqref{event}, uniformly over all settings, along this path
+\begin{align}
+ v'&=\mathcal F(v)+O_*(W(t)n^{-5/2}),\nonumber\\
+ h&=H-l+\frac1n\sum_r[-J_{r1}Ea_r+J_{r2}E^2a_r]
+                                +O_{*,\infty}(W(t)n^{-5/2}).\label{bulkeq}
+\end{align}
+The bulk formula also holds for the velocities by differentiating its displayed terms along the physical path.
+\end{lemma}
+
+\begin{proof}
+The maximum principle first bounds $\norm h_\infty\le2t/n$. Both distinguished drifts are $-d_r\sin v_r+O((1+t)/n)$. Their inward barriers are $\pm5\pi/2$ for $s$ and $\pm5\pi/12$ for $p$. The former choice matters because $-d_r\sin(3\pi/2)$ points \emph{outward}. Conservation gives the mean $m$ in \eqref{filters} exactly.
+
+Write bars for running absolute maxima. The bulk extrema have external forcing bounded by $(W+\bar p+2\bar h)/n$, so $\bar h=O_*((W+\bar p)/n)$. The probe has a contracting scalar drift, with perturbation $O((W+\bar p)/n+\bar h)$. Integration and absorption give $\bar p\le a+O_*(W/n)$ and $\bar h=O_*(W/n)$. In fact $\bar h=O(W/n)$. To see this, project the ordinary equation onto the centered space. The integrated maximum row norm of $e^{-L u}Q_0$ is bounded: keep the constant and linear terms in $E$ with $\norm E_{\infty\to\infty}=O(1)$, then bound the rest by
+$C\sqrt N u^2\norm E_{\op}^2e^{-(\gamma-\norm E_{\op})u}$. The external forcing is $O(W/n)$, the internal cubic error $O(\bar h^3)$ and $m=O(W/n)$. The equation gives the same bound for $h'$.
+
+Expanding on the centered space now gives
+\[
+ (Q_0h)'=-LQ_0h+n^{-1}Q_0\sum_r
+      [a_r\sin v_r-(a_r\odot h)\cos v_r]+O_\infty(W/n^3).
+\]
+In the first forcing expand the centered semigroup through $E^2$. The kernels are $e^{-\gamma u}u^j/j!$ with alternating signs, giving the $J$ terms. The cubic error uses \eqref{event} and the integrated higher terms cost $O(\sqrt n\norm E_{\op}^4)$ before the external $1/n$. The second forcing contributes $O_\infty(W/n^2)$, so $h-H=O_{*,\infty}(W/n^{3/2})$. Replace $h$ by $H$ in this forcing, and use just the scalar semigroup there by the pattern bounds in \eqref{event}. This gives $-l$. Differentiated kernels have the same integrated bounds, including the upper-limit integrand at zero lag. This proves \eqref{bulkeq} for positions and velocities. Finally expand $\sin(h_j-v_r)$ to second order in $h_j$. In the linear sum use \eqref{bulkeq} and \eqref{event}, and in the quadratic sum use $H$. After division by $n$ the errors are $O_*(W/n^{5/2})$, as claimed.
+\end{proof}
+
+\subsection{An estimate that allows cancellation}
+\begin{lemma} % Lemma 8, PDF page 16
+\label{propagate}
+For $a A_t\le n$, let $Z(\lambda)$ consist of the reduced terminal pair and its two velocities. Uniformly on the parameter box,
+\[
+       |\partial_\lambda Z|+|\partial^2_\lambda Z|\le C B_t/n .
+\]
+At the physical parameters on \eqref{event}, the error relative to the true pair is $o(B_t/n^2)$.
+\end{lemma}
+\begin{proof}
+Write the equations as $v_r'=-d_r\sin v_r+F_r(v,\lambda)/n$. The $F_r$ and their first two history and parameter derivatives are bounded on the lift box in the history supremum norm. Indeed the normalized pattern counts and the filters $nH,n^2l$ have these bounds by their integrable convolution kernels. The smooth finite system has the same inward barriers used above and hence exists through $t$. Along reduced or physical paths the forces vanish at the stationary history $(\pi,0)$ with those starts. The probe drift has derivative bounded above by $-\kappa<0$ on its arc, hence $\bar p\le a+CW/n$ and $|F_r|\le CW$ by absorption. At fixed paths, for $j=1,2$,
+\begin{equation}\label{partial}
+ |\partial_\lambda^j F_1|\le C(a+W/n),\qquad
+ |\partial_\lambda^j F_2|\le CW.
+\end{equation}
+In the direct term of $F_1$, $\sin(p-s)+\sin s=O(|p|)$. In $a_1^\top H$ the coefficients of $m,J_{10},J_{20}$ are $D_1-e$, $(D_1-e)(1-\bar a_1)/n$ and $R_{12}-(D_1-e)\bar a_2/n$. Only the last allows a derivative of order one after multiplication, and $J_{20}=O(a+W/n)$. The same holds for $kJ_{21}$. The diagonal cut is fixed. Remaining terms carry another $1/n$ and vanish at stationarity.
+
+Work until the first exit of $|s-\pi|<\pi/2$, using an empty interval if the start lies outside. For any base trajectory put
+\[
+ P(t,u)=\exp\left\{-\int_u^t d_1\cos s(w)\dd w\right\}.
+\]
+Here $1\le P(t,u)\le C A_t/A_u$ by degree concentration on logarithmic times. The propagator decreases in $u$. For $x=s-\pi$ the rate in
+$x'=d_1(\sin x/x)x+O(W/n)$ is at least $d_1\cos x$. Solving \emph{backward} from $t$ with the larger rate yields
+\[
+ P(t,u)|x(u)|\le |x(t)|+\frac Cn\int_u^t P(t,w)W(w)\dd w .
+\]
+Since $P(t,w)W(w)\le Ca A_t/A_w+\sup_{r\le t}P(t,r)|x(r)|$, absorption of $Ct/n$ and $a A_t\le n$ give
+\begin{equation}\label{back}
+ \sup_{u\le t}P(t,u)|x(u)|\le C,\qquad
+ \int_0^t P(t,u)W(u)\dd u\le C(t+a A_t).
+\end{equation}
+After exit the drift holds $s$ in the adjacent arc of radius $\pi/2$ about $0$ or $2\pi$, and brings it into radius $\pi/3$ in bounded time. The subsequent scalar propagator is at most $C e^{-\kappa'(t-u)}$, increasing $C$ for the transition. This also covers starts outside the unstable arc.
+
+For physical versus reduced paths linearize at the physical one up to a first difference $1/n$. The scalar nonlinear remainder and the scaled history change are bounded by $C/n$ times the running difference. Put $D=\sup_{u\le t}P(t,u)|\Delta v(u)|$ before exit. In the two variational integrals use $P(t,u)P(u,r)=P(t,r)$ and $P(t,u)e^{-\kappa(u-r)}\le P(t,r)$ for $r\le u$. Monotonicity handles running suprema. Thus, for $\epsilon_n=O_*(n^{-5/2})$ from Lemma~\ref{field},
+\[
+              D\le CtD/n+C\epsilon_n(t+a A_t)=CtD/n+o(1/n).
+\]
+After exit use the integrable propagators and absorb the history term. This excludes the first difference and yields error $O(\epsilon_n(1+t+a A_t))=o(B_t/n^2)$, including velocities by the equations.
+
+For a first parameter variation $(S,U)$ of $(s,p)$ use its own reduced base path. The stable equation and \eqref{partial} imply $\bar U\le C(W+\bar S)/n$. Before exit $D_1(t)=\sup_{u\le t}P(t,u)|S(u)|$ satisfies
+\[
+ D_1(t)\le CtD_1(t)/n+C\big[a A_t/n+(t+a A_t)/n^2\big].
+\]
+In particular $\int_0^t\bar S(u)\dd u\le C(a A_t/n+t^2/n^2)\le C$. For a second variation $(S_2,U_2)$ we have $\bar U_2\le C(W+\bar S+\bar S_2)/n$, using the larger first bound in two different directions. The extra source for $D_2$ in the first equation is bounded by
+\[
+ C\int_0^t P(t,u)\big(\bar S(u)^2+(\bar S(u)+a)/n+W(u)/n^2\big)\dd u .
+\]
+Indeed unscaled products arise only from the corresponding scalar sine drift and all other derivatives carry $1/n$. The square term is at most $C D_1(t)\int_0^t\bar S(u)\dd u$. This avoids a logarithmic loss. The $a/n$ term from \eqref{partial} contributes $O(a A_t/n)$ since $P(t,u)\le C A_t/A_u$. Use \eqref{back} for the last term and absorb $CtD_2/n$. After exit the integrable propagators give the same $O(B_t/n)$ bound because $(B_t/n)^2=O(B_t/n)$. Substitution gives the velocity derivatives. The argument never differentiates an exit time.
+\end{proof}
+
+\subsection{The additive approximation}
+Evaluate $\Psi$ at $Z(\lambda)$ with ordinary phases and velocities set to zero, calling the result $f(\lambda)$. By Lemma~\ref{propagate} and \eqref{sensor},
+\[
+ |f(\lambda)-f(0)|+\norm{\nabla f}+\norm{\nabla^2 f}
+                    \le C B_t/n .
+\]
+The degrees and cuts used in this expression are public. In the following expectations the product posterior is frozen after Lemma~\ref{regularize}.
+
+\paragraph{One party knows both columns.}
+Unless the distinguished vertices are in opposite private groups, a single party knows $e,R_{12}$ and both columns. Say this is the first party. In \eqref{gamma} the terms involving $y$ are linear in $y$ with public coefficients, since both column entries at either endpoint are then public. Their coefficient norm is $O(1)$ even after switch insertion. Thus $\E(k-\E[k\mid x])^2=O(n^{-2})$. Use $f(e,R_{12},\E[k\mid x])-f(0)$ as a private contribution. Its squared error is $O(B_t^2/n^4)$.
+
+\paragraph{Opposite parties.}
+Now $e$ is public. At every ordinary label at most one of the two column entries is private, so $R_{12}$ is affine in the two lists with coefficient norms $O(n^{-1/2})$. Its fourth central moment is $O(n^{-2})$. The only terms of $\Gamma_{12}$ involving both parties have private links $1u,w2$ and public middle link $uw$. The coefficient matrix has $O(n^2)$ entries of order $1/n$ before inserting switches, so its Frobenius norm remains bounded. For any bilinear term $x^\top M y$, removing its additive projection leaves
+$(x-\E x)^\top M(y-\E y)$, with second moment
+$\operatorname{tr}(\Sigma_x M\Sigma_y M^\top)\le C\norm M_F^2$
+by Lemma~\ref{regularize} and independence between parties. In particular
+\[
+ \widehat k=\E[k\mid x]+\E[k\mid y]-\E k,\qquad
+                   \E(k-\widehat k)^2=O(n^{-2}).
+\]
+Expand $f$ at $(e,\E R_{12},\E k)$ and replace $k$ by $\widehat k$ only in its linear term. Taylor's bound uses the actual displacement, so the squared error is bounded by
+$C B_t^2 n^{-4}(1+n^{-2}\E\Gamma_*^4)$.
+The centered private terms are uniformly $O(B_t/n)$ since $k$ and $R_{12}$ are bounded on all inputs.
+
+\paragraph{Ordinary observations.}
+Retain the first differential of $\Psi$ in ordinary positions and velocities at the public pair $Z(0)$ and zero bulk. The true bulk is $O(1/n)$ in maximum norm on \eqref{event}. The Taylor error and gradient substitution cost $O(B_t/n^2)$. In \eqref{bulkeq} omit $l,l'$ of order $n^{-2}$ and insert the public reduced path at $\lambda=0$ into the filters, their derivatives and the common mean, retaining the actual columns and $E$. This costs $O(B_t/n^2)$ by Lemma~\ref{propagate}, integrable kernels and the bounded absolute row sums of $E,E^2$.
+
+In $E$ replace its diagonal $(D_j-a_{1j}-a_{2j}-(N-1)/2)/n$ by the public expression omitting both column subtractions. The perturbation costs at most $2/n$ in maximum row norm, hence $O(n^{-2})$ after the outside scaling, including in $E^2$. All terms except paths of three links are additive. In $(E^2 a_r)_j/n$ the possible mixed term comes from
+\[
+       n^{-3}\sum_{u,w}(A_{ju}-1/2)(A_{uw}-1/2)A_{wr},
+\]
+where the two off-diagonal steps are understood. Only $ju$ and $wr$ can be private on opposite sides, and then $uw$ is public. For fixed $j,r$ the matrix has $O(n^2)$ coefficients of size $O(n^{-3})$. Switches and the absolute gradient sum preserve the $O(n^{-2})$ Frobenius bound. Take the additive projection of this entire bulk expression. Its residual second moment is $O(n^{-4})$ by the trace bound, and its public and private parts are $O(1/n)$ on all passing inputs. We took this projection on the full posterior, using the joint good event only for physical errors. Combining the estimates and dropping the event indicator on nonnegative residual squares proves \eqref{slote}.
+
+\section{When the amplified input is large}\label{sec:saturated}
+We need a bounded information charge even at time $3\log n$. Sending a real number to inverse polynomial accuracy on every visit would cost an extra logarithmic factor. We instead use a coarse comparison, a rare accurate calculation and an unbiased correction. Only this section uses the upper limit $e^{t/2}\le n^{3/2}$ in an essential way.
+
+\subsection{A representation with no logarithmic loss}
+We give a second expansion adapted to the case $a e^{t/2}>n$. Retain the notation for the distinguished pair but scale the ordinary phases by $b=nh$. Write
+\[
+  M=(A_{UU}-\one\one^\top/2)/n,\qquad
+  (\mathcal R f)_u(t)=\int_0^t e^{-d_u(t-w)}f_u(w)\dd w .
+\]
+The diagonal of $M$ is $-1/(2n)$. Test once that each block of the full centered adjacency divided by $n$, on the two private groups and their complement, has operator norm $\le C/\sqrt n$. Cross blocks are public, diagonal blocks local. These finitely many tests pass with probability tending to one under $R$ by the net bound. Deleting the two selected labels cannot increase any block norm. On passing inputs $\norm M_{\op}=O(n^{-1/2})$ and all $d_u$ are close to $1/2$. These bounds are available before the new reading.
+
+For a pair history $v$ define
+\begin{align*}
+ m_v&=s(0)+p(0)-s-p,\qquad
+ f=\tfrac12 m_v\one+\sum_r a_r\sin v_r,\qquad
+ D=n^{-1}\operatorname{diag}\left(\sum_r a_r(1-\cos v_r)\right),\\
+ b_0&=\mathcal R f,\qquad b_1=\mathcal R M b_0,\qquad
+ b_2=\mathcal R M b_1,\qquad b_D=\mathcal R D b_0 .
+\end{align*}
+Here the subscripts indicate successive terms in a bulk expansion, unrelated to the weights of \eqref{beta}. All displayed compositions are causal.
+
+On the physical path $\norm b_\infty=O(1)$ on the passing inputs alone. Indeed the maximum principle first gives $O(1+t)$ and the same distinguished barriers as before. Conservation and Taylor expansion give
+\[
+ b'=-\operatorname{diag}(d_u)b+f+Mb+Db+
+                    O_\infty((1+\norm b_\infty)^3/n^2).
+\]
+The rank-one term in the adjacency is exactly $m_v\one/2$ by conservation. Integration and absorption in Euclidean norm first give $\sup\norm b_2=O(\sqrt n)$, using the preliminary logarithmic bound in the remainder. Each row of $M$ then gives bounded input by Cauchy--Schwarz, proving the maximum bound and $\norm{b'}_\infty=O(1)$. In Euclidean norm $b_0,b_1,b_2,b_D$ have respective uniform orders $\sqrt n,1,n^{-1/2},n^{-1/2}$. Reinserting the equation twice yields
+\begin{equation}\label{bulk2}
+       \sup\norm{b-b_0-b_1-b_2-b_D}_2=O(n^{-1}).
+\end{equation}
+In fact $b-b_0=O(1)$ and $b-b_0-b_1=O(n^{-1/2})$ in this norm. Apply $D$ to the first difference and $M$ to the second. The Taylor remainder now costs $O(n^{-3/2})$ in Euclidean norm.
+
+Consequently the pair obeys $v_r'=-d_r\sin v_r+n^{-1}(J_r+Q_r+N_r)+O(n^{-5/2})$, with unscaled forces
+\begin{align*}
+ J_r&=e[\sin(v_{3-r}-v_r)+\sin v_r]
+             +(\cos v_r)a_r^\top b_0/n ,\\
+ Q_r&=(\cos v_r)a_r^\top b_1/n,\\
+ N_r&=(\cos v_r)a_r^\top(b_2+b_D)/n
+                +(\sin v_r)a_r^\top(b_0\odot b_0)/(2n^2).
+\end{align*}
+The error in replacing $b\odot b$ uses $\norm{b-b_0}_2\norm{b+b_0}_2=O(\sqrt n)$. Bounds for $J,Q,N$ and their Lipschitz constants in the history maximum norm are $O(1),O(n^{-1/2}),O(n^{-1})$. They hold also for each scalar coefficient after expanding all products and extracting the sine, cosine and linear history factors, with an additional envelope $\prod e^{-\kappa u}$ for the integration lags $u$, for example $\kappa=1/4$. There are only finitely many terms and at most three lags in a term. This follows from the same vector bounds before integrating, since each remaining diagonal kernel has norm at most one.
+
+\paragraph{Which forces require both parties?}
+Split all sums by the two private groups and the exterior. Each factor at an ordinary label, including the corresponding row of either column and of $f$, can be evaluated in that label's group. Thus $J$ is additive. In $Q$ only a step across the two private groups can yield a mixed coefficient. Such a coefficient has form $u(x)^\top M_{12} w(y)$ or the reversed form, with diagonal exponential factors absorbed. Here $\norm u,\norm w=O(\sqrt n)$, the vectors are affine with linear maps of bounded operator norm by disjoint switch supports, and $M_{12}$ is a public block of norm $O(n^{-1/2})$. A factor $1/n$ is outside. Center first $w$ given $x$, then $u$ against the fixed mean of $w$. By Lemma~\ref{regularize} the centered scalar including $1/n$ has conditional fourth norm $O(1/n)$. These statements apply to coefficients with the history factors removed, so no random direction chosen from a private path enters the moment estimate.
+
+Each coefficient of $N$ is local or an inner product of vectors held on opposite sides with product of norms $O(1/n)$. For the two $M$ steps, an internal step in a private group can be absorbed into that party's end vector. A path meeting both private groups has at least one public step. If both steps are public, the intermediate summation gives a public matrix between the endpoints. If both endpoints belong to the same group the expression is local in this case. A public endpoint is handled as a fixed vector. The diagonal and square terms use a single ordinary label. These factorizations have deterministic norm bounds on all passing inputs by the block tests.
+
+Fix the posterior before the slot. In $Q$ replace each mixed coefficient by its conditional expectation, and add the result to $J$ to give $K$. Call the remaining force $R_1^\circ,R_2^\circ$, collectively $R^\circ$, including $N$. The coefficients of $K$ are additive. Those of $R^\circ$ are sums of local values or inner products of size at most $C/\sqrt n$ times the lag envelopes. The means just subtracted are public. At each time $w$ both $|R^\circ|$ and its history Lipschitz constant are bounded on all such histories by a random $D_*(w)$ with conditional fourth norm $O(1/n)$. Take the sum of integrals of the absolute centered coefficients times uniform bounds on path factors and their derivatives, plus $C/n$ for $N$. Minkowski's inequality gives the bound at fixed $w$. This order of operations avoids any maximum over a growing time interval inside the moment estimate.
+
+\subsection{The correction to the terminal phase}
+Let $v^0$ be the two uncoupled scalar paths with public degrees. Let $z$ solve
+\[
+ z_r'=-d_r\sin z_r+K_r(z)/n
+\]
+from the same starts. The finite integral expressions have bounded history Lipschitz constants, giving uniqueness by successive integration. All paths use the same inward barriers. Put $A_w=e^{w/2}$. Gronwall's inequality, first pathwise and then in the conditional fourth norm, gives
+\begin{align}
+ \sup_{u\le w} (|v(u)-v^0(u)|+|z(u)-v^0(u)|)&\le C\min(1,A_w/n),\nonumber\\
+ \left\|\sup_{u\le w}|v(u)-z(u)|\right\|_4&\le C A_w/n^2 .\label{satdelta}
+\end{align}
+For the latter the integrand bound is $C A_w(D_*(u)+n^{-3/2})/(n A_u)$. The excess scalar rate over $1/2$ including the history term is $O(\sqrt{\log n/n})$ for logarithmic time.
+
+Call the first label near if $\delta=\pi-s(0)\le C_1/n$ for a sufficiently large constant. The second label always stays in a contracting arc. For a far first label both $v_1,z_1$ enter the same aligned arc of radius $\pi/3$ by $t_*=2\log(C_2/\delta)$, if reached. Indeed, while the scalar distance $x=\pi-s$ lies between $0$ and $\pi/2$, $(\tan(x/2))'=d_1\tan(x/2)+O(1/n)$. Integration bounds it below by $e^{d_1 w}(\tan(\delta/2)-C/n)$ until exit. Then bounded time suffices by the drift. The argument applies to any perturbation bounded by the same $C/n$, with fixed larger $C_1,C_2$. Before $t_*$, \eqref{satdelta} gives terminal error $O(1/n)$ in second norm and afterward contraction preserves that order. The stable label has this bound directly.
+
+For a near label put
+\[
+ U_*=\frac{e^{d_1 t}}n\int_0^t e^{-d_1 w}R_1^\circ(v^0;w)\dd w,\qquad
+ P(t,w)=\exp\left(-\int_w^t d_1\cos z_1(u)\dd u\right).
+\]
+Then
+\begin{equation}\label{satcor}
+      \norm{v_1(t)-z_1(t)-\sin^2(z_1(t)/2)U_*}_2\le C/n .
+\end{equation}
+To see this, linearize the scalar drift at $z_1$. In the variation integral with $P(t,w)\le C A_t/A_w$, the field remainder, scalar Taylor error, scaled $K$ difference and replacement of $R^\circ(v)$ by $R^\circ(v^0)$ cost at most
+\[
+ C\left(n^{-5/2}+A_w^2/n^4+A_w/n^3+\min(1,A_w/n)/n^2\right)
+\]
+in second norm before integration, by \eqref{satdelta}. Integration costs $O(A_t/n^{5/2}+A_t^2/n^4+t A_t/n^3)=O(1/n)$. Finally $a_*(u)=\sin^2(z_1(u)/2)$ satisfies
+$a_*'=-d_1(1+\cos z_1)a_*+O(1/n)$. Compare it to $e^{-d_1(t-w)}P(t,w)$, which solves the homogeneous equation started at one at $w$. The nonpositive rate gives discrepancy at most $C\min(1,A_w^2/n^2)+C(t-w)/n$ since the start was near. Integrating this against $e^{-d_1 w}$ costs $O((1+t)/n)$. With the fourth norm bound on $R^\circ$ the resulting second norm error is $O(A_t(1+t)/n^3)$. This establishes \eqref{satcor}.
+
+Evaluate $\Psi$ on the terminal pair $z$, scalar velocities $-d_r\sin z_r$ and zero ordinary positions and velocities, writing this function of two positions as $G(z)$. Put $H(z)=\partial_1G(z)\sin^2(z_1/2)$ for a near start and zero otherwise. The standardized mean is approximated in conditional second norm to $O(1/n)$ by
+\begin{equation}\label{satmean}
+                 G(z(t))+H(z(t))U_* ,
+\end{equation}
+using $U_*=0$ in the far case. Indeed the ordinary coordinates and the extra velocity forces cost $O(1/n)$. The second-order readout error costs $O(A_t^2/n^4)$ by \eqref{satdelta}. Both $G-G(v^0(t))$ and $H$ are bounded and Lipschitz, and $|U_*|\le C A_t/n^{3/2}=O(1)$ on passing inputs.
+
+\subsection{Communicating the correction at bounded expected cost}
+All slot functions, including coefficient means, stay fixed at the pre-reply prefix. The following random estimates are unbiased \emph{for every fixed pair of inputs}. Their expected bit costs are averaged at the starting product posterior.
+
+\paragraph{A coarse position by comparison.}
+For the stable label take $z_2^c=v_2^0$. For $\delta>\pi/2$ likewise use $v_1^0$. Otherwise put
+\[
+ z_1^c(t)=\pi+2\arctan\!\left[e^{d_1t}\left\{
+  \tan((s(0)-\pi)/2)+\frac1{2n}\int_0^t e^{-d_1w}K_1(v^0;w)\dd w
+                       \right\}\right].
+\]
+The argument is a sum of public and two private scalars. The coarse path follows scalar drift with perturbation $n^{-1}\sin^2(z_1^c/2)K_1(v^0)$. In comparing to $z_1$, the unscaled $K$ change costs $C\min(1,A_w/n)$, and the multiplier change costs $C\min(1,A_w^2(\delta+1/n)^2)$. Integrate against $C A_t/(n A_w)$, splitting the second term at $A_w(\delta+1/n)=1$. The bound is
+\[
+ C(1+t)A_t/n^2+C(A_t/n)(\delta+1/n).
+\]
+For near starts this is $O((1+t)/\sqrt n)$. Otherwise use it only up to $t_*$, then contraction with bounded perturbations. The same final bound holds when $\delta>\pi/2$ by bounded entry time. Thus $\norm{z^c-z}_\infty\le C(1+t)/\sqrt n$ at the requested time.
+
+To compare a private scalar on one side with a private scalar on the other, both report their relation to a median of the first scalar's conditional law, distinguishing equality. Unless both are strictly on the same side this settles the comparison. By the product law the continuation probability is at most $1/2$. Update within the comparison and repeat. Finite supports strictly shrink. This costs at most eight bits in expectation, also with atoms. Hence $j$ steps of bisection of the angle cost $O(1+j)$ expected bits. One can intersect all brackets with a fixed bounded interval containing the solution. To evaluate on auxiliary ranges, compose the sensor with a smooth coordinatewise saturation equal to the identity through $9\pi/4$ and velocity $3/2$ in absolute value, tapering to stay inside \eqref{sensor}. Physical and reduced lifts are within $2\pi+O((1+t)/n)$ by integrating the small perturbation beyond $2\pi$ against inward drift. The extension leaves all relevant values unchanged.
+
+\paragraph{An accurate position on a rare branch.}
+The trajectory driven by $K$ can be evaluated to $O(n^{-4})$ terminal error with $O(\log n)$ bits in this two-label setting. In every local coefficient kernel replace $e^{-d_u l}$ by $e^{-l/2}$ times the Taylor polynomial of order 20 of $e^{-(d_u-1/2)l}$, for lag $l\le3\log n$. The omitted factor is $O((C(\log n)^{3/2}/\sqrt n)^{21})$. A kernel of $J$ or $Q$ has at most two lags. The diagonal kernels separate as polynomials in the lags, leaving a fixed number of aggregate coefficients per party. Absolute sums of the original weights before the exponentials are bounded: for $Q$ use $|M_{uw}|\le 1/n$ and the outside $1/n$. Hence the error, also for history Lipschitz constants, is $O(n^{-8})$ for large $n$, including integration. Public coefficient averages may be computed directly. Rounding bounded aggregate coefficients to mesh $n^{-12}$ preserves this precision. The scalar propagator costs at most $C A_t/n$ on these force errors after integration. Existence and approximation follow on the same lift boxes by the inward drift. Both parties can now perform the same local calculation of $z^f(t)$, with any additional numerical rounding kept below $n^{-5}$.
+
+Write $F=(G-G(v^0(t)),H)$ as a function of terminal positions. Let $F_j$ be its value at the midpoint of the depth-$j$ coarse angle brackets. Put $J_*=\lceil(\log_2 n)/4\rceil$. Sample one entry of the list
+\[
+ F_0,\quad F_j-F_{j-1}\ (1\le j\le J_*),\qquad F(z^f)-F_{J_*}
+\]
+with probabilities $2^{-j-1}$ for $0\le j\le J_*$ and $2^{-J_*-1}$ for the last. Divide by its probability. This gives a bounded, unbiased estimate of $F(z^f)$ since the last error is $O(2^{-J_*})$ by the coarse estimate. The expected bit cost is $O(\sum_{j\ge0}(1+j)2^{-j}+2^{-J_*}\log n)=O(1)$.
+
+\paragraph{An unbiased inner product.}
+For two vectors with lengths at most one, pad in different extra coordinates to unit length. If their inner product is $z$, the signs of their projections on a shared standard Gaussian have product of mean $r=(2/\pi)\arcsin z$ by the uniform angle in their span. Draw $j\ge0$ with probabilities proportional to $(\pi/2)^{2j+1}/(2j+1)!$, of sum before normalization $S=\sinh(\pi/2)$. On $2j+1$ independent directions each party sends just the product of its signs. The product of the two bits times $(-1)^j S$ has expectation $\sin(\pi r/2)=z$.
+
+Use this rule on the factorizations of $R^\circ$ on the public paths $v^0$, sending local bounded scalars by a randomized sign after scaling. Sample the outer time with density $d_1 e^{-d_1 w}$ and each nonnegative kernel lag with density $\kappa e^{-\kappa l}$, independently. Use zero outside the integration region and divide the sampled integrand by its density inside. The envelopes give a uniform bound $C e^{d_1t}/n^{3/2}$ on each estimate of a term of $U_*$. There are boundedly many terms. Multiply an independent such estimate by the estimate of $H$ and add the estimate of $G-G(v^0(t))$. This gives a shared $V\in[-B,B]$ of conditional mean $m$ equal to \eqref{satmean} with $z^f$ in place of $z$, less the public center. The substitution costs $O(n^{-4})$.
+
+\paragraph{From a random mean estimate to the correct Gaussian.}
+Adding Gaussian noise directly to $V$ would give excess variance. Instead let $\varphi$ be the standard normal density and propose $y$ from a density proportional to
+$h(y)=\varphi(y)\exp(B|y|+B^2/2)$. Use independent Poisson numbers of trials with means $2B|y|$ and $B^2$. For the first group require success with probability $(1+\operatorname{sgn}(y)V/B)/2$ per trial. For the second use $(1-V_1V_2/B^2)/2$ with two independent estimates. Use fresh randomness throughout. Accept if every trial succeeds. Conditional on the inputs and proposal, acceptance has probability
+\[
+          e^{-B|y|+ym-B^2/2-m^2/2}=\varphi(y-m)/h(y).
+\]
+Thus the output, after restoring the public center, is exactly Gaussian with the approximating mean. For every input the per-proposal success probability is $1/\int h$. Run all trials of a proposal, even on failure, and restart with the same frozen functions. Expected total cost conditional on inputs is expected first-proposal cost times $\int h$. Averaging over the initial product law now bounds this by a constant. Median comparisons restart with their prescribed initial distributions and update only within their own calls. All bits remain on the global record for the next slot.
+
+This completes the second construction. In particular the large-time term in \eqref{pathkl} has no logarithmic multiplier. The communication protocol is an existence argument and its local computational complexity is unrestricted.
+
+\section{Finite records and interpretation}\label{sec:end}
+The normal reduction has genuine finite-size error. For a check take five vertices labeled $0,\ldots,4$, $r=\phi=1/2$ in \eqref{matched}. Observe $W$ and read the sign of link $01$ through a thresholded initial velocity. Read $12$ after a plus and $34$ otherwise. If the two replies disagree, read $14$ after a second plus and $23$ after a second minus. Each reply reports the correct sign with probability $3/4$, independently given the graph. This is obtained by midpoint thresholding with $\sigma=1/(2n\Phi^{-1}(3/4))$ at this one size.
+
+Enumerating the $2^{10}$ graphs, averaging the chronological probabilities over all $120$ orders, and summing the six possible reply strings over the eight wedge values gives
+\[
+\begin{array}{lcc}
+ \toprule
+ \text{Observation}&\text{Total variation}&\text{Approximation}\\
+ \midrule
+ W &2164105/1811939328&0.001194\\
+ W\text{ and stopped replies}&458479511/347892350976&0.001318\\
+ \bottomrule
+\end{array}
+\]
+For each graph the order probability is the product of the row probabilities from Section~\ref{sec:likelihood} in that order, with the seed edge required. Multiply by $(3/4)^k(1/4)^{l-k}$ for each feasible string of length $l$ with $k$ correct answers. This gives an exact rational check. It rules out literal sufficiency of the wedge at this size.
+
+\paragraph{A check on the large-time expansion.}
+For each size below, draw one graph under $R$. Start the pair at $(\pi-u/n,0.9)$ with $u\in\{0,0.9,3\}$. Integrate \eqref{motion} and the four filters in \eqref{bulk2} using the physical pair history, at two numerical tolerances. Take maxima over these starts and 41 equally spaced times through $3\log n$. The bulk column reports $n$ times the Euclidean residual of \eqref{bulk2}. The next column reports $n^{5/2}$ times the maximum absolute error in the two phase derivatives. For a control, omit the conserved mean $m_v/2$ from $f$ and recalculate the latter error.
+\[
+\begin{array}{rrrr}
+ \toprule
+ n&\text{Bulk}&\text{Pair derivatives}&\text{Mean omitted}\\
+ \midrule
+ 48&7.994&3.769&629\\
+ 128&8.653&1.667&2988\\
+ 320&8.287&1.733&10757\\
+ \bottomrule
+\end{array}
+\]
+This calculation can detect a missing contribution to the force. It cannot check all initial phases, the conditional moment estimates or the simulation of adaptively chosen readings.
+
+\paragraph{What remains.}
+Three restrictions affect interpretation. First, strength is common in the indistinguishability comparison. If it differs, the wedge can already carry evidence. Second, the lower bound allows global readouts only with the derivative control \eqref{sensor}. A growing gain or vanishing noise changes the experiment. Third, positive advantage is measured against chance on one graph. The two graph laws themselves overlap in the limit. A sensor can be close to optimal for deciding between them while being a poor method of reconstructing the adjacency matrix.
+
+The result leaves a distinct optimization problem. At the threshold order, a fixed list works, but equal order does not imply equal decision quality. Even for direct initial velocities one can use earlier evidence on other links to choose which estimates deserve refinement.
+
+\section*{A note on process}
+{\small
+Learned Response Labs is a research collaboration between the author and AI systems. The author chose the problems and directed the research and review process. OpenAI Codex generated much of the mathematics, text and software for this paper. Anthropic Claude Code reviewed an earlier version. The computational checks cover a finite graph example and selected oscillator trajectories. Review of this revision remains incomplete.
+
+The author decides whether to circulate the work. This document is a proof candidate pending external mathematical review.\par}
+
+\small
+\begin{thebibliography}{9}\setlength{\itemsep}{1pt}\setlength{\parskip}{0pt}
+\bibitem{motif} A. Guetz. \emph{A Gaussian Motif Hierarchy for Distinguishing Network Growth Mechanisms}. Manuscript, 2026.
+\bibitem{hlps} U. Hadar, J. Liu, Y. Polyanskiy and O. Shayevitz. Communication Complexity of Estimating Correlations. \arx{1901.09100v2}, Theorems 4 and 5.
+\bibitem{hnp} O. Holtz, F. Nazarov and Y. Peres. New coins from old, smoothly. \arx{0808.1936}.
+\bibitem{hul} W. Huleihel. Fundamental Limits of Query-Based Subgraph Detection. \arx{2607.17118}.
+\bibitem{hmp} W. Huleihel, A. Mazumdar and S. Pal. Random Subgraph Detection Using Queries. \arx{2110.00744}.
+\bibitem{np} S. Nacu and Y. Peres. Fast simulation of new coins from old. \arx{math/0309222}.
+\bibitem{shandilya} S. G. Shandilya and M. Timme. Inferring Network Topology from Complex Dynamics. \arx{1007.1640}.
+\bibitem{timme} M. Timme. Revealing Network Connectivity From Dynamics. \arx{cond-mat/0610188}.
+\end{thebibliography}
+
+\end{document}

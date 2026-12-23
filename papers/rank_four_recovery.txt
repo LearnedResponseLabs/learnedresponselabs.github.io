@@ -1,0 +1,508 @@
+% Pair Recovery in Rank Four Beyond Eight Labels
+% Adam Guetz, https://doi.org/10.5281/zenodo.25410875
+% The LaTeX source of the posted version in one file. The PDF is the version to cite: https://learnedresponselabs.github.io/sources/papers/rank_four_recovery/rank_four_recovery.pdf
+% Status: proof candidate, external mathematical review pending.
+% Notes such as "% Theorem 1.1, PDF page 2" were added by matching this text with the PDF, so they can be cited.
+
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,booktabs,microtype}
+\usepackage[margin=1in]{geometry}
+\usepackage{xcolor,fancyhdr,tikz}
+\definecolor{ink}{HTML}{155962}
+\definecolor{rust}{HTML}{AA4428}
+\usepackage[colorlinks,allcolors=ink,pdfauthor={Adam Guetz},pdftitle={Pair Recovery in Rank Four Beyond Eight Labels}]{hyperref}
+\pagestyle{fancy}\fancyhf{}\setlength{\headheight}{14pt}
+\fancyhead[L]{\small\color{ink}Pair recovery in rank four beyond eight labels}
+\fancyhead[R]{\small Preprint}\fancyfoot[C]{\thepage}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{prop}[theorem]{Proposition}
+\newcommand{\pos}{\mathrm{Gr}_{>0}}
+\newcommand{\diag}{\operatorname{diag}}
+\newcommand{\R}{\mathbb R}
+\newcommand{\tr}{\mathsf T}
+\newcommand{\one}{\mathbf 1}
+\date{December 18, 2026}
+\raggedbottom
+\begin{document}
+\thispagestyle{plain}
+\begin{center}
+{\LARGE\bfseries Pair Recovery in Rank Four\\[3pt] Beyond Eight Labels}\\[10pt]
+Adam Guetz\quad $\cdot$\quad Learned Response Labs\\[3pt]
+{\small \href{https://orcid.org/0000-0003-0105-4628}{0000-0003-0105-4628}\quad $\cdot$\quad \csname @date\endcsname}
+\end{center}
+\begin{abstract}
+Two distinct positive four-planes on eight labels can have identical
+participation ratios under every rescaling of two columns. We give a
+computer-assisted proof candidate that this ambiguity disappears for
+every $n\ge9$. In fact, the entrywise absolute value of the orthogonal
+projector determines the plane, even when some entries vanish.
+On thirteen consecutive labels a local sign argument suffices. Two
+finite searches cover the smaller sizes. For $n\ge14$ a fixed design
+uses at most $21n-20$ scalar readings. Single-column experiments leave
+positive-dimensional families indistinguishable.
+\end{abstract}
+
+\section{When two columns suffice}
+Let $W\in\pos(4,n)$ be the row space of a real matrix whose increasing
+maximal minors $p_I$ are positive. Label its columns $0,\ldots,n-1$.
+After scaling by known factors $x_i>0$, observe the single number
+\[
+ R_W(x)=\frac{(\sum_I p_I x^I)^2}{\sum_I p_I^2(x^I)^2},
+ \qquad x^I=\prod_{i\in I}x_i .
+\]
+This is the reciprocal collision probability for two independent draws
+from the rescaled minor weights. It is unchanged by a common factor in
+the minors. The \emph{arity} of a reading counts the factors different
+from one. A pair experiment allows arity at most two.
+
+\begin{theorem} % Theorem 1, PDF page 1
+\label{main}
+For $n\ge9$, let $K,L$ be the orthogonal projectors of two points of
+$\pos(4,n)$. If $|K_{ij}|=|L_{ij}|$ for all $i,j$, then $K=L$.
+The minimum worst-case arity for participation recovery is two.
+Both conclusions hold also in rank $n-4$.
+\end{theorem}
+
+At eight labels the example of \cite{tcp} has equal pair readings
+but different triple readings. The obstruction there uses complementation
+of four-subsets. At nine labels the conclusion concerns \emph{every}
+pair of positive four-planes, without assuming a relation between
+their deletions.
+
+The projector statement is stronger than needed. Squared minor
+probabilities give its diagonal and absolute entries from their first
+two inclusion moments. The missing signs are the main issue.
+We settle them first, then give the scalar design in
+Section~\ref{design}. All results concern exact labeled observations
+on the strictly positive cell.
+
+The key step for large $n$ is to use a short interval of the original
+projector. Its determinant signs come from the ambient frame.
+Thirteen consecutive labels determine their own signs, and six of
+those labels then serve as anchors for every other column. For the
+four smaller sizes we use the full projector equations instead.
+\newpage
+
+\section{Signs on an interval}
+Take row-orthonormal frames $U,V$ with positive increasing maximal
+minors, columns $u_i,v_i$, and $K=U^\tr U$, $L=V^\tr V$. Every four
+columns in either frame are independent. Extend indices by
+$u_{i+n}=-u_i$ and similarly for $V$. A cyclic shift with this
+convention preserves positivity since a wrapped column passes three
+others in a maximal minor.
+
+Suppose absolute values agree on a principal block of consecutive
+labels. Mark $ij$ when $K_{ij}\ne L_{ij}$ on that block. The binary
+matrix $B$ of marks is symmetric with zero diagonal. A mark negates a
+nonzero entry. We derive conditions inherited by shorter intervals.
+In particular we never square a restricted block as if it were a
+projector.
+
+\begin{lemma} % Lemma 2, PDF page 2
+\label{mixed}
+Consecutive edges are unmarked. For disjoint consecutive pairs
+$(i,i+1),(j,j+1)$, at most one of
+\[
+ \{ij,(i+1)(j+1)\},\qquad \{i(j+1),(i+1)j\}
+\]
+contains an odd number of marks.
+\end{lemma}
+\begin{proof}
+For ordered lists $I,J$ of the same length $s$, exterior
+Cauchy--Binet gives
+\[
+ \det K_{I,J}=\sum_{|T|=4-s}\det U_{I,T}\det U_{J,T}.
+\]
+Indeed, the wedges of $4-s$ columns indexed by increasing $T$
+resolve the identity on that exterior power since $UU^\tr=I$.
+Apply this identity to the Hodge duals of the two $s$-fold wedges.
+For adjacent singletons the two sorting signs agree in every nonzero
+term. For disjoint consecutive pairs each member of $T$ crosses
+either two or zero members of a pair. Disjoint completions exist, so
+\[
+ K_{i,i+1}>0,\qquad
+ K_{ij}K_{i+1,j+1}-K_{i,j+1}K_{i+1,j}>0 .
+\]
+The same holds for $L$. Two odd parities would negate the determinant,
+including when one product vanishes.
+\end{proof}
+
+\begin{lemma} % Lemma 3, PDF page 2
+\label{variation}
+Each row of $B$, including the diagonal zero, changes at most six times
+along the interval.
+\end{lemma}
+\begin{proof}
+In a positive rank-$r$ frame a nonzero linear functional on the columns
+has at most $r-1$ sign changes even after arbitrary fills of zeros.
+Otherwise $r+1$ alternating positions contradict their alternating
+dependence by maximal minors. At least one evaluation there is nonzero
+by independence. See \cite{karp} for the sign-variation setting.
+
+Read row $i$ of $K$ in the signed window starting at $i$, omitting
+the diagonal. Apply this bound also to $D(I-K)D$ in that window,
+where $D_{jj}=(-1)^j$. Complementary minors give a positive
+$(n-4)$-plane since the alternating signs cancel the sorting signs up
+to a global orientation. With compatible fills the two sequences
+differ by alternating signs, so their changes sum to $n-2$. The bounds
+$3$ and $n-5$ force equality. Compare $K,L$ using common fills at
+shared zeros. Their discrepancy changes at most six times, and both
+neighbors agree across frames. Inserting the diagonal zero and
+restricting to the interval preserves the bound.
+\end{proof}
+\newpage
+\section{From local agreement to all labels}
+A cut consists of all edges between the two parts of a partition.
+We allow the empty cut. The next restrictions use the orientations
+of the two frames.
+
+\begin{lemma} % Lemma 4, PDF page 3
+\label{five}
+On any five labels the marked edges cannot form a nonempty cut,
+or a cut plus one edge within a part.
+\end{lemma}
+\begin{proof}
+Switch signs on the $V$ columns in one part. Toggling the cut in the
+graph leaves every formally unmarked entry in agreement, even at
+zeros. For a cut the two lists now have identical Gram matrices.
+An isometry aligns them, so orientation forces all products of four
+switches to coincide. Exchanging one label makes all switches equal.
+
+In the second case align the three columns away from the extra edge.
+The endpoints have matching tangential projections onto their span
+and matching absolute normal heights. For each endpoint the relative
+sign of its height is the determinant of the aligning map times the
+three anchor switches times its own switch. The endpoints have equal
+switches, so their normal product is preserved. Their inner product
+therefore agrees, contradicting the original nonzero mark within a part.
+\end{proof}
+
+\begin{lemma} % Lemma 5, PDF page 3
+\label{rect}
+On any rectangle of four rows $I$ and four columns $J$, if
+$B_{ij}=a_i+b_j\bmod 2$, then $\sum_{i\in I}a_i+\sum_{j\in J}b_j$
+is even.
+\end{lemma}
+\begin{proof}
+For increasing lists, $\det K_{I,J}=\det U_I\det U_J>0$, also for
+overlapping sets. The stated switches take the block to $L_{I,J}$,
+whose determinant is positive too.
+\end{proof}
+
+\begin{prop} % Proposition 6, PDF page 3
+\label{local}
+Absolute agreement on thirteen consecutive labels implies signed
+agreement on that block.
+\end{prop}
+\begin{proof}
+The interval enumeration in Appendix~\ref{checks} gives the following
+numbers of labeled graphs satisfying Lemmas~\ref{mixed}--\ref{rect}.
+The endpoints are not treated as neighbors.
+\begin{center}\small
+\begin{tabular}{@{}lrrrrrrrrrrrr@{}}
+\toprule
+Length &2&3&4&5&6&7&8&9&10&11&12&13\\
+Graphs &1&2&6&22&101&556&3188&6606&4404&1312&378&1\\
+\bottomrule
+\end{tabular}
+\end{center}
+The empty graph always qualifies. It is the only one at length thirteen.
+\end{proof}
+
+Align the columns on this block by an orientation-preserving isometry.
+For a further pair of columns $x,y$ of equal length it suffices to
+know absolute agreement against six aligned anchors. Each anchor
+annihilates $x+y$ or $x-y$. Four annihilating $x+y$ give $x=-y$,
+impossible by orientation with any three anchors. Hence three
+independent anchors annihilate $x-y$. The common projection, length
+and oriented height give $x=y$. This settles the projector assertion
+for every $n\ge13$.
+
+\newpage
+\section{The four smaller sizes}\label{small}
+Now suppose $9\le n\le12$ and absolute agreement holds everywhere.
+At these sizes the graph tests alone leave alternatives. We use the
+projector equations on the full label set to couple their signs.
+
+\subsection{Path sums and diagonal comparisons}
+Write $S=2K-I$, $T=2L-I$. Their common diagonal is denoted by $d_i$.
+For $i\ne j$, the equation $S^2=I$ gives
+\begin{equation}\label{path}
+ (d_i+d_j)S_{ij}+\sum_{k\ne i,j}S_{ik}S_{kj}=0.
+\end{equation}
+If $S_{ij}=0$, adding and subtracting the corresponding equation
+for $T$ separates the two-step products according to the parity of
+their marks. Each class sums to zero. Its nonzero terms must be absent
+or have both signs.
+
+If $S_{ij}\ne0$, multiply each equation by its own direct entry
+and put $w_{ijk}=S_{ij}S_{jk}S_{ki}$. Call a triangle \emph{changed}
+if its product is nonzero and its number of marks is odd.
+Subtraction and addition give respectively
+\begin{align}
+ \sum_{k:\,ijk\ \mathrm{changed}} w_{ijk}&=0,\label{odd}\\
+ (d_i+d_j)S_{ij}^2&=-\sum_{k:\,ijk\ \mathrm{even}}w_{ijk}.\label{even}
+\end{align}
+Apply the two-sign test to \eqref{odd}. An empty nonzero support on
+the right of \eqref{even} gives $d_i=-d_j$. Positive terms alone
+give $d_i<-d_j$ and $d_j<-d_i$, and negative terms alone reverse
+these inequalities. A cycle with a strict comparison among the $2n$
+symbols $\pm d_i$ is impossible.
+
+\subsection{Enumeration}
+For each $n$ we count nonempty cyclic mark graphs up to rotations
+and reversal, then unordered pairs of binary sign assignments.
+The next count includes choices of zero positions. The last two
+columns apply the path and diagonal tests. Appendix~\ref{checks} gives the
+enumeration rules, including the different filters used at nine labels.
+\begin{center}
+\begin{tabular}{@{}rrrrrr@{}}
+\toprule
+$n$ & Orbits & Binary pairs & With zeros & Paths & Diagonals\\
+\midrule
+9 &127&113,890&222,533&2,001&65\\
+10&69&110,388&390,992&3,562&0\\
+11&36&16,385&16,385&2,745&1\\
+12&27&131,800&135,104&33,340&0\\
+\bottomrule
+\end{tabular}
+\end{center}
+This leaves sixty-six cases. For each we will combine the equations
+\eqref{odd} across edges. Such a combination can rule out a sign pattern
+even when each individual sum contains both signs.
+
+\newpage
+\section{A certificate on triangles}\label{tri}
+Give each edge $e$ a real weight $y_e$. Sum \eqref{odd} against these
+weights. A changed triangle $f$ has three nonzero edges, so it contributes
+once at each edge. Thus
+\[
+ 0=\sum_{f\ \mathrm{changed}}|w_f|\,c_f,\qquad
+ c_f=\operatorname{sign}(w_f)\sum_{e\subset f}y_e.
+\]
+It suffices to exhibit $c_f\ge0$ throughout with one strict inequality.
+There is no comparison of magnitudes between distinct triangles.
+
+\paragraph{Eleven labels.}
+The sole remaining pattern has no zero entries. Write
+$\delta(i,j)=\min(|i-j|,11-|i-j|)$. The marks are precisely the pairs
+at distances three and four. The first sign matrix is negative at
+ordinary differences $3,4,5,9,10$ and positive elsewhere. Use the
+following weights.
+\begin{center}
+\begin{minipage}{.43\linewidth}\centering
+[drawing: see the PDF]
+\end{minipage}
+\begin{minipage}{.53\linewidth}
+\[
+ y_{ij}=\begin{cases}
+  \color{ink}+1&\delta(i,j)=3,\\
+  \color{rust}-1&\delta(i,j)=2,\\
+  0&\text{otherwise}.
+ \end{cases}
+\]
+\small Solid chords have weight $+1$ and dashed chords have weight
+$-1$. The diagram shows the certificate. The marks themselves have distances three and four.
+\end{minipage}
+\end{center}
+Sort the three positive arc gaps around the cycle. They sum to eleven.
+A forward signed arc is negative at lengths $3,4,5,9,10$. Multiply
+the three signs and negate once for the wrap. The six changed types give
+\begin{center}
+\begin{tabular}{@{}lrrrrrr@{}}
+\toprule
+Gaps & $(1,2,8)$ & $(1,4,6)$ & $(2,2,7)$ & $(2,3,6)$ & $(2,4,5)$ & $(3,4,4)$\\
+\midrule
+Product sign & $-$ & $+$ & $-$ & $+$ & $-$ & $+$\\
+Edge sum & 0&0&$-2$&0&$-1$&1\\
+$c_f$ &0&0&2&0&1&1\\
+\bottomrule
+\end{tabular}
+\end{center}
+Of the 110 changed triangles, 44 have strictly positive coefficients.
+This excludes the pattern.
+
+\paragraph{Nine labels.}
+The supplement gives one integer vector of 36 weights for each of the
+65 cases. Four cases have a zero edge. The verifier checks the key of
+each case, evaluates the displayed inequality on every changed triangle,
+and requires strictness somewhere in each case. All 65 pass. Together
+with Proposition~\ref{local} this finishes the rank-four projector
+argument, subject to the finite checks detailed below.
+\newpage
+\section{Recovering a plane from scalar readings}\label{design}
+We include the decoding argument of \cite{agr,tcp} to specify exactly
+what must be measured. In rank $k$ let
+\[
+ P(x)=\frac{\sum p_I x^I}{\sum p_I},\qquad
+ Q(x)=\frac{\sum p_I^2(x^I)^2}{\sum p_I^2}.
+\]
+Then $R_W(x)/R_W(\one)=P(x)^2/Q(x)$. The coefficients in the
+expansions of $P$ in $x_i-1$ and $Q$ in $x_i^2-1$ are inclusion
+probabilities for the two normalized laws. For the second law,
+Cauchy--Binet gives
+\[
+ \sum_I\det(U_I)^2\prod_{i\in I}(1+z_i)
+ =\det(I_k+U\diag(z)U^\tr)=\det(I_n+\diag(z)K).
+\]
+Thus singletons give $K_{ii}$ and pairs give $K_{ii}K_{jj}-K_{ij}^2$.
+For a determinantal process, cycle products generally carry further
+sign information \cite{cycles}. Here the order and orientation supply
+constraints that make these pair data sufficient.
+
+\paragraph{Four readings on a line.}
+With the other coordinates fixed, the response is
+$(a+bt)^2/(c+et^2)$ with positive coefficients. Its negative real zero
+gives $a/b$, hence all ratios of $P$ on the line. Four distinct positive
+inputs determine the function. Otherwise cross multiplication gives
+a nonzero polynomial
+\[
+ (1+ut)^2(1+vt^2)-C(1+wt)^2(1+zt^2)
+\]
+with positive parameters and four positive roots. Its coefficients must
+alternate. Exchange candidates to make $1-C>0$. Then $u<Cw<w$ and
+$uv<Cwz$, contradicting $u^2v>Cw^2z$.
+
+\paragraph{Design.}
+Measure the baseline and factors $2,3,4$ on the first $n-1$ singleton
+lines. Both singleton lists sum to $k$, determining the last entries.
+For each selected pair set one factor to 2 and read the other at
+$2,3,4$. Its value at 1 and the corresponding $P$ are already known.
+Recover $P,Q$ at $(2,2)$ and subtract lower-order terms to obtain
+both pair coefficients. Each list of pair probabilities incident to
+a label sums to $(k-1)$ times its singleton probability. Hence we may
+omit $n$ pairs forming a triangle with pendant edges, solving first
+at leaves and then around the odd cycle. This costs $3\binom n2-2$.
+
+For $n\ge14$ use all 78 pairs on the first thirteen labels and six
+anchors there against each further label except the last. The alignment
+after Proposition~\ref{local} recovers all but that column. Its outer
+product is $I_4-\sum_{i<n-1}u_i u_i^\tr$, and orientation fixes its
+sign. The count is $1+3(n-1)+3(78+6(n-14))=21n-20$.
+
+\paragraph{Sharpness and duality.}
+All singleton readings factor through the baseline and two singleton
+lists with fixed sums. The smooth map into $2n-1$ coordinates has
+local fibers of dimension at least $4(n-4)-(2n-1)=2n-15$ on patches
+of maximal rank. Finally alternating complementation takes $K$ to
+$D(I-K)D$ and complements the minor labels. Reciprocal scaling
+preserves the response under this correspondence since a common
+factor cancels. This gives both assertions in the dual rank.
+\newpage
+
+\section{Why eight and nine differ}
+For four-planes the change between eight and nine labels can be read
+directly in the two inclusion laws. At eight labels let $I$ be a
+random four-set under either law and suppose every singleton has
+probability $1/2$. Then
+\[
+ \Pr(i,j\in I^c)=1-\Pr(i\in I)-\Pr(j\in I)+\Pr(i,j\in I)
+               =\Pr(i,j\in I).
+\]
+If this balance holds for both laws, alternating complementation
+preserves both lists of pair probabilities and the baseline, hence
+every pair reading. The construction in \cite{tcp} supplies such a
+plane distinct from its mate. Three columns suffice there by the
+same reference.
+
+At nine labels the singleton probabilities sum to four, so they
+cannot all equal $1/2$. That rules out this particular mechanism.
+Theorem~\ref{main} rules out every other pair ambiguity on the
+strictly positive cell as well.
+
+\paragraph{Scope.}
+The argument gives exact identification. It does not give a uniform
+error bound for noisy observations, establish rigidity of boundary
+planes, or determine the minimum number of scalar readings.
+This preprint presents a computer-assisted proof candidate pending
+external mathematical review.
+
+\paragraph{A question in rank five.}
+For five-planes on eleven labels the variation argument gives at
+most eight changes per discrepancy row. The determinant test uses
+five rows and five columns, and the switching argument uses six
+labels. These necessary conditions come from the same geometry.
+
+Do the entrywise absolute values of the orthogonal projector
+determine every strictly positive five-plane on eleven labels?
+An affirmative answer would give recovery from pair readings.
+A counterexample would still have to match the ordinary inclusion
+probabilities and the baseline to give a participation collision.
+
+{\small\paragraph{A note on process.} Learned Response Labs is a research collaboration between the author and AI systems. The author designed and directed the research program. OpenAI Codex generated most of the proofs, text and verification software for this paper. The companion results used here were developed with OpenAI Codex and Anthropic Claude Code. The finite arguments received separate automated review. A separate OpenAI Codex session reviewed the final assembly. The author takes responsibility for the decision to circulate this work. The results are proof candidates pending external mathematical review.\par}
+
+\begin{thebibliography}{9}\small
+\bibitem{agr} A. Guetz. \emph{Absolute Gram Rigidity and
+Linear-Time Participation Recovery in Rank Three}. Preprint, 2026.
+\href{https://doi.org/10.5281/zenodo.25322837}{doi:10.5281/zenodo.25322837}
+(reserved).
+\bibitem{tcp} A. Guetz. \emph{Three Columns Suffice for Participation
+Recovery on the Positive Grassmannian}. Preprint, 2026.
+\href{https://doi.org/10.5281/zenodo.25345277}{doi:10.5281/zenodo.25345277}
+(reserved).
+\bibitem{karp} S. N. Karp. \emph{Sign variation, the Grassmannian, and
+total positivity}. \href{https://arxiv.org/abs/1503.05622}{arXiv:1503.05622}.
+\bibitem{cycles} J. Urschel, V.-E. Brunel, A. Moitra and P. Rigollet.
+\emph{Learning Determinantal Point Processes with Moments and Cycles}.
+\href{https://proceedings.mlr.press/v70/urschel17a.html}
+{PMLR 70 (2017), 3511--3520}.
+\end{thebibliography}
+
+\newpage
+\appendix
+\section{Reproducing the finite arguments}\label{checks}
+Run \texttt{sh supplement/check.sh} with GNU C++17 and Python 3.10 or
+later. No floating-point solver is used. The two directories retain
+different encodings. Each includes a second enumeration and a check
+that deliberately corrupted data are rejected.
+
+\paragraph{Intervals.}
+In \texttt{interval/graphs.cpp} join two graphs of length $m-1$
+whose overlap of length $m-2$ agrees. Only the endpoint bit remains
+free, fixed to zero at length two. Check the new consecutive pairs,
+the cuts and cuts plus one within-part edge on five-sets, the six-change
+bound and the rectangles. For each four-row choice, XOR every column
+with its first bit. Group by the remaining three bits. At size four,
+the type weight plus the sum of the four original first bits must be
+even by Lemma~\ref{rect}. At larger sizes exchange forces identical
+first bits and even type weight. This covers all factorizable rectangles.
+The second search appends every possible last row with neighbor bit
+fixed. It checks the five-set rule by switching the neighbors of each
+pivot. Every graph switchable to at most one edge has an isolated
+pivot after switching, determining the switch up to reversal.
+
+\paragraph{Cycles.}
+At sizes ten to twelve impose also the wrap conditions of
+Lemma~\ref{mixed}, discard the empty graph and keep one representative
+under signed shifts and reversal. Reduce only the graph. Generate both
+symmetric sign matrices afresh, one obtained from the other by flipping
+the marks. Keep one order of the pair. Require three changes per signed
+off-diagonal row as in Lemma~\ref{variation} and a positive summand
+in every strict mixed determinant. Start with positive natural fills
+of shared zeros. Test every subset of common positive nonneighbor
+edges as possible zeros, checking every filling in each affected row
+and retaining an actual positive summand in each determinant. The
+second search builds ternary rows from their three transition positions
+with negative natural fills. A free zero must lie between opposite
+signed neighbors, and two adjacent zeros would permit different
+variation counts. The two searches test \eqref{path}--\eqref{even}
+by bit operations and direct products respectively. They detect strict
+cycles by transitive closure and repeated relaxation respectively.
+
+\paragraph{Nine labels.}
+Here \texttt{nine/} uses adjacency, mixed and five-set graph tests,
+giving 1,641 graphs including the empty graph. Encode gaps $h=2,3,4$
+from start $i$ by bit $9(h-2)+i$ in forward signed order. The three
+keys in \texttt{separators.txt} are the mark mask, first negative-sign
+mask and zero mask. The 36 edge weights follow in lexicographic order.
+Use positive forward fills and reverse wrap signs in natural order.
+Require both binary words to pass for all zero fillings. One search
+prunes a required zero sum when a permanent term lacks any possible
+opposite. The other scans all $2^{27}$ masks and tests complete
+supports. Both give 207,138 individual words and the same 65 final
+keys. The integer verifier checks both outputs against the same file. The verifier rejects
+a missing key and a zeroed vector of weights. In the interval
+suite the negative control alters the eleven-label graph.
+\end{document}

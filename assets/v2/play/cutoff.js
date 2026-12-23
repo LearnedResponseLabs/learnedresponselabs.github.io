@@ -82,6 +82,8 @@ const runs=[{"version": "0.1.0", "proposal": [0.0, 1.0], "estimate": 1.0, "ess":
     put('repair',fixed?'Apply old cutoff':'Keep both choices');press($('repair'),fixed);
   }
   power.oninput=cutoff;
+  // Tap the fans to bring the lost half back, or to apply the cutoff again. Drag across them to change the ratio.
+  Direct.turn($('flow'),power,{wide:520,tap:()=>$('repair').click()});
   $('repair').onclick=()=>{fixed=!fixed;cutoff()};
   $('original').onclick=()=>{fixed=false;power.value=14;cutoff()};
   const answers=[

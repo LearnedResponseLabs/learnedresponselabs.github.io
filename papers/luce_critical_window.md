@@ -1,0 +1,18 @@
+# Cycle Correlations in the Critical Window of Luce and Mallows Permutations
+
+- Question: How likely are two given runners in a biased race to lie on the same loop of finishing places?
+- Proposed answer: With no bias the chance is one half, a classical fact. With low numbers faster and bias of order √n, runners at fractions y<x of a large field share a loop with probability tending to ½exp(−2τ(x−y)), where τ grows with the bias. Ordinary Mallows permutations follow the same law with a different τ.
+- Exact statement: M_a is the least label on the cycle of a, and L_j are the cycle lengths. Two models: Luce with rates proportional to exp(−d_n·i), nd_n²→κ² in (0,∞), τ=6κ²/π²; and Mallows with probability proportional to q^(inv(σ)), q=exp(−δ_n), nδ_n²→κ², τ=3κ²/π². For fixed 0<y<x<1, a=⌊nx⌋, b=⌊ny⌋: P(M_a≤b)→exp(−2τ(x−y)), P(a and b share a cycle)→½exp(−2τ(x−y)), and E Σ(L_j/n)²→(2τ−1+e^(−2τ))/(4τ²). Corollary 2.9 is the Luce case and rests on the averaging step, Theorem 2.7. Theorem 3.1 is the Mallows case, uniform over bulk labels, and also excludes dust: every subsequential limit of (L_j/n) has total mass one and differs from Poisson–Dirichlet(1).
+- Hypotheses:
+  - Luce: independent exponential clocks with rates proportional to exp(−d_n·i), d_n>0, and σ(i) the finishing position, so low labels tend to finish first
+  - Mallows: probability proportional to q^(number of inversions) with q=exp(−δ_n)<1 (not reversed)
+  - Critical window only: nd_n²→κ² or nδ_n²→κ² with 0<κ<∞, in the limit n→∞
+  - x and y fixed and distinct in (0,1); for Mallows, uniform over distinct labels between εn and (1−ε)n
+  - The Luce case also uses estimates from the paper on cycles along the temperature path
+- Limits: The reversed models (fast labels last, reversed Mallows) are not covered; evidence there is numerical. These two-label probabilities do not determine the law of the ranked cycle lengths. There is no finite-n error bound.
+- Useful for: probability that two given elements of a Mallows permutation lie on one cycle; two-point correlations of cycles in a non-uniform random permutation; behavior between macroscopic and microscopic cycles; expected sum of squared cycle lengths of a random permutation.
+- Where: [Corollary 2.9, p. 5](https://learnedresponselabs.github.io/sources/papers/luce_critical_window/luce_critical_window.pdf#page=5), [Theorem 2.7, p. 5](https://learnedresponselabs.github.io/sources/papers/luce_critical_window/luce_critical_window.pdf#page=5), [Theorem 3.1, p. 7](https://learnedresponselabs.github.io/sources/papers/luce_critical_window/luce_critical_window.pdf#page=7), [Proposition 2.2, p. 3](https://learnedresponselabs.github.io/sources/papers/luce_critical_window/luce_critical_window.pdf#page=3).
+- Checked: Ten statements from Sections 2 and 4 are stated in Lean 4, not yet in a public release; the averaging step, the survival limits and the Mallows theorem are on paper only, and the Monte Carlo comparisons enter no proof.
+- Status: proof candidate, external mathematical review pending.
+- Paper: [page](https://learnedresponselabs.github.io/papers/luce_critical_window.html), [PDF](https://learnedresponselabs.github.io/sources/papers/luce_critical_window/luce_critical_window.pdf), [full text as LaTeX](https://learnedresponselabs.github.io/papers/luce_critical_window.txt), DOI [10.5281/zenodo.25310759](https://doi.org/10.5281/zenodo.25310759), 2026-12-19, series Luce permutations.
+- Keywords: Mallows permutation, Plackett–Luce model, random permutation, cycle structure, critical window, two-point function, Poisson–Dirichlet distribution, phase transition, spatial random permutations.

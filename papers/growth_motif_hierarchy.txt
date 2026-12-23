@@ -1,0 +1,518 @@
+% A Gaussian Motif Hierarchy for Distinguishing Network Growth Mechanisms
+% Adam Guetz, https://doi.org/10.5281/zenodo.25506614
+% The LaTeX source of the posted version in one file. The PDF is the version to cite: https://learnedresponselabs.github.io/sources/papers/growth_motif_hierarchy/growth_motif_hierarchy.pdf
+% Status: proof candidate, external mathematical review pending.
+% Notes such as "% Theorem 1.1, PDF page 2" were added by matching this text with the PDF, so they can be cited.
+
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,microtype,amsmath,amsthm,amssymb,graphicx,booktabs,xcolor}
+\usepackage[letterpaper,margin=1.04in,headheight=14pt]{geometry}
+\usepackage{fancyhdr}
+\definecolor{ink}{HTML}{123950}
+\definecolor{jade}{HTML}{006E68}
+\usepackage[colorlinks,linkcolor=jade,citecolor=jade,urlcolor=jade,pdftitle={A Gaussian Motif Hierarchy for Distinguishing Network Growth Mechanisms},pdfauthor={Adam Guetz}]{hyperref}
+\pagestyle{fancy}\fancyhf{}\fancyhead[L]{\small\color{ink}Motifs and network growth}\fancyhead[R]{\small Adam Guetz}\fancyfoot[C]{\thepage}
+\newtheorem{thm}{Theorem}
+\newtheorem{lem}[thm]{Lemma}
+\newtheorem{prop}[thm]{Proposition}
+\newcommand{\E}{\mathbb E}
+\newcommand{\R}{\mathbb R}
+\newcommand{\Var}{\operatorname{Var}}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\op}{\mathrm{op}}
+\newcommand{\one}{\mathbf 1}
+\newcommand{\BC}{\mathcal A}
+\newcommand{\ind}{\mathbf 1}
+\newcommand{\norm}[1]{\lVert #1\rVert}
+\setlength{\emergencystretch}{2em}
+\allowdisplaybreaks
+\title{\color{ink}\bfseries A Gaussian Motif Hierarchy for\\ Distinguishing Network Growth Mechanisms}
+\author{Adam Guetz\\ \small Learned Response Labs}
+\date{December 21, 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+A new vertex can copy a template for an entire arrival or decide separately for each link. Two such growth laws agree on every quadratic edge expectation. How much evidence separates them when the final graph has lost its arrival order? We derive the limiting affinity of their exact motif counts when copying contrast is $c/\sqrt n$ and the rival refits both rates and its sharing parameter. Four vertices give zero limiting separation. Five suffice for positive separation and every larger cutoff helps. After taking the graph-size limit, let $c$ grow. With link sharing as truth, five vertices retain asymptotically all the fitted negative log affinity. With arrival sharing as truth, every fixed cutoff retains a vanishing fraction. The transition at motif size $\lfloor c^2+hc\rfloor+2$ has profile $\Pr(G\le h)\Var(G\mid G\le h)$ for standard normal $G$. Refitting creates the asymmetry. A nine-vertex census illustrates how strongly finite observations can depart from these limits.
+\end{abstract}
+
+\section{One template, two ways to share it}
+An observer sees one unlabeled graph. Its vertices arrived one at a time, but even the initial edge has lost its mark. A likelihood calculation sums over those possible histories. Here the question is what survives a second loss of information when the observer keeps only counts of small graphs.
+
+Start from a single edge. At size $k$, let $A$ be the adjacency matrix with zero diagonal and $d_i$ the degrees. For each old target $i$, choose a template $h_i$ and draw a new link with probability $p+rA_{ih_i}$, independently given the templates. Assume $p,r\ge0$, $p+r\le1$. Choose a common uniform old vertex $h$. All fresh choices below are independent uniform old vertices, sampled with replacement. Renew all choices at every arrival.
+\begin{itemize}
+\item \textbf{Arrival sharing (H).} With probability $\phi^2$ use $h$ for every target. Otherwise use fresh choices for all targets.
+\item \textbf{Link sharing (E).} Independently for each target use $h$ with probability $\phi$ and a fresh choice otherwise.
+\end{itemize}
+Two specified links use the common choice together with probability $\phi^2$ in both rules. Three do so with probabilities $\phi^2$ and $\phi^3$. This is the first point where the sharing decisions disagree. To see how the disagreement survives hiding the history, consider two vertices with three common neighbors. Either vertex could have copied the three links from the other. This graph, $K_{2,3}$, supplies the first separating coordinate below.
+
+\paragraph{How a sharing decision appears in the final graph.}
+Draw a sharing intensity $\tau$ at each arrival. Given $\tau$ and $h$, each target independently uses $h$ with probability $\tau$ and otherwise draws a fresh template. For H, $\tau$ is Bernoulli with mean $\phi^2$. For E, $\tau=\phi$ deterministically. In the two cases, the probability that $j$ targets all use the shared choice is the moment $m_j=\E \tau^j$. A single target sees a uniform template either way, so $m_1$ drops out. The second moments agree. Starting with the third moment, one sequence is constant and the other decreases geometrically.
+
+Theorem~\ref{compact} translates this observation into a distance calculation. At contrast $s/\sqrt n$ the limiting Gaussian shifts, omitting a density coordinate, are
+\[
+ \left(\frac{s}{\sqrt2},\ \sqrt{w_2}s^2 m_2,\ \sqrt{w_3}s^3 m_3,\ \ldots\right).
+\]
+The first entry comes from wedges. Each later entry comes from two vertices with $j$ common neighbors, after centering the edge indicators. Eight times the limiting negative log affinity is the squared Euclidean distance between the two shift vectors. Keeping the exact counts of \emph{all} motifs through $J+2$ vertices has the same limiting effect as keeping the displayed coordinates through $j=J$.
+
+\paragraph{Why the direction matters.}
+When the truth uses E with scale $c$, its higher coordinates after division by $\sqrt{w_j}$ are $(c\phi)^j$. An H rival can match them all by taking $s=c\phi$ and sharing with probability one. It pays only for moving the wedge. In reverse, an E rival must approximate $\phi^2c^j$ by $(s\psi)^j$ across many orders $j$. It can match one order exactly, but changing the base of a power to match the constant multiplier at one order spoils the fit at others. The orders that matter concentrate near $c^2$. Adjusting the base removes their average discrepancy, leaving the variation shown in Figure~\ref{fig:cut}.
+
+This interpretation would be incomplete if a rival outside the Gaussian regime could fit better. Theorem~\ref{loc} rules that out over the entire parameter triangle. Its key observation is that the final centered four-cycle count controls a spectral norm along \emph{every} possible history. This lets the degree dispersion test exclude even nearly deterministic copying.
+
+\paragraph{Relation to previous work.}
+Wiuf et al.\ \cite{wiuf} use importance sampling for network likelihoods. Guetz and Holmes \cite{gh} develop an adaptive sampler for growth histories. Wang, Jasra and De Iorio \cite{wang} study sequential and particle methods for duplication attachment. Hoffmann and Onnela \cite{hoff} examine localization of likelihood information in growing networks. The template test here also uses one-hop adjacency once the choices are known. A single neighborhood can contain a positive fraction of a dense graph. A bound on radius therefore gives no bound on the size of a motif dictionary. Here the observation is the entire vector of exact counts up to a size bound, with all locations discarded. Dey et al.\ \cite{dey} study fluctuations of subgraph counts in a process that connects to a chosen vertex and copies neighbors. The Pastor-Satorras rule studied by Turowski and Szpankowski \cite{ts} also permits links to non-neighbors, with probability scaled by current size. In the present laws every target has a background probability and the sharing mechanism itself is the object of comparison.
+
+Middendorf, Ziv and Wiggins \cite{mid} use subgraph features to discriminate growth mechanisms. Ospina-Forero, Deane and Reinert \cite{osp} compare the distinguishing power of subgraph-based methods by simulation. We ask for the exact limiting loss for one matched pair under refitting.
+
+In planted partition problems, Mossel, Neeman and Sly \cite{mns} use short cycle counts in the bounded-degree regime. Banerjee \cite{ban} uses signed cycles for growing degree and Banerjee and Ma \cite{bm} develop computational tests. These works give precedents for a sequence of motifs describing likelihood information. Our coordinates are two-center overlaps. A joint central limit theorem for their values alone would leave open whether fine differences between integers convey additional information. We use the local theorem of Sah, Sawhney and Zhu \cite{ssz} under independent edges and carry the likelihood weights through the lattice approximation.
+
+\section{The fitted comparison}\label{sec:main}
+Let $\BC(P,Q)=\sum_y\sqrt{P(y)Q(y)}$ and use squared Hellinger distance $1-\BC$. Fix $0<\phi<1$, $c>0$ and $q=q_n\to q_0\in(0,1)$. Throughout the generation of a graph of final size $n$, the true law uses
+\[
+ r=c/\sqrt n,\qquad p=q(1-r).
+\]
+Only sufficiently large $n$ are needed. The competing rule chooses any feasible $p',r'$ and any $\psi\in[0,1]$ in place of $\phi$. The truth stays fixed. For integer $J\ge2$, observe all connected noninduced counts on two through $J+2$ vertices. A copy is an edge set with its incident vertices, counted once up to automorphisms. For $J=\infty$ observe the full unmarked shape. Denote the respective observation laws by $P_{n,J}$ and $Q_{n,J}$. Define
+\[
+ B_{n,J}=-\log\max_{p',r',\psi}\BC(P_{n,J},Q_{n,J}),\qquad
+ B_J=\lim_{n\to\infty} B_{n,J}.
+\]
+The maximum exists by continuity of the finite observation probabilities and compactness of the feasible set. This optimization compares distributions. It does not estimate a parameter from a realized graph. The rival can change with the observation scheme. For a common parameter across $m$ independent repeats, affinity is raised to the $m$th power and the optimized negative log affinity is multiplied by $m$.
+
+\begin{thm}[Fitted motif hierarchy] % Theorem 1, PDF page 3
+\label{main}
+The limits exist. Write $\theta=\phi^2$, $d=c\phi$,
+\[
+ w_2=2/9,\quad w_j=\frac{2}{(j+1)^2j!}\ (j\ge3),\qquad P_J(y)=\sum_{j=2}^J w_j y^j .
+\]
+Here $P_J(y)$ is a polynomial for finite $J$ and a convergent series for infinite $J$, distinct from the observation law $P_{n,J}$. With H and E respectively as truth the profiles are
+\begin{align}
+8B_J^{\rm H}&=\min_{\phi\le x\le1}\sum_{j=2}^J w_j c^{2j}(\theta-x^j)^2,\label{hp}\\
+8B_J^{\rm E}&=\min_{d\le s\le c}\left\{\frac{(s-c)^2}{2}+P_J(d^2)-\frac{P_J(ds)^2}{P_J(s^2)}\right\}.\label{ep}
+\end{align}
+In either direction $B_2=0$, $B_{J+1}>B_J$ for every finite $J\ge2$, and
+\[
+ 0<B_\infty-B_J\le\frac14\sum_{j>J}\frac{c^{2j}}{(j+1)^2j!}.
+\]
+The same limits hold for the complete induced dictionary or for the centered coordinates through order $J$ defined in Section~\ref{local}, using the same $q$ on both sides.
+\end{thm}
+
+\begin{thm}[Direction of fitting] % Theorem 2, PDF page 4
+\label{direction}
+Take $n\to\infty$ first. As $c\to\infty$,
+\[
+ B_3^{\rm E}\sim B_\infty^{\rm E}\sim (1-\phi)^2 c^2/16,\qquad
+ B_\infty^{\rm H}\sim\frac{\theta^2(\log\theta)^2 e^{c^2}}{4c^6}.
+\]
+For H truth each fixed finite $J$ has $B_J/B_\infty\to0$. For real $h$ and $G$ standard normal,
+\begin{equation}\label{cut}
+ \lim_{c\to\infty}\frac{B^{\rm H}_{\lfloor c^2+hc\rfloor}}{B^{\rm H}_\infty}
+ =\Pr(G\le h)\Var(G\mid G\le h).
+\end{equation}
+\end{thm}
+
+\begin{figure}[ht]
+\centering\includegraphics[width=.95\linewidth]{transition.pdf}
+\caption{Arrival sharing as truth. The dashed curve counts the limiting mass of included orders. The solid curve gives the fraction of negative log affinity after the rival fits sharing. At the mean order it retains $1/2-1/\pi$, about $18.2\%$.}\label{fig:cut}
+\end{figure}
+
+Writing $\Phi$ and $\varphi$ for the standard normal distribution function and density, integration using $\varphi'(x)=-x\varphi(x)$ gives the explicit profile
+\[
+ R(h)=\Phi(h)-h\varphi(h)-\varphi(h)^2/\Phi(h).
+\]
+At $h=1$ the cutoff includes $84.13\%$ of the mass and retains $52.98\%$ of the separation. The last term is the loss from subtracting the fitted conditional mean.
+
+Affinity itself is symmetric. The two minima compare different sets of distributions against different fixed truths. Even for H truth, $B_3$ diverges since orders two and three have incompatible zeros in \eqref{hp} and for $c\ge1$ both weights contain at least $c^4$. Thus fitted squared Hellinger distances tend to one in both directions at five vertices. The ratios in \eqref{cut} measure an additive quantity that still distinguishes these regimes.
+
+\section{What the first three links reveal}\label{fixed}
+\begin{prop} % Proposition 3, PDF page 4
+\label{cubic}
+At matched parameters all edge polynomials of degree at most two have equal expectations. At fixed $n\ge4$, fixed interior sharing and $\eta\le p\le p+r\le1-\eta$ for fixed $\eta>0$, full-shape total variation is $\Theta(r^3)$ and squared Hellinger distance is $\Theta(r^6)$ as $r\downarrow0$.
+\end{prop}
+\begin{proof}
+For a pattern of new links let $m_i=p+rd_i/k$, $Z_i(h)=A_{ih}-d_i/k$. Use $(u_i,\sigma_i)=(m_i,1)$ for a hit and $(1-m_i,-1)$ for a miss. For the specified targets form
+\[
+ F(t)=k^{-1}\sum_h\prod_i(u_i+\sigma_i trZ_i(h)).
+\]
+The two probabilities are $(1-\phi^2)F(0)+\phi^2F(1)$ and $F(\phi)$. The linear term vanishes. The constant and quadratic terms agree, giving identical probabilities on at most two targets. Integrating out the last vertex preserves degree at most two in the older edge indicators, since the one-link mean is affine and a two-link joint mean is quadratic. Induction gives the expectation assertion even with chronological labels.
+
+For the complete graph, each step must extend a clique. With $m=p+(k-1)r/k$ the all-hit polynomial becomes
+\[
+ (m+tr/k)^{k-1}(m-(k-1)tr/k).
+\]
+Its coefficient of $t^j$ is $(1-j)\binom{k}{j}m^{k-j}(r/k)^j$. For $j\ge3$ these terms favor E, with step difference $2(\phi^2-\phi^3)(r/3)^3$ at $k=3$. The other step probabilities are bounded below at fixed $n$. This yields the lower bound on total variation. Telescoping any history gives an $O(r^3)$ difference, which survives the finite sum. Each reachable shape has probability bounded away from zero uniformly here, so squaring differences of square roots gives the upper Hellinger bound. The clique alone gives the lower bound.
+\end{proof}
+For known common rates the number of independent snapshots needed for a fixed nontrivial testing error is therefore of order $r^{-6}$. Indeed $1-\BC\le {\rm TV}\le\sqrt{1-\BC^2}$ and affinities multiply. This fixed-size statement supplies no uniform constant in $n$ and does not optimize over rival parameters.
+
+\section{From histories to exact counts}\label{local}
+Put $v=q(1-q)$ and $v_0=q_0(1-q_0)$. Use the independent-edge law $R=G(n,q)$ and write $Y_{ij}=(A_{ij}-q)/\sqrt v$, including $Y_{ii}=-q/\sqrt v$. Following the graph factors of Janson \cite{jan}, for a connected graph $F$ on at least two vertices let
+\[
+ N_F=\frac{(n)_{|V(F)|}}{|\operatorname{Aut} F|},\qquad
+ Z_F=N_F^{-1/2}\sum_{F'\cong F}\prod_{ij\in E(F')}Y_{ij},
+\]
+where $(n)_a$ is a falling factorial. Use $F_0$ an edge, $F_1$ a wedge (the two outer vertices may be adjacent) and $F_j=K_{2,j}$ for $j\ge2$. The centered observation is $(Z_{F_j})_{0\le j\le J}$ for finite $J$.
+
+For this section either rule may use parameters
+\[
+ r=s/\sqrt n,\qquad p=(q+u/n)(1-r),\qquad |u|\le T,\quad 0\le s\le T,\quad 0\le\psi\le1
+\]
+for any fixed finite $T$. Set $\alpha_1=1$ and, for $j\ge2$, $\alpha_j=\psi^2$ under H and $\alpha_j=\psi^j$ under E. Define
+\[
+ \beta_0=u/\sqrt{2v_0},\qquad \beta_1=s/\sqrt2,\qquad
+ \beta_j=\sqrt{w_j}\,\alpha_j s^j\quad(j\ge2).
+\]
+\begin{thm}[Gaussian comparison on bounded parameter sets] % Theorem 4, PDF page 5
+\label{compact}
+For two laws in this window the affinity of the observations in Theorem~\ref{main} equals
+\[
+ \exp\left(-\frac18\sum_{j=0}^J(\beta_j-\beta'_j)^2\right)+o(1)
+\]
+uniformly for each fixed $J$, including full shapes at $J=\infty$.
+\end{thm}
+
+The proof has two different approximation problems. For the full graph we approximate the likelihood under independent edges and use convergence of its moments of fixed degree. For exact counts we must also control what information is left on the integer lattice.
+
+\subsection{A uniform analytic bound}
+\begin{lem} % Lemma 5, PDF page 6
+\label{analytic}
+On each fixed complex parameter disk in both variables, the chronological density of every prefix has bounded $L^b(R)$ norm for each fixed even $b\ge2$, uniformly in the sharing parameter.
+\end{lem}
+\begin{proof}
+Randomly relabel the chronological graph. Both laws are now uniform conditional on each shape, so labeling this way preserves affinity. Before relabeling, the density against $R$ is $A_{12}/q$ times a product of conditional row densities. Extend the latter polynomially to complex $u,s$ of modulus at most $R_0>T$. We first bound every fixed even moment of every prefix, uniformly in $n$.
+
+At old size $k$ put $B=A-q\one\one^\top$ and $a=u(1-s/\sqrt n)/n$. With $\xi_i=Y_{k+1,i}$ a row density is an average over columns $h$ of
+\[
+ \prod_{i=1}^k(1+\xi_i C_{ih}),\qquad
+ C=(a\one\one^\top+sBM/\sqrt n)/\sqrt v .
+\]
+Writing $U=\one\one^\top/k$, H mixes $M=I,U$ with probabilities $\psi^2,1-\psi^2$, and E uses $M=\psi I+(1-\psi)U$. These contractions integrate the fresh template choices. If $\norm B_{\op}^2\le Lk$, $L\ge1$, then
+\[
+ \max |C_{ih}|\lesssim n^{-1/2},\quad
+ \norm C_{\op}^2\lesssim Lk/n,\quad \norm C_F^2\lesssim k^2/n
+\]
+with the last norm Frobenius. Constants can depend on the disk and the interior margin for $q$. The linear coefficient vector $C\one/k$ has squared norm $O(L/n)$. For degree $j\ge2$, enlarge the sum of squared coefficients to ordered rows with repetition, dividing by $j!$. Expanding the column averages gives the bound, with $G=C^*C$,
+\[
+ \frac{\sum_{h,l}|G_{hl}|^j}{j! k^2}
+ \le\frac{\max_{h,l}|G_{hl}|^{j-2}\norm C_{\op}^2\norm C_F^2}{j! k^2}
+ \le\frac{C_0^j L}{j!\,n}(k/n)^{j-1}.
+\]
+Convexity preserves these bounds for the mixture.
+
+For independent standardized bounded centered variables and fixed even $b\ge2$,
+\[
+ \left\|\sum_I a_I\prod_{i\in I}\xi_i\right\|_b^2
+ \le\sum_I K_b^{|I|}|a_I|^2 .
+\]
+Indeed $\norm{x+\xi y}_b^2\le |x|^2+K_b|y|^2$ for complex scalars by expanding the even power when $|y|\le |x|$ and using the triangle inequality otherwise. Iterate using the $L^{b/2}$ triangle inequality. For the row density $1+Z$, the coefficient bounds thus give conditional $\norm Z_b^2\lesssim L/n$. Conditional centering and expansion yield $\E_R(|1+Z|^b\mid A)\le\exp(C_bL/n)$, using a polynomial bound when $L/n>1$.
+
+Under $R$, $L_*=\max(1,\max_k\norm{B_k}_{\op}^2/k)$ has tail at most $C\exp(-a_0 L^2)$ for large $L$. For a fixed real unit vector the random part of the quadratic form has independent centered summands with coefficient squares summing to at most two, hence a subgaussian tail by Hoeffding's inequality. The diagonal contributes a bounded term. A $1/4$-net of at most $9^k$ unit vectors controls the norm to a factor two. Summing $\exp(-a_1 Lk)$ over $k$ gives the claim since $\norm{B_k}_{\op}\le k$ forces $k>L$ on violation.
+
+Replace factors by one from the first violating old prefix onward. The stopped product has moment of order $2b$ at most $\exp(C_{2b}L)$. On $j-1<L_*\le j$ it equals the product stopped at level $j$. Cauchy--Schwarz and summation give the asserted moment bound. The seed multiplier is bounded and permutation averaging contracts norms. Cauchy's integral formula on the larger polydisk now bounds the $L^2$ tail beyond total parameter degree $D$ by
+\[
+ C_{R_0}\sum_{\ell>D}(\ell+1)(T/R_0)^\ell.
+\]
+
+\end{proof}
+
+\subsection{Controlling discarded terms}
+\begin{lem} % Lemma 6, PDF page 7
+\label{rows}
+For each fixed degree $D$, replacing each nonconstant row by \eqref{row} changes the chronological likelihood through degree $D$ by $O_D(\sqrt{\log n/n})$ in $L^2(R)$. Deleting also the rows with $k<\eta n$ costs $O_D(\sqrt{\eta+1/n})$.
+\end{lem}
+\begin{proof}
+Work before seed multiplication at fixed total degree $D$. At time $t=k+1$ retain the following nonconstant terms through degree $D$:
+\begin{equation}\label{row}
+ \frac{u}{n\sqrt v}\sum_i Y_{ti}
+ +\sum_{j=1}^{D}\frac{\alpha_js^j}{n^{j/2}}
+ \sum_{\substack{I\subseteq[k]\\ |I|=j}}\prod_{i\in I}Y_{ti}
+ \ \frac1k\sum_{h\notin I,\ h\le k}\prod_{i\in I}Y_{ih}.
+\end{equation}
+We justify deletion in $L^2(R)$. For a fixed nonempty row subset, the average of the old entry products over external columns has every fixed even norm $O(k^{-1/2})$. The columns use disjoint edges, and in a moment expansion singleton columns vanish. Adding or dropping a bounded number of columns costs $O(k^{-1})$. The same norm estimate holds for a row mean.
+
+For $j=1$ the column and row averages agree. In pure $s^j$ terms for $j\ge2$ any row-mean contribution contains either two means or a mean times a nonempty averaged product. By H\"older its fourth norm per target set is $O(n^{-j/2}/k)$. The common-column coefficient left is $\alpha_j$. With $b\ge1$ constant factors $a$ the bound is $O(n^{-(j+b)/2})$, with another $k^{-1/2}$ if any nonconstant factor remains. Summation against fresh monomials costs at most $C_D k^{j/2}$ times the largest fourth norm of a coefficient by the multilinear inequality and the triangle inequality in $L^2$. Each retained row coefficient therefore costs $O(n^{-1/2})$ and each discarded coefficient $O((nk)^{-1/2})$, including the $us$ correction.
+
+Here is the recursion that turns row estimates into a likelihood estimate. Before seed multiplication let $P_{k,\ell}$ be the homogeneous part of degree $\ell$ of the prefix on $k$ vertices and $U_{k,b}$ the corresponding degree-$b$ part of the nonconstant increment out of size $k$. Take $P_{k,0}=1$. For $\ell>0$ split by the last nonconstant arrival,
+\[
+ P_{m,\ell}=\sum_{2\le k<m}\sum_{b=1}^\ell P_{k,\ell-b}U_{k,b}.
+\]
+Every positive-degree increment is centered conditional on the old graph, since each fresh monomial involves distinct edges. Terms with different $k$ are therefore orthogonal. The calculation can be made coefficient by coefficient in $(u,s)$, summing over the finitely many products at degree at most $D$. Write $\norm{\cdot}_{[b]}$ for the maximum $L^b(R)$ norm of those coefficients in a homogeneous part. H\"older gives
+\[
+ \norm{P_{m,\ell}}_{[2]}^2\le C_D\sum_{k<m}\sum_{b=1}^\ell
+ \norm{P_{k,\ell-b}}_{[4]}^2\norm{U_{k,b}}_{[4]}^2.
+\]
+After multilinear reduction a prefix coefficient has edge degree at most twice its parameter degree. The multilinear bound and orthogonality thus control the fourth norm by the second, uniformly in prefix size. Since $\sum_k\norm{U_{k,b}}_{[4]}^2=O_D(1)$, induction bounds all prefix norms.
+
+Write tildes for retained terms. In the difference use
+$PU-\widetilde P\widetilde U=(P-\widetilde P)\widetilde U+P(U-\widetilde U)$.
+The same edge degree bound controls the fourth norms of the differences of prefix coefficients. If $e_\ell$ is the maximum squared second norm of a degree-$\ell$ prefix error, the same orthogonality gives
+\[
+ e_0=0,\qquad e_\ell\le C_D\left(\sum_{i<\ell}e_i+
+ \sum_{k=2}^{n-1}\frac1{nk}\right).
+\]
+For deletion of the early rows the last sum is replaced by $\sum_{k<\eta n}1/n$. Induction, bounded seed multiplication and contraction by relabeling finish the estimate.
+\end{proof}
+
+\subsection{Which terms survive relabeling?}
+\begin{lem} % Lemma 7, PDF page 8
+\label{hermite}
+For each fixed $D$ the symmetrized likelihood through degree $D$ differs by $o(1)$ in $L^2(R)$ from the Hermite polynomial $T_D$ below.
+\end{lem}
+\begin{proof}
+Fix $\eta>0$ and start with the truncated product of Lemma~\ref{rows}.
+Each term now comprises connected copies with distinct latest vertices. At fixed $\eta>0$ the coefficient of a tuple with $V$ vertex slots is $O_{\eta,D}(n^{-V/2})$. In the second moment every edge must occur at least twice. Thus there are at most half as many distinct vertices as slots across the two tuples. In equality, each vertex has only one other occurrence, which must repeat all its incident edges. Connectivity forces an identical paired copy. The pairs are disjoint. Identical copies within one tuple would have the same latest vertex, which is impossible. Internal intersections therefore lose at least one free label in the squared norm, giving $O_{\eta,D}(n^{-1})$ by the finitely many identification patterns. The same bound removes tuples touching either fixed seed vertex.
+
+More explicitly, the product of two tuples with $V_1,V_2$ slots has coefficient $O_{\eta,D}(n^{-(V_1+V_2)/2})$. An identification pattern on $b$ distinct labels has at most $n^b$ realizations and bounded expectation per realization. In the squared norm of the discarded part both tuples have an internal intersection. If $V_1+V_2$ is odd one can avoid a half-power count by first grouping by tuple type and bounding each group's norm separately. Within a group $V_1=V_2$, equality $b=V_1$ is impossible by the pairing argument, and $b\le V_1-1$. The finitely many groups recombine by the triangle inequality.
+
+Now multiply by $1+\sqrt v Y_{12}/q$ and average over orders. For the second term, prescribing the two seed ranks costs $O(n^{-2})$ per placement of an extra disjoint edge. Pair counting gives squared norm $O_{\eta,D}(n^{-2})$. In the first term seed avoidance changes the order average by $O_{\eta,D}(1/n)$ in the rescaled coefficients.
+
+For disjoint copies, finitely many ranks divided by $n$ converge to independent uniforms. At fixed cutoff the weights are bounded, hence the limiting averages factor. For a designated center pair of $K_{2,j}$ the latest vertex must be one of the two centers. Its rank fraction $t$ contributes weight $1/t$, giving $\int_\eta^1 2t^j\,dt$. For a wedge the pair consists of its leaves. For a square either opposite pair can serve, so the coefficient tends to $4/3$ as $\eta\downarrow0$. Divide by the square root of the automorphism count, eight for the square and $2j!$ otherwise. The density edge has no inverse rank and its cutoff factor is $1-\eta^2$. These give exactly the stated shifts. Ordered slots for identical types require division by the multiplicity factorial since a fixed chronological assignment has one time ordering.
+
+Write $\mathrm{He}_a$ for the probabilists' Hermite polynomials. The ordered disjoint sum with multiplicities $m_F$, normalized by $\prod_F N_F^{m_F/2}$, differs from $\prod_F\mathrm{He}_{m_F}(Z_F)$ by $o(1)$ in $L^2$. To see this, apply the same vertex count to arbitrary fixed mixed moments. Ordinary factors give independent standard Gaussian moments. For disjoint blocks the allowed pairings exclude partners within a block. Each external pairing contributes one in the limit. These are precisely the moments obtained by multiplying generating functions $\exp(tx-t^2/2)$ for each block against Gaussian measure, with singleton blocks for ordinary factors. Expanding the squared difference gives the assertion. Gaussian moment determinacy gives joint weak convergence.
+
+Consequently, removing $\eta$ after taking $n$ large, the density through degree $D$ is within $o(1)$ in $L^2$ of
+\[
+ T_D(Z)=\sum_{\sum_j m_j\max(1,j)\le D}
+ \prod_{j=0}^D\frac{\beta_j^{m_j}}{m_j!}\mathrm{He}_{m_j}(Z_{F_j}).
+\]
+Here the coefficient averages converge at fixed $\eta$ by the rank calculation. Their limiting change as $\eta\downarrow0$ tends to zero in second norm by the bounded moments of the tuple sums. Lemma~\ref{rows} controls the same removal on the chronological side.
+\end{proof}
+
+\subsection{Passing from polynomials to likelihoods}
+Consider any converging parameter sequence in the compact window for each of two laws. The number of graph factors in $T_D$ is fixed before $n$ grows. Their joint moment convergence and continuity of the coefficients give joint weak convergence of the two polynomials evaluated on the same graph to the polynomials evaluated on the same independent standard normals $G_j$, with limiting parameters.
+
+For a limiting shift $\beta$, put $L_\beta=\exp(\beta\cdot G-\norm\beta^2/2)$. The series for $\beta\cdot G$ converges in second norm. The Hermite generating function gives coefficients $\prod_j\beta_j^{m_j}/m_j!$ for $L_\beta$, first in finite dimension and then in $L^2$ since the sum of squared norms is
+\[
+ \sum_m\prod_j\frac{\beta_j^{2m_j}}{m_j!}=\exp\left(\sum_j\beta_j^2\right).
+\]
+The sum runs over finitely supported multi-indices. Replacing each $|\beta_j|$ by its window supremum still gives a finite bound by factorial decay. Thus the weighted-degree truncations converge uniformly in second norm.
+
+Against any bounded Lipschitz test of the likelihood pair, the truncation errors are bounded by its Lipschitz constant times the sum of first-norm errors. Lemmas~\ref{analytic}--\ref{hermite} bound the graph errors by a geometric tail plus $o(1)$ at fixed $D$. The Gaussian errors vanish as $D$ grows. This proves joint weak convergence by taking $n$ first and then $D$. The geometric mean of the actual densities is bounded by their arithmetic mean, uniformly bounded in second norm. Its expectation therefore converges to
+\[
+ \E\sqrt{L_\beta L_{\beta'}}=
+ \exp\left(\frac{\norm{\beta+\beta'}^2}{8}
+          -\frac{\norm\beta^2+\norm{\beta'}^2}{4}\right)
+ =\exp(-\norm{\beta-\beta'}^2/8).
+\]
+We have used neither positivity of the truncated polynomials nor exponential moments of finite-graph counts.
+
+\subsection{Exact counts and the lattice}
+For fixed $L$ include all connected graphs on two through $L$ vertices. In order of vertex count then edge count, the ordinary count $X_F$ satisfies
+\[
+ X_F=a_F Z_F+f_F((Z_{F'})_{F'<F},n),\qquad
+ a_F=v^{|E(F)|/2}\sqrt{N_F}.
+\]
+Expand edge indicators. Proper subsets have fewer edges. Disconnected counts reduce to products of component counts after subtracting overlaps on fewer vertices and dividing out repeated component permutations. Isolated vertices contribute deterministic extension factors. Inclusion-exclusion converts between complete induced and ordinary dictionaries.
+
+Under $R$ alone apply \cite[Theorem 1.2 and Definitions 2.7, 2.11]{ssz}. This family is downward closed, $q$ stays in an interior band, and their graph factor is $\sqrt{N_F} Z_F$. Permissibility means integer $X_F$ in the triangular display. At every permissible center $z$ the mass times $\prod a_F$ differs from the product standard normal density there by $O_{L,\epsilon}(n^{-1/2+\epsilon})$ for fixed $0<\epsilon<1/2$, with constants also depending on the interior band.
+
+Add independent uniform noise on half-open centered intervals of widths $1/a_F$ to obtain $W$. Decode each $X_F$ by rounding $a_FW_F+f_F$ using the previously \emph{decoded} coordinates in $f_F$. This recursion tiles space up to boundaries, including cells of zero probability. The prefix through any smaller size decodes by itself. Each cell has volume $\prod a_F^{-1}$ and the widths vanish. The local bound gives pointwise density convergence and hence $L^1$ convergence by unit mass.
+
+Fix $D$ and choose $L\ge\max(J+2,D+2)$ for finite $J$. Weight the randomized reference law by $T_D(Z)$ at the decoded center. On compact boxes the signed densities converge uniformly along convergent parameters. Outside, Cauchy--Schwarz uses tightness of $W$ and bounded second moments of $T_D(Z)$. Thus the signed measures converge in total variation. Marginalize to the prefix through $J+2$, which contracts the error. The true weighted law differs by at most the $L^1$ likelihood error. Send $D$ to infinity using the analytic and Gaussian tails. Omitted Gaussian shifts integrate out. The resulting positive laws converge in total variation to the shifted normal marginals. Reversibility preserves affinity, and total variation convergence controls Hellinger distance.
+
+Finally the retained centered coordinates alone converge weakly to the corresponding shifts by likelihood weighting. Finite rectangular partitions with Gaussian-null boundaries give lower bounds on limiting squared distance. Refinement on compact boxes and then removal of the tails give the Gaussian distance, matching the complete dictionary upper bound. All estimates allow converging sharing parameters up to the endpoints, since the contractions and mixture coefficients are bounded uniformly. If uniformity failed, some sequence of pairs would have errors bounded away from zero. Pass to a subsequence with fixed rules and both parameter triples convergent. The preceding argument applies to that subsequence, and the target affinity is continuous by the same summable majorant, a contradiction. This completes Theorem~\ref{compact}.
+
+\section{Why distant fits cannot compete}\label{escape}
+The compact calculation leaves a risk. A nearly deterministic copying rule could lie outside every bounded window and still fit the observed counts. We use a test that needs only the first three coordinates.
+
+\begin{thm}[Localization] % Theorem 8, PDF page 10
+\label{loc}
+For either rival, with sharing varying arbitrarily in $[0,1]$, if
+\[
+ \sqrt n\,r'+n|p'-(1-r')q|\longrightarrow\infty,
+\]
+its affinity with the truth on edges, wedges and the centered four-cycle tends to zero.
+\end{thm}
+\begin{proof}
+In this proof write $p,r,\psi$ for the rival parameters, dropping primes. At size $k$ write $\rho_k$ for edge density, $z=d-(k-1)\rho_k\one$, $D_k=\norm z^2$ and $B_k=A_k-q(\one\one^\top-I)$. Here $B_k$ has zero diagonal. For fixed $C$ let $\mathcal T_C$ require
+\[
+ |\rho_n-q|\le C/n,\quad |D_n-vn^2|\le Cn^{3/2},\quad
+ \left|\sum_{\text{distinct unoriented squares}}\prod_{ij\text{ on square}} (B_n)_{ij}\right|\le Cn^2.
+\]
+The degree square sum is twice the wedge count plus twice the edge count. The centered wedge is recovered from these counts and conversely. Under $R$ the unnormalized centered edge, wedge and square sums have second norms $O(n),O(n^{3/2}),O(n^2)$ by orthogonality. The sum of squared row sums of $B_n$ is twice the sum of squared centered edges plus twice the centered wedge sum. Removing the common row mean costs $n(n-1)^2(\rho_n-q)^2=O_P(n)$. The truth has bounded likelihood second moment by Section~\ref{local}, so its probability of $\mathcal T_C$ tends to one as $n$ and then $C$ grow.
+
+On $\mathcal T_C$, $\tr B_n^4=O_C(n^3)$ since repeated walks contribute $O(n^3)$ and each square occurs eight times. Every chronological principal submatrix thus has operator norm at most $K_C n^{3/4}$. Below, $O_P(a_n)$ on this event bounds the rival probability of its \emph{intersection} with an error exceeding $Ma_n$, making that probability arbitrarily small for large $M$. We never condition the next transition on the final event.
+
+\paragraph{Dispersion and its fluctuations.}
+Write $I$ for the arriving link vector, $L=\sum I_i$ and $\delta=L-k\rho_k$, suppressing the step index. Direct centering gives
+\begin{align}
+ D_{k+1}-D_k
+ &=2z^\top I+k\rho_k(1-\rho_k)+(1-2\rho_k)\delta
+       +\frac{k-3}{k+1}\delta^2,\label{drift}\\
+ \rho_{k+1}-\rho_k&=2\delta/[k(k+1)].\notag
+\end{align}
+Indeed the old group gains $2z^\top I+L-L^2/k$ and the between-group term is $(k-1)^2\delta^2/[k(k+1)]$.
+
+Reveal a uniform $h$ and independent weight $a$, Bernoulli with mean $\psi^2$ under H and constant $\psi$ under E. Conditional on these and the past, the coins are independent with probabilities
+\[
+ \pi=p\one+r\{a A_k[:,h]+(1-a)d/k\}.
+\]
+Given the past alone, $z^\top I$ has mean $rD_k/k$ and variance at most $D_k/4+\psi^2 r^2\norm{A_kz}^2/k$. This follows by averaging the conditional mean over $h$ first for each $a$. Since $z$ is centered, $\norm{A_kz}\le(\norm{B_k}_{\op}+1)\sqrt{D_k}$.
+
+Multiply each increment $z^\top I-rD_k/k$ by the predictable indicator of the spectral bound and $D_k\le2n^2$. The variance sum is $O_C(n^3+r^2n^{7/2}\log n)$. The martingale maximal inequality bounds the maximum absolute partial sum by
+\[
+ O_P(R_n),\qquad R_n=n^{3/2}+rn^{7/4}\sqrt{\log n}=o(n^2).
+\]
+On $\mathcal T_C$ these indicators are all one except on paths of vanishing probability. Otherwise take the last $k$ with $D_k>2n^2$. The old group alone gives $D_{k+1}\ge(\sqrt{D_k}-\sqrt k)^2\ge2n^2-O(n^{3/2})$. After that the indicators are one. For $k\ge4$ the last two terms of \eqref{drift} together are bounded below by $-2$ by completing the square. The first two steps cost a bounded amount. A return to $D_n\le n^2$ therefore contradicts the simultaneous partial sum bound except on a vanishing event. The last crossing need not be a stopping time.
+
+Using instead the lower bound $\delta^2/10-3$ for those terms gives $\sum\delta^2=O_P(n^2)$ on $\mathcal T_C$. Unless restricted, sums run from $k=2$ to $n-1$. Backward telescoping and Cauchy--Schwarz give simultaneously
+\[
+ |\rho_k-q|\le C/n+O_P(nk^{-3/2}),\qquad
+ \sum k|\rho_k-q|+\sum|\delta|=O_P(n^{3/2}).
+\]
+
+\paragraph{The noise left after revealing a template.}
+Put $X=L-\sum_i\pi_i$, $b=\sum_i\pi_i-k\rho_k$ and $V=\sum_i\pi_i(1-\pi_i)$. Given the reveal, $X$ is centered with variance $V$ and fourth moment $O(k^2)$, even with deterministic coins. Thus $\sum X^2=O_P(n^2)$ and partial sums of $X^2-V$ are uniformly $O_P(n^{3/2})$. On $\mathcal T_C$, $\sum b^2=O_P(n^2)$. Partial sums of $bX$ are uniformly $O_P(n^{3/2})$ there as well. Stop before the coins once accumulated $b^2$, including this reveal, exceeds $Mn^2$. The variance sum is bounded by $Mn^3$, and the probability of stopping on the event can be made small by increasing $M$. Hence for all $m$
+\[
+ \sum_{k<m}\delta^2\ge\sum_{k<m}V-O_P(n^{3/2}).
+\]
+The loss $4\sum\delta^2/(k+1)$ in \eqref{drift} is $O_P(n^{3/2})$ by splitting at $\sqrt n$ and using $|\delta|\le k$ below it.
+
+Let $\Pi$ remove the mean and let $\bar\pi$ be the mean probability. Then
+\begin{align*}
+ V&=k\bar\pi(1-\bar\pi)-\norm{\Pi\pi}^2,\\
+ \E(\norm{\Pi\pi}^2\mid A_k)
+ &=r^2\{(1-\psi^2)D_k/k^2+\psi^2\E_h\norm{\Pi A_k[:,h]}^2\}.
+\end{align*}
+The second identity follows by expanding around $d/k$. The column term averages $k(d_h/k)(1-d_h/k)$, at most $k\rho_k(1-\rho_k)+1$ by concavity. Replacing the realized projected dispersion by its conditional mean in partial sums costs $O_P(n^{3/2})$ since each term is bounded by $k$. Splitting at $\sqrt n$ and using $D_k\le\min(k^3,2n^2)$ gives $\sum D_k/k^2=O_P(n^{3/2})$ on the event. Since $k|\bar\pi-\rho_k|=|b|$ and $\sum |b|=O_P(n^{3/2})$, Lipschitz continuity of $x(1-x)$ gives
+\[
+ \sum_{k<m}V\ge (1-\psi^2r^2)vm^2/2-O_P(n^{3/2}).
+\]
+
+\paragraph{Two substitutions at the boundary.}
+Combining these estimates gives simultaneously
+\[
+ D_m\ge A_*vm^2+2r\sum_{k<m}D_k/k-O_P(R_n),\qquad A_*=1-\psi^2r^2/2 .
+\]
+If $r\sqrt n\to\infty$, then $R_n=o(rn^2)$. Drop the nonnegative sum first. Insert the resulting bound for $k\ge n/8$ when $m\ge n/4$. Twice the sum of these indices up to $m-1$ is at least $3m^2/4-O(n)$, so
+\[
+ D_m\ge A_*vm^2(1+3r/4)-O_P(R_n).
+\]
+Insert this again at $m=n$ over $k\ge n/4$. Both harmonic sums are bounded. We obtain
+\[
+ D_n\ge vn^2 A_*[1+(15/16)r(1+3r/4)]-O_P(R_n).
+\]
+Subtract one from the coefficient of $vn^2$ and divide by $r$. Since $A_*\ge1/2$, the result is at least
+\[
+ -r/2+(15/32)(1+3r/4)\ge41/128 .
+\]
+This contradicts typical dispersion outside a vanishing probability, including at $r=\psi=1$.
+
+If $r\sqrt n$ is bounded, the conditional mean of $L$ given the past is $kp+r(k-1)\rho_k$ and its variance is $O(k+r^2k^2)$. The summed fluctuation is $O_P(n)$. Comparing $\sum L=\binom n2\rho_n-1$ with these means on $\mathcal T_C$ gives
+\[
+ \left(\binom n2-1\right)[p-(1-r)q]=O_P(n)+O_P(rn^{3/2}+rn)=O_P(n).
+\]
+Thus divergent scaled density departure also forces vanishing rival probability. These cases exhaust subsequences. Affinity is bounded by the square root of the rival event probability plus the square root of the truth complement probability. Let $n$ and then $C$ tend to infinity.
+\end{proof}
+
+\section{Fitting the opposite mechanism}
+\begin{proof}[Proof of Theorem~\ref{main}]
+Each observation contains the three tests of Theorem~\ref{loc}. A matched competitor has a strictly positive limiting affinity at fixed $c$ by Theorem~\ref{compact}. Any unbounded sequence of scaled departures among approximate maximizers would admit a divergent subsequence, contradicting Theorem~\ref{loc}. Thus $s=\sqrt n r'$ stays bounded. Only now divide by $1-r'$ to see that $u=n[p'/(1-r')-q]$ also stays bounded. On compact subsequences Theorem~\ref{compact} gives the limiting upper bound on maximal affinity. Conversely every fixed $(u,s,\psi)$ with $s\ge0$ and $\psi\in[0,1]$ is eventually feasible, giving the reverse bound. The density coordinate is uniquely optimized at zero. Eight times $B_J$ is the minimum remaining squared shift distance.
+
+For H truth the E rival sets $t=s\psi\in[0,s]$, giving cost
+\[
+ (s-c)^2/2+\sum_{j=2}^J w_j(\theta c^j-t^j)^2.
+\]
+Any $t>c$ is dominated by $s=t=c$. For $t\le c$ choose $s=c$ and write $x=t/c$. Each summand favors $x=\theta^{1/j}$, increasing from $\phi$. This gives \eqref{hp}. Every finite optimizer lies between $\phi$ and $\theta^{1/J}$ and cannot match order $J+1$.
+
+For E truth the H rival sets $a=\psi^2$, giving
+\[
+ (s-c)^2/2+\sum_{j=2}^J w_j(d^j-as^j)^2.
+\]
+Any $s<d$ is dominated by $(d,1)$. For $s\ge d$ the optimal $a=P_J(ds)/P_J(s^2)$ is the weighted mean of $(d/s)^j$ with weights $w_j s^{2j}$. The logarithmic derivative $yP_J'(y)/P_J(y)$ is the mean index under weights $w_j y^j$, whose derivative in $\log y$ is the index variance. Thus $P_J(ds)^2/P_J(s^2)$ is nonincreasing in $s\ge d$, since its log derivative in $\log s$ is twice the difference of the means at $ds$ and $s^2$. No $s>c$ improves the objective. This gives \eqref{ep}. The profiled derivative at $d$ is $d-c<0$, so every optimizer has $s>d$. Its weighted mean strictly exceeds $(d/s)^{J+1}$ at finite $J$.
+
+Both directions match through $J=2$ at $s=c,\psi=\phi$. Equality at the next cutoff would require a preceding optimizer to match the new coordinate, which we just excluded. All minima are attained by compactness and uniform factorial convergence. Testing the truncated optimizer in the full sum bounds the remaining cost by $\sum_{j>J}w_j c^{2j}/8$, as both amplitudes lie in $[0,c^j]$.
+\end{proof}
+
+\paragraph{Small contrast after the graph limit.}
+At matched parameters the first discrepancy has magnitude $\sqrt{w_3}\phi^2(1-\phi)c^3$ and the remaining squared tail is $O(c^8)$. For $J\ge3$ this forces any optimizer to satisfy $|s-c|=O(c^3)$ and $|\psi^2s^2-\phi^2c^2|=O(c^3)$. Hence $s/c\to1$ and $\psi\to\phi$. The third coordinate alone supplies the matching lower estimate
+\[
+ B_J\sim\phi^4(1-\phi)^2c^6/384\qquad(c\downarrow0).
+\]
+This is a separate limiting calculation from Proposition~\ref{cubic}.
+
+\begin{proof}[Proof of Theorem~\ref{direction}]
+For E truth the fit $(s,a)=(d,1)$ matches every order $j\ge2$, leaving cost $(c-d)^2/2$ before division by eight. Already at $J=3$ that bound forces $as^2=d^2+O(c)$ and $as^3=d^3+O(c)$. Taking their ratio gives $s=d+O(1)$ because $\phi$ is fixed interior. The wedge alone then gives the asserted equivalent, uniformly through the full observation.
+
+For H truth let $z=c^2$, $L=-\log\theta$ and $N$ be Poisson with mean $z$. On $Y=(N-z)/\sqrt z$ define a finite measure $\mu_z$ by multiplying Poisson masses by
+\[
+ \frac{z^2}{(N+1)^2}\ind_{\{N\ge2\}}\big(1+\ind_{\{N=2\}}\big).
+\]
+The extra mass at two accounts for the two orientations of the square in the shift calculation. With $x=\exp(-\lambda/z)$ the exact profile is
+\[
+ 8B_J^{\rm H}=\frac{2e^z}{z^2}
+ \min_{0\le\lambda\le-z\log\phi}
+ \int_{N\le J}(\theta-e^{-\lambda N/z})^2\,d\mu_z .
+\]
+Under $\mu_z$, $Y$ converges weakly to a standard normal and fourth moments stay bounded. Indeed above $z/2$ the multiplier is bounded and tends to one in probability, while $\E Y^4=3+1/z$ under the Poisson law. Below $z/2$, Markov's inequality applied to $2^{-N}$ gives an exponentially small probability absorbing the polynomial factors. The ordinary Poisson central limit theorem therefore gives convergence of truncated moments through degree two at any fixed standardized cutoff.
+
+Take $J=\lfloor z+h\sqrt z\rfloor$ or infinity. Testing $\lambda=L$ gives integral $O(1/z)$ by the Lipschitz bound for $e^{-t}$ on $t\ge0$. A bounded interval of $Y$ strictly below the cutoff has mass bounded away from zero. For any optimizer at least one point there has residual $O(1/\sqrt z)$. Taking logarithms there gives $\lambda=L+O(1/\sqrt z)$. Write $b=\sqrt z(\lambda-L)$. Uniformly over bounded $b$,
+\[
+ \sqrt z(\theta-e^{-\lambda N/z})=\theta(b+LY)+o_{L^2(\mu_z)}(1).
+\]
+The Taylor error after scaling is bounded by a constant times $(1+Y^2)/\sqrt z$ since the second derivative of $e^{-t}$ is bounded by one between the two nonnegative arguments. Thus along $b\to b_0$ the integral multiplied by $z$ tends to
+\[
+ \theta^2\E[(b_0+LG)^2\ind_{\{G\le h\}}].
+\]
+Every fixed $b_0$ is eventually feasible. Compactness of the rescaled optimizers therefore allows minimization in this last expression. The best $b_0$ cancels $L\E(G\mid G\le h)$, leaving $\theta^2L^2\Pr(G\le h)\Var(G\mid G\le h)$. With no cutoff the last two factors equal one. This yields the full equivalent and \eqref{cut}. For fixed $J$ use monotonicity and send $h$ to $-\infty$.
+\end{proof}
+
+\section{What nine vertices can hide}
+The limits make two predictions for fixed $c$. The fitted full squared distance approaches $1-e^{-B_\infty}$, and both the complete five-vertex dictionary and the four coordinates through $K_{2,3}$ approach the same share $(1-e^{-B_3})/(1-e^{-B_\infty})$. The second prediction can be misleading even when very few different graphs have the same five-vertex dictionary.
+
+\paragraph{Numerical design.}
+Use $q=\phi=1/2$, $n=5,\ldots,9$, $c\in\{0.5,1,1.5,2\}$ and both truths. Starting at the seed, propagate mass over unlabeled graphs. For every representative on $k$ vertices enumerate each subset of new links, evaluate its probability by the polynomial $F$ of Proposition~\ref{cubic}, and add its mass to the resulting isomorphism class. Permuting the representative just permutes the subsets. This sums histories without sampling. Pool probabilities by the observation before taking square roots.
+
+For the complete dictionary count every induced type on five vertices, including the empty graph. Smaller counts follow by summing their multiplicities over the cards and dividing by $\binom{n-j}{5-j}$ for size $j$. For the four coordinates use edges, wedges, centered square and centered $K_{2,3}$. At $q=1/2$ the last two can be computed with signs $2A_{ij}-1$ off the diagonal. For a center pair let $b$ sum the products of its two signs at the $m=n-2$ other vertices. The second and third elementary symmetric polynomials of those products are $(b^2-m)/2$ and $(b^3-(3m-2)b)/6$. Sum over pairs and halve the second-order total to remove the double count.
+
+For each observation minimize half the squared Euclidean distance between square-root probability vectors. Use $p'=q'(1-r')$, $10^{-7}\le q'\le1-10^{-7}$, $0\le r'\le1-10^{-7}$ and $0\le\psi\le1$. Bounded least squares starts at the truth and at $(0.42,0.6r,0.82)$ and $(0.58,0.5+0.45r,0.22)$ in $(q',r',\psi)$. Use tolerance $10^{-12}$ and at most 75 function evaluations per start. Retain the lowest objective. Computations use double precision and give no global optimality certificate. The limiting benchmark uses $J=48$ in place of infinity, with truncation error below $1.15\cdot10^{-20}$ by Theorem~\ref{main} even using $c=3$ to bound this grid, before numerical rounding.
+
+\begin{figure}[ht]
+\centering\includegraphics[width=\linewidth]{finite.pdf}
+\caption{Nine vertices, $q=\phi=1/2$. Each point gives the fraction of fitted full squared Hellinger distance retained after refitting for that observation. The common asymptotic prediction for the two summaries varies with $c$ and with the truth. The absolute full distances are much smaller than their limits.}\label{nine}
+\end{figure}
+
+\paragraph{Two distinct discrepancies.}
+Across all 40 settings, the largest ratio of \emph{matched} finite full squared distance to the optimized limiting full squared distance was $0.22857$ (E truth, $n=9$, $c=0.5$). The matched parameters are feasible. A better fit can only lower that ratio, so this discrepancy does not depend on finding the global finite optimum.
+
+Among 274,667 unlabeled nine-vertex graphs, including the unreachable edgeless graph, there are 274,415 distinct five-vertex dictionaries but only 50,035 four-coordinate vectors. The complete dictionary nearly identifies the shape. It retained at least $99.9958\%$ of the numerically fitted separation in the eight comparisons, while the four coordinates retained $57.29$--$61.52\%$ (Figure~\ref{nine}). For instance, with H truth and $c=2$ the fitted full squared distance was $0.0010204$ against a limiting $0.0099071$. The two summaries retained $99.996\%$ and $60.88\%$, respectively, against a common limiting $21.46\%$.
+
+\paragraph{One collision that reverses the likelihood ordering.}
+Figure~\ref{collision} gives a pair found by searching the census after fitting. At $n=9$, $c=1.5$ the matched parameters are $(p,r,\phi)=(1/4,1/2,1/2)$. The two graphs have the same multiset of induced five-vertex subgraphs. For an exact check, encode each of the $\binom95$ cards by the least ten-bit adjacency word over its $5!$ labelings and compare multiplicities.
+
+\begin{figure}[ht]
+\centering\includegraphics[width=.83\linewidth]{collision.pdf}
+\caption{Identical five-vertex dictionaries, opposite likelihood orderings. Only the orange edge changes, from $2$--$7$ to $0$--$7$. Labels identify the drawings and carry no arrival information. The displayed ratios use matched rates.}\label{collision}
+\end{figure}
+
+For a vertex subset $S$ of either drawing, compute its likelihood under uniform relabeling by averaging over the last vertex $t$ the likelihood on $S\setminus\{t\}$ times the probability of its observed new links. The two-vertex base is the edge indicator. With $k=|S|-1$, fresh and copied link probabilities have numerators $2k+4d_i$ and $2k+4kA_{ih}$ over $8k$, using the older graph. For misses take the complements. For H average the products with common-template weight $1/4$. For E average the two numerators per target before multiplying, then average over $h$. Thus both recursions can omit the common denominator $(k+1)4k(8k)^k$ at each size. Labeling multiplicities cancel in the ratio. Integer comparison puts the first H/E ratio in $(0.993,0.994)$ and the second in $(1.021,1.022)$. This also certifies nonisomorphism. The complete five-vertex dictionary fails exact sufficiency even though its observed loss is small.
+
+\paragraph{What remains open.}
+A quantitative approximation would have to control both the likelihood expansion and the joint lattice estimate as the observation changes. The operator bounds here depend on the parameter window, and the local theorem is used only in fixed dimension. We obtain neither a finite-size prescription for choosing motifs nor a limit for $c=c_n\to\infty$. The results concern a fixed interior truth in a dense graph. At $\phi=0$ or $1$ the two matched laws coincide.
+
+\section*{A note on process}
+Learned Response Labs is a research collaboration between the author and AI systems. The author chose the problems and directed the research and review process. OpenAI Codex generated much of the mathematics, text and software for this paper. OpenAI Codex and Anthropic Claude Code reviewed the argument, and corrections from those reviews are included. The accompanying programs check the nine-vertex collision exactly. They also recompute the limiting values in the stored numerical table and compare the quoted percentages with it. They do not repeat the numerical fits, and they do not check the proofs.
+
+The author decides whether to circulate the work. This document is a proof candidate pending external mathematical review.
+
+\smallskip
+{\small \copyright\ 2026 Adam Guetz. Text and figures under \href{https://creativecommons.org/licenses/by/4.0/}{CC BY 4.0}. Original software under \href{https://www.apache.org/licenses/LICENSE-2.0}{Apache 2.0}.}
+
+\newcommand{\arx}[1]{\href{https://arxiv.org/abs/#1}{arXiv:#1}}
+\small
+\begin{thebibliography}{99}
+\bibitem{ban} D. Banerjee. Contiguity and non-reconstruction results for planted partition models: the dense case. \arx{1609.02854}.
+\bibitem{bm} D. Banerjee and Z. Ma. Optimal hypothesis testing for stochastic block models with growing degrees. \arx{1705.05305}.
+\bibitem{dey} P. S. Dey, N. Maitra, J. M. Manthripragada and G. Terlov. Uniform duplication-divergence random graphs II: Fluctuation results for subgraph counts. \arx{2612.16968}.
+\bibitem{gh} A. N. Guetz and S. P. Holmes. \href{https://doi.org/10.1007/s10479-010-0685-2}{Adaptive importance sampling for network growth models}. Annals of Operations Research 189 (2011), 187--203.
+\bibitem{hoff} T. Hoffmann and J.-P. Onnela. Information is localized in growing network models. \arx{2512.23622}.
+\bibitem{jan} S. Janson. Orthogonal decompositions and functional limit theorems for random graph statistics. Memoirs of the American Mathematical Society 111 (1994), no. 534.
+\bibitem{mid} M. Middendorf, E. Ziv and C. H. Wiggins. \href{https://doi.org/10.1073/pnas.0409515102}{Inferring network mechanisms: the Drosophila melanogaster protein interaction network}. PNAS 102 (2005), 3192--3197.
+\bibitem{mns} E. Mossel, J. Neeman and A. Sly. Stochastic block models and reconstruction. \arx{1202.1499}.
+\bibitem{osp} L. Ospina-Forero, C. M. Deane and G. Reinert. \href{https://doi.org/10.1093/comnet/cny017}{Assessment of model fit via network comparison methods based on subgraph counts}. Journal of Complex Networks 7 (2019), 226--253.
+\bibitem{ssz} A. Sah, M. Sawhney and D. G. Zhu. Local limit theorem for joint subgraph counts. \arx{2412.09535v1}.
+\bibitem{ts} K. Turowski and W. Szpankowski. \href{https://www.cs.purdue.edu/homes/spa/papers/random19.pdf}{Towards degree distribution of duplication graph models}. Manuscript.
+\bibitem{wang} J. Wang, A. Jasra and M. De Iorio. Computational methods for a class of network models. \arx{1306.4508}.
+\bibitem{wiuf} C. Wiuf, M. Brameier, O. Hagberg and M. P. H. Stumpf. \href{https://doi.org/10.1073/pnas.0600061103}{A likelihood approach to analysis of network data}. PNAS 103 (2006), 7566--7570.
+\end{thebibliography}
+
+\end{document}
