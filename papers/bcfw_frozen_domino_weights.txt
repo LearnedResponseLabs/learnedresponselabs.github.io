@@ -1,0 +1,1256 @@
+% Recovering Standard BCFW Diagrams from Frozen Domino Weights
+% Adam Guetz, https://doi.org/10.5281/zenodo.25585326
+% The LaTeX source of the posted version in one file. The PDF is the version to cite: https://learnedresponselabs.github.io/sources/papers/bcfw_frozen_domino_weights/bcfw_frozen_domino_weights.pdf
+% Status: proof candidate, external mathematical review pending.
+% Notes such as "% Theorem 1.1, PDF page 2" were added by matching this text with the PDF, so they can be cited.
+
+\documentclass[11pt,letterpaper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,microtype,amsmath,amssymb,amsthm,booktabs,enumitem}
+\usepackage{tikz,fancyhdr}
+\usepackage[margin=.92in,top=.96in,bottom=.94in,headheight=15pt]{geometry}
+\usepackage[bookmarksnumbered=true]{hyperref}
+\input{glyphtounicode}
+\pdfgentounicode=1
+\pdfglyphtounicode{parenleftbig}{0028}
+\pdfglyphtounicode{parenrightbig}{0029}
+\pdfglyphtounicode{parenleftBigg}{0028}
+\pdfglyphtounicode{parenrightBigg}{0029}
+\pdfglyphtounicode{parenlefttp}{239B}
+\pdfglyphtounicode{parenrighttp}{239E}
+\pdfglyphtounicode{parenleftbt}{239D}
+\pdfglyphtounicode{parenrightbt}{23A0}
+\pdfglyphtounicode{parenleftex}{239C}
+\pdfglyphtounicode{parenrightex}{239F}
+\pdfglyphtounicode{summationdisplay}{2211}
+\pdfglyphtounicode{summationtext}{2211}
+\pdfglyphtounicode{uniontext}{22C3}
+\pdfglyphtounicode{tildewide}{007E}
+\pdftrailerid{}
+\pdfinfoomitdate=1
+\definecolor{ink}{HTML}{192F42}
+\definecolor{sea}{HTML}{00675F}
+\definecolor{rust}{HTML}{A14018}
+\definecolor{slate}{HTML}{455E70}
+\definecolor{mist}{HTML}{DAECEA}
+\definecolor{sand}{HTML}{F6E4D8}
+\hypersetup{colorlinks=true,urlcolor=sea,linkcolor=sea,citecolor=sea,
+ pdfauthor={Adam Guetz},
+ pdftitle={Recovering standard BCFW diagrams from frozen domino weights},
+ pdfsubject={Injectivity and sharp degree bounds at fixed column labels}}
+\linespread{1.065}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{4.5pt}
+\setlist{nosep,leftmargin=1.7em,topsep=3pt,itemsep=3pt}
+\setlength{\emergencystretch}{1.2em}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\sffamily\small\color{slate}STANDARD BCFW TILES\quad / \quad$m=4$}
+\fancyhead[R]{\sffamily\small\color{sea}PROOF CANDIDATE\quad $\cdot$ \quad23 DEC 2026}
+\fancyfoot[L]{\small\sffamily\color{slate}A. Guetz\qquad$\cdot$\qquad Frozen domino weights}
+\fancyfoot[R]{\sffamily\color{sea}\thepage}
+\renewcommand{\headrulewidth}{0.3pt}
+\newcommand{\head}[1]{\clearpage\refstepcounter{section}
+\pdfbookmark[1]{\thesection. #1}{s\thesection}
+{\fontsize{18}{22}\selectfont\sffamily\bfseries{\color{sea}\thesection\quad}#1\par}\vspace{3pt}}
+\newcommand{\subh}[1]{\par\vspace{3pt}{\large\bfseries\sffamily\color{sea}#1\par}\nopagebreak}
+\newcommand{\term}[1]{\textbf{\color{sea}#1}}
+\newcommand{\tbl}[2]{\par\smallskip\refstepcounter{table}\label{#1}
+ {\small\sffamily\bfseries\color{sea}Table \thetable.\enspace #2\par}\nopagebreak}
+\newcommand{\fig}[2]{\refstepcounter{figure}\label{#1}
+ {\small\color{slate}\sffamily{\bfseries\color{sea}Figure \thefigure.}\enspace #2\par}}
+\newtheoremstyle{paper}{5pt}{4pt}{\normalfont}{}{\color{sea}\bfseries}{.}{.45em}{}
+\theoremstyle{paper}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\newtheorem{prop}{Proposition}
+\newtheorem{cor}{Corollary}
+\renewcommand{\proofname}{\normalfont\itshape Proof}
+\newcommand{\wt}{\operatorname{wt}}
+\newcommand{\occ}{\operatorname{supp}}
+\newcommand{\T}{\widetilde R}
+\newcommand{\W}{\mathcal W}
+\newcommand{\Ft}{F_{\le D}}
+\newcommand{\one}{\mathcal F_D}
+\newcommand{\lab}{D_{\mathrm{lab}}}
+\newcommand{\suppd}{D_{\mathrm{supp}}}
+\newcommand{\code}[1]{{\small\ttfamily #1}}
+\newcommand{\markers}[1]{
+ \draw[slate,thin] (1,0)--(#1,0);
+ \foreach \i in {1,...,#1}{
+  \fill[ink] (\i,0) circle (1.3pt);
+  \node[below=1pt,font=\scriptsize\sffamily] at (\i,0){\i};}}
+\newcommand{\chord}[4]{
+ \draw[#1,line width=1.1pt,line cap=round]
+ ({#2+.5},.035) .. controls ({#2+.5},#4) and ({#3+.5},#4) .. ({#3+.5},.035);}
+\newcommand{\slide}[2]{
+ [drawing: see the PDF]}
+\newcommand{\three}[3]{
+ [drawing: see the PDF]}
+\newcommand{\wrapped}[1]{
+ [drawing: see the PDF]}
+\title{Recovering standard BCFW diagrams from frozen domino weights}
+\author{Adam Guetz\\Learned Response Labs}
+\date{December 23, 2026}
+\makeatletter
+\newcommand{\byline}{{\sffamily\color{slate}\textbf{Adam Guetz}\quad
+ Learned Response Labs\hfill\@date\par}}
+\makeatother
+\begin{document}
+\color{ink}\raggedbottom
+\setlength{\abovedisplayskip}{6.5pt}
+\setlength{\belowdisplayskip}{6.5pt}
+\setlength{\abovedisplayshortskip}{3pt}
+\setlength{\belowdisplayshortskip}{5pt}
+\pdfbookmark[0]{Recovering standard BCFW diagrams from frozen domino weights}{title}
+{\fontsize{22}{25}\selectfont\sffamily\bfseries
+Recovering standard BCFW diagrams\\from frozen domino weights\par}
+\vspace{3pt}\byline
+
+\medskip
+\term{Abstract.}
+A standard BCFW diagram indexes a tile of the $m=4$ amplituhedron. Its
+frozen domino functions cut out the facets of that tile.
+Replace each function by its column multidegree, forget the names of the
+functions and discard duplicate weights. Can the diagram still be read off?
+We give a constructive inverse with the column labels fixed. For $k\ge3$
+chords the sharp degree cutoff, uniform in the number of columns, is
+$4(k-1)$. Supplying the occupied columns lowers it to $4(k-2)$.
+The inverse uses only weights in which the terminal column occurs at most
+once. We characterize all pairs that tie at the smaller cutoff and count
+them at each ambient size. When every nonterminal column is occupied, exactly
+$6\cdot4^{k-4}$ pairs still tie one step lower, for every $k\ge4$.
+
+\subh{The three missing columns}
+Write $(a,d)$ for a chord from the segment between $a$ and $a+1$ to
+the segment between $d$ and $d+1$. Consider the following diagrams on
+eleven markers. Each has the chords $(1,9)$ and $(6,8)$. One more chord
+ends at 8. Its start moves by one segment.
+
+\begin{center}
+\slide35\hspace{.46cm}\slide43
+\end{center}
+\fig{fig:slide}{The shaded pair is the moving start. The dotted box marks
+an unused column. Compressing the two diagrams separately makes them identical.}
+
+In both diagrams the degree-four weights are the five four-element
+subsets of $\{1,2,9,10,11\}$ and the list $[6,7,8,9]$. None mentions
+3, 4 or 5. The occupied set tells us which two of these labels to use.
+Without it we have to read a longer weight. The moving chord contributes,
+on the left and right respectively,
+\[
+ [1,2,\mathbf{3},4,9,9,10,11]
+ \qquad\text{and}\qquad
+ [1,2,4,\mathbf{5},9,9,10,11].
+\]
+The bold label is unused on the other side. The repeated 9 counts twice.
+
+The example exhibits the only way ambiguity can persist at the smaller
+cutoff. All but the last two chords must be a common chain of strict
+enclosures. Among the last two, the earlier start can slide while
+their common end stays fixed. Counting the possible positions gives
+exactly $\binom{n-5}{2k}$ unordered pairs, for $k\ge3$.
+
+\subh{Where the information is}
+Among the weights without the terminal column, the largest minimum
+identifies the last chord.
+A weight with one terminal column can reveal several enclosing chords
+at once. These two observations let the inverse bypass a contact weight
+whose degree can be twice the sharp cutoff.
+
+\head{The recovery problem}\label{sec:problem}
+
+Use the standard $m=4$ diagrams of \cite[Definitions 7.7--7.8]{EL}.
+For $n\ge k+4$, a diagram consists of $k$ chords $(a,d)$ with
+$1\le a$, $a+2\le d\le n-2$. Starts are distinct. Two chords
+$(a,d),(b,e)$ may not satisfy $a<b<d<e$. When $a$ is a start,
+write $E(a)$ for its end. The occupied set $S$ is the union of the
+four labels $a,a+1,d,d+1$ of each chord. It excludes the terminal $n$.
+A \emph{core} has $S=\{1,\ldots,n-1\}$.
+
+Under independent column scalings a domino function has a weight
+$(m_1,\ldots,m_n)$. Record it as a sorted list with label $i$ occurring
+$m_i$ times. Its degree is the list length, so one Pl\"ucker coordinate
+has degree four. Let $F$ be the \emph{set} of weights of the frozen
+dominoes of \cite[Definition 10.4]{EL}. We keep repetitions inside a
+list, but a list shared by two functions occurs just once. Put
+\[
+ \Ft=\{w\in F: |w|\le D\},\qquad
+ \one=\{w\in\Ft : m_n(w)\le 1\}.
+\]
+Each frozen domino vanishes on one facet of the tile indexed by the diagram,
+and every facet arises this way (\cite[Theorem 10.7]{EL}, proved in
+\cite{Tiles}). So $F$ lists the column degrees of the equations of the
+facets, without saying which facet is which.
+
+The input is promised to arise from a diagram. Comparisons keep $n,k$
+and every column name fixed. Let $T(k,n)$ be the least nonnegative $D$
+for which $\Ft$ distinguishes all such diagrams. A singleton needs
+degree zero. Define $\lab(k)=\max_{n\ge k+4}T(k,n)$ and define
+$\suppd(k)$ analogously with the observation $(S,\Ft)$.
+
+\begin{theorem}[Sharp recovery] % Theorem 1, PDF page 2
+\label{thm:main}
+The following cutoffs suffice even if only $\one$ is used. Each is
+necessary in the worst case even if all of $\Ft$ is used.
+\[
+\renewcommand{\arraystretch}{1.17}
+\begin{array}{c|cccc}
+ k&0&1&2&k\ge3\\ \hline
+ \lab(k)&0&4&4&4(k-1)\\
+ \suppd(k)&0&0&4&4(k-2)
+\end{array}
+\]
+For $k\ge1$ the support bound is sharp already on cores. If $L$ is a known upper bound
+on one plus the number of distinct ends among the strict ancestors of
+any chord, either sufficient cutoff can be reduced to its minimum with $4L$.
+\end{theorem}
+
+\begin{theorem}[Last collisions] % Theorem 2, PDF page 2
+\label{thm:ties}
+For $k\ge3$ the number of unordered pairs of distinct diagrams at size
+$n$ with equal $F_{\le 4(k-2)}$ is $\binom{n-5}{2k}$, taken as zero
+when $n-5<2k$. In particular $T(k,n)=4(k-1)$ exactly for $n\ge2k+5$.
+\end{theorem}
+
+\begin{theorem}[Last collisions between cores] % Theorem 3, PDF page 2
+\label{thm:cores}
+For $k\ge4$ there are exactly $6\cdot4^{k-4}$ unordered pairs of distinct
+cores with the same $n$ and equal $F_{\le4(k-3)}$. At $n=2k+4+j$ their
+number is the coefficient of $x^j$ in $(1+x)^{2k-7}(1+x+x^2)$. The pairs are
+those of Proposition~\ref{prop:wrap}, and equality of $\mathcal F_{4(k-3)}$
+already forces them.
+\end{theorem}
+
+\term{Scope.} We retain only frozen domino functions as coefficients.
+In a common coordinate ring, equal sets of these functions give equal
+weight sets. Theorem~\ref{thm:main} would therefore rule out any mutation
+sequence preserving these coefficients between distinct diagrams at the
+same $n,k$. Appendix C of \cite{Rank} checks six graphs directly.
+This deduction uses the proposed inverse and keeps the identification fixed.
+It does not address relabeling, a larger ambient frozen set, or equivalence
+after forgetting coefficients.
+
+\term{Why the labels matter.} At $n=7$ compare $(1,5),(2,5)$ with
+$(2,5),(3,5)$. Only the first supplies $[1,5,6,7]$. Yet the increasing
+map from $1,2,3,5,6,7$ to $2,3,4,5,6,7$ carries all six weights of the
+first diagram to those of the second. Equality after changing column
+names would be a different test.
+
+\head{From a chord to its frozen weights}\label{sec:rules}
+
+A chord $(b,e)$ encloses $(a,d)$ when $b<a$ and $d\le e$. Such
+ancestors form a chain. The nearest is the parent. Roots are siblings,
+as are children of one parent. Call $a$ \emph{sticky} if $a-1$ is a
+start. Its chord then has parent starting at $a-1$ by noncrossing.
+A same-end child shares its parent's end. There is at most one such
+child. Chords $(a,t),(t,c)$ that are siblings meet head-to-tail.
+Subscripts below are starts, independent of the numbering in \cite{EL}.
+
+Write $+$ for multiset sum, $P(x)=[x,x+1]$ and $K(a,d)=P(a)+P(d)$.
+In a chain polynomial each split pair contributes both labels across
+the two adjacent factors of every term \cite[Definitions 3.5 and 3.9]{EL}.
+Counting the labels therefore gives the column weight. In particular
+the order and sign of a chain disappear from its weight.
+
+\subh{Continuations}
+To form $R_a(e)$ begin with $[n]$ and visit the strict ancestors of
+$a$ from nearest to farthest. At $(b,f)$ skip it if $f=e$. Otherwise
+add $K(b,f)$ and set $e=f$. An initial $\bot$ skips nothing.
+A plain continuation has this weight in either direction.
+A modified continuation $\T_a(e)$ equals $R_a(e)$ for nonsticky $a$.
+For sticky $a$ it is replaced in its entirety by $[a-1]$, with a
+minus sign in the chain. This is the tilde in \cite[Notation 9.3]{EL}.
+
+\tbl{tab:rules}{Frozen rows for $(a,d)$ from Theorem 9.4 and Definition 10.4 of \cite{EL}}
+\begin{center}\small
+\renewcommand{\arraystretch}{1.15}
+\begin{tabular}{@{}lll@{}}
+\toprule
+Row & Weight & Condition\\
+\midrule
+$\alpha_a$ & $[a+1]+P(d)+R_a(d)$ & $a+1$ is not a start\\
+$\beta_a$ & $[a]+P(d)+\T_a(d)$ & neither an end nor a sticky same-end child\\
+$\delta_a$ & $P(a)+[d]+\T_a(\bot)$ & no same-end child\\
+$\epsilon_a$ & $K(a,d)$ & no same-end child\\
+\midrule
+$\gamma_a$ & $\T_a(\bot)+P(a)+P(d)+P(c)+R_d(c)$ & $(d,c)$ is a right sibling\\
+$\gamma_a$ & $\T_b(\bot)+P(b)+P(a)+P(d)+R_a(d)$ & nonsticky same-end child of $(b,d)$\\
+$\gamma_a$ & $\T_{a-1}(\bot)+[a-1,a,a+1]$ & sticky same-end child of $(a-1,d)$\\
+$\gamma_a$ & $P(a)+[d+1]+\T_a(\bot)$ & ordinary: none of these three\\
+\bottomrule
+\end{tabular}
+\end{center}
+The beta exception in Remark 10.5 of \cite{EL} identifies two mutable
+appearances. Neither enters $F$. Every gamma is frozen, and exactly one
+gamma row applies to each chord. In the first two, the contact cases,
+the chain has the form
+\[
+ \langle n\,\widetilde{\nwarrow}_a\ a\ (a+1)
+       \mid t\ (t+1)\mid c\ (c+1)\,\nearrow_t n\rangle ,
+\]
+where the arrows stand for the continuations above. Its weight is
+\begin{equation}\label{eq:G}
+ G(a,t,c)=\T_a(\bot)+P(a)+P(t)+P(c)+R_t(c).
+\end{equation}
+For siblings $(a,t),(t,c)$ this is $\wt(\gamma_a)$. For $(a,c)$ with
+a nonsticky same-end child $(t,c)$ it is $\wt(\gamma_t)$. The first
+pair cannot be the end of an ancestor of $a$. The last pair skips the initial
+ancestors ending at $c$. A same-end child has no right sibling at its end.
+
+The tilde matters in the last row. For example, $(1,5),(2,4)$ at $n=7$
+gives $\gamma_2=-\Delta_{2351}=\Delta_{1235}$. A plain continuation
+would incorrectly multiply it by $\Delta_{2567}$.
+
+\head{Reading a weight from the middle}\label{sec:middle}
+
+For a list $w$ remove its $r$ copies of $n$ to obtain $v$.
+Use one-based positions and put $m=\lceil |v|/2\rceil$, the lower median.
+A test requiring a position outside the list fails. For $r=1$ the
+\emph{middle triple} is $(v_{m-1},v_m,v_{m+1})$.
+
+\tbl{tab:middle}{All middle triples with one terminal label}
+\begin{center}\small
+\renewcommand{\arraystretch}{1.13}
+\begin{tabular}{@{}lll@{}}
+\toprule
+Source & Middle triple & Remaining continuation\\
+\midrule
+$\alpha_a$ & $(a+1,d,d+1)$ & $R_a(d)$\\
+Nonsticky $\beta_a$ & $(a,d,d+1)$ & $R_a(d)$\\
+Nonsticky $\delta_a$ & $(a,a+1,d)$ & $R_a(\bot)$\\
+Ordinary nonsticky $\gamma_a$ & $(a,a+1,d+1)$ & $R_a(\bot)$\\
+Sticky same-end $\gamma_{p+1}$, $p$ nonsticky & $(p,p+1,p+2)$ & $R_p(\bot)$\\
+$G(a,t,c)$, $a$ sticky & $(a+1,t,t+1)$ & see below\\
+\bottomrule
+\end{tabular}
+\end{center}
+In the first five rows the continuation contributes two labels on
+either side per selected ancestor and one terminal. Nesting and the
+initial skip put the low labels weakly below the triple and the high
+labels weakly above it. For \eqref{eq:G} with $a$ sticky the initial
+list is $[a-1,a,a+1,t,t+1,c,c+1]$ before adding the right continuation.
+The same argument applies. Equal labels do not move the middle values.
+
+\begin{lemma}[Reading enclosing chords] % Lemma 1, PDF page 4
+\label{lem:blocks}
+Delete the terminal and the middle triple. In each remaining half group
+adjacent entries into pairs. Match low pairs from largest to smallest
+with high pairs from smallest to largest. This gives actual chords,
+subject to the following correction made \emph{before} pairing.
+If the two largest low entries coincide, the low list ends in
+$h,h,h+1,h+1$. Remove one $P(h)$ and the smallest high pair.
+\end{lemma}
+\begin{proof}
+In a plain continuation the selected starts decrease and selected ends
+increase strictly going outwards. Their consecutive pairs therefore
+sort in this order, allowing ties at pair boundaries. The largest low
+entry is unique. In the last row the extra pairs are $P(h)$ and $P(c)$
+for $h=a-1$. The chord at $h$ has end at least $c$. At equality it is
+skipped on the right, so the extra pairs restore that chord. Otherwise
+the right tail selects it, after skipping $(a,c)$ in the child case.
+This duplicates $P(h)$ and leaves $P(c)$ as the innermost high pair.
+The indicated deletion gives exactly the plain blocks.
+\end{proof}
+
+\term{A repeated pair.} For $(1,7),(2,4),(4,6)$ at $n=9$ the weight of
+$\gamma_2$ splits into
+\[
+ \underbrace{\color{sea}1,1,2,2}_{\text{low}}
+ \quad\big|\quad\underbrace{\color{rust}3,4,5}_{\text{middle}}
+ \quad\big|\quad\underbrace{\color{sea}6,7,7,8}_{\text{high}}
+ \quad\big|\quad\underbrace{9}_{\text{terminal}} .
+\]
+Remove one $[1,2]$ and $[6,7]$. The remaining pairs give $(1,7)$.
+The apparent end 6 belongs to the right sibling at 4. Treating it
+as an enclosing end at 1 would produce a false chord.
+
+\head{When an alpha looks like a gamma}\label{sec:contact}
+
+Take the outermost chord $(u,t)$ ending at $t$. A start at $t-1$
+would cross it. Any intervening chord starting strictly inside $(u,t)$
+ends at or before $t$. Thus a chord starting at $t$ is a nonsticky
+right sibling of $(u,t)$, including when both are roots.
+
+For this section and the next use the full set $F$. Define a set of
+\emph{whole} weights by the four-entry test
+\begin{equation}\label{eq:window}
+ \W(a,t,c)=\{w\in F:r\in\{1,2\},\
+ (v_{m-1},v_m,v_{m+1},v_{m+2})=(a+1,t,t+1,c)\}.
+\end{equation}
+For either row of \eqref{eq:G} these are exactly the four entries read
+off the three central pairs. Each added block contributes two low and
+two high entries. Only \eqref{eq:G} can supply two terminals.
+When it supplies just one, its first start is sticky.
+
+\subh{The ambiguity}
+If $u$ is nonsticky a sibling match needs two terminals. If $u$ is
+sticky, let $h=u-1$ and $C=E(h)>t$ by outermost choice.
+For a prospective right end $c\le C$, an alpha passing
+\eqref{eq:window} at $(u,t,c)$ must be $\alpha_u$ by Table~\ref{tab:middle}.
+Its nearest selected block is $K(h,C)$, forcing $c=C$. In fact
+\begin{equation}\label{eq:apparent}
+ w_{\alpha}=[u+1]+P(t)+K(h,C)+R_h(C)
+\end{equation}
+is both the weight of this alpha and, if $(t,C)$ exists, the weight
+$G(u,t,C)$ of $\gamma_u$. Indeed the right tail skips $(h,C)$, while
+the modified left tail is just $[h]$. The list $w_{\alpha}$ alone
+cannot tell us whether both appearances supplied it.
+
+\begin{center}
+\three57{no contact}\hspace{.24cm}
+\three46{shorter end}\hspace{.24cm}
+\three47{shared end}
+\end{center}
+\fig{fig:contact}{All three diagrams contain $(1,7),(2,4)$ and the
+same frozen $\alpha_2$ weight $[1,2,3,4,5,7,8,9]$. Only on the right does
+$\gamma_2$ also supply it. There $\gamma_4$ gives $[1,2,4,5,7,8,9,9]$.}
+
+\subh{A test that starts from the list}
+Look for a one-terminal weight whose seven entries centered at $m$ are
+\begin{equation}\label{eq:seven}
+ (h,u,u+1,t,t+1,C,C+1),\qquad
+ u=h+1,\quad t\ge u+2,\quad C\ge t+2 .
+\end{equation}
+Every imitation just described has this form. No prefix of the diagram
+is supplied to the following test.
+
+\term{Across two diagrams.} Suppose an alpha in one diagram has
+the same weight as a sibling gamma in another. The alpha must have
+a block, since the gamma has degree at least eight. Its nearest
+selected start pair gives distinct entries just before the triple.
+By Lemma~\ref{lem:blocks} this excludes a duplicated start pair in
+the gamma. Its enclosing end must therefore equal the right sibling's
+end. The common list has \eqref{eq:seven}, and the alpha's middle
+triple forces the same $(u,t)$ in the first diagram.
+
+\head{The child resolves the contact}\label{sec:signed}
+
+\begin{lemma}[Contact disambiguation] % Lemma 2, PDF page 6
+\label{lem:contact}
+For every match of \eqref{eq:seven}, $(h,C)$ is a chord. The chord
+$(u,t)$ is present exactly when $K(h,t)\in F$. Once that test passes,
+$\W(h,t,C)$ is empty unless $(t,C)$ is present, in which case its
+only element is the full weight of $\gamma_t$. For $t+2\le c<C$,
+$\W(u,t,c)$ likewise detects $(t,c)$ and returns the weight of $\gamma_u$.
+\end{lemma}
+\begin{proof}
+In \eqref{eq:seven} the two low entries closest to the middle triple
+are distinct. Lemma~\ref{lem:blocks} reads $(h,C)$ with no correction.
+Among the terminal-free rows of Table~\ref{tab:zero}, only
+an epsilon at $h$ or a sticky beta at $u$
+could supply $K(h,t)$, since the other rows have third entry at most $u+1$.
+The epsilon would end at $C$. Conversely a start at $u$ ending at $t$
+gives that beta. Its end differs from $C$, and no earlier chord can end
+at $u$ because it would cross $(h,C)$.
+
+With $(u,t)$ confirmed, any start at $t$ is a direct child of $(h,C)$.
+The child at end $C$ supplies $G(h,t,C)$. For the converse, in
+$\W(h,t,C)$ a noncontact triple would require either $\alpha_h$ with
+end $t$ or a nonsticky start at $h+1$. Neither is possible. Of the two
+rows of \eqref{eq:G}, the sibling row would require $E(h)=t$. This leaves
+just the child's gamma. In $\W(u,t,c)$ for $c<C$ the analogous
+nonsticky start at $u+1$ is impossible, $\alpha_u$ has fourth entry $C$,
+and the child row would require $E(u)=c$. Only the sibling row remains.
+The starts specify the rows uniquely, at any nesting depth.
+\end{proof}
+
+\term{Why confirm the left chord?} At $n=9$, both
+$(1,7),(2,5),(5,7)$ and $(1,7),(3,5),(5,7)$ supply
+$[1,2,3,5,6,7,8,9]$ and $[1,2,5,6,7,8,9,9]$. In the latter the first
+list comes from $\beta_3$. Only the former supplies $K(1,5)$.
+
+\subh{Even the signed chain can be recovered}
+After both tests succeed the seven-entry match must be $w_{\alpha}$ of
+\eqref{eq:apparent}, even if $\alpha_u$ is mutable. Table~\ref{tab:middle}
+leaves only that alpha or $\gamma_u$. Write $w_{\gamma}$ for the unique child
+weight and $J=P(h)+P(t)+P(C)$. Subtract with multiplicity to obtain
+\[
+\rho=w_{\alpha}-J-[u+1]=R_h(C),\qquad \lambda=w_{\gamma}-J-\rho=\T_h(\bot).
+\]
+For a plain tail delete $n$ and match the pairs as in
+Lemma~\ref{lem:blocks}. On the right read $(b+1,b,d,d+1)$ for
+each $(b,d)$ nearest first, then append $n$. On the left start with $n$
+and read $(d,d+1,b+1,b)$ farthest first. If $\lambda=[h-1]$, use that
+single label instead and a minus sign. Otherwise the sign is positive.
+Between the two tails put $(h,u,t,t+1,C,C+1)$. This is the order and
+the sign of \cite[Notation 9.3 and Theorem 9.4]{EL}.
+
+\term{Two boundary checks.} For $(1,7),(2,7),(3,5),(5,7)$ at $n=9$,
+$w_{\alpha}=[2,3,4,5,6,7,8,9]$ and $w_{\gamma}=[1,2,3,5,6,7,8,9]$.
+Subtraction gives $\rho=[9]$ and $\lambda=[1]$, hence the negative sign.
+Requiring two terminal labels would miss this case.
+
+For $(1,9),(2,4),(4,9),(5,7),(7,9)$ at $n=11$ there are nested contacts
+at 4 and 7. At 7 the right tail skips both ancestors ending at 9.
+The left tail keeps one. The recovered order is
+$(11,9,10,2,1,4,5,7,8,9,10,11)$ with positive sign.
+
+\head{Short observations and the last chord}\label{sec:short}
+
+Testing directly for a long gamma can be expensive. At $n=2k+4$ take
+$(i,n-1-i)$ for $1\le i\le k-2$ and finish with
+$(k,k+2),(k+2,k+4)$. In \eqref{eq:G} both tails contain every outer
+chord, so this sibling test asks for degree $8(k-1)$. For $k\ge3$ a shared-end
+child test can cost $8(k-2)$, since the earlier sibling and the
+common parent contribute to neither tail. To attain it put $h=k-1$,
+$t=h+3$, $C=h+5$, $n=C+k-1$. Enclose $(h,C),(h+1,t),(t,C)$ with
+$(i,n-1-i)$ for $1\le i\le k-3$. Each tail of $\gamma_t$ uses
+$k-3$ blocks. In particular, failing to
+see a child weight in a truncated set need not mean the child is absent.
+
+From now on use only $\one$. We explain how to find the contact by
+other means. Unless $k\le1$ the cutoff is at least four.
+For zero-terminal weights there are just the following possibilities.
+
+\tbl{tab:zero}{Lists without $n$, subject to the frozen conditions of Table~\ref{tab:rules}}
+\begin{center}\small
+\renewcommand{\arraystretch}{1.13}
+\begin{tabular}{@{}ll@{}}
+\toprule
+Source & Whole list\\
+\midrule
+$\epsilon_a$ & $K(a,d)$\\
+Sticky different-end $\beta_a$ & $[a-1,a,d,d+1]$\\
+Sticky $\delta_a$ & $[a-1,a,a+1,d]$\\
+Ordinary sticky $\gamma_a$ & $[a-1,a,a+1,d+1]$\\
+Sticky same-end $\gamma_a$ with sticky parent & $[a-2,a-1,a,a+1]$\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Let $Z_p$ mean that some list without $n$ has minimum $p$, and set
+\[
+ U_p=\{e:K(p,e)\in\one\}.
+\]
+Here and below a candidate end $e$ of $p$ satisfies $p+2\le e\le n-2$.
+Every minimum in Table~\ref{tab:zero} is a start. Each $e\in U_p$
+satisfies $e\le E(p)$, by containment in the sticky rows. When
+$\epsilon_p$ is frozen, $\max U_p=E(p)$.
+
+\begin{lemma}[Last start] % Lemma 3, PDF page 7
+\label{lem:last}
+For a nonempty diagram at cutoff at least four,
+$y=\max\{p:Z_p\}$ is the last start and $U_y=\{E(y)\}$.
+\end{lemma}
+\begin{proof}
+The last chord has no child, so its epsilon is frozen. Any other row
+with that minimum would need a later start.
+\end{proof}
+
+\subh{The other two lookups}
+For a one-terminal list with middle triple $(x,b,c)$ insert $(b,c)$ in
+$M_x$. Whenever Lemma~\ref{lem:blocks} yields a chord $(p,e)$ store
+$B_p=e$. All entries for the same $p$ agree. An empty $M_x$ or a
+missing $B_p$ is allowed. Only the availability arguments below
+justify a deduction from an unsuccessful lookup.
+
+\term{Figure~\ref{fig:slide} revisited.} At degree four,
+$U_1=\{9\}$ and $U_6=\{8\}$ on both sides. The largest minimum
+recovers $(6,8)$ before we have decided anything about the moving
+chord. Its beta at degree eight has middle triple $(3,8,9)$ or $(4,8,9)$
+and a single block $(1,9)$.
+
+\head{Does a chord begin at the contact?}\label{sec:presence}
+
+Suppose an earlier chord ends at $t$. We now work at the smaller
+cutoff $D=\min(\suppd(k),4L)$, without using the occupied set. If no
+chain bound is supplied take $L=k$. The same arguments work with a
+larger cutoff. For $x\ge t$ the earlier chord cannot be an ancestor.
+Two positive tests are therefore available.
+
+\begin{itemize}
+\item If $x$ has a child and $\alpha_x$ is frozen, its continuation
+selects at most $k-3$ blocks. The earlier chord, $x$ and the child
+are all excluded.
+\item If $x+1$ is a sticky same-end child of $x$, its gamma is available
+by the same count. It has degree four if $x$ is sticky, and otherwise
+uses just the plain continuation above $x$.
+\end{itemize}
+Both bounds also fit $4L$. The cases requiring three chords are vacuous
+when $k=2$.
+
+Call $x$ marked if $Z_x$ holds or if $(x+1,z)\in M_x$ for some $z$.
+Write $H_x$ for this condition. Compute Boolean values downwards from
+$I_{n+1}=\mathrm{false}$ by
+\begin{equation}\label{eq:look}
+ I_x=H_x\ \lor\ \bigl(M_{x+1}\ne\varnothing\ \land\ \neg I_{x+1}\bigr).
+\end{equation}
+
+\begin{lemma}[Presence] % Lemma 4, PDF page 8
+\label{lem:present}
+For $x\ge t$ with $x-1$ absent as a start, $I_x$ is true exactly when
+$x$ is a start. This decides $t$ because a start at $t-1$ is impossible.
+\end{lemma}
+\begin{proof}
+Use descending induction. A mark forces $x$ by Tables~\ref{tab:middle}
+and~\ref{tab:zero} since $x-1$ is absent. If $x$ too is absent, every
+triple beginning at $x+1$ forces that start. Induction then gives
+$I_{x+1}$ true whenever $M_{x+1}$ is nonempty. Thus $I_x$ is false.
+
+Suppose instead that $x$ is present but unmarked. Its epsilon is missing,
+so it has a same-end child. A sticky different-end child would give
+$Z_x$ by beta. A sticky same-end child would give the available triple
+$(x,x+1,x+2)$. Hence $x+1$ is absent, the same-end child starts at
+least at $x+2$, and $E(x)\ge x+4$.
+
+The available $\alpha_x$ is the only possible source of a triple starting
+at $x+1$, since $x$ is nonsticky. Its second entry $E(x)$ is too large
+to mark $x+1$. We cannot use the induction hypothesis at $x+1$,
+whose predecessor is present. But if $M_{x+2}$ is nonempty it forces
+a start at $x+2$ with predecessor absent. Induction there gives $I_{x+2}$
+true. In either case $I_{x+1}$ is false, and \eqref{eq:look} gives
+$I_x$ true.
+\end{proof}
+
+\term{Example.} At $n=13$ take $(1,11),(3,5),(5,11),(7,11),(9,11)$.
+At degree 12 the positions 5 through 8 are unmarked but $M_6$ through
+$M_9$ are nonempty. The last epsilon marks 9. Reading from right to
+left gives the following values, with 1 for true.
+\[
+\begin{array}{r|ccccc}
+ x&5&6&7&8&9\\\hline
+ H_x&0&0&0&0&1\\
+ I_x&\mathbf{1}&0&1&0&1
+\end{array}
+\]
+The earlier end at 5 makes the bold entry a valid test. No such
+interpretation is needed at 6 or 8.
+
+\head{Which end belongs to the contact?}\label{sec:end}
+
+When $I_t$ is true, set $p=t$ and apply these rules in order. Each
+increment follows a sticky same-end child. Thus $E(p)=E(t)$ throughout.
+
+\begin{enumerate}
+\item If $B_p$ is known, return it.
+\item If $M_{p+1}\ne\varnothing$, return $\max\{b:(b,c)\in M_{p+1}\}$.
+\item At $p=t$ test $(p+1,p+2)\in M_p$. At $p>t$ test
+$[p-1,p,p+1,p+2]\in\one$. On success increase $p$ by one and restart.
+\item Otherwise return $\max U_p$.
+\end{enumerate}
+
+\begin{lemma}[End] % Lemma 5, PDF page 9
+\label{lem:end}
+The procedure terminates and returns $E(t)$ at the cutoff of
+Section~\ref{sec:presence}.
+\end{lemma}
+\begin{proof}
+Step 1 uses Lemma~\ref{lem:blocks}. At step 2 a triple beginning with
+$p+1$ cannot come from a nonsticky start there, since $p$ is present.
+It is either from $\alpha_p$ or from \eqref{eq:G} with sticky first
+start $p$. Alpha and the sibling row give $E(p)$. The child row
+gives a smaller start. We must show it cannot be taken alone.
+
+If there is a nonsticky same-end child and $p+1$ is absent, $\alpha_p$
+is available and supplies the larger value. If $p+1$ is present, its
+end is strictly smaller than $E(p)$ since only one direct child can
+share the end. Follow consecutive starts from $p$ down to the last one
+$q$. Each is a child of the preceding chord. The frozen $\alpha_q$
+selects $(p,E(p))$, since every intervening end is smaller. Both the
+earlier chord ending at $t$ and the nonsticky same-end child of $p$
+lie outside this ancestry. Hence the alpha has at most $k-3$ blocks
+and step 1 has already returned.
+
+A sticky same-end child supplies precisely the gamma marker tested in
+step 3. It suppresses $\alpha_p$. At $p=t$ the start is nonsticky.
+At $p>t$ the chord already shares its own parent's end and has no
+head-to-tail sibling to its right. Thus step 2 cannot return a smaller
+value in the sticky same-end case either.
+
+If $E(p)>p+2$, the markers are exclusive. At $p=t$, start $p-1$ is
+absent, beta has too large a gap, and delta and ordinary gamma have a
+last entry too large for the triple. At $p>t$ an epsilon at $p-1$ or
+a sticky beta, delta or ordinary gamma at $p$ retains a label at least
+$E(p)$. See Tables~\ref{tab:middle} and~\ref{tab:zero}.
+
+If $E(p)=p+2$ there is no child. With a same-end parent, $\alpha_p$
+skips that parent, so it fits the cutoff and step 2 has returned.
+Otherwise $p=t$ and a delta could imitate the marker. But it has
+the same blocks as $\alpha_p$, so seeing it would already give step 2.
+No false increment occurs. At step 4 a same-end child of either kind
+has been excluded, so epsilon supplies the true maximum. Each increment
+increases the start and follows a genuine chord.
+\end{proof}
+
+\term{Two increments.} At $n=9$ take $(1,3),(3,7),(4,7),(5,7)$.
+Starting at $p=3$ the triple $(3,4,5)$ advances the search to 4.
+There the entire terminal-free weight $[3,4,5,6]$ advances it to 5.
+The pair $(7,8)\in M_6$ returns 7. Taking $\max U_3=5$ at the
+outset would have returned the wrong end.
+
+\head{Assembling the inverse}\label{sec:assembly}
+
+\begin{proof}[Proof of the upper bounds in Theorem~\ref{thm:main}]
+The empty diagram needs no data. With one chord and known support, the
+first and third occupied labels give the start and end. Otherwise
+take $D=\lab(k)$ or $\suppd(k)$ as displayed in the theorem, capped
+at $4L$ if available. Find $(y,d)$, the last chord, by
+Lemma~\ref{lem:last}. Scan $s=1,\ldots,y-1$ in order, keeping the
+earlier starts and their decoded ends.
+
+\term{Preceding start.} If $p=s-1$ is present with end $C$, reject
+$s$ when $C<s+2$. For $s+2\le c<C$, $K(p,c)\in\one$ is equivalent
+to a sticky beta at $s$. Epsilon at $p$ would end at $C$, and the
+other zero-terminal rows have third entry at most $s+1$. A start at
+$s$ cannot be an earlier end, by noncrossing.
+
+For $c=C$ use the gamma marker of step 3 in Section~\ref{sec:end},
+choosing the triple when $p$ is nonsticky and the whole list when it
+is sticky. The exclusions there apply since $C\ge p+3$. The child
+$s$ and the later start $y$ leave at most $k-3$ ancestors of $p$, so
+the gamma is available whenever the child exists.
+
+\term{Earlier end.} If an earlier chord ends at $s$, apply
+Lemmas~\ref{lem:present} and~\ref{lem:end}. This case cannot coincide
+with a preceding start.
+
+\term{Free position.} Otherwise a pair $(c,c+1)\in M_s$ with $c\ge s+2$
+can only be beta at $s$. Rows with consecutive first two entries have
+too small a gap, and alpha or a sticky contact would require $s-1$.
+This beta is frozen for every start here. Since $y$ is later, it
+uses at most $k-2$ blocks. Its degree is at most $4(k-1)$ and $4L$.
+This completes the scan without supplied support.
+
+\term{The one possible omission.} At the smaller cutoff a free beta
+can be missing only at the penultimate start, after exactly $k-2$
+chords have been decoded. It must select all of them. Their ends
+decrease strictly and exceed the new end. Hence none can cover the
+new start $s$ by an end pair or by a start pair, since $s-1$ is absent.
+Conversely no later chord can cover $s$. Thus if no beta is found, reject $s$ until $k-2$ chords have been
+read. At that point accept it precisely when $s\in S$ and the prefix
+does not cover it.
+
+If $y>s+1$, the only possible terminal-free list with minimum $s$ is
+its epsilon. Read its end if present. Otherwise $y$ is its same-end
+child, giving end $d$. For $y=s+1$ take $\max(\{d\}\cup U_s)$.
+Containment gives $E(s)\ge d$, and a strictly larger end supplies
+epsilon. Append $(y,d)$ to finish. Every weight whose availability
+was required uses at most one plain continuation, with at most $L-1$
+blocks.
+\end{proof}
+
+\term{If $k$ is unknown.} With the full set, $F=\varnothing$ detects
+the empty diagram. Otherwise run the scan without truncation or the
+support shortcut. No step in that scan requires the chord count.
+
+\head{The inverse on one example}\label{sec:example}
+
+Return to the two diagrams of Figure~\ref{fig:slide}, with $n=11$ and
+$k=3$. Write $x$ for the moving start, so $x=3$ on the left and $x=4$ on
+the right. The chords are $(1,9)$, $(x,8)$ and $(6,8)$.
+
+\tbl{tab:example}{Every frozen weight of the two diagrams}
+\begin{center}\small
+\renewcommand{\arraystretch}{1.12}
+\begin{tabular}{@{}llr@{\qquad\qquad}llr@{}}
+\toprule
+Row & Weight & Degree & Row & Weight & Degree\\
+\midrule
+$\alpha_1$ & $[2,9,10,11]$ & 4 & $\alpha_x$ & $[1,2,x+1,8,9,9,10,11]$ & 8\\
+$\beta_1$ & $[1,9,10,11]$ & 4 & $\beta_x$ & $[1,2,x,8,9,9,10,11]$ & 8\\
+$\gamma_1$ & $[1,2,10,11]$ & 4 & $\gamma_x$ & $[1,2,x,x+1,9,9,10,11]$ & 8\\
+$\delta_1$ & $[1,2,9,11]$ & 4 & $\alpha_6$ & $[1,2,7,8,9,9,10,11]$ & 8\\
+$\epsilon_1$ & $[1,2,9,10]$ & 4 & $\beta_6$ & $[1,2,6,8,9,9,10,11]$ & 8\\
+$\epsilon_6$ & $[6,7,8,9]$ & 4 & $\delta_6$ & $[1,2,x,x+1,6,7,8,8,9,9,10,11]$ & 12\\
+ & & & $\gamma_6$ & $[1,1,2,2,x,x+1,6,7,8,9,9,9,10,10,11,11]$ & 16\\
+\bottomrule
+\end{tabular}
+\end{center}
+The chord at $x$ has the same-end child $(6,8)$, so its delta and epsilon
+are missing. The inverse receives the weights without the row names.
+
+\subh{Reading the diagram at degree eight}
+The bound $4(k-1)$ is eight, and no support is supplied. The lists without
+11 are $[1,2,9,10]$ and $[6,7,8,9]$. Their largest minimum is 6 and
+$U_6=\{8\}$, so the last chord is $(6,8)$. The scan then runs through the
+earlier positions.
+
+\begin{center}\small
+\renewcommand{\arraystretch}{1.15}
+\begin{tabular}{@{}cp{2.72in}p{2.72in}@{}}
+\toprule
+$s$ & Left, $x=3$ & Right, $x=4$\\
+\midrule
+1 & Free. $(9,10)\in M_1$ gives $(1,9)$. & The same.\\
+2 & Follows the start 1. No $K(1,c)$ with $4\le c\le8$ and no $(2,3)$ in $M_1$. Reject. & The same.\\
+3 & Free. $(8,9)\in M_3$ gives $(3,8)$. & Free. $M_3=\varnothing$. Reject.\\
+4 & Follows the start 3. No $K(3,c)$ with $c=6,7$ and no $(4,5)$ in $M_3$. Reject. & Free. $(8,9)\in M_4$ gives $(4,8)$.\\
+5 & Free. $M_5=\varnothing$. Reject. & Follows the start 4. No $K(4,7)$ and no $(5,6)$ in $M_4$. Reject.\\
+\bottomrule
+\end{tabular}
+\end{center}
+On the left $(8,9)$ also lies in $M_4$, because of $\alpha_3$. At a free
+position it would mean a chord starting at 4. The scan is not misled, since
+it already knows that 3 is a start and applies the other test.
+
+\subh{Reading it at degree four}
+Now supply the occupied set. The cutoff $4(k-2)$ is four, so every weight
+containing $x$ is out of reach. The scan reads $(1,9)$ and rejects start 2.
+One chord has been read, which is $k-2$. The first occupied column that
+$(1,9)$ does not cover is 3 on the left and 4 on the right, so that is the
+next start. It contributes no terminal-free minimum. The last chord
+$(6,8)$ therefore gives the moving end 8 in both diagrams.
+
+\head{All pairs at the last ambiguous degree}\label{sec:classification}
+
+For an enclosing chain $A$ let $B(A)=[n]+\sum_{(a,c)\in A}K(a,c)$.
+This notation is distinct from the single end $B_p$ read from a block.
+
+\begin{prop}[Sliding a start] % Proposition 1, PDF page 12
+\label{prop:slide}
+Fix $k\ge3$ and $b=k-2$. Two different diagrams have identical
+$F_{\le 4(k-2)}$ exactly when, in some order, they are
+\[
+ A\cup\{(x,d),(y,d)\},\qquad A\cup\{(x',d),(y,d)\},
+ \qquad A=\{(a_i,c_i):1\le i\le b\},
+\]
+where
+\begin{equation}\label{eq:gaps}
+ 1\le a_1<\cdots<a_b,\quad a_b+2\le x<x',\quad
+ x'+2\le y,\quad y+2\le d<c_b<\cdots<c_1\le n-2.
+\end{equation}
+\end{prop}
+\begin{proof}
+At this cutoff the scan of Section~\ref{sec:assembly} recovers the last
+chord and the common first $k-2$ chords without support. If the
+penultimate start coincided, its end could also be recovered. Even the
+last two cases using $U_s$ require no support once $s$ is given.
+
+Write $x<x'$ for the two penultimate starts. At $x$ the preceding-start
+and earlier-end decisions would both be conclusive. Hence $x$ is free
+and its beta too long. All $b$ earlier chords strictly enclose it with
+distinct larger ends. No terminal-free weight can have minimum $x$,
+since that would force a start there in both diagrams. Its epsilon is
+therefore missing and it shares the last chord's end $d$. The same
+minimum argument forces $x'$ to share $d$. Neither start can be $y-1$,
+since the sticky delta at $y$ would give that minimum. These are exactly
+the gaps in \eqref{eq:gaps}.
+
+Conversely, all outer appearances agree. At the moving start only
+alpha, beta and ordinary gamma are frozen. Each adds three labels to
+$B(A)$. At $y$ the alpha and beta skip the moving chord and have the
+same degree $4(k-1)$. Delta includes it and has degree $4k$, while
+the same-end gamma has degree $8(k-1)$. Only the common $\epsilon_y$
+is shorter among these inner weights. At degree $4(k-1)$ the ordinary
+gammas $B(A)+P(x)+[d+1]$ and $B(A)+P(x')+[d+1]$ separate the sets.
+The labels $x$ and $x'+1$ respectively are unused on the opposite side.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:ties}]
+Order the $2k$ positions in \eqref{eq:gaps}. Subtract one cumulatively
+after each required extra gap, between $a_b$ and $x$, $x'$ and $y$,
+and $y$ and $d$. This gives a bijection with the $2k$-subsets of
+$\{1,\ldots,n-5\}$. The order $x<x'$ counts each pair once. A tie exists
+exactly for $n\ge2k+5$. All weights have degree divisible by four,
+so the upper bound already obtained gives the claimed threshold.
+\end{proof}
+
+\term{The first possible size.} At $n=2k+5$ there is just one pair.
+Take $a_i=i$, $c_i=n-1-i$, $x=k$, $x'=k+1$, $y=k+3$ and $d=k+5$.
+These are two placements of one core. Their single unused nonterminal
+columns are $k+2$ and $k$, respectively. The case $k=3$ is exactly
+Figure~\ref{fig:slide}.
+
+\head{What degree four forgets on cores}\label{sec:six}
+
+\term{Supplying $S$ amounts to working on a core.}
+For $k\ge1$ the full weight set reveals $S$. Every gamma includes its start pair.
+At each end the innermost chord has a frozen epsilon. No rule introduces
+a nonterminal label outside $S$. Removing unoccupied labels in order
+while keeping $n$ preserves every pair, all equalities and the order of
+the endpoints. It also preserves consecutive starts, since a start
+already occupies its successor. Thus it transports all weights without
+changing their degrees.
+
+Even when all columns except $n$ are occupied, four chords suffice
+to hide an end assignment. Choose $s\in\{7,8,9\}$, set $z=s+2$,
+take $q\in\{z+1,z+2\}$ and put $n=q+2$. Compare the two diagrams
+\[
+ X=((1,q),(3,7),(5,7),(s,z)),\qquad
+ Y=((1,q),(3,z),(5,7),(s,z)).
+\]
+Both occupy every nonterminal label. The chord at 3 has a same-end
+child in each, at 5 in $X$ and at $s$ in $Y$.
+Its delta and epsilon are therefore absent. All starts are nonsticky.
+Apart from the two inner epsilons, every frozen inner row uses at least
+one outer block. The degree-four observation on both sides is exactly
+\[
+ \binom{\{1,2,q,q+1,n\}}{4}
+       \ \cup\ \{K(5,7),K(s,z)\},
+\]
+where subsets are written as sorted lists. The first five weights are
+the root's. The seven weights together miss exactly the labels 3 and 4.
+
+\tbl{tab:six}{The six ambiguous core pairs at four chords and their first separating betas}
+\begin{center}\small
+\renewcommand{\arraystretch}{1.16}
+\begin{tabular}{@{}rrrccll@{}}
+\toprule
+$n$ & $s$ & $q$ & Start & Ends & Only in $X$ & Only in $Y$\\
+\midrule
+12 & 7 & 10 & 3 & $7,9$ & $[1,2,3,7,8,10,11,12]$ & $[1,2,3,9,10,10,11,12]$\\
+13 & 7 & 11 & 3 & $7,9$ & $[1,2,3,7,8,11,12,13]$ & $[1,2,3,9,10,11,12,13]$\\
+13 & 8 & 11 & 3 & $7,10$ & $[1,2,3,7,8,11,12,13]$ & $[1,2,3,10,11,11,12,13]$\\
+14 & 8 & 12 & 3 & $7,10$ & $[1,2,3,7,8,12,13,14]$ & $[1,2,3,10,11,12,13,14]$\\
+14 & 9 & 12 & 3 & $7,11$ & $[1,2,3,7,8,12,13,14]$ & $[1,2,3,11,12,12,13,14]$\\
+15 & 9 & 13 & 3 & $7,11$ & $[1,2,3,7,8,13,14,15]$ & $[1,2,3,11,12,13,14,15]$\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\subh{One question separates all six pairs}
+With the full weights, the increasing scan first accepts $(1,q)$ and
+rejects start 2 on both sides. At the free position 3 the candidate
+ends 5 and 6 fail. The first different answer is to the question
+\[
+ [1,2,3,7,8,n-2,n-1,n]\in F\,?
+\]
+Only beta at 3 can give the triple $(3,7,8)$ here. The answer is yes
+for $X$ and no for $Y$. On either side the middle triple
+$(3,c,c+1)$ reads the correct end. The repeated 10 in the first row
+for $Y$ comes from the end pair $[9,10]$ meeting $[10,11]$.
+
+These six pairs exhaust the degree-four ties for four-chord cores
+by Theorem~\ref{thm:cores}. The single membership
+test is specific to these pairs. Already at five chords, a pair of
+cores can agree on every weight through degree eight.
+
+\head{Sharpness with the occupied set given}\label{sec:wrap}
+
+\begin{prop}[Enclosing the six pairs] % Proposition 2, PDF page 14
+\label{prop:wrap}
+For each $k\ge4$ there are at least $6\cdot4^{k-4}$ distinct unordered
+pairs of full-support cores whose first separating degree is $4(k-2)$.
+In each pair the two diagrams have the same $n$.
+\end{prop}
+\begin{proof}
+Start from any row of Table~\ref{tab:six}. Independently at each step
+choose $g,e\in\{1,2\}$, shift each old chord right by $g$ and add a
+new root $(1,n'-2)$, where $n'=n+g+e$. The starts of the new and
+old roots differ by $g$ and their ends by $e$. Thus the old root is
+strictly enclosed and no hole opens in the support.
+
+Let $A$ consist of the $k-3$ common outer chords, including the original
+root. All outer frozen rows agree. Indeed, none has a right sibling,
+the outer ends are strictly decreasing, and the innermost root is
+followed after a gap of two by the first inner start $x$. A step with
+$g=1$ makes an old root sticky, but does so on both sides.
+
+All three inner starts remain nonsticky. Their ends lie strictly below
+every outer end. The chord at $x$ still has a same-end child and the
+other two have the same frozen epsilons as before, translated. Every
+other frozen inner row has at least one plain continuation through
+all $k-3$ outer blocks. This holds for both rows of \eqref{eq:G} since
+the first start in either configuration is inner and nonsticky.
+Hence no difference is possible below $4(k-2)$.
+
+At that degree $\beta_x$ gives $B(A)+[x]+P(d)$, where $d$ is its end.
+The middle triple $(x,d,d+1)$ forces this beta because $x-1$ is absent
+and $d\ge x+2$. The ends differ. Removing successive outer roots
+recovers their gaps and the initial pair, so the construction counts
+each pair once.
+\end{proof}
+
+\subh{The five-chord example and its extensions}
+With the first row and $(g,e)=(2,1)$ at each step, put $r=k-4$,
+$n=12+3r$ and $x=3+2r$. Take
+\[
+ \{(1+2i,n-2-i):0\le i\le r\}
+ \ \cup\ \{(x,d),(x+2,x+4),(x+4,x+6)\},\qquad d=x+4,\ x+6.
+\]
+At $r=1$ the two beta weights are
+$[1,2,3,4,5,d,d+1,12,13,13,14,15]$ with $d=9,11$. Each further step
+adds four to the degree of a one-terminal distinction and eight to that
+of a two-terminal distinction. The old root stays nonsticky, and each
+old terminal is replaced by $[n+3]+K(1,n+1)$ while other labels shift
+by two.
+
+\begin{center}
+\wrapped9\hspace{.40cm}\wrapped{11}
+\end{center}
+\fig{fig:wrap}{Five chords at $n=15$. Moving the end of the chord at 5
+from 9 to 11 is invisible through degree eight. The first separating
+betas have degree twelve.}
+
+\term{Small cases.} At $n=6$ compare $(1,3)$ with $(1,4)$. At $n=7$
+compare $(1,3),(3,5)$ with $(1,5),(3,5)$. At $n=8$ append
+$(3,6),(4,6)$ to either $(1,3)$ or $(1,6)$. In each case $\beta_1$
+distinguishes at degree four. The last two pairs are cores. These cases
+and Propositions~\ref{prop:slide} and~\ref{prop:wrap} complete
+Theorem~\ref{thm:main}.
+
+\head{No other cores tie so late}\label{sec:exact}
+
+\begin{proof}[Proof of Theorem~\ref{thm:cores}]
+Proposition~\ref{prop:wrap} supplies the pairs. The rows of
+Table~\ref{tab:six} have $n-12=0,1,1,2,2,3$ and each step adds $g+e$, which
+gives the generating function. Conversely let $X\ne Y$ be cores with the same $n$ and equal $\one$ at
+$D=4(k-3)$. A weight with one plain continuation of $b$ blocks is available
+when $b\le k-4$. By Lemma~\ref{lem:last} the two last chords agree. Call them
+$(y,d)$. Let $p<y$ be the first start at which $X$ and $Y$ differ and $Q$ the
+common set of chords starting before $p$, which contains every strict ancestor
+of $p$. Write $E_X$ and $E_Y$ for the ends. We use three facts.
+\begin{enumerate}
+\item The minimum of a list without $n$ is a start on both sides. A sticky
+start $s$ whose end differs from that of $s-1$ gives such a list with
+minimum $s-1$, by beta. So does $s=y$ if sticky, by delta.
+\item Let $c\ge a+3$. Then $K(a,c)\in\one$ exactly when $\epsilon_a$ is
+frozen with $E(a)=c$, or $a+1$ is a sticky start with end $c\ne E(a)$.
+The list $K(a,a+2)$ can also come from $\delta_{a+1}$ with end $a+3$ or from a
+sticky same-end $\gamma_{a+2}$. Every source except $\epsilon_a$ needs a start at
+$a+1$, and always $c\le E(a)$.
+\item If $a$ is a start of a core with $E(a)\ge a+4$ and $a+1$ is not a start,
+then $a+2$ is a start. No chord can end at $a+1$ or $a+2$ without crossing
+$(a,E(a))$, and the label $a+2$ is occupied.
+\end{enumerate}
+
+\term{The start $p-1$ is present.} Let $C$ be its end. By fact 2 an end
+$c<C$ of $p$ is read from $K(p-1,c)$ on both sides. So we may take $(p,C)$ in
+$X$ and no start $p$ in $Y$. The gamma marker of step 3 in
+Section~\ref{sec:end} would show this chord in $Y$ too. Hence it is
+unavailable, $p-1$ is nonsticky, and its ancestors have at least $k-3$ distinct
+ends. With $p-1$, $p$ and $y$ they are all of $X$. Thus $Y$ has a start
+strictly between $p$ and $y$. By fact 1 $\epsilon_p$ is not frozen in $X$, so $y$
+is the same-end child of $p$. By fact 3 $y=p+2$. Then $y-1$ is a start of $Y$
+only, contrary to fact 1.
+
+\term{The start $p-1$ is absent and $p$ is a start of $X$ only.} The label
+$p$ is occupied in $Y$, so an earlier chord ends at $p-1$ or $p$. It is no
+ancestor of any start from $p$ on. By fact 1 $\epsilon_p$ is not frozen in $X$ and
+$p$ has a same-end child. If $p+1$ is a start of $X$, then fact 1 makes it that
+child and gives $p+1\ne y$. The earlier chord, $p$, $p+1$ and $y$ leave at most $k-4$ ancestors of $p$, so
+$\gamma_{p+1}$ is available. But its triple $(p,p+1,p+2)$ needs a start at $p-1$ or
+$p$ in $Y$. So $p+1$ is not a start of $X$, and by fact 3 $p+2$ is.
+
+We claim that $p+1$ is a start of $Y$. If $\alpha_p$ is available in $X$, its
+triple begins with $p+1$ and forces this. Otherwise $X$ consists of $k-3$
+ancestors of $p$, the earlier chord, $p$ and $y=p+2$. Then $Y$ has a start
+strictly between $p$ and $y$.
+
+Now consecutive positions alternate. Suppose $x\ge p$ is a start of $U$ only
+and $x+1$ of $V$ only, where $\{U,V\}=\{X,Y\}$ and $x-1$ is not a start of $U$.
+As before $x$ has a same-end child in $U$, now beyond $x+1$, and $x+2$ is a
+start of $U$ by fact 3. Suppose it is also a start of $V$. By fact 1 it is not
+$y$ and shares the end of $x+1$ there. The earlier chord, $x+1$, $x+2$ and $y$
+leave at most $k-4$ ancestors of $x+1$ in $V$, so $\gamma_{x+2}$ is available with triple
+$(x+1,x+2,x+3)$. In $U$ only $\alpha_x$ could supply it, with
+$E_U(x)=x+2$. But $E_U(x)\ge x+4$. Hence $x+2$ is a start of $U$ only, and the
+hypothesis holds at $x+1$ with $U$ and $V$ exchanged. This never stops,
+which is absurd.
+
+\term{Two ends at $p$, after an earlier end.} Now $p$ is a start on both
+sides, $p-1$ is absent and $e=E_X(p)<e'=E_Y(p)$. By fact 2 $K(p,e')\notin\one$, so $p$ has a same-end child in $Y$. Suppose first that an earlier
+chord ends at $p$. Then $y>p+1$. Otherwise $y$ is the only start after $p$,
+so $d=e'$ in $Y$ while $d\le e$ in $X$.
+
+The run of starts $p,p+1,\ldots$ sharing the end of $p$ has the same last
+member $q$ on both sides. Otherwise suppose $q$ is in both runs
+and $q+1$ in just one. That side contains $p$, $p+1$ and $y$ besides $Q$. So
+$Q$ has at most $k-4$ chords other than the earlier one. Hence the run marker
+and the frozen alpha used below are available. Each has at most one plain
+continuation, with blocks from $Q$ other than the chord ending at $p$. For
+alpha the equal-end predecessors in the run are skipped. The marker of step 3 in
+Section~\ref{sec:end} occurs on the other side. By the exclusions there it comes from $\delta_q$
+with end $q+2$. The other side is therefore $X$, and $\alpha_q$ is frozen and
+available in it with triple $(q+1,q+2,q+3)$. In $Y$ this is impossible.
+There $q$ has the sticky child $q+1$ and end $e'>q+2$, so $\alpha_q$ is not
+frozen, neither row of \eqref{eq:G} fits, and a sticky start at $q+1$ gives no
+triple beginning with $q+1$.
+
+By fact 2 $K(q,e')\notin\one$. So $q$ has a nonsticky same-end child $z$ in $Y$.
+Suppose $q+1$ is not a start of $Y$. Then $\alpha_q$ is frozen there with
+triple $(q+1,e',e'+1)$, which $X$ cannot supply since its chord at $q$ ends at
+$e$. So $\alpha_q$ is unavailable and $X$ consists of $k-3$ ancestors of $p$, the
+earlier chord, $p$ and $y$. Now $z=y$ and $d=e'>e$, so $y\ge e$ and
+$\epsilon_p$ is frozen in $X$. By fact 2 $K(p,e)\in\one$ needs a start at $p+1$
+in $Y$. There is none.
+
+Suppose $q+1$ is a start of $Y$. Let $\ell$ be the last of the consecutive
+starts $q,q+1,\ldots$ in $Y$. Their ends after $q$ are smaller than $e'$,
+since $z$ is the same-end child of $q$. So $\alpha_\ell$ is frozen and
+selects $K(q,e')$. If it is available, Lemma~\ref{lem:blocks} puts $(q,e')$ in $X$,
+which is false. Hence $Y$ consists of $k-3$ chords selected by $\alpha_\ell$, the
+earlier chord, $\ell$ and $z=y$. So $q=p$, $d=e'$ and
+$E_Y(p)>E_Y(p+1)>\cdots>E_Y(\ell)$. Each of $p,\ldots,\ell$ is the minimum of a list
+without $n$, so these are the starts of $X$ from $p$ to before $y$. In $X$ we
+have $y\ge e$. For $j=\ell,\ldots,p+1$ in turn, $\epsilon_j$ of $Y$ and fact 2
+give $E_X(j)=E_Y(j)$. Let $f=E_Y(p+1)$. The list $K(p,f)$ is a beta of $Y$.
+In $X$ it excludes $e=f$, for then neither of its two sources is frozen. So $e>f$ and
+$\epsilon_p$ is frozen in $X$. But $K(p,e)$ has no source in $Y$.
+
+\term{Two ends at $p$, with no earlier end there.} Now $\beta_p$ is frozen
+on both sides. Its triple reads the end of $p$, so it is unavailable on
+both. The ancestors of $p$ thus have at least $k-3$ distinct ends other than
+$e$, and likewise other than $e'$. Besides $p$ and $y$ there is room for one more chord.
+
+If it starts before $p$, then $y$ is the same-end child of $p$ in $Y$, and
+$K(p,e)$ gives the same contradiction as for $z=y$ above. Hence $Q$ is a chain of $k-3$ strict enclosures
+with ends greater than $e'$. The starts after it are $p<m<y$ in $X$ and $p<m'<y$
+in $Y$.
+
+\emph{The chord at $p$ has a same-end child in $X$.} Otherwise $K(p,e)\in\one$
+and fact 2 gives $m'=p+1$. If $e=p+2$, then $p+1$ is not a start of $X$, so
+$m>p+1$ and $y>p+2$. The source in $Y$ is therefore $\delta_{p+1}$ with end $p+3$.
+Then $\epsilon_{p+1}$ is frozen in $Y$ as well, against fact 1. If $e\ge p+3$, then $E_Y(m')=e$.
+Hence $y$ is the same-end child of $p$ in $Y$, and $y\ge e$. Now
+$\epsilon_{p+1}$ is frozen in $Y$. Facts 1 and 2 give $m=p+1$ with end $e$ in $X$, a same-end child.
+
+\emph{The child is $m$ in $X$ and $y$ in $Y$.} Suppose it is $m'$ in $Y$.
+If $y$ is not a same-end child of $m'$ there, then $K(m',e')\in\one$. By fact 1 $m=m'$, and
+by fact 2 $E_X(m)\ge e'$. But $m$ is the same-end child of $p$ in $X$ or starts before
+that child, so $E_X(m)\le e$. So $d=e'$. In $X$ this gives $d>e$ and $y\ge e$.
+The child of $p$ is then $m$, and $\epsilon_m$ is frozen. So $m=m'$, and
+$K(m,e)\in\one$ needs a start at $m+1$ in $Y$. But $y\ge e\ge m+2$. So the child is
+$y$ in $Y$, with $d=e'>e$, and $m$ in $X$.
+
+\emph{The gaps.} We have $y\ge e$, so $\epsilon_m$ is frozen in $X$. Hence $m=m'$, and
+fact 2 gives $E_Y(m)=e$. If $m=p+1$, then $K(p,e)$ is a beta of $Y$ with no source
+in $X$. So $m\ge p+2$, and
+\[
+ X=Q\cup\{(p,e),(m,e),(y,d)\},\qquad Y=Q\cup\{(p,d),(m,e),(y,d)\}.
+\]
+Full support forces $m=p+2$, $e=p+4$, $y\in\{p+4,p+5,p+6\}$ and $d=y+2$. The
+innermost chord of $Q$ starts at $p-2$ and ends at $d+1$ or $d+2$. Each further
+one lies one or two labels outside at either end, up to $(1,n-2)$. These are the
+pairs of Proposition~\ref{prop:wrap}.
+\end{proof}
+
+\head{Exact thresholds through six chords}\label{sec:tables}
+
+The computations below use the full truncated set $\Ft$. Table~\ref{tab:ambient}
+allows arbitrary placements with fixed column labels. Table~\ref{tab:cores}
+restricts to cores. Both retain the terminal when comparing observations.
+No equality test replaces a list by a numerical fingerprint.
+
+\tbl{tab:ambient}{Ambient sizes $n$ for which $T(k,n)$ equals the column heading}
+\begin{center}
+\renewcommand{\arraystretch}{1.15}
+\begin{tabular}{@{}rccccc@{\quad}r@{}}
+\toprule
+$k$ & 4 & 8 & 12 & 16 & 20 & Worst\\
+\midrule
+1 & $n\ge6$ & --- & --- & --- & --- & 4\\
+2 & $n\ge7$ & --- & --- & --- & --- & 4\\
+3 & $8$--$10$ & $n\ge11$ & --- & --- & --- & 8\\
+4 & $9$--$11$ & $12$ & $n\ge13$ & --- & --- & 12\\
+5 & $10$--$12$ & $13$ & $14$ & $n\ge15$ & --- & 16\\
+6 & $11$--$12$ & $13$--$14$ & $15$ & $16$ & $n\ge17$ & 20\\
+\bottomrule
+\end{tabular}
+\end{center}
+The table covers every $n$. At $n=k+4$ there is just one diagram, so $T(k,k+4)=0$.
+From $n=k+5$ on there are several, and degree zero fails. For $k\le2$ degree four then
+suffices by Theorem~\ref{thm:main}. For $k\ge3$ Theorem~\ref{thm:ties} settles
+$n\ge2k+5$, and the smaller sizes were enumerated directly.
+
+\tbl{tab:cores}{Number of distinct $(n,F_{\le D})$ on cores at each cutoff $D$}
+\begin{center}
+\renewcommand{\arraystretch}{1.15}
+\begin{tabular}{@{}rrrrrr@{\quad}r@{}}
+\toprule
+$k$ & Cores & 4 & 8 & 12 & 16 & Least uniform cutoff\\
+\midrule
+1 & 1 & 1 & 1 & 1 & 1 & 0\\
+2 & 9 & 9 & 9 & 9 & 9 & 4\\
+3 & 99 & 99 & 99 & 99 & 99 & 4\\
+4 & 1,215 & 1,209 & 1,215 & 1,215 & 1,215 & 8\\
+5 & 15,957 & 15,686 & 15,933 & 15,957 & 15,957 & 12\\
+6 & 219,429 & 211,686 & 218,117 & 219,333 & 219,429 & 16\\
+\bottomrule
+\end{tabular}
+\end{center}
+The one-chord core is unique. At four through six chords the last
+noninjective columns in Table~\ref{tab:cores} have respectively
+6, 24 and 96 doubletons and no larger classes. A comparison of the
+actual pairs finds exactly the family of Proposition~\ref{prop:wrap},
+as Theorem~\ref{thm:cores} requires.
+
+\subh{Two ways to check the calculation}
+For a core, read starts and ends as a balanced word, ordering closes
+before opens at a tie. Noncrossing forces last-in, first-out matching.
+The first event is at 1. Minimum successive gaps for start--start,
+start--end, end--start and end--end are $1,2,0,0$. Full support caps
+all gaps at two and puts the final event at $n-2$. These conditions
+are sufficient since a matched pair encloses at least one start--end
+transition. This gives all 236,710 nonempty cores through six chords.
+
+A separate enumeration at fixed $n$ chooses whole chords without
+compression. For $1\le k\le6$ and $k+4\le n\le17$ it checks
+2,062,946 diagrams in 63 classes of $(k,n)$, including the form
+and count of all 2,510 pairs of Theorem~\ref{thm:ties} in this range.
+
+\head{Checking the inverse}\label{sec:checks}
+
+\subh{Two computations of the same weights}
+The first implementation follows Section~\ref{sec:rules} directly.
+The second selects the rightmost top chord, splits the
+diagram there, and propagates multidegrees through rescaled promotion
+\cite[Definition 9.1, Corollary 9.6 and Lemma 9.7]{EL}. It also generates
+cores from noncrossing partitions. For a chord $(a,d)$ join $a$ to
+$d-1$ on $\{1,\ldots,n-3\}$. A start at $d-1$ would force a crossing, so the components
+are stars with edges pointing to the largest element. If two blocks
+alternate, the one with smaller maximum has a spoke crossing a spoke
+of the other block. Thus the partition is noncrossing. Conversely, replacing each such edge $(a,b)$ by
+$(a,b+1)$ gives a diagram. A crossing of edges would give a crossing
+of chords, and conversely, since a shifted end cannot be a start.
+
+Omit singleton blocks and let $b_i$ be 1 at each remaining block maximum
+and 0 elsewhere. The endpoint pair at a retained position $x_i$ begins
+at $x_i+b_i$. Starting at $x_1=1$, the gaps between successive retained
+positions range from 1 to $2+b_i-b_{i+1}$ for full support. The last
+position is $n-3$. The two enumerations agree on the individual cores
+and on every frozen appearance. Only the set of weights reaches the
+inverse.
+
+\subh{What the checks exercise}
+Across the cores, the repeated-pair correction in Lemma~\ref{lem:blocks}
+is used on 49,312 lists. There are 8,692 shared-end contacts with a
+sticky left sibling. The recovered signed chains agree with direct
+ancestor traversal in all 8,692 cases. In 6,934 cases both appearances
+of the ambiguous weight are frozen. In 1,758 the alpha is mutable.
+Additional tests include 210 nested examples and selected families up
+to 100 chords. These computations check finite cases of the proofs.
+
+Run \code{make check} for the tables, examples and controls, or
+\code{make verify} to regenerate all finite results. The checks use
+only Python 3.9 or later and its standard library. The file
+\code{short\_inverse.py} implements the bounded scan.
+\code{decoder.py} gives the full contact test, including the signed chain.
+
+\subh{References}
+\begingroup\small
+\renewcommand{\section}[2]{}
+\begin{thebibliography}{9}
+\setlength{\itemsep}{2pt}
+\bibitem{EL}
+C. Even-Zohar, T. Lakrec, M. Parisi, M. Sherman-Bennett, R. Tessler and
+L. Williams, \href{https://arxiv.org/pdf/2310.17727v3}{\emph{Cluster algebras and
+tilings for the $m=4$ amplituhedron}}, arXiv:2310.17727v3,
+especially pp.~31--32, 45--46 and 53--54.
+\bibitem{Tiles}
+C. Even-Zohar, T. Lakrec, M. Parisi, M. Sherman-Bennett, R. Tessler and
+L. Williams, \href{https://arxiv.org/abs/2402.15568}{\emph{A cluster of results on
+amplituhedron tiles}}, Lett. Math. Phys. \textbf{114} (2024), no.~111.
+\bibitem{Rank}
+A. Guetz, \href{https://doi.org/10.5281/zenodo.25445338}{\emph{Cluster rank and
+finite type from the endpoints of standard BCFW diagrams}}, version 1
+(2026), Appendix C.
+\end{thebibliography}
+\endgroup
+
+\subh{A note on process}
+{\small
+Learned Response Labs is a research collaboration between the author and AI systems.
+The proofs, text, software and other artifacts of this program were primarily
+generated by AI coding harnesses (OpenAI Codex and Anthropic Claude Code)
+operating adversarially: results were reviewed in multi-model audits, each system
+checking work produced by the other. The author designed and directed the research
+program.
+
+The finite calculations cover the stated ranges. They do not certify the general
+arguments.
+
+The decision to circulate this paper, and the judgment that the process behind it
+makes the results worth a referee's time, are the author's. The results are
+offered as proof candidates pending external review. No priority claim is made.\par}
+\end{document}
