@@ -21,7 +21,7 @@
   const { svg, btns, name, BLUE, GOLD, INK, SOFT, RULE, line, dot, word, clamp, show, keys, glide, stop, n } = Pic;
   const N = +name.slice(8), nine = N === 9, [A, B] = TWINS[N](), Y1 = 222, SPAN = 58, REST = 1, start = { 7: [1, 1, 2.6, 1, 1, 1, 1], 8: [1, 3, 1, 1, 1, .3, 1, 1], 9: [1, 3, 1, 1, 1, .3, 1, 1, 0] }[N];
   const at = i => nine && i === 8 ? 336 : 44 + i * (nine ? 262 / 7 : 292 / (N - 1)), up = t => t ? Y1 - SPAN * Math.log2(t) / 3 : Y1 + SPAN + 8, value = (y, i) => nine && i === 8 && y > Y1 + SPAN ? 0 : Math.abs(y - Y1) < 5 ? REST : 2 ** (3 * clamp((Y1 - y) / SPAN, -1, 1));
-  let x = start.slice(), pick = { 7: 4, 8: 3, 9: 8 }[N];
+  let x = start.slice(), pick = { 7: 3, 8: 3, 9: 8 }[N];
   function draw() {
     const ra = reading(A, x), rb = reading(B, x), gap = Math.log(ra / rb), same = Math.abs(gap) < 1e-9, tilt = same ? 0 : -Math.sign(gap) * .27 * Math.min(1, Math.cbrt(Math.abs(gap) / .02)), co = Math.cos(tilt), si = Math.sin(tilt), P = [180, 33], many = x.slice(0, 8).filter(t => t !== REST).length, digits = same ? 2 : [2, 3, 4, 5, 6].find(d => ra.toFixed(d) !== rb.toFixed(d)) || 7;
     const pan = (s, r, c, label) => { const q = [P[0] + s * 104 * co, P[1] + s * 104 * si], y = q[1] + 44; return line(q, [q[0] - 34, y], SOFT, 1.2) + line(q, [q[0] + 34, y], SOFT, 1.2) + `<path d="M${n(q[0] - 38)} ${n(y)}h76q-6 15 -38 15t-38 -15z" fill="${c}"/>` + word(q[0], y - 7, r.toFixed(digits), { big: true, halo: true }) + word(q[0], y + 32, label); };
