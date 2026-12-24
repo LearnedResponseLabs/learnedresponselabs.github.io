@@ -7,21 +7,21 @@
   const mul = (A, v) => A.map(r => r[0] * v[0] + r[1] * v[1] + r[2] * v[2]), mm = (A, B) => A.map(r => [0, 1, 2].map(j => r[0] * B[0][j] + r[1] * B[1][j] + r[2] * B[2][j]));
   const rx = a => [[1, 0, 0], [0, Math.cos(a), -Math.sin(a)], [0, Math.sin(a), Math.cos(a)]], ry = a => [[Math.cos(a), 0, Math.sin(a)], [0, 1, 0], [-Math.sin(a), 0, Math.cos(a)]];
   const poly = (ps, a) => `<polygon points="${ps.map(p => f1(p[0]) + ',' + f1(p[1])).join(' ')}" ${a}/>`, line = (p, q, a) => `<line x1="${f1(p[0])}" y1="${f1(p[1])}" x2="${f1(q[0])}" y2="${f1(q[1])}" ${a}/>`;
-  // Turning: a drag of the picture's width is about half a turn. Arrow keys do the same in steps. A finger off the solid scrolls the page.
+  // Turning: a drag of the picture's width is about half a turn. Arrow keys do the same in steps. Left alone, a solid turns slowly by itself, with a button to stop it (papers/pic.js).
   // tap(point, turn) may change the picture, or hand a new position for the solid to roll into.
-  function turning(R, draw, { tap, reach = 118 } = {}) {
-    let rolling = 0; const go = (dx, dy) => { cancelAnimationFrame(rolling); R = mm(mm(rx(dy), ry(dx)), R); draw(R); };
+  function turning(R, draw, { tap } = {}) {
+    let rolling = 0, busy = false; const go = (dx, dy) => { cancelAnimationFrame(rolling); busy = false; R = mm(mm(rx(dy), ry(dx)), R); draw(R); };
     const roll = to => {
       const from = R, Q = mm(to, from[0].map((_, j) => from.map(r => r[j]))), turn = Math.acos(Math.max(-1, Math.min(1, (Q[0][0] + Q[1][1] + Q[2][2] - 1) / 2))), s = 2 * Math.sin(turn); cancelAnimationFrame(rolling);
       if (Math.abs(s) < 1e-3 || matchMedia('(prefers-reduced-motion:reduce)').matches) { R = to; return draw(R); }
       const a = [(Q[2][1] - Q[1][2]) / s, (Q[0][2] - Q[2][0]) / s, (Q[1][0] - Q[0][1]) / s]; let t0 = null;
-      const step = t => { t0 ??= t; const u = Math.min(1, (t - t0) / 420), w = turn * (1 - (1 - u) ** 3), c = Math.cos(w), d = Math.sin(w); R = u === 1 ? to : mm([0, 1, 2].map(i => [0, 1, 2].map(j => (i === j ? c : 0) + (1 - c) * a[i] * a[j] + d * [[0, -a[2], a[1]], [a[2], 0, -a[0]], [-a[1], a[0], 0]][i][j])), from); draw(R); if (u < 1) rolling = requestAnimationFrame(step); };
+      busy = true; const step = t => { t0 ??= t; const u = Math.min(1, (t - t0) / 420), w = turn * (1 - (1 - u) ** 3), c = Math.cos(w), d = Math.sin(w); R = u === 1 ? to : mm([0, 1, 2].map(i => [0, 1, 2].map(j => (i === j ? c : 0) + (1 - c) * a[i] * a[j] + d * [[0, -a[2], a[1]], [a[2], 0, -a[0]], [-a[1], a[0], 0]][i][j])), from); draw(R); if (u < 1) rolling = requestAnimationFrame(step); else busy = false; };
       rolling = requestAnimationFrame(step);
     };
     const press = p => { const to = tap(p, R); if (to) roll(to); else draw(R); };
-    Direct.on(svg, { tap: tap && press, grab: p => Math.hypot(p[0] - 180, p[1] - 140) < reach, drag: p => q => { go((q[0] - p[0]) / 105, -(q[1] - p[1]) / 105); p = q; } });
+    Direct.on(svg, { tap: tap && press, grab: Pic.held, drag: p => q => { go((q[0] - p[0]) / 105, -(q[1] - p[1]) / 105); p = q; } });
     svg.addEventListener('keydown', e => { const s = { ArrowLeft: [-.14, 0], ArrowRight: [.14, 0], ArrowUp: [0, .14], ArrowDown: [0, -.14] }[e.key]; if (s) { e.preventDefault(); go(...s); } else if (tap && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); press(null); } });
-    draw(R);
+    draw(R); Pic.slow(d => { R = mm(ry(d), R); draw(R); }, { when: () => !busy });
   }
   const start = mm(rx(.5), ry(-.62)), flat = (v, s, c = [180, 140]) => [c[0] + s * v[0], c[1] - s * v[1]];
   // A convex solid from its corners and faces: hidden edges dashed, faces toward the viewer filled.
@@ -69,8 +69,8 @@
           return [mid, poly([O, ...arc], `fill="var(${c})" fill-opacity=".17"`) + T.map(t => { const p = pt(ray(t, side)); return line(O, p, `stroke="var(${c})" stroke-width="3.4" stroke-linecap="round"`) + `<circle cx="${f1(p[0])}" cy="${f1(p[1])}" r="6.5" fill="var(${c})"/>`; }).join('')];
         }).sort((a, b) => a[0] - b[0]);
         const top = pt([0, 0, 1.13]), low = pt([0, 0, -.2]); svg.innerHTML = line(low, top, 'stroke="var(--ink)" stroke-width="2" stroke-dasharray="7 6"') + parts.map(p => p[1]).join('') + `<circle cx="${f1(O[0])}" cy="${f1(O[1])}" r="5" fill="var(--ink)"/>`;
-      }, { reach: 170, tap(p, R) { // the fan under the hand is laid flat, with the dashed line upright
-        const O = place(R, [0, 0, 0]), far = [A, B].map((T, side) => Math.min(...T.map(t => Direct.gap(p || O, O, place(R, ray(t, side)))))); const side = p === null ? (last = 1 - last) : (last = far[1] < far[0] ? 1 : 0);
+      }, { tap(p, R) { // the fan under the hand is laid flat, with the dashed line upright, or, if it lies flat already, the other one
+        const O = place(R, [0, 0, 0]), far = [A, B].map((T, side) => Math.min(...T.map(t => Direct.gap(p || O, O, place(R, ray(t, side)))))); const seen = side => Math.abs(mul(R, side ? [1, 0, 0] : [0, 1, 0])[2]) > .999, near = far[1] < far[0] ? 1 : 0, side = last = p === null ? 1 - last : seen(near) ? 1 - near : near;
         const n = side ? [1, 0, 0] : [0, 1, 0], toward = mul(R, n)[2] >= 0 ? n : n.map(x => -x), up = [0, 0, 1]; return [[up[1] * toward[2] - up[2] * toward[1], up[2] * toward[0] - up[0] * toward[2], up[0] * toward[1] - up[1] * toward[0]], up, toward];
       } });
     },
@@ -120,9 +120,9 @@
       };
       const swap = p => { const k = p && p[1] > (Y[0] + Y[2]) / 2 ? 1 : 0, a = to.indexOf(k), b = to.indexOf(k + 1); to[a] = k + 1; to[b] = k; draw(); }, row = y => Y.reduce((b, v, i) => Math.abs(v - y) < Math.abs(Y[b] - y) ? i : b, 0);
       draw(); btn.addEventListener('click', () => swap(null)); Direct.on(svg, { tap: swap, grab: p => [L, R].some(x => Y.some(y => Math.hypot(p[0] - x, p[1] - y) < 24)),
-        drag: p => { if (p[1] > 226) return null; const right = p[0] > 180, i = right ? to.indexOf(row(p[1])) : row(p[1]); return q => { pull = { i, right, at: [Math.max(12, Math.min(348, q[0])), Math.max(12, Math.min(222, q[1]))] }; draw(); }; },
+        drag: p => { const right = p[0] > 180, i = right ? to.indexOf(row(p[1])) : row(p[1]); return q => { pull = { i, right, at: [Math.max(12, Math.min(348, q[0])), Math.max(12, Math.min(222, q[1]))] }; draw(); }; },
         end() { const { i, right, at: q } = pull, j = row(q[1]), k = right ? to.indexOf(j) : j; pull = null; [to[i], to[k]] = [to[k], to[i]]; draw(); } });
-      svg.addEventListener('keydown', e => { const p = { Enter: null, ' ': null, ArrowUp: [0, 0], ArrowDown: [0, 300] }[e.key]; if (p !== undefined) { e.preventDefault(); swap(p); } });
+      svg.addEventListener('keydown', e => { const p = { Enter: null, ' ': null, ArrowUp: [0, 0], ArrowDown: [0, 300], ArrowLeft: [0, 0], ArrowRight: [0, 300] }[e.key]; if (p !== undefined) { e.preventDefault(); swap(p); } });
     },
     // The derivatives in y (across) and in x (up) of t^2 s + txy + c x^3 / 3 at t = 1. They carry (x, y) to (x, y + c x^2).
     bend() {
@@ -149,11 +149,11 @@
         svg.innerHTML = (lit === null ? '' : poly([...new Set(RULES[lit].flat(2).join(''))].sort().map(k => pt(+k)), 'fill="var(--inverse)" fill-opacity=".14"')) + all.map((k, i) => chord(k, i > 6)).join('') + [1, 2, 3, 4, 5].map(k => { const p = pt(k), q = pt(k, Q + 15); return `<circle cx="${f1(p[0])}" cy="${f1(p[1])}" r="4.5" fill="var(--ink)"/><text x="${f1(q[0])}" y="${f1(q[1] + 5)}" text-anchor="middle" style="font:600 14px var(--font-body);fill:var(--ink)">${k}</text>`; }).join('')
           + all.map((k, i) => { const p = mid(k), red = i > 6; return `<circle cx="${f1(p[0])}" cy="${f1(p[1])}" r="${i === held ? 13.5 : 12}" fill="var(${red ? '--inverse' : '--surface'})" stroke="var(${red ? '--inverse' : '--accent'})" stroke-width="${i === held ? 3.4 : 2}"/><text x="${f1(p[0])}" y="${f1(p[1] + 5)}" text-anchor="middle" style="font:600 14px var(--font-body);fill:var(${red ? '--surface' : '--ink'})">${num(w[k])}</text>`; }).join('') + Direct.grip(mid(FREE[held]), 19)
           + RULES.map(([k, u, a, b], i) => { const y = 222 + 35 * i, low = Math.min(sum(a), sum(b)), tie = sum(a) === sum(b), term = (x, t, on) => `<g${on ? '' : ' opacity=".34"'}><text x="${x}" y="${y}" text-anchor="middle" style="font:600 16px var(--font-body);fill:var(${tie ? '--inverse' : '--ink'})">${dot(t)}</text><text x="${x}" y="${y + 15}" text-anchor="middle" style="font:500 13px var(--font-body);fill:var(--muted)">${num(sum(t))}</text></g>`; return term(62, [u, k], true) + term(180, a, sum(a) === low) + term(298, b, sum(b) === low) + `<g class="t"><text x="121" y="${y}" text-anchor="middle">=</text><text x="239" y="${y}" text-anchor="middle"${tie ? '' : ' opacity=".34"'}>+</text></g>`; }).join('');
-        out.textContent = ties ? `${ties} ${ties > 1 ? 'ties' : 'tie'}: the limit is smooth, but no torus` : 'No tie: the limit is a torus';
+        out.textContent = ties ? `${ties} ${ties > 1 ? 'ties' : 'tie'}: smooth limit, no torus` : 'No tie: the limit is a torus';
       };
       const all = [...FREE, ...RULES.map(r => r[0])], find = p => { const d = all.map(k => Math.min(Math.hypot(mid(k)[0] - p[0], mid(k)[1] - p[1]) - 8, Direct.gap(p, pt(+k[0]), pt(+k[1])) + 6)); return d.indexOf(Math.min(...d)); }, set = (i, v) => { held = i; lit = null; w[FREE[i]] = v; draw(); }, near = p => p[1] > 202 ? Math.max(0, Math.min(2, Math.floor((p[1] - 202) / 35))) + 7 : find(p);
       const tap = p => { const i = near(p); if (i > 6) { lit = lit === i - 7 ? null : i - 7; draw(); } else set(i, (w[FREE[i]] + 1) % 4); };
-      draw(); Direct.on(svg, { tap, drag: p => { const i = near(p); if (i > 6) return null; const v = w[FREE[i]]; return q => set(i, Math.max(0, Math.min(3, v + Math.round((q[0] - p[0]) / 24)))); } });
+      draw(); Direct.on(svg, { tap, grab: p => { const q = mid(FREE[held]); return Math.hypot(p[0] - q[0], p[1] - q[1]) < 24; }, drag: p => { const i = near(p); if (i > 6) return q => { const j = near(q); lit = (j > 6 ? j : i) - 7; draw(); }; const v = w[FREE[i]]; return q => set(i, Math.max(0, Math.min(3, v + Math.round((q[0] - p[0]) / 24)))); } });
       svg.addEventListener('keydown', e => { const s = { ArrowLeft: 6, ArrowRight: 1 }[e.key], u = { ArrowUp: 1, ArrowDown: 3, Enter: 1, ' ': 1 }[e.key]; if (s) { e.preventDefault(); held = (held + s) % 7; draw(); } else if (u) { e.preventDefault(); set(held, (w[FREE[held]] + u) % 4); } });
     },
   };

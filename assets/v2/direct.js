@@ -20,7 +20,8 @@ const Direct = (() => {
   }
   // drag(point, event) is asked when a pointer goes down, and answers a function that then follows it, or nothing.
   // tap(point, event) is for a pointer that comes up where it went down. Without it, a tap is a drag of no length.
-  // grab(point) says whether a finger there takes hold. Elsewhere an upward swipe scrolls the page as usual.
+  // grab(point) says whether a finger there takes hold at once. Elsewhere a finger works the drawing only if it sets off sideways, and an upward swipe
+  // scrolls the page and leaves the drawing as it is. So a drawing that is worked up and down needs a grab at the place where that starts.
   // end() is called after every drag.
   // With `inside`, el is a panel that redraws itself, and only the drawings in it that match that selector answer. Each
   // function then also gets the number of the drawing among those. A drawing that is no SVG needs the class workable.
@@ -29,24 +30,33 @@ const Direct = (() => {
     const find = t => { if (!inside) return true; const f = t.closest && t.closest(inside), i = f ? [...el.querySelectorAll(inside)].indexOf(f) : -1; if (i >= 0) k = i; return i >= 0; };
     const spot = e => at(inside ? el.querySelectorAll(inside)[k] || el : el, e);
     const begin = e => { live.moved = true; el.classList.add('held', 'touched'); el.setPointerCapture(live.id); live.follow(spot(e), e, k); };
+    // A tap that leaves the drawing as it was brings the ring back, so that the reader sees where to take hold.
+    const ring = was => setTimeout(() => { if (!live && el.innerHTML === was) { el.classList.remove('touched', 'seen'); el.getBoundingClientRect(); el.classList.add('seen'); } }, 150);
     const done = () => { const was = live; live = null; el.classList.remove('held'); if (was.moved && end) end(); };
     el.addEventListener('pointerdown', e => {
-      if (live || e.button > 0 || !e.isPrimary || !find(e.target)) return;
-      const p = spot(e), follow = drag && drag(p, e, k); if (!follow && !tap) return;
-      live = { id: e.pointerId, x: e.clientX, y: e.clientY, follow, moved: false };
-      if (follow && !tap && (e.pointerType !== 'touch' || grab && grab(p))) begin(e);
+      if (e.button > 0 || !e.isPrimary || !find(e.target)) return;
+      if (live) done();   // the last pointer went away without a word, as a finger can when the page takes it over
+      const was = el.innerHTML, p = spot(e), held = e.pointerType !== 'touch' || !!(grab && grab(p, e, k)), follow = drag && drag(p, e, k); if (!follow && !tap) return;
+      live = { id: e.pointerId, x: e.clientX, y: e.clientY, follow, held, moved: false, down: e, was };
+      if (follow && !tap && held && e.pointerType !== 'touch') begin(e);
     });
     el.addEventListener('pointermove', e => {
       if (!live || e.pointerId !== live.id) return;
-      if (live.moved) live.follow(spot(e), e, k); else if (live.follow && Math.hypot(e.clientX - live.x, e.clientY - live.y) >= SLOP) begin(e);
+      const x = Math.abs(e.clientX - live.x), y = Math.abs(e.clientY - live.y);
+      if (live.moved) live.follow(spot(e), e, k); else if (live.follow && Math.hypot(x, y) >= SLOP && (live.held || x > y)) begin(e);
     });
     el.addEventListener('pointerup', e => {
       if (!live || e.pointerId !== live.id) return;
-      if (!live.moved && Math.hypot(e.clientX - live.x, e.clientY - live.y) < 2 * SLOP) { el.classList.add('touched'); if (tap) tap(spot(e), e, k); else begin(e); }
-      done();
+      const near = Math.hypot(e.clientX - live.x, e.clientY - live.y) < 2 * SLOP, was = live.was;
+      if (!live.moved && near) { el.classList.add('touched'); if (tap) tap(spot(e), e, k); else begin(e); }
+      done(); if (near) ring(was);
     });
     el.addEventListener('pointercancel', e => { if (live && e.pointerId === live.id) done(); });
-    if (grab) el.addEventListener('touchstart', e => { if (e.touches.length === 1 && e.cancelable && find(e.target) && grab(spot(e.touches[0]), e, k)) e.preventDefault(); }, { passive: false });
+    // A finger that takes hold must first be kept from scrolling. A drawing that redraws itself before that loses the finger to the page.
+    if (grab) el.addEventListener('touchstart', e => {
+      if (e.touches.length !== 1 || !e.cancelable || !find(e.target) || !grab(spot(e.touches[0]), e, k)) return;
+      e.preventDefault(); if (live && live.held && live.follow && !tap && !live.moved) begin(live.down);
+    }, { passive: false });
   }
   // Gives a slider a new value, as if it had been moved by hand.
   function set(input, v) { if (!Number.isFinite(v)) return; const was = input.value; input.value = v; if (input.value !== was) input.dispatchEvent(new Event('input', { bubbles: true })); }

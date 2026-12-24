@@ -90,7 +90,7 @@
   }
   function show() {
     goal = aim(); const r = goal.all.find(q => q.key === lit); if (typeof lit === 'string' && !r) lit = null;
-    out.textContent = r ? `This weight is ${r.w.join(', ')}` : typeof lit === 'number' ? 'The weights that this chord gives' : goal.twin ? 'One other drawing has the same blue rows' : 'No other drawing has these blue rows';
+    out.textContent = r ? `This weight is ${r.w.join(', ')}` : typeof lit === 'number' ? 'The weights of this chord' : goal.twin ? 'One other drawing matches' : 'No other drawing matches';
     btn.textContent = goal.twin ? 'Show the other drawing' : 'Back to the pair';
     if (calm.matches) { cancelAnimationFrame(frame); frame = 0; clock = 0; draw(0); } else if (!frame) { clock = performance.now(); frame = requestAnimationFrame(draw); }
   }
