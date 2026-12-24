@@ -1,0 +1,1383 @@
+% Inspection Marginals and the Cost of Disclosing Ties
+% Adam Guetz, https://doi.org/10.5281/zenodo.25566849
+% The LaTeX source of the posted version in one file. The PDF is the version to cite: https://learnedresponselabs.github.io/sources/papers/inspection_interactions/inspection_interactions.pdf
+% Status: proof candidate, external mathematical review pending.
+% Notes such as "% Theorem 1.1, PDF page 2" were added by matching this text with the PDF, so they can be cited.
+
+\documentclass[11pt,letterpaper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{mathpazo}
+\usepackage[scaled=.93]{helvet}
+\usepackage[letterpaper,textwidth=420pt,textheight=615pt,centering,headheight=15pt,headsep=17pt,footskip=28pt]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools,booktabs,graphicx,enumitem}
+\usepackage{xcolor,microtype,fancyhdr,caption,placeins,titlesec}
+\definecolor{navy}{HTML}{17364B}
+\definecolor{greenink}{HTML}{00645E}
+\definecolor{slate}{HTML}{4B6071}
+\usepackage[colorlinks,linkcolor=greenink,citecolor=greenink,urlcolor=greenink,bookmarksnumbered]{hyperref}
+\hypersetup{bookmarksopen=true,bookmarksopenlevel=1,pdftitle={Inspection Marginals and the Cost of Disclosing Ties},
+ pdfauthor={Adam Guetz},pdfsubject={One-sided deficiency for binary words with a hidden inspection law}}
+\newcommand{\draftdate}{December 23, 2026}
+\title{Inspection Marginals and the Cost of Disclosing Ties}
+\author{Adam Guetz}
+\date{\draftdate}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\sffamily\small\color{slate}Inspection marginals and the cost of disclosing ties}
+\fancyhead[R]{\sffamily\small\color{slate}Adam Guetz}
+\fancyfoot[L]{\sffamily\footnotesize\color{slate}\draftdate}
+\fancyfoot[R]{\sffamily\small\bfseries\color{navy}\thepage}
+\renewcommand{\headrulewidth}{0.25pt}
+\titleformat{\section}{\large\sffamily\bfseries\color{navy}}{\thesection}{.7em}{}
+\titleformat{\subsection}{\normalsize\sffamily\bfseries\color{greenink}}{\thesubsection}{.65em}{}
+\titlespacing*{\section}{0pt}{2.3ex plus .6ex minus .2ex}{1.4ex}
+\titlespacing*{\subsection}{0pt}{1.7ex plus .4ex minus .1ex}{.9ex}
+\captionsetup{font={small,sf},labelfont={bf,color=navy},labelsep=period}
+\captionsetup[table]{position=above}
+\setlength{\parindent}{1.15em}
+\setlength{\emergencystretch}{1.7em}
+\setlength{\abovedisplayskip}{7pt plus 2pt minus 2pt}
+\setlength{\belowdisplayskip}{7pt plus 2pt minus 2pt}
+\setlist{itemsep=2pt,topsep=4pt,leftmargin=1.55em}
+\setcounter{topnumber}{2}
+\renewcommand{\topfraction}{.88}
+\renewcommand{\textfraction}{.1}
+\renewcommand{\arraystretch}{1.16}
+\raggedbottom
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{example}[theorem]{Example}
+\newcommand{\Prb}{\mathbb P}
+\newcommand{\Ex}{\mathbb E}
+\newcommand{\ind}{\mathbf{1}}
+\newcommand{\nil}{\varnothing}
+\newcommand{\pos}[1]{[#1]_+}
+\newcommand{\EE}{\mathsf E}
+\newcommand{\OO}{\mathsf O}
+\newcommand{\DD}{\mathcal D}
+\newcommand{\Bin}{\operatorname{Bin}}
+\newcommand{\TV}{\operatorname{TV}}
+\newcommand{\topic}[1]{\par\smallskip\noindent\textbf{#1.}\enspace}
+\newcommand{\smalltab}{\small\setlength{\tabcolsep}{4pt}}
+\begin{document}
+\thispagestyle{empty}
+\pdfbookmark[0]{Inspection Marginals and the Cost of Disclosing Ties}{title}
+\noindent{\small\sffamily\bfseries\color{greenink}LEARNED RESPONSE LABS\hfill \draftdate}\par
+\vspace{7pt}\hrule height .7pt\vspace{17pt}
+\noindent{\fontsize{23}{27}\selectfont\sffamily\bfseries\color{navy}
+Inspection Marginals and the Cost\\[2pt]of Disclosing Ties\par}
+\vspace{13pt}
+\noindent{\large\textbf{Adam Guetz}\footnote{Learned Response Labs.
+\href{mailto:learnedresponselabs@gmail.com}{learnedresponselabs@gmail.com}.
+ORCID \href{https://orcid.org/0000-0003-0105-4628}{0000-0003-0105-4628}.
+See \hyperref[sec:process]{A note on process} for authorship and review status.}}\par
+
+\vspace{14pt}
+\noindent\textbf{Abstract.}
+Two independent readings of each bit of an unknown word can disagree.
+A hidden random set specifies which disagreements are reported as ties.
+How accurately can the record at reading accuracy $3/4$ simulate the record at $13/16$?
+We study the one-sided deficiency with worst-word total variation.
+Uniform even and odd inspection masks agree on every proper subset of positions.
+Odd parity costs more at lengths four and five and less at six.
+For four positions with fixed triple marginals, we give a family in which both extreme
+laws have the same minimum cost and every interior law costs more.
+At three positions an explicit threshold decides whether all laws with the prescribed
+pairs make whole-word guessing sharp.
+For independent inspections, the hidden Hamming radius at the \emph{next} word length
+determines whether the first excess is linear. We give its coefficient, the quadratic
+coefficient when the positive radius stays fixed, and a matching simulation at every rate
+for length five. The proofs use bounded rewards and explicit randomized maps.
+
+\section{What can lower marginals tell us?}\label{sec:intro}
+Suppose four positions are inspected with a hidden mask drawn uniformly from the
+eight even subsets. A second device uses the eight odd subsets. A person who can
+examine any three positions sees exactly the same distribution from either device,
+even with the true word revealed. Yet a simulator asked to reproduce the whole record
+at a higher accuracy incurs different errors. The difference is small enough that its
+sign is worth checking with exact arithmetic.
+
+This paper asks what can be inferred from the inspection probabilities, from all the
+lower marginals together, and from the full law. Throughout, the law is known to
+the simulator. When we compare laws, we optimize the simulator separately for each.
+The draw of the mask remains hidden. This distinction matters if a single rule must
+serve several possible laws.
+
+\subsection{The experiment}
+Let $x\in\{0,1\}^n$ be an unknown word. Conditional on $x$ the $2n$ readings
+are independent, two per position, each correct with probability $w$.
+Draw $I\subseteq[n]$ with law $\mu$, independently of $x$ and the readings.
+An agreement gives its common sign. Resolve each disagreement by an independent
+fair coin and flag the disagreement exactly when its position is in $I$.
+A flagged sign can be erased and regenerated independently, so we use the alphabet
+$\{0,1,*\}$ with $*$ for a flag. The local probabilities are
+\begin{equation}\label{eq:channel}
+\begin{array}{c|ccc}
+ &\text{correct sign}&\text{wrong sign}& *\\\hline
+ i\notin I&w&1-w&0\\
+ i\in I&w^2&(1-w)^2&2w(1-w).
+\end{array}
+\end{equation}
+In particular the common rate $r$ in this paper is an inspection probability.
+The flag probability is $2w(1-w)r$.
+
+Let $P^x$ and $Q^x$ denote the two observation laws for the same $\mu$ with
+$p=3/4$ and $q=13/16$ respectively. For a stochastic matrix $K$ on whole records put
+\begin{equation}\label{eq:cost}
+ D_n(\mu)=\min_K\max_x\TV(P^xK,Q^x),\qquad
+ \TV(U,V)=\tfrac12\sum_y|U(y)-V(y)|.
+\end{equation}
+The order is important. A single randomization must work for every true word. It
+may use the entire observed record before producing any output. It may change
+the flags. There is no restriction to coordinatewise or online decisions.
+
+\subsection{Main results and context}
+Blackwell's ordering compares experiments by decision performance or by exact
+randomization \cite{Blackwell}. Le Cam's deficiency permits approximation
+\cite{LeCam,Torgersen}. We give the elementary one-sided inequality needed here
+with total variation normalized to have maximum one. Each bit has its own unknown
+truth, and the words range over the full binary cube.
+Our results concern finite experiments at these two fixed accuracies.
+Sample amplification asks for a larger sample that passes for a genuine one
+\cite{Amplification}. Here the number of positions stays fixed and each reading becomes
+more accurate. Exact leading coefficients of a deficiency are known for a different task,
+the reconstruction of shuffled histograms from a retained statistic \cite{Shuffle}.
+
+\begin{itemize}
+\item Section~\ref{sec:fiber} recovers the interval of joint laws consistent with all
+one-position deletions and treats a sharpness question with three positions.
+\item Section~\ref{sec:parity} compares the full even-to-odd mixtures at four, five and
+six positions. Section~\ref{sec:range} shows why evaluating the endpoints of an interval
+of completions can miss its full variation.
+\item Section~\ref{sec:onset} uses the set of optimal decisions at zero inspection
+to find the first excess at every fixed length. Sections~\ref{sec:five} and~\ref{sec:initial}
+give exact curves on the entire five-position interval and on initial intervals at six
+through nine.
+\end{itemize}
+
+The companion paper \cite{Partial} already contains several of these prices.
+Its Theorem~6 treats every exchangeable mask law at three positions and its
+Theorem~12 every such law at four and five. The prices in Theorem~\ref{thm:parity}
+at four and five positions and those in Theorem~\ref{thm:range} are instances of
+the latter. Its Sections 8--9 give the fixed-length onset and the five-position curve.
+Its Appendix~C prescribes only the inclusion probabilities of sites and pairs, at five
+positions and small rates, and gives the sharp range of prices.
+The derivations here are self-contained and use one method of matching rewards and mass
+transfers.
+This paper adds the criterion for unequal pairs in Theorem~\ref{thm:pair}, the
+reversal at six positions, the interior maximum at fixed triples and the explicit
+intervals of Section~\ref{sec:initial}.
+
+\section{Matching simulations and decisions}\label{sec:method}
+Use a uniform prior on words. A reward $R(x,y)\in[0,1]$ pays for reporting $y$
+at truth $x$. Write $V_P(R)$ for the best expected payment of any source decision.
+The truthful target score pays for reporting the target observation itself.
+For a kernel $K$, a shortage at $(x,y)$ means $Q^x(y)>(P^x K)(y)$.
+The reverse strict inequality is a surplus.
+
+\begin{lemma}[Matching criterion] % Lemma 2.1, PDF page 3
+\label{lem:match}
+For any such reward,
+\[
+ \Ex_Q R(X,Y)-V_P(R)\le D_n(\mu).
+\]
+Equality holds for a proposed simulator if its total variation is constant over truths,
+every action used on a positive-probability input is source-optimal conditionally on
+that input, and $R$ pays one on all shortages and zero on all surpluses.
+\end{lemma}
+\begin{proof}
+A simulator followed by truthful reporting is an allowed source decision.
+At each truth the target score minus its simulated counterpart is at most total
+variation. Equality requires exactly the stated payments on positive and negative
+differences, leaving zero differences free. Average over the prior and bound by
+the largest row. The remaining equalities follow from the other two conditions.
+\end{proof}
+
+\subsection{An exact reduction for the witnesses}
+For a permutation-invariant mask law let $f$ count flags and $e$ incorrect signs
+among the $n-f$ visible signs. Write
+\begin{equation}\label{eq:weight}
+ X_{fe}=2^{-f}\Prb_p(f,e),\quad Y_{fe}=2^{-f}\Prb_q(f,e),\qquad
+ P_f=X_{f0},\quad Q_f=Y_{f0},\quad S_f=P_f-Q_f .
+\end{equation}
+The factor $2^{-f}$ is the success probability of guessing the flags fairly.
+In particular $\sum_f P_f=p^n$ and $\sum_f Q_f=q^n$ by \eqref{eq:channel}.
+These are weighted masses. Restore $2^f$ when adding ordinary deficits.
+For our symmetric kernels, permutations and independent bit flips make probabilities
+uniform within each class at fixed truth and TV constant over truths.
+
+A transfer of $t$ units from $f$ to $g<f$ means using the fraction $t/P_f$
+of the \emph{original} rows with $f$ flags. Retain $g$ uniformly chosen flags,
+keep the signs and fill the released positions by independent fair bits.
+This adds $t$ to the weighted perfect mass at $g$. Use disjoint fractions,
+copy the rest and skip zero rows. A transfer to zero flags adds $\psi_f t$
+to the ordinary mass of full reports with one error, where
+\begin{equation}\label{eq:psi}
+ \psi_f=f+\frac{X_{f1}}{P_f}\quad(f<n),\qquad \psi_n=n .
+\end{equation}
+Use the quotient only on positive rows. One error can be native or occur in
+one of the new guesses. The kernel never tests which signs are correct.
+
+\begin{lemma}[All labelled actions] % Lemma 2.2, PDF page 3
+\label{lem:copy}
+Suppose a reward $R(f,e)$ is nonincreasing in $e$ at each $f$.
+For a given input flag count $f$ and output flag count $g$, it is optimal to copy
+as many available signs as possible. Let $K_{fg}(e,i)$ be the probability of $i$
+output errors given $e$ input errors when the positions are selected uniformly.
+If $g\le f$, this is the law of $e+\Bin(f-g,1/2)$. If $g>f$, it is
+\[
+ K_{fg}(e,i)=
+ \frac{\binom ei\binom{n-f-e}{n-g-i}}{\binom{n-f}{n-g}} .
+\]
+Copying the record is optimal exactly when for every $f,g$
+\begin{equation}\label{eq:copy}
+ \sum_e X_{fe}R(f,e)\ \ge\
+ \sum_{e,i} X_{fe} K_{fg}(e,i)R(g,i).
+\end{equation}
+\end{lemma}
+\begin{proof}
+Given a record and a compatible mask, posterior correctness at each sign is
+independent with probability $p$ or $p^2/(p^2+(1-p)^2)=9/10$. A flagged bit
+is fair. Replacing a reversed sign by the observed sign or a guess by an available
+copied sign can only help, conditionally on every mask. Under the uniform prior,
+the observed sign values give no information about the mask beyond the flag set.
+After averaging, all choices of the same number of available signs are equivalent.
+The posterior error count at any such input is proportional to $X_{fe}$ as $e$ varies,
+by sign and permutation symmetry. The two transitions now follow by counting,
+and the omitted normalizing factor is the same for every $g$.
+\end{proof}
+
+A zero input row gives a zero inequality. When copying is optimal, an exact match
+requires equality in \eqref{eq:copy} on every transfer. This argument restricts the
+checks of a proposed reward. It does not constrain the simulator in \eqref{eq:cost}.
+
+\section{One missing interaction}\label{sec:fiber}
+Suppose the inspection law is given after deletion of any one position.
+For each proper $A\subset[n]$ the data determine $m_A=\Prb(A\subseteq I)$,
+with $m_\nil=1$. The corresponding flag probabilities also determine these moments
+at known accuracy $w$, by dividing the probability of flags throughout $A$
+by $[2w(1-w)]^{|A|}$.
+In the language of contingency tables, all $(n-1)$-way margins of a binary $n$-way table
+are fixed. Dobra and Fienberg note that one cell then determines every other and that
+nonnegativity gives sharp bounds \cite[Section~4]{DobraFienberg}. We record the resulting
+interval in terms of the full-set probability.
+
+\begin{proposition}[All completions] % Proposition 3.1, PDF page 4
+\label{prop:fiber}
+Suppose each supplied table is nonnegative and normalized and the tables agree on
+every overlap. Put
+\[
+ b_J=\sum_{J\subseteq A\subsetneq[n]}(-1)^{|A|-|J|}m_A,\qquad
+ \epsilon_J=(-1)^{n-|J|}.
+\]
+With $d=\Prb(I=[n])$, all completions are exactly
+\begin{equation}\label{eq:fiber}
+ \mu_d(J)=b_J+\epsilon_J d,\qquad
+ \max_{\epsilon_J=1}(-b_J)\le d\le\min_{\epsilon_J=-1} b_J .
+\end{equation}
+In particular, the interval can be empty or a single point.
+\end{proposition}
+\begin{proof}
+Inclusion--exclusion for the event $I=J$ gives the formula with the full-set moment
+separated. Nonnegativity gives the interval. Conversely the inverse sum over $J\supseteq A$
+recovers all the moments, including normalization, and the proper moments determine every
+supplied table. Changing $d$ adds opposite masses at the ends of each cube edge.
+\end{proof}
+
+No permutation symmetry is needed here. If equal marginal rates are required, also
+check equality of the singleton moments. On each triple, equality of the inspection laws
+implies equality of the corresponding observation laws at both accuracies and each truth
+by \eqref{eq:channel}.
+
+\subsection{When the pairs determine sharpness at three positions}
+Assume $n=3$ and a common inspection rate $r$. Let $u_{ij}$ be the pair inclusions,
+$B=u_{12}+u_{13}+u_{23}$, $m=\min u_{ij}$, and $B_*=B-m$.
+For $\{i,j,k\}=[3]$ the masses of the empty mask, singleton $i$, pair $jk$ and
+full mask are respectively
+\[
+ a=1-3r+B-d,\qquad b_i=r-u_{ij}-u_{ik}+d,\qquad c_i=u_{jk}-d,\qquad d .
+\]
+In this subsection $b_i$ denotes an atom, not the intercept in \eqref{eq:fiber}.
+Thus the feasible interval is $[d_-,d_+]$ with
+\[
+ d_-=\max(0,B_*-r),\qquad d_+=\min(m,1-3r+B).
+\]
+Completing flags by fair guesses yields the whole-word difference
+$\Delta=q^3-p^3=469/4096$. Copying all signs maximizes the chance of a correct
+whole word. The issue is whether its reward difference attains the simulation cost.
+
+\begin{theorem}[Pair criterion] % Theorem 3.2, PDF page 5
+\label{thm:pair}
+For feasible data put
+\[
+ d_c=\frac{126000B-246528r}{51273},\qquad
+ z=\frac{(3/4)(r-B_*/4+d/16)}{1-3r/4+B/16-d/64}.
+\]
+The price satisfies
+\begin{equation}\label{eq:pairprice}
+ D_3(\mu_d)=\Delta+\frac{3+z}{6-z}\,
+          \frac{\pos{126000B-246528r-51273d}}{2^{24}} .
+\end{equation}
+Consequently the pairs force sharpness if $d_c\le d_-$ and force strictness if
+$d_c>d_+$. They allow both answers exactly when $d_-<d_c\le d_+$.
+In this last case sharpness holds on $[d_c,d_+]$, including its left endpoint.
+\end{theorem}
+
+\begin{example}[An asymmetric family] % Example 3.3, PDF page 5
+\label{ex:pairs}
+Use $r=2/3$ and $(u_{12},u_{13},u_{23})=(4,4,5)/9$.
+The interval is $[1/3,4/9]$. For $0\le t\le1$, set $d=(3+t)/9$.
+In the order $\nil,1,2,3,12,13,23,123$, the masses are
+\[
+ \tfrac19(1-t,\,1+t,\,t,\,t,\,1-t,\,1-t,\,2-t,\,3+t).
+\]
+Here $z=(189+3t)/(337-t)$ and
+\[
+ D_3(\mu_d)-\Delta=
+ \frac{400\pos{557-5697t}}{2^{24}(611-3t)} .
+\]
+The excess falls from $13925/640679936$ to zero at $t=557/5697$, while every pair
+law stays fixed.
+\end{example}
+
+\subsection{Proof of Theorem~\ref{thm:pair}}
+With the exact flag set $F$ as subscript, use $P_F$ for the source probability of
+that set with all signs correct, multiplied by $C2^{-|F|}$ for $C=2^{24}$.
+Write $E_{F,i}$ for the same cell with just sign $i$ wrong, and $Q_F,T_{F,i}$
+for the analogous target cells. A mask $I\supseteq F$ contributes
+$Cw^{3+|I|-|F|}(1-w)^{|F|}$ to the perfect cell before multiplying by its
+probability. An error at $i$ adds a multiplicative factor
+$((1-w)/w)^{1+\ind_{i\in I}}$.
+
+\topic{The decision}
+Write $M=P_\nil$, choose $i$ maximizing $E_{\nil,i}$, and put $N=M+E_{\nil,i}$,
+$g=M/N$. Under the law tilted by $p^{|I|}$, the inclusion probability of $h$ is
+\[
+ z_h=\frac{p(r-(u_{hj}+u_{hk})/4+d/16)}{\Ex[p^{|I|}]},\qquad
+ \Ex[p^{|I|}]=1-3r/4+B/16-d/64,
+\]
+where $j,k$ are the other positions. Expand
+$p^{|I|}=\prod_h(1-\ind_{h\in I}/4)$ to see these identities. Hence
+$E_{\nil,h}/M=(1-z_h)/3+z_h/9$ and $z=z_i=\min_h z_h\in[0,1]$.
+It follows that $g\ge3/4$ and $2g-1=(3+z)/(6-z)$.
+
+Put $b=\sum_h b_h$ and $c=\sum_h c_h$. Summing over masks gives
+\begin{align*}
+ L&=C\Delta+M-Q_\nil=\sum_{F\ne\nil}(Q_F-P_F)\\
+  &=-82176b-38352c+80199d=126000B-246528r-51273d .
+\end{align*}
+Pay $2^{-|F|}$ on perfection and zero otherwise. If $L>0$ multiply all
+nonempty-flag payments by $2g$. The payments stay in $[0,1]$. On an input with
+flags, copying maximizes completed whole-word success and earns the largest multiplier.
+On a full input the best pair omits $i$ and has perfect probability $N/M$ times
+the full success probability. Its reward is at most $g$, with equality if $L>0$.
+Dropping more signs cannot help since each retained sign has conditional correctness
+at least $p>1/2$ even when the mask is given. This proves the lower bound
+$\Delta+(2g-1)\pos{L}/C$.
+
+\topic{Matching all perfect cells with flags}
+For singleton flag $h$, direct counting gives demand
+\[
+ \sigma_h=Q_{\{h\}}-P_{\{h\}}=-82176b_h+43824(c-c_h)+118551d\ge L .
+\]
+Supplies $W_F=P_F-Q_F$ are $126000c_h+74727d$ for the pair complementary
+to $h$, and $51273d$ for the triple. If $L>0$, erase sign $i$ on a fraction
+$2L/N$ of full inputs. This supplies $L$ to singleton $i$. The fraction is
+less than $1/16$ since $L\le80199$ and $M\ge Cp^6$.
+
+Send each multi-flag supply to remaining positive singleton demands in its set,
+as needed. To send $t$ to $G\subset F$ use fraction $t/P_F$ of the original
+inputs with flags $F$ and fill $F\setminus G$ fairly. Send all surplus, including
+any surplus at singletons, to full reports. The following three inequalities ensure
+that the assignment exists.
+\begin{itemize}
+\item One demand fits because $\sum_{F\ni h}(P_F-Q_F)=82176r\ge0$.
+\item Any two positive demands can use all the multi-flag supplies. Their sum fits
+since the omitted $\sigma_h$ is at least $L$ and $\sum_h\sigma_h=L+\sum W_F$.
+\item All three demands, when positive, fit by total balance after the erasure.
+\end{itemize}
+For sufficiency take a feasible partial assignment of maximum total flow.
+Starting at an unsatisfied demand, follow edges to eligible suppliers and then
+positive flows back to other demands. An unused supply would give an augmenting
+path. Otherwise all reachable suppliers are exhausted within the reachable demands,
+contradicting the relevant subset inequality.
+
+\topic{Covering the errors}
+With $f=1,2$ flags the ratio for an erroneous cell is at most
+$(13/12)^{5-f}(3/4)^{f+1}<\min(1,(13/12)^3(3/4)^f)$.
+This follows by counting successes and failures in each mask contribution.
+On each positive row the fraction retained is $\min(1,Q_F/P_F)$,
+at least the right-hand side by counting the success factors at perfection.
+For two or more full errors the ratio is at most $(13/12)^4(3/4)^2<4/5$.
+For one full error at $h$ the source margin is
+\[
+ E_{\nil,h}-T_{\nil,h}
+ =282624a+82176b+118272b_h+126000(c-c_h)-43824c_h+74727d .
+\]
+Equal rates imply $c_h-c_j=b_h-b_j$, so $c_h\le b_h+c-c_h$.
+The margin is at least $74727d\ge\pos{L}/2$. The loss due to erasure
+is at most this much since $E_{\nil,h}/N\le1-g\le1/4$.
+
+Only full perfection is short. It gains $-L$ if $L\le0$ and loses
+$2gL$ otherwise. Thus its deficit is $C\Delta+(2g-1)\pos{L}$ in the scaled
+units. Sign flips give the same TV at every truth. This matches the lower
+bound and establishes \eqref{eq:pairprice}. The sign of $L$ gives the
+classification.\hfill$\square$
+
+\section{A reversal between five and six positions}\label{sec:parity}
+Write $\EE_n,\OO_n$ for the uniform laws on the even and odd subsets of $[n]$,
+respectively, and set
+\[
+ \mu_s=(1-s)\EE_n+s\OO_n,\qquad D_n^{\rm par}(s)=D_n(\mu_s).
+\]
+Every pattern on $n-1$ positions has one completion of each parity. All proper
+marginals are uniform, including at the endpoints. Conversely, with uniform
+one-position deletions the probabilities at the ends of every cube edge sum to
+$2^{1-n}$. Along two edges the mass is unchanged. This recovers precisely
+the displayed family, in agreement with Proposition~\ref{prop:fiber}.
+Bogdanov, Ishai, Viola and Williamson use the even and odd laws as an example of
+distributions that agree on every $n-1$ coordinates, in work motivated by secret sharing
+\cite[Section~1]{Indistinguishability}.
+
+\begin{theorem}[Parity comparison] % Theorem 4.1, PDF page 7
+\label{thm:parity}
+For the same reading accuracies and the same uniform proper marginals at a given
+length, the odd-minus-even costs are
+\begin{equation}\label{eq:gaps}
+\begin{array}{c|r}
+ n&D_n^{\rm par}(1)-D_n^{\rm par}(0)\\\hline
+4&6514659/300647710720\\
+5&5399251916875485/5551717568180664664064\\
+6&-160127327195187/7358881791123390464
+\end{array}
+\end{equation}
+The four-position curve is strictly increasing. The five-position curve is strictly
+concave, has its unique maximum in $(0.658782014,0.658782015)$ and exceeds both
+endpoints at $s=1/2$. The six-position curve is strictly decreasing and strictly concave.
+\end{theorem}
+The parity mixtures are exchangeable, so \cite[Theorem 12]{Partial} also gives the
+prices at four and five positions. It does not cover six.
+
+\begin{figure}[htb]
+\centering
+\includegraphics[width=\linewidth]{figures/parity.pdf}
+\caption{Cost relative to even masks, in millionths of total variation. Each panel
+has its own vertical scale. At the midpoint the inspection bits are independent
+with rate $1/2$.}
+\label{fig:parity}
+\end{figure}
+
+\subsection{The affine tables}
+For $j=n-f$ and $\tau_f=(-1)^f(1-2s)$ put
+$c_w=w(1-w)/2$, $a_w=(1+w)/(1-w)$ and $b_w=(2-w)/w$.
+The weighted masses of \eqref{eq:weight} are
+\begin{equation}\label{eq:affine}
+ X_{fe}(w)=\binom nf\binom je c_w^n
+ \left(a_w^{j-e} b_w^e+\tau_f\right),\qquad
+ X=X(p),\quad Y=X(q).
+\end{equation}
+Indeed $\mu_s(I)=2^{-n}(1+(1-2s)(-1)^{|I|})$.
+In the order correct, wrong, flag, the uninspected and inspected weighted vectors
+are $(w,1-w,0)$ and $(w^2,(1-w)^2,w(1-w))$. Their sum and difference are
+$2c_w(a_w,b_w,1)$ and $2c_w(1,1,-1)$. Expand the two products.
+The table is affine, but the ratios used to keep a reward sharp need not be.
+Write $H=Y_{01}-X_{01}$ for the full one-error shortage.
+
+\subsection{Four positions}
+The increasing curve in Theorem~\ref{thm:parity} has the formula
+\begin{equation}\label{eq:parity4}
+ D_4^{\rm par}(s)=\frac{7855450073+3368482791s}{2^{33}(7+3s)},\qquad
+ (D_4^{\rm par})'(s)=\frac{6514659}{2^{32}(7+3s)^2}.
+\end{equation}
+Put $\gamma=1/\psi_3=3(s+3)/(4(3s+7))\in[3/10,9/28]$.
+Pay one on a perfect full report and $\gamma$ for a single full error.
+With $f=1,2,3,4$ flags pay respectively $1,1/2,1/4,(1+4\gamma)/16$ on
+perfection. All omitted payments are zero.
+
+To check the source decision, normalize its score by the posterior probability
+of whole-word success under fair completion. The full extension of an input
+with $f$ flags then scores $1+\gamma\psi_f$. Every extension retaining one,
+two or three flags scores 2. For $f=4$ the full extension ties the original
+all-flag report and beats 2. For $f=3$ it ties 2, and for $f=1,2$ it loses to 2
+since the native one-error odds per sign are at most $1/3$.
+Among reports with one through three signs, adding an available copied sign
+multiplies the payment by two and retains at least $p$ of the success probability.
+Even one available sign earns at least $p/4>1/7$, the maximum all-flag payment.
+On a full input the best partial action drops one sign. Its normalized score is
+$1+X_{01}/(4P_0)$ by symmetry, at most $1+\gamma X_{01}/P_0$.
+This proves optimality against all actions by Lemma~\ref{lem:copy}.
+
+The entries below are in units of $2^{-35}$ and interpolate linearly by
+\eqref{eq:affine}.
+\begin{center}
+\begin{tabular}{@{}lrr@{\hspace{2em}}lrr@{}}
+\toprule
+ &Even&Odd&&Even&Odd\\\midrule
+$S_4$&2994975&0&$S_0$&$-3726075425$&$-3729070400$\\
+$S_3$&23601348&35581248&$H$&33141252&45121152\\
+$S_2$&140787450&122817600&$P_3$&63700992&84934656\\
+$S_1$&$-543861948$&$-531882048$&$X_{31}$&7077888&28311552\\
+\bottomrule
+\end{tabular}
+\end{center}
+Set $t=\gamma(H-4S_4)$. The table gives $S_4\ge0$, $0<t\le(9/28)H<S_3$
+and $S_2>0$. Make the transfers
+\[
+ 4\longrightarrow0\ (S_4),\qquad 3\longrightarrow0\ (t),\qquad
+ 3\longrightarrow1\ (S_3-t),\qquad 2\longrightarrow1\ (S_2).
+\]
+Each ties copying. Perfect cells match at $f=2,3,4$ and full one-error mass
+increases by $4S_4+\psi_3 t=H$.
+
+At $f=2,3$ a cell with errors has target-to-source ratio at most
+$(13/12)^{7-f}(3/4)^{f+1}$, below the fraction retained,
+$Q_f/P_f\ge(13/12)^4(3/4)^f$. This follows from at least $f+1$ failure
+factors among at most eight factors in each erroneous contribution, and at
+least four success factors with $f$ failures in each perfect contribution.
+Native one-flag errors and full reports with at least two errors have ratio
+at most $(13/12)^6(3/4)^2<1$. The two shortages, both positive by the table,
+are $-S_0-S_4-t$ and $2(-S_1-S_3-S_2+t)$. These are ordinary masses.
+Their sum gives \eqref{eq:parity4} by Lemma~\ref{lem:match}.
+
+\subsection{Five positions}
+Here the one-flag row sets the price of a full error.
+Pay one for full perfection, $\gamma=1/\psi_1$ for a single full error, and
+$2^{-f}(1+\gamma\psi_f)$ on perfection with $f\ge1$ flags.
+All other payments vanish. In particular one flag and no errors earns one.
+Send $S_f$ from every $f\ge2$ to full reports and send
+\begin{equation}\label{eq:fivepar}
+ t=\frac{H-\sum_{f=2}^5\psi_f S_f}{\psi_1}
+\end{equation}
+from one flag to full reports. These transfers tie copying because their normalized
+scores both equal $1+\gamma\psi_f$. They match full one-error mass. The only
+shortages are perfect full and perfect one-flag reports, so
+\begin{equation}\label{eq:fivemass}
+ D_5^{\rm par}(s)=-S_0-\sum_{f=2}^5 S_f-t+2(t-S_1).
+\end{equation}
+
+\subsection{Six positions}
+Now full reports earn one with up to one mistake. With one flag, complete it
+fairly and apply the same test, giving payments $(1,1/2)$ for zero and one
+errors. With two flags pay one on perfection alone. With $f\ge3$ flags pay
+$2^{-f}(1+\psi_f)$ on perfection alone. Keep the two-flag inputs, send $S_f$
+from every $f\ge3$ to full reports and send $t=P_1(1-Y_{11}/X_{11})$ from
+one flag to full. This time the one-flag single-error cell matches and the
+full one-error shortage persists. Perfect two-flag reports are also short.
+The four deficits give
+\begin{align}
+ D_6^{\rm par}(s)
+ &= -S_0-\sum_{f=3}^6 S_f-t+2(t-S_1)-4S_2 \notag\\
+ &\hspace{1.8em}{}+H-\psi_1 t-\sum_{f=3}^6\psi_f S_f .\label{eq:sixmass}
+\end{align}
+
+\topic{Completing the checks at five and six}
+Appendix~\ref{app:sign} specifies an exact polynomial test for the following
+inequalities, including the endpoints. The payments are bounded and decreasing
+in errors. All the comparisons \eqref{eq:copy} hold, with equality for the transfers.
+The indicated amounts lie between zero and their respective $P_f$.
+At $f\ge1$ subtract the outgoing amount $t_f$ from $P_f$.
+For $e\ge1$ the retained mass $(1-t_f/P_f)X_{fe}$ is at least $Y_{fe}$,
+with equality at the paid one-flag single error at six. Native full errors
+of order at least two already cover their targets. All the stated shortages
+are nonnegative, and all other surpluses earn zero. An absent all-flag row
+requires no division. Thus Lemma~\ref{lem:match} applies throughout the interval.
+Substituting the endpoints yields the last two lines of \eqref{eq:gaps}.
+For reproducibility the absolute costs are
+\begin{center}
+\smalltab
+\begin{tabular}{@{}crr@{}}
+\toprule
+$n$ & Even & Odd\\\midrule
+4 & $7855450073/60129542144$ & $175373951/1342177280$\\
+5 & $761316759891643/5188870249381888$ & $43150898846705657/294099569220780032$\\
+6 & $27731883637036505/171136785840078848$ & $980518806797183/6051711999279104$\\
+\bottomrule
+\end{tabular}
+\end{center}
+The same test applied to the second derivatives gives strict concavity at
+five and six. At five the derivative has opposite signs at the stated bracket
+and $D_5^{\rm par}(1/2)>D_5^{\rm par}(1)$. At six even the derivative at
+zero is negative. This finishes the proof of Theorem~\ref{thm:parity}.
+
+\subsection{Why the ordering reverses}
+Let $\delta Z=Z(1)-Z(0)$ denote odd minus even and $\Delta_n=q^n-p^n$.
+Define
+\[
+ H_n^0=nq^{n-1}(1-q)-np^{n-1}(1-p),\qquad
+ F_f=Q_f\frac{X_{f1}}{P_f}-Y_{f1}\quad(1\le f<n).
+\]
+Suppose a full report can earn credit for one mistake. On an $f$-flag input,
+fair completion contributes $fP_f+X_{f1}$ to the source one-error mass.
+Moving the one-error payment to perfection while preserving this source score
+changes the target score by $F_f$ per unit of credit.
+
+Put $j=n-f$, $a_p=7$ and $a_q=29/3$. Equation~\eqref{eq:affine} gives
+\[
+ \frac{X_{f1}}{P_f}
+ = j\left(1-\frac{16}{21}\frac{7^j}{7^j+\tau_f}\right).
+\]
+The only varying part of $F_f$ is
+$-\binom nf c_q^n j\frac{16}{21}\frac{7^j((29/3)^j-7^j)}{7^j+\tau_f}$.
+Consequently
+\begin{equation}\label{eq:correction}
+ \delta F_f=(-1)^{f+1}B_f,\qquad
+ B_f=2\binom nf c_q^n j\,\frac{16}{21}
+       \frac{7^j((29/3)^j-7^j)}{7^{2j}-1}>0 .
+\end{equation}
+At five the reward gives $D_5^{\rm par}=\Delta_5+N/\psi_1$ where
+$N=H_5^0+\sum_{f=1}^4F_f$. Its increase is equivalent to
+$\sum_{f=1}^4(-1)^{f+1}B_f>(N(0)/\psi_1(0))\,\delta\psi_1$.
+At six a separate two-flag term reverses the direction.
+
+\begin{proposition}[A sufficient test for a parity effect] % Proposition 4.2, PDF page 11
+\label{prop:sensitivity}
+For any $n\ge4$ use the form of the six-position reward and transfers above,
+replacing six by $n$ in their tables and index ranges. At even parity require
+a bounded reward satisfying \eqref{eq:copy}. At odd parity require feasible
+transfers, with the reward paying one on every shortage and zero on every
+surplus. Then
+\begin{equation}\label{eq:dominance}
+ 2\binom n2(n-3)(c_p^n-c_q^n)>
+ \sum_{\substack{3\le f<n\\ f\ {\rm odd}}}B_f
+ \quad\Longrightarrow\quad D_n^{\rm par}(1)<D_n^{\rm par}(0).
+\end{equation}
+\end{proposition}
+\begin{proof}
+At either endpoint, subtracting the score of copying from the truthful target
+score gives
+\[
+ \Delta_n+H_n^0+A+\sum_{f=3}^{n-1}F_f,\qquad
+ A=Q_2-Y_{21}-P_2+X_{21}.
+\]
+Here $A$ is the change at two flags from fair completion payments
+$(3/4,1/4)$ to $(1,0)$. The all-flag row has no native errors.
+At even parity the expression is a lower bound by the decision criterion.
+At odd parity it equals the simulator's TV, hence is an upper bound,
+because the transfers preserve the score of copying and the payments saturate
+the signed residuals. Substitution gives $-\delta A=2\binom n2(n-3)(c_p^n-c_q^n)$.
+Bounding the positive corrections by \eqref{eq:correction} proves the result.
+\end{proof}
+At six the loss on the left of \eqref{eq:dominance} exceeds $43/10^6$ and
+the positive corrections total less than $30/10^6$. The test needs only the
+specified bound on each side and makes no assumption about larger lengths.
+
+\FloatBarrier
+\section{Sharp bounds from four prescribed triples}\label{sec:range}
+At four positions the sign in \eqref{eq:fiber} is $(-1)^{|J|}$, in the notation
+of Proposition~\ref{prop:fiber}. The increasing curve for uniform triples in
+\eqref{eq:parity4} might suggest checking only the two endpoints for other data.
+Even with equal inspection rates this can give a degenerate estimate for a
+nondegenerate range.
+
+\begin{theorem}[Two equal minima] % Theorem 5.1, PDF page 11
+\label{thm:range}
+Put $\alpha=51072/1496543$. Give each triple pattern of weight zero or one
+probability $(2-\alpha)/8$ and each other pattern probability $\alpha/8$.
+Let $U$ inspect one uniformly chosen site. Every completion is of the form
+\begin{equation}\label{eq:singleton}
+ \nu_s=(1-\alpha)U+\alpha((1-s)\EE_4+s\OO_4),\qquad 0\le s\le1.
+\end{equation}
+Set $m_0=384238550497/3138478145536$ and $C=717937857/12553912582144$.
+Then
+\begin{equation}\label{eq:gain4}
+ D_4(\nu_s)=m_0+C\,\frac{s(1-s)}{(s+3)(47-3s)}.
+\end{equation}
+The sharp range is $[m_0,m_0+C/(320+8\sqrt{1551})]$.
+Both endpoints of the parameter interval minimize the price.
+The unique maximum is at $s_*=\sqrt{141}/(\sqrt{141}+\sqrt{176})$.
+\end{theorem}
+The laws $\nu_s$ are exchangeable, so the prices \eqref{eq:gain4} are also instances of
+\cite[Theorem 12]{Partial}.
+
+\begin{figure}[htb]
+\centering
+\includegraphics[width=\linewidth]{figures/marginals.pdf}
+\caption{The remaining freedom after all one-position deletions are prescribed.
+Left, the excess in Example~\ref{ex:pairs} vanishes at $t=557/5697$.
+Right, the increase above the common endpoint price in Theorem~\ref{thm:range}.
+The left panel uses millionths of total variation and the right uses billionths.}
+\label{fig:marginals}
+\end{figure}
+
+\begin{proof}
+Each triple sees the four possible singleton projections with equal probability
+under $U$, and the two parity laws have uniform triples. Thus every law in
+\eqref{eq:singleton} gives the required data. All rates are $(1+\alpha)/4$.
+The full inclusion $d=\alpha(1-s)/8$ cannot be negative. It cannot exceed
+$\alpha/8$ because the size-three masks have mass zero at $s=0$.
+Proposition~\ref{prop:fiber} now proves exhaustion even among nonsymmetric laws.
+
+The weighted tables for $\nu_s$ mix \eqref{eq:affine} with the singleton
+contribution, the coefficient of $z^fy^e$ in
+\[
+ (w^2+(1-w)^2 y+w(1-w)z)(w+(1-w)y)^3 .
+\]
+Pay $(1,\gamma)$ for zero and one error on full
+reports, with $\gamma=1/\psi_2$. For $f\ge1$ pay
+$2^{-f}\max(2,1+\gamma\psi_f)$ on perfection only. Other payments vanish.
+Send $S_4,S_3$ to full reports and send
+\[
+ t=\gamma\big(H-4S_4-\psi_3 S_3\big)
+\]
+from two flags to full and $S_2-t$ from two flags to one.
+As before, each transfer ties copying, and full one-error mass matches.
+The test of Appendix~\ref{app:sign} verifies \eqref{eq:copy}, the capacities
+and coverage of errors throughout $[0,1]$. Only the full and one-flag perfect
+cells remain short. Lemma~\ref{lem:match} gives
+\[
+ D_4(\nu_s)=-S_0-S_4-S_3-t+2(-S_1-S_2+t).
+\]
+Substitution gives \eqref{eq:gain4}. The value of $\alpha$ equates the endpoint
+prices. For a rational witness to strictness,
+$D_4(\nu_{1/2})=1536955329049/12553912582144>m_0$.
+For $0<s<1$ the reciprocal of the varying fraction is
+$141/s+176/(1-s)+3$. Its minimum is
+$(\sqrt{141}+\sqrt{176})^2+3=320+8\sqrt{1551}$ at $s_*$.
+\end{proof}
+
+\subsection{Other triple data}
+For each truth the derivative of a labelled record probability with $f$ flags
+in the direction of increasing $d$ in \eqref{eq:fiber} is
+$(-1)^{4-f}2^f[w(1-w)]^4$. Indeed it is the product of the four
+inspected-minus-uninspected differences in \eqref{eq:channel}.
+There are $\binom4f2^{4-f}$ such records. Comparing the same kernel at two
+parameter values, using TV contraction and interchanging the values, gives
+\begin{equation}\label{eq:mesh}
+ |D_4(\mu_d)-D_4(\mu_{d'})|
+ \le128\big([p(1-p)]^4+[q(1-q)]^4\big)|d-d'| .
+\end{equation}
+A finite mesh therefore bounds both extrema to within this constant times its
+covering radius, plus any certified error at the mesh points.
+
+For rational data there is also a finite exact procedure. Express TV using
+upper bounds for each positive residual and minimize the maximum of their row
+sums. The constraints on the kernel are row sums and nonnegativity.
+Each linear programming basis has entries rational in $d$ wherever its
+determinant is nonzero. Partition the interval at determinant roots,
+feasibility boundaries and value crossings, discarding identically zero
+polynomials. On each open piece the optimal value is a rational function.
+Its stationary points and the piece endpoints suffice, using continuity
+from \eqref{eq:mesh} at singularities. This describes an exact method without
+an efficiency claim.
+
+\FloatBarrier
+\section{The onset of independent disclosure}\label{sec:onset}
+Now inspect the positions independently with a common probability $r$.
+Write $\DD_n(r)$ for the cost. When $r=0$, the likelihood ratio for a record
+with $e$ errors at a fixed truth is
+\begin{equation}\label{eq:lambda}
+ \Lambda_n(e)=(13/12)^{n-e}(3/4)^e,\qquad
+ k_n=\max\{e:\Lambda_n(e)>1\}
+     =\left\lfloor n\frac{\log(13/12)}{\log(13/9)}\right\rfloor .
+\end{equation}
+There are no likelihood ties. For $e<n$ the factor 13 cannot cancel, and
+at $e=n$ the ratio is less than one. Put $k=k_n$.
+Copying and the decision accepting up to $k$ mistakes give the baseline
+\begin{equation}\label{eq:base}
+ D_0=\DD_n(0)=
+ \Prb\{\Bin(n,1-q)\le k\}-\Prb\{\Bin(n,1-p)\le k\}.
+\end{equation}
+Here $D_0$ always means zero disclosure at the stated length.
+
+\subsection{The optimal face at zero}
+At baseline the identity simulator is optimal. A bounded record reward with
+a matching gap must saturate the strict TV signs on every full record at
+each truth. Its full payments must therefore be $\ind_{e\le k}$.
+For a decreasing count reward the remaining payments at $f\ge1$ can be
+chosen subject to the source inequalities
+\[
+ \Ex R\big(f,\Bin(n-f,1-p)\big)\le\Prb\{\Bin(n,1-p)\le k\}.
+\]
+These are necessary and sufficient by Lemma~\ref{lem:copy}, since the full
+records are the only inputs of positive probability. This part of the optimal
+face suffices to identify the first excess.
+
+At rate $r$ put $c_w'=w(1-w)$, $A_w=w-c_w'r$ and $B_w=1-w-c_w'r$.
+Write $u=B_p/A_p$, $v=B_q/A_q$ and $h=1/(1+u)$. The signs at the source
+have independent posterior correctness $h$ and $0<v<u$. The ordinary cell
+mass and its first possible coefficient are
+\begin{align}
+ Z_w(f,e)&=\binom nf(2c_w'r)^f\binom{n-f}{e}
+                    A_w^{n-f-e}B_w^e,\label{eq:ordinary}\\
+ L_w(f,e)&=\binom nf(2c_w')^f\binom{n-f}{e}
+                    w^{n-f-e}(1-w)^e.\label{eq:leading}
+\end{align}
+Thus $Z_w(f,e)=r^f L_w(f,e)+O(r^{f+1})$ at fixed $n$, and
+\begin{equation}\label{eq:shift}
+ \frac{L_q(f,e)}{L_p(f,e)}=\Lambda_{n+f}(e+f).
+\end{equation}
+For fixed $f$ and $r>0$, $Z_q/Z_p$ decreases strictly with $e$ since each
+additional error multiplies this ratio by $v/u$.
+
+Fair completion followed by the hidden test pays
+\begin{equation}\label{eq:hamming}
+ W_f(e)=2^{-f}\!\!\sum_{\substack{0\le i\le f\\i+e\le k}}\binom fi .
+\end{equation}
+Copying is optimal for this reward at every rate. Deleting a native sign only
+substitutes a fair guess for a better one. Moreover, completing all flags
+recovers the hidden experiment, so the reward gap remains $D_0$.
+On one-flag reports $W_1(k)=1/2$. With the remaining payments fixed,
+this can be raised to $p$ at baseline, since the last bit of a full source
+record is correct with probability $p$. At rate $r$ the analogous cap from
+a full input is $h$. At this cap, erasing one sign ties reporting all signs.
+
+\begin{theorem}[Next-length criterion] % Theorem 6.1, PDF page 14
+\label{thm:onset}
+At the specified accuracies and for each fixed $n\ge1$, as $r\downarrow0$,
+\[
+ \DD_n(r)-D_0=
+ \begin{cases}
+ (p-\tfrac12)\big(L_q(1,k)-L_p(1,k)\big)r+O(r^2),
+       & k_{n+1}=k+1,\\
+ L_q(2,k-1)r^2/13+O(r^3),& k_{n+1}=k\ge1,\\
+ 0\ \text{on an initial interval},& k_{n+1}=k=0 .
+ \end{cases}
+\]
+The first two coefficients are positive in their respective cases.
+Whenever $k\ge1$, $\DD_n(r)>D_0$ at every $0<r\le1$.
+\end{theorem}
+
+\begin{proof}
+\emph{The next radius grows.}
+By \eqref{eq:shift} this is exactly the case $L_q(1,k)>L_p(1,k)$.
+Raise $W_1(k)$ to $h$. A full input ties erasing one sign, and a one-flag
+input still prefers copying since guessing its flag would pay $1/2$ at the
+boundary. Other output flag counts have unchanged payments.
+Inputs with at least two flags have total source mass $O(r^2)$ and can
+raise the best source score above copying by at most that amount.
+The truthful target-minus-source gain is
+$(h-1/2)(Z_q(1,k)-Z_p(1,k))$, proving the first-order lower bound.
+
+For the upper bound, erase a uniformly chosen sign on the fraction
+\[
+ \frac{Z_q(1,k)-Z_p(1,k)}
+ {\Prb_p(f=0)\,\Prb\{\Bin(n-1,1-h)=k\}}
+\]
+of full inputs and otherwise copy. The numerator is positive of order $r$
+and the denominator has a positive limit. The erased records have the
+native one-flag error law. At one flag the $e=k$ mass now matches, the
+shortages lie at $e<k$, and the surpluses at $e>k$, by the decreasing
+likelihood ratio within that row. The full signs of the residuals persist by
+continuity from zero. All these cells saturate the reward inequality and the
+remaining cells have total mass $O(r^2)$. Erasure ties copying, so the
+simulated TV has the same linear coefficient.
+
+\smallskip
+\emph{The next radius stays fixed at zero.}
+For every $f>0$,
+\[
+ L_q(f,0)/L_p(f,0)=(13/12)^n(3/4)^f<1.
+\]
+The inequality at $f=1$ uses $k_{n+1}=0$.
+At small positive rates retain the fraction $Z_q(f,0)/Z_p(f,0)$ of each
+flagged row and complete the rest fairly. Perfect flagged masses match,
+errors are covered and the strict full signs persist. All completions tie copying
+under $W$, which is therefore sharp.
+
+\smallskip
+\emph{Two flags when the radius is positive.}
+Since $(13/12)^3(3/4)<1$ we have $k<n/4$. Put
+\[
+ \rho=\frac{n-1-k}{k}u,\qquad \eta=\tfrac14\min(1,\rho).
+\]
+Replace the two entries $(W_2(k-1),W_2(k))=(3/4,1/4)$ by
+\begin{equation}\label{eq:twoshift}
+ \big(3/4+\eta,\ 1/4-\eta/\rho\big).
+\end{equation}
+This modification stays within the payment bounds. For any two-flag action
+the ratio of the source probabilities of $k$ and $k-1$ errors is at least
+$\rho$. Indeed each reported sign has posterior error odds at least $u$,
+including reversed signs and fair guesses. For a deterministic action,
+conditional on its input, sum over all $(k-1)$-subsets of errors and add one
+more error. There are $n-1-k$ available signs and each $k$-subset is counted
+$k$ times. Every native sign has odds exactly $u$, so equality holds on
+copied two-flag records. The correction leaves the best source score fixed.
+
+At the target the corresponding ratio on native two-flag reports is $\rho v/u$.
+The gain is
+\begin{equation}\label{eq:gain2}
+ \eta(1-v/u)Z_q(2,k-1)>0\qquad (0<r\le1).
+\end{equation}
+This argument works regardless of the next radius. At zero, $\rho(0)\ge1$
+because $n\ge4k+1$, while $v(0)/u(0)=9/13$. The quadratic coefficient
+of \eqref{eq:gain2} is therefore $L_q(2,k-1)/13$.
+
+When $k_{n+1}=k\ge1$, retain the fraction $Z_q(f,k)/Z_p(f,k)$ at $f=1,2$
+and complete the rest. Copy the other inputs. The limiting fractions are
+$\Lambda_{n+1}(k+1)<1$ and $(3/4)\Lambda_{n+1}(k+1)$, respectively.
+In each of these two rows, $e=k$ matches and the deficits lie below $k$.
+Only the two-flag deficit at $k-1$ might earn less than one. Its payment
+differs from one by $O(r)$ on $O(r^2)$ mass, also when $\rho(0)=1$.
+All moves tie copying. Full residuals retain their strict signs, and the
+remaining flagged rows cost $O(r^3)$. This matches the quadratic lower bound.
+\end{proof}
+
+\begin{corollary}[First failure with a nonzero term] % Corollary 6.2, PDF page 15
+\label{cor:nine}
+At lengths one through three the price is initially flat. At four it starts
+linearly and at five through eight it starts quadratically. Nine is the first
+length with a nonzero excess whose leading power differs from $k_n+1$.
+In fact $k_9=1$, $k_{10}=2$ and
+\[
+ \DD_9(r)-\frac{1498763429}{8589934592}
+   =\frac{4156824177}{274877906944}r+O(r^2).
+\]
+\end{corollary}
+\begin{proof}
+Compare $13^{n-e}3^e$ with $12^{n-e}4^e$ in \eqref{eq:lambda} for
+$n=1,\ldots,10$ and substitute in Theorem~\ref{thm:onset}.
+\end{proof}
+
+\section{How five positions leave the initial regime}\label{sec:five}
+At five the baseline accepts one mistake. To recover the five regimes of
+\cite[Section 9]{Partial}, put $(A,B)=(A_p,B_p)$ and $(a,b)=(A_q,B_q)$.
+In the notation of \eqref{eq:weight},
+\[
+ P_f=\binom5f A^{5-f}(c_p'r)^f,\quad
+ Q_f=\binom5f a^{5-f}(c_q'r)^f .
+\]
+Here $\psi_f=\ell_f=f+(5-f)u$. The source cells have mass
+$2^fP_f\binom{5-f}e u^e$, the target cells $2^fQ_f\binom{5-f}e v^e$.
+In particular,
+\[
+ u-v=\frac{8(32-21r)}{39(4-r)(16-3r)}>0,\qquad 1/9\le u\le1/3.
+\]
+
+\subsection{An improved Hamming reward}
+Keep \eqref{eq:hamming} on full and one-flag reports. At $f\ge2$ pay
+$2^{-f}(1+\ell_f)$ for perfection alone. Denote this reward by $R_*$.
+It is bounded because $u\le1/3$. The same change with one flag would pay
+$1+2u>1$. For any action with $f\ge2$, the ratio of one error to perfection
+is at least $(5-f)u$ at the source, with equality when copying native signs.
+Thus transferring the one-error credit to perfection cannot improve the
+conditional source score and leaves the copying score unchanged.
+At the target the ratio is $(5-f)v$. The resulting lower bound is
+\begin{align}
+ D_*(r)&=D_0+(u-v)\sum_{f=2}^4(5-f)Q_f \notag\\
+ &=\frac{34039}{262144}
+   +\frac{1285245r^2(32-21r)(9r^2-128r+512)}
+          {137438953472(4-r)} .\label{eq:fivefirst}
+\end{align}
+It is strictly above the baseline at every positive rate.
+Two flags give the leading coefficient $1285245/33554432$.
+The terms with three and four flags are needed for equality even at arbitrarily
+small positive rates.
+
+\subsection{Filling the full one-error cell}
+Set
+\[
+ L=\Delta_5+S_0,\qquad H=5(vQ_0-uP_0),\qquad V=P_1-(v/u)Q_1 .
+\]
+Release of $f$ flags contributes $\ell_f$ units of full one-error mass per
+unit of weighted perfect mass. Since $\ell_f$ increases with $f$, start with
+as many flags as possible. First send $b_2=\pos{-S_2}$ from three to two
+flags. The remaining capacities are
+\begin{equation}\label{eq:capacities}
+ (C_5,C_4,C_3,C_2,C_1)=(S_5,S_4,S_3-b_2,\pos{S_2},V).
+\end{equation}
+For $f=5,4,3,2,1$, in that order, send to full reports
+\begin{equation}\label{eq:alloc}
+ t_f=\min\left(C_f,\frac{H-\sum_{g>f}\ell_g t_g}{\ell_f}\right).
+\end{equation}
+Send each unused $C_f-t_f$ for $f>1$ to one flag. Use disjoint fractions
+of the original inputs and copy everything else. At zero rate copy all rows.
+
+\begin{theorem}[The five-position curve] % Theorem 7.1, PDF page 17
+\label{thm:five}
+The rule \eqref{eq:alloc} is optimal on $[0,1]$.
+With $T=\sum_ft_f$ its cost is
+\begin{equation}\label{eq:fullfive}
+ \DD_5(r)=2(L+T)+(Q_0-P_0-T)+
+          \left(H-\sum_{f=1}^5\ell_f t_f\right).
+\end{equation}
+It equals $D_*(r)$ up to the first switch in $(0.144326759,0.144326760)$.
+At $r=1$ the cost is $209748781571/1271310319616$.
+\end{theorem}
+
+\begin{figure}[htb]
+\centering
+\includegraphics[width=\linewidth]{figures/five.pdf}
+\caption{Excess over the hidden price at length five. The initial curve and its
+quadratic term agree to second order. On the full interval the optimal value
+separates from the lower bound in \eqref{eq:fivefirst} after the first switch.
+Vertical marks locate the four changes of reward.}
+\label{fig:five}
+\end{figure}
+
+\begin{proof}
+The polynomial signs below give nonnegative capacities, $L\ge0$,
+$H>0$ and $\sum C_f<-S_0$. At $f\ge2$ perfect mass matches.
+A newly guessed sign has error odds one and a native sign has odds $u>v$.
+Thus, for each fixed pattern of $e$ errors, the odds relative to perfection
+after a transfer are at least $u^e$. This also covers the transfer from
+three flags to two. At one flag the rule keeps at least $(v/u)Q_1$,
+enough to cover every error. At zero flags $A^3B^2\ge a^3b^2$ already
+covers two errors and $u>v$ covers higher errors.
+Conservation of total weighted perfect mass gives the one-flag perfect
+deficit $2(L+T)$. Full perfection and one full error give the other two
+terms of \eqref{eq:fullfive}. All three are nonnegative.
+
+Initially $S_2\ge0$ and $H\ge\sum\ell_f C_f$. The rule retains $Q_f$
+at $f\ge2$ and $(v/u)Q_1$ at one flag, sending the remainder to full
+reports. Fair completion ties copying under $R_*$. All surpluses earn
+zero, the one-flag single-error mass matches, and all shortfalls earn one.
+This proves equality in \eqref{eq:fivefirst} there.
+
+Once the full one-error demand is met, let $i$ be the last flag count
+sending positive mass to full reports and take $\theta=1/\ell_i$.
+Then $1\le i\le4$ as verified below. Pay $(1,\theta)$ on the first
+two full cells, and at $f>0$ pay only on perfection at
+\[
+ 2^{-f}M_f,\qquad M_f=\max(2,1+\theta\ell_f).
+\]
+Here $1/5\le\theta\le1/(1+4u)$, so $M_1=2$, $M_2\le3$ and
+$M_f\le6$ for $f\ge3$. The payments are bounded.
+Normalize by the best posterior whole-word success probability under
+fair completion. For a flagged input at $f$, a partial extension to $g\le f$
+flags scores $M_g\le M_f$ and the full extension scores $1+\theta\ell_f$.
+Dropping one sign multiplies normalized success by $(1+u)/2$.
+Since $\ell_{f+1}-\ell_f=1-u$ and $\theta\le1$,
+$M_f\ge(1+u)M_{f+1}/2$. On a full input the best partial score is
+$1+u\le1+5\theta u$. These inequalities and Lemma~\ref{lem:copy}
+prove optimality of copying.
+
+Transfers to full reports use $f\ge i$ and those to one flag use
+$f\le i$. If three flags send to two, then $i\ge3$. All transfers
+therefore tie copying. The only possible shortages are perfect records
+at zero and one flag. This matches \eqref{eq:fullfive}.
+In this regime the reward gap simplifies to
+\[
+ W^{(i)}=\Delta_5+L+\theta H-
+             \sum_{f=1}^5 S_f\pos{\theta\ell_f-1}.
+\]
+
+\topic{Switches and sign checks}
+For $f=2,\ldots,5$ let
+\[
+ G_f=H-\sum_{g=f}^5\ell_g S_g,\qquad
+ G_1=G_2-\ell_1 V,\qquad G_{3\to2}=G_3-\ell_3 S_2 .
+\]
+The last expression accounts for the preliminary transfer when $S_2<0$.
+The following signs run from constant to highest power after putting
+$x=r/(1-r)$ and clearing positive denominators. Substitute
+\[
+ (A,B,c_p'r,a,b,c_q'r)=
+ \frac{(192+144x,\,64+16x,\,48x,\,208+169x,\,48+9x,\,39x)}
+ {256(1+x)} .
+\]
+For a row with a root, $k$ means the root in the \emph{rate} $r$ lies
+strictly between $k/10^9$ and $(k+1)/10^9$.
+\begin{center}
+\smalltab
+\begin{tabular}{@{}llr@{\hspace{1.3em}}llr@{}}
+\toprule
+Quantity&Signs&$k$&Quantity&Signs&$k$\\\midrule
+$S_5$&\texttt{00000+}&&$H$&\texttt{++++++}&\\
+$S_4$&\texttt{0000++}&&$AG_5$&\texttt{+++++++}&\\
+$S_3$&\texttt{000+++}&&$AG_4$&\texttt{++++++-}&913066777\\
+$S_2$&\texttt{00+++-}&775457485&$AG_3$&\texttt{+++++--}&733039898\\
+$S_3+S_2$&\texttt{00++++}&&$AG_2$&\texttt{+++++--}&706907107\\
+$L$&\texttt{0+++++}&&$ABG_1$&\texttt{+-------}&144326759\\
+$BV$&\texttt{0++++++}&&$AG_{3\to2}$&\texttt{++++---}&692146726\\
+$A^3B^2-a^3b^2$&\texttt{++++++}&&$B(-S_0-\sum C_f)$&\texttt{+++++++}&\\
+\bottomrule
+\end{tabular}
+\end{center}
+Here $\sum C_f=S_5+S_4+S_3+S_2+V$. Endpoints use the first and last
+coefficients. Every changing row has one sign change. Dividing by the
+power of its first negative term gives a strictly decreasing expression
+on $x>0$ with a unique zero. Direct rational substitution gives opposite
+strict signs at the displayed bracket endpoints.
+
+Let $\rho_f$ be the root of $G_f$ for $f=1,\ldots,4$. The successive
+optimal decisions are
+\[
+\begin{array}{c|ccccc}
+r &[0,\rho_1]&[\rho_1,\rho_2]&[\rho_2,\rho_3]&[\rho_3,\rho_4]&[\rho_4,1]\\\hline
+\text{reward}&R_*& i=1&i=2&i=3&i=4 .
+\end{array}
+\]
+Indeed $G_5>0$ and, while $S_2\ge0$, the $G_f$ give the residuals
+after all capacities down to $f$ have been used. If $S_2<0$ then
+$S_3+S_2>0$ and $G_{3\to2}<0$, so even the reduced capacity at three
+suffices to finish by that step. Only the switch governed by $G_4$
+remains. At a switch either adjacent reward works by continuity.
+By direct subtraction $D_*-W^{(1)}=(1-1/\ell_1)G_1$ at every rate, with $W^{(1)}$
+understood as the corresponding reward gap. Its source inequalities hold
+independently of the transfers. Thus $G_1<0$ proves strict separation
+from $D_*$ after $\rho_1$.
+Substituting $r=1$ gives the stated final value.
+\end{proof}
+
+\section{Exact initial intervals from six to nine}\label{sec:initial}
+The two mechanisms in Theorem~\ref{thm:onset} can be seen on whole intervals.
+For $n=6,7,8$ the simulator fills in flags. At $n=9$ it sometimes erases
+a sign. We give the exact rules, including what happens to the two-flag row
+when one flag is the preferred destination.
+
+\begin{proposition} % Proposition 8.1, PDF page 19
+\label{prop:initial}
+In each row of Table~\ref{tab:initial} the rules below match on
+$[0,r_{\max}]$ and
+$\DD_n(r)=D_0+C r^a+O(r^{a+1})$ at zero.
+The stated intervals need not be maximal.
+\end{proposition}
+
+\begin{table}[htb]
+\centering
+\caption{Leading excess at fixed length and the interval certified by the given rule.}
+\label{tab:initial}
+\smalltab
+\begin{tabular}{@{}crcrr@{}}
+\toprule
+$n$ & $D_0$ & $a$ & $C$ & $r_{\max}$\\\midrule
+6 & $2552131/16777216$ &2& $50124555/1073741824$ & $1/10$\\
+7 & $22336073/134217728$ &2& $912266901/17179869184$ & $1/10$\\
+8 & $745095577/4294967296$ &2& $3953156571/68719476736$ & $1/100$\\
+9 & $1498763429/8589934592$ &1& $4156824177/274877906944$ & $1/100$\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{proof}
+Use $X_{fe}=2^{-f}Z_p(f,e)$ and $Y_{fe}=2^{-f}Z_q(f,e)$ as in
+\eqref{eq:weight} and \eqref{eq:ordinary}. We list payments as pairs
+$(R(f,0),R(f,1))$, taking all higher entries to be zero. On full reports
+pay $(1,1)$ throughout. As usual skip absent rows and copy unused inputs.
+
+\topic{Six to eight}
+Use the payments
+\[
+ \begin{array}{c|ccc}
+ f&1&2&3\le f\le n\\\hline
+ (R(f,0),R(f,1))&
+ (1,1/2)&
+ \big(1,\tfrac14(1-\tfrac1{(n-2)u})\big)&
+ \big(2^{-f}(1+f+(n-f)u),0\big).
+ \end{array}
+\]
+The two-flag payment for perfection reaches one before all the credit for
+a single error is spent. Retain weighted perfect mass $Q_f v/u$ at $f=1,2$
+and $Q_f$ at $f\ge3$. Send the rest to full reports. This matches single
+errors at $f=1,2$ and perfection at $f\ge3$. The full rows are short at
+zero and one error. These two deficits together with the flagged perfect
+deficits at $f=1,2$ give
+\begin{equation}\label{eq:sixthrough}
+ \DD_n(r)-D_0=(u-v)\left(\frac{Q_2}{u}+
+                         \sum_{f=3}^{n-1}(n-f)Q_f\right).
+\end{equation}
+One can also obtain this expression from the change in target payments
+relative to \eqref{eq:hamming}. Each source transfer ties copying.
+
+\topic{Nine}
+Use the payments
+\[
+ \begin{array}{c|ccc}
+ f&1&2&3\le f\le9\\\hline
+ (R(f,0),R(f,1))&
+ (1,h)&(1,3h/7)&\big(2^{1-f}(1+h(f-1+(9-f)u)),0\big).
+ \end{array}
+\]
+Send $T_2=P_2-Q_2v/u$ and $T_f=S_f$ for $3\le f\le9$ to one flag.
+In units of weighted perfect mass define
+\[
+ t=\frac{Y_{11}-X_{11}-\sum_{f=2}^9(f-1+(9-f)u)T_f}{8u},
+ \qquad M=P_0-2ht .
+\]
+On the fraction $2ht/P_0$ of full inputs erase one sign, chosen uniformly.
+Indeed erasing a sign multiplies the weighted perfect mass by
+$(1+u)/2=1/(2h)$, since that sign may have been wrong. The erased records
+add $t$ to weighted one-flag perfection and $8ut$ to the weighted mass
+with one flag and one error. Thus the latter cell matches exactly.
+The four ordinary deficits are
+\begin{align}
+ \DD_9(r)={}&Q_0-M+9(vQ_0-uM)\notag\\
+ &+2\left(Q_1-P_1-\sum_{f=2}^9T_f-t\right)+4Q_2(1-v/u).
+ \label{eq:nine}
+\end{align}
+At two flags the matched cell has one error. The perfect cell there is
+still short, giving the last term. It affects the exact price even though
+it does not affect the linear coefficient.
+
+\topic{Verification}
+With $f$ input and $g$ output flags the best action at that size uses
+$d=n-\max(f,g)$ native signs and $b=\max(f-g,0)$ guesses. By
+Lemma~\ref{lem:copy} its conditional score is
+\begin{equation}\label{eq:indscore}
+ h^d 2^{-b}\big(R(g,0)+(du+b)R(g,1)\big).
+\end{equation}
+Using the polynomial test of Appendix~\ref{app:sign} over the respective
+intervals, this score never exceeds that for $g=f$ and is equal to it for
+every move used above, including erasure. All fractions are admissible.
+The retained native masses already cover higher errors in every row,
+and all listed deficits are nonnegative. Thus Lemma~\ref{lem:match}
+applies. Substitution into \eqref{eq:sixthrough} and \eqref{eq:nine}
+gives Table~\ref{tab:initial}. At $n=9$, extending the same rule to $r=1/10$
+would leave too few full reports with two errors. In particular, the
+zero payment there would no longer certify equality.
+\end{proof}
+
+\section{What the calculations distinguish}
+The probability of inspecting each site separately does not specify
+which disagreements can be seen together. Even all one-site deletions
+can leave that question open. At three positions the sign of a single
+affine expression decides whether whole-word guessing is optimal. At
+four positions the ambiguity can enter twice, through the available
+mass and through the price of matching an error. This is why an
+interior extremum is possible even on a line segment of laws.
+
+A different question arises when the law itself is fixed by a rate.
+At zero disclosure the full-record test is forced. There is still freedom
+in what it pays on flagged reports. Comparing the one-flag boundary with
+the likelihood ratio at the next length distinguishes a linear onset from
+a quadratic one. These fixed-length conclusions leave open, among other
+questions, how the sign of the parity effect varies at higher lengths
+and which other triple data give an interior extremum.
+
+\appendix
+\section{Exact sign checks and reproduction}\label{app:sign}
+For clarity we specify the arithmetic behind the interval assertions.
+These sign tests use rational arithmetic and require no numerical optimization.
+
+\subsection{Testing a rational inequality}
+Use $z=s$ on the mixture intervals and $r=r_{\max}z$ on the independent
+intervals of Table~\ref{tab:initial}. Cancel the proposed difference to
+$N(z)/D(z)$ with $D(0)>0$. For $P(z)=\sum_{j=0}^{d}p_j z^j$ compute
+\[
+ b_i(P)=\sum_{j=0}^i p_j\binom{d-j}{i-j},\qquad 0\le i\le d .
+\]
+These are the coefficients of $(1+x)^dP(x/(1+x))$. Take $b(0)=(0)$.
+For a weak inequality require all $b_i(N)\ge0$ and all $b_i(D)>0$.
+For a strict inequality additionally require positive first and last
+numerator coefficients. This suffices on the closed interval by evaluation
+at $x=0$, at positive $x$, and by the limit at infinity. When necessary
+apply the same test to $z/2$ and $(1+z)/2$, allowing at most four successive
+bisections. An identity requires zero numerator. Brackets for roots use
+exact endpoint signs and the separate uniqueness arguments in the text.
+
+\subsection{Quantities tested}
+For the five- and six-position parity paths and the four-position path
+\eqref{eq:singleton}, let $\pi_m$ be the given probability of inspecting
+$m$ sites. Extract $X_{fe}$ and $Y_{fe}$ as the coefficients of $a^f b^e$
+at $w=p,q$ in
+\[
+ \sum_{m=0}^n\pi_m\left(w^2+(1-w)^2b+w(1-w)a\right)^m
+                         \left(w+(1-w)b\right)^{n-m}.
+\]
+Use \eqref{eq:ordinary} divided by $2^f$ on the independent intervals.
+The following steps specify the finite lists of inequalities.
+\begin{enumerate}
+\item For each $f$ check $1\ge R(f,0)\ge R(f,1)\ge0$, using zero for an
+absent payment. For every $g\ne f$ subtract the score for $g$ from that for
+$f$ using \eqref{eq:copy} or \eqref{eq:indscore}. Check identity on every
+transfer and nonnegativity otherwise.
+\item On the mixture paths write $a_f,b_f$ for transfers from $f>0$ to
+full and one-flag reports, respectively. Require $a_f,b_f\ge0$,
+$K_f=P_f-a_f-b_f\ge0$ and $K_f X_{fe}-P_f Y_{fe}\ge0$ for $e\ge1$.
+Check equality at $(f,e)=(1,1)$ for six. The comparison after clearing
+$P_f$ is needed only on positive rows. The only disappearing row has
+$f=n$ and no errors. Check $X_{0e}\ge Y_{0e}$ for $e\ge2$.
+Check the perfect matches and the signs of the remaining ordinary deficits
+by adding to $K_1$ the incoming $\sum b_f$, and to $P_0,X_{01}$ the
+amounts $\sum a_f,\sum\psi_f a_f$. Check the derivatives and endpoint
+comparisons on the resulting rational prices.
+\item For independent inspections apply the indicated retention fractions
+to each cell, cancelling powers of $r$ first. Compare each resulting mass
+with its target. Check equality in the designated cells and the indicated
+signs on both sides. At six to eight add the incoming perfect and single-error
+masses to the full row as above. At nine check $t\ge0$, $M>0$, add the
+incoming amounts to the one-flag row and scale native full masses by
+$M/P_0$. For higher errors it suffices to keep only native mass. In every
+case check the ordinary sum of deficits against
+$\sum_{f,e}2^f(Y_{fe}-X_{fe})R(f,e)$. For Table~\ref{tab:initial}
+divide the excess by $r^a$, check positivity and evaluate the cancelled
+quotient at zero.
+\end{enumerate}
+The counts include auxiliary identities and comparisons. The interval
+column counts successful tests on the final subintervals.
+\begin{center}
+\smalltab
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+Calculation & Identities & Interval signs & Largest degree\\\midrule
+\texttt{curves.py} (three mixture paths) &161&253&12\\
+\texttt{initial.py} (initial intervals) &90&568&17\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\subsection{From formulas to labelled records}
+The accompanying \texttt{checks} directory supplies the exact witnesses,
+the sign tests and their expected outputs. The three-position laws,
+uniform triples at four, and the full five-position curve use
+\texttt{rules.py}, \texttt{algebra.py} and \texttt{records.py}.
+These files count visible signs $j=n-f$ when indexing rewards and
+tables. For example the switch labelled \texttt{ABG4} is $ABG_1$ in
+Section~\ref{sec:five}. The other routines use the flag index $f$.
+In particular \texttt{rules.four} is the uniform-triple path while
+\texttt{witness.mixture} at four gives \eqref{eq:singleton}.
+
+As a separate check, \texttt{records.py} examines all 177 equal-rate
+three-position laws with masses in eighths. Among the 153 sets of pair
+data, 117 force sharpness, 35 force strictness and one allows both.
+The code also tests particular four- and five-position rates.
+The program \texttt{labelled.py} uses \texttt{witness.py} to test
+15 mixtures and 16 independent laws and reconstructs the interval for
+3,876 four-position laws with masses in quarters and two interior
+examples. The record checks reject ten and eleven invalid inputs or certificates,
+respectively. These tests check the translation between cells and records.
+The interval results use the arguments above.
+
+\section*{A note on process}\phantomsection\label{sec:process}
+\addcontentsline{toc}{section}{A note on process}
+Learned Response Labs is a research collaboration between the author and AI systems.
+The proofs, text, software and other artifacts of this program were primarily generated by
+AI coding harnesses (OpenAI Codex and Anthropic Claude Code) operating adversarially:
+results were reviewed in multi-model audits, each system checking work produced by the other.
+The author designed and directed the research program.
+
+The decision to circulate this paper, and the judgment that the process behind it makes the
+results worth a referee's time, are the author's. The results are offered as proof candidates
+pending external review.
+
+\smallskip
+\noindent\copyright\ 2026 Adam Guetz. Text and figures are licensed under
+\href{https://creativecommons.org/licenses/by/4.0/}{CC BY 4.0} and original software under
+\href{https://www.apache.org/licenses/LICENSE-2.0}{Apache 2.0}.
+
+\phantomsection
+\addcontentsline{toc}{section}{References}
+\small
+
+\section*{References}
+% As text from the PDF.
+\begin{verbatim}
+References
+[1] Brian Axelrod, Shivam Garg, Yanjun Han, Vatsal Sharan, and Gregory Valiant, On the statistical
+complexity of sample amplification, 2022, arXiv:2201.04315.
+[2] David Blackwell, Equivalent comparisons of experiments, Annals of Mathematical Statistics 24
+(1953), no. 2, 265–272, doi:10.1214/aoms/1177729032.
+[3] Andrej Bogdanov, Yuval Ishai, Emanuele Viola, and Christopher Williamson, Bounded indis-
+tinguishability and the complexity of recovering secrets, Advances in Cryptology – CRYPTO 2016,
+Part III, Lecture Notes in Computer Science, vol. 9816, Springer, 2016, doi:10.1007/978-3-662-
+53015-3_21, pp. 593–618.
+[4] Adrian Dobra and Stephen E. Fienberg, Bounds for cell entries in contingency tables induced by
+fixed marginal totals with applications to disclosure limitation, Statistical Journal of the United
+Nations Economic Commission for Europe 18 (2001), no. 4, 363–371, doi:10.3233/SJU-2001-
+18411.
+[5] Adam Guetz, Exact deficiency of repeated binary experiments with partial tie disclosure, 2026,
+doi:10.5281/zenodo.25558174.
+[6] Lucien Le Cam, Sufficiency and approximate sufficiency, Annals of Mathematical Statistics 35
+(1964), no. 4, 1419–1455, doi:10.1214/aoms/1177700372.
+[7] Alex Shvets, Simultaneous reconstruction of shuffled histograms from a retained statistic: Exact
+leading coefficients for finite hypothesis families, 2026, arXiv:2603.13407.
+[8] Erik Torgersen, Comparison of statistical experiments, Cambridge University Press, 1991, See
+Chapter 6, Deficiencies, pp. 222–328.
+
+December 23, 2026                                                                                   23
+\end{verbatim}
+
+\end{document}
