@@ -1,0 +1,373 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>One circle, unfolded · Learned Response Labs</title>
+<meta name="description" content="Every panel of this sheet fits the same circle. Pull a corner, fold the sheet flat, or swap a corner and watch a hidden length stay the same.">
+<link rel="canonical" href="https://learnedresponselabs.github.io/explainers/one-circle-unfolded/index.html">
+<meta property="og:site_name" content="Learned Response Labs">
+<meta property="og:type" content="website">
+<meta property="og:title" content="One circle, unfolded">
+<meta property="og:description" content="Every panel of this sheet fits the same circle. Pull a corner, fold the sheet flat, or swap a corner and watch a hidden length stay the same.">
+<meta property="og:url" content="https://learnedresponselabs.github.io/explainers/one-circle-unfolded/index.html">
+<meta property="og:image" content="https://learnedresponselabs.github.io/assets/v2/share/explainer-one-circle-unfolded.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="The title of this page beside a sheet of light and dark panels, partly folded">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../../assets/v2/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="../../assets/v2/site.css">
+<style>
+#circle { --grip:#ffbb66; --blue:#12648d; --night:#102634; --gold:#ffbb66; --sea:#78cdda; --cream:#fbf6e9; --teal:#3399b0; display:grid; gap:12px; }
+@media (prefers-color-scheme:dark) { :root:not([data-theme="light"]) #circle { --blue:#85d4ed; } }
+main.wrap { padding-top:18px; gap:28px; }
+#circle h1 { font:500 clamp(2.1rem,4.4vw,3.2rem)/1.05 var(--font-display); letter-spacing:-.035em; }
+#circle .deck { margin-top:.3rem; font:400 clamp(1.08rem,1.6vw,1.24rem)/1.35 var(--font-display); max-width:52em; }
+.space { margin:0; background:var(--night); color:var(--cream); border-radius:5px; display:grid; grid-template-columns:minmax(0,1fr) 352px; grid-template-rows:1fr auto auto; --muted:#b9d0db; --rule:#365360; }
+.space button { cursor:pointer; color:inherit; font:500 .92rem/1.25 var(--font-body); background:#1b3645; border:1px solid #56717d; border-radius:3px; padding:8px 13px; min-height:38px; }
+.space .slow-turn { min-height:0; } .space button:hover { border-color:var(--sea); } .space :focus-visible { outline:2px solid var(--sea); outline-offset:2px; }
+.stage { grid-column:1; position:relative; min-width:0; min-height:clamp(330px, calc(100vh - 428px), 640px); overflow:hidden; }
+.stage canvas, .stage > svg { position:absolute; inset:0; width:100%; height:100%; display:block; }
+.stage > svg { touch-action:pan-y; cursor:grab; -webkit-user-select:none; user-select:none; -webkit-tap-highlight-color:transparent; } .stage > svg.held { cursor:grabbing; }
+#hint { position:absolute; left:20px; top:14px; right:130px; font-size:.97rem; line-height:1.4; color:#dbecf0; pointer-events:none; transition:opacity .8s; } .touched ~ #hint:not(.stay) { opacity:0; }
+#tune { position:absolute; right:12px; top:12px; } #tune[aria-expanded=true] { border-color:var(--gold); color:var(--gold); }
+.corner { outline:none; } .corner .hit { fill:transparent; touch-action:none; } .corner .dot { fill:var(--cream); stroke:var(--night); stroke-width:1.5; } .corner .ring { fill:none; stroke:var(--gold); stroke-width:2.2; }
+.corner.can .dot { fill:var(--gold); } .corner.under .dot, .corner.under .ring { opacity:.45; } .corner:focus-visible .hit { stroke:var(--sea); stroke-width:2; } .corner.up .dot { stroke:var(--gold); stroke-width:3; }
+.corner text { font:500 13px var(--font-body); fill:var(--cream); text-anchor:middle; dominant-baseline:central; paint-order:stroke; stroke:var(--night); stroke-width:4px; stroke-linejoin:round; pointer-events:none; }
+.fold { grid-column:1; padding:2px 20px 14px; display:grid; grid-template-columns:auto auto minmax(80px,1fr) 3.2em; gap:14px; align-items:center; font-size:.97rem; font-weight:500; }
+.fold output { font-variant-numeric:tabular-nums; color:var(--gold); text-align:right; } .fold button { min-width:74px; }
+.space input[type=range] { width:100%; height:34px; margin:0; accent-color:var(--gold); cursor:pointer; }
+.side { grid-column:2; grid-row:1/3; border-left:1px solid var(--rule); margin:14px 0; padding:0 20px; display:flex; flex-direction:column; gap:7px; min-width:0; }
+.side h2 { font:500 1.16rem/1.25 var(--font-display); } .side p { font-size:.9rem; line-height:1.42; color:var(--muted); } #say { min-height:2.84em; }
+#dial { width:100%; height:auto; display:block; } #dial .rim { fill:none; stroke:#7fa0ae; stroke-width:1.5; }
+.bead { outline:none; } .bead .hit { fill:transparent; } .bead .ball { fill:#1b3645; stroke:var(--cream); stroke-width:1.8; } .bead text { font:600 13px var(--font-body); fill:var(--cream); text-anchor:middle; dominant-baseline:central; pointer-events:none; } .bead.up .ball { fill:var(--gold); } .bead.up text { fill:var(--night); } .bead:focus-visible .hit { stroke:var(--sea); stroke-width:2; }
+#bars { width:100%; height:auto; display:block; } #bars text { font:500 13.5px var(--font-body); fill:var(--muted); } #bars .end { stroke:var(--gold); stroke-width:2.5; } #bars .sum { fill:var(--gold); font-weight:600; font-variant-numeric:tabular-nums; } #bars .piece { stroke:var(--night); stroke-width:1.4; } #bars .mark { fill:none; stroke:#b5740f; stroke-width:2.4; } #bars:focus-visible { outline-offset:4px; }
+.acts { display:flex; flex-wrap:wrap; gap:8px; margin-top:auto; }
+.all { grid-column:1/-1; border-top:1px solid var(--rule); margin:0 20px; padding:9px 0 8px; }
+.all .line { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:baseline; gap:2px 18px; } .all p { font-size:.9rem; color:var(--muted); } .all h2 { font:500 1.16rem/1.25 var(--font-display); } #chart { display:block; width:100%; height:116px; margin-top:2px; cursor:ew-resize; touch-action:pan-y; outline-offset:3px; -webkit-user-select:none; user-select:none; }
+#chart text { font:500 13px var(--font-body); fill:var(--muted); } #chart .grid { stroke:#2b4655; } #chart .many { fill:none; stroke:#2f9fc0; stroke-width:2.2; } #chart .even { stroke:#d08a1c; stroke-width:2.2; } #chart .now { stroke:var(--cream); stroke-opacity:.5; } #chart .at { stroke:var(--night); stroke-width:2; }
+#adjust { grid-column:2; grid-row:1/3; border-left:1px solid var(--rule); margin:14px 0; padding:0 20px; display:flex; flex-direction:column; gap:14px; font-size:.95rem; } #adjust[hidden], .side[hidden] { display:none; }
+#adjust h2 { font:500 1.16rem/1.25 var(--font-display); } #adjust fieldset { border:0; padding:0; margin:0; } #adjust legend { padding:0; margin-bottom:5px; color:var(--muted); font-size:.9rem; }
+.pick { display:flex; gap:6px; } .pick button { min-width:42px; padding:7px 0; flex:0 0 42px; } .pick button[aria-pressed=true] { background:var(--gold); color:var(--night); border-color:var(--gold); }
+#adjust label { display:flex; align-items:center; gap:9px; min-height:32px; cursor:pointer; } #adjust input[type=checkbox] { width:17px; height:17px; margin:0; accent-color:var(--gold); } #adjust .wide { display:block; } #adjust p { font-size:.86rem; line-height:1.4; color:var(--muted); }
+#circle .fine { font-size:.9rem; color:var(--muted); } #circle .notes { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr)); gap:22px 34px; } .notes h2 { font:500 1.24rem/1.25 var(--font-display); margin-bottom:.35rem; } .notes p { font-size:.98rem; line-height:1.55; } .notes p + p { margin-top:.55rem; } .notes a, #circle .fine a { color:var(--blue); }
+@media (max-width:900px) {
+  body { padding-inline:14px; } main.wrap { padding-top:16px; } .space { grid-template-columns:minmax(0,1fr); grid-template-rows:none; } .stage { height:min(92vw, 54vh); min-height:290px; } #hint { left:14px; top:12px; right:112px; font-size:.92rem; }
+  .fold { padding:2px 14px 12px; grid-template-columns:auto minmax(0,1fr) auto; gap:4px 12px; } .fold label { grid-column:2; } .fold input { grid-column:1/-1; order:3; } .fold output { grid-column:3; }
+  .side, #adjust { grid-column:1; grid-row:auto; border-left:0; border-top:1px solid var(--rule); margin:0 14px; padding:12px 0 14px; } #dial { max-width:340px; margin:0 auto; } .all { margin:0 14px; } #chart { height:182px; }
+}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site"><div class="wrap bar">
+<a class="brand" href="../../index.html"><svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true"><circle cx="13" cy="13" r="10" fill="none" stroke="currentColor" stroke-opacity=".45" stroke-width="1"/><polygon points="11.3,3.2 22.4,9.6 20.7,19.4 6.6,20.6 3.6,9.6" fill="none" stroke="currentColor" stroke-width="1.3"/><circle cx="11.3" cy="3.2" r="2" fill="var(--dot1)"/><circle cx="22.4" cy="9.6" r="2" fill="var(--dot2)"/><circle cx="20.7" cy="19.4" r="2" fill="var(--dot3)"/><circle cx="6.6" cy="20.6" r="2" fill="var(--dot4)"/><circle cx="3.6" cy="9.6" r="2" fill="var(--dot5)"/></svg> Learned Response Labs</a>
+<nav class="tabs" aria-label="Sections"><a href="../../index.html">Home</a><a href="../../series.html">Series</a><a href="../../papers.html">Papers</a><a href="../../software.html">Software</a><a href="../../about.html">About</a></nav>
+</div></header>
+<main class="wrap" id="main"><article id="circle">
+<header><h1>One circle, unfolded</h1><p class="deck">The corners of every panel lie on a circle, always of the same size. Fold the sheet, and all these circles become one.</p></header>
+<noscript><p>The sheet needs JavaScript. The text below it does not.</p></noscript>
+<section class="space" aria-label="The sheet">
+  <div class="stage" id="stage"><canvas id="paper" aria-hidden="true"></canvas><svg id="marks" role="group" aria-label="The sheet and its corners"></svg><p id="hint">Pull any corner. Tap a gold one to swap it.</p><button type="button" id="tune" aria-expanded="false" aria-controls="adjust">Settings</button></div>
+  <div class="fold"><button type="button" id="play">Fold</button><label for="angle">Angle at every crease</label><input type="range" id="angle" min="0" max="180" step="any" value="180"><output id="deg" for="angle">180°</output></div>
+  <div class="side" id="side">
+    <h2 id="what">The circle</h2>
+    <svg id="dial" viewBox="0 0 312 212" role="group" aria-label="The circle and its points"></svg>
+    <p id="say" aria-live="polite">Drag a point along the circle. Tap a panel on the sheet to see it here.</p>
+    <svg id="bars" viewBox="0 0 312 102" tabindex="0" role="slider" aria-label="Panels, by the radii of the circles inside them"></svg>
+    <p>Each piece is the radius of the circle inside one triangle. Tap it to find its panel. Swaps never change the full length.</p>
+    <div class="acts"><button type="button" id="any">Swap a corner</button><button type="button" id="even">Space evenly</button></div>
+  </div>
+  <div id="adjust" hidden>
+    <h2>Settings</h2>
+    <fieldset><legend>Points on the circle</legend><div class="pick" id="ns"></div></fieldset>
+    <fieldset><legend>Points that a corner adds up</legend><div class="pick" id="ks"></div></fieldset>
+    <fieldset><legend>Show</legend><label><input type="checkbox" id="inner" checked> Circles inside the panels</label><label><input type="checkbox" id="rings"> Circles around all panels</label><label><input type="checkbox" id="names"> Names of the corners</label></fieldset>
+    <div><label for="way" class="wide">Turn the shadow in the fourth dimension</label><input type="range" id="way" min="0" max="360" step="any" value="0"><p>This changes the picture only while the sheet is partly folded.</p></div>
+    <div class="acts"><button type="button" id="again">Move the points at random</button><button type="button" id="done">Close</button></div>
+  </div>
+  <div class="all"><div class="line"><h2 id="title"></h2><p>Slide along the curve to flip through them.</p></div><svg id="chart" tabindex="0" role="slider" aria-label="Sheets in the order of their energy, if the points on each circle push each other apart"></svg></div>
+</section>
+<section class="notes">
+  <div><h2>How it opens</h2><p>On the way, the sheet uses a fourth dimension. There every panel stays flat and stiff, and all creases open by the same angle. The drawing is a shadow of that, so halfway the panels look smaller than they are. Fully folded or fully open, nothing is lost. The path comes from work of Alexander, and of <a href="https://arxiv.org/abs/math/0108098">Bezdek and Connelly</a>.</p><p>Where is a corner? Each one belongs to a few points of the circle. Press it to see which. Add up the arrows from the center of the circle to these points, and you get its place on the open sheet. Multiply them as complex numbers, and you get its place on the folded one.</p></div>
+  <div><h2>Why the length stays</h2><p>Put the light panels back onto the circle, cut into triangles. A swap is about four points. The shape between them was cut along one diagonal, and now it is cut along the other. An old <a href="https://mathworld.wolfram.com/JapaneseTheorem.html">Japanese theorem</a> says that the two inner radii add up to the same length either way. The dark panels trade places in the same way.</p><p>The length can be read as an energy. Let neighbors on a circle push each other, but so that two points alone feel nothing. One energy of this kind is the cosine of half the arc between two neighbors. On a circle of radius 1 it gives every triangle 1 plus its inner radius, so all sheets with the same edge have the same energy. If every point on a circle pushes all the others apart, that is no longer true. The curve shows by how much.</p></div>
+  <div><h2>Where it comes from</h2><p>The open sheet is a plabic tiling of <a href="https://arxiv.org/abs/1109.4434">Oh, Postnikov and Speyer</a>, built from points on a circle. <a href="https://arxiv.org/abs/math-ph/0202018">Kenyon</a> studied drawings in which every face fits a circle of the same size, and <a href="https://arxiv.org/abs/2102.13339">Galashin</a> the spaces that their angles describe. Can the angles always be found again? That is the question of <a href="../../series/conjecture-4-3.html">a series of papers</a> on this site.</p><p>Folding such drawings flat goes back to <a href="https://arxiv.org/abs/1810.05616">Kenyon, Lam, Ramassamy and Russkikh</a> and to <a href="https://arxiv.org/abs/2001.11871">Chelkak, Laslier and Russkikh</a>. The edge of the sheet is a polygon that no swap changes. In Galashin’s <a href="https://arxiv.org/abs/2410.09574">work on origami</a>, each of its sides, open and folded, gives the momentum of a particle. For the sheets here, all sides together give a point of a momentum amplituhedron, a shape from particle physics.</p></div>
+</section>
+<p class="fine">What this page says about the folding, the energy and the amplituhedron rests on short proofs of our own. They await review by outside mathematicians.</p>
+</article>
+<footer class="site"><span>Learned Response Labs</span><span>Software Apache-2.0 · papers CC BY 4.0</span><span>Results are proof candidates pending external review unless stated otherwise.</span></footer>
+</main>
+<script src="../../assets/v2/direct.js"></script>
+<script>
+/* A critical sheet. Take n points on a circle of radius 1, in this order, and a largest collection C of k-sets of points that are pairwise weakly separated (a plabic tiling).
+     corner S        open at the sum of its points, folded at their product, as complex numbers
+     light panel K   has k - 1 points, and its corners are K + a        dark panel L   has k + 1 points, and its corners are L - a
+   In the plane of every panel, the corner for the point a sits at the point a of the circle. So all panels fit the same circle.
+   Sets are bit masks. The angles satisfy t[0] < ... < t[n-1] < t[0] + 2 pi. Complex numbers are pairs [re, im]. */
+const Sheet = (() => {
+  const TAU = 2 * Math.PI, bits = m => { const o = []; for (let i = 0; m >> i; i++) if (m >> i & 1) o.push(i); return o; };
+  const mul = (a, b) => [a[0] * b[0] - a[1] * b[1], a[0] * b[1] + a[1] * b[0]], at = t => [Math.cos(t), Math.sin(t)];
+  // around the circle, the points that belong to only one of the two sets change sides at most twice
+  function separated(S, T, n) { const a = S & ~T, b = T & ~S; let first = 0, last = 0, c = 0; for (let i = 0; i < n; i++) { const s = a >> i & 1 ? 1 : b >> i & 1 ? 2 : 0; if (!s) continue; if (!first) first = s; else if (s !== last) c++; last = s; } return c + (first !== last) <= 2; }
+  const edge = (n, k) => Array.from({ length: n }, (_, a) => { let m = 0; for (let j = 0; j < k; j++) m |= 1 << (a + j) % n; return m; });
+  const key = C => [...C].sort((a, b) => a - b).join();
+  function tiling(n, k, random = Math.random) { // the k-sets in random order, each kept if it is separated from all kept before
+    const all = []; for (let m = 0; m < 1 << n; m++) if (bits(m).length === k) all.push(m);
+    for (let i = all.length - 1; i > 0; i--) { const j = Math.floor(random() * (i + 1)); [all[i], all[j]] = [all[j], all[i]]; }
+    const C = edge(n, k); for (const S of all) if (!C.includes(S) && C.every(T => separated(S, T, n))) C.push(S); return C;
+  }
+  function panels(C, n) { // `who`: the points at which the corners of the panel sit
+    const L = new Map(), D = new Map(), add = (M, b, a) => M.set(b, (M.get(b) || 0) | a);
+    for (const S of C) for (let a = 1; a < 1 << n; a <<= 1) S & a ? add(L, S ^ a, a) : add(D, S | a, a);
+    const o = []; for (const [M, light] of [[L, true], [D, false]]) for (const [base, who] of M) if (bits(who).length > 2) o.push({ light, base, who, points: bits(who), id: (light ? 'L' : 'D') + base }); return o;
+  }
+  const corner = (p, a) => p.light ? p.base | 1 << a : p.base & ~(1 << a);
+  function swaps(C, n) { // corner R+a+c -> R+b+d, if R+a+b, R+b+c, R+c+d, R+d+a are corners too, with a, b, c, d in this order around the circle
+    const has = new Set(C), o = new Map(), arc = (a, c, S) => { const r = []; for (let i = (a + 1) % n; i !== c; i = (i + 1) % n) if (!(S >> i & 1)) r.push(i); return r; };
+    for (const S of C) { const p = bits(S); for (let i = 0; i < p.length && !o.has(S); i++) for (let j = i + 1; j < p.length && !o.has(S); j++) { const a = p[i], c = p[j], R = S ^ 1 << a ^ 1 << c, k = (x, y) => has.has(R | 1 << x | 1 << y);
+      for (const b of arc(a, c, S)) for (const d of arc(c, a, S)) if (k(a, b) && k(b, c) && k(c, d) && k(d, a)) o.set(S, { from: S, to: R | 1 << b | 1 << d, base: R, around: [a, b, c, d] }); } }
+    return o;
+  }
+  const swap = (C, s) => C.map(S => S === s.from ? s.to : S);
+  function all(C, n, limit = Infinity) { const list = [C], index = new Map([[key(C), 0]]); for (let i = 0; i < list.length && list.length < limit; i++) for (const s of swaps(list[i], n).values()) { const D = swap(list[i], s), q = key(D); if (!index.has(q)) { index.set(q, list.length); list.push(D); } } return { list, index }; }
+
+  // ---- positions
+  const sum = (m, V) => { let x = 0, y = 0; for (const a of bits(m)) { x += V[a][0]; y += V[a][1]; } return [x, y]; }, turn = (m, t) => bits(m).reduce((s, a) => s + t[a], 0);
+  /* The sheet at the angles t. half: half of the angle at every crease, from 0 (folded) to pi/2 (open). In four dimensions a corner is at (cos(half) product, sin(half) sum).
+     The drawing turns these four coordinates and leaves one out: place gives the shadow in space. For the folded and the open sheet nothing is lost. */
+  function pose(n, k, t, half, way = 0) {
+    const V = t.map(at), mid = V.reduce((s, v) => [s[0] + v[0] * k / n, s[1] + v[1] * k / n], [0, 0]), off = at(-(k - 1) * t.reduce((a, b) => a + b, 0) / n), c = Math.cos(half), s = Math.sin(half), w = at(way);
+    const open = m => { const x = sum(m, V); return [x[0] - mid[0], x[1] - mid[1]]; }, folded = m => mul(off, at(turn(m, t)));
+    const place = (y, x) => { const d = [y[0] - x[0], y[1] - x[1]]; return [c * c * y[0] + s * s * x[0], c * c * y[1] + s * s * x[1], s * c * (w[0] * d[0] - w[1] * d[1])]; }, four = (y, x) => [c * y[0], c * y[1], s * x[0], s * x[1]];
+    const on = (p, q) => { const x = open(p.base), y = folded(p.base); return p.light ? [mul(y, q), [x[0] + q[0], x[1] + q[1]]] : [mul(y, [q[0], -q[1]]), [x[0] - q[0], x[1] - q[1]]]; }; // the point q of the circle, in the plane of panel p
+    return { V, open, folded, place, four, on, corner: S => place(folded(S), open(S)), center: p => place([0, 0], open(p.base)), point: (p, q) => place(...on(p, q)) };
+  }
+
+  // ---- energies of a panel, from the angles of its points
+  const arcs = (p, t) => p.map((a, i) => (i + 1 < p.length ? t[p[i + 1]] - t[a] : t[p[0]] + TAU - t[a]) / 2); // half of the arc between neighbours; together pi
+  const balanced = (p, t) => arcs(p, t).reduce((s, u) => s + Math.cos(u), 0), near = (p, t) => { let s = 0; for (let i = 0; i < p.length; i++) for (let j = 0; j < i; j++) s += 1 / (2 * Math.abs(Math.sin((t[p[i]] - t[p[j]]) / 2))); return s; };
+  const cut = p => p.slice(2).map((c, i) => [p[0], p[i + 1], c]); // into triangles
+  function inner(q, t) { const [a, b, c] = q.map(i => at(t[i])), d = (u, v) => Math.hypot(u[0] - v[0], u[1] - v[1]), A = d(b, c), B = d(c, a), C = d(a, b), s = A + B + C; return { at: [0, 1].map(i => (A * a[i] + B * b[i] + C * c[i]) / s), r: balanced(q, t) - 1 }; } // the circle inside a triangle
+  const total = (n, k, t) => { let s = 0; for (let j = 1; j <= k; j++) for (let a = 0; a < n; a++) s += Math.cos((t[(a + j) % n] + (a + j >= n ? TAU : 0) - t[a]) / 2); return s; }; // light panels of level k together, for the balanced push cos u
+  const triangles = (n, k) => ({ light: k * (n - k - 1), dark: (k - 1) * (n - k) }); // when all panels are cut
+  /* the closest angles with a gap of at least g between neighbours. If one point is held, it pushes the others along like beads on a ring. */
+  function spread(t, g, held = -1) {
+    const n = t.length, q = [...t]; if (held < 0) { for (let r = 0; r < 60; r++) for (let i = 0; i < n; i++) { const j = (i + 1) % n, d = g - (q[j] + (j ? 0 : TAU) - q[i]); if (d > 0) { q[i] -= d / 2; q[j] += d / 2; } } return q; }
+    const w = i => { const j = held + i; return [((j % n) + n) % n, TAU * Math.floor(j / n)]; }, get = i => { const [j, o] = w(i); return q[j] + o; }, put = (i, v) => { const [j, o] = w(i); q[j] = v - o; };
+    for (let i = 1; i < n; i++) put(i, Math.max(get(i), get(i - 1) + g)); for (let i = n - 1; i > 0; i--) put(i, Math.min(get(i), get(i + 1) - g)); return q;
+  }
+  return { TAU, bits, mul, at, separated, edge, key, tiling, panels, corner, swaps, swap, all, pose, arcs, balanced, near, cut, inner, total, triangles, spread };
+})();
+if (typeof module !== 'undefined') module.exports = Sheet;
+</script>
+<script>
+/* A slow turn for drawings in space, so that the eye can read their depth: about one round in two minutes. It waits while a pointer is on a drawing and for
+   two seconds after, starts and stops gently, and does not start by itself for readers who ask for less motion. A small button in the corner of the
+   drawing stops and starts it.
+     const turn = slowTurn([canvas], { when: () => dim === 3 });      in every frame:  yaw += turn(now)
+   With more than one canvas they wait together, and the button goes to the last one, or into `host`, a row of buttons that the page already has. */
+function slowTurn(canvases, { rate = .055, when = () => true, moved = () => {}, host = null } = {}) {
+  let on = !matchMedia('(prefers-reduced-motion: reduce)').matches, over = false, until = 0, last = 0, pace = 0;
+  const hold = () => { over = true; }, free = () => { over = false; until = performance.now() + 2000; };
+  for (const c of canvases) {
+    c.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse') hold(); }); c.addEventListener('pointerdown', hold); c.addEventListener('keydown', free); c.addEventListener('wheel', () => { if (!over) free(); }, { passive: true });
+    c.addEventListener('pointerleave', free); c.addEventListener('pointercancel', free); c.addEventListener('pointerup', e => { if (e.pointerType !== 'mouse') free(); });
+  }
+  const b = document.createElement('button'), show = () => { b.innerHTML = `<svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">${on ? '<path d="M4.5 2.5v9M9.5 2.5v9"/>' : '<path d="M11.8 5.2A5.2 5.2 0 1 0 12 8.6M12.2 1.8v3.6H8.6"/>'}</svg>`; b.setAttribute('aria-label', on ? 'Stop turning' : 'Turn slowly'); b.title = on ? 'Stop turning' : 'Turn slowly'; };
+  b.type = 'button'; b.className = 'slow-turn'; if (!host) b.style.cssText = 'position:absolute;right:10px;bottom:10px;width:30px;height:30px;padding:0;place-items:center;border-radius:50%;z-index:2'; b.onclick = () => { on = !on; over = false; until = 0; show(); moved(); };
+  show(); if (host) host.prepend(b); else canvases.at(-1).parentNode.append(b);
+  const turn = now => { const dt = Math.min(.05, (now - last) / 1000 || 0), go = on && !over && now >= until && when(); last = now; b.hidden = !when(); b.style.display = b.hidden ? 'none' : 'grid'; pace += ((go ? 1 : 0) - pace) * Math.min(1, dt * 2.5); if (!go && pace < .01) pace = 0; return rate * dt * pace; };
+  turn.busy = () => on && !over && when() || pace > 0; turn.stop = () => { on = false; pace = 0; show(); }; return turn;
+}
+if (typeof module !== 'undefined') module.exports = { slowTurn };
+</script>
+<script>
+'use strict';
+const $ = id => document.getElementById(id), { TAU, bits } = Sheet, clamp = (x, a, b) => Math.max(a, Math.min(b, x)), mix = (a, b, p) => a + (b - a) * p, ease = x => { x = clamp(x, 0, 1); return x * x * (3 - 2 * x); }, calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const el = (name, attrs = {}, host) => { const e = document.createElementNS('http://www.w3.org/2000/svg', name); for (const a in attrs) e.setAttribute(a, attrs[a]); if (host) host.append(e); return e; }, set = (e, attrs) => { for (const a in attrs) e.setAttribute(a, attrs[a]); };
+const GAP = .2, FAR = 9, GOLD = [1, .733, .4], INK = [.05, .13, .18], CREAM = [.985, .965, .915], TEAL = [.2, .6, .69], names = m => bits(m).map(a => a + 1).join(' ');
+// larger panels are cut into triangles. The one at the corner `tip`, which moved last, is one of them. The sum of the radii does not depend on the cuts
+const cuts = (p, c = tip) => { const m = p.points.length, i = m > 3 ? p.points.findIndex(a => Sheet.corner(p, a) === c) : -1; if (i < 0) return { parts: Sheet.cut(p.points), lines: p.points.slice(2, -1).map(a => [p.points[0], a]) }; const a = p.points[(i + m - 1) % m], b = p.points[(i + 1) % m], rest = p.points.filter((_, j) => j !== i); return { parts: [[a, p.points[i], b].sort((x, y) => x - y), ...Sheet.cut(rest)], lines: [[a, b], ...rest.slice(2, -1).map(c => [rest[0], c])] }; };
+
+// ---- the sheet: n points, k of them for a corner, their angles t, and the corners C. `half` is half of the angle at a crease
+let n, k, t, C, book, half = Math.PI / 2, way = 0, chosen = null, lastSwap = null, tip = null, move = null, glide = null, pull = null, aim = null, held = -1, stale = true, views = true, turned = true;
+const show = { inner: true, rings: false, names: false };
+function start(N, K, angles) {
+  n = N; k = K; const g = N === 7 ? [1, 1.25, .85, 1.15, .9, 1.2, .95] : Array.from({ length: N }, (_, i) => 1 + .24 * Math.sin(2.4 * i + 1)), s = g.reduce((a, b) => a + b); let c = -1.15; t = angles || g.map(x => (c += x / s * TAU));
+  let seed = 7; const A = Sheet.all(Sheet.tiling(n, k, () => (seed = (seed * 48271) % 2147483647) / 2147483647), n), V = t.map(Sheet.at);
+  const area = p => { const v = p.points.map(a => V[a]); return v.reduce((x, a, i) => { const b = v[(i + 1) % v.length]; return x + (a[0] * b[1] - a[1] * b[0]) / 2; }, 0); }, score = C => { const P = Sheet.panels(C, n); return Math.min(...P.map(area)) + .4 * P.some(p => p.light && p.points.length > 3) + .4 * P.some(p => !p.light && p.points.length > 3); };
+  let best = -1; for (const D of A.list.slice(0, 500)) { const v = score(D); if (v > best) { best = v; C = D; } }
+  const parts = A.list.map(D => Sheet.panels(D, n).map(p => p.who)), from = new Uint32Array(parts.length + 1); parts.forEach((q, i) => { from[i + 1] = from[i] + q.length; }); book = { list: A.list, index: A.index, parts: Uint16Array.from(parts.flat()), from, value: new Float64Array(parts.length), order: parts.map((_, i) => i), rank: new Uint32Array(parts.length) }; move = pull = aim = lastSwap = tip = span = null; held = -1; about = 'hint';
+  const P = Sheet.panels(C, n).filter(p => p.light).sort((a, b) => b.points.length - a.points.length || area(b) - area(a)); chosen = P[0].id; pieces = { true: null, false: null }; hands(); beads(); units = barUnit(); turned = true; $('title').textContent = `All ${book.list.length.toLocaleString('en')} sheets with this edge, compared with their average`; stale = true;
+}
+const angles = v => { t = v; stale = turned = true; }, calmly = () => { if (move) land(); glide = aim = null; }; // whoever takes hold of something ends what was still moving
+let about = 'hint', waits = 0, busy = false; // what the sentence under the circle is about. It is worked out again whenever something moves
+function tell() {
+  const p = about === 'panel' && Sheet.panels(C, n).find(p => p.id === chosen), q = p && cuts(p).parts, r = p && q.reduce((s, x) => s + Sheet.inner(x, t).r, 0).toFixed(3), s = p ? `${p.light ? 'Light' : 'Dark'} panel with corners ${listed(p.points.map(a => a + 1))}. ${q.length > 1 ? `Its ${q.length} inner radii add up to ${r}` : `Its inner radius is ${r}`}.`
+    : about === 'swap' ? `Corner ${names(lastSwap.from)} is now ${names(lastSwap.to)}. The same four points are cut the other way.` : about === 'wait' ? `Corner ${names(waits)} ${Sheet.edge(n, k).includes(waits) ? 'is on the edge. Swaps never change the edge' : 'has to wait. A swap needs exactly four panels around the corner'}.`
+    : about === 'sheet' ? `Sheet ${book.rank[book.index.get(Sheet.key(C))] + 1} of ${book.list.length}. The edge and both lengths are the same for all of them.` : 'Drag a point along the circle. Tap a panel on the sheet to see it here.', w = about === 'swap' ? 'The last swap' : 'The circle';
+  if ($('say').textContent !== s) $('say').textContent = s; if ($('what').textContent !== w) $('what').textContent = w;
+}
+
+// ---- the drawing. Every point goes from space to the screen in the same way here and on the graphics card
+let W = 1, H = 1, u = 90, low = 0, yaw = -.5, tilt = 1, pose = null, shapes = [], R = 2;
+const seen = p => { const c = Math.cos(yaw), s = Math.sin(yaw), a = Math.cos(tilt), b = Math.sin(tilt), x = c * p[0] - s * p[1], y = s * p[0] + c * p[1], Y = b * y + a * p[2], Z = b * p[2] - a * y, d = FAR / (FAR - Z); return [W / 2 + u * x * d, H / 2 - low - u * Y * d, Z]; };
+const cv = $('paper'), gl = cv.getContext('webgl2', { antialias: true, alpha: true, premultipliedAlpha: true }); let ink = null;
+function press() { // programs and buffers
+  const shader = (type, text) => { const s = gl.createShader(type); gl.shaderSource(s, '#version 300 es\nprecision highp float;\n' + text); gl.compileShader(s); if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw Error(gl.getShaderInfoLog(s)); return s; };
+  const program = (v, f, parts) => { const p = gl.createProgram(); gl.attachShader(p, shader(gl.VERTEX_SHADER, v)); gl.attachShader(p, shader(gl.FRAGMENT_SHADER, f)); gl.linkProgram(p); if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw Error(gl.getProgramInfoLog(p));
+    const vao = gl.createVertexArray(), buf = gl.createBuffer(), stride = 4 * parts.reduce((s, q) => s + q[1], 0); gl.bindVertexArray(vao); gl.bindBuffer(gl.ARRAY_BUFFER, buf); let off = 0; for (const [name, size] of parts) { const l = gl.getAttribLocation(p, name); gl.enableVertexAttribArray(l); gl.vertexAttribPointer(l, size, gl.FLOAT, false, stride, off); off += 4 * size; }
+    return { p, vao, buf, stride, count: 0, at: name => gl.getUniformLocation(p, name) }; };
+  const EYE = 'uniform mat3 turn; uniform vec4 lens; vec4 seen(vec3 p, float nearer) { float d = lens.z - p.z; return vec4(p.x * lens.x, p.y * lens.y + lens.w * d, ((d - lens.z) * .12 - nearer) * d, d); }\n';
+  ink = { faces: program(`in vec3 x; in vec4 tint; in float layer; out vec3 p; out vec4 c; ${EYE} void main() { p = turn * x; c = tint; gl_Position = seen(p, layer); }`,
+      `in vec3 p; in vec4 c; out vec4 color; void main() { vec3 n = normalize(cross(dFdx(p), dFdy(p))); if (n.z < 0.) n = -n; vec3 l = normalize(vec3(-.35, .45, .82)); float d = max(0., dot(n, l)), s = pow(max(0., dot(n, normalize(l + vec3(0., 0., 1.)))), 24.); color = vec4((c.rgb * (.5 + .47 * d) + .05 * s) * c.a, c.a); }`, [['x', 3], ['tint', 4], ['layer', 1]]),
+    lines: program(`in vec3 a, b; in vec2 end; in vec4 tint; in vec2 wide; uniform vec2 pixel; out vec4 c; ${EYE} void main() { vec4 p = seen(turn * a, wide.y), q = seen(turn * b, wide.y); vec2 way = (q.xy / q.w - p.xy / p.w) / pixel; way = length(way) < 1e-5 ? vec2(1., 0.) : normalize(way); vec4 o = end.y < .5 ? p : q; vec2 off = (vec2(-way.y, way.x) * end.x + way * (end.y < .5 ? -1. : 1.) * .5) * wide.x * lens.z / o.w * pixel; c = tint; gl_Position = vec4(o.xy + off * o.w, o.zw); }`,
+      'in vec4 c; out vec4 color; void main() { color = vec4(c.rgb * c.a, c.a); }', [['a', 3], ['b', 3], ['end', 2], ['tint', 4], ['wide', 2]]) };
+}
+if (gl) { press(); cv.addEventListener('webglcontextlost', e => { e.preventDefault(); ink = null; }); cv.addEventListener('webglcontextrestored', () => { press(); stale = true; }); } else { $('hint').textContent = 'This drawing needs WebGL 2. The circle and the curve below still work.'; $('hint').classList.add('stay'); }
+
+const batch = size => ({ a: new Float32Array(4096 * size), n: 0, room(m) { if (this.n + m > this.a.length) { const b = new Float32Array(2 * this.a.length + m); b.set(this.a); this.a = b; } } }), F = batch(8), L = batch(14), ENDS = [-1, 0, 1, 0, 1, 1, -1, 0, 1, 1, -1, 1];
+function line(p, q, c, alpha, w, near) { if (alpha <= .01) return; L.room(84); const a = L.a; let n = L.n; for (let i = 0; i < 12; i += 2) { a[n] = p[0]; a[n + 1] = p[1]; a[n + 2] = p[2]; a[n + 3] = q[0]; a[n + 4] = q[1]; a[n + 5] = q[2]; a[n + 6] = ENDS[i]; a[n + 7] = ENDS[i + 1]; a[n + 8] = c[0]; a[n + 9] = c[1]; a[n + 10] = c[2]; a[n + 11] = alpha; a[n + 12] = w; a[n + 13] = near; n += 14; } L.n = n; }
+const plane = p => { if (!p.o) { p.o = pose.point(p, [0, 0]); p.e = pose.point(p, [1, 0]).map((v, i) => v - p.o[i]); p.f = pose.point(p, [0, 1]).map((v, i) => v - p.o[i]); } return p; }, spot = (p, x, y) => [p.o[0] + x * p.e[0] + y * p.f[0], p.o[1] + x * p.e[1] + y * p.f[1], p.o[2] + x * p.e[2] + y * p.f[2]]; // a place in the plane of a panel; its circle has the centre 0 and the radius 1
+function ring(p, at, r, c, alpha, w, m, near) { if (alpha <= .01) return; plane(p); let last = spot(p, at[0] + r, at[1]); for (let i = 1; i <= m; i++) { const q = spot(p, at[0] + r * Math.cos(i / m * TAU), at[1] + r * Math.sin(i / m * TAU)); line(last, q, c, alpha, w, near); last = q; } }
+function build() { // the sheet in space: faces, creases, circles
+  F.n = L.n = 0; const s = move && move.s, P = Sheet.panels(s ? C.filter(S => S !== s.to) : C, n), V = t.map(Sheet.at), pair = (A, B) => Math.min(A, B) + ' ' + Math.max(A, B); pose = Sheet.pose(n, k, t, half, way); const X = new Map([...C, ...(s ? [s.from] : [])].map(S => [S, pose.corner(S)]));
+  shapes = P.map(p => ({ p, x: p.points.map(a => X.get(Sheet.corner(p, a))), c: p.light ? CREAM : TEAL }));
+  const q = move ? ease(move.at) : 0, fresh = new Map(), spokes = [];
+  if (s) { // while a corner moves: the hole around it, filled with four triangles that change color
+    const [a, b, c, d] = s.around, e = (x, y) => s.base | 1 << x | 1 << y, x = X.get(s.from), y = X.get(s.to), tip = x.map((v, i) => mix(v, y[i], q));
+    for (const [A, B, light] of [[e(a, b), e(d, a), true], [e(b, c), e(c, d), true], [e(a, b), e(b, c), false], [e(c, d), e(d, a), false]]) { const [f, g] = light ? [CREAM, TEAL] : [TEAL, CREAM]; shapes.push({ x: [X.get(A), X.get(B), tip], c: f.map((v, i) => mix(v, g[i], q)) }); fresh.set(pair(A, B), light); spokes.push([X.get(A), tip]); }
+  }
+  const size = x => { let r = 0; for (let i = 2; i < x.length; i++) { const a = x[0].map((v, j) => x[i - 1][j] - v), b = x[0].map((v, j) => x[i][j] - v); r += Math.hypot(a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]); } return r; };
+  // folded, all panels lie in one plane: then smaller ones go on top, and a panel hides the lines of those below it
+  const deep = 1 - ease(half * 360 / Math.PI / 24), gap = mix(1e-4, .006, deep), above = mix(.0045, .003, deep), roof = gap * shapes.length; shapes.forEach(f => { f.size = size(f.x); }); shapes.sort((a, b) => b.size - a.size);
+  shapes.forEach((f, i) => { f.layer = i * gap; if (f.p) f.p.layer = f.layer; for (let j = 2; j < f.x.length; j++) { F.room(24); for (const v of [f.x[0], f.x[j - 1], f.x[j]]) { F.a.set(v, F.n); F.a.set(f.c, F.n + 3); F.a[F.n + 6] = 1; F.a[F.n + 7] = f.layer; F.n += 8; } } });
+  for (const [a, b] of spokes) line(a, b, INK, .85, 1.5, roof + above);
+  const sides = new Map(); for (const p of P) p.points.forEach((a, i) => { const A = Sheet.corner(p, a), B = Sheet.corner(p, p.points[(i + 1) % p.points.length]), id = pair(A, B), e = sides.get(id) || sides.set(id, { A, B, of: [], layer: 0 }).get(id); e.of.push(p.light); e.layer = Math.max(e.layer, p.layer); }); for (const [id] of fresh) if (!sides.has(id)) { const [A, B] = id.split(' ').map(Number); sides.set(id, { A, B, of: [], layer: roof }); }
+  const rim = Sheet.edge(n, k), out = new Set(rim.map((A, i) => pair(A, rim[(i + 1) % n])));
+  for (const [id, { A, B, of, layer }] of sides) { let alpha = .85; if (fresh.has(id) && of.length && !out.has(id)) alpha *= of[0] === fresh.get(id) ? q : 1 - q; out.has(id) ? line(X.get(A), X.get(B), [1, 1, 1], .95, 2.6, layer + above * 1.3) : line(X.get(A), X.get(B), INK, alpha, 1.5, layer + above); }
+  if (show.inner) { // circles inside the triangles, with the cuts of larger panels
+    const circles = (p, alpha, c) => { const shade = p.light ? [.1, .42, .5] : CREAM, near = (p.layer ?? roof) + above, q = cuts(p, c); plane(p); for (const x of q.parts) { const i = Sheet.inner(x, t); ring(p, i.at, i.r, shade, .9 * alpha, 1.7, 30, near); } for (const [a, b] of q.lines) line(spot(p, ...V[a]), spot(p, ...V[b]), shade, .45 * alpha, 1.1, near); };
+    if (!move) for (const p of P) circles(p, 1); else { const now = new Map(Sheet.panels(C, n).map(p => [p.id, p])), was = new Map(move.was.map(p => [p.id, { ...p, o: null }])); for (const [id, p] of now) circles(p, was.has(id) && was.get(id).who === p.who ? 1 : ease(3 * q - 2)); for (const [id, p] of was) if (!(now.has(id) && now.get(id).who === p.who)) circles(p, ease(1 - 3 * q), move.tip); }
+  }
+  const top = roof + .01; const veil = show.rings ? .55 : .5 * ease((172 - half * 360 / Math.PI) / 40); for (const p of P) ring(p, [0, 0], 1, GOLD, veil, 1.2, 60, roof + .002); // all circles show while the sheet folds, so that one can see them become one
+  if (!move && held < 0) { const p = P.find(p => p.id === chosen); if (p) { ring(p, [0, 0], 1, GOLD, 1, 2.2, 72, top); for (const a of p.points) line(p.o, spot(p, ...V[a]), GOLD, .95, 1.8, top); }
+    if (lastSwap) { const [a, b, c, d] = lastSwap.around, e = (x, y) => X.get(lastSwap.base | 1 << x | 1 << y), f = [e(a, b), e(b, c), e(c, d), e(d, a)]; f.forEach((x, i) => line(x, f[(i + 1) % 4], GOLD, 1, 2.4, top)); } } // the four panels of the last swap
+  if (!move && held >= 0) for (const p of P) if (p.who >> held & 1) { plane(p); line(p.o, spot(p, ...V[held]), GOLD, 1, 2.6, top); line(p.o, p.o, GOLD, 1, 7, top); } // every link to the held point
+  if (ink) for (const [q, a] of [[ink.faces, F], [ink.lines, L]]) { gl.bindBuffer(gl.ARRAY_BUFFER, q.buf); gl.bufferData(gl.ARRAY_BUFFER, a.a.subarray(0, a.n), gl.DYNAMIC_DRAW); q.count = a.n * 4 / q.stride; }
+  R = Math.max(...rim.map(S => Math.hypot(...pose.open(S))));
+}
+function paint() {
+  if (ink) { const c = Math.cos(yaw), s = Math.sin(yaw), a = Math.cos(tilt), b = Math.sin(tilt), ratio = Math.min(2, devicePixelRatio || 1), w = Math.round(W * ratio), h = Math.round(H * ratio); if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; } gl.viewport(0, 0, w, h); gl.clearColor(0, 0, 0, 0); gl.depthMask(true); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT); gl.enable(gl.DEPTH_TEST); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
+    for (const q of [ink.faces, ink.lines]) { gl.useProgram(q.p); gl.bindVertexArray(q.vao); gl.uniformMatrix3fv(q.at('turn'), true, [c, -s, 0, b * s, b * c, a, -a * s, -a * c, b]); gl.uniform4f(q.at('lens'), 2 * u * FAR / W, 2 * u * FAR / H, FAR, 2 * low / H); if (q === ink.lines) { gl.uniform2f(q.at('pixel'), 1 / W, 1 / H); gl.depthMask(false); } gl.drawArrays(gl.TRIANGLES, 0, q.count); } }
+  // corners are ordinary elements above the drawing, so that they can be touched and reached with the keyboard
+  const flat = shapes.map(f => f.x.map(seen)); for (const [S, g] of corners) { const p = move && S === move.s.to ? seen(pose.corner(move.s.from).map((v, i) => mix(v, pose.corner(S)[i], ease(move.at)))) : seen(pose.corner(S)); g.at = p; set(g, { transform: `translate(${p[0].toFixed(1)} ${p[1].toFixed(1)})` }); g.classList.toggle('under', flat.some(x => over(x, p[0], p[1]) > p[2] + .05)); }
+}
+function over(x, px, py) { for (let i = 2; i < x.length; i++) { const [a, b, c] = [x[0], x[i - 1], x[i]], d = (b[1] - c[1]) * (a[0] - c[0]) + (c[0] - b[0]) * (a[1] - c[1]), l = ((b[1] - c[1]) * (px - c[0]) + (c[0] - b[0]) * (py - c[1])) / d, m = ((c[1] - a[1]) * (px - c[0]) + (a[0] - c[0]) * (py - c[1])) / d; if (l > .002 && m > .002 && l + m < .998) return l * a[2] + m * b[2] + (1 - l - m) * c[2]; } return -Infinity; } // depth of a panel at a place on the screen
+
+// ---- corners
+const marks = $('marks'), corners = new Map(); let can = new Map();
+function hands() { // one element for each corner
+  can = Sheet.swaps(C, n); const keep = new Set(C); for (const [S, g] of [...corners]) if (!keep.has(S)) { corners.delete(S); g.remove(); }
+  for (const S of C) if (!corners.has(S)) { const g = el('g', { class: 'corner', tabindex: 0, role: 'button' }, marks); el('circle', { class: 'ring', r: 9 }, g); el('circle', { class: 'dot', r: 4.6 }, g); el('text', { y: -19 }, g).textContent = names(S).replaceAll(' ', ''); el('circle', { class: 'hit', r: 21 }, g); touch(g); corners.set(S, g); }
+  for (const [S, g] of corners) { const c = can.has(S); g.id = 'c' + S; g.S = S; g.classList.toggle('can', c); g.children[0].style.display = c ? '' : 'none'; g.children[2].style.display = show.names ? '' : 'none'; g.setAttribute('aria-label', `Corner ${names(S)}${c ? ', can be swapped' : ''}`); }
+  for (const g of marks.querySelectorAll('.grip')) g.remove(); if (!marks.classList.contains('touched')) { const g = [...corners.values()].find(g => can.has(g.S)); if (g) el('circle', { class: 'grip', r: 15 }, g); }
+}
+function swap(s) {
+  if (move) land(); const was = Sheet.panels(C, n), g = corners.get(s.from); corners.delete(s.from); corners.set(s.to, g); g.children[2].textContent = names(s.to).replaceAll(' ', ''); C = Sheet.swap(C, s); lastSwap = s; chosen = null; move = { s, was, tip, at: calm ? 1 : 0 }; tip = s.to; pieces.old = { true: pieces.true, false: pieces.false }; pieces.true = pieces.false = null; hands(); about = 'swap'; stale = true; if (calm) land();
+}
+function land() { move = null; pieces.old = null; stale = true; }
+function pullTo(S, x, y) { // the smallest change of the angles that brings a corner to the pointer; all links keep their length
+  const at = q => seen(Sheet.pose(n, k, q, half, way).corner(S)); for (let r = 0; r < 4; r++) { const p = at(t), e = [x - p[0], y - p[1]]; if (Math.hypot(...e) < .3) break;
+    const J = t.map((_, j) => { const q = [...t]; q[j] += 1e-4; const w = at(q); return [(w[0] - p[0]) / 1e-4, (w[1] - p[1]) / 1e-4]; }); let a = .03 * u * u, b = 0, d = a; for (const [v, w] of J) { a += v * v; b += v * w; d += w * w; } const det = a * d - b * b, f = [(d * e[0] - b * e[1]) / det, (a * e[1] - b * e[0]) / det]; angles(Sheet.spread(t.map((v, j) => v + clamp(J[j][0] * f[0] + J[j][1] * f[1], -.2, .2)), GAP)); }
+}
+const listed = a => a.length < 3 ? a.join(' and ') : a.slice(0, -1).join(', ') + ' and ' + a.at(-1);
+function choose(p) { if (move) land(); chosen = p.id; lastSwap = null; about = 'panel'; stale = true; }
+const place = e => { const r = marks.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; }, up = m => { for (const [i, b] of balls.entries()) b.classList.toggle('up', !!(m >> i & 1)); };
+function touch(g) { g.addEventListener('keydown', e => { const d = { ArrowLeft: [-8, 0], ArrowRight: [8, 0], ArrowUp: [0, -8], ArrowDown: [0, 8] }[e.key]; if (d) { e.preventDefault(); calmly(); pullTo(g.S, g.at[0] + d[0], g.at[1] + d[1]); } else if ((e.key === 'Enter' || e.key === ' ') && can.has(g.S)) { e.preventDefault(); swap(can.get(g.S)); } }); }
+const nearest = p => { let best = null, d = 23; for (const [S, g] of corners) { if (!g.at) continue; const x = Math.hypot(p[0] - g.at[0], p[1] - g.at[1]) - (can.has(S) ? 3 : 0); if (x < d) { d = x; best = g; } } return best; }; // corners can lie close together: the closest one is meant. A new one has no place before the first picture
+{ let from = null, moved = false; // a pointer that goes down on a corner pulls it, or swaps it if it does not move. Beside the corners it turns the sheet, or picks a panel
+  marks.addEventListener('pointerdown', e => { if (e.button || from) return; const p = place(e), g = nearest(p); marks.classList.add('touched'); marks.setPointerCapture(e.pointerId); from = { id: e.pointerId, p, g, yaw, tilt, off: g && [g.at[0] - p[0], g.at[1] - p[1]] }; moved = false; glide = aim = null; if (g) { g.classList.add('up'); up(g.S); g.focus({ preventScroll: true }); } else marks.classList.add('held'); if (g) e.preventDefault(); });
+  marks.addEventListener('pointermove', e => { const p = place(e); if (!from) { const g = e.pointerType === 'mouse' && nearest(p); marks.style.cursor = g ? can.has(g.S) ? 'pointer' : 'grab' : ''; return; } if (e.pointerId !== from.id) return; const d = [p[0] - from.p[0], p[1] - from.p[1]]; if (Math.hypot(...d) > 4) moved = true; if (!moved) return;
+    if (from.g) { if (move) land(); pull = { S: from.g.S, x: p[0] + from.off[0], y: p[1] + from.off[1] }; } else { yaw = from.yaw + (from.p[1] > H / 2 ? 1 : -1) * d[0] * .008; if (e.pointerType === 'mouse') tilt = clamp(from.tilt + d[1] * .006, .3, Math.PI / 2); views = true; } });
+  const end = tap => e => { if (!from || e.pointerId !== from.id) return; const { g, p } = from; from = pull = null; marks.classList.remove('held'); up(0); if (g) g.classList.remove('up'); if (!tap || moved) return;
+    if (g) { if (can.has(g.S)) swap(can.get(g.S)); else { about = 'wait'; waits = g.S; stale = true; } return; }
+    let best = null, z = -Infinity; for (const f of shapes) if (f.p) { const d = over(f.x.map(seen), ...p) + 8 * f.layer; if (d > z) { z = d; best = f.p; } } if (best) choose(best); };
+  marks.addEventListener('pointerup', end(true)); marks.addEventListener('pointercancel', end(false)); marks.addEventListener('touchstart', e => { if (nearest(place(e.touches[0]))) e.preventDefault(); }, { passive: false }); } // a finger on a corner pulls it, a finger beside it may scroll the page
+
+// ---- the circle
+const dial = $('dial'), DR = 86, DX = 156, DY = 106, on = a => [DX + DR * Math.cos(a), DY - DR * Math.sin(a)], poly = p => 'M' + p.map(a => on(t[a]).map(v => v.toFixed(2)).join(' ')).join('L') + 'Z'; el('circle', { class: 'rim', cx: DX, cy: DY, r: DR }, dial); const inside = el('g', {}, dial), rack = el('g', {}, dial); let balls = [];
+const where = p => Math.atan2(DY - p[1], p[0] - DX), wrap = a => Math.atan2(Math.sin(a), Math.cos(a)), beside = p => t.map((a, i) => { const q = on(a); return { i, d: Math.hypot(q[0] - p[0], q[1] - p[1]) }; }).reduce((a, b) => b.d < a.d ? b : a);
+Direct.on(dial, { grab: p => beside(p).d < 21,
+  drag: p => { const { i, d } = beside(p), begin = calmly;
+    if (d >= 21 && Math.hypot(p[0] - DX, p[1] - DY) < 56) { let a = where(p); return q => { begin(); const b = where(q); if (Math.hypot(q[0] - DX, q[1] - DY) > 6) angles(t.map(x => x + wrap(b - a))); a = b; }; }
+    const off = d < 21 ? t[i] - where(p) : 0; return q => { if (held !== i) { begin(); held = i; balls[i].classList.add('up'); } aim = { i, a: where(q) + off }; stale = true; }; },
+  end: () => { if (aim) aim.free = true; if (held >= 0) balls[held].classList.remove('up'); held = -1; stale = true; } });
+function beads() {
+  rack.replaceChildren(); balls = t.map((_, i) => { const g = el('g', { class: 'bead', tabindex: 0, role: 'slider', 'aria-label': `Point ${i + 1}`, 'aria-valuemin': 0, 'aria-valuemax': 360 }, rack); el('circle', { class: 'hit', r: 21 }, g); el('circle', { class: 'ball', r: 12.5 }, g); el('text', { y: .5 }, g).textContent = i + 1; if (i === 1) el('circle', { class: 'grip', r: 17 }, g);
+    g.addEventListener('focus', () => { if (g.matches(':focus-visible')) { held = i; stale = true; } }); g.addEventListener('blur', () => { held = -1; stale = true; }); g.addEventListener('keydown', e => { const d = { ArrowLeft: 1, ArrowUp: 1, ArrowRight: -1, ArrowDown: -1 }[e.key]; if (!d) return; e.preventDefault(); calmly(); const q = [...t]; q[i] += d * .035; angles(Sheet.spread(q, GAP, i)); }); return g; });
+}
+function circle() {
+  balls.forEach((g, i) => { const [x, y] = on(t[i]); set(g, { transform: `translate(${x.toFixed(2)} ${y.toFixed(2)})`, 'aria-valuenow': Math.round(((t[i] * 180 / Math.PI) % 360 + 360) % 360) }); }); const o = [];
+  const shape = (p, light) => o.push(`<path d="${poly([...p].sort((a, b) => a - b))}" fill="${light ? 'var(--cream)' : 'var(--teal)'}"/>`), inks = (parts, lines, light, alpha) => { if (alpha <= 0) return; const c = light ? '#1a6b80' : 'var(--cream)'; o.push(`<g opacity="${alpha.toFixed(3)}" fill="none" stroke="${c}">`); for (const x of parts) { const i = Sheet.inner([...x].sort((a, b) => a - b), t); o.push(`<circle cx="${(DX + DR * i.at[0]).toFixed(2)}" cy="${(DY - DR * i.at[1]).toFixed(2)}" r="${(DR * i.r).toFixed(2)}" stroke-width="2"/>`); } for (const [a, b] of lines) o.push(`<path d="${poly([a, b])}" stroke-width="1.6"/>`); o.push('</g>'); };
+  if (lastSwap) { const [a, b, c, d] = lastSwap.around, q = move ? ease(move.at) : 1; shape([a, b, c, d], true); inks([[b, c, d], [d, a, b]], [[b, d]], true, ease(1 - 1.8 * q)); inks([[c, d, a], [a, b, c]], [[a, c]], true, ease(1.8 * q - .8)); }
+  else { const p = Sheet.panels(C, n).find(p => p.id === chosen); if (p) { const q = cuts(p); shape(p.points, p.light); inks(q.parts, q.lines, p.light, 1); } } inside.innerHTML = o.join('');
+}
+
+// ---- radii end to end
+let pieces = { true: null, false: null }, units = 60; const barUnit = () => { const e = t.map((_, i) => i * TAU / n), N = Sheet.triangles(n, k); return 252 / Math.max(Sheet.total(n, k, e) - N.light, Sheet.total(n, k - 1, e) - N.dark); };
+function bars() {
+  const o = [], P = Sheet.panels(C, n); places = []; for (const light of [true, false]) {
+    if (!pieces[light]) { const all = P.filter(p => p.light === light).flatMap(p => cuts(p).parts.map(x => ({ id: x.join() + p.id, x, of: p.id }))), was = pieces.old && pieces.old[light]; // unchanged pieces keep their place, new ones take the places that are free
+      if (was) { const left = new Map(all.map(q => [q.id, q])), row = was.map(q => left.get(q.id) || null); for (const q of row) if (q) left.delete(q.id); const rest = [...left.values()]; pieces[light] = row.map(q => q || rest.shift()); } else pieces[light] = all; }
+    const y = light ? 20 : 72, was = pieces.old && pieces.old[light], q = move ? ease(move.at) : 1; let x = 0; o.push(`<text x="0" y="${y - 7}">${light ? 'Light panels' : 'Dark panels'}</text>`);
+    pieces[light].forEach((p, i) => { const r = Sheet.inner(p.x, t).r, w = units * (was ? mix(Sheet.inner(was[i].x, t).r, r, q) : r), hot = was && was[i].id !== p.id; o.push(`<rect class="piece" x="${x.toFixed(2)}" y="${y}" width="${w.toFixed(2)}" height="20" fill="${hot ? 'var(--gold)' : light ? 'var(--cream)' : 'var(--teal)'}"/>`); if (!lastSwap && p.of === chosen) o.push(`<rect class="mark" x="${(x + 1.2).toFixed(2)}" y="${y + 1.2}" width="${Math.max(1, w - 2.4).toFixed(2)}" height="17.6"/>`); places.push({ light, x, w, of: p.of }); x += w; });
+    const all = Sheet.total(n, light ? k : k - 1, t) - Sheet.triangles(n, k)[light ? 'light' : 'dark']; o.push(`<line class="end" x1="${(units * all).toFixed(2)}" x2="${(units * all).toFixed(2)}" y1="${y - 5}" y2="${y + 25}"/><text class="sum" x="${(units * all + 8).toFixed(2)}" y="${y + 15}">${all.toFixed(3)}</text>`); }
+  $('bars').innerHTML = o.join(''); const at = places.findIndex(q => q.of === chosen); set($('bars'), { 'aria-valuemin': 1, 'aria-valuemax': places.length, 'aria-valuenow': Math.max(0, at) + 1, 'aria-valuetext': $('say').textContent });
+}
+let places = []; const pick = (q, always) => { const p = q && Sheet.panels(C, n).find(p => p.id === q.of); if (p && (always || p.id !== chosen || lastSwap)) choose(p); };
+Direct.on($('bars'), { drag: () => { let first = true; return p => { pick(places.filter(q => q.light === p[1] < 58).reduce((a, q) => { const d = Math.max(q.x - p[0], p[0] - q.x - q.w, 0); return !a || d < a.d ? { ...q, d } : a; }, null), first); first = false; }; } });
+$('bars').addEventListener('keydown', e => { const d = { ArrowLeft: -1, ArrowDown: -1, ArrowRight: 1, ArrowUp: 1 }[e.key]; if (!d) return; e.preventDefault(); if (move) { land(); bars(); } let i = places.findIndex(q => q.of === chosen); do i += d; while (places[i] && places[i].of === chosen); pick(places[clamp(i, 0, places.length - 1)]); });
+
+// ---- the energy of all sheets
+const chart = $('chart'); let CW = 1, CH = 116, goal = [1, 1], span = null, plot = null;
+function weigh() { const e = new Float64Array(1 << n), v = book.value; for (let m = 7; m < 1 << n; m++) { const p = bits(m); if (p.length > 2) e[m] = Sheet.near(p, t); } const { parts, from, order, rank } = book; let s = 0; for (let i = 0; i < v.length; i++) { let x = 0; for (let j = from[i]; j < from[i + 1]; j++) x += e[parts[j]]; v[i] = x; s += x; } s /= v.length; for (let i = 0; i < v.length; i++) v[i] = 100 * (v[i] / s - 1); order.sort((a, b) => v[a] - v[b] || a - b); for (let i = 0; i < v.length; i++) rank[order[i]] = i; } // the old order is nearly right, which makes sorting quick
+function curve() {
+  const narrow = CW < 620, l = 46, r = narrow ? 10 : 214, w = CW - l - r, h = CH - (narrow ? 64 : 24), v = book.value, N = v.length, nice = x => [.5, 1, 1.5, 2, 3, 4, 5, 6, 8, 10, 15, 20, 30].find(y => y >= x * 1.02) || 50, want = [nice(-v[book.order[0]]), nice(v[book.order[N - 1]])]; span = span ? span.map((x, i) => mix(x, want[i], .2)) : want; goal = want; const X = i => l + w * (N > 1 ? i / (N - 1) : .5), Y = y => 12 + h * (span[1] - y) / (span[0] + span[1]), now = book.rank[book.index.get(Sheet.key(C))], o = [], step = Math.max(1, Math.floor(N / 700));
+  for (const y of [-want[0], want[1]]) o.push(`<line class="grid" x1="${l}" x2="${l + w}" y1="${Y(y).toFixed(1)}" y2="${Y(y).toFixed(1)}"/><text x="${l - 8}" y="${(Y(y) + 4.5).toFixed(1)}" text-anchor="end">${y > 0 ? '+' : '−'}${Math.abs(y)}%</text>`); o.push(`<text x="${l - 8}" y="${Y(0) + 4.5}" text-anchor="end">0</text>`);
+  let d = ''; for (let i = 0; i < N; i += step) d += (d ? 'L' : 'M') + X(i).toFixed(1) + ' ' + Y(v[book.order[i]]).toFixed(1); d += 'L' + X(N - 1).toFixed(1) + ' ' + Y(v[book.order[N - 1]]).toFixed(1); const x = X(now), y = Y(v[book.order[now]]), e = Y(v[book.order[N - 1]]);
+  o.push(`<line class="now" x1="${x}" x2="${x}" y1="12" y2="${12 + h}"/><line class="even" x1="${l}" x2="${l + w}" y1="${Y(0)}" y2="${Y(0)}"/><path class="many" d="${d}"/><circle class="at" cx="${x.toFixed(1)}" cy="${Y(0)}" r="6" fill="#d08a1c"/><circle class="at" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="6" fill="#2f9fc0"/>`);
+  o.push(narrow ? `<line class="even" x1="${l}" x2="${l + 18}" y1="${CH - 26}" y2="${CH - 26}"/><text x="${l + 26}" y="${CH - 21.5}">Sum of the inner radii</text><path class="many" d="M${l} ${CH - 7}h18"/><text x="${l + 26}" y="${CH - 2.5}">Energy if points push apart</text>` : `<text x="${l + w + 14}" y="${Y(0) + 4.5}">Sum of the inner radii</text><text x="${l + w + 14}" y="${clamp(e + 4.5, 14, Y(0) - 14).toFixed(1)}">Energy if points push apart</text>`);
+  chart.innerHTML = o.join(''); plot = { l, w, N }; set(chart, { 'aria-valuemin': 1, 'aria-valuemax': N, 'aria-valuenow': now + 1, 'aria-valuetext': `Sheet ${now + 1} of ${N}. Energy if points push apart: ${Math.abs(v[book.order[now]]).toFixed(1)} percent ${v[book.order[now]] < 0 ? 'below' : 'above'} the average. Sum of the inner radii: the same for all sheets.` });
+}
+function open(rank) { const i = book.order[clamp(rank, 0, plot.N - 1)]; if (Sheet.key(C) === Sheet.key(book.list[i])) return; move = null; pieces = { true: null, false: null }; C = book.list[i]; lastSwap = tip = null; const P = Sheet.panels(C, n); if (!P.some(p => p.id === chosen)) chosen = P[0].id; about = 'sheet'; hands(); stale = true; }
+{ let down = false; const go = e => { const r = chart.getBoundingClientRect(); open(clamp(Math.round((e.clientX - r.left - plot.l) / plot.w * (plot.N - 1)), 0, plot.N - 1)); }; chart.addEventListener('pointerdown', e => { if (e.button) return; chart.setPointerCapture(e.pointerId); down = true; go(e); }); chart.addEventListener('pointermove', e => { if (down) go(e); }); for (const x of ['pointerup', 'pointercancel']) chart.addEventListener(x, () => { down = false; });
+  chart.addEventListener('keydown', e => { const now = book.rank[book.index.get(Sheet.key(C))], d = { ArrowLeft: -1, ArrowDown: -1, ArrowRight: 1, ArrowUp: 1, PageUp: 10, PageDown: -10, Home: -1e6, End: 1e6 }[e.key]; if (d) { e.preventDefault(); open(clamp(now + d, 0, plot.N - 1)); } }); }
+
+// ---- controls
+const fold = v => { half = clamp(v, 0, 180) * Math.PI / 360; stale = true; $('angle').value = v; $('deg').textContent = Math.round(v) + '°'; $('play').textContent = v > 90 ? 'Fold' : 'Open'; }, tween = (to, s) => { glide = calm ? null : { kind: 'fold', from: half * 360 / Math.PI, to, s, at: 0 }; if (calm) fold(to); };
+$('angle').oninput = e => { glide = null; fold(+e.target.value); }; $('play').onclick = () => tween(half * 360 / Math.PI > 90 ? 0 : 180, 4.5);
+$('any').onclick = () => { if (move) land(); const c = [...can.values()].filter(s => !lastSwap || s.from !== lastSwap.to || can.size === 1); swap(c[Math.floor(Math.random() * c.length)]); };
+const to = q => { calmly(); if (calm) angles(q); else glide = { kind: 'points', from: t, to: q, s: 1.1, at: 0 }; }; $('even').onclick = () => { const m = t.reduce((a, b) => a + b) / n; to(t.map((_, i) => m + (i - (n - 1) / 2) * TAU / n)); };
+$('again').onclick = () => { const g = t.map(() => .35 + Math.random()), s = g.reduce((a, b) => a + b), m = t.reduce((a, b) => a + b) / n; let c = 0; const q = g.map(x => (c += x / s * TAU)), w = q.reduce((a, b) => a + b) / n; to(Sheet.spread(q.map(x => x - w + m), GAP)); };
+const picks = () => { for (const [id, from, to, now, go] of [['ns', 5, 8, n, N => start(N, clamp(k, 2, N - 2))], ['ks', 2, n - 2, k, K => start(n, K, t)]]) $(id).replaceChildren(...Array.from({ length: to - from + 1 }, (_, i) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = from + i; b.setAttribute('aria-pressed', from + i === now); b.onclick = () => { go(from + i); picks(); $(id).children[i].focus(); }; return b; })); };
+const tune = open => { $('tune').setAttribute('aria-expanded', open); $('adjust').hidden = !open; $('side').hidden = open; }; $('tune').onclick = () => tune($('adjust').hidden); $('done').onclick = () => { tune(false); $('tune').focus(); };
+for (const id of ['inner', 'rings', 'names']) $(id).onchange = e => { show[id] = e.target.checked; $('hint').hidden = show.names; hands(); stale = true; }; $('way').oninput = e => { way = +e.target.value * Math.PI / 180; stale = true; };
+
+// ---- frames
+const turn = slowTurn([marks], { moved: () => { views = true; } }), room = () => { const r = $('stage').getBoundingClientRect(), c = chart.getBoundingClientRect(); W = r.width; H = r.height; CW = c.width; CH = c.height; stale = true; }; new ResizeObserver(room).observe(document.querySelector('.space')); let last = 0, first = true;
+function frame(now) {
+  const dt = Math.min(.25, (now - last) / 1000 || 0); last = now; const dy = turn(now); if (dy) { yaw += dy; views = true; }
+  if (move) { move.at += dt / .75; if (move.at >= 1) land(); else stale = true; } if (pull) pullTo(pull.S, pull.x, pull.y);
+  if (aim) { const d = wrap(aim.a - t[aim.i]), q = [...t]; if (Math.abs(d) > 1e-7) { q[aim.i] += Math.abs(d) < .003 || calm ? d : d * (1 - Math.exp(-dt * 24)); angles(Sheet.spread(q, GAP, aim.i)); } else if (aim.free) aim = null; }
+  if (glide) { const g = glide; g.at = Math.min(1, g.at + dt / g.s); const q = ease(g.at); if (g.kind === 'fold') fold(mix(g.from, g.to, q)); else angles(g.from.map((v, i) => mix(v, g.to[i], q))); if (g.at === 1) { glide = null; if (g.kind === 'fold') marks.classList.add('seen'); } }
+  if (stale) { build(); if (turned) { weigh(); turned = false; } tell(); circle(); bars(); } if (!pull) { const r = Math.max(1.3, R), a = r * Math.sin(tilt), b = r * Math.cos(tilt), down = Math.max(1.2, a * FAR / (FAR - b)), upper = Math.max(1.2, a * FAR / (FAR + b)), want = Math.min((W / 2 - 24) / (1.04 * r), (H - 46) / (down + upper)), shift = want * (down - upper) / 2 - 9; if (first || Math.abs(want - u) + Math.abs(shift - low) > .2) { const q = first ? 1 : 1 - Math.exp(-dt * 5); u = mix(u, want, q); low = mix(low, shift, q); views = true; } first = false; }
+  const moves = !!(move || glide || pull || aim || held >= 0); if (moves !== busy) $('say').setAttribute('aria-busy', busy = moves); // read out only what stays
+  const curved = stale || !span || span.some((x, i) => Math.abs(x - goal[i]) > .01); if (stale || views) { views = stale = false; paint(); } if (curved) curve(); requestAnimationFrame(frame);
+}
+marks.classList.toggle('seen', calm); start(7, 3); picks(); room(); fold(calm ? 180 : 0); if (!calm) glide = { kind: 'fold', from: 0, to: 180, s: 6.5, at: -.12 }; requestAnimationFrame(frame);
+</script>
+</body>
+</html>
