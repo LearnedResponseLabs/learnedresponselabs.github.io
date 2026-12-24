@@ -1,0 +1,1136 @@
+% What One Observation Can Recover
+% Adam Guetz, https://doi.org/10.5281/zenodo.25568751
+% The LaTeX source of the posted version in one file. The PDF is the version to cite: https://learnedresponselabs.github.io/sources/papers/measurable_recovery/measurable_recovery.pdf
+% Status: proof candidate, external mathematical review pending.
+% Notes such as "% Theorem 1.1, PDF page 2" were added by matching this text with the PDF, so they can be cited.
+
+\documentclass[10pt,letterpaper]{article}
+\pdfinfoomitdate=1
+\pdftrailerid{}
+\pdfsuppressptexinfo=-1
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,booktabs,array,graphicx}
+\usepackage[scaled=.935]{helvet}
+\usepackage{enumitem,titlesec,xcolor,fancyhdr,xurl,longtable,calc}
+\usepackage[margin=64bp,top=67bp,bottom=65bp,headheight=15pt,headsep=15pt,footskip=31pt]{geometry}
+\usepackage[expansion=false]{microtype}
+\definecolor{ink}{HTML}{16334A}
+\definecolor{sea}{HTML}{006B65}
+\definecolor{rust}{HTML}{A3471D}
+\definecolor{grey}{HTML}{476174}
+\usepackage[colorlinks,linkcolor=sea,citecolor=sea,urlcolor=sea,
+  pdfauthor={Adam Guetz},pdftitle={What One Observation Can Recover},pdfsubject={Mixture identification and individual recovery for lines and random points}]{hyperref}
+\usepackage{bookmark}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\sffamily\small\color{sea}\bfseries Measurable recovery}
+\fancyhead[R]{\sffamily\small\color{grey}\nouppercase{\leftmark}}
+\fancyfoot[L]{\sffamily\footnotesize\color{grey}Adam Guetz \quad / \quad Learned Response Labs}
+\fancyfoot[R]{\sffamily\footnotesize\color{grey}\textcolor{sea}{\bfseries\thepage}}
+\renewcommand{\sectionmark}[1]{\markboth{#1}{}}
+\renewcommand{\headrulewidth}{.35pt}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{4.5pt plus 1pt minus .8pt}
+\newcommand{\tightlist}{\setlength{\itemsep}{2pt}\setlength{\parskip}{2pt}}
+\setlist{leftmargin=19pt,topsep=4pt,itemsep=3pt}
+\titleformat{\section}{\sffamily\bfseries\Large\color{ink}}{\color{sea}\thesection}{.66em}{}
+\titleformat{\subsection}{\sffamily\bfseries\large\color{ink}}{\color{sea}\thesubsection}{.6em}{}
+\titleformat{\subsubsection}{\sffamily\bfseries\color{sea}}{}{0pt}{}
+\titlespacing*{\section}{0pt}{12pt plus 3pt}{6pt}
+\titlespacing*{\subsection}{0pt}{9pt plus 2pt}{3pt}
+\titlespacing*{\subsubsection}{0pt}{7pt plus 2pt}{2pt}
+\newcommand{\block}[1]{\subsubsection*{#1}}
+\newcommand{\captext}[1]{\par{\color{grey}\sffamily\small #1\par}}
+\newcommand{\Sec}[1]{Section~\ref{#1}}
+\newcommand{\fig}[1]{\par\smallskip\noindent\includegraphics[width=\linewidth]{figures/#1.pdf}\par}
+\newtheoremstyle{candidate}{7pt}{5pt}{\normalfont}{}{\sffamily\bfseries\color{sea}}{.}{.5em}{}
+\theoremstyle{candidate}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\TV}{\operatorname{TV}}
+\newcommand{\Bin}{\operatorname{Bin}}
+\newcommand{\pp}[1]{[#1]_+}
+\newcommand{\cl}[1]{[#1]_0^1}
+\newcommand{\E}{\mathbb E}
+\renewcommand{\arraystretch}{1.13}
+\linespread{1.045}
+\setlength{\emergencystretch}{2em}
+\allowdisplaybreaks[1]
+\clubpenalty=9000 \widowpenalty=9000 \displaywidowpenalty=9000
+\raggedbottom
+\AtBeginDocument{\setlength{\abovedisplayskip}{6pt plus 2pt}\setlength{\belowdisplayskip}{6pt plus 2pt}}
+\title{What One Observation Can Recover}
+\author{Adam Guetz\thanks{Learned Response Labs.
+\href{https://orcid.org/0000-0003-0105-4628}{ORCID 0000-0003-0105-4628}.
+\href{mailto:learnedresponselabs@gmail.com}{\texttt{learnedresponselabs@gmail.com}}.
+See \hyperref[process]{A note on process} for authorship and review status.}}
+\date{December 23, 2026}
+\makeatletter
+\renewcommand{\@maketitle}{
+  \begin{center}
+  {\fontsize{23}{27}\selectfont\bfseries\color{ink}\@title\par}
+  \vspace{2pt}{\sffamily\color{sea}Mixture identification and individual recovery for lines and random points\par}
+  \vspace{5pt}{\large\@author\par}
+  {\small\@date\par}
+  \end{center}}
+\makeatother
+\begin{document}
+\maketitle\thispagestyle{fancy}
+
+\begin{abstract}
+A population of lines can be identified from the law of a single point even when
+a countable list based on the point misses the true line almost surely. We calculate
+the signed kernel of the observation map, classify restrictions that remove it,
+and quantify how little a point can reveal about a balanced bit. For populations
+distinguished by alternating intervals we derive the limiting accuracy of adaptive
+sampling. A second inverse problem asks when the distribution of a self-similar
+point determines a joint distribution of split positions and branch probabilities.
+\end{abstract}
+
+\section[Lines and populations]{Three experiments with lines}\label{intro}
+Draw a line with slope \(a\in[0,1)\) and intercept \(b\). At a uniform setting
+\(U\in[0,1)\), independent of the line, observe \((U,\{aU+b\})\), where braces
+mean fractional part. Distinct lines induce mutually singular laws in all three
+rows below. The columns ask whether the law determines an arbitrary distribution
+of lines, whether one Borel list can contain every true line almost surely, and
+how accurately one can guess \(a<1/2\) under independent uniform priors.
+\begin{center}\small
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+Observation & Mixtures & Countable list & Exact rule & Slope bit\\
+\midrule
+One point, \(0\le b<1\) & No & No & No & \(1/2\)\\
+One point, \(0\le b\le 1/2\) & Yes & No & No & \(7/8-(\log 2)/4\)\\
+Two points, one line, either range & Yes & Yes & Yes & \(1\)\\
+\bottomrule
+\end{tabular}
+\end{center}
+In the example on the next page, one point from the middle row leaves a
+whole segment of possible parameters. An independent second setting on the \emph{same} line
+selects one pair. Repeating the one-point experiment on fresh lines instead
+gives independent draws from the population's observation law.
+
+\block{A calculation for the middle row}
+For \(0<u<1/2\), no line in the rectangle wraps. From the conditional law one
+gets, for every \(r\ge0\),
+\[
+ \mathbb E[Y^r\mid U=u]=
+ \sum_{j=0}^r\binom rj u^j\mathbb E[A^j B^{r-j}].
+\]
+Almost-everywhere knowledge of this polynomial fixes every coefficient. The
+mixed moments determine the population on the compact closure. Yet under the
+uniform prior, given \(u,y\), the conditional slope is uniform on
+\(\{a:\{y-au\}\le1/2\}\) whenever that set has positive length. The remaining
+observations have probability zero. Each fixed countable list misses almost
+surely because this posterior has no atoms.
+
+\clearpage
+\fig{LINES}
+\captext{Figure 1. The selected line reaches \(P\) and then crosses height one before reaching \(Q\). Reading the directed change modulo one recovers its slope.}
+
+\subsection{What changes when half the intercepts are removed?}
+With a full uniform intercept, translating by \(aU\) leaves its law unchanged.
+Any two slope populations mixed independently with this intercept give the
+same observations. With the half interval, even singular populations are
+identified. The zero success conclusion still holds for each fixed list.
+A list tailored to a named line can always include it, so its exceptional
+parameters can depend on the rule.
+
+Positive advantage on each binary question is a weak guarantee. Ask which of
+two alternating sets contains the slope. At 256 stripes and half width,
+the advantage is below \(0.002\) even if the observer learns the question
+before choosing the setting.
+
+The comparison has precedents in the theory of orthogonal transition kernels.
+\Sec{chHIERARCHY} gives a countable product of a classical example and explains
+the extra quantifier in preserving singularity of priors. The nullspace in
+\Sec{chLINES} has a counterpart in periodic slab tomography. We give the
+calculations for finite signed measures and Borel parameter restrictions.
+\Sec{chSOURCES} discusses these connections and the inputs to the split example.
+
+\clearpage
+\subsection{Results and hypotheses}
+Let \(m\) be normalized circle length. A design is a probability law for the
+observed setting, independent of the line.
+
+\begin{theorem}[Lines] % Theorem 1, PDF page 3
+\label{thm:lines}
+For a design of infinite support in \([0,1)\), the kernel on finite signed
+measures is exactly \(\rho\otimes m\) with \(\rho\) of total mass zero.
+On a nonempty Borel parameter set the population law is identified precisely
+when at most one slope admits a full-measure set of intercepts. No finite
+design suffices on an open patch.
+
+For uniform design, all slopes and a nonempty Borel intercept set \(B\), a
+universal countable list exists precisely when \(B\) is countable. If \(B\)
+is finite, the shortest universal list has length \(|B|\).
+\end{theorem}
+Both parts are established in \Sec{chLINES}. Taking an uncountable null
+set of intercepts separates identification from lists at zero intercept length.
+
+\begin{theorem}[Alternating intervals] % Theorem 2, PDF page 3
+\label{thm:stripes}
+Take independent uniform slope and intercept on \([0,1)\) and \([0,w]\).
+For \(w=1/2\), given one point, the best accuracy for \(\{nA\}<1/2\),
+optimized also over the setting, is \(3/2-\sqrt{1-1/(2n)}\).
+
+Alternatively draw a fair sign once, then use fresh lines independently
+conditioned on that same sign of the bit. Let \(0<w<1\) be fixed.
+If \(n\to\infty\) and \(N\log n/n^2\to\lambda\in[0,\infty]\), the optimal
+accuracy after \(N\) readings with adaptive settings tends to
+\(\Phi(\sqrt{\lambda(1-w)/(6w)})\), where \(\Phi\) is the standard normal
+distribution function. The setting \(1-w\) throughout attains the limit.
+\end{theorem}
+See \Sec{chBIT} for the threshold, \Sec{chSTRIPES} for the one-point optimum
+and \Sec{chPOPULATIONS} for the sequence of fresh lines.
+
+\begin{theorem}[Random splits] % Theorem 3, PDF page 3
+\label{thm:split}
+Generate a point by independent choices of the left or right subinterval with
+left probability \(p\) and left length fraction \(a\) at every step, with both
+parameters interior and fixed for that point. For two joint laws of \((a,p)\)
+with finitely many biases each, suppose one law keeps \(a\) away from one endpoint.
+Equality of point laws is equivalent to agreement off \(a=p\) and equality of the
+total mass on that diagonal.
+
+The same conclusion holds for arbitrary biases when both laws have \(a\)
+bounded away from zero and either one law of the exponent \(\log p/\log a\) has
+nowhere dense support, both split distributions do, or both bias distributions do.
+\end{theorem}
+The fixed-bias inverse starts in \Sec{chSPLITS}. For a common unknown bias see
+\Sec{chBIAS}. The finite and joint arguments are in \Sec{chFINITEBIASES},
+\Sec{chSPECTRUM} and \Sec{chFIBRES}. All diagonal pairs give a uniform location.
+
+\block{Limits of the conclusions}
+Two point mixtures can be different yet have the same null sets
+(\Sec{chDENSITIES}). The split inverse uses analytic continuation. It supplies
+no stability bound. For general joint laws whose three projected supports
+contain intervals the argument leaves the inverse open. For fixed bias the
+same is true when both laws approach both split endpoints.
+
+In \Sec{protocol} we return to the original unit and compare physical and
+simulated follow-ups with identical public laws. The distinction applies even
+on a four-element space, without any issue of measurability.
+
+\section[Binary questions and recovery]{What a hidden bit tells us about mixtures}\label{chHIERARCHY}
+
+Let \(K:\Theta\rightsquigarrow X\) be a probability kernel on nonempty standard Borel spaces and \(M\pi=\int K_\theta\,\pi(d\theta)\). A \textbf{universal decoder} is one Borel map \(d:X\to\Theta\) chosen before the parameter, with \(d(X)=\theta\) almost surely under each \(K_\theta\). Universality concerns the quantifier over parameters. We use the original Borel sigma algebras throughout. A countable list is a sequence of Borel maps. Its success event is the union of their success events.
+
+\subsection{Three questions and a fourth useful distinction}\label{three-questions-and-a-fourth-useful-distinction}
+
+\begin{enumerate}
+\def\labelenumi{\arabic{enumi}.}
+\tightlist
+\item
+  Are the point laws different for distinct parameters? Mutual singularity is stronger. It gives tests for each specified pair and hence simultaneous recovery on each countable restriction.
+\item
+  Do different mixing laws give different observation laws? This implies distinct point laws by testing Dirac priors. It need not give singular point laws. For example, mix a Bernoulli of parameter \(1/4\) with one of parameter \(3/4\). The mean identifies the mixing weight and both laws charge both outputs.
+\item
+  Does mixing preserve singularity of \textbf{every} pair of singular priors? This implies pairwise singularity and, by subtracting the common part of two priors, mixture identification.
+\item
+  Can a single Borel rule recover the parameter under every model? Such a rule pushes \(M\pi\) back to \(\pi\) and pulls separating events back to separating events, giving all three properties.
+\end{enumerate}
+
+Thus pairwise singularity and mixture identification are incomparable in general. The three experiments in \Sec{intro} are compared \textbf{within a class already satisfying pairwise singularity}. The \hyperref[chLINES]{line example} supplies the full, restricted and paired rows. An inverse from the exact law, even when Borel, accepts a probability measure as input. A decoder accepts one point. For standard Borel spaces an injective mixing map has a Borel inverse on its Borel image by Lusin--Souslin, since integration against a kernel is Borel on laws. That fact supplies no sample size or stability guarantee.
+
+\subsection{An exact binary criterion}\label{an-exact-binary-criterion}
+
+For a prior \(\pi\) and a balanced parameter event \(E\), let \(\pi_1,\pi_0\) be the priors conditioned on \(E,E^c\). They are mutually singular. An observed yes-event \(B\) gives success \((1+M\pi_1(B)-M\pi_0(B))/2\). Hence the best probability of being correct is \[
+             \frac{1+\operatorname{TV}(M\pi_1,M\pi_0)}{2},     \tag{\thesection.1}\label{eq:HIERARCHY1}
+\] where total variation is the supremum over events. A positive Hahn set attains the supremum. Conversely every pair of singular priors arises this way, by averaging them equally and using a separating event.
+
+\begin{itemize}
+\tightlist
+\item
+  The mixing map is injective exactly when \textbf{every} balanced bit under \textbf{every} prior admits some advantage over chance. Indeed a hidden bit is a collision of mixtures. Conversely if \(M\mu=M\nu\) for \(\mu\ne\nu\), the positive and negative parts of \(\mu-\nu\) have the same mass \(r>0\). Divide each by \(r\) to obtain mutually singular probabilities with equal mixtures. Their separating bit is completely hidden under their average. This includes deterministic and randomized decisions with independent seeds.
+\item
+  The mixing map preserves singularity exactly when \textbf{each} such bit has an error-free test under its own prior. Mauldin, Preiss and von Weizsäcker further identify this condition with the existence for each prior of a Borel decoder successful for almost every parameter under that prior, in \cite[Theorem 4.1, p.~981]{mpw}. Their Theorem 5.3, p.~985, gives an orthogonality-preserving kernel with no common Borel decoder. The order of the quantifiers matters even here.
+\end{itemize}
+
+These are assertions for all balanced bits, with the test allowed to depend on the bit and prior. They do not assert the existence of a positive minimum advantage.
+
+\subsection{Arbitrarily hard bits under one fixed prior}\label{arbitrarily-hard-bits-under-one-fixed-prior}
+
+Suppose the conditional law \(Q_x\) of \(\Theta\) given the observation is almost surely atomless for one fixed prior. Then the prior is atomless too, by averaging at each singleton. There are balanced Borel bits whose optimal success tends to \(1/2\), \textbf{without changing the prior}.
+
+Use finite increasing partitions \(\mathcal P_n\) from the first \(n\) sets of a countable point-separating Borel family. Give each cell an independent fair sign and write \(s(\theta)\) for the resulting random function. Averaging over the signs gives \[
+ \mathbb E_s\int\left|\int s\,dQ_x\right|^2 M\pi(dx)
+ =\int\sum_{C\in\mathcal P_n}Q_x(C)^2\,M\pi(dx)\to0 .
+\] The sum is the chance that two conditionally independent draws land in the same cell. These events decrease to equality, which has probability zero, so bounded convergence applies. Choose a deterministic signing at each \(n\) doing at least as well as the average. Its conditional absolute mean has expectation \(\epsilon_n\to0\) by Cauchy--Schwarz. The absolute prior mean is at most \(\epsilon_n\). Flip enough of the majority set to balance it, possible by atomlessness. This costs at most \(\epsilon_n/2\) in prior mass and raises the expected absolute conditional mean by at most \(\epsilon_n\). The optimal success of a sign guess is one half plus one half this last expectation. This proves the claim. The generating family and the exact splitting of a nonatomic prior can also be obtained from a Borel embedding in the unit interval.
+
+On the half-intercept experiment and on any fixed interior split interval with a prior density, this infimum is never attained by a balanced bit. Identification makes every individual advantage strict. The conditional priors of this sequence are mutually singular while their data laws approach one another in total variation.
+
+\subsection{What was already available in 1983}\label{what-was-already-available-in-1983}
+
+Example 1.4 on p.~972 of \cite{mpw} reports a construction due to R. J. Gardner. Place a parameter \(t\) and a fresh uniform number in two slots, randomizing their order fairly. One of the two entries always gives the answer. Under a uniform prior each entry is equally likely to be the true one after seeing the pair, so exact recovery fails. The paper uses this to separate two notions of orthogonality. Mixture identification is an immediate additional calculation. The first marginal is \((\mu+m)/2\), determining \(\mu\).
+
+Even the countable-list obstruction follows by a simple \textbf{product modification}, given here as a deduction. Take a whole sequence of parameters and use independent slot experiments coordinatewise. Distinct sequences differ in at least one coordinate, giving singularity. For any finite set of coordinates \(J\) test the first slots \(Y_i\) by \[
+                \prod_{i\in J}(2\,1_{E_i}(Y_i)-m(E_i)).
+\] Conditional expectation given the latent sequence is its cylinder indicator \(\prod_{i\in J}1_{E_i}(\theta_i)\). Thus all cylinder probabilities, including arbitrary dependencies, are identified. Under the product uniform prior the slot coins are independent of the observed pairs by exchangeability and independence across coordinates. Almost surely every pair has distinct entries. Any proposed sequence has conditional chance at most \(2^{-n}\) to match its first \(n\) entries for every \(n\). A countable list therefore misses almost surely. The original two-slot example alone does not have this property.
+
+The product construction already separates the abstract properties. For lines one can go further, classifying the permitted intercept sets separately for identification and for lists.
+
+\section[Wrapped lines]{What the distribution of a point determines}\label{chLINES}
+
+Put \(I=[0,1)\), let \(\mathbb T=\mathbb R/\mathbb Z\) with normalized length \(m\), and write \(\{x\}\) for reduction into \(I\). A line \(\theta=(a,b)\) in a nonempty Borel set \(D\subset I\times\mathbb T\) gives the observation \[
+ X=(U,Y), \quad U\sim\gamma,\quad Y=\{aU+b\}.
+\] The default design is uniform length on \(I\). A mixing law \(\mu\) draws \((A,B)\) \textbf{independently of the design}. Write \(K_\theta\) for the point law and \(M_\gamma\mu=\int K_\theta\,d\mu(\theta)\). Extend this operation linearly to finite signed measures. All maps and kernels here are Borel. In particular integrating a Borel test of \((u,\{au+b\})\) against the fixed design gives a Borel function of \((a,b)\).
+
+\textbf{Identification} asks if equality of observation laws forces equality of the unknowns. The unknown can be a fixed line or an entire mixing law. \textbf{Recovery} asks for one Borel rule \(d\) with \(K_\theta[d(X)=\theta]=1\) for every \(\theta\). A list of length \(k\), or a countable sequence, succeeds if it includes \(\theta\). The exceptional set of observations can depend on \(\theta\). An exact decoder implies mixture identification by pushing \(M_\gamma\mu\) through \(d\). Injectivity on the point laws alone only compares Dirac priors.
+
+\subsection{A moment proof for the half interval}\label{moment}
+
+Take \(D=I\times[0,1/2]\) and the default design. Suppose the mixtures from two laws agree, and subtract the priors to get \(\nu\). When \(0<u<1/2\), there is no reduction modulo one. Testing the difference of the observation laws against \(1_C(u)y^r\) for Borel \(C\subset(0,1/2)\) gives \[
+ 0=\int (au+b)^r\,d\nu(a,b)
+  =\sum_{j=0}^r {r\choose j} u^j\int a^jb^{r-j}\,d\nu(a,b)
+\] for almost every such \(u\), separately for each nonnegative integer \(r\). A polynomial zero on a set of positive length is identically zero. Thus all the mixed moments vanish. Extend by zero to the compact rectangle \([0,1]\times[0,1/2]\). Polynomial density there and uniqueness of finite signed measures give \(\nu=0\). This works for atoms, for singular mixing laws and at the intercept endpoints. It uses only the part of the experiment where the line does not wrap.
+
+The Fourier calculation applies even when the design gives no unwrapped region.
+
+\subsection{Exactly which differences are invisible}\label{exactly-which-differences-are-invisible}
+
+\textbf{Kernel.} For any design \(\gamma\) on \(I\) with infinite support, on the full parameter space \[
+ \boxed{\ker M_\gamma
+    =\{\rho\otimes m:\ \rho\ \text{a finite signed measure on }I,\ \rho(I)=0\}.} \tag{\thesection.1}\label{eq:LINES1}
+\]
+
+For \(M_\gamma\nu=0\), integrate \(1_C(u)e^{2\pi i n y}\) for each integer \(n\ne0\) and arbitrary Borel \(C\). The function \[
+ F_n(z)=\int e^{2\pi i n(b+za)}\,d\nu(a,b)
+\] vanishes \(\gamma\)-almost everywhere on the real abscissas. It is entire, since \(0\le a<1\) gives uniform bounds on all derivatives on compact subsets of the complex plane. A full-measure set contains infinitely many distinct points and these have an accumulation point in \([0,1]\), possibly the unused endpoint 1. The identity theorem gives \(F_n\equiv0\). Its derivatives at zero show that all moments of the complex measure \[
+ E\longmapsto\int_{E\times\mathbb T} e^{2\pi i nb}\,d\nu
+\] vanish. Polynomial density on \([0,1]\), extending by zero at 1, makes that measure zero. This proves the conclusion for \textbf{all} Borel \(E\) without taking an uncountable intersection of full-measure sets of abscissas.
+
+Set \(\rho(E)=\nu(E\times\mathbb T)\). For each \(E\), the signed measure \(\nu(E,\cdot)-\rho(E)m\) on the circle has zero Fourier coefficients at \textbf{every} integer, including zero. Trigonometric polynomial density and uniqueness give zero. Agreement on rectangles gives \(\nu=\rho\otimes m\). The overall mass is zero by \(M_\gamma\nu=0\). Conversely translation preserves \(m\), so each \(\rho\otimes m\) maps to \(\rho(I)(\gamma\otimes m)\). No independence of slope and intercept in the original priors was assumed.
+
+\textbf{Restriction.} For the same designs, the mixing map on probabilities concentrated on \(D\) is injective \textbf{if and only if at most one slope admits almost every intercept}. In symbols, \[
+ C_D=\{a\in I:m(D_a)=1\},\qquad D_a=\{b:(a,b)\in D\},\qquad
+ \#C_D\le1.                                                    \tag{\thesection.2}\label{eq:LINES2}
+\] Here \(C_D\) is Borel by section integration. Concentration here means \(\mu(D)=1\). For the difference of two laws concentrated on \(D\), \eqref{eq:LINES1} gives \[
+ 0=|\nu|(D^c)=\int [1-m(D_a)]\,|\rho|(da).
+\] The variation identity follows by taking the two Jordan parts of \(\rho\) times \(m\), still mutually singular. Thus \(|\rho|\) is concentrated on \(C_D\). A signed measure of total mass zero concentrated on at most one point is zero. If two slopes \(a_0,a_1\) belong to \(C_D\), the distinct priors \(\delta_{a_i}\otimes m\) are concentrated on \(D\) and give the identical point law \(\gamma\otimes m\).
+
+For \(D=I\times B\), the answer is exactly \(m(B)<1\). Deleting a single intercept cannot help. Deleting any fixed arc of positive length suffices, however small. A dense set of allowed intercepts of measure zero also suffices. A single unrestricted vertical fiber may be added to a restricted rectangle, but adding two breaks identification. These statements concern arbitrary priors, so exceptional slopes cannot be discarded by length.
+
+\subsection{How many design values?}\label{how-many-design-values}
+
+For any \(D\) containing an open two-dimensional patch, \textbf{a finite design never suffices} for arbitrary mixture identification. With distinct design values \(u_1,\ldots,u_r\), choose a small ordinary rectangle in the patch, a point \(\theta_0\) in it, and \[
+ \theta_S=\theta_0+\epsilon\sum_{i\in S}3^{-i}(1,-u_i),
+ \qquad S\subset\{1,\ldots,r\}.
+\] Use a local lift of the circle and take \(\epsilon>0\) small enough to keep all points in the rectangle. All slopes are distinct since the first differing term dominates the later ones. Take one uniform prior on even subsets and another on odd subsets. At \(u_i\), toggling \(i\) pairs the two priors with identical \(au_i+b\), even before reduction. Thus the complete laws of \((U,Y)\) agree. This includes all weights on the chosen design points.
+
+For the half interval this proves \textbf{infinite design support is necessary and sufficient}. Infinite discrete support suffices for population identification. A design with an atom may still give two different lines a common observation of positive probability. Pairwise singularity uses a separate assumption.
+
+\subsection{What one realization permits}\label{what-one-realization-permits}
+
+Now use the uniform design. Distinct graphs coincide only at solutions of \((a-a')u+b-b'\in\mathbb Z\), a finite set for distinct slopes and empty for equal slopes. Graph membership is jointly Borel. The test for each fixed parameter is full there and null at every other parameter. On any given countable family return the first matching graph with a fixed fallback. The countable union of wrong matches is null under each true line. This argument also works under any atomless design.
+
+For the half interval, take independent uniform \(A,B,U\) on their respective sets. The joint density of \((A,U,Y)\) relative to \(da\,du\,m(dy)\) is \[
+ 2\,1_{\{\{y-au\}\in[0,1/2]\}},\qquad
+ D(u,y)=\int_0^1 1_{\{\{y-au\}\in[0,1/2]\}}\,da .
+\] This follows from circle translation of the intercept. The observation density is \(2D(u,y)\). Where \(D>0\) the slope posterior density is the indicator divided by \(D\). Use any probability on the remaining observations, which have \textbf{observation probability zero}. No assertion that \(D>0\) for length-almost every point of the square is needed. The posterior has no atoms almost surely, so every fixed countable list of slope guesses has joint hit probability zero. A list of pairs projects to such a list. Consequently no list is successful for all parameters, since that would give joint probability one. For a given list the zero-success conclusion holds at prior-almost every parameter. The set of exceptions can depend on the list.
+
+Here is the sharp extension for \(I\times B\) with any nonempty Borel \(B\).
+
+\begin{itemize}
+\tightlist
+\item
+  \textbf{If \(B\) is finite or countably infinite}, enumerate it. For candidate \(b\), take \(\widehat a=\{y-b\}/u\) when \(u>0\) and \(\{y-b\}<u\), returning \((\widehat a,b)\). Use a fixed legal pair otherwise. The true \(b\) works whenever \(u>0\).
+\item
+  \textbf{Every \(r\) distinct allowed intercepts require at least \(r\) slots.} At fixed \(b_j\) mix the slope uniformly. For \(u>0\) the conditional ordinate density is \(1/u\) on the arc \([b_j,b_j+u)\) modulo one. All \(r\) arcs have common length at least \(1-r(1-u)>0\) when \(u>1-1/r\). On that region a universal list must contain the correct pair for each \(j\) almost everywhere, by first averaging over slopes for each \(b_j\) and then intersecting finitely many full sets. The required pairs are distinct. This rules out any shorter list. It also rules out a bounded finite length for infinite \(B\).
+\item
+  \textbf{If \(B\) is uncountable}, its standard Borel structure supports an atomless probability \(\eta\), for instance by the Borel isomorphism theorem. Use it for \(B\) independently of uniform \(A,U\). The joint law of intercept, abscissa and ordinate is \[
+    \eta(db)\,du\,m(dy)\,\frac{1_{\{\{y-b\}<u\}}}{u}\quad(u>0).
+  \] For fixed \(u,y\), each guessed intercept picks out a singleton of \(\eta\)-measure zero. Each guessed slope also determines at most one intercept \(b=\{y-\widehat a u\}\). Tonelli proves zero hit probability for any countable list of either kind. This covers even uncountable null sets such as a scaled Cantor set. The argument uses the uniform slope, without an intercept density.
+\end{itemize}
+
+Thus exact recovery on this rectangle is possible precisely for one allowed intercept, and countable-list recovery precisely for countable \(B\). The same lower bounds hold for a list using an independent random seed, by conditioning on the seed under the obstructing priors. These countability criteria concern rectangles with \textbf{all} slopes and the specified uniform design. For a fixed slope and arbitrary intercepts, for example, one simply subtracts \(au\).
+
+\subsection{Shorter designs and sparse populations}\label{shorter-designs-and-sparse-populations}
+
+For any design with \(\gamma\{0\}=0\) and \textbf{countable} \(B\), set \(s=\operatorname{ess\,sup}U\). The minimum number of slots is \[
+                  \sup_{y\in\mathbb T}\#\big(B\cap(y-s,y]\big)
+\] with circular arcs, possibly countably infinite. Indeed at \(0<u\le s\), exactly the intercepts in \((y-u,y]\) give legal candidates. List them in enumeration order, with a fixed fallback in empty slots. Each selection is Borel by counting preceding admissible indices. Conversely any finite collection of intercepts in \((y-s,y]\) still fits at a length strictly smaller than \(s\). For a positive-probability set of settings near \(s\) the same collection thus fits on a common arc of ordinates of positive length, by moving \(y\) forward a little. The preceding uniform-slope argument requires as many slots as there are members. Two intercepts half a circle apart therefore admit exact recovery with any design supported on \(0<u\le1/2\). For uncountable \(B\) the atomless-intercept calculation still applies with \(\gamma(du)\) in place of \(du\). If \(\gamma\{0\}>0\), fixing just one intercept and averaging the slope already defeats any countable list at that atom.
+
+There is a complementary fact for the \textbf{population} problem. Even with all intercepts, an infinite design support determines every atom and its mass in an arbitrary mixing law, since the differences in \eqref{eq:LINES1} give zero mass to every singleton. A countably atomic population is then identified among all probabilities. For a population known to have at most \(k\) atoms, any \(k+1\) distinct settings already suffice among such populations. Otherwise subtract the common masses and choose a remaining positive atom. At each setting its reading must coincide with some negative atom. Each of the at most \(k\) negative atoms can do so at most once, since the slope difference has modulus less than one. This contradicts the number of settings. This bound is sufficient and makes no assertion of optimality for general \(k\).
+
+\subsection{Two readings of the same line}\label{two-readings-of-the-same-line}
+
+Order the two points by abscissa and set \[
+ \widehat a=\frac{\{y_+-y_-\}}{u_+-u_-},\qquad
+ \widehat b=\{y_- -\widehat a u_-\}.
+\] Return any fixed member of \(D\) on a tie or invalid result. The rule is Borel. When both readings are from the same line and \(u_-<u_+\), the directed product \(a(u_+-u_-)\) belongs to \([0,1)\), giving the true pair. Independent uniform design points tie with probability zero. Two fixed distinct settings work as well. Pushing the paired law through this decoder recovers any mixing law. Drawing a fresh line for each point instead gives \((M_\gamma\mu)^{\otimes2}\) and preserves every equality of the original mixtures.
+
+\section[One bit and the design]{A bit, a prior and an experiment design}\label{chBIT}
+
+The question is \(H=1_{\{A<1/2\}}\). Use the \hyperref[chLINES]{line experiment}, an independent uniform slope and an independent uniform intercept on \([0,w]\) modulo one, \(0<w\le1\). For \(w=1\) the parameter set is the whole circle. The design \(U\) is observed and independent of both. Ties and interval endpoints of zero probability may be resolved arbitrarily.
+
+\subsection{Bayes accuracy}\label{bayes-accuracy}
+
+At a fixed setting \(0<u<1\), the maximum conditional accuracy is \[
+ \boxed{P_w(u)=\tfrac12+
+ \frac{u^2-(u-w)_+^2-(u-(1-w))_+^2}{4wu}.}                \tag{\thesection.1}\label{eq:BIT1}
+\] At zero it is \(1/2\). Under the uniform design the maximum overall accuracy is \[
+ \overline P_w=\tfrac12+
+ \frac{3w(1-w)+w^2\log w+(1-w)^2\log(1-w)}{4w},           \tag{\thesection.2}\label{eq:BIT2}
+\] where \(0\log0=0\). In particular the half interval gives \[
+ \overline P_{1/2}=\tfrac78-\tfrac14\log2
+                 \simeq 0.70171320486.
+\]
+
+\textbf{Derivation.} Write \(t=u/2\). Conditional on \(H=1\) the ordinate is a sum of independent uniforms of lengths \(t,w\) on the circle. Conditional on \(H=0\) the same law is translated by \(t\). If their respective densities are \(f_1,f_0\), define the periodic triangle \[
+ L_t(y)=(t-d_{\mathbb T}(y,t))_+ .
+\] It rises with slope 1 on \([0,t]\), falls with slope \(-1\) on \([t,2t]\), and is zero elsewhere. Integrating its derivative over the interval from \(y-w\) to \(y\) gives \[
+ tw(f_1(y)-f_0(y))=L_t(y)-L_t(y-w).
+\] This follows directly by convolving \(1_{[0,t]}-1_{[t,2t]}\) with \(1_{[0,w]}\) on the circle. Declare \(H=1\) where the first triangle is at least as tall as the second. This rule is jointly Borel in \(u,y\) and maximizes success pointwise, including against randomized decisions.
+
+Each triangle has area \(t^2\). At height \(h\in(0,t)\) the two superlevel arcs have length \(s=2(t-h)\) and relative displacement \(w\). Their intersection has length \((s-w)_++(s-(1-w))_+\) by looking at the two possible overlaps on a lift. Integrating over height gives common area \((t-w/2)_+^2+(t-(1-w)/2)_+^2\). Therefore \(\int(f_1-f_0)_+\) is the triangle area minus the common area, divided by \(tw\). The equal-prior success is \((1+\int(f_1-f_0)_+)/2\), proving \eqref{eq:BIT1}. Integrate in \(u\) using \[
+ \int_c^1 (u-c)^2\,du/u=\tfrac12-2c+\tfrac32c^2-c^2\log c
+\] to obtain \eqref{eq:BIT2}.
+
+\subsection{Best setting for this question}\label{best-setting-for-this-question}
+
+For \(0<w<1\), let \(s=\min(w,1-w)\), \(\ell=\max(w,1-w)\), \(v=w^2+(1-w)^2\). The numerator of the gain in \eqref{eq:BIT1} divided by \(u\) equals \(u\), then \(2s-s^2/u\), then \(2-u-v/u\), with breaks at \(s,\ell\). The first two pieces increase. The third has its unique maximum at \(\sqrt v\in(\ell,1)\). Thus the best setting is \[
+ u_*=\sqrt{w^2+(1-w)^2},\qquad
+ P_w(u_*)=\tfrac12+\frac{1-\sqrt{w^2+(1-w)^2}}{2w}.
+\] At half width, choose \(u_*=1/\sqrt2\) to get \(3/2-1/\sqrt2\simeq79.29\%\). This fixed setting cannot identify arbitrary mixtures. Any design with infinite support restores population identification for the restricted interval but falls strictly below that peak average, since a maximizer must concentrate on \(u_*\). The same supremum is approached by placing mass \(1-\epsilon\) at the peak and the rest on the uniform design. Even restricting to atomless designs, uniform distributions on shrinking intervals about \(u_*\) approach it.
+
+\subsection{What can be guaranteed for all lines?}\label{what-can-be-guaranteed-for-all-lines}
+
+For uniform \(U\), \textbf{the best worst-case accuracy is exactly \(1/2\)} for every positive width. The rule that answers yes just when \(U<1/2\) attains this at every parameter. For the upper bound take slopes \(1/2-h\) and \(1/2\) for \(0<h<1/2\) and mix each over uniform intercepts. Conditionally on \(u\), the two response laws are uniform arcs of width \(w\) translated by \(hu\). Their total variation distance (supremum over events) is at most \(hu/w\). The observation laws therefore have distance at most \(h/(2w)\). Any uniform guarantee would hold under their equal prior, whose optimum is at most \(1/2+h/(4w)\). Let \(h\downarrow0\). This upper bound also holds with private randomness. The two priors have disjoint slope supports, hence distance one before applying the kernel. This exhibits instability of any inverse in total variation even at fixed \(w<1\).
+
+\subsection{Is another balanced bit completely hidden or perfectly visible?}\label{is-another-balanced-bit-completely-hidden-or-perfectly-visible}
+
+With the full intercept, translation invariance makes \(A\) independent of \((U,Y)\), giving \(I(A;U,Y)=0\) and chance for every balanced slope bit. At any strictly smaller positive width and with the uniform design, \textbf{every Borel bit of the pair \((A,B)\) of prior mass \(1/2\) has optimum strictly between \(1/2\) and 1}.
+
+For the lower bound, the two conditional priors are different, hence their observation laws differ by mixture identification. Some event distinguishes them with positive advantage. For the upper bound suppose any nontrivial bit \(h(a,b)\) agrees with \(g(u,y)\) almost surely. Fubini gives two distinct settings \(u_1,u_2\in(0,1-w)\) at which this equality holds for almost every pair. There is no wrap there. The invertible linear map \[
+ (a,b)\mapsto (u_1a+b,u_2a+b)
+\] takes the open parameter rectangle to an open connected parallelogram. On it \(g(u_1,x_1)=g(u_2,x_2)\) almost everywhere. On any open box inside, Fubini makes both functions almost everywhere equal to the same constant. A countable basis of such boxes covers the parallelogram and overlapping boxes have the same constant by positive area of their intersection. Connectedness forces one value throughout, contrary to nontriviality. A Bayes rule exists by choosing the larger of the two densities relative to their sum, so an unattained supremum of 1 is also excluded.
+
+The nontriviality is under this prior. A particular named line, for instance, still has its own universally correct graph-membership test and that bit has prior mass zero. As \(w\uparrow1\), \eqref{eq:BIT2} tends to \(1/2\). Population identification alone gives no uniform lower bound on the advantage in this family.
+
+\section[Finer slope questions]{A family of bits that defeats every setting}\label{chSTRIPES}
+
+Keep the independent uniform priors of \hyperref[chBIT]{the bit calculation}. Colour the slope axis with \(2n\) alternating stripes of equal length. The question is now \[
+                    H_n=1_{\{\{nA\}<1/2\}},\qquad n=1,2,\ldots .
+\] Each bit is balanced under \textbf{the same prior}. We let the experimenter choose the setting \emph{after} learning which bit will be tested. Write \(P_{w,n}(u)\) for the best accuracy at setting \(u\).
+
+\textbf{Half intercept.} Even with this freedom the exact optimum is \[
+ \boxed{u_n=\frac{1}{2\sqrt{1-1/(2n)}},\qquad
+ \max_{0\le u<1} P_{1/2,n}(u)=\frac32-\sqrt{1-1/(2n)}.}       \tag{\thesection.1}\label{eq:STRIPES1}
+\] Thus the largest possible advantage over chance is asymptotic to \(1/(4n)\). The optimizer moves toward \(1/2\). At \(n=1\) the optimum is about \(79.29\%\), at \(n=4\) about \(56.46\%\), at \(n=128\) about \(50.20\%\). No random design independent of the line improves the optimum, since its value is an average of these conditional values. Atomless designs concentrated near \(u_n\) approach the optimum and identify arbitrary mixtures.
+
+In particular the conditional priors given the two answers have total variation distance one. Their observed laws have total variation at most \(2(1-\sqrt{1-1/(2n)})\) \textbf{simultaneously for every design}, even a different design for each \(n\). This bounds how stably one can distinguish populations in total variation. It concerns one observation of each line. A pair on the same line can instead answer all these bits exactly.
+
+\subsection{An exact expression at any width}\label{an-exact-expression-at-any-width}
+
+The setting \(u=0\) gives chance, as does \(w=1\). For \(u>0\) put \(h=u/n\) and \[
+ L(y)=
+ \begin{cases}
+ h\min(\{y/h\},1-\{y/h\})&0\le y\le u,\\
+ 0&u<y<1.
+ \end{cases}
+\] Extend periodically. This is a train of \(n\) triangles of width \(h\). Its derivative on \([0,u]\) is the sign of the stripe, away from boundaries. Integrating that sign over the feasible slopes gives the joint density of \(Y,H_n=1\) minus that of \(Y,H_n=0\) at the given setting, \[
+                        \frac{L(y)-L(y-w)}{uw}.
+\] The gain in accuracy over \(1/2\) is the integral of the positive part. Each triangle has area \(h^2/4\). To subtract the area of the minimum with its translate, sum over the two displacements \(d=w,1-w\), retaining both contributions when the numbers coincide.
+
+For each displacement put \(s_d=(u-d)_+/h\), \(m_d=\lfloor s_d\rfloor\), \(r_d=s_d-m_d\). Write \(m,r\) for these last two numbers. On the overlap of length \((m+r)h\), scale by \(h\) and start at the beginning of the later train. The two unit waves are \(T(x)=\min(\{x\},1-\{x\})\) and \(T(x-r)\), since \(d/h=n-m-r\) on a nonempty overlap. On \([0,r]\) their minimum is \(\min(x,r-x)\). On \([r,1]\) it is \(\min(x-r,1-x)\). The integral over \(m\) full periods and the remaining fraction \(r\) is therefore \([m((1-r)^2+r^2)+r^2]/4\). Rescale both axes to give \[
+ P_{w,n}(u)-\tfrac12=
+ \frac{u}{4wn^2}\left[n-\sum_{d=w,1-w}
+       \left(m_d[(1-r_d)^2+r_d^2]+r_d^2\right)\right].     \tag{\thesection.2}\label{eq:STRIPES2}
+\] For \(n=1\) this reduces to the previous formula. The new terms measure interference between different stripes when the interval wraps.
+
+\subsection{Why the first overlap is optimal}\label{why-the-first-overlap-is-optimal}
+
+Set \(w=1/2\). For \(u\le1/2\) the gain is \(u/(2n)\). For \(u>1/2\), put \(s=n(1-1/(2u))=m+r<n/2\). The gain in \eqref{eq:STRIPES2}, multiplied by \(4n\), is \[
+ \frac{n-2m[(1-r)^2+r^2]-2r^2}{n-m-r}
+ =1+\frac{x-(2+4m)x^2}{n-m-r},\qquad x=1/2-r .
+\] For \(m\ge1\) the numerator of the added fraction is at most \(1/(8+16m)\), and its denominator exceeds \(n/2\). The improvement over 1 is at most \(1/(12n)\). Already at \(m=0,r=1/4\) it is \(1/[8(n-1/4)]>1/(12n)\). Hence it suffices to maximize \((n-2r^2)/(n-r)\) in the first window. Its derivative has the sign of \(n-4nr+2r^2\). The unique maximizing root \(r_*=n-\sqrt{n^2-n/2}\) lies strictly between 0 and \(1/2\). Substitution gives \eqref{eq:STRIPES1}, with gain \(r_*/n\).
+
+\subsection{The uniform design}\label{the-uniform-design}
+
+For each fixed \(0<w<1\) the gain averaged over uniform settings satisfies \[
+ \frac{1-w}{4n}\ \le\ \int_0^1(P_{w,n}(u)-\tfrac12)\,du\ \le\ \frac{1}{8wn},
+ \qquad
+ \lim_{n\to\infty} n\!\int_0^1(P_{w,n}(u)-\tfrac12)\,du
+ =\frac{1+4w(1-w)}{24w}.
+\] Indeed each overlap term in \eqref{eq:STRIPES2} lies between 0 and \(s_d\). This gives the bounds by integration. For the limit, replacing \(m_d\) by \(s_d\) and dropping the final \(r_d^2\) changes the scaled integral by \(O_w(1/n)\). The term for \(d\) then involves \[
+ \int_d^1 (u-d)\,\psi(\{n(1-d/u)\})\,du,\qquad
+                  \psi(r)=(1-r)^2+r^2 .
+\] Change variables to \(v=1-d/u\). The remaining weight is continuous on \([0,1-d]\) since \(d>0\). Dividing into periods of length \(1/n\) and using uniform continuity replaces the periodic factor in the limit by its mean \(2/3\). Thus the displayed integral tends to \((1-d)^2/3\). Subtracting both contributions from \(1/2\) and dividing by \(4w\) proves the limit. At half width the limiting constant is \(1/6\). At full width the gain is exactly zero and this last averaging argument does not apply.
+
+\fig{STRIPES}
+\captext{Figure 2. The maximizing setting tends to one half as the stripes narrow. Each experiment still uses one line and one height.}
+
+\section[Testing two populations]{How many fresh lines distinguish two populations?}\label{chPOPULATIONS}
+
+Choose a fair sign \(\eta\in\{+1,-1\}\) \textbf{once}. Each new line independently draws its slope uniformly from the plus or minus stripes of \hyperref[chSTRIPES]{the preceding question} according to that common sign. The intercept is independently uniform on \([0,w]\) for fixed \(0<w<1\). At round \(i\) the observer chooses \(u_i\in[0,1)\) by any Borel randomized policy based on the past, before seeing the next height. There is \textbf{one point per fresh line}. The task is to guess which of the two known populations supplied all the lines.
+
+Let \(A^*_{n,N}\) denote the supremum success probability over policies and decisions using \(N\) rounds, with \(2n\) stripes. Let \(\Phi\) be the standard normal distribution function. As \(n\to\infty\), with natural logarithms, \[
+ \boxed{\frac{N\log n}{n^2}\longrightarrow\lambda
+ \quad\Longrightarrow\quad
+ A^*_{n,N}\longrightarrow
+ \Phi\!\left(\sqrt{\lambda\,\frac{1-w}{6w}}\right).}             \tag{\thesection.1}\label{eq:POPULATIONS1}
+\] This holds also at zero and infinity with the limiting conventions. A fixed setting \(u=1-w\) at every round attains the limit. If settings are independent uniform instead, with optimal decisions, the constant inside the square root changes from \((1-w)/(6w)\) to \((1-w)^2/(12w)\).
+
+Thus at half width the two limits are \(\Phi(\sqrt{\lambda/6})\) and \(\Phi(\sqrt{\lambda/24})\). At any fixed target accuracy strictly between chance and certainty, uniform design needs asymptotically \textbf{four times} as many fresh lines. The multiplier at general width is \(2/(1-w)\). This follows by bracketing the inverse of the strictly increasing limit curve and using monotonicity in the reading budget.
+
+One known binary comparison and identification of all populations impose different demands. A single setting cannot identify arbitrary populations. Taking independent uniform settings in a shrinking neighborhood of \(1-w\) of radius \(1/n\) attains \eqref{eq:POPULATIONS1} and retains identification for each \(n\). Two distinct settings on \textbf{one retained line} decide the sign exactly, for every \(n\).
+
+\subsection{Where the logarithm comes from}\label{where-the-logarithm-comes-from}
+
+At a fixed \(u>0\), write the two densities as \(f(1+\eta s)\), where \(f\) is their average. Put \[
+ \ell(y)=|[0,u]\cap[y-w,y]|,\qquad D(y)=L(y)-L(y-w),
+ \qquad f(y)=\frac{\ell(y)}{uw},\quad s(y)=\frac{D(y)}{\ell(y)} .
+\] Use circular intervals, the triangle train \(L\) of the stripe calculation, and zero score on \(\ell=0\). These formulas follow by integrating the stripe sign over the overlap. Thus \(|s|\le1\) and \(\int fs=0\). At \(u=0\) take \(s=0\). Define the moments under the average density \[
+             J_n(u)=\int f s^2,\qquad C_n(u)=\int f |s|^3.
+\]
+
+Put \(h=u/n,\ r=\min(u,w),\ R=\max(u,w),\ \delta=(u+w-1)_+\) and \(T(v)=\min(\{v\},1-\{v\})\). On the rising interval \([\delta,r]\), \(\ell(y)=y\) and \(D(y)=hT(y/h)\). The falling interval \([R,\min(1,u+w)]\) is its reflection under \(y\mapsto u+w-y\), with the opposite sign for \(D\). The remaining positive-length overlaps are on two flat portions. For \(y\in[0,\delta]\) with \(\delta>0\), \(\ell=\delta\). On \([r,R]\), \(\ell=r\) and \(D=0\) if \(w\ge u\). Values at endpoints do not matter.
+
+On the flat portions, \(|D|\le h/2\) and \(|D|\le\ell\). Thus the integral of \(D^2/\ell\) there is at most \(h^2(1+1/w)/4\), since the second portion contributes only for \(r=w\). After dividing by \(uw\) this gives \(O_w(n^{-2})\) for \textbf{both} moments. On the two ramps change variables to get \[
+ \begin{aligned}
+ J_n(u)&=\frac{2u}{wn^2}\int_{n\delta/u}^{nr/u}\frac{T(v)^2}{v}\,dv+O_w(n^{-2}),\\
+ C_n(u)&=\frac{2u}{wn^2}\int_{n\delta/u}^{nr/u}\frac{T(v)^3}{v^2}\,dv+O_w(n^{-2}).
+ \end{aligned}                                                   \tag{\thesection.2}\label{eq:POPULATIONS2}
+\] The second integrand is integrable on the positive half-line, including at zero. The mean of \(T^2\) on a period is \(1/12\). On \([1,\infty)\) its centred part has bounded primitive, so its integral against \(1/v\) over \textbf{any} interval there is bounded by integration by parts. On \((0,1)\) the original integrand is integrable. Consequently, uniformly over all settings, \[
+ J_n(u)=\frac{u}{6wn^2}\log\frac{1+nr/u}{1+n\delta/u}+O_w(n^{-2}),
+ \qquad \sup_u C_n(u)=O_w(n^{-2}).                            \tag{\thesection.3}\label{eq:POPULATIONS3}
+\]
+
+For \(u\le1-w\), \(r/u\in[w,1]\) gives the leading term \(u\log n/(6wn^2)\) at positive \(u\). For \(u>1-w\), the logarithm in \eqref{eq:POPULATIONS3} is at most both \(\log(1+n)\) and \(\log(1/\delta)\), as \(r\le1\). Write \(u=1-w+\delta\) and use boundedness of \(\delta\log(1/\delta)\). This proves \[
+ v_n=\sup_u J_n(u)=\frac{1-w}{6w}\frac{\log n}{n^2}+O_w(n^{-2}).
+\] The same leading term holds throughout \(|u-(1-w)|\le 1/n\) for large \(n\). For any fixed independent design \(\gamma\) the coefficient of \((\log n)/n^2\) in \(\int J_n\,d\gamma\) is \(\int_{[0,1-w]}u\,d\gamma/(6w)\), by dominated convergence. In particular this gives the uniform-design constant. A fixed setting strictly above \(1-w\) gives only \(O_{u,w}(n^{-2})\).
+
+\subsection{An upper bound valid for adaptive designs}\label{an-upper-bound-valid-for-adaptive-designs}
+
+First suppose \(0<\lambda<\infty\), so \(Nv_n\to c=\lambda(1-w)/(6w)>0\). Fix \textbf{any sequence} of policies. Enlarge the data for the purpose of an upper bound. At each chosen setting \(u\), give the decision maker an additional sign \(\epsilon\) with \[
+ a=\sqrt{v_n-J_n(u)}, \qquad
+ \Pr_\eta(\epsilon=e\mid u,\text{past})=(1+\eta ae)/2,\quad e=\pm1 .
+\] It is conditionally independent of the new height given the setting, sign and past. The original policy ignores it. The auxiliary sign depends on the unknown population. It is a hypothetical extra observation used in the proof, never a proposed simulation. The observer with the extra data can always copy the original decision. All quantities are Borel by the integral formulas, and \(0\le a\le1\).
+
+Write \(s_i=s(y_i)\) at the chosen setting and \(Z_i=s_i+a_i\epsilon_i\). Under either true sign, conditionally on the past and setting, \[
+ \mathbb E_\eta Z_i=\eta v_n,\qquad
+ \mathbb E_\eta Z_i^2=v_n+O_w(n^{-2}),\qquad
+ \mathbb E_\eta |Z_i|^3=O_w(n^{-2}).
+\] Indeed \(\mathbb E_\eta s_i=\eta J_n(u)\), its second moment differs from \(J_n(u)\) by at most \(C_n(u)\), and its absolute third moment is at most \(2C_n(u)\). The cross term is at most \(2v_n^2\) in magnitude and \(a_i^3\le v_n^{3/2}\). The errors are uniform in past and setting.
+
+For fixed real \(t\), Taylor expansion gives the conditional characteristic function \[
+      1+(\mathrm i t\eta-t^2/2)v_n+O_{t,w}(n^{-2}).
+\] Averaging over a randomized setting preserves this formula. Iterate conditional expectation for the sum. At each step the preceding exponential has modulus one, and the displayed deterministic factor without the error has modulus at most one for all sufficiently large \(n\). The accumulated error is \(O_{t,w}(N/n^2)=o(1)\). Taking the \(N\)-th power of that factor gives the limiting characteristic function of a normal with mean \(\eta c\) and variance \(c\).
+
+For the full record use as reference the same policies with heights drawn from the average densities and fair auxiliary signs. Include any independent policy seeds. The two likelihoods relative to this reference are products of \((1+\eta s_i)(1+\eta a_i\epsilon_i)\). Under either sign the probability that some \(|s_i|>1/2\) is \(O_w(N/n^2)=o(1)\) by the third moment bound. This accounts even for regions where just one population has positive density.
+
+Outside that event, for large \(n\) the log ratio of the plus and minus likelihoods is \(2\sum_i Z_i\) up to an error bounded by a constant times \(\sum_i(|s_i|^3+a_i^3)\). This tends to zero in probability by its expectation bound. The optimal equal-prior test therefore has limiting accuracy \(\Phi(\sqrt c)\) under each sign. The limit normal has no tie mass. This bounds the original accuracy for every sequence of policies, hence also their supremum by taking success within \(1/n\) of the supremum at each \(n\).
+
+\subsection{Attainment and endpoints}\label{attainment-and-endpoints}
+
+For a preassigned repeated setting or independent settings from a given design use its actual mean \(J\) in place of \(v_n\), and omit the auxiliary observation. For the random design the observation is the pair of setting and height, so the moments simply average over settings. The same characteristic-function and likelihood calculations give \(\Phi(\sqrt{\lim NJ})\) whenever the limit is finite and positive in this scaling. This proves attainment and the uniform result. Both conditional success probabilities have this limit, so the same bounds hold for maximizing the smaller of the two successes.
+
+For a direct small-budget bound the one-step affinity is \(\int f\sqrt{1-s^2}\ge1-J_n(u)\). The common policy and successive conditioning give full affinity at least \((1-v_n)^N\), even adaptively. For independent designs use their mean \(J\) instead. Cauchy--Schwarz on the difference of the two densities factored via their square roots gives \[
+             A^*_{n,N}\le \frac{1+\sqrt{1-(1-v_n)^{2N}}}{2}.
+\] Thus \(Nv_n\to0\) forces chance. Conversely for independent readings with \(NJ\to\infty\), the sum of the scores has mean \(\eta NJ\) and variance at most \(2NJ\). Its sign has error at most \(2/(NJ)\). This proves the endpoints of \eqref{eq:POPULATIONS1} and the uniform case.
+
+The result concerns fixed budgets of independent lines under either of two specified populations. It gives no rate for estimating an arbitrary mixing law, and no exact finite-budget optimality of a fixed policy. See \hyperref[chSOURCES]{prior work} for the distinction from fixed-hypothesis error exponents.
+
+\subsection{What one height measures at the half setting}\label{what-one-height-measures-at-the-half-setting}
+
+Take any slope distribution and a \textbf{known independent} uniform intercept. For \(0<u\le\min(w,1-w)\), given \(A=a\) the height is uniform on \([ua,w+ua]\). The middle interval \([u,w]\) has probability \(1-u/w\) and gives no information. With the remaining probability \(u/w\), draw an independent uniform threshold \(V\) on \([0,1]\). Return \(uV\) if \(a\le V\) and \(w+uV\) otherwise. These two ranges have exactly the missing constant density \(1/w\). Except at null endpoints the height reveals the threshold and the comparison on this branch.
+
+At \(u=w=1/2\) every draw gives this \hyperref[chSOURCES]{current-status observation}. The conditional success probability of the comparison at \(V=t\) is the slope CDF at \(t\). Almost-everywhere equality and right continuity thus identify \textbf{any slope law} in this smaller model. Here \(n^2J_n(1/2)=2\int_0^n T(v)^2\,dv/v\), using the triangle function from the start of this section. Even \(J_1(1/2)=2\log 2-1\) has a substantial contribution beyond the leading logarithm.
+
+\fig{POPULATIONS}
+\captext{Figure 3. Limiting accuracies for two known populations. The observation budget counts independent lines. A new point on an old line belongs to a different experiment.}
+
+\section[Inverting the split law]{The split law itself, with a fixed coin bias}\label{chSPLITS}
+
+This is the point-valued model of \cite[§§1--2 and 7]{split}. That paper gives \emph{equivalence} of certain mixtures and failure of countable lists. Here we study equality of mixtures.
+
+Fix the known left probability \(0<p<1\). For \(0<a<1\), write \(B_{a,p}\) for the law of the position \(X_a\) coded by independent digits with left map \(x\mapsto ax\) and right map \(x\mapsto a+(1-a)x\). The reported random measure is \(\delta_{X_a}\). Passing between it and its location preserves all the data, since \(x\mapsto\delta_x\) is continuous and the first moment recovers \(x\). Write \[
+   Q_p(\mu)=\int B_{a,p}\,\mu(da).
+\]
+
+\textbf{Statement.} Let \(\mu,\mu'\) be arbitrary probabilities on \((0,1)\). If \(Q_p(\mu)=Q_p(\mu')\) and \textbf{one} of them is concentrated on \([\alpha,1)\) for some \(\alpha>0\), or on \((0,\beta]\) for some \(\beta<1\), then \(\mu=\mu'\). In particular the mixing map is injective on any fixed interior interval. The priors need not have densities. The otherwise exceptional uniform point law at \(a=p\) is allowed.
+
+Choose for example \(a\in[1/4,3/4]\), deleting \(p\) if desired. The point laws are pairwise singular by Theorem 1.1. Their arbitrary mixtures identify the split distribution by this statement. Yet a uniform prior on the interior gives zero success for every fixed countable Borel list by Corollary 1.4. In fact the laws from uniform priors on two disjoint open subintervals are \textbf{equivalent and different}. Equivalence is Theorem 1.3 and difference follows here. This supplies all three comparisons in the original experiment, without a line as an auxiliary observation.
+
+\subsection{The first right step}\label{the-first-right-step}
+
+Let \(q=1-p\), \(c=-\log p>0\), \(t=-\log a>0\). The number \(N\) of initial left digits has probability \(qp^k\) at \(k\ge0\). The exceptional infinite left run has probability zero. The tail after the first right digit is fresh, so \[
+ X_a\ \overset{d}=a^N W_a,\qquad W_a=a+(1-a)X'_a,\qquad
+ a\le W_a\le1,\qquad N\perp W_a ,
+\] where \(X'_a\) is a copy of \(X_a\). The coding is jointly Borel, for instance by approximation with finite words. Define complex powers using the real logarithm of a positive number. For \(\Re z>0\), \[
+ F_t(z)=\mathbb E X_a^z
+       =\frac{q H_t(z)}{1-p e^{-tz}},\qquad H_t(z)=\mathbb E W_a^z. \tag{\thesection.1}\label{eq:SPLITS1}
+\] For fixed \(t\), \(H_t\) is entire by the bound \(-t\le\log W_a\le0\).
+
+For \(r>0\), the same geometric series with nonnegative terms gives \[
+ \mathbb E X_a^{-r}<\infty \quad\Longleftrightarrow\quad rt<c.
+\] At equality the series diverges. If \(\mu\) is concentrated on \(t\le T=-\log\alpha\), then every \(0<r<c/T\) gives the uniform bound \(q e^{rT}/(1-p e^{rT})\). A competitor with the same point law has the same finite moments. Tonelli therefore forces \(t<c/r\) almost surely under the competitor for each such \(r\). Take a countable sequence increasing to \(c/T\) to get \(t\le T\) for that law as well. The supremum of the available negative moment orders even determines the essential infimum of \(a\), with supremum zero when the splits approach zero.
+
+\subsection{How a continuum of poles determines a measure}\label{how-a-continuum-of-poles-determines-a-measure}
+
+Let \(\nu\) be the pushforward of \(\mu-\mu'\) by \(a\mapsto t\), now a signed measure on \((0,T]\). Formula \eqref{eq:SPLITS1} extends each integrand meromorphically. The possible poles are \[
+ z=(-c+2\pi i k)/t,\qquad k\in\mathbb Z.
+\] The real one \(s_t=-c/t\) is simple and has \textbf{positive} residue \[
+ R_t=\frac{qH_t(s_t)}{t}.
+\] Indeed \(1\le H_t(s_t)\le e^c\), and the derivative of the denominator there is \(t\).
+
+The function \(G(z)=\int F_t(z)\,\nu(dt)\) is holomorphic on the connected slit strip \[
+  \Omega=\{|\Im z|<2\pi/T\}\setminus(-\infty,-c/T].
+\] On each compact subset the denominators are bounded away from zero uniformly, by continuity on the product with \(0\le t\le T\) and the value \(q\) at \(t=0\). The numerators are uniformly bounded there by the log bound. This justifies holomorphic integration, for example by Morera's theorem. Equality of laws gives \(G=0\) on the right half of the strip, hence everywhere on \(\Omega\). The integral on the slit itself is never required.
+
+Take any continuous compactly supported \(\varphi:\mathbb R\to\mathbb R\). For \(\epsilon>0\) small consider \[
+ \frac{1}{2\pi i}\int_{\mathbb R}\varphi(x)
+      [G(x-i\epsilon)-G(x+i\epsilon)]\,dx.  \tag{\thesection.2}\label{eq:SPLITS2}
+\] This is zero. Its limit as \(\epsilon\downarrow0\) is \[
+                 \int \varphi(s_t)R_t\,\nu(dt).                  \tag{\thesection.3}\label{eq:SPLITS3}
+\] Here are the uniformity details, important for general mixing laws. Use a compact rectangle about the support of \(\varphi\) strictly inside the horizontal strip before cutting it. Choose \(0<\delta<T\) small enough that for \(t<\delta\) all the real poles lie strictly to its left, with a fixed margin. These terms are uniformly regular on the rectangle and contribute zero in the limit. For \(t\in[\delta,T]\) subtract \(R_t/(z-s_t)\) from \(F_t(z)\). The remainders are holomorphic and uniformly bounded on that rectangle, enlarged a little if necessary. In fact with \(w=t(z-s_t)\) the denominator is \(1-e^{-w}\), and \[
+ q\left[\frac{H_t(z)-H_t(s_t)}{w}
+      +H_t(z)\left(\frac{1}{1-e^{-w}}-\frac1w\right)\right]
+\] is the remainder. The difference quotient is bounded by the derivative bound on \(H_t\) and \(1/\delta\). The second parenthesis has a removable singularity at zero and no other singularity on the compact range in question. Thus these terms also drop out of the jump, by dominated convergence.
+
+For the subtracted pole the difference in \eqref{eq:SPLITS2}, including its prefactor, is \(R_t\epsilon/(\pi((x-s_t)^2+\epsilon^2))\). This kernel has integral \(R_t\), is concentrated about \(s_t\) in the limit, and \(R_t\le qe^c/\delta\) on the retained interval. Fubini and dominated convergence give \eqref{eq:SPLITS3} even at atoms and at the end of the slit. This is the elementary Poisson-kernel proof of the Stieltjes jump formula.
+
+Consequently the locally finite signed measure obtained by pushing \(R_t\,\nu(dt)\) along \(t\mapsto s_t\) vanishes on every compact window. Equivalently, test first on each compact window and then exhaust the ray. The map is one-to-one with continuous inverse, and the weight is finite and strictly positive at each \(t>0\). Hence \(\nu=0\). There is no assumption that \(R_t\) is integrable all the way down to \(t=0\).
+
+For the upper support bound use \(1-X_a\), which has the coded law at split \(1-a\) with known left probability \(q\). This follows by reflecting both branch maps and interchanging the digits. The lower-bound argument applies.
+
+\subsection{Scope of this inversion}\label{scope-of-this-inversion}
+
+The jump formula recovers a weighted copy of the mixing law from the analytic continuation of the \textbf{population} Mellin transform. It gives no finite-sample accuracy, numerical stability, or decoder of a single realization. The only external facts needed for the separation after the inversion are the point-family results of \cite{split}. The proof of the inversion itself uses just the coding.
+
+If both priors approach both endpoints, neither reflected choice supplies this uniform strip. For \(t\) unbounded, the nonreal pole locations can approach the real axis near zero, so simply repeating the connected-strip argument would be invalid. The claim makes no assertion for that pair of priors, unknown bias, or other laws of the mass fractions.
+
+\section[Equivalence of point mixtures]{What the split mixtures have in common}\label{chDENSITIES}
+
+Fix the common known left probability \(0<p<1\) and let the split have \textbf{any probability density} \(f\) on \((0,1)\). Then \(Q_p(f\,da)\), the law of the reported location, is equivalent to ordinary length on \((0,1)\). No lower bound on \(f\) on an interval is assumed. This extends the uniform-on-an-open-interval comparison in \cite[Theorem 1.3 and §7]{split}.
+
+Here equivalence means equality of null sets. It is consistent with \hyperref[chSPLITS]{identification from the exact law}.
+
+\subsection{Uniform control on a small rectangle}\label{uniform-control-on-a-small-rectangle}
+
+For a fixed address \(\omega\) let \(g_\omega(a)=\pi_a(\omega)\). For every nonconstant address this is an increasing \(C^1\) bijection from the open interval to itself, with \[
+ \min(g_\omega(a),1-g_\omega(a))\ \le g_\omega'(a)\le
+                  1/\min(a,1-a).                             \tag{\thesection.1}\label{eq:DENSITIES1}
+\] For completeness, on a compact split interval both branch maps contract by some \(\rho<1\). The series of left endpoints is differentiable termwise, since the derivative of the \(i\)-th increment is bounded by a constant times \(i\rho^{i-1}\). In the differentiated recursion each term is the product of all preceding contraction factors times the remaining tail value for a left digit or one minus that value for a right digit. The terms are nonnegative. The first term is \(g_\omega(a)/a\) or \((1-g_\omega(a))/(1-a)\), and summing the geometric bound gives \eqref{eq:DENSITIES1}. An address with both digits has interior output. A first left digit at position \(k\) bounds \(g_\omega(a)\le ka\), and a first right digit at position \(h\) bounds \(1-g_\omega(a)\le h(1-a)\). These give the endpoint limits. The two exceptional constant addresses have zero probability. This is the estimate used in §7 of the paper.
+
+For each such address, pushing the prior density forward is absolutely continuous by change of variables. Averaging over addresses gives \(Q_p(f\,da)\ll dx\).
+
+For the converse let \(E\subset(0,1)\) be Borel with positive length. Choose a level \(\delta>0\) for which \(C=\{a:f(a)\ge\delta\}\) has positive length (take a Borel version). Choose interior Lebesgue density points \(a_0\) of \(C\) and \(x_0\) of \(E\). Put \(I_r=(a_0-r,a_0+r)\). On a fixed compact neighborhood of \(a_0\), the upper bound in \eqref{eq:DENSITIES1} gives a common Lipschitz constant \(L\).
+
+For each sufficiently small \(r>0\) the set of addresses satisfying \(|g_\omega(a_0)-x_0|<r\) has positive probability. Indeed every open interval contains a whole coding cell at \(a_0\) and each cell has positive mass. For every one of these nonconstant addresses, \[
+ g_\omega(I_r)\subset J_r=(x_0-(1+L)r,x_0+(1+L)r),\qquad
+ g_\omega'\ge d=\tfrac12\min(x_0,1-x_0)>0\quad\text{on }I_r .
+\] Choose \(r\) small enough for these common bounds. Uniformly over those addresses, \[
+ |I_r\cap C\cap g_\omega^{-1}(E)|
+ \ge 2r-|I_r\setminus C|-d^{-1}|J_r\setminus E|=2r-o(r).
+\] The inverse derivative bound controls the last subtraction. The two density points justify both small errors. Fix \textbf{one} sufficiently small \(r\) with this lower bound at least \(r\). Each such address then gives conditional probability at least \(\delta r\) of \(E\). Integrating over that positive-probability set proves \(Q_p(f\,da)(E)>0\). No lower bound on the probability of the address set as \(r\to0\) is needed.
+
+Strict positivity holds almost everywhere separately for each fixed density. No common exceptional set for all densities is asserted.
+
+\subsection{Consequences for a single bit}\label{consequences-for-a-single-bit}
+
+Fix any nontrivial Borel bit of the split under the prior. The priors conditional on its two answers again have densities. Their induced laws are equivalent, so both posterior answers have strictly positive probability almost surely. No such bit is perfectly recoverable under this prior. For a balanced bit the Bayes accuracy is strictly below one.
+
+If the prior stays away from at least one endpoint, the two induced laws are also \textbf{different} by \hyperref[chSPLITS]{split inversion}. Thus every balanced bit has optimum strictly above \(1/2\). For threshold bits this difference follows even without a support bound, since the two conditional priors lie on opposite sides of the threshold. For each fixed list of guesses of the exact split, success is zero by \cite[Corollary 1.4]{split}.
+
+These statements can hold simultaneously with a singular posterior. Equivalence of the two laws obtained for each fixed partition does not make the conditional measure on splits absolutely continuous at a fixed observation.
+
+\section[Unknown common bias]{When the common bias is also unknown}\label{chBIAS}
+
+Use the coding and notation of \hyperref[chSPLITS]{the split inversion}. There is one unknown \(0<p<1\) shared by the entire population, and a split drawn from \(\mu\). A second explanation may use \(p'\) and \(\mu'\). This does not allow a new arbitrary bias on every draw.
+
+\textbf{Statement.} If \(Q_p(\mu)=Q_{p'}(\mu')\) and at least one prior stays away from at least one endpoint, then either \[
+ p=p',\qquad \mu=\mu',
+ \quad\text{or}\quad
+ \mu=\delta_p,\qquad \mu'=\delta_{p'}.
+\] In the latter case both observations have the uniform point law. In particular a mixture over an interior interval cannot mask a change of the common bias, even when the competing split distribution is unrestricted.
+
+\subsection{Separating the rays}\label{separating-the-rays}
+
+Reflect the experiment if necessary, so that one prior stays away from zero. Finiteness of some negative moment of the common point law forces both priors away from zero by \hyperref[chSPLITS]{the geometric series test}, now using each bias's own \(c=-\log p\). Choose a common bound \(T\) on \(t=-\log a\). For equal biases the fixed-bias proof applies.
+
+Otherwise label the two biases so \(c_1>c_2>0\) and put \(h=c_2/c_1\in(0,1)\). With \(p_j=e^{-c_j}\), \(q_j=1-p_j\), let \(\rho_j\) be each prior in coordinate \(t\), and let \(H_{j,t}\) be its first-right-step factor. The continued expressions \[
+ G_j(z)=\int\frac{q_jH_{j,t}(z)}{1-p_j e^{-tz}}\,\rho_j(dt)
+\] agree off the union of rays \[
+ \{\lambda_{j,k} r:r\ge 1/T\},\qquad
+ \lambda_{j,k}=-c_j+2\pi i k,\quad k\in\mathbb Z,\ j=1,2.
+\] Indeed this family is locally finite since \(|\lambda_{j,k}|/T\) tends to infinity. Its complement is open and star-shaped about zero. On compact subsets the bounds from the real-pole proof apply verbatim, and the two expressions agree in \(\Re z>0\).
+
+For bias 1 the ray at \(k\) coincides in direction with one for bias 2 exactly when \(kh\in\mathbb Z\). Consider \(k\) for which \(kh\notin\mathbb Z\). There is no other ray in a sufficiently narrow neighborhood of any compact portion of that ray. Put \(z=\lambda_{1,k}w\). At \(w=1/t\) the first integrand has pole coefficient \[
+ \frac{q_1H_{1,t}(\lambda_{1,k}/t)}{\lambda_{1,k}t}.
+\] The same jump calculation as in \hyperref[chSPLITS]{the fixed-bias proof} applies in this coordinate. In detail, on a compact window of the positive \(w\)-axis disjoint from the other rays, discard the uniformly regular small-\(t\) terms when taking the jump. For the rest subtract the pole above divided by \(w-1/t\). The remainders are uniformly regular by using \(v=\lambda_{1,k}(tw-1)\) in the removable difference \(1/(1-e^{-v})-1/v\). The second mixture is regular across the window. Testing the upper and lower limits against continuous functions compactly supported in that window thus gives zero for the pushforward of the complex pole coefficient times \(\rho_1\). The map \(t\mapsto1/t\) has no collisions. Exhaust the ray, including its finite endpoint, with such windows. It follows that \[
+ H_{1,t}(\lambda_{1,k}/t)=0\quad\text{for }\rho_1\text{-almost every }t.
+\] A pole at one split cannot be canceled by one at another split on this ray. Intersect these full sets over the countably many unmatched \(k\).
+
+\subsection{What vanishing off the shared directions would mean}\label{what-vanishing-off-the-shared-directions-would-mean}
+
+Fix a split from that full set and drop the subscript 1. Write \(V=-\log W_a/t\in[0,1]\). The measure \[
+ \sigma(dv)=e^{cv}\Pr(V\in dv)
+\] has no atoms at 0 or 1, since neither endpoint of \(X'_a\) has positive probability. On the circle its \(k\)-th coefficient with negative Fourier sign equals \(H_t((-c+2\pi i k)/t)\). It vanishes whenever \(kh\notin\mathbb Z\). When \(kh\in\mathbb Z\) the coefficient is unchanged by rotating through \(h\). Fourier uniqueness therefore implies that \(\sigma\) is invariant under this rotation, for rational and irrational \(h\) alike.
+
+Lift \(\sigma\) to the periodic measure \(\widetilde\sigma\) on the real line by repeating its restriction to \([0,1)\) at every integer. It is invariant under translation by \(h\). Indeed the periodization of any compactly supported test is a test on the circle. The first-right-step formula gives \(S=-\log X_a/t=N+V\), and hence \[
+ \Pr(S\in ds)=q\,1_{\{s\ge0\}}e^{-cs}\,\widetilde\sigma(ds).
+\] The factor \(p^n=e^{-cn}\) accounts for each integer part \(n\). Translation by \(h\) in the integral over \([h,\infty)\) now forces \[
+ F(a^h)=\Pr(S\ge h)=e^{-ch}=p^h,
+ \qquad F(x)=\Pr(X_a\le x).                                \tag{\thesection.1}\label{eq:BIAS1}
+\]
+
+\subsection{Strict comparison rules out a shorter period}\label{strict-comparison-rules-out-a-shorter-period}
+
+Set \(\alpha=c/t\), so \(p=a^\alpha\). For \(0<y<1\), \[
+  (a+(1-a)y)^\alpha
+  \begin{cases}
+   >p+(1-p)y^\alpha & \alpha>1,\\
+   <p+(1-p)y^\alpha & 0<\alpha<1 .
+  \end{cases}                                                \tag{\thesection.2}\label{eq:BIAS2}
+\] To see this, graph \(z\mapsto(a+(1-a)z^{1/\alpha})^\alpha\) against its chord from 0 to 1. Its derivative on the interior is \((1-a)(1-a+a z^{-1/\alpha})^{\alpha-1}\), strictly decreasing or increasing respectively.
+
+The distributional recursion is \(F(ay)=pF(y)\) and \(F(a+(1-a)y)=p+qF(y)\). When \(\alpha>1\), let \(D=\sup_{[0,1]}(F(x)-x^\alpha)\ge0\). The two branches and \eqref{eq:BIAS2} imply \(D\le\max(p,q)D\). Thus \(F(x)\le x^\alpha\) everywhere, strictly on \((a,1)\) by \eqref{eq:BIAS2}. For \(\alpha<1\), apply the same argument to \(x^\alpha-F(x)\) and obtain the reverse strict comparison there. But \(a^h\in(a,1)\) and \((a^h)^\alpha=p^h\). Equation \eqref{eq:BIAS1} is impossible unless \(\alpha=1\), which is precisely \(a=p\).
+
+This holds almost surely for the first mixing law. Therefore \(\mu_1=\delta_{p_1}\). That point law is uniform since the digit masses then equal the interval lengths. The second explanation must give the same point law as \(\delta_{p_2}\), so the fixed-bias inversion applied at \(p_2\) forces \(\mu_2=\delta_{p_2}\). Reflection preserves this exception.
+
+This argument does not assume that the very first nonreal coefficient is nonzero. It uses the simultaneous vanishing on \textbf{all} unmatched rays. As in the fixed-bias calculation the continuation is of the exact law, with no numerical stability assertion.
+
+\section[Finitely many biases]{A finite population of possible biases}\label{chFINITEBIASES}
+
+A latent pair \((a,p)\in(0,1)^2\) now has a joint distribution \(\Pi\). Its two coordinates may be dependent. Conditional on this pair the observed location has law \(B_{a,p}\). Suppose the marginal of \(p\) is concentrated on a finite set. Neither its values nor its probabilities have to be provided.
+
+\textbf{Statement.} Compare any two such laws. Suppose the split under one of them stays away from at least one endpoint. Their point mixtures are equal \textbf{if and only if} the laws agree off \(a=p\) and assign equal total mass to \(a=p\). Thus the distribution of the \emph{observational equivalence class} is identified. This includes arbitrary dependence and arbitrary singular parts in each split distribution. Only the number of biases is bounded.
+
+The argument uses Theorem 1.1 of \cite{split} for countably many remaining models. \hyperref[chBIAS]{The common-bias proof} gives a second argument for one bias per explanation, independent of that theorem.
+
+\subsection{Support and possible poles}\label{support-and-possible-poles}
+
+Reflect both coordinates and the observed point if necessary. A positive lower bound on the split under one law gives a finite negative moment of the observed point, uniformly over its finitely many biases. By \hyperref[chSPLITS]{the geometric series test}, the other law then also has a positive lower bound on the split since its own bias set is finite. Use \(t=-\log a\in(0,T]\) for both.
+
+Take the union of the two bias sets and order it by decreasing \(c_j=-\log p_j\), so \(c_1>\cdots>c_m>0\). Let \(\nu_j\) be the signed difference of the two joint laws on slice \(p_j\), in the coordinate \(t\). These are \textbf{unnormalized} signed measures, possibly of nonzero mass. With \(q_j=1-p_j\) and \(H_{j,t}(z)=\mathbb E\big[(a+(1-a)X'_{a,p_j})^z\big]\), \[
+ \sum_j\int \frac{q_jH_{j,t}(z)}{1-p_j e^{-tz}}\,\nu_j(dt)=0
+\] off the pole rays \((-c_j+2\pi\mathrm i k)[1/T,\infty)\). This uses the same locally finite family and star-shaped continuation as in \hyperref[chBIAS]{the common-bias calculation}.
+
+\subsection{A nonzero analytic coefficient}\label{a-nonzero-analytic-coefficient}
+
+For fixed \(p\), \(c=-\log p\), consider the first nonreal pole coefficient without its nonzero scalar factors, \[
+    D_p(a)=\mathbb E\left[(a+(1-a)X'_{a,p})^{(-c+2\pi\mathrm i)/(-\log a)}\right].
+\] It is real analytic in \(0<a<1\) with complex values. Indeed, about any fixed interior \(a_0\), choose a complex disk on which both \(|a|\) and \(|1-a|\) are bounded by some \(r<1\). For fixed digits \(\omega\) the coding series \[
+ X_{a,p}'(\omega)=\sum_{i:\omega_i=1} a\prod_{h<i} l_{\omega_h}(a),
+ \qquad l_0(a)=a,\quad l_1(a)=1-a
+\] converges locally uniformly, with bounds independent of the address. Here 1 denotes the right digit. The finite sums are polynomials. Uniform convergence and equicontinuity at \(a_0\) allow the disk to be shrunk so that \(a+(1-a)X'_{a,p}\) stays in a bounded subset of the right half-plane bounded away from zero for every address. The logarithms then have fixed analytic branches, and \(\log a\) stays away from zero. Bounded holomorphic integration against the \textbf{fixed} address law proves the assertion.
+
+It is not identically zero. If the first left digit of the tail occurs at position \(k\), then \(X'_{a,p}\le ka\) by iterating the right map, followed by a point in \([0,a]\). This holds with finite \(k\) almost surely. Thus \(a\le W_a\le(k+1)a\), whence \(-\log W_a/(-\log a)\to1\) almost surely as \(a\downarrow0\). The integrand is bounded in modulus by \(e^c\) and tends to \(e^{c-2\pi\mathrm i}=1/p\). Consequently \(D_p(a)\to1/p\). The zeros in the open interval are isolated and at most countable. There is no need to classify them.
+
+\subsection{Eliminate the atomless parts one at a time}\label{eliminate-the-atomless-parts-one-at-a-time}
+
+Fix \(j\) and the direction \(\lambda=-c_j+2\pi\mathrm i\). A ray of another slice \(i\) can have this same direction only if \[
+             -c_i+2\pi\mathrm i k=k\lambda,\qquad
+             k=c_i/c_j\text{ a positive integer},
+\] where \(\mathrm i=\sqrt{-1}\). For a different slice this forces \(k\ge2\), hence an \textbf{earlier} slice in the chosen order. In particular later slices cannot contribute on this ray.
+
+Apply the rotated jump calculation of \Sec{chBIAS} in the coordinate \(z=\lambda w\). On compact windows of the positive real axis, the sum of the following locally finite complex measures vanishes. More precisely, \[
+ \sum_{i:\,k_i=c_i/c_j\in\mathbb N_{>0}}
+ (t\mapsto k_i/t)_\#
+ \left(\frac{q_i H_{i,t}(k_i\lambda/t)}{\lambda t}\,\nu_i(dt)\right)=0.       \tag{\thesection.1}\label{eq:FINITEBIASES1}
+\] To check the factor, the derivative in \(w\) of \(1-p_i e^{-t\lambda w}\) at \(k_i/t\) is \(t\lambda\). On any compact window that intersects the ray, choose a narrow tube avoiding all rays of other directions. The family is locally finite. Small \(t\) contributes uniformly regular terms. For the retained \(t\) subtract the simple pole at \(k_i/t\) for each collinear slice. The remainders are uniformly bounded on the tube, and the difference of boundary integrals yields \eqref{eq:FINITEBIASES1}. Endpoints are included. This calculation sums contributions on shared rays before taking any conclusion about them.
+
+In the first slice there are no earlier terms. For the induction step suppose all earlier signed measures are concentrated on countable sets. Their contributions to \eqref{eq:FINITEBIASES1} are purely atomic on each window. The term \(i=j\), with \(k_j=1\), must therefore be concentrated on a countable set there as well. Take a countable exhaustion. Since \(t\mapsto1/t\) is a Borel isomorphism onto its range and \(D_{p_j}(e^{-t})\) is nonzero except at countably many points, \(\nu_j\) is concentrated on a countable set. Formally one may divide by the coefficient on compact windows where its modulus is bounded below by \(1/n\) and then take the union over \(n\). This completes the induction for signed differences, even if the original laws both had diffuse parts.
+
+\subsection{Resolve the atomic remainder}\label{resolve-the-atomic-remainder}
+
+The signed difference is now concentrated on countably many pairs. Combine the coefficients at all diagonal pairs into one coefficient, since their point laws are uniform. All remaining distinct component laws, including that one uniform law, are pairwise singular by Theorem 1.1. For any designated component, intersect its full events against every other component, giving a Borel set of probability one for it and zero for every other one. Evaluating the zero signed mixture on this set forces its individual coefficient to vanish. The coefficients are absolutely summable. This proves necessity. Sufficiency follows directly from the uniform law on the diagonal.
+
+\subsection{Consequence for the original random-measure observation}\label{consequence-for-the-original-random-measure-observation}
+
+Under Theorems 1.1 and 1.2 of \cite{split}, this also covers a larger experiment with arbitrary additional mass on diffuse models and deterministic endpoint models. Impose the finite-bias and endpoint-separation hypotheses only on the \textbf{interior Bernoulli point component}. The observation is the full random measure. The closed set of Dirac observations separates point and diffuse outputs almost surely. The two deterministic endpoint positions separate their own masses since interior point laws are atomless. On the remaining Dirac observations the location is a measurable coordinate, and the preceding result applies after normalizing the known total mass if positive. On the diffuse component that paper's common Borel decoder recovers the distribution of its target by pushforward. The two distinct identifications are all the models with uniform \emph{random location} and all the models with deterministic \emph{Lebesgue measure}. Their observed measures live in disjoint parts of the observation space.
+
+The finite induction stops here. \hyperref[chSPECTRUM]{The joint-law argument} uses a different method for some uncountable bias sets. It still requires a bound on one side of the split interval.
+
+\section[Varying split and bias]{When both the split and the bias vary}\label{chSPECTRUM}
+
+Draw an arbitrary latent pair \((a,p)\) in the open unit square. Observe the location \(X\) with law \(B_{a,p}\) as in \hyperref[chSPLITS]{the first-step calculation}. A fresh pair is drawn for each member of the population. This section gives an invariant for \textbf{every} joint law under a one-sided bound, then three sufficient conditions for full identification. Neither a density nor independence of the coordinates is assumed.
+
+Write \[
+ t=-\log a,\qquad c=-\log p,\qquad \alpha=c/t,\qquad q=1-p.
+\] Let \(W=a+(1-a)X'\) for an independent copy at that pair of parameters. Use \(H(z)=\mathbb E W^z\) with the parameters understood. Suppose the two joint laws \(\Pi,\Pi'\) being compared are concentrated on \(0<t\le T<\infty\) for some common \(T\). This only bounds the splits away from zero. There is \textbf{no} restriction on the biases near zero or one.
+
+\textbf{Invariant.} Equality of the observed laws implies equality of the locally finite measures \[
+ \mathcal R_\Pi(E)=\int_{\alpha\in E}\frac{1-p}{t}\,\mathbb E[W^{-\alpha}]\,d\Pi(a,p)
+ \qquad (E\subset(0,\infty)).
+\] In particular the two exponent distributions have the same null sets. The weight is positive and finite everywhere. It can vary along an exponent fibre.
+
+\textbf{Identification.} Suppose at least one of the following holds. Nowhere dense here means that the closure contains no interval in the interior of the coordinate domain.
+
+\begin{enumerate}
+\def\labelenumi{\arabic{enumi}.}
+\tightlist
+\item
+  Under \textbf{one} law the support of \(\alpha\) is nowhere dense.
+\item
+  Under \textbf{both} laws the supports of \(a\) are nowhere dense.
+\item
+  Under \textbf{both} laws the supports of \(p\) are nowhere dense.
+\end{enumerate}
+
+Then the observation laws agree \textbf{if and only if} the joint laws agree off \(a=p\) and give the same total mass to \(a=p\). The collapsed class gives the uniform point law. The hypotheses include uncountable supports, even closed sets of positive length with empty interior. A countable dense set by itself does not satisfy the support condition.
+
+Reflection \(X\mapsto1-X\) replaces \((a,p)\) by \((1-a,1-p)\). Thus a common upper bound \(a\le\beta<1\) suffices for the reflected statements, using the \textbf{reflected} exponent in condition 1. In particular the result includes the \hyperref[chFINITEBIASES]{finite-bias inversion} with its endpoint transfer, and also applies to an arbitrary split distribution on \([1/4,3/4]\) with any bias distribution supported on a fixed Cantor set inside \((0,1)\), with any dependence between them.
+
+\textbf{Transferring a bound.} Suppose just the first law has \(t\le T\) and \(\alpha\ge d>0\). For \(0<r<d\) the negative moment is bounded by \[
+ e^{rT}\frac{1-e^{-c}}{1-e^{-c(1-r/\alpha)}}\le \frac{e^{rT}}{1-r/d}
+\] by concavity of \(1-e^{-s}\). A competitor giving the same law must have \(\alpha\ge d\) almost surely by Tonelli and the geometric series test. If that competitor has \(p\) bounded below, its \(t\) is then bounded. This gives the common bound required above, in particular when both bias sets are compact in \((0,1)\) and only one split law is known to stay away from zero.
+
+\subsection{The distribution of the poles}\label{the-distribution-of-the-poles}
+
+Use the coordinates \((t,c)\) also for the signed difference \(\nu=\Pi-\Pi'\). For fixed parameters let \[
+ F(z)=\frac{qH(z)}{1-\exp[-t(z+\alpha)]},\qquad
+ z_k=-\alpha+2\pi \mathrm i k/t,\qquad R_k=\frac qt H(z_k).
+\] In \(\Re z>0\) this is the conditional Mellin transform. At \(z_k\) the possible simple pole has residue \(R_k\), allowing zero for cancellation. Form the locally finite complex measure \[
+ \Lambda=\int\sum_{k\in\mathbb Z} R_k\,\delta_{z_k}\,d\nu.
+\] In a disk of radius \(M\) we need only \(\alpha\le M\), \(|k|\le MT/(2\pi)\), and \(|R_k|\le\alpha e^{\alpha T}\). Define \(G=\int F\,d\nu\) as a locally integrable function of the two real coordinates of \(z\). In the sense of distributions, \[
+                   \partial_{\bar z}G=\pi\Lambda .                  \tag{\thesection.1}\label{eq:SPECTRUM1}
+\]
+
+Here are details ensuring \eqref{eq:SPECTRUM1} even when \(p\) approaches one at the same time as \(a\). Work in \(|z|\le M\), \(M\ge1\). For \(\alpha>2M\) the denominator has modulus at least \(1-e^{-c/2}\), and \(q/(1-e^{-c/2})\le2\). For \(\alpha\le2M\) let \(v=t(z+\alpha)\). Subtract from \(1/(1-e^{-v})\) all \(1/(v-2\pi\mathrm i k)\) with \(|2\pi k|\le 3TM+1\). The remainder is bounded on \(|v|\le3TM\). In the corresponding terms of \(F\) replace \(H(z)\) by \(H(z_k)\) to obtain \(R_k/(z-z_k)\). The resulting differences are uniformly bounded by the derivative estimate along the segment from \(z_k\) to \(z\), \[
+ |H'|\le t e^{2MT},\qquad q/t\le\alpha.
+\] This works even at very large imaginary parts. Translates of \(1/z\) have uniformly bounded \(L^1\) norms on a fixed disk. The entire argument applies on a slightly larger disk as well. It proves local integrability, holomorphic integration away from the closed possible pole set, and \eqref{eq:SPECTRUM1} by Fubini and \(\partial_{\bar z}(1/z)=\pi\delta_0\). For this identity see \cite[§18.5, Theorem 5.4]{conway}, whose Cauchy kernel uses the opposite sign.
+
+Now assume equal observation laws. Then \(G=0\) on the right half-plane. The strip \(|\Im z|<2\pi/T\) cut along the nonpositive real axis is connected and free of possible poles. Hence \(G\) vanishes there and is zero almost everywhere on the whole strip. Equation \eqref{eq:SPECTRUM1} on the strip gives \(\Lambda|_{\mathbb R}=0\), exactly the stated invariant. So in case 1 the other law inherits the same support restriction.
+
+\subsection{Getting all the frequencies}\label{getting-all-the-frequencies}
+
+It would be wrong to discard the remaining pole set merely because its interior is empty. It can have positive planar area. We use the following elementary fact.
+
+\textbf{Lemma.} Let \(g\) be locally integrable in a rectangle, with \(\partial_{\bar z}g\) a locally finite measure. If \(g=0\) almost everywhere off \(C\times\mathbb R\) for a relatively closed nowhere dense set \(C\), then \(g=0\) almost everywhere.
+
+Indeed test the second coordinate against a smooth compactly supported \(\phi\). The distributional derivative in \(x\) of \(h(x)=\int g(x+\mathrm i y)\phi(y)\,dy\) is a locally finite measure. This follows from \(\partial_x g=2\partial_{\bar z}g-\mathrm i\partial_y g\) by moving the last derivative onto the test. On every smaller interval \(h\) has a right-continuous representative, obtained by integrating its derivative measure and adding a constant. It vanishes on the dense open complement of \(C\) and hence everywhere by right continuity. Testing with products proves the claim. Rotating the axes or using a local logarithm gives the same assertion for a thin set of heights or angles. In the logarithmic chart, \(\partial_{\bar w}(g(e^w))=\overline{e^w}(\partial_{\bar z}g)(e^w)\) in distributions. A smooth change of coordinates with nonzero Jacobian preserves the local measure property, as follows by testing, or by local smoothing first.
+
+We apply the identity theorem \textbf{off} each indicated obstacle, then the lemma \textbf{on} it. In addition to the nonpositive real axis use the following obstacles, all restricted to \(|\Im z|\ge2\pi/T\).
+
+\begin{itemize}
+\tightlist
+\item
+  In case 1 use vertical lines at \(\Re z=-\alpha\) for \(\alpha\) in the closed exponent support, including possible finite end limits. Every point outside the obstacle and the real cut connects vertically to the open strip, or is already in it.
+\item
+  In case 2 use horizontal half-lines in \(\Re z\le0\) at heights \(\pm2\pi k/t\) for \(k\ge1\) and \(t\) in the closed union of the two split supports in log coordinates. Every point outside connects to the right half-plane by moving horizontally. On bounded windows only finitely many \(k\) enter. For each such \(k\) the change of coordinate on the contributing interval is a homeomorphism, so the set of heights is locally closed and nowhere dense.
+\item
+  In case 3 use the rays \((-c\pm2\pi\mathrm i k)[1/T,\infty)\) for \(k\ge1\) and \(c\) in the closed union of the two log-bias supports. Moving radially toward the origin from a point in the complement reaches the strip without meeting a ray. On each bounded window away from the real axis only finitely many \(k\) enter, and the possible angles locally lie in a finite union of closed nowhere dense sets. Indeed \(c\mapsto\arg(-c+2\pi\mathrm i k)\) is a homeomorphism onto its image, and \(c\) is bounded on the part of a ray meeting the window.
+\end{itemize}
+
+Each complement is open and connected to the right half-plane. On the complement \(G\) is holomorphic and zero. The lemma and the strip argument give \(G=0\) almost everywhere on the plane, so \(\Lambda=0\). This step permits overlap of rays, including coincident real or nonreal poles. It makes no separate assertion about the weights at a collision.
+
+The \hyperref[chFIBRES]{fibre argument} proves that \(\Lambda=0\) gives precisely the asserted identification. The geometry above is a sufficient condition. It leaves open a general two-dimensional mixing law and the case of unbounded log-split with no reflected bound.
+
+\fig{SPECTRUM}
+\captext{Figure 4. Projected supports determine where the nonreal poles can lie. The argument on a fibre uses their combined weight whenever different poles coincide.}
+
+\section[Common exponents]{Separating components at a common exponent}\label{chFIBRES}
+
+We finish the proof of the \hyperref[chSPECTRUM]{joint-law criterion}. Assume \(0<t\le T\) and \(\Lambda=0\). Every pole from a given component has real part \(-\alpha\). Components with the same exponent can therefore have overlapping sets of poles. We first condition on the exponent, then recover the original point mixture on each fibre before separating its terms.
+
+\subsection{The full measure of poles on a fibre}\label{the-full-measure-of-poles-on-a-fibre}
+
+Disintegrate \(|\nu|\) over \(\alpha\), incorporating the sign \(d\nu/d|\nu|\) into the conditional measures. Write \(m=\alpha_\#|\nu|\) and \(\nu_\alpha(dt)\) for the resulting signed measures of variation at most one. These are ordinary standard Borel coordinates, with \(c=\alpha t\). For \(m\)-almost every \(\alpha\), \[
+ \Lambda_\alpha=
+ \int_{(0,T]}\sum_{k\in\mathbb Z}
+   \frac{q}{t}H(-\alpha+2\pi\mathrm i k/t)\,
+   \delta_{2\pi k/t}\,\nu_\alpha(dt)=0.                    \tag{\thesection.1}\label{eq:FIBRES1}
+\] Indeed test \(\Lambda=0\) against products of a function of \(-\Re z\) and a function of \(\Im z\). Use a countable determining family of compactly supported continuous functions of frequency and exhaust the exponent and frequency windows. The local bounds in the preceding section apply on each window. Hence \eqref{eq:FIBRES1} holds as an identity of locally finite complex measures on a single full set of exponents.
+
+Fix one such \(\alpha\). Let \(S=-\log W\in[0,t]\). The endpoint events are null by the coding. The logarithm of the observed point has the representation \(-\log X=Nt+S\), where \(N\) is independent of \(S\) and \(\Pr(N=n)=q e^{-\alpha nt}\).
+
+\textbf{Recover the conditional point mixture.} For \(g\in C_c^\infty((0,\infty))\) extend \(f(y)=e^{-\alpha y}g(y)\) by zero to the rest of the real line. Periodizing \(f\) with period \(t\), and writing \(\xi_k=2\pi k/t\), gives \[
+\begin{aligned}
+ \mathbb E[g(-\log X)]
+ &=q\,\mathbb E\!\left[e^{\alpha S}\sum_{n\in\mathbb Z} f(S+nt)\right]\\
+ &=\sum_{k\in\mathbb Z}\frac{q}{t} H(-\alpha+\mathrm i\xi_k)
+       \int_{\mathbb R} f(y)e^{\mathrm i\xi_k y}\,dy .
+\end{aligned}\tag{\thesection.2}\label{eq:FIBRES2}
+\] In the first line all negative indices contribute zero. In the second, integrate \(f\) on all translates of a period to obtain the Fourier coefficients. The expansion uses the basis \(e^{-\mathrm i\xi_k S}\), explaining the positive sign in the integral. Absolute convergence follows by two integrations by parts. It is uniform in \(0<t\le T\) for fixed \(\alpha\), since \(q/t\le\alpha\), \(|H(-\alpha+\mathrm i\xi_k)|\le e^{\alpha T}\) and \(|\xi_k|\ge 2\pi |k|/T\).
+
+Thus integration of \eqref{eq:FIBRES2} against \(\nu_\alpha\) is zero by \eqref{eq:FIBRES1}, by first restricting frequencies and then taking limits. Smooth compactly supported tests determine finite measures on the open half-line. There is no mass at either endpoint of the original point interval. This gives \[
+                \int B_{e^{-t},\,e^{-\alpha t}}\,\nu_\alpha(dt)=0.          \tag{\thesection.3}\label{eq:FIBRES3}
+\] This identity is fibrewise. The original equality of mixtures alone did not give it.
+
+\subsection{The first harmonic along a fibre}\label{the-first-harmonic-along-a-fibre}
+
+Assume \(\alpha\ne1\). The complex function \[
+ D_\alpha(t)=H(-\alpha+2\pi\mathrm i/t)
+   =\mathbb E e^{(\alpha t-2\pi\mathrm i)S/t}
+\] is real analytic on \(t>0\), including when the bias \(p=e^{-\alpha t}\) varies with \(t\).
+
+Here the address law changes, so uniform convergence of the coding maps alone would be insufficient. At a fixed interior \(t_0\), take a small complex disk. The two spatial factors \(a=e^{-t},1-a\) have modulus at most \(r<1\). Shrink the disk so that \(|p|+|1-p|\le L\) with \(rL<1\), possible since the sum is one at the centre. Truncate each address at depth \(n\) with tail value zero. The truncated positions and their successors differ by at most a constant times \(r^n\), uniformly in the words and in the disk. They form a bounded equicontinuous family on a smaller disk, by the geometric bound and Cauchy estimates. At the centre all corresponding \(W\)'s lie in \([e^{-t_0},1]\). After another shrinking they all stay in one bounded right half-plane region away from zero. The complex power has a fixed logarithm there and uniformly bounded derivative in \(W\). The disk stays away from \(t=0\).
+
+Take the finite expected power using the complex word weights. When comparing depths \(n\) and \(n+1\), group by the first \(n\) letters. The two continuations have weights summing to the weight of the prefix. The total absolute weight at depth \(n+1\) is at most \(L^{n+1}\). The difference of the finite holomorphic sums is bounded by a constant times \(r^n L^{n+1}\). They converge normally, with real restriction \(D_\alpha\).
+
+This function is not identically zero. As \(t\downarrow0\), couple the initial left run of the \textbf{tail} \(X'\) to \(N'=\lfloor E/t\rfloor\) for \(E\) exponential of rate \(\alpha\). This has precisely the required geometric law. Since \(X'\in[e^{-t(N'+1)},e^{-tN'}]\), \(X'\) converges in distribution to \(e^{-E}\) with density \(\alpha x^{\alpha-1}\). Uniformly in \(X'\in[0,1]\), \[
+ S/t=-t^{-1}\log(1-(1-e^{-t})(1-X'))=1-X'+O(t).
+\] Consequently \(D_\alpha(t)\) tends to \(\int_0^1 e^{2\pi\mathrm i x}\alpha x^{\alpha-1}dx\). Its imaginary part is nonzero. Pair \(x\) and \(1-x\) on the first half of the interval and use strict monotonicity of the density. This proves that the zeros of \(D_\alpha\) form at most a countable set.
+
+\subsection{Resolving collisions}\label{resolving-collisions}
+
+Use positive frequencies divided by \(2\pi\) in \eqref{eq:FIBRES1}. On the window \([1/T,2/T)\) only \(k=1\) contributes. Its weight \((q/t)D_\alpha(t)\) is nonzero except at a countable set, and \(t\mapsto1/t\) is injective. The restriction of \(\nu_\alpha\) to that first window in \(1/t\) is therefore concentrated on a countable set.
+
+Induct on windows \([j/T,(j+1)/T)\), \(j=1,2,\ldots\). For \(k\ge2\), if \(k/t\) lies in this window then \[
+             1/t < (j+1)/(kT)\le j/T .
+\] These other terms come only from earlier windows. They are supported on countable sets, so the first harmonic must also be supported on a countable set there. Divide by its coefficient away from the zeros, first on sets where its modulus is bounded below by \(1/n\), then take the union. The induction accounts for boundary atoms as well. Thus \(\nu_\alpha\) is concentrated on a countable set, even when the original fibre laws had diffuse parts.
+
+For \(\alpha\ne1\) the corresponding pairs are distinct nonuniform point models. Theorem 1.1 of \cite{split} gives pairwise singularity. For each member of this countable family take the intersection of its full events against every other member. Applying \eqref{eq:FIBRES3} to this Borel set singles out its coefficient, which must be zero. There is no selection of those sets across \(\alpha\). We conclude \(\nu_\alpha=0\) on almost every such fibre.
+
+For \(\alpha=1\), all pairs have uniform point location. Equation \eqref{eq:FIBRES3} gives precisely zero total signed mass on that fibre. Integrating the conditional conclusions proves necessity. Sufficiency follows by replacing the diagonal with one uniform component.
+
+\subsection{Limits}\label{limits}
+
+The argument recovers the population law up to observational equivalence under the stated support conditions. It supplies neither a one-point decoder nor a stable estimator. The general joint case with all three projected supports containing intervals is open here. So is the unrestricted fixed-bias problem when both mixing laws approach both split endpoints. In that setting the pole-free horizontal strip can disappear.
+
+\section[What a simulated reading preserves]{What a simulated second reading preserves}\label{protocol}
+
+\subsection{One unit and three protocols}\label{protocols}
+Let a unit be \(Z=(Z_0,Z_1)\) with uniformly distributed binary coordinates,
+independent of each other. Setting \(i\) returns \(Z_i\). First ask setting zero.
+Then ask setting one of the same unit, a fresh unit, or a fresh draw from the
+posterior given \(Z_0\). Each procedure produces the same uniform law on the
+four ordered pairs. Their joint laws with the original unit differ.
+
+\begin{center}\small
+\begin{tabular}{@{}lcc@{}}
+\toprule
+Source of the second reply & Each reply pair & Best accuracy for \(Z_0=Z_1\)\\
+\midrule
+Retained unit & \(1/4\) & \(1\)\\
+Independent unit & \(1/4\) & \(1/2\)\\
+Conditional simulation & \(1/4\) & \(1/2\)\\
+\bottomrule
+\end{tabular}
+\end{center}
+Indeed \(Z_0\) alone is independent of equality. Both artificial follow-ups use
+only this first reply and independent randomness. On the retained unit, switching
+settings with a recorded fair coin and otherwise repeating setting zero yields
+accuracy \(3/4\).
+
+More generally, let \(X\) be the first reading, \(\pi_x\) a posterior on the
+latent variable \(Z\), and \(T(dy\mid z,x)\) the follow-up kernel. For a
+specified prior on standard Borel spaces the kernel
+\[
+ S(dy\mid x)=\int T(dy\mid z,x)\,\pi_x(dz)
+\]
+reproduces the marginal law of \((X,Y)\). Given a decision kernel \(d\) using
+this simulated pair, the rule
+\(\int d(\cdot\mid x,y)\,S(dy\mid x)\) on \(X\) alone has exactly the same
+joint law with \(Z\). This follows by iterated integration against the law of
+\((Z,X)\). In particular every bounded reward is preserved. If two priors
+give the same first law and different retained-pair laws, no single \(S\)
+works for both. Concentrating on the equal and the unequal pairs respectively
+gives such priors. Whether one draws a new unit or reuses the latent variable
+must be part of the experimental specification.
+
+\subsection{Two fibres with different answers}\label{twofibres}
+For the kernel \(K\) of \Sec{chHIERARCHY}, let \(F(S)\) consist of Borel
+maps \(X\to\Theta\) modulo agreement \(K_\theta\)-almost surely for every
+\(\theta\in S\). Restriction only forgets tests of equality. Put
+\[
+ j:F(\Theta)\longrightarrow\prod_{\theta\in\Theta}F(\{\theta\}),
+ \qquad j([d])_\theta=[d]_{\{\theta\}},\qquad
+ c_\theta=[x\mapsto\theta]_{\{\theta\}} .
+\]
+If two images agree, the representatives agree under every \(K_\theta\).
+Thus \(j\) is injective. Its fibre at \(c\) consists of the correct classes
+\(R(\Theta)\). Write \(\mathrm{Good}(d)\) for success at every parameter.
+In type theory the statement is
+\[
+ \operatorname{fib}_j(c)\simeq R(\Theta)
+ \simeq\left\|\sum_{d:X\to\Theta\ {\rm Borel}}\mathrm{Good}(d)\right\|.
+\]
+The bars express mere existence. A successful rule gives a class. Since
+there is at most one such class, mere existence suffices to give it.
+Conversely, existence of a good representative is a proposition, so it
+can be checked on representatives of the quotient. This supplies no
+procedure for choosing one.
+
+For the half interval, the fibre of the mixing map \(M\) at \(M\pi\)
+contains exactly \(\pi\). The fibre of \(j\) at \(c\) is empty. Each
+countable subfamily admits a correct class, by the first matching graph
+rule of \Sec{chLINES}. These local answers even agree on overlaps, by
+uniqueness. The obstruction is to representing them all by a single
+Borel rule.
+
+\clearpage
+\subsection{Which arguments can a rule see?}\label{typed}
+To allow the rule itself to vary randomly, the supplement uses quasi-Borel
+spaces. These specify admissible maps from a common source, called plots.
+For the Borel real line as source they include constants and are closed
+under Borel reparametrization and countable Borel pasting. Arrows preserve
+plots. The function space allows evaluation even when a random rule and
+its input depend on the same draw. See \cite[Proposition 18]{hksy}.
+
+Write \(\mathcal L(X)\) for laws given by their expectations on admissible
+tests. With setting space \(D\), the three kernels have types
+\[
+ \begin{array}{lll}
+ \text{observation}&\Theta\times D&\longrightarrow\mathcal L(X),\\
+ \text{inference}&D\times X&\longrightarrow\mathcal L(\Theta),\\
+ \text{next setting}&D\times X&\longrightarrow\mathcal L(D).
+ \end{array}
+\]
+At a fixed experiment only the first has a hidden parameter as input.
+For a retained unit the second observation uses that same parameter.
+A posterior must pass a separate test. Sampling the observation and then
+the proposed posterior must restore the joint law of parameter and observation.
+This identity gives the simulated transcript law in \S\ref{protocols}. Composing
+the public simulation with a decision gives the one-reading rule there.
+
+\subsection{Scope of the calculations}
+The supplement enumerates the three protocols. It also checks 55 interpolated
+moments, the two-colour cancellations for one to seven settings, all 512 parameter
+restrictions over a three-element field, 1,056 rational threshold cases and
+728 stripe integrals. The finite field exercises a discrete incidence matrix.
+The no-wrap and Fourier arguments in \Sec{chLINES} use real settings.
+
+Additional checks cover the score moments for fresh lines, integer moments and
+complex contours for the split examples, and periodization at sample parameters.
+They include deliberately incorrect formulas. These calculations do not
+certify the asymptotic limit, continuation of an analytic function or recovery of
+an arbitrary measure. Those steps require the stated analytic hypotheses.
+
+Three libraries check the quotient argument, the implication from
+conditional atomlessness to list failure, and the simulation identities. They are
+written in AnTT \cite{antt}, a proof assistant for cubical type theory.
+They take event and integration rules, posterior conditions and expectation
+laws as explicit inputs. The line model supplies its own analytical
+arguments in \Sec{chLINES}.
+
+\par\phantomsection
+\section*{A note on process}\label{process}
+\addcontentsline{toc}{section}{A note on process}
+Learned Response Labs is a research collaboration between the author and AI systems.
+The proofs, text, software and other artifacts of this program were primarily
+generated by AI coding harnesses (OpenAI Codex and Anthropic Claude Code)
+operating adversarially: results were reviewed in multi-model audits, each system
+checking work produced by the other. The author designed and directed the research
+program.
+
+The numerical and finite checks in \Sec{protocol} test the formulas. The
+continuous claims rely on the arguments in the text.
+
+The decision to circulate this paper, and the judgment that the process behind it
+makes the results worth a referee's time, are the author's. The results are
+offered as proof candidates pending external review. No priority claim is made.
+
+\clearpage
+\begingroup\small\setlength{\parskip}{3pt}\setlist[itemize]{itemsep=2pt,topsep=2pt}
+\section[Prior work]{Prior work and limits of the comparison}\label{chSOURCES}
+
+The distinction between population identification and individual recovery has classical precedents. We list the inputs to the arguments and the differences in hypotheses.
+
+\subsection{Distinguishability, populations and individual recovery}\label{distinguishability-populations-and-individual-recovery}
+
+\begin{itemize}
+\tightlist
+\item
+  Tallis and Chesson \cite{tallis} frame identification as uniqueness of the mixing distribution. The unknown ranges over probabilities, including those with infinite support here.
+\item
+  Newman \cite{newman} asks when finitely many coordinates determine the law of an infinite exchangeable sequence. For mixtures of a complete kernel four coordinates suffice, and three under a further localization condition. Here the kernel is known and one coordinate is observed, so completeness is itself the question.
+\item
+  For orthogonal transition kernels see Mauldin, Preiss and von Weizsäcker \cite{mpw}, Definitions 1.1, 1.3 and 1.7, Example 1.4 on page 972, Theorem 4.1 on page 981 and Theorem 5.3 on page 985. The last theorem is a stronger precedent for failure of a universal Borel decoder, since it retains even prior-by-prior perfect recovery. A fixed prior killing every countable list cannot occur in that particular example. The \hyperref[chHIERARCHY]{product of the two-slot experiment} is a separate elementary deduction.
+\item
+  For the standard Borel facts see Boyle and Buzzi \cite[§2.2]{boyle} on the isomorphism and Lusin--Souslin theorems, and Preston \cite[Proposition 5.8 and Theorem 6.1]{preston}.
+\end{itemize}
+
+\subsection{Projection and periodic problems}\label{projection-and-periodic-problems}
+
+\begin{itemize}
+\tightlist
+\item
+  Rényi \cite[Theorem 1]{renyi} gives planar uniqueness for bounded distributions from infinitely many directions. See also Cuesta-Albertos, Fraiman and Ransford \cite[§1]{cuesta}. The unwrapped part of the half-interval experiment is exactly such a projection problem after rescaling by the known vector length. The short moment proof illustrates the classical argument.
+\item
+  Gaillac and Gautier \cite[Theorem 1, Restriction 3 and Example 1(i)]{gaillac} give a related regression formulation. In the unwrapped experiment the bounded coefficients are moment determinate. An infinite scalar regressor support is a uniqueness set for polynomials. Neither reference needs periodic reduction in the response.
+\item
+  For periodic slabs see Ilmavirta and Uhlmann \cite[Theorem 2]{ilmavirta}. For a square-integrable mixing density \(f\) the observation density relative to \(\gamma(du)m(dy)\) is \(\int_0^1 f(a,y-ua)\,da\). This is their scalar transform with torus coordinate \(y\), direction \(-u\), and slab coordinate \(a\). They use all directions. For scalars there is no derivative term, leaving precisely a mean-zero function of the slab coordinate. \hyperref[chLINES]{The measure calculation} treats arbitrary finite signed measures and any infinite bounded design support, followed by a Borel restriction criterion. These are direct Fourier arguments. The basic nullspace pattern is already in the tomography literature. On the torus itself Ilmavirta \cite{torus} proves injectivity of the X-ray transform for distributions.
+\end{itemize}
+
+\subsection{Choosing settings}\label{choosing-settings}
+
+At equal half width and setting we observe exactly the independent inspection time and indicator of Groeneboom and Hendrickx \cite[§1]{groeneboom}, with the slope in place of event time.
+
+For \hyperref[chPOPULATIONS]{fresh lines}, compare Nitinawarat, Atia and Veeravalli \cite[§II and Proposition 1]{nav}. They obtain the optimal fixed-sample binary error exponent with a fixed control for a finite control alphabet under their hypotheses. Here the two populations change with stripe count, controls range over an interval, and the target is limiting accuracy at a nonzero error level. Hirano and Porter \cite{hirano} study limiting experiments for adaptive decisions under local alternatives. Our calculation uses the explicit conditional moments of the two point densities.
+
+\subsection{Self-similar point laws}\label{self-similar-point-laws}
+
+Theorems 1.1--1.3 and Corollary 1.4 of \cite{split} give the pairwise, diffuse, point-obstruction and list statements used here. Sections 2 and 7 specify the coding and its derivative. That paper's uniform-interval equivalence concerns null sets. It does not identify arbitrary mixing laws in that calculation. Allaart and Mauldin \cite[Theorem 4.1]{allaart} determine when base measures on two different vertical fibres generate the same random distribution. Base measures carried by the two ends of each fibre give the point laws used here. Their exceptional case (iv) is then the uniform law at \(a=p\), and all other pairs with \(a\ne a'\) and interior biases are distinct. Theorem~\ref{thm:split} concerns mixtures of these laws. \hyperref[chSPLITS]{The split inversion} uses the elementary Cauchy transform jump, for which see also Bordenave \cite[Lemma 3.2]{bordenave}.
+
+For the \hyperref[chSPECTRUM]{extension to varying biases}, see Conway \cite[§18.5, Theorem 5.4]{conway} for the distributional Cauchy kernel. Górny \cite[Chapter 1]{gorny} gives the bounded-variation framework. Srivastava \cite[§2.18]{srivastava} gives the periodization principle. The preceding sections give the arguments for the particular supports, coefficients and conditional point mixtures.
+
+\par\phantomsection
+\addcontentsline{toc}{section}{References}
+\begin{thebibliography}{99}
+\bibitem{allaart} P. C. Allaart and R. D. Mauldin.
+\href{https://doi.org/10.1090/conm/485/09489}{Injectivity of the Dubins--Freedman construction of random distributions}.
+\emph{Contemporary Mathematics} 485 (2009), 1--6.
+\bibitem{antt} Anthropic.
+\href{https://github.com/anthropics/rattle}{\emph{Rattle and AnTT}}.
+Software, research preview, 2026.
+\bibitem{bordenave} C. Bordenave.
+\href{https://www.math.univ-toulouse.fr/~bordenave/IMPA-RMT.pdf}{\emph{Lecture notes on random matrix theory}}. 2019.
+\bibitem{boyle} M. Boyle and J. Buzzi.
+\href{https://doi.org/10.4171/JEMS/727}{The almost Borel structure of surface diffeomorphisms, Markov shifts and their factors}.
+\emph{Journal of the European Mathematical Society} 19 (2017), 2739--2782.
+\href{https://arxiv.org/abs/1409.7330}{arXiv:1409.7330}.
+\bibitem{conway} J. B. Conway.
+\href{https://doi.org/10.1007/978-1-4612-0817-4}{\emph{Functions of One Complex Variable II}}.
+Graduate Texts in Mathematics 159, Springer, 1995.
+\bibitem{cuesta} J. A. Cuesta-Albertos, R. Fraiman and T. Ransford.
+\href{https://doi.org/10.1007/s10959-007-0060-7}{A sharp form of the Cramér--Wold theorem}.
+\emph{Journal of Theoretical Probability} 20 (2007), 201--209.
+\bibitem{gaillac} C. Gaillac and E. Gautier.
+Nonparametric classes for identification in random coefficients models when regressors have limited variation. Preprint, 2021.
+\href{https://arxiv.org/abs/2105.11720}{arXiv:2105.11720}.
+\bibitem{gorny} W. Górny.
+\href{https://www.mat.univie.ac.at/~wgorny/Teaching/VSM_lecture_BV_functions.pdf}{\emph{Functions of bounded variation and their applications}}.
+Lecture notes, University of Vienna, 2025.
+\bibitem{groeneboom} P. Groeneboom and K. Hendrickx.
+\href{https://doi.org/10.1111/sjos.12294}{Confidence intervals for the current status model}.
+\emph{Scandinavian Journal of Statistics} 45 (2018), 135--163.
+\bibitem{split} A. Guetz.
+\href{https://doi.org/10.5281/zenodo.25417389}{\emph{Recovering a Dubins--Freedman split from one random measure}}.
+Preprint, 2026.
+\bibitem{hksy} C. Heunen, O. Kammar, S. Staton and H. Yang.
+\href{https://doi.org/10.1109/LICS.2017.8005137}{A convenient category for higher-order probability theory}.
+\emph{32nd Annual ACM/IEEE Symposium on Logic in Computer Science}, 2017.
+\href{https://arxiv.org/abs/1701.02547}{arXiv:1701.02547}.
+\bibitem{hirano} K. Hirano and J. R. Porter.
+Asymptotic representations for sequential decisions, adaptive experiments, and batched bandits. Preprint, 2023.
+\href{https://arxiv.org/abs/2302.03117}{arXiv:2302.03117}.
+\bibitem{torus} J. Ilmavirta.
+\href{https://doi.org/10.1007/s00041-014-9374-x}{On Radon transforms on tori}.
+\emph{Journal of Fourier Analysis and Applications} 21 (2015), 370--382.
+\href{https://arxiv.org/abs/1402.6209}{arXiv:1402.6209}.
+\bibitem{ilmavirta} J. Ilmavirta and G. Uhlmann.
+\href{https://doi.org/10.1016/j.jfa.2018.04.004}{Tensor tomography in periodic slabs}.
+\emph{Journal of Functional Analysis} 275 (2018), 288--299.
+\href{https://arxiv.org/abs/1707.01343}{arXiv:1707.01343}.
+\bibitem{mpw} R. D. Mauldin, D. Preiss and H. von Weizsäcker.
+\href{https://doi.org/10.1214/aop/1176993446}{Orthogonal transition kernels}.
+\emph{Annals of Probability} 11 (1983), 970--988.
+\bibitem{newman} M. Newman.
+On rigidity of infinite exchangeable sequences. Preprint, 2026.
+\href{https://arxiv.org/abs/2610.18992}{arXiv:2610.18992}.
+\bibitem{nav} S. Nitinawarat, G. K. Atia and V. V. Veeravalli.
+\href{https://doi.org/10.1109/TAC.2013.2261188}{Controlled sensing for multihypothesis testing}.
+\emph{IEEE Transactions on Automatic Control} 58 (2013), 2451--2464.
+\href{https://arxiv.org/abs/1205.0858}{arXiv:1205.0858}.
+\bibitem{preston} C. Preston.
+Some notes on standard Borel and related spaces. Preprint, 2008.
+\href{https://arxiv.org/abs/0809.3066}{arXiv:0809.3066}.
+\bibitem{renyi} A. Rényi.
+\href{https://doi.org/10.1007/BF02022515}{On projections of probability distributions}.
+\emph{Acta Mathematica Academiae Scientiarum Hungaricae} 3 (1952), 131--142.
+\bibitem{srivastava} R. K. Srivastava.
+\href{https://www.iitg.ac.in/rksri/MA746\%20Fourier\%20Analysis\%20Lecture\%20notes\%202025.pdf}{\emph{Fourier Analysis}}.
+Lecture notes, Indian Institute of Technology Guwahati, 2026.
+\bibitem{tallis} G. M. Tallis and P. Chesson.
+\href{https://doi.org/10.1017/S1446788700024897}{Identifiability of mixtures}.
+\emph{Journal of the Australian Mathematical Society, Series A} 32 (1982), 339--348.
+\end{thebibliography}
+Theorem and section numbers refer to the arXiv version where one is listed.
+\endgroup
+\end{document}

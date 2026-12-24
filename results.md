@@ -363,6 +363,24 @@ The same entries as data: [results.json](https://learnedresponselabs.github.io/r
 - Paper: [page](https://learnedresponselabs.github.io/papers/rank_four_recovery.html), [PDF](https://learnedresponselabs.github.io/sources/papers/rank_four_recovery/rank_four_recovery.pdf), [full text as LaTeX](https://learnedresponselabs.github.io/papers/rank_four_recovery.txt), DOI [10.5281/zenodo.25410875](https://doi.org/10.5281/zenodo.25410875), 2026-12-19, series Participation recovery.
 - Keywords: positive Grassmannian, orthogonal projector, sign recovery, determinantal point process, computer-assisted proof, sign variation, total positivity, identifiability, participation ratio.
 
+### Choosing the Third Reading
+
+- Question: Rescale one column of a positive plane and read one number. How many readings determine the whole response curve?
+- Proposed answer: Three, if the second reading picks the third setting. Double the column. If the reading falls by at least one sixteenth of the baseline, use factor 14 next, otherwise 1/7. No three settings fixed in advance work for every curve. The rule recovers a three-row plane with 100 columns in 591 readings. In the paper’s comparisons, a fixed plan with the same budget did so too.
+- Exact statement: Let V be a real 3×n matrix with n ≥ 6 whose ordered 3×3 minors w_I are all positive, and R(x) = (Σ w_I x_I)² / Σ (w_I x_I)² with x_I the product of the positive column factors in I, at most two of them different from 1. Fix all factors but one and let R(t) be the reading when that one is multiplied by t. Theorem 1: R(1), R(2) and R(s) determine the whole curve when s = 14 if 16R(2) ≤ 15R(1) and s = 1/7 otherwise. No deterministic adaptive rule with two readings and no three preassigned levels determine every such curve. With the reconstruction of an earlier paper, two batches with 4n + 6⌊n/3⌋ − 7 readings in all recover the plane for n ≥ 18. Theorem 2: if the last factor S is random and independent of the curve, S > 0 and S ≠ 1, 2 almost surely, then any nonconstant law of S identifies mixtures of curves and two guesses suffice for each curve, but no such design has one rule that is right almost surely for every curve. For a fair choice of 14 or 1/7 the best worst-case probability of recovering a curve is 3/4.
+- Hypotheses:
+  - rank three, with every ordered 3×3 minor positive
+  - at most two column factors differ from 1 in each reading
+  - every reading is exact
+  - the count of readings for a whole plane is for n ≥ 18
+- Limits: Exact readings only, with no bound for errors in their values. Whether some fixed plan with three levels recovers every plane is open. So is the least number of readings. The step from the recovered moments to the plane comes from an earlier paper.
+- Useful for: deciding whether an adaptive experiment beats a fixed one with the same budget; fitting a ratio of quadratics from as few evaluations as possible; recovering a positive subspace from participation ratios; resolving a two-root ambiguity with feasibility constraints.
+- Where: [Theorem 1, p. 2](https://learnedresponselabs.github.io/sources/papers/participation_design/participation_design.pdf#page=2), [Theorem 2, p. 2](https://learnedresponselabs.github.io/sources/papers/participation_design/participation_design.pdf#page=2), [Equal budgets, p. 12](https://learnedresponselabs.github.io/sources/papers/participation_design/participation_design.pdf#page=12), [Lemma 3, p. 14](https://learnedresponselabs.github.io/sources/papers/participation_design/participation_design.pdf#page=14), [Lemma 4, p. 16](https://learnedresponselabs.github.io/sources/papers/participation_design/participation_design.pdf#page=16).
+- Checked: Exact arithmetic checks the algebra, the finite examples and 269 comparisons of whole planes; the steps to the theorems rest on the written argument.
+- Status: proof candidate, external mathematical review pending.
+- Paper: [page](https://learnedresponselabs.github.io/papers/participation_design.html), [PDF](https://learnedresponselabs.github.io/sources/papers/participation_design/participation_design.pdf), [full text as LaTeX](https://learnedresponselabs.github.io/papers/participation_design.txt), DOI [10.5281/zenodo.25568753](https://doi.org/10.5281/zenodo.25568753), 2026-12-23, series Participation recovery.
+- Keywords: positive Grassmannian, Plücker coordinates, participation ratio, adaptive measurement, experimental design, inverse problems, identifiability, exact computation.
+
 ## Weights on positroid cells
 
 ### Two excluded minors for interior attainment on positroid cells
@@ -903,6 +921,24 @@ The same entries as data: [results.json](https://learnedresponselabs.github.io/r
 - Paper: [page](https://learnedresponselabs.github.io/papers/inspection_interactions.html), [PDF](https://learnedresponselabs.github.io/sources/papers/inspection_interactions/inspection_interactions.pdf), [full text as LaTeX](https://learnedresponselabs.github.io/papers/inspection_interactions.txt), DOI [10.5281/zenodo.25566849](https://doi.org/10.5281/zenodo.25566849), 2026-12-23, series Simulating a better record.
 - Keywords: comparison of experiments, Le Cam deficiency, total variation, marginal distributions, parity, contingency tables, randomized simulation, partial disclosure.
 
+### When Does One Mistake Earn Credit?
+
+- Question: Every hidden bit is read twice. To catch a record that only imitates a better instrument, must an answer with a mistake ever earn part of the prize?
+- Proposed answer: Yes, for any two fixed accuracies above chance and below certainty, once the word is long enough. The test is a game that pays for reported signs. The number of fractional error payments it needs grows in proportion to the number of bits. Letting players choose which signs to report saves at most one such payment per two bits. Exact errors reach ten bits, from accuracy 3/4.
+- Exact statement: Each bit of a hidden n-bit word is read twice. Given the word, all 2n readings are independent and each is correct with probability p. Let D_n(p, q) be the least total variation error, in the worst case over words, when one randomized rule that never sees the word turns this record into one meant to look like readings of accuracy q. A game pays between 0 and 1 for k reported signs of which e are wrong. It is sharp when its advantage for the better record equals D_n. Theorem 1: for 1/2 < p < 1, D_n(p, ·) on [p, 1] is the maximum of finitely many polynomials of degree at most 2n, and for p < q < 1 every sharp game with direct reports, where the holder of the better record reports exactly its agreeing positions, has one cutoff for each k: fewer mistakes earn 1, more earn 0. Let r_n and c_n be the least number of pairs (k, e) with e > 0 and payment strictly between 0 and 1 in a sharp game, for direct reports and when both players may choose which signs to report. Theorem 2: for fixed 1/2 < p < q < 1 both are Θ(n). At p = 3/4 and q = 13/16, liminf r_n/n ≥ 11/40 and liminf c_n/n > 0.057. For every n ≥ 1 the maximum of r_n − c_n over 1/2 < p < q < 1 is ⌊n/2⌋.
+- Hypotheses:
+  - two independent readings of each bit, both at the same known accuracy, with splits visible
+  - one rule must serve every hidden word and never sees the word
+  - the error is worst-case total variation, one-sided
+  - payments depend only on how many signs are reported and how many of them are wrong
+- Limits: The full error curves are for source accuracy 3/4 and one to ten bits. The limiting share of fractional payments is not determined. The saving of half the length is attained with accuracies that approach chance as the word grows. The reduction to counts, and the errors at 13/16 for up to five bits, come from earlier papers.
+- Useful for: comparing statistical experiments by Le Cam deficiency; designing a scoring rule that tells real confidence from imitated confidence; bounding how complex an optimal test between two noisy channels must be; computing the exact cost of simulating a more accurate binary channel.
+- Where: [Theorem 1, p. 3](https://learnedresponselabs.github.io/sources/papers/paired_readings/paired_readings.pdf#page=3), [Theorem 2, p. 3](https://learnedresponselabs.github.io/sources/papers/paired_readings/paired_readings.pdf#page=3), [The six-bit example, p. 12](https://learnedresponselabs.github.io/sources/papers/paired_readings/paired_readings.pdf#page=12).
+- Checked: Exact rational arithmetic replays the certificates for one to ten bits and further lengths at 13/16; the arguments for arbitrary length and for the limits are written and not formalized.
+- Status: proof candidate, external mathematical review pending.
+- Paper: [page](https://learnedresponselabs.github.io/papers/paired_readings.html), [PDF](https://learnedresponselabs.github.io/sources/papers/paired_readings/paired_readings.pdf), [full text as LaTeX](https://learnedresponselabs.github.io/papers/paired_readings.txt), DOI [10.5281/zenodo.25568749](https://doi.org/10.5281/zenodo.25568749), 2026-12-23, series Simulating a better record.
+- Keywords: Le Cam deficiency, comparison of experiments, repeated measurements, binary symmetric channel, scoring rule, total variation, randomized simulation, linear programming duality, exact computation.
+
 ### One bit, five sites and the value of adaptive inspection
 
 - Question: A sender may open a few of five reports before calling out one bit. How much is each opening worth?
@@ -1043,6 +1079,24 @@ The same entries as data: [results.json](https://learnedresponselabs.github.io/r
 - Status: proof candidate, external mathematical review pending.
 - Paper: [page](https://learnedresponselabs.github.io/papers/dubins_freedman_split.html), [PDF](https://learnedresponselabs.github.io/sources/papers/dubins_freedman_split/dubins_freedman_split.pdf), [full text as LaTeX](https://learnedresponselabs.github.io/papers/dubins_freedman_split.txt), DOI [10.5281/zenodo.25417389](https://doi.org/10.5281/zenodo.25417389), 2026-12-19.
 - Keywords: Dubins–Freedman construction, random measure, multiplicative cascade, mutual singularity, completely orthogonal family, self-similar measure, local dimension, random distribution function, identifiability, posterior distribution.
+
+### What One Observation Can Recover
+
+- Question: Each hidden line shows one random point. Can the distribution of the points reveal the whole population of lines when no point reveals its own line?
+- Proposed answer: Yes, for uniform random settings, heights taken modulo one and starting heights in the lower half. The exact distribution then determines any population of lines, yet a fixed rule that turns one point into a countable list almost surely misses a uniformly drawn line. If starting heights fill the whole range, different populations can look alike. Two random points on one line identify it.
+- Exact statement: Draw a line with slope a in [0,1) and intercept b, and observe (U, {aU + b}) at a setting U independent of the line, where braces mean fractional part. Theorem 1: for a law of U with infinite support, two finite signed measures on lines give the same observations exactly when they differ by ρ ⊗ m, with ρ of total mass zero and m uniform on the intercept circle. On a Borel set of lines, populations are identified exactly when at most one slope has a full-measure set of intercepts. For uniform U and all slopes with intercepts in a nonempty Borel set B, one countable list works for every line exactly when B is countable. Theorem 2: with b uniform on [0,1/2] and a uniform, the best accuracy for deciding whether {na} < 1/2 from one point, with the setting chosen as well as possible, is 3/2 − √(1 − 1/(2n)). For intercept width w in (0,1) and N adaptive readings of fresh lines that share one fair yes-or-no answer, with n → ∞ and N log n/n² → λ, the best accuracy tends to Φ(√(λ(1 − w)/(6w))). Theorem 3: under stated support conditions, the law of a point made by repeated random splitting determines the joint law of split position a and branch probability p off the diagonal a = p, and the total mass on it.
+- Hypotheses:
+  - lines are observed at settings chosen independently of the line, with heights taken modulo one
+  - Theorem 1 is about exact laws of observations
+  - Theorem 2 starts with independent uniform slopes and uniform intercepts on [0,w]; in the repeated experiment each fresh line is drawn independently, conditional on the same alternating-interval bit
+  - Theorem 3 needs finitely many biases and one law with a kept away from an endpoint, or other conditions given in the statement
+- Limits: Identification here is from the exact law of the points. The split result gives no stability bound. It leaves open joint laws whose three projected supports contain intervals and, for one fixed bias, the case where both laws approach both split endpoints.
+- Useful for: deciding whether a mixing distribution is identifiable from one observation per unit; separating population identification from recovery of an individual; identifying random lines or phases observed modulo one; recovering split positions and branch probabilities of a self-similar law.
+- Where: [Theorem 1, p. 3](https://learnedresponselabs.github.io/sources/papers/measurable_recovery/measurable_recovery.pdf#page=3), [Theorem 2, p. 3](https://learnedresponselabs.github.io/sources/papers/measurable_recovery/measurable_recovery.pdf#page=3), [Theorem 3, p. 3](https://learnedresponselabs.github.io/sources/papers/measurable_recovery/measurable_recovery.pdf#page=3), [The three experiments, p. 1](https://learnedresponselabs.github.io/sources/papers/measurable_recovery/measurable_recovery.pdf#page=1).
+- Checked: Numerical and finite checks test the formulas; the statements about continuous laws rest on the written argument.
+- Status: proof candidate, external mathematical review pending.
+- Paper: [page](https://learnedresponselabs.github.io/papers/measurable_recovery.html), [PDF](https://learnedresponselabs.github.io/sources/papers/measurable_recovery/measurable_recovery.pdf), [full text as LaTeX](https://learnedresponselabs.github.io/papers/measurable_recovery.txt), DOI [10.5281/zenodo.25568751](https://doi.org/10.5281/zenodo.25568751), 2026-12-23.
+- Keywords: mixture identification, orthogonal transition kernels, inverse problems, random lines, wrapped observations, self-similar measures, adaptive sampling, individual recovery, total variation.
 
 ### A Universal Laurent Gröbner Basis for the Positive Tropical Grassmannian
 

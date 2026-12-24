@@ -1,0 +1,1363 @@
+% Choosing the Third Reading
+% Adam Guetz, https://doi.org/10.5281/zenodo.25568753
+% The LaTeX source of the posted version in one file. The PDF is the version to cite: https://learnedresponselabs.github.io/sources/papers/participation_design/participation_design.pdf
+% Status: proof candidate, external mathematical review pending.
+% Notes such as "% Theorem 1.1, PDF page 2" were added by matching this text with the PDF, so they can be cited.
+
+\documentclass[10pt,letterpaper]{article}
+\pdfinfoomitdate=1
+\pdftrailerid{}
+\pdfsuppressptexinfo=-1
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,booktabs,array,graphicx}
+\usepackage[scaled=.935]{helvet}
+\usepackage{enumitem,titlesec,xcolor,fancyhdr,xurl,longtable,calc}
+\usepackage[margin=64bp,top=67bp,bottom=65bp,headheight=15pt,headsep=15pt,footskip=31pt]{geometry}
+\usepackage[expansion=false]{microtype}
+\definecolor{ink}{HTML}{16334A}
+\definecolor{sea}{HTML}{006B65}
+\definecolor{rust}{HTML}{A3471D}
+\definecolor{grey}{HTML}{476174}
+\usepackage[colorlinks,linkcolor=sea,citecolor=sea,urlcolor=sea,
+  pdfauthor={Adam Guetz},pdftitle={Choosing the Third Reading},pdfsubject={Adaptive and fixed measurements for rank-three participation recovery}]{hyperref}
+\usepackage{bookmark}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\sffamily\small\color{sea}\bfseries Participation recovery}
+\fancyhead[R]{\sffamily\small\color{grey}\nouppercase{\leftmark}}
+\fancyfoot[L]{\sffamily\footnotesize\color{grey}Adam Guetz \quad / \quad Learned Response Labs}
+\fancyfoot[R]{\sffamily\footnotesize\color{grey}\textcolor{sea}{\bfseries\thepage}}
+\renewcommand{\sectionmark}[1]{\markboth{#1}{}}
+\renewcommand{\headrulewidth}{.35pt}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{4.5pt plus 1pt minus .8pt}
+\newcommand{\tightlist}{\setlength{\itemsep}{2pt}\setlength{\parskip}{2pt}}
+\setlist{leftmargin=19pt,topsep=4pt,itemsep=3pt}
+\titleformat{\section}{\sffamily\bfseries\Large\color{ink}}{\color{sea}\thesection}{.66em}{}
+\titleformat{\subsection}{\sffamily\bfseries\large\color{ink}}{\color{sea}\thesubsection}{.6em}{}
+\titleformat{\subsubsection}{\sffamily\bfseries\color{sea}}{}{0pt}{}
+\titlespacing*{\section}{0pt}{12pt plus 3pt}{6pt}
+\titlespacing*{\subsection}{0pt}{9pt plus 2pt}{3pt}
+\titlespacing*{\subsubsection}{0pt}{7pt plus 2pt}{2pt}
+\newcommand{\block}[1]{\subsubsection*{#1}}
+\newcommand{\captext}[1]{\par{\color{grey}\sffamily\small #1\par}}
+\newcommand{\Sec}[1]{Section~\ref{#1}}
+\newcommand{\fig}[1]{\par\smallskip\noindent\includegraphics[width=\linewidth]{figures/#1.pdf}\par}
+\newtheoremstyle{candidate}{7pt}{5pt}{\normalfont}{}{\sffamily\bfseries\color{sea}}{.}{.5em}{}
+\theoremstyle{candidate}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\TV}{\operatorname{TV}}
+\newcommand{\Bin}{\operatorname{Bin}}
+\newcommand{\pp}[1]{[#1]_+}
+\newcommand{\cl}[1]{[#1]_0^1}
+\newcommand{\E}{\mathbb E}
+\renewcommand{\arraystretch}{1.13}
+\linespread{1.045}
+\setlength{\emergencystretch}{2em}
+\allowdisplaybreaks[1]
+\clubpenalty=9000 \widowpenalty=9000 \displaywidowpenalty=9000
+\raggedbottom
+\AtBeginDocument{\setlength{\abovedisplayskip}{6pt plus 2pt}\setlength{\belowdisplayskip}{6pt plus 2pt}}
+\title{Choosing the Third Reading}
+\author{Adam Guetz\thanks{Learned Response Labs.
+\href{https://orcid.org/0000-0003-0105-4628}{ORCID 0000-0003-0105-4628}.
+\href{mailto:learnedresponselabs@gmail.com}{\texttt{learnedresponselabs@gmail.com}}.
+See \hyperref[process]{A note on process} for authorship and review status.}}
+\date{December 23, 2026}
+\makeatletter
+\renewcommand{\@maketitle}{
+  \begin{center}
+  {\fontsize{23}{27}\selectfont\bfseries\color{ink}\@title\par}
+  \vspace{2pt}{\sffamily\color{sea}Adaptive and fixed measurements for rank-three participation recovery\par}
+  \vspace{5pt}{\large\@author\par}
+  {\small\@date\par}
+  \end{center}}
+\makeatother
+\begin{document}
+\maketitle\thispagestyle{fancy}
+
+\begin{abstract}
+A participation measurement returns the squared sum of the maximal minors of
+a positive three-plane divided by their sum of squares after rescaling at most
+two columns. We give a two-batch rule for recovering the inclusion moments
+needed by an existing reconstruction. Doubling the moving column determines
+which of two factors to use next. No three prescribed levels identify every
+individual response curve. Yet a fixed three-level design recovered all the
+planes in an equal-budget comparison. We trace the competing roots on two
+100-label examples and give two sufficient tests based on the first batch.
+We also study a randomly selected last level and report two executable
+contracts for rational data.
+\end{abstract}
+
+\section[The choice]{What does a choice of setting buy?}\label{opening}
+At the first two settings a moving column has factors 1 and 2. A single
+comparison of the replies tells us where to take a third reading.
+
+\begin{center}
+\begin{tabular}{@{}lr@{}}
+\toprule
+Effect of doubling on participation & Last factor\\
+\midrule
+Decrease by at least one sixteenth of the baseline & \(14\)\\
+Smaller decrease, no change or increase & \(1/7\)\\
+\bottomrule
+\end{tabular}
+\end{center}
+For a positive three-plane the third reading always identifies the entire
+scalar response on that line. For any three preassigned levels, some pair
+of possible lines agree at all three. This scalar distinction invites a
+stronger question. If the desired answer is a plane, does the choice of
+setting actually save observations?
+
+\block{What happened at 100 labels}
+The four-level construction of \cite[§6]{gram} spends 886 readings.
+The adaptive design spends 591. To separate the effect of choosing the last
+factor from that of taking fewer readings, commit instead to \(1/7\) on
+every line after doubling, for the same total of 591. On a moment curve
+both designs recover the plane. Reweighting the first column by 100 breaks
+the first sufficient test on every line, yet recovery still succeeds.
+Fourteen false alternatives pass both the original rank and size tests.
+A strict inequality on overlapping triples eliminates them all.
+
+The paper develops the adaptive rule, the scalar lower
+bound and two ways of certifying a fixed choice. The finite comparison leaves
+the minimum fixed budget for an entire plane open. Throughout, an exact
+reading means one scalar, even when two columns are scaled simultaneously.
+
+The same response curves occur in higher rank. Rescaling three columns at a time recovers the plane in
+every rank \cite{threecolumns}, and two suffice in rank four from nine labels on \cite{rankfour}. As in
+\cite{gram}, both designs use factors 2, 3 and 4 on each measured line after a known or inferred
+baseline. In the three-column design these factors are reciprocated on the original plane when working
+on the dual. The rule for
+general weights in \Sec{chTHREE} applies to those lines too, with the number of minors as its bound.
+The factors 14 and \(1/7\) and the comparisons of whole designs below are for rank three.
+
+\clearpage
+\subsection{Model and results}
+Let \(V\) be a real \(3\times n\) frame with \(w_I=\det V_I>0\) for
+each increasing triple \(I\), \(n\ge6\). For a vector of positive factors
+\(x\), all but at most two equal to 1, the oracle returns
+\[
+ R(x)=\frac{\left(\sum_I w_I\prod_{j\in I}x_j\right)^2}
+                 {\sum_I w_I^2\prod_{j\in I}x_j^2}.
+\]
+The target is the row space. An orientation-preserving row change rescales
+all minors by the same positive factor. The normalized minors
+\(w_I/\sum_Jw_J\) and the projector \(K=V^\top(VV^\top)^{-1}V\) are
+invariant. A moving line varies a single factor while keeping the others
+fixed. Write \(R_0=R(1)\) on that line and \(G_t=R(t)/R_0\).
+The shares \(b,d\) of the incident minors in the total and the squared
+total, respectively, give
+\[
+ G_t=\frac{(1+(t-1)b)^2}{1+(t^2-1)d}.
+\]
+
+\begin{theorem}[Moving line and plane] % Theorem 1, PDF page 2
+\label{thm:adaptive}
+On every such line, \(R_0,R(2),R(s)\) determine \(b,d\) for
+\(s=14\) when \(16R(2)\le15R_0\) and \(s=1/7\) otherwise.
+No deterministic adaptive rule with two evaluations, and no three
+preassigned levels, determine every scalar curve, even at a fixed size
+\(n\ge6\). With the moment reconstruction of \cite[§6]{gram}, the
+two-batch rule recovers the plane in \(4n+6\lfloor n/3\rfloor-7\)
+readings for \(n\ge18\).
+\end{theorem}
+The proof first treats general weights (\Sec{chTHREE}), realizes scalar
+collisions (\Sec{chSHARPNESS}) and uses rank to bound the required factors
+(\Sec{chBOUNDED}). The moment-to-plane implication is the input from
+\cite{gram}. The stronger rank inequality of \Sec{chGEOMETRY} will also
+control the fixed design in Sections~\ref{matched}--\ref{first}.
+For complex subspaces, Villacis \cite{villacis} shows that the principal
+minors of the projector, taken over all orders, determine the set of
+coordinatewise absolute values of the vectors. Here the maximal minors are
+positive, the plane itself is recovered, and we count the readings spent.
+
+\begin{theorem}[Random last setting] % Theorem 2, PDF page 2
+\label{thm:random}
+For scalar curves on the same class, choose \(S>0\) independently of
+the curve, with \(S\notin\{1,2\}\) almost surely. Observe
+\((R_0,G_2,S,G_S)\). Any nonconstant law of \(S\) makes the mixing
+law identifiable. A list of two guesses suffices for every curve, yet
+no such independent design admits a universal almost-sure decoder.
+For a fair choice of 14 or \(1/7\) the best worst-case probability of
+recovering one curve is \(3/4\), and the sharp lower ratio of output
+to input total variation for populations is \(1/2\).
+\end{theorem}
+\Sec{chEXAMPLE} gives explicit curves. The inverse in \Sec{chPOPULATIONS}
+uses two separate marginal laws. Sections~\ref{chPATHS}--\ref{chSTABILITY}
+analyze its stability. \Sec{rattle} distinguishes the computation of a
+rational inverse from the simpler act of selecting a setting.
+
+\fig{ambiguity}
+\captext{The letters \(A,B\) denote participation within triples containing and omitting the moving column, respectively. The counts are cumulative.}
+
+\section[Acquisition]{Three readings with a choice of the last factor}\label{chTHREE}
+
+Fix a finite list of nonnegative weights. Mark some entries. The marked and unmarked totals must both be positive. At a factor \(t>0\), multiply each marked weight by \(t\). Write \(R(t)\) for the square of the new total divided by the sum of the new squares. Let \(b,d\) be the marked fractions of the original total and original square sum. Thus \(0<b,d<1\). Set \(R_0=R(1)\). This gives the scalar participation experiment of Guetz~\cite[§6.1]{gram}. The same experiment applies to a column of a positive plane by marking the maximal minors containing it.
+
+\textbf{Rule.} Use any known integer \(M\ge2\) with \(R_0\le M\), for example the number of entries by Cauchy--Schwarz. Observe \(R_0\) and \(R(2)\). Choose just one additional factor \[
+ s=\begin{cases}
+ 2M & R(2)\le R_0,\\
+ 1/(2M)& R(2)>R_0 .
+ \end{cases}                                                     \tag{\thesection.1}\label{eq:THREE1}
+\] Then \(R_0,R(2),R(s)\) determine \(b,d\) and hence \textbf{the whole response curve}. Two rounds suffice. No smoothness or genericity assumption on the weights is needed. With unrestricted exact real responses one can also use an upper bound computed from the observed baseline.
+
+The \hyperref[chSHARPNESS]{sharpness argument} gives strictly positive three-planes on six labels defeating \textbf{any three fixed positive levels} on one column. With two adaptive readings, even the scalar curve cannot be recovered in general. Both assertions concern recovery on one line. They do not claim the optimal measurement count for the whole plane. For rank three \hyperref[chBOUNDED]{a second rule} needs only 14 and \(1/7\) as possible final factors at every size.
+
+\subsection{The extra constraint in a genuine participation experiment}\label{the-extra-constraint-in-a-genuine-participation-experiment}
+
+Write \(r=R(2)/R_0\). The identities and two inequalities we need are \[
+ \frac{R(t)}{R_0}=\frac{(1+(t-1)b)^2}{1+(t^2-1)d},\qquad
+ d\le R_0 b^2,\qquad 1-d\le R_0(1-b)^2.                       \tag{\thesection.2}\label{eq:THREE2}
+\] The inequalities say that the sum of squares of the marked weights is at most the square of their sum, and likewise for the others. They survive arbitrary \textbf{previous} positive tilts.
+
+When \(r\le1\), \(3d\ge2b+b^2\). Using \eqref{eq:THREE2} and \(b>0\) gives \[
+              b\ge \frac{2}{3M-1}>\frac{1}{2M+1}.
+\] When \(r>1\), \(3(1-d)>(1-b)(3+b)\). Then \(1-b>1/M\), and hence \[
+              b<1-1/M<\frac{1}{1+1/(2M)} .
+\] The sign of one change thus bounds a different latent quantity, the marked share \(b\). In particular the equality case in \eqref{eq:THREE1} is covered.
+
+\subsection{Where the ambiguity disappears}\label{where-the-ambiguity-disappears}
+
+Put \(x=1+b\in(1,2)\), \(y_s(x)=2-s+(s-1)x>0\). Since \(d=(x^2-r)/(3r)\), the last normalized response is \[
+ h=F_s(x)=\frac{3r y_s(x)^2}{D_s(x)},\qquad
+ D_s(x)=(s^2-1)x^2+(4-s^2)r .                              \tag{\thesection.3}\label{eq:THREE3}
+\] On the feasible interval \(0<d<1\) the denominator is \(3r(1+(s^2-1)d)>0\). For any other \(X\) in this interval let \(L_s(x)=(s+2)r-(s+1)x\). Direct expansion gives \[
+\begin{aligned}
+ y_s(X)^2 D_s(x)-y_s(x)^2 D_s(X)
+ ={}&(X-x)(s-1)(2-s)\\
+ &{}\cdot\big[y_s(X)L_s(x)+y_s(x)L_s(X)\big].                 \end{aligned}\tag{\thesection.4}\label{eq:THREE4}
+\] Thus two distinct fits to both readings would have to lie on opposite sides of \(x_*=(s+2)r/(s+1)\). Equivalently \(F_s'(x)=6r y_s(x)(s-1)(2-s)L_s(x)/D_s(x)^2\).
+
+\begin{itemize}
+\tightlist
+\item
+  For the large setting, \(r\le1\) and \(b>1/(s+1)\) imply \(x>x_*\) for \textbf{every} possible fit.
+\item
+  For the small setting, \(r>1\) and \(b<1/(s+1)\) imply \(x<x_*\) for \textbf{every} possible fit.
+\end{itemize}
+
+Consequently \eqref{eq:THREE4} excludes two distinct values of \(x\). The first ratio then fixes \(d\), and \eqref{eq:THREE2} determines the entire curve. The proof only needs the weaker inequalities with \(M\) in place of \(R_0\) in \eqref{eq:THREE2}.
+
+\subsection{Computing and checking the answer}\label{computing-and-checking-the-answer}
+
+In \eqref{eq:THREE3} clear the denominator and solve \(Ax^2+2Px+C=0\), with \[
+ A=3r(s-1)^2-h(s^2-1),\quad
+ P=3r(s-1)(2-s),\quad
+ C=3r(2-s)^2-h(4-s^2)r .
+\] Since \(P\ne0\) the linear case is well defined. Otherwise try \((-P\pm\sqrt{P^2-AC})/A\), once if the root is zero. Recover \(b,d\), test strict interior, both readings and both inequalities in \eqref{eq:THREE2}. On genuine input there is one answer. A passing scalar fit by itself does not prove that a matrix exists. The formulas are Borel with a fixed default on bad inputs. They use constant work in the exact real model with comparisons and nonnegative square roots. For rational inputs known to have a rational solution, the discriminant is a rational square.
+
+Dropping the inequalities is unsafe. For \(M=3,R_0=3\) and a flat first step \(r=1\), two interior pairs give the same ratio \(45/61\) at \(s=6\). They are \((2/5,8/25)\) and \((1/25,17/625)\). The latter violates \(d\le3b^2\). The first occurs on a positive six-label three-plane by \hyperref[chSHARPNESS]{the chart}, since \(A=3/2\) and \(Q=18/17\). Here \(M\) bounds the observed participation. There are 20 weights.
+
+\fig{fold}
+\clearpage\subsection{Cost for the rank-three algorithm}\label{cost-for-the-rank-three-algorithm}
+
+Use the same singleton and pair layout as §6 of the rank-three paper~\cite{gram}, indexed here by \(0,\ldots,n-1\). Take \(M=\binom n3\). The oracle always refers to the \textbf{same} unknown positive plane.
+
+\begin{enumerate}
+\def\labelenumi{\arabic{enumi}.}
+\tightlist
+\item
+  Measure the baseline, factors 2 on columns \(0,\ldots,n-2\), and the simultaneous factors \((2,2)\) on all prescribed pairs \(i<j\).
+\item
+  On each singleton choose \eqref{eq:THREE1} using the baseline. On each pair hold \(i\) at 2 and choose the new factor on \(j\) using \(R(x_i=2)\) as the line baseline. This reading is available since \(i<n-1\). All choices can be computed before any second-round reply.
+\item
+  Solve each scalar inverse. For the omitted singleton use the two sum rules with total 3. For a pair, from the marked shares \(b,d\) of \(j\) after doubling \(i\), recover \[
+   m_{ij}=(1+m_i)b-m_j,\qquad
+   h_{ij}=((1+3h_i)d-h_j)/3 .
+  \] Here \(h_i,h_{ij}\) are normalized squared-weight probabilities. Expansion over sets containing \(i\) proves the formulas. The original small-size completion, Gram reconstruction, sign choices and final checks now receive exactly the same moment data as before.
+\end{enumerate}
+
+With \(L\) scalar lines, the total changes from \(1+3L\) to \(1+2L\). Substituting the existing pair counts gives
+
+\begingroup\setlength{\tabcolsep}{3.5pt}\small\renewcommand{\arraystretch}{1.12}\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.2000}}
+  >{\raggedleft\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.2667}}
+  >{\raggedleft\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.2667}}
+  >{\raggedleft\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.2667}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+Labels
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+Measured pairs
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+Four levels
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+Two rounds
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+\(6\le n\le8\) & \(\binom n2-n\) & \(3\binom n2-2\) & \(n(n-1)-1\) \\
+\(9\le n\le17\) & \(n+14\) & \(6n+40\) & \(4n+27\) \\
+\(n\ge18\) & \(n+3\lfloor n/3\rfloor-3\) & \(6n+9\lfloor n/3\rfloor-11\) & \(4n+6\lfloor n/3\rfloor-7\) \\
+\end{longtable}\endgroup
+
+At 100 labels the 99 singletons and 196 pairs give \(296+295=591\)
+readings, against 886 in \cite{gram}. The general weight rule can use
+\(323{,}400\) and its reciprocal. \Sec{chBOUNDED} shows why rank three
+permits factors independent of size.
+
+The full-plane claim uses reconstruction from the moments in \cite{gram}.
+It leaves the access bound for checking consistency of the original list
+unchanged. The fixed three-level comparator in \Sec{matched} has the same
+budget as the two-batch rule.
+
+\begin{center}\includegraphics[width=.96\linewidth]{figures/scale.pdf}\end{center}
+
+\section[Fixed levels]{What a fixed third level misses}\label{chSHARPNESS}
+
+Consider the unknown scalar response curve on one column of a strictly positive rank-three plane with \(n\ge6\) labelled columns. Any \textbf{three preassigned distinct positive levels} admit two different curves giving identical readings at all three. Four distinct levels suffice by Guetz~\cite[§6.1]{gram}. With deterministic choice of later levels, \hyperref[chTHREE]{three suffice} and two cannot guarantee recovery. These are single-line results with access to the raw readings, including their scale. Other lines of the same plane can carry additional information.
+
+The critical issue is realizing both responses on actual positive planes. The previous three-level calculation bounds the number of scalar fits by two. A second positive root alone would leave the geometric question unanswered.
+
+\subsection{An open set of realizable lines}\label{an-open-set-of-realizable-lines}
+
+For fixed \(R_0>0\), \(0<b,d<1\) let \[
+ A=R_0 b^2/d,\qquad B=R_0(1-b)^2/(1-d),\qquad Q=B/A .
+\] The quantities \(A\) and \(B\) are the participation ratios \textbf{within} the two groups of minors, those containing the distinguished column, and those omitting it. These ratios are unchanged by scaling that column.
+
+\textbf{Lemma.} If \(1<A<2,\ 1<Q<2\), the triple \((R_0,b,d)\) is realizable for every \(n\ge6\).
+
+Take columns proportional to \(v(x)=(1,x,x^2)^\top\). For six labels use nodes \[
+ 0,\epsilon,2\epsilon,\ 1,1+\epsilon,\ 2
+\] and multipliers \(1,1,u,1,v,1\), in order, with \(0<u,v<1\). Mark the first label. At \(\epsilon=0\) the only nonzero minors pick one label in each of the three groups. Their weights factor because all the nonzero unscaled determinants equal 2. With \(P(x)=(1+x)^2/(1+x^2)\), this gives \(A=P(v)\), \(B=P(u)P(v)\), \(Q=P(u)\). The derivative \(P'(x)=2(1-x^2)/(1+x^2)^2\) is positive on \((0,1)\), and that interval maps onto \((1,2)\).
+
+The two ratios are smooth near the solution at zero because all relevant sums and square sums are nonzero there. Their Jacobian in \(v,u\) for \((A,Q)\) is invertible. By the implicit function theorem, for all sufficiently small positive \(\epsilon\) there are nearby positive multipliers giving exactly the same \(A,Q\). All increasing minors are now strictly positive by the Vandermonde formula. For extra labels append distinct increasing nodes larger than 2, with multipliers \(\epsilon\), in the same argument. They have zero weight at the limiting matrix and strictly positive weights after perturbation.
+
+Now scale the first column so the marked total is \(b/(1-b)\) times the unmarked total. In units of the squared overall total the marked and unmarked square sums become \(b^2/A\) and \((1-b)^2/B\). These are precisely \(d/R_0\) and \((1-d)/R_0\). This proves the lemma. Any desired label can be brought first by cyclic permutation, preserving positivity for rank three. Known positive background factors can be absorbed into the columns and then undone.
+
+For \(n=6\) there is a second chart. If \(1<B<2,\ 1<A/B<2\), first apply the lemma to \((R_0,1-b,1-d)\). Take the orthogonal complement alternating the column signs and orient the result. Complementary triples then have proportional positive minors. Indeed complementary minors in an orthogonal frame differ by the permutation sign of the two triples and a fixed orientation sign. The former is a constant times \((-1)^{\sum_{i\in I}i}\), canceled by the alternating signs. Thus the marked and unmarked groups exchange and the desired triple is realized.
+
+\clearpage\subsection{Producing two curves at any three prescribed levels}\label{producing-two-curves-at-any-three-prescribed-levels}
+
+Absorb the smallest factor into the marked column. Write the levels in these units as \(1<t<s\), including level 1. Put \[
+      G_t(b,d)=\frac{(1+(t-1)b)^2}{1+(t^2-1)d}.
+\] Along a level \(G_t=r\), the value \(d(b)=((1+(t-1)b)^2/r-1)/(t^2-1)\) is smooth. The derivative of \(G_s(b,d(b))\) vanishes precisely when \[
+ d=d_*(b)=\frac{1+(s+t)b}{(s+1)(t+1)}.                       \tag{\thesection.1}\label{eq:SHARPNESS1}
+\] Indeed equality of the two level slopes in the \((b,d)\)-plane means \[
+ \frac{1+(s^2-1)d}{(s+1)(1+(s-1)b)}
+ =
+ \frac{1+(t^2-1)d}{(t+1)(1+(t-1)b)} .
+\] Cross multiplication gives \eqref{eq:SHARPNESS1} since \(s\ne t\). All denominators are positive. The difference of these slopes is a nonvanishing smooth factor times \(d-d_*(b)\). The partial derivative of \(G_s\) in \(d\) is nonzero.
+
+The turning point is strict. On \eqref{eq:SHARPNESS1}, \[
+            G_t(b,d_*(b))=\frac{(s+1)(1+(t-1)b)}{s+t}
+\] is strictly increasing with nonzero derivative. Because \(G_t\) decreases strictly in \(d\) with nonzero derivative, \(d(b)-d_*(b)\) changes sign at the intersection with a fixed level. Thus \(G_s\) restricted to that level has a strict local extremum there and is strictly monotone on a small interval to each side.
+
+For \(0<b<1\), \eqref{eq:SHARPNESS1} gives \(0<d_*<1\). Along this curve the continuous ratio \[
+         Q=\frac{(1-b)^2d_*}{b^2(1-d_*)}
+\] runs from infinity to zero. Choose a point with \(Q=3/2\), and choose \(R_0\) to make \(A=3/2\) there. Keep \(R_0\) fixed. The lemma applies throughout a neighborhood in \((b,d)\). On the \(G_t\)-level through that point choose a \(G_s\)-value sufficiently close to the extremum on the attainable side. Two distinct \(b\)'s in the neighborhood now have exactly the same \(G_t,G_s\), hence the same raw readings at all three levels.
+
+The scalar functions differ. Their unique negative double zeros are \(-(1-b)/b\), with no denominator cancellation. Scaling back gives a collision at the original levels. This also gives ambiguous data on an open set of triples of raw readings, since at each of the two points the derivative of \(G_s\) along the \(G_t\)-level is nonzero. The inverse function theorem at both points applies to the map \((R_0,b,d)\mapsto(R_0,R_0G_t,R_0G_s)\).
+
+\subsection{Even a choice of the second level is insufficient}\label{even-a-choice-of-the-second-level-is-insufficient}
+
+Absorb any prescribed first level as above and fix a realizable \(R_0\) in the first chart, with \(b,d\) still free on a small open set. After this one reply a deterministic rule chooses a second factor \(u\). If \(u=1\), every point in the set is possible. Otherwise \(\partial_d G_u\ne0\), so a small interval of distinct \(b\)'s gives the same second reading by varying \(d\) continuously. Any output fails on at least one curve. Together with the two-round upper bound this proves the asserted single-line minimum. If levels are restricted to integers, shrinking a column in the second round may be unavailable. The comparison here allows \textbf{all} positive factors as in the source experiment.
+
+\section[The two settings]{Two final settings for every rank-three size}\label{chBOUNDED}
+
+For maximal minors of a real three-plane, replace the size-dependent rule of \hyperref[chTHREE]{Three readings} by \[
+ r=R(2)/R(1),\qquad
+ s=\begin{cases}
+       14 & 16R(2)\le15R(1),\\
+       1/7 & 16R(2)>15R(1).
+    \end{cases}                                                   \tag{\thesection.1}\label{eq:BOUNDED1}
+\] Only the four factors \(1,2,14,1/7\) ever appear. On each moving coordinate only three levels are read. The baseline, doubled response and response at this choice of \(s\) determine the scalar curve. The two batches, number of calls and reconstruction of the whole positive three-plane are as in \Sec{chTHREE}. Positive scaling on other columns before this test is allowed. The setting range is independent of the number of labels. No claim of optimal range or of numerical stability is intended.
+
+\subsection{The extra information supplied by rank}\label{the-extra-information-supplied-by-rank}
+
+For a \(k\)-plane take the absolute values of maximal minors as weights. Keep the two positive totals assumption. Write \(A,B\) for the participation ratios within the marked and unmarked groups as in \hyperref[chSHARPNESS]{the open chart}. Then \[
+                  A\le kB .                                      \tag{\thesection.2}\label{eq:BOUNDED2}
+\] This holds even without strict total positivity. The proof uses the fact that the marked weights come from a \textbf{single} column.
+
+Delete that column. The remaining matrix has rank \(k\), since the unmarked total is nonzero. By an invertible change of rows make the rows of this deletion orthonormal. By an additional orthogonal change make the deleted column, in these coordinates, a nonzero multiple of the last coordinate vector. All absolute minors have been scaled by a common factor. Call the last row of the deletion \(\beta\). Let \(T_I\) be its matrix's signed maximal minors and \(U_J\) the \((k-1)\)-minors of its first \(k-1\) rows. In the marked group the weights are proportional to \(|U_J|\). By Cauchy--Binet, \(\sum T_I^2=\sum U_J^2=1\).
+
+For each ordered \((k-1)\)-set \(J\), append \(\sum_i\beta_i\mathrm{col}_i=e_k\) to its columns. Expanding the determinant in the last column gives \(U_J\) as a sum of \(\pm\beta_iT_{J\cup\{i\}}\) over \(i\notin J\). Hence \[
+ \sqrt A=\sum_J|U_J|
+ \le \sum_I |T_I|\sum_{i\in I}|\beta_i|
+ \le \sqrt k\sum_I|T_I|=\sqrt{kB}.
+\] The last inequality uses \(\|\beta\|_2=1\). The constant is attained for \(n=k+1\) by equal absolute minors. A representative with all increasing maximal minors equal to one consists of the identity and a final column with entries \((-1)^{k-i}\), indexed from \(i=1\).
+
+\subsection{An upper envelope and a lower bound for collisions}\label{an-upper-envelope-and-a-lower-bound-for-collisions}
+
+Let \(z=b/(1-b)>0\). At rank three \eqref{eq:BOUNDED2} says \[
+  \frac{A}{B}=z^2\frac{1-d}{d}\le3,\qquad
+  r\le f(z):=\frac{(1+2z)^2(3+z^2)}{(1+z)^2(3+4z^2)} .       \tag{\thesection.3}\label{eq:BOUNDED3}
+\] We will only use \eqref{eq:BOUNDED3} on the unknown candidates. A positive scalar fit with \eqref{eq:BOUNDED3} need not be realizable.
+
+For a collision at factors \(1,2,s\), let \(w>0\) denote the other odds, \(w\ne z\). For \(s>0\) distinct from 1 and 2, equation \eqref{eq:THREE4} gives \[
+ r=H_s(z,w)
+ =\frac{(s+1)[4szw+(s+2)(z+w)+2]}{(s+2)[2szw+(s+1)(z+w)+2]}.
+                                                               \tag{\thesection.4}\label{eq:BOUNDED4}
+\] Indeed \(1+b=(1+2z)/(1+z)\) and \(1+(s-1)b=(1+sz)/(1+z)\). The bracket there is linear in \(r\), and solving gives \eqref{eq:BOUNDED4}. For fixed \(z\) the derivative in \(w\) is \[
+ \frac{2(s+1)(sz+1)^2}{(s+2)[2szw+(s+1)(z+w)+2]^2}>0.
+\] Thus, taking \(z\) to be the larger of the two odds, a collision would require \[
+  1-\frac{2}{(s+2)((s+1)z+2)}=H_s(z,0)
+   <r<H_s(z,z)=\frac{(s+1)(1+2z)}{(s+2)(1+z)}.              \tag{\thesection.5}\label{eq:BOUNDED5}
+\]
+
+\subsection{Two polynomial sign checks}\label{two-polynomial-sign-checks}
+
+When \(s=14\), \(H_s(z,w)>H_s(0,0)=15/16\). This excludes the first branch of \eqref{eq:BOUNDED1}, including equality.
+
+When \(s=1/7\) and \(r>15/16\), the right inequality in \eqref{eq:BOUNDED5} gives \(31z>97\). On the interval \(97/31\le z\le11\), \eqref{eq:BOUNDED3} contradicts \(r>15/16\). To check this, let \(D=(1+z)^2(3+4z^2)\) and \(N=(1+2z)^2(3+z^2)\). Then \[
+ W=15D-16N=-4z^4+56z^3-103z^2-102z-3 .
+\] At \(z=11\), \(W=2384\). Elsewhere in the interval put \(u=(z-97/31)/(11-z)\ge0\). Expansion gives \[
+ \frac{31^4}{16}(1+u)^4W
+ =89340+185765640u+1227943697u^2+2066005850u^3+137604629u^4>0 .
+\] Thus \(f(z)<15/16\) throughout the interval.
+
+Finally for \(z\ge11\) set \(v=z-11\). The left inequality in \eqref{eq:BOUNDED5} contradicts \eqref{eq:BOUNDED3}, because \[
+\begin{aligned}
+ 15(8z+14)D\,[H_{1/7}(z,0)-f(z)]
+ &= [15(8z+14)-98]D-15(8z+14)N\\
+ &=61416+166980v+39310v^2+3208v^3+88v^4>0 .
+\end{aligned}
+\] These contradictions exhaust the cases. Compute both roots as before and keep only those satisfying the rank bound \(b^2(1-d)\le3(1-b)^2d\), in addition to checking the readings and strict interior. All genuine inputs supply one such root. The preceding proof excludes a second one.
+
+The upper envelope is a necessary part of this argument. The weight-list rule works without it. It is invalid to apply the four-factor menu merely because the weights happen to be indexed by triples. They must meet the rank inequality, as actual maximal minors do.
+
+\fig{rank}
+
+\section[Realizability]{Which scalar curves actually come from planes?}\label{chGEOMETRY}
+
+Let \(k\ge2\), and mark one column of a real \(k\)-plane on \(n\) labels. Use absolute values of maximal minors. Suppose both the marked and unmarked totals are positive. If \(A,B\) denote participation within those two groups respectively, then \[
+                         A\le (k-1) B+1 .                         \tag{\thesection.1}\label{eq:GEOMETRY1}
+\] For a strictly positive plane and \(n\ge k+2\), both ratios exceed one and the upper bound is strict. Conversely \[
+ 1<B<n-k,\qquad 1<A<(k-1)B+1                                    \tag{\thesection.2}\label{eq:GEOMETRY2}
+\] suffice for realization by a \textbf{strictly positive plane of the specified size}. Thus for fixed rank and unrestricted size \(n\ge k+2\) the strict inequalities \(B>1,\ 1<A<(k-1)B+1\) characterize all attainable pairs. The upper bound is sharp throughout the range \(1<B<n-k\). The result does not characterize the regime \(B\ge n-k\) at fixed \(n\).
+
+For a curve with specified \(R_0>0,\ 0<b,d<1\), substitute \(A=R_0 b^2/d\) and \(B=R_0(1-b)^2/(1-d)\). After realizing \(A,B\), scaling the marked column sets \(b\) arbitrarily. The reciprocal baseline and squared share are then forced by \(1/R_0=b^2/A+(1-b)^2/B\) and \(d=R_0b^2/A\).
+
+\subsection{The dimension bound}\label{the-dimension-bound}
+
+Use the orthonormal deletion rows and signed minors \(T_I,U_J\) of \Sec{chBOUNDED}. Write \(w_I=|T_I|\) and \(m_i=\sum_{I\ni i} w_I\), over the \textbf{unmarked} \(k\)-subsets. We have \(\sum w_I^2=1\), \(B=(\sum w_I)^2\). Taking the inner product with the absolute entries of the unit vector \(\beta\) before bounding gives \[
+\begin{aligned}
+ A&=\left(\sum_J |U_J|\right)^2
+ \le\left(\sum_i|\beta_i|m_i\right)^2
+ \le\sum_i m_i^2\\
+ &=\sum_{I,L}|I\cap L|\,w_Iw_L
+ \le (k-1)\Big(\sum_I w_I\Big)^2+\sum_I w_I^2 .
+\end{aligned}
+\] The last step uses only \(|I\cap L|\le k-1\) for distinct sets. In particular the gap in \eqref{eq:GEOMETRY1} is at least the ordered sum of \((k-1-|I\cap L|)w_Iw_L\) over distinct \(I,L\). As \(B\ge1\), \eqref{eq:GEOMETRY1} implies the \(kB\) bound used by the controller.
+
+When \(n\ge k+3\) and all maximal minors are positive, at least one pair in that sum has intersection \(k-2\) and positive weights. For \(n=k+2\), equality would require \(|\beta|\) proportional to \(m\), with every entry nonzero, and equality in every triangle inequality defining \(|U_J|\). The increasing \(T_I\) all have one sign. For any adjacent deletion labels \(i,i+1\), the \((k-1)\)-set omitting the two makes their signs in the last-column expansion the same. So \(\beta_i,\beta_{i+1}\) must have the same sign. Omitting labels 1 and 3 instead makes the two expansion signs opposite, which is impossible. This proves strictness in both cases. For \(n=k+1\) the deletion has just one minor, \(B=1\). The marked minors can have arbitrary positive magnitudes by adjoining a column with alternating signs to the identity, giving exactly \(1<A\le k\).
+
+The same proof gives a geometric inequality for any nested pair of subspaces of dimensions \(k-1,k\) in a common coordinate space. Choose an orthonormal basis adapted to them. The squared volumes of their orthogonal projections of the unit cube are \(A,B\), by the zonotope volume formula. See Ivanov \cite[§5]{ivanov} for the projection problem and frame conventions. Here one varies a flag of two subspaces. No priority claim about \eqref{eq:GEOMETRY1} is made.
+
+\subsection{Realizing all strict pairs in the stated range}\label{realizing-all-strict-pairs-in-the-stated-range}
+
+Put \(m=n-k\ge2\). Begin with these \(n\) columns in order, \[
+ e_1,\ldots,e_{k-1},\quad \lambda_1e_k,\ldots,\lambda_m e_k,
+ \quad w,\qquad
+ \lambda=(1,t,\ldots,t),\quad
+ w=\sum_{i<k}(-1)^{k-i}e_i+x e_k.
+\] Here \(0<t<1\), \(x>0\), and the last column is marked. At this limiting matrix each increasing maximal minor is nonnegative. The nonzero unmarked ones are the \(m\) values \(\lambda_j\). The nonzero marked ones are \(x\) and \(k-1\) copies of that list, since each omitted basis column contributes the sign canceled by its coefficient in \(w\).
+
+Let \(S=\sum\lambda_i,\ T=\sum\lambda_i^2,\ h=k-1\). Thus \[
+ B=S^2/T,\qquad A=(x+hS)^2/(x^2+hT).
+\] The first ratio increases strictly from 1 to \(m\) with \(t\), with derivative \(2(m-1)S(1-t)/T^2\). Having chosen \(t\) for \(B\), vary \(x\) from \(T/S\) to infinity. The second ratio decreases strictly from \(1+hB\) to 1, with derivative \(2h(x+hS)(T-Sx)/(x^2+hT)^2\) strictly negative on the open branch. The triangular Jacobian of \((B,A)\) in \((t,x)\) is therefore invertible at the requested interior pair.
+
+Let \(G_\epsilon=(\epsilon^{(i-j)^2})_{1\le i,j\le n}\), with ones on the diagonal. It is polynomial in \(\epsilon\), equals the identity at zero, and every increasing minor is strictly positive for sufficiently small positive \(\epsilon\). In the determinant of any submatrix with ordered row and column indices, the identity permutation has the unique smallest exponent. Removing an inversion lowers the sum of squared differences by twice the product of the two positive index gaps. Its coefficient is \(+1\), and there are finitely many minors.
+
+Right-multiply the limiting matrix by \(G_\epsilon\). Near the original parameters the two group ratios are smooth functions of \((t,x,\epsilon)\) when formed using signed increasing minors and their squares. At zero the denominators are nonzero. The implicit function theorem keeps \(B,A\) exactly fixed by adjusting \(t,x\) for all sufficiently small positive \(\epsilon\). These adjusted parameters still meet their strict inequalities. Cauchy--Binet expresses each increasing maximal minor of the product as a sum of nonnegative terms with a positive term. Thus every one is positive and the signed ratios are the intended ones.
+
+A cyclic move with sign \((-1)^{k-1}\) on the moved column preserves increasing positivity, so any label can be distinguished. Alternating complementation also interchanges the two ratios and the ranks \(k,n-k\). Hence when \(k,n-k\ge2\) one gets the companion bound \(B<(n-k-1)A+1\) for positive planes, with the corresponding realization range \(1<A<k\).
+
+\subsection{A scalar ambiguity that tests the rank hypothesis}\label{a-scalar-ambiguity-that-tests-the-rank-hypothesis}
+
+Take \(R_0=100\), \(r=1\) and \(G_{1/7}=529/841\). The two interior roots are \[
+    (b,d)=(2/5,8/25),\qquad (147/149,21805/22201).
+\] Both pass the two within-group sum-of-squares tests, since both have \(A,B\ge1\). Thus both are realizable by finite weight lists, as in \hyperref[chPOPULATIONS]{the population argument}. On the first \(A=50,B=900/17\), so \eqref{eq:GEOMETRY2} realizes it in rank three on 56 labels. On the second \(B=100/99\) while \(A/B>3\), which is impossible in rank three. The exact call check tests the alternative candidate against the rank certificate.
+
+On the 25 matrix examples, the \(14,1/7\) rule encountered 586 lines with a second interior root. On 566 of these even the sum-of-squares tests left both possibilities. The \(3B\) consequence of \eqref{eq:GEOMETRY1} rejected the unwanted alternative on all 566. The stronger affine bound is a written result. The checked rational inverse needs only \(A\le3B\).
+
+\section[Equal budgets]{Two designs with the same observation budget}\label{matched}
+
+The preceding obstruction applies to a single scalar curve. It leaves open a
+different possibility. Once the experimenter has paid for many curves on one
+plane, their inclusion probabilities must describe the same triple distribution.
+Can a fixed setting exploit those shared constraints?
+
+\subsection{The comparison}
+Use the layout of \Sec{chTHREE} in both arms. A simultaneous change of two
+columns costs one scalar. All settings act on the original plane. Both arms
+know the label count, strict positivity, rank, response model and permitted
+controls. They use exact arithmetic and the same decoder. Commit the fixed
+query list before observing the plane. The first batch is common. After
+doubling, the main fixed arm uses \(1/7\) on every moving label, while the
+adaptive arm uses \eqref{eq:BOUNDED1}. A decision for a pair uses the
+corresponding paid singleton as its baseline. No arm receives another arm's
+answers.
+
+For \(n=100\) the layout can be written explicitly. Form the ordered anchor
+list \(0,2,5,8,\ldots,98\). Use every pair of the first seven anchors and
+the pairs from the first four to each anchor after the seventh. Add \((0,1)\)
+and \((1,2)\). For each anchor \(a>0\) let \(b\) be its successor, using
+100 after 98. Add \((a,a+1)\) and, when \(b-a=3\), add \((b-1,b)\).
+This gives \(21+4\cdot27+2+33+32=196\) pairs. With 99 singletons and
+one global baseline each arm spends \(296+295=591\) readings.
+
+\subsection{What the decoder can deduce}
+Solve each quadratic, retaining all interior pairs that reproduce their two
+ratios. Apply in order the rank test \(A,B\ge1,\ A\le3B\), the group sizes
+\[
+ 1<A\le\binom{n-1}{2},\qquad 1<B\le\binom{n-1}{3},
+\]
+and the strict test \(A<2B+1\) of \Sec{chGEOMETRY}. With the first label at
+\(t\) and the second moving, the joint moments must equal
+\[
+ m_{ij}=\frac{(1+(t-1)m_i)b-m_j}{t-1},\qquad
+ h_{ij}=\frac{(1+(t^2-1)h_i)d-h_j}{t^2-1}.
+\]
+For inclusion of both labels, only the first, only the second or neither,
+the ordinary masses are \(m_{ij},m_i-m_{ij},m_j-m_{ij},1-m_i-m_j+m_{ij}\).
+Use \(h\) in place of \(m\) for the squared masses. For a cell of size \(N\)
+with masses \(v,w\), its participation \(R_{\rm global}v^2/w\) lies in
+\((1,N]\). The four sizes are \(n-2,\binom{n-2}2,\binom{n-2}2,\binom{n-2}3\).
+Contraction at one label gives rank two and deletion gives rank three. For the
+four participations this requires
+\[
+ A_{11}\le 1+\min(A_{10},A_{01}),\qquad
+ \max(A_{10},A_{01})\le 1+2A_{00}.
+\]
+Cauchy--Binet also gives \(h_{ij}=h_i h_j-K_{ij}^2\) for the row-space
+projector \(K\). Eliminate choices without compatible partners and repeat.
+When choices remain, branch over them, checking the missing-label sums and
+rank conditions. For instance, every four-label principal minor of \(K\)
+must vanish for some signing of the absolute inner products. Finally run the
+positive-plane reconstruction and consistency checks of \cite[§6]{gram}.
+The comparison imposes no linear running-time bound on this search.
+
+\clearpage
+\subsection{What happened on the finite collection}
+The primary set comprises 25 planes, including moment-curve frames,
+nonuniform scalings, exact cancellations and an algebraic example. Each row
+uses 2,531 replies in total across those planes. The middle columns count
+lines with two surviving roots among 1,253 lines. A line contributes one
+even when the two choices lead to very different shares.
+
+\begin{center}\small
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrr@{}}
+\toprule
+Moving factors after the baseline & After rank & After sizes & Exact planes\\
+\midrule
+\(2\), then the adaptive rule & 0 & 0 & 25/25\\
+\(2\), then fixed \(1/7\) & 295 & 121 & 25/25\\
+\(2\), then fixed \(14\) & 625 & 395 & 25/25\\
+\(2\), then alternate \(14,1/7\) by position & 462 & 263 & 25/25\\
+\(2\), then fixed \(3\) & 758 & 415 & 25/25\\
+\(2\), then fixed \(4\) & 884 & 504 & 25/25\\
+\(1/7\), then fixed \(14\) & 1,164 & 870 & 25/25\\
+\bottomrule
+\end{tabular*}
+\end{center}
+Only the final row changes the common prefix. It also uses \(1/7\) on the
+held label of a pair. For every row the scorer compared all 172,704 normalized
+minors and 14,959 projector entries across the primary set. A procedure that
+stopped at the first ambiguous rank test would finish all 25 adaptive cases
+and none of the 25 fixed \(1/7\) cases.
+
+For \(v_j=(1,j,j^2)^\top\), \(0\le j<100\), the adaptive schedule used
+14 on 23 lines and \(1/7\) on 272. The fixed \(1/7\) schedule left 19
+two-root lines after rank. The size test removed all 19. Both reconstructions
+matched 161,700 normalized minors and 10,000 projector entries. The next
+section explains this case from the first batch alone.
+
+On ten further weighted examples each main arm spent 1,794 replies. The
+two-root counts after rank were 0 and 154. On twelve further examples,
+drawn from a seed computed from the decoder's own files, the corresponding
+numbers were 2,220 replies and 0 and 206 two-root lines. Both arms recovered all 22 planes.
+These finite comparisons give no lower bound on the budget of a fixed
+design and no uniform guarantee for the fixed \(1/7\) rule.
+
+\subsection{Information available to each routine}
+The measuring routine holds the frame and returns only the requested scalar.
+The adaptive routine sees the size and the first batch. Each decoding call
+receives the size and its own list of labeled settings and replies in a fresh
+interpreter. The scoring routine checks its answer afterward. In particular,
+the decoder has no candidate catalogue. Supplying one would change the
+experiment. In the primary set there are just 17 sizes and the combination
+of size and exact baseline already singles out every catalogue entry.
+
+Tests included changing the row basis, reversing delivery order, comparing
+identical public histories and rejecting extra metadata and corrupt readings.
+The implementation checks found no use of a hidden frame by the scheduler
+or decoder. Process separation and tests give evidence about these routines.
+They do not certify isolation against arbitrary code.
+
+This experiment measures the same finite object repeatedly. In the
+half-intercept example of \cite{recovery}, population identification refers
+to the full law of one point on a random line. The posterior obstruction in
+that experiment concerns a single draw. Neither direction of that argument
+depends on this finite comparison.
+
+\section[First-batch guarantees]{What the first batch already guarantees}\label{first}
+
+The following tests concern the preassigned last factor \(1/7\).
+We derived them after the comparison. The decoder used the constraints
+in \Sec{matched}, so these tests can be evaluated without changing the
+algorithm that produced the scores.
+
+\subsection{A monotonicity certificate}
+Write \(R=R(1)\) on a moving line, \(r=R(2)/R\) and
+\(L=\binom{n-1}{2}\), the number of marked triples. A line with a
+previously scaled column is included. Since \(A=Rb^2/d\le L\) and \(d<1\),
+one has \(b<\sqrt{L/R}\).
+
+\begin{lemma}[First test] % Lemma 3, PDF page 14
+\label{lem:first}
+If \(15r\ge8(1+\sqrt{L/R})\), the last reply at \(1/7\) determines
+both shares. In particular \(R\ge4L\) and \(r\ge4/5\) suffice together.
+\end{lemma}
+\begin{proof}
+At a proposed ordinary share \(x\) the doubling response forces the
+squared share \(d(x)=((1+x)^2/r-1)/3\). The last ratio and derivative are
+\[
+ F_r(x)=\frac{r(7-6x)^2}{65r-16(1+x)^2},\qquad
+ F_r'(x)=\frac{52r(7-6x)[8(1+x)-15r]}{[65r-16(1+x)^2]^2}.
+\]
+Between any two feasible candidates \(d(x)\) increases and stays in
+\((0,1)\). The denominator of \(F_r\) is \(r(49-48d(x))>0\).
+The hypothesis makes the derivative strictly negative between them, so
+a common last response is impossible.
+\end{proof}
+
+For the unscaled moment curve on 100 labels the first 296 readings give
+\[
+ \min R=\frac{64103412149}{1081265}>19404=4L,\qquad
+ \min r=\frac{1308232901}{1470520400}>\frac45.
+\]
+These strict inequalities persist in a neighborhood by continuity.
+This gives a certificate for the choice of setting. Obtaining the shares
+still uses the last 295 readings.
+
+\subsection{An explicit failure of both first tests}
+Now multiply the zeroth column by 100. The new frame is
+\[
+ v_0=(100,0,0)^\top,\qquad v_j=(1,j,j^2)^\top\quad(1\le j\le99).
+\]
+The Vandermonde determinant is positive on every increasing triple, so
+this is admissible. Compute the same 296 readings, reusing the singleton
+baseline of each pair. On all 295 lines the simple test fails, and even
+the weaker test in Lemma~\ref{lem:first} fails. This last comparison uses
+only rational arithmetic. A line passes exactly when \(15r>8\) and
+\(R(15r-8)^2\ge64L\). The supplement lists both first batches and
+checks their layouts. In particular the lemma does not give a uniform
+guarantee for the fixed protocol.
+
+\clearpage
+\subsection{Which competing assignments survive?}
+The same fixed design \emph{does} recover this second plane. To see exactly
+where the ambiguity disappears, write \(z=R(1/7)/R\) locally.
+The equation \(F_r(b)=z\) gives
+\[
+ (36r+16z)b^2+(32z-84r)b+49r+(16-65r)z=0.
+\]
+Check both roots by substitution. The following table counts lines on which
+two distinct roots remain after each cumulative test.
+
+\begin{center}
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+Constraint & Singletons & Pairs & Total\\
+\midrule
+\(0<b,d<1\) and both readings & 79 & 162 & 241\\
+\(A,B\ge1,\ A\le3B\) & 4 & 10 & 14\\
+\(1<A\le\binom{99}2,\ 1<B\le\binom{99}3\) & 4 & 10 & 14\\
+\(A<2B+1\) & 0 & 0 & 0\\
+\bottomrule
+\end{tabular}
+\end{center}
+The four labels are \(95,96,97,98\). The ten pairs are
+\(\{0,2,5,8\}\times\{95,98\}\) together with \((97,98)\) and \((98,99)\).
+In all fourteen cases the larger root violates \(A<2B+1\), with even the
+smallest excess \(A-2B-1\), at \((0,98)\), greater than 97.
+Thus the decoder never needed pair compatibility or a Gram determinant to
+resolve these ties. The zeroth singleton, with the lowest doubling ratio,
+already has a single interior solution,
+\(b=19900/23101,\ d=148510000/148666849\).
+
+\subsection{A second route using inclusion constraints}
+Suppose one omits the strict group bound. After the size test there are
+\(2^4=16\) singleton assignments. The following constraints suffice even
+starting from all the interior fits.
+
+\begin{enumerate}
+\item
+Each triple contributes to three ordinary marginals. Taking the smaller
+available share at every measured singleton leaves the largest possible
+omitted share
+\[
+ 3-\sum_{i=0}^{98} m_i^{\min}=\frac{118109}{2333201}<\frac{51}{1000}.
+\]
+Every one of the 79 possible increases exceeds \(4/5\). Even one forces
+\(m_{99}<0\). Thus 15 of the 16 size-stage assignments fail.
+\item
+Doubling \(i\) gives the moving share
+\(b_{j\mid i}=(m_j+m_{ij})/(1+m_i)\).
+The recovered singleton shares for \(j>0\), including label 99, give
+\[
+ b_{j\mid i}\le2m_j/(1+m_i)<51/500 .
+\]
+Each of the 162 larger pair roots exceeds \(43/50\), forcing the cell
+\(m_j-m_{ij}\) to be negative. Alternatively, \(h_i h_j-h_{ij}=K_{ij}^2\)
+implies \(d_{j\mid i}=(h_j+3h_{ij})/(1+3h_i)\le h_j\). On the ten
+size-stage lines only the smaller root passes this squared test.
+\end{enumerate}
+Existence follows from validity of the data. With the shares uniquely fixed,
+the same reconstruction gives all 161,700 normalized minors and 10,000
+projector entries exactly.
+
+\clearpage
+\subsection{A replacement certificate from overlapping triples}
+The previous tests examined alternative roots after the last responses.
+There is also a sufficient condition on the first batch alone that works
+throughout this example.
+
+\begin{lemma}[Second test] % Lemma 4, PDF page 16
+\label{lem:replacement}
+For a strictly positive three-plane with \(n\ge6\), on any moving line,
+\[
+ R\ge24(n-3)\quad\text{and}\quad15r\ge13
+ \quad\Longrightarrow\quad R(1),\,R(2),\,R(1/7)\ \text{determine } b,d .
+\]
+\end{lemma}
+\begin{proof}
+Use the deletion coordinates of \Sec{chGEOMETRY}. The remaining triples have
+absolute weights \(w_I\) with \(\sum_I w_I^2=1\),
+\(B=(\sum_I w_I)^2\) and \(A\le\sum_{I,J}|I\cap J|w_Iw_J\).
+Now use \(k\le 1+\binom{k}{2}\) on the intersection size. Summing over
+unordered pairs \(p\) of remaining labels gives
+\[
+ A\le B+\sum_p\Big(\sum_{I\supset p} w_I\Big)^2
+ \le B+(n-3)\sum_p\sum_{I\supset p} w_I^2=B+3(n-3).
+\]
+Each pair belongs to \(n-3\) triples and each triple contains three pairs.
+
+Suppose \(0<a<b<1\) are two feasible ordinary shares with \(F_r(a)=F_r(b)\).
+The denominator is positive on \([0,b]\) since it decreases to
+\(r(49-48d(b))>0\). The derivative shows they straddle a minimum.
+Thus \(b>15r/8-1\ge5/8\) and \(F_r(b)<F_r(0)\).
+Cross multiplication and cancellation of \(52b>0\) give
+\(r>H(b)=(56+4b)/(105-45b)\).
+For \(D=d(b)\) the difference
+\[
+ \frac{A-B}{R}=G(b,D)=\frac{b^2}{D}-\frac{(1-b)^2}{1-D}
+\]
+decreases in \(D\), which decreases in \(r\). The two lower bounds on
+\(r\) meet at \(c=35/43\).
+
+For \(5/8\le b\le c\) substitute \(r=13/15\). This gives
+\(D_0=(15b^2+30b+2)/39\in(0,1)\). The function \(G(b,D_0)\) is concave.
+The first term has second derivative
+\(-156(225b^3+45b^2-2)/(15b^2+30b+2)^3<0\).
+The subtracted term is convex since \(p^2/q\) with affine \(p=1-b\)
+and positive concave \(q=1-D_0\) has second derivative
+\(2(p'q-pq')^2/q^3-p^2q''/q^2\ge0\). The two endpoint values
+\(1038/7991\) and \(48621/243037\) exceed \(1/8\).
+
+For \(c\le b<1\) substitute \(H(b)\) to bound the subtracted term above by
+\[
+ Q(b)=\frac{12(14+b)(1-b)}{119-30b-45b^2},\qquad
+ Q'(b)=\frac{-12(555b^2-1022b+1127)}{(119-30b-45b^2)^2}<0 .
+\]
+The first term exceeds \(b^2\). Thus \(G(b,D)>c^2-Q(c)=13199/86903>1/8\).
+In both cases \(3(n-3)\ge A-B>R/8\ge3(n-3)\), a contradiction.
+\end{proof}
+
+On the scaled frame the first-batch minima are
+\[
+ \min R=\frac{9151126618949}{2970984245}>2328=24\cdot97,\qquad
+ \min r=\frac{274897789298680849}{317096833083510649}>\frac{13}{15}.
+\]
+The second test certifies every line. These two examples leave open whether a
+single fixed schedule at this budget recovers every admissible plane.
+
+\section[Two experiments]{Two finite experiments on known curves}\label{chEXAMPLE}
+
+All data in this section come from scalar lines of \textbf{strictly positive} three-planes. The finite tasks recover a curve from among the listed curves. They never attempt to identify a whole plane from one column. Every listed number at a factor is a ratio \(G_s=R(s)/R_0\).
+
+\subsection{Recover a population from two ambiguous marginals}\label{recover-a-population-from-two-ambiguous-marginals}
+
+The first table uses seven labels and \(R_0=R(2)=5\). Write \(z=b/(1-b)\). In this table \(d=b(2+b)/3\).
+
+\begingroup\setlength{\tabcolsep}{3.5pt}\small\renewcommand{\arraystretch}{1.12}\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\linewidth - 10\tabcolsep) * \real{0.1304}}
+  >{\raggedleft\arraybackslash}p{(\linewidth - 10\tabcolsep) * \real{0.1739}}
+  >{\raggedleft\arraybackslash}p{(\linewidth - 10\tabcolsep) * \real{0.1739}}
+  >{\raggedleft\arraybackslash}p{(\linewidth - 10\tabcolsep) * \real{0.1739}}
+  >{\raggedleft\arraybackslash}p{(\linewidth - 10\tabcolsep) * \real{0.1739}}
+  >{\raggedleft\arraybackslash}p{(\linewidth - 10\tabcolsep) * \real{0.1739}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+Curve
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+\(z\)
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+\(b\)
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+\(d\)
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+\(G_3\)
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+\(G_4\)
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+Center & \(4/15\) & \(4/19\) & \(56/361\) & \(729/809\) & \(961/1201\) \\
+Left & \(5/12\) & \(5/17\) & \(65/289\) & \(729/809\) & \(64/79\) \\
+Right & \(15/64\) & \(15/79\) & \(865/6241\) & \(11881/13161\) & \(961/1201\) \\
+\end{longtable}\endgroup
+
+Take one of the two settings with equal probability, independently of the curve, and record both the setting and its response. Call the repeated value in each column \emph{common} and the remaining value \emph{other}. The population weight of Right is the conditional probability of \emph{other} at factor 3. The weight of Left is the corresponding probability at 4. Subtract their sum from one to get the weight of Center. This works for \textbf{all} population weights.
+
+At a uniform prior the best possible single-record accuracy is \(2/3\). On \emph{other} identify the unique curve. On \emph{common} choose Center with probability \(2/3\), and the remaining candidate with probability \(1/3\). Averaging over the setting gives \(2/3\) for each curve, which proves minimax optimality by the uniform prior bound. A single factor cannot achieve exact identification on this set unless the choice of factor is allowed to leave \(\{3,4\}\). The rank-three rule chooses \(1/7\) for all three, and the three values there are distinct.
+
+Measure 3 and then 4. Keeping one curve gives all three possible joint responses with probability \(1/3\) each under this prior. Redrawing independently on the second call leaves the optimal accuracy for the original curve at \(2/3\). The two \emph{other} values now occur together with probability \(1/9\). That pair is impossible on \textbf{any} one scalar curve with this baseline and first ratio. Indeed at \(r=1\) the other root in odds is \(1/(s^2 z)\). The two root sets are \[
+  \{15/64,64/135\}\quad\text{and}\quad\{5/12,3/20\}.
+\] They are disjoint. The four-level inverse in \Sec{rattle} rejects this crossed record with common-scale inputs \((1039719,938599,842304,1039719)\). Its negative certificate excludes all rational solutions. The disjoint-root argument excludes real solutions too.
+
+\clearpage
+\subsection{Attaining the two-setting bound}\label{attaining-the-two-setting-bound}
+
+For six labels and \(R_0=3\), the second example uses two pairs of curves.
+
+\begingroup\setlength{\tabcolsep}{3.5pt}\small\renewcommand{\arraystretch}{1.12}\begin{longtable}[]{@{}lrrrrr@{}}
+\toprule\noalign{}
+Curve & \(b\) & \(d\) & \(r=G_2\) & \(G_{14}\) & \(G_{1/7}\) \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+A & \(1/5\) & \(32/375\) & \(180/157\) & \(36/49\) & \(4205/5613\) \\
+B & \(1/4\) & \(209/1728\) & \(180/157\) & \(36/49\) & \(1089/1555\) \\
+C & \(4/9\) & \(8/15\) & \(65/81\) & \(3721/8505\) & \(65/81\) \\
+D & \(5/9\) & \(131/195\) & \(65/81\) & \(1369/2673\) & \(65/81\) \\
+\end{longtable}\endgroup
+
+After doubling, the rising pair A and B can be told apart at \(1/7\), and the falling pair C and D at 14. A fair random setting independent of \(r\) gives \(3/4\) success on each curve with uniform guesses on ties. Under the uniform prior, neither setting alone can beat that score, so this is another minimax solution. It realizes the upper bound in \hyperref[chPOPULATIONS]{the population calculation} with explicit pairs.
+
+Choosing the setting from the doubled response gives 100\% success. Both
+scores charge three readings, including the common baseline. The gap needs
+the common prefix. If any two of \(2,14,1/7\) are allowed after the
+baseline, choosing \(14,1/7\) in advance gives four different pairs and
+also achieves 100\%. This comparison supplies the catalogue to both
+observers. It is independent of the plane comparison in \Sec{matched}.
+
+Redrawing after doubling reduces this plan's best success for the original
+curve to \(1/2\). The first response leaves an equiprobable pair. Given that
+response, an independent redraw supplies no further information about which
+member was present. The same holds for a draw from the posterior followed
+by a simulated measurement. That simulation even reproduces the retained
+transcript law for the specified prior. Its extra random numbers are
+independent of the original curve conditional on the doubled response.
+This is the distinction in \cite[§13]{recovery}.
+
+\subsection{Certifying that the numbers come from planes}\label{certifying-that-the-numbers-come-from-planes}
+
+There is a short existence proof from \hyperref[chSHARPNESS]{the open chart}. For seven labels replace the first cluster of nodes by \(0,\epsilon,2\epsilon,3\epsilon\), with multipliers \(1,1,u,u\). At zero this gives \(Q=(1+2u)^2/(1+2u^2)\), strictly increasing from 1 to 3 on \((0,1)\). For six labels use the original chart. In both cases \(A=(1+v)^2/(1+v^2)\) at zero. The same implicit function argument applies. The first table has \(1<A<2,1<Q<3\), the second \(1<A<2,1<Q<2\).
+
+An additional exact check in the supplement fixes \(\epsilon=10^{-9}\) and supplies a rational rectangle in \(u,v\) for \textbf{each} row. The other three nodes are \(1,1+\epsilon,2\) with multipliers \(1,v,1\). Let \(M,m,U,h\) be respectively the marked total, marked square sum, unmarked total and unmarked square sum before the final scale adjustment. Each is a polynomial with nonnegative coefficients in \(u,v\), by the ordered Vandermonde formula. The two targets are \(A=M^2/m\) and \(Q=U^2 m/(h M^2)\).
+
+For each face bound the numerator from above at the coordinatewise upper corner and the denominator from below at the lower corner. Interchange the corners for a lower bound. The upper bounds on the low faces are strictly below the targets, and the lower bounds on the high faces strictly above. Use the \(u\)-faces for \(Q\) and the \(v\)-faces for \(A\). The rational checks give a positive gap on each of the 28 faces.
+
+Subtract the vector of residuals \((Q-Q_{\rm target}, A-A_{\rm target})\) from \((u,v)\), clipping each coordinate back to its interval. A Brouwer fixed point cannot be on a face because the corresponding coordinate moves strictly inward. At an interior fixed point the two residuals vanish. Scaling the distinguished column to the prescribed share then realizes exactly the data in the table. These boxes certify existence, without choosing a rounded matrix as an exact solution.
+
+The three-curve inverse in the supplement takes only the two marginal laws as input. The finite catalogue is used to score the recovered law. The calculation in \Sec{chPOPULATIONS} explains how this can work without a supplied support.
+
+\section[Inverting the marginals]{An identifiable population with an ambiguous last reading}\label{chPOPULATIONS}
+
+The parameter is one scalar participation curve \(\theta=(R_0,b,d)\), with \(R_0>0\) and \(0<b,d<1\). This distinguishes scalar curves, never entire planes that give the same curve. Set \(G_s=R(s)/R_0\), \(r=G_2\), and \(z=b/(1-b)\). Observe \[
+                   (R_0, r, S, G_S).
+\] Keep the same curve for all three readings. Draw the final factor \(S\) independently from a known Borel distribution. The baseline and controls are observed. A new record uses a fresh draw from the unknown population of curves. The target is its \textbf{entire law}, allowing dependence and atoms. We sometimes restrict the individual curves to lines of genuine positive three-planes on \(n\ge6\) labels. All such restrictions are Borel, for instance by semialgebraic projection from the matrix description.
+
+\subsection{What the randomization buys}\label{what-the-randomization-buys}
+
+Suppose \(S\) avoids 1 and 2 almost surely. The following comparison concerns all scalar curves, and also holds on the class of positive rank-three lines for every fixed \(n\ge6\).
+
+\begingroup\setlength{\tabcolsep}{3.5pt}\small\renewcommand{\arraystretch}{1.12}\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.2000}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.2000}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.2000}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.2000}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.2000}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+Last factor
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Point laws pairwise singular
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Identifies every population
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Universal list of size two
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Universal exact decoder
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+One fixed factor & No & No & Yes & No \\
+Two different factors, both with positive mass & No & Yes & Yes & No \\
+Atomless distribution & Yes & Yes & Yes & No \\
+Chosen by \hyperref[chBOUNDED]{the rank-three rule}, on rank-three lines & Yes & Yes & Yes & Yes \\
+\end{longtable}\endgroup
+
+In fact population identification holds for every nonconstant \(S\) here. Recovering a law from exact marginals at two factors does not require any record containing \textbf{both} factors. Conversely observations of two independent draws do not in general give the joint law of two responses on the same draw. The marginal inverse below recovers the law of the latent curve. \hyperref[chEXAMPLE]{The finite example} makes the distinction explicit.
+
+The list bound follows by solving the quadratic in \hyperref[chTHREE]{Three readings}, including its linear case, and testing both roots. The roots and tests are Borel. For a specified Borel restriction discard nonmembers. Fill any unused positions with a fixed point of the class. Every collision at a fixed factor gives identical point laws for that factor. When the factor has an atom, the two laws share that positive mass. With atomless factors, two different curves already differ in \(R_0,r\) or can agree at at most one more effective factor by four-level uniqueness. Their observation graphs therefore separate them almost surely.
+
+\subsubsection{Why even atomless factors leave an error}\label{why-even-atomless-factors-leave-an-error}
+
+Fix an effective support point \(s_0\) of the factor law. \Sec{chSHARPNESS} supplies two distinct realizable triples in \textbf{open} regions of realizable triples, with identical data and invertible observation Jacobians there. The map \[
+ (s,\theta)\longmapsto (s,R_0,r,G_s)
+\] is a local diffeomorphism at both points, by the block triangular derivative. Take disjoint small parameter neighborhoods. The two images contain a common product of an open factor interval about \(s_0\) and an open data box. Shrink them so both inverse branches stay in the respective neighborhoods. Place a strictly positive bounded probability density on each parameter neighborhood and mix them equally, independently of the control.
+
+By change of variables \textbf{in the parameter coordinates for each fixed factor}, both image laws have positive density in the common box relative to the factor law times three-dimensional volume. This works even for a singular continuous control. Both neighborhoods have positive posterior probability on a set of positive observation probability. A single guess cannot be right almost surely there. A randomized guess with an independent seed cannot fix this. Thus there is no universal measurable decoder. The two disjoint prior components also show failure to preserve singularity of all pairs of priors. This is a different obstruction from an atomless posterior, which would defeat even a countable list.
+
+\subsection{Inverting two separate marginals}\label{inverting-two-separate-marginals}
+
+Let \(M_s(\theta)=(R_0,r,G_s)\). It suffices to know the laws under \(M_s,M_t\) at \textbf{any} two different effective factors \(0<s<t\). Indeed equality of the randomized observation laws gives equality of the marginals for almost every factor by testing rectangles against a countable generating algebra of data sets. A set of full factor probability contains two different points unless the factor is constant.
+
+Write \(I_s\) for the \textbf{partial} map that exchanges the two points when a fibre of \(M_s\) has size two. It is undefined on singleton fibres. This is a Borel involution on its domain by the explicit quadratic formulas. The coordinates \((R_0,r,z)\) determine \(\theta\), since \(d=((1+b)^2/r-1)/3\). Thus two points of a fibre have different odds.
+
+Let \(J_s\) lift a data measure by counting all preimages within the chosen class, and let \(P_s\) push a parameter measure through \(I_s\), discarding the mass where the map is undefined. These operations on finite signed measures have variation norms at most 2 and 1. For every signed \(\nu\), \[
+       J_s (M_s)_\#\nu=\nu+P_s\nu.                               \tag{\thesection.1}\label{eq:POPULATIONS1}
+\] This follows point by point, including singleton fibres. In particular, for the two data measures \(\mu_s,\mu_t\), put \[
+       E=J_t\mu_t-P_tJ_s\mu_s,\qquad Q=P_tP_s .
+\] Then \(\nu=E+Q\nu\). The order is important. One application of \(Q\) moves first along an \(s\)-pair, then along a \(t\)-pair.
+
+\subsubsection{Each surviving step decreases the odds}\label{each-surviving-step-decreases-the-odds}
+
+For odds \(z,w\) on an \(s\)-pair, equation \eqref{eq:BOUNDED4} reads \[
+ H_s(z,w)=1+\frac{2(s^2 zw-1)}{P s^2+(2P+T)s+2T},\qquad
+ P=2zw+z+w,\quad T=z+w+2 .
+\] The expression is strictly increasing in either odds variable. It is also strictly increasing in \(s>0\). Differentiating the fraction gives a strictly positive numerator proportional to \(zw(2P+T)s^2+4Tzw s+2Ps+2P+T\). If the next odds after \(w\) are \(Z\), then \[
+ H_t(Z,w)=r=H_s(z,w)<H_t(z,w).
+\] Hence \(Z<z\). In particular the two involutions cannot undo one another.
+
+If \((M_s)_\#\nu=(M_t)_\#\nu=0\), \eqref{eq:POPULATIONS1} gives \(\nu=Q\nu\). A pushforward cannot increase variation, so \(|\nu|\le Q|\nu|\). Their total masses force equality and zero mass loss. Integrating the bounded, strictly increasing \(z/(1+z)\) now contradicts the strict decrease unless \(\nu=0\). This proves identification for arbitrary populations.
+
+There is an explicit limiting inverse as well. For any \(\epsilon>0\), \[
+ \nu\big|_{\{z\ge\epsilon\}}
+  =\lim_{k\to\infty}\left(\sum_{j=0}^{k-1}Q^jE\right)\Big|_{\{z\ge\epsilon\}}
+                                                                    \tag{\thesection.2}\label{eq:POPULATIONS2}
+\] in variation. Along an infinite surviving orbit the even odds tend to zero. Otherwise they decrease to a strictly positive finite limit \(z_*\). Choose a subsequence of intervening odds tending to \(w_*\in[0,\infty]\). At either endpoint the two values \(H_s(z_*,w_*),H_t(z_*,w_*)\) are still strictly ordered. This follows by taking limits in the formula above, at infinity first dividing numerator and denominator by \(w\). The equality of the successive readings is impossible. Dominated convergence applied to \(|\nu|\) now kills the remainder \(Q^k\nu\) on \(z\ge\epsilon\). This argument uses only the observed marginals and known fibre maps.
+
+The method has close precedents. Hestir and Williams \cite{hestir} study uniqueness from marginals via alternating graphs. Ahmad, Kim and McCann \cite[§3]{ahmad} discuss the role of measurability. Jaming and Kellay \cite{jaming} use a dynamical system of paired points in a Fourier uniqueness problem for measures absolutely continuous along a curve. The calculation above checks the particular nonlinear response maps directly and includes atomic and singular mixing laws. No priority claim is made.
+
+\subsection{Two different stability regimes for the same controls}\label{two-different-stability-regimes-for-the-same-controls}
+
+Here \(S\) is uniform on \(\{3,4\}\). Use \(\|\cdot\|\) for variation mass of a signed measure and \(\mathrm{TV}(\alpha,\beta)=\|\alpha-\beta\|/2\) for probabilities.
+
+\subsubsection{General scalar curves can hide a bit almost perfectly}\label{general-scalar-curves-can-hide-a-bit-almost-perfectly}
+
+On \(r=1\) put \(d=b(2+b)/3\). Then \[
+ G_s=1-\frac{2(s-1)(s-2)}{3(z^{-1}+(4+2s^2)/3+s^2z)} .
+\] The other odds at fixed \(s\) are \(1/(s^2z)\), unless the two coincide. For a positive integer \(m\), take two uniform populations on the even and odd indices of \[
+ z_{2j}=(9/16)^j,\qquad z_{2j+1}=(16/9)^j/9,\qquad 0\le j<m .
+\] These \(2m\) odds are distinct. Equality across parities would require a nonnegative power of \(16/9\) to be 9. Use a common baseline. Factor 3 pairs all even and odd entries. Factor 4 pairs each odd entry except the last with the following even one. The two unpaired entries have different factor-4 responses, since their odds product is at least \(1/9\), different from \(1/16\). The populations have TV distance one and their observation laws have TV distance \(1/(2m)\). With equal prior chances the best possible success on this bit is \(1/2+1/(4m)\).
+
+These can be ordinary finite positive weight lists of a common size \textbf{within each example}, by taking the common \(R_0\) large enough that both within-group ratios exceed one. Each such ratio is attained with sufficiently many entries using \((1,u,\ldots,u)\), by continuity as \(u\) runs from zero to one. Scale the groups to get the desired \(b\). The resulting size can grow with \(m\). This construction does not assert rank-three realizability.
+
+\subsubsection{Rank three gives a bounded inverse}\label{rank-three-gives-a-bounded-inverse}
+
+On the necessary rank-three class \(z^2(1-d)\le3d\), even the same two controls give a uniform bound independent of \(n\). In fact \(Q^{24}=0\).
+
+First any factor-3 pair has both odds less than 3. Otherwise \eqref{eq:BOUNDED5} and \eqref{eq:BOUNDED3} conflict. With its \(D,N\) and \(v=z-3\ge0\), the numerator \[
+  [5(4z+2)-2]D-5(4z+2)N
+   =72v^4+768v^3+2830v^2+3948v+1272
+\] is positive. Now solve \(H_4(Z,w)=H_3(z,w)\) at a surviving step to get \[
+ Z=\frac{(135w^2+69w+10)z-(5w+1)}
+          {160w^2+104w+15+(24w^2+25w)z}
+   \le\frac{27}{32}z-\frac{16}{1767}.
+\] Indeed the numerator is positive, the ratio of the coefficients in the first quadratic to those of \(160w^2+104w+15\) is at most \(27/32\) termwise, and \((5w+1)/(160w^2+104w+15)\) decreases to \(16/1767\) on \([0,3]\). Starting from 3 the affine upper bound is already negative at step 24. Hence \eqref{eq:POPULATIONS2} terminates after 24 terms without any restriction on the odds.
+
+For the randomized observation law \(\mathcal M\), this gives \[
+   \|\nu\|\le24\cdot2(\|\mu_3\|+\|\mu_4\|)=96\|\mathcal M\nu\|.     \tag{\thesection.3}\label{eq:POPULATIONS3}
+\] The factor 96 applies to the broad necessary class \(A\le3B\). \hyperref[chPATHS]{The path calculation} sharpens the factor to 16 on actual positive three-planes, with equality from 93 labels onward. There is a much stronger design if we choose the two settings deliberately.
+
+\subsection{A sharp choice of two settings for population stability}\label{a-sharp-choice-of-two-settings-for-population-stability}
+
+Choose 14 with probability \(p\in(0,1)\), and \(1/7\) otherwise, \textbf{independently of the curve}. On each record test whether the selected factor agrees with \hyperref[chBOUNDED]{the adaptive rule}. In that case return the exact curve. In the other case one can abstain. For \(p=1/2\) this retains exactly half the population in law, with no parameter bias.
+
+The inverse TV constant of this experiment on the genuine rank-three family is exactly \[
+ \inf_{\alpha\ne\beta}
+ \frac{\mathrm{TV}(\mathcal M\alpha,\mathcal M\beta)}
+      {\mathrm{TV}(\alpha,\beta)}
+     =\min(p,1-p).                                                \tag{\thesection.4}\label{eq:POPULATIONS4}
+\] For the lower bound apply the decoder with abstention to a signed difference. The output on the non-abstaining part is the difference multiplied by the probability of choosing the prescribed branch. Its norm is at least \(\min(p,1-p)\) times the input norm, and processing cannot increase norm. For the reverse bound take the two distinct realizable curves colliding at the more probable setting by \hyperref[chSHARPNESS]{Sharpness}. This argument gives the same upper bound for \textbf{every} independent two-setting design on this class. Thus the fair menu maximizes the worst-case ratio among those designs.
+
+When \(p=1/2\), every balanced bit under every prior admits accuracy at least \(3/4\), since the two conditional priors are mutually singular and optimal accuracy is one half plus half the output total variation. Also the optimal worst-case exact success for a randomized single-curve decoder is \(3/4\). Return the exact model on the prescribed half and choose uniformly among the at most two valid roots on the rest. The upper bound follows by testing the equiprobable colliding pair. This still does not yield a universal almost-sure decoder.
+
+\subsubsection{Pairwise singularity at the same time}\label{pairwise-singularity-at-the-same-time}
+
+Replace each atom by uniform length on an interval, half the time \([14,15]\), half the time \([5/36,1/7]\). All large settings work on the low branch by monotonicity of \(H_s(0,0)\). Every small setting works on the other branch. Its upper bound in \eqref{eq:BOUNDED5} is at most that for \(1/7\), hence \(z>97/31\) for the larger odds of a hypothetical collision. The middle exclusion is unchanged. For \(z=11+v\ge11\), its lower bound is at least that for \(5/36\), and \[
+ [77(41z+72)-2592]D-77(41z+72)N
+ =2260v^4+81938v^3+992844v^2+4082498v+736396>0 .
+\] So the entire selected half admits exact decoding again.
+
+This one experiment has pairwise singular laws, a TV lower bound of \(1/2\) for arbitrary populations, a universal list of length two, and no universally exact guess. Sharpness of this last lower bound is open here. With a common hidden curve across independent repetitions one can wait for the first matching interval. The waiting time is geometric of mean two, while two distinct effective extra factors already suffice by four-level uniqueness. These statements concern exact law inversion or exact readings. No tolerance to roundoff, additive noise or empirical TV estimation on a continuum is implied.
+
+\section[Worst-case recovery]{How much information do factors 3 and 4 lose?}\label{chPATHS}
+
+Consider scalar curves from strictly positive three-planes, with at least six labels. Keep the experiment \((R_0,r,S,G_S)\) of \hyperref[chPOPULATIONS]{Populations}. Choose 3 with probability \(p\in(0,1)\), otherwise 4, independently of the curve. Write \(q=\min(p,1-p)\).
+
+Two quantities have sharp bounds. The total variation distance of any two population laws contracts by a factor \textbf{at least} \(q/8\), meaning \[
+     \mathrm{TV}(\mathcal M\alpha,\mathcal M\beta)
+      \ \ge\ (q/8)\,\mathrm{TV}(\alpha,\beta).
+\] There is a randomized guess of the individual curve with success at least \(1/2+q/16\) on every curve. Both bounds are equalities at the worst case if \(n\ge1167\), or already if \(p\le1/2\) and \(n\ge93\). These sizes suffice for the examples. We have no minimal-size claim.
+
+In particular for a fair coin the two sharp values are \textbf{\(1/16\) and \(17/32\)} on 93 or more labels. Compare \(1/2\) and \(3/4\) for the fair \(14,1/7\) menu. These are statements about exact responses. The factor 3 or 4 is observed.
+
+\subsection{A path of at most sixteen curves}\label{a-path-of-at-most-sixteen-curves}
+
+Use the larger space of all attainable scalar triples over all sizes, described by \hyperref[chGEOMETRY]{the geometry calculation}, \[
+   R_0>0,\quad 0<b,d<1,\quad B>1,\quad 1<A<2B+1.
+\] Join two distinct curves by an edge of color \(s\in\{3,4\}\) when their \(M_s=(R_0,r,G_s)\) readings agree. Each vertex has at most one edge of each color. Edges of different colors cannot join the same two curves. Following 3 and then 4 strictly decreases the odds \(z=b/(1-b)\) by \hyperref[inverting-two-separate-marginals]{the marginal inverse}. Thus no cycle is possible.
+
+Alternating equalities of two projections have a classical role in the representation of functions by sums. See Asgarova and Ismailov \cite[Corollary 2.1 and its proof]{asgarova}, where the paths are called bolts. The bound here uses the nonlinear response and the shared baseline. The decision calculation addresses the recorded experiment directly.
+
+Suppose there are seventeen consecutive vertices. By reversal if necessary take their first edge to have color 3. Write the odds as \(z_0,w_0,z_1,w_1,\ldots,z_7,w_7,z_8\). The baseline and first ratio are common. With \(H\) as in \hyperref[chBOUNDED]{Two final settings}, for \(0\le i<8\) \[
+       H_3(z_i,w_i)=r=H_4(z_{i+1},w_i),\qquad z_{i+1}<z_i .
+\] Every vertex on a 3-edge has odds below 3 by \hyperref[two-different-stability-regimes-for-the-same-controls]{the stability comparison}, and \(z_8<z_7\). Therefore \(5/6=H_4(0,0)<r<H_3(3,3)=7/5\). If \(r\ge1\), the envelope \(r\le f(z)\) improves the common ceiling to \(9/4\), since the numerator of \(f(z)-1\) is \(-2z(2z^2-3z-3)\).
+
+\subsubsection{A bound using the common baseline}\label{a-bound-using-the-common-baseline}
+
+For any vertex with odds \(y\), write \[
+ a(r,y)=A/R_0=\frac{3ry^2}{(1+2y)^2-r(1+y)^2},\qquad
+ c(r,y)=B/R_0=\frac{3r}{4r(1+y)^2-(1+2y)^2}.
+\] In particular \(a-2c<1/R_0<a\), at \textbf{every} vertex. On \(19/20\le r\le1\), \(0<y\le3\), the first function is increasing in both arguments, the second decreasing in both. For the \(y\)-derivatives use \(1-r+(2-r)y>0\) and \(2r-1+(2r-2)y>0\), respectively. The denominators are positive throughout this region.
+
+Suppose \(L\le r\le U\) in this range, and \(z_8\le Z\). If \[
+              a(U,Z)\ \le\ a(L,7/4)-2c(L,7/4),                \tag{\thesection.1}\label{eq:PATHS1}
+\] every vertex has odds below \(7/4\). Indeed any larger odds, or equality, would force \(1/R_0>a(L,7/4)-2c(L,7/4)\) and \(1/R_0<a(U,Z)\) at once. This step would fail if the vertices could have different baselines.
+
+\clearpage
+\subsubsection{The finite calculation}\label{the-finite-calculation}
+
+The following test on a \textbf{closed} interval \([L,U]\) needs only rational operations. Start with a common ceiling \(C\) and set \(Z=C\). In each of eight successive steps \(Z\) bounds \(z_i\) from above.
+
+\begin{enumerate}
+\def\labelenumi{\arabic{enumi}.}
+\tightlist
+\item
+  If \(H_3(Z,C)<L\), discard the interval. Otherwise put \(W=0\) if \(H_3(Z,0)\ge L\), and solve \(H_3(Z,W)=L\) in the remaining case. Then \(w_i\ge W\).
+\item
+  If \(H_4(0,W)>U\), discard the interval. Otherwise, when \(H_4(Z,W)>U\), replace \(Z\) by the solution \(H_4(Z,W)=U\). Keep the old \(Z\) when no such decrease is needed. Now \(z_{i+1}\le Z\).
+\end{enumerate}
+
+These deductions use strict increase of \(H_s\) in each odds coordinate and the decrease over two edges. The nonnegative root of \(H_s(y,x)=v\), when bracketed as above, is \[
+ I_s(v,y)=
+ \frac{(s+1)\delta y+2+2\delta}
+      {(2s^2-2s\delta)y-(s+1)\delta},\qquad \delta=(s+2)(v-1).
+\] The checker tests the sign of the denominator and substitutes the root back exactly.
+
+Start with \([5/6,1]\) and \([1,7/5]\). On the high side run the test with \(C=9/4\). On the low side run it with \(C=3\), discarding also \(Z=0\) at the end. If the interval survives, \(L\ge19/20\) and \eqref{eq:PATHS1} holds, run the test again with \(C=7/4\). Bisect every remaining interval at its midpoint and repeat.
+
+The calculation closes with \textbf{83 intervals} at maximum bisection depth nine. Of these, 40 close with \(9/4\), 15 with 3, and 28 using \eqref{eq:PATHS1}. The supplement generates the endpoints and reasons with exact rational arithmetic. The test covers every real \(r\) in the starting range, including endpoints. It uses no grid approximation. This proves the asserted path bound. In particular \(Q^8=0\) in the signed inverse of \hyperref[inverting-two-separate-marginals]{the marginal inverse} when restricted to this space.
+
+\subsection{One guess, and then all signed laws}\label{one-guess-and-then-all-signed-laws}
+
+Order a path of length \(\ell\) \textbf{in vertices} as \(1,\ldots,\ell\). At a singleton response return the unique curve. At the response shared by vertices \(i,i+1\), give the left candidate probability \(i/\ell\). Equivalently split the path at the observed edge and assign each candidate probability proportional to the size of its side. This works without choosing an orientation. It is Borel by at most sixteen steps using the quadratic roots and the displayed strict membership tests.
+
+For a fair coin every vertex has success \((1+1/\ell)/2\). At an interior vertex the two conditional probabilities add to \(1-(i-1)/\ell+i/\ell\). The endpoint has a singleton and probability \(1/\ell\) at its paired response. An isolated vertex always succeeds.
+
+For general \(p\), use this policy with conditional probability \(q/\Pr(S=s)\) at setting \(s\), otherwise choose uniformly from the compatible curves. The fair part has mass \(2q\), the remainder succeeds at least half the time. Thus every vertex has success at least \[
+                 \gamma=1/2+q/16 .
+\] For any signed input measure \(\nu\), apply this decoder to \(\mathcal M\nu\). The resulting kernel from curves to guesses is \(\gamma\,\mathrm{Id}+(1-\gamma)K\) for a probability kernel \(K\), by subtraction of the guaranteed mass on the correct point. The triangle inequality and contraction under probability kernels give \[
+  \|\mathcal M\nu\|\ge \|\gamma\nu+(1-\gamma)K\nu\|
+       \ge(2\gamma-1)\|\nu\| .
+\] This proves the TV bound for all populations without a finiteness assumption on their supports.
+
+\clearpage\subsection{Two exact witnesses}\label{two-exact-witnesses}
+
+Use sixteen odds \(y_0,\ldots,y_{15}\), alternating the indicated first edge with the other color. Set \(y_7\) from the following table. Generate the remaining values in either direction by the neighboring edge formula \(y_{\rm next}=I_s(r,y_{\rm current})\).
+
+\begingroup\setlength{\tabcolsep}{3.5pt}\small\renewcommand{\arraystretch}{1.12}\begin{longtable}[]{@{}lrrrr@{}}
+\toprule\noalign{}
+First edge & \(R_0\) & \(r\) & \(y_7\) & Sufficient \(n\) \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+4 & \(909/10\) & \(412/421\) & \(94/327+10^{-5}\) & 93 \\
+3 & \(1152\) & \(1197/1250\) & \(466/2659+10^{-6}\) & 1167 \\
+\end{longtable}\endgroup
+
+Compute \(b=y/(1+y)\) and \(d=((1+b)^2/r-1)/3\). Exact substitution gives sixteen distinct interior pairs with \(1<B<n-3\) and \(1<A<2B+1\) in each row. The \hyperref[chGEOMETRY]{realization theorem} supplies the positive planes. A second calculation tests every pair of actual readings at both settings. Precisely the intended edges occur.
+
+Start with the more probable color. The uniform populations on even and odd vertices are disjoint. Their responses coincide in law at that color, since all eight pairs match. At the less probable color seven pairs match, leaving two different singleton responses, one per population. Hence the observed TV distance equals \(q/8\). Under the uniform prior on all sixteen vertices the best individual guess has success \(8/16\) given the first color and \(9/16\) given the other. This bounds worst-case success from above by \(1/2+q/16\), as required.
+
+The population inverse works from two separate marginal laws with no support list. The individual decision takes one setting and its measured data. Both can use exact rationals for these examples. The interval argument and the existence of positive planes rely on the mathematical arguments above.
+
+\fig{chain}
+
+\section[Finer bits]{Can one population hide finer and finer bits?}\label{chSTABILITY}
+
+Keep the recorded experiment \((R_0,r,S,G_S)\) and any fixed nonconstant law \(\rho\) of the independent setting \(S>0\) avoiding 1 and 2. All the following statements use exact laws. For a signed measure \(\nu\), let \(\|\nu\|\) denote total variation mass. Thus for a balanced deterministic bit with two conditional populations \(\alpha,\beta\), the best success probability is \[
+ \tfrac12+\tfrac14\|\mathcal M(\alpha-\beta)\|.
+\] In this formula \(\mathcal M\) denotes the randomized experiment.
+
+\begin{itemize}
+\tightlist
+\item
+  For scalar curves, the inverse is continuous in total variation at \textbf{every individual population}. Under a fixed prior, all balanced bits have a common strictly positive advantage over chance.
+\item
+  Over finite lists of weights of unbounded size the inverse fails to be uniformly continuous. A \textbf{sequence of different priors} admits balanced bits with success tending to chance.
+\item
+  A common bound \(A/B\le k\) restores a uniform Lipschitz inverse, and a single randomized point decision succeeds uniformly better than chance. This applies to a fixed rank with arbitrarily many columns.
+\item
+  Pairwise singularity, identification of all populations and a two-element list do not imply the first conclusion in general. A final example shows the difference.
+\end{itemize}
+
+\subsection{Local control of variation by the observed law}\label{local-control-of-variation-by-the-observed-law}
+
+Choose disjoint compact setting intervals \(U<V\), each of positive \(\rho\)-mass, each avoiding 1 and 2. These exist by taking neighborhoods of two different effective support points. Put \(m=\min(\rho(U),\rho(V))\). For \(s\in U,t\in V\), let \(\mu_s=(M_s)_\#\nu\), \(\mu_t=(M_t)_\#\nu\), and \(Q=P_t P_s\) as in \hyperref[chPOPULATIONS]{Populations}. This partial map is one-to-one on its domain as a composition of two partial involutions. Hence \(Q|\nu|=|Q\nu|\). Counting preimages gives \[
+ \big\|\,|\nu|-Q|\nu|\,\big\|
+    \le\|\nu-Q\nu\|\le2(\|\mu_s\|+\|\mu_t\|).                    \tag{\thesection.1}\label{eq:STABILITY1}
+\] The first inequality follows by taking densities with respect to any common dominating measure.
+
+Write \(g(z)=z/(1+z)=b\). A surviving two-edge step takes odds \(z\) to \(Z<z\) via \(w\). A missing step replaces the value of \(g\) by zero. For \(0<\epsilon<1/2\) put \(D_\epsilon=\{\epsilon\le b\le1-\epsilon\}\). On this set the loss of \(g\) in one step is bounded below by a \textbf{strictly positive} number \(\delta_\epsilon\), uniformly in the two settings.
+
+Indeed the original \(z\)'s stay in a compact subinterval of \((0,\infty)\). If the loss tended to zero, missing steps would be excluded eventually. Take a subsequence with \(s,t,z,w\) converging, allowing \(w\to\infty\). The limiting \(Z\) equals the limiting \(z\), forcing \[
+ H_s(z,w)=H_t(z,w).
+\] This is impossible even at \(w=0,\infty\). At infinity the limiting value is \(1+2s^2 z/((s+2)(2sz+s+1))\), strictly increasing in \(s\) for \(z>0\).
+
+Integrate the loss against \(|\nu|\), use \eqref{eq:STABILITY1}, then average over \(\rho\) conditioned on \(U\) and on \(V\). Because the actual setting is recorded, \(\|\mathcal M\nu\|=\int\|\mu_s\|\,d\rho(s)\). For example, take the density of the signed joint observation law relative to the law generated by \(|\nu|\). Testing rectangles from a countable generating algebra identifies its sections as conditional densities almost everywhere. Integrating their absolute values gives the equality. We obtain \[
+            |\nu|(D_\epsilon)
+           \le \frac{2}{m\delta_\epsilon}\|\mathcal M\nu\|.     \tag{\thesection.2}\label{eq:STABILITY2}
+\]
+
+For probabilities \(\alpha,\beta\), the negative part of \(\alpha-\beta\) is bounded by \(\beta\) and has mass \(\mathrm{TV}(\alpha,\beta)\). Apply \eqref{eq:STABILITY2} to get \[
+ \mathrm{TV}(\alpha,\beta)
+ \le\beta(D_\epsilon^c)+
+ \frac{4}{m\delta_\epsilon}\mathrm{TV}(\mathcal M\alpha,\mathcal M\beta).
+\] At fixed \(\beta\) the first term tends to zero as \(\epsilon\downarrow0\). This proves continuity of the inverse on its image. It also gives a uniform modulus on any class whose \(b\)-marginals stay uniformly away from the endpoints in probability.
+
+If a deterministic balanced bit splits a single prior \(\pi\) into conditional laws \(\alpha,\beta\), then \(|\alpha-\beta|=2\pi\). Fix \(\epsilon\) giving positive \(\pi(D_\epsilon)\). By \eqref{eq:STABILITY2} its best success probability is at least \(1/2+m\delta_\epsilon\pi(D_\epsilon)/4\), \textbf{simultaneously for all such bits}. Compare the fine stripes under one common prior in the wrapped-line problem.
+
+\subsection{A sequence of priors defeating every fixed setting law}\label{a-sequence-of-priors-defeating-every-fixed-setting-law}
+
+On the slice \(r=1\), choose \(u=\log z\), and put \(d=b(2+b)/3\) as before. For \(L>0\), take the conditional laws of \(u\) to be uniform on \([0,L]\) and \([-L,0]\). Use the same \(R_0\) on both intervals. By compactness one can take it large enough for \(A,B>1\), and use one finite list size for this whole experiment. The construction in \hyperref[two-different-stability-regimes-for-the-same-controls]{the stability comparison} gives positive weights measurably, by the continuous inverse of a strictly increasing participation ratio on \((0,1)\).
+
+The two populations are singular. At setting \(s\), the transformation \(u\mapsto-2\log s-u\) preserves the reading because the two odds have product \(1/s^2\). Reflect the second population before taking its measurement. This translates the first interval by \(-2\log s\), giving an upper bound on observed TV.
+
+In fact there is equality. Given \(s\), the reading determines exactly \(|u+\log s|\) by the two-root formula. By reflection of both populations it suffices to consider \(x=\log s\ge0\). The first transformed law is uniform on \([x,x+L]\). The second is the image of uniform length on \([x-L,x]\) by absolute value. On the first interval it overlaps only from \(x\) to \(L-x\) when \(L>2x\), with the same density \(1/L\). Consequently \[
+ \mathrm{TV}(\mathcal M\alpha_L,\mathcal M\beta_L)
+ =\int \min(1,2|\log s|/L)\,d\rho(s)\ \longrightarrow\ 0 .
+\] Dominated convergence requires no logarithmic moment. The sign of \(u\) is a balanced bit under the equal mixture. A uniform guess among the at most two roots always succeeds with probability at least \(1/2\). The bit bound shows that \textbf{\(1/2\) is exactly the worst-case optimal point success} over this class. Even a successful point guess would determine this bit.
+
+\subsection{A fixed rank makes the bound uniform}\label{a-fixed-rank-makes-the-bound-uniform}
+
+Suppose \(A/B\le k\) with \(k\ge1\) fixed. This follows from \hyperref[chBOUNDED]{the deletion inequality} for rank \(k\), or a common bound on the number of marked weights. Every compatible root satisfies \[
+                  r\le f_k(z)=
+         \frac{(1+2z)^2(k+z^2)}{(1+z)^2(k+4z^2)} .
+\] At any \(s\)-pair, \(r>H_s(z,0)\). Clearing the positive denominator in \(H_s(z,0)-f_k(z)\) gives a polynomial with leading term \(4s(s+3)z^4\). More explicitly the polynomial is \[
+ \big[(s+2)((s+1)z+2)-2\big] (1+z)^2(k+4z^2)
+ -(s+2)((s+1)z+2)(1+2z)^2(k+z^2).
+\] The leading coefficient is bounded away from zero and all lower coefficients are bounded uniformly on \(U\cup V\). Thus \textbf{every} paired vertex has \(z\le C\) for a common finite \(C\). This conclusion requires a rank or group constraint. Positivity of \(b,d\) alone would allow arbitrarily large odds.
+
+A surviving step from color \(s\) to \(t\) decreases \(z\) by at least some \(\eta>0\), uniformly. Otherwise compactness on \([0,C]^3\times U\times V\) would give \(H_s(z,w)=H_t(z,w)\), impossible even at \(z=0\) when \(w\) is finite. Hence every component in the two-color graph has a common finite bound \(N\) on its number of vertices. Indeed orient any odd number of consecutive vertices to start with color \(s\). Each successive pair of edges spends at least \(\eta\) of at most \(C\) available odds. One may take \(N=2\lfloor C/\eta\rfloor+2\).
+
+\clearpage\begingroup\setlength{\parskip}{3.2pt} Now use the observed setting in \(U\) with conditional probability \(m/\rho(U)\) and independently draw a comparison setting from \(V\) under its conditional law. Do the symmetric operation in \(V\). This selects a fraction \(2m\) of all records, independent of the curve. Given the two settings on that fraction, either one was actually used with probability \(1/2\). \textbf{No response is requested at the comparison setting.} The \hyperref[chPATHS]{path decision} computes the possible vertices just from the one datum and the two known maps. It has success at least \(1/2+1/(2N)\). Use uniform root guessing elsewhere. The overall success is at least \(1/2+m/N\), and the same kernel argument as before gives \[
+                   \|\mathcal M\nu\|\ge(2m/N)\|\nu\| .
+\] All root and edge tests here are Borel jointly in the settings and the data.
+
+For the continuous two-interval menu of \hyperref[a-sharp-choice-of-two-settings-for-population-stability]{the two-setting comparison}, the prescribed half gives exact decoding. On the remaining half, within either uniform interval, pair each setting in the left half with its translate by half the interval length in the right half. These pairs have a fixed positive separation, so the same compactness proof applies to the two families of pairs. With a common \(N\) this raises the guaranteed success to at least \(3/4+1/(4N)\) and the TV ratio to at least \(1/2+1/(2N)\). These strict improvements do not provide the optimal constants.
+
+\subsection{Why the two-element list is insufficient on its own}\label{why-the-two-element-list-is-insufficient-on-its-own}
+
+Here is an elementary comparison on infinite binary sequences. Let \(X\) be the hidden sequence, and draw independently a sequence \(S\) with independent coordinates, \(\Pr(S_j=0)=1/(j+2)\) for \(j\ge1\). Record \(S\) and an unordered pair comprising \(X\) and its coordinatewise sum modulo two with \(S\). One can use lexicographic order to encode the pair measurably. This is a standard Borel experiment.
+
+The setting law is atomless, since the largest probability of any prefix of length \(n\) is \(2/(n+2)\). Two different parameters could give the same pair only at the single sequence equal to their difference. Thus their laws are mutually singular. Moreover, when the first \(n\) coordinates of \(S\) vanish, the first \(n\) coordinates of \(X\) are observed exactly. This event has positive probability independent of \(X\), so every finite prefix law, and hence \textbf{every population}, is identified.
+
+Under one fixed prior of independent fair bits the two candidates are equiprobable given the data. Indeed translation by a fixed binary sequence preserves the prior and exchanges the candidates. A best point guess succeeds with probability \(1/2\), and a list of two always succeeds. Coordinate \(j\) can be guessed with optimal success \[
+                       \tfrac12+\frac{1}{2(j+2)} .
+\] These balanced bits approach chance under the very same prior, in contrast with the local bound. Thus it is the strict decrease along the participation experiment's paired roots that supports the local bound.
+
+\par\smallskip\noindent\hspace*{.070\linewidth}\includegraphics[width=.86\linewidth]{figures/interval.pdf}
+\endgroup
+
+\section[Executable contracts]{Two rational computations and their contracts}\label{rattle}
+
+The two programs answer different questions. One recovers rational shares
+from the four levels \(1,2,3,4\) in \cite{gram}. The other chooses a third
+level after the first two. Both use integer arithmetic. They are written in
+Rattle, a systems language whose functions carry contracts proved in the
+proof assistant AnTT \cite{rattle}. The full
+reconstruction, including the real algebraic cases, is a separate computation.
+
+\subsection{A complete four-level decision}
+Write the three nontrivial ratios as \(X/Z,Y/Z,W/Z\), using a common
+positive denominator. A witness consists of positive integers \(i<j\),
+\(k<l\) with \(b=i/j,\ d=k/l\) and
+\[
+ Zl(j+ui)^2=T_u j^2(l+u(u+2)k),\qquad
+ (T_1,T_2,T_3)=(X,Y,W),\qquad u=1,2,3.
+\]
+All four input integers must be positive. Witnesses need not be reduced.
+With all four inputs in \([0,2^{32}-1]\), the total function in the
+supplement returns either a witness or the assertion that no witness
+exists even with unbounded natural numerators and denominators.
+
+\block{Why there is only one answer}
+Cross multiply two scalar curves at \(t=1+u\), including \(t=1\). Each
+side is of the form \((a+bt)^2(c+dt^2)\) up to a positive scale, with
+all four coefficients positive. Here \(b,d\) denote coefficients of
+factors. Write the five polynomial coefficients as \(A,2B,C,2D,E\).
+The difference is a multiple of \((t-1)(t-2)(t-3)(t-4)\), so
+\[
+ \Delta A=24\Delta E,\qquad\Delta B=-25\Delta E,\qquad
+ \Delta D=-5\Delta E.
+\]
+If \(\Delta E>0\), \(B/A\) decreases while \(E/D\) increases. Both
+ratios equal \(b/a\), which is impossible. Interchanging sides rules
+out the reverse order. Thus the odds of the ordinary shares agree and
+the doubled response fixes the squared share.
+
+\block{Why a negative answer is possible}
+For the rest of this subsection write \(b,d\) for the original shares. Put
+\[
+\begin{aligned}
+ P&=6X-6Y+2W-2Z,& Q&=3X-8Y+5W,\\
+ A&=4X-Y-3Z,& H&=12X-8Y,\\
+ C&=Y-2X+Z,& E&=8Y-6X.
+\end{aligned}
+\]
+Expanding the three equations or taking their finite differences gives
+\[
+ P+6Qd=0,\qquad 4Zb=A+Hd,\qquad 2Zb^2=C+Ed.
+\]
+For \(Q\ne0\) only \(d=-P/(6Q)\) is possible. Otherwise one needs
+\(P=0\) and
+\[
+ H^2d^2+(2AH-8ZE)d + A^2-8ZC=0.
+\]
+If \(H=0\), then \(E=6X>0\) and the equation is linear.
+Otherwise its discriminant on \(P=Q=0\) is \(256XYZW\), by expansion
+and \(15X+W=10Y+6Z\). A rational root requires \(XYZW\) to be an integer
+square. This follows for instance by writing a rational square root in
+lowest terms. Recover \(b\) from the affine equation, and check strict
+interiority and the original three equalities for every candidate.
+
+\clearpage
+\subsection{What is checked}
+The Rattle inverse tries two sign orientations for the first quotient,
+one linear candidate and both quadratic signs. Its integer square root
+satisfies \(h^2\le XYWZ<(h+1)^2\). The product fits in 128 bits.
+The AnTT specification relates that bracket to a reference bisection.
+Failed candidates are accumulated to establish the negative branch.
+A negative answer concerns interior rational solutions. A nonrational
+solution would require a different domain.
+
+For example \((X,Y,W,Z)=(343,363,375,315)\) have \(P=Q=0\).
+The answer is \(b=19/303,\ d=379/30603\). Increasing \(W\) by one
+gives a negative answer. Both responses can be checked by the equations
+above. A wider preliminary implementation had a success guarantee with a
+possible range exit. The complete decision has no such exit on its declared
+input domain.
+
+\block{The adaptive selector}
+Take readings \(R_0=i/j\) and \(R(2)=k/l\) with positive 128-bit fields.
+The selector compares \(16kj\) to \(15il\) using full carries, returning
+\(14\) for \(\le\) and \(1/7\) otherwise. For general weight lists it
+uses \(kj\le il\) and the supplied bound \(M\) of \Sec{chTHREE} instead.
+The formal separation guarantee concerns any two rational fits satisfying
+the hypotheses for that branch. It gives uniqueness conditional on those
+hypotheses. A supplied list of ratios need not arise from any plane.
+
+\block{What each kind of check covers}
+The four-level contract quantifies over \(2^{128}\) input quadruples. Separately, the
+compiled inverse agreed with a rational reference on boundary words, known
+positive witnesses, perturbations, singular cases and nonsolutions. The
+mathematical specifications give the same results when checked alone and
+as embedded in the two programs. The supplement gives the sizes of these
+comparisons.
+
+The named mathematical results use native natural-number arithmetic and report
+no axiom dependencies. The whole-program theorems permit native natural,
+character and string operations in an environment with choice and excluded
+middle. The compiler, input interpretation, parsing, termination and
+printing of the surrounding driver are outside the two mathematical contracts. The real geometric inequalities, consistency of the
+whole decoder and population proofs rely on the written arguments.
+
+\section[Scope]{What remains open}\label{scope}
+The adaptive algorithm makes each line unambiguous before the geometric
+reconstruction begins. A fixed schedule may couple the remaining alternatives.
+The sufficient conditions in \Sec{first} cover two quite different frames.
+Their failure would leave that schedule undecided. Establishing a uniform
+fixed-design bound would require controlling the whole system of moments,
+or finding a pair of different planes that survives it.
+
+All observations here are exact. The conditioning of the inverse near two
+coalescing roots and the cost in bits of resolving them are separate questions.
+The total variation bounds compare population laws under exact observations.
+They give no perturbation bound for changing the value of a reading.
+\par\phantomsection
+\section*{A note on process}\label{process}
+\addcontentsline{toc}{section}{A note on process}
+Learned Response Labs is a research collaboration between the author and AI systems.
+The proofs, text, software and other artifacts of this program were primarily
+generated by AI coding harnesses (OpenAI Codex and Anthropic Claude Code)
+operating adversarially: results were reviewed in multi-model audits, each system
+checking work produced by the other. The author designed and directed the research
+program.
+
+Exact arithmetic checks specific algebraic and finite claims. The program
+contracts have the scope in \Sec{rattle}. The geometric reconstruction cited
+from the earlier paper is a separate input.
+
+The decision to circulate this paper, and the judgment that the process behind it
+makes the results worth a referee's time, are the author's. The results are
+offered as proof candidates pending external review. No priority claim is made.
+
+\par\phantomsection
+\addcontentsline{toc}{section}{References}
+\begin{thebibliography}{99}\small
+\bibitem{ahmad} N. Ahmad, H. K. Kim and R. J. McCann.
+Extremal doubly stochastic measures and optimal transportation. Preprint, 2010.
+\href{https://arxiv.org/abs/1004.4147}{arXiv:1004.4147}.
+\bibitem{rattle} Anthropic.
+\href{https://github.com/anthropics/rattle}{\emph{Rattle and AnTT}}.
+Software, research preview, 2026.
+\bibitem{asgarova} A. Kh. Asgarova and V. E. Ismailov.
+\href{https://doi.org/10.1016/j.crma.2017.09.015}{On the representation by sums of algebras of continuous functions}.
+\emph{Comptes Rendus Mathématique} 355 (2017), 949--955.
+\bibitem{gram} A. Guetz.
+\href{https://doi.org/10.5281/zenodo.25322837}{\emph{Absolute Gram Rigidity
+and Linear-Time Participation Recovery in Rank Three}}. Version 1, 2026.
+See §6 for the fixed layout, inclusion moments and reconstruction.
+\bibitem{rankfour} A. Guetz.
+\href{https://doi.org/10.5281/zenodo.25410875}{\emph{Pair Recovery in Rank Four
+Beyond Eight Labels}}. Version 1, 2026.
+\bibitem{threecolumns} A. Guetz.
+\href{https://doi.org/10.5281/zenodo.25345277}{\emph{Three Columns Suffice for
+Participation Recovery on the Positive Grassmannian}}. Version 1, 2026.
+\bibitem{recovery} A. Guetz.
+\href{https://doi.org/10.5281/zenodo.25568751}{\emph{What One Observation Can Recover}}.
+Version 1, 2026. See the sections on wrapped lines and simulated
+follow-up measurements.
+\bibitem{hestir} K. Hestir and S. C. Williams.
+\href{https://doi.org/10.2307/3318478}{Supports of doubly stochastic measures}.
+\emph{Bernoulli} 1 (1995), 217--243.
+\bibitem{ivanov} G. Ivanov.
+\href{https://doi.org/10.4153/S000843952000096X}{Tight frames and related geometric problems}.
+\emph{Canadian Mathematical Bulletin} 64 (2021), 942--963. Section numbers
+follow \href{https://arxiv.org/abs/1804.10055}{arXiv:1804.10055}.
+\bibitem{jaming} P. Jaming and K. Kellay.
+\href{https://doi.org/10.1007/s11854-018-0010-6}{A dynamical system approach to Heisenberg uniqueness pairs}.
+\emph{Journal d'Analyse Mathématique} 134 (2018), 273--301.
+\bibitem{villacis} F. Villacis.
+Principal minors and absolute values. Preprint, 2026.
+\href{https://arxiv.org/abs/2609.25499}{arXiv:2609.25499}.
+\end{thebibliography}
+\end{document}
