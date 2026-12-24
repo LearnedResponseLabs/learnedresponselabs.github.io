@@ -1,0 +1,1606 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Opening a folded ring · Learned Response Labs</title>
+<meta name="description" content="Rigid bars on hinges, folded flat into a star. In the plane it cannot open without bringing some corners closer. With two more dimensions it can.">
+<link rel="canonical" href="https://learnedresponselabs.github.io/explainers/opening-a-folded-ring/index.html">
+<meta property="og:site_name" content="Learned Response Labs">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Opening a folded ring">
+<meta property="og:description" content="Rigid bars on hinges, folded flat into a star. In the plane it cannot open without bringing some corners closer. With two more dimensions it can.">
+<meta property="og:url" content="https://learnedresponselabs.github.io/explainers/opening-a-folded-ring/index.html">
+<meta property="og:image" content="https://learnedresponselabs.github.io/assets/v2/share/explainer-opening-a-folded-ring.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="A ring of five rigid bars, folded into a star, begins to open">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../../assets/v2/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="../../assets/v2/site.css">
+<style>
+/* The folding pictures on this site: the page around a drawing, in the site's own type and colors. SPDX-License-Identifier: Apache-2.0 */
+:root { --sheet: var(--surface); --soft: var(--muted); --line: var(--rule); }
+main.work { display: block; padding-top: 24px; font-size: 17px; line-height: 1.5; }
+main.work * { min-width: 0; }
+.work > h1 { font-size: clamp(2.1rem, 4.2vw, 3rem); line-height: 1.08; letter-spacing: -0.015em; }
+.work > .lead { max-width: 44em; margin-top: 8px; font: 400 clamp(1.1rem, 1.6vw, 1.25rem)/1.4 var(--font-display); }
+.work h2 { margin: 0; } .work h3 { font: 600 17px/1.3 var(--font-body); margin: 0; }
+.work :focus-visible { outline: 3px solid var(--tree); outline-offset: 2px; }
+.work button { -webkit-tap-highlight-color: transparent; }
+.work .slow-turn { display: grid; place-items: center; min-width: 44px; padding: 0; }
+.work .notes h2 { font-size: 1.3rem; margin-bottom: 6px; } .work .notes p { font-size: 1rem; line-height: 1.55; } .work .notes p + p { margin-top: .55rem; } .work .notes a { color: var(--accent); }
+.work .fine { margin-top: 22px; font-size: .92rem; color: var(--muted); }
+.work > .next-pic { max-width: 32rem; margin-top: 26px; }
+.work > footer { margin-top: 44px; }
+.board { scroll-margin-top: 74px; }
+:root {
+  --tree: light-dark(#0b7285, #5cc6d6);
+  --air: light-dark(#0b72850f, #5cc6d614);
+  --cell: light-dark(#0b72852e, #5cc6d638);
+  --plate: light-dark(#17202b1c, #e9eef422);
+  --up: light-dark(#8ea6bf47, #cddcec38);
+  --down: light-dark(#17202b52, #00000085);
+  --cable: light-dark(#c03a12, #ff8f66);
+  --over: light-dark(#8a2be2, #bb86ff);
+  --under: light-dark(#c07800, #ffb52e);
+}
+main.work { /* the styles of this page stay inside its content */
+button { font: inherit; color: inherit; cursor: pointer; }
+.stepper, .runs button, #cuts button { min-height: 44px; border: 1px solid var(--line); border-radius: 8px; background: var(--sheet); font-size: 16px; }
+.steppers, .runs, .rigid-row, #cuts { display: flex; flex-wrap: wrap; gap: 8px; }
+.stepper { display: flex; align-items: center; }
+.stepper button { width: 44px; min-height: 44px; border: 0; background: none; font-size: 22px; line-height: 1; }
+.stepper button:disabled { opacity: 0.35; cursor: default; }
+.stepper output { min-width: 4.2em; text-align: center; }
+.runs button { padding: 0 16px; }
+.runs button[aria-pressed="true"] { border-color: var(--tree); box-shadow: inset 0 0 0 1px var(--tree); }
+
+.board { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); gap: 20px 36px; align-items: start; margin-top: 14px; }
+.figure { background: var(--sheet); border: 1px solid var(--line); border-radius: 12px; padding: 8px 16px 14px; }
+#ring { display: block; width: 100%; height: clamp(300px, calc(100vh - 360px), 580px); touch-action: pan-y; cursor: ew-resize; }
+#hint { min-height: 26px; text-align: center; font-size: 16px; }
+
+svg text { font-size: calc(var(--u, 1) * 16px); fill: var(--soft); text-anchor: middle; dominant-baseline: central; user-select: none; }
+.ghost { fill: none; stroke: var(--soft); stroke-width: 1.5; stroke-dasharray: 2 6; opacity: 0.7; }
+.air { fill: var(--air); }
+.cell { fill: var(--cell); }
+.cable { stroke: var(--cable); stroke-linecap: round; }
+.wall { stroke: var(--tree); stroke-width: 5; stroke-linecap: round; }
+.leaf { stroke: var(--tree); stroke-width: 2.5; stroke-linecap: round; }
+.leaf-name, .bar-name { font-weight: 600; }
+.bar-name { paint-order: stroke; stroke: var(--sheet); stroke-width: calc(var(--u, 1) * 7px); stroke-linejoin: round; fill: var(--tree); }
+.away { opacity: 0.3; }
+.facet { fill: var(--up); stroke: var(--soft); stroke-width: 1; stroke-linejoin: round; }
+.over { fill: var(--down); }
+.paper { transition: opacity 0.2s; }
+.paper circle { fill: var(--soft); }
+.paper .elsewhere { fill: none; stroke: var(--tree); stroke-width: 2.5; stroke-dasharray: 4 3; }
+.crease-point { fill: var(--sheet); stroke: var(--ink); stroke-width: 2; cursor: pointer; outline: none; }
+.crease-point.picked { fill: var(--tree); }
+.keys .crease-point:focus { stroke: var(--tree); stroke-width: 4; }
+.bar { stroke: var(--ink); stroke-linecap: round; }
+.gap { stroke: var(--sheet); }
+.knob { fill: var(--sheet); stroke: var(--ink); stroke-width: 3; }
+.stiff { fill: var(--of); stroke: var(--of); }
+.piece { fill: var(--plate); }
+.side-of-piece { stroke: var(--soft); stroke-width: 1.5; }
+.joint { stroke: var(--tree); stroke-width: 4; stroke-dasharray: 1 8; stroke-linecap: round; }
+.tried { stroke: var(--tree); stroke-width: 4; stroke-dasharray: 8 7; }
+.refused { stroke: var(--cable); }
+.shown { stroke: var(--tree); stroke-width: 18; stroke-linecap: round; opacity: 0.35; }
+.end { fill: none; stroke: var(--tree); stroke-width: 2.5; }
+.chosen { fill: var(--tree); }
+.chosen-bar { stroke: var(--tree); stroke-width: 7; stroke-linecap: round; }
+.hit { fill: transparent; r: calc(var(--u, 1) * 26px); touch-action: none; cursor: grab; outline: none; }
+.keys .hit:focus { stroke: var(--tree); stroke-width: 2; }
+
+.stops { display: flex; justify-content: space-between; margin-top: -6px; font-size: 16px; line-height: 1.3; color: var(--soft); }
+.runs { margin-top: 12px; }
+input[type="range"] { appearance: none; display: block; width: 100%; height: 44px; margin: 0; background: none; cursor: pointer; }
+input[type="range"]::-webkit-slider-runnable-track { height: 8px; border-radius: 4px; background: var(--line); }
+input[type="range"]::-moz-range-track { height: 8px; border-radius: 4px; background: var(--line); }
+input[type="range"]::-webkit-slider-thumb { appearance: none; width: 26px; height: 26px; margin-top: -9px; border-radius: 50%; border: 3px solid var(--sheet); background: var(--ink); box-shadow: 0 0 0 1px var(--ink); }
+input[type="range"]::-moz-range-thumb { width: 20px; height: 20px; border-radius: 50%; border: 3px solid var(--sheet); background: var(--ink); box-shadow: 0 0 0 1px var(--ink); }
+
+.side { display: grid; gap: 16px; }
+.of-cable, .of-wall { font-weight: 600; color: var(--cable); }
+.of-wall { color: var(--tree); }
+.verdict h2 { font-size: 26px; }
+.verdict p { color: var(--soft); min-height: 4.5em; }
+.rigid-row { align-items: center; gap: 8px 14px; min-height: 48px; }
+#cuts:empty { display: none; }
+#cuts button { padding: 0 12px; word-spacing: -0.08em; }
+#cuts span { margin-left: 10px; color: var(--soft); font-size: 20px; }
+#room { flex: 1 1 9em; font-size: 16px; line-height: 1.4; }
+figure { margin: 0; }
+figcaption { margin-top: 6px; font-size: 16px; line-height: 1.4; color: var(--soft); }
+figure h3 { margin-bottom: 4px; }
+#chart { display: block; width: 100%; height: clamp(200px, calc(100vh - 564px), 380px); touch-action: pan-y; cursor: ew-resize; }
+.grid { stroke: var(--line); }
+.divide { stroke: var(--soft); stroke-width: 1.5; stroke-dasharray: 2 4; }
+.loose { fill: none; stroke: var(--soft); stroke-width: 1.5; opacity: 0.75; }
+.tied { fill: none; stroke: var(--cable); stroke-width: 2.5; }
+.rigid { stroke: var(--ink); stroke-width: 4; }
+.now { stroke: var(--ink); stroke-width: 2; }
+
+.notes { display: grid; grid-template-columns: repeat(2, 1fr); gap: 28px 36px; margin-top: 40px; border-top: 1px solid var(--line); padding-top: 24px; }
+
+@media (max-width: 1160px) { .verdict p { min-height: 6em; } }
+@media (max-width: 900px) {
+  .board, .notes { grid-template-columns: minmax(0, 1fr); }
+  #ring { height: clamp(200px, calc(100vh - 190px), min(96vw, 460px)); }
+  #chart { height: 240px; }
+}
+@media (max-width: 480px) {
+  .figure { padding: 4px 8px 12px; }
+  #hint { min-height: 52px; }
+  .runs button { padding: 0 12px; }
+}
+}
+</style>
+<link rel="stylesheet" href="../../assets/v2/tour.css"><script>/[?&]tour=/.test(location.search)&&document.documentElement.classList.add("touring")</script><script src="../../assets/v2/tour.js" defer onerror="document.documentElement.classList.remove('touring')"></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site"><div class="wrap bar">
+<a class="brand" href="../../index.html"><svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true"><circle cx="13" cy="13" r="10" fill="none" stroke="currentColor" stroke-opacity=".45" stroke-width="1"/><polygon points="11.3,3.2 22.4,9.6 20.7,19.4 6.6,20.6 3.6,9.6" fill="none" stroke="currentColor" stroke-width="1.3"/><circle cx="11.3" cy="3.2" r="2" fill="var(--dot1)"/><circle cx="22.4" cy="9.6" r="2" fill="var(--dot2)"/><circle cx="20.7" cy="19.4" r="2" fill="var(--dot3)"/><circle cx="6.6" cy="20.6" r="2" fill="var(--dot4)"/><circle cx="3.6" cy="9.6" r="2" fill="var(--dot5)"/></svg> Learned Response Labs</a>
+<nav class="tabs" aria-label="Sections"><a href="../../index.html">Home</a><a href="../../play.html">Play</a><a href="../../series.html">Series</a><a href="../../papers.html">Papers</a><a href="../../software.html">Software</a><a href="../../about.html">About</a></nav>
+</div></header>
+
+<main class="wrap work" id="main">
+<h1>Opening a folded ring</h1>
+<p class="lead">Rigid bars on hinges, with a sheet of paper inside, folded flat into a star. The star cannot open in the plane without bringing some corners closer. With two more dimensions it opens, and nothing comes closer on the way. Make a diagonal rigid: no crease crosses it, and the rest still opens. Bend the open ring, and the cables that hold it draw a tree.</p>
+<noscript><p class="fine">The ring needs JavaScript. The text below it does not.</p></noscript>
+
+<div class="board" data-do="Open a folded ring of rigid bars">
+  <section class="figure" aria-label="The ring">
+    <svg id="ring" viewBox="0 0 440 440" role="group" aria-label="A ring of bars with a sheet of paper inside. The corners can be dragged. On the open sheet the points where creases meet can be moved."></svg>
+    <p id="hint"></p>
+    <input type="range" id="where" min="0" max="2" step="any" value="0" aria-label="From folded to open to held out of shape">
+    <div class="stops" aria-hidden="true"><span>folded</span><span>open</span><span>held</span></div>
+    <div class="runs">
+      <button type="button" id="fold">Fold</button>
+      <button type="button" id="open">Open</button>
+      <button type="button" id="bend">New shape</button>
+      <button type="button" id="plane" aria-pressed="false">Stay in the plane</button>
+    </div>
+  </section>
+
+  <section class="side" aria-label="What happens">
+    <div class="verdict"><h2 id="title"></h2><p id="text"></p></div>
+    <div class="rigid-row" id="rigid"><div id="cuts" role="group" aria-label="Rigid diagonals"></div><p id="room"></p></div>
+    <div class="steppers">
+      <div class="stepper">
+        <button type="button" id="fewer" aria-label="Fewer bars">−</button>
+        <output id="bars"></output>
+        <button type="button" id="more" aria-label="More bars">+</button>
+      </div>
+      <div class="stepper">
+        <button type="button" id="looser" aria-label="Fewer turns">−</button>
+        <output id="turns"></output>
+        <button type="button" id="tighter" aria-label="More turns">+</button>
+      </div>
+    </div>
+    <figure>
+      <h3>Distances between corners</h3>
+      <svg id="chart" role="img" aria-label="The distances between the corners, from folded to open to held"></svg>
+      <figcaption>Until the ring is open, the distances grow. Only bars and rigid diagonals (thick) keep theirs.</figcaption>
+    </figure>
+  </section>
+</div>
+
+<section class="notes" aria-label="Background">
+  <div>
+    <h2>Where the ring comes from</h2>
+    <p>The amplituhedron is a shape from particle physics. Choose a suitable line at infinity, and a point of the m = 4 amplituhedron becomes a ring like this in two flat positions (<a href="https://arxiv.org/abs/2410.09574">Galashin</a>). The open ring is the edge of a sheet of paper. The folded one is the same edge after the sheet is folded flat. In general the bars have different lengths.</p>
+  </div>
+  <div>
+    <h2>Where the creases go</h2>
+    <p>Galashin’s algorithm finds creases from the two rings alone. There is more than one pattern. Tap a marked point where four creases meet to try its other position. This is the central move of <a href="https://arxiv.org/abs/1810.05616">Kenyon, Lam, Ramassamy and Russkikh</a>.</p>
+  </div>
+  <div>
+    <h2>What a rigid diagonal means</h2>
+    <p>A rigid diagonal is as long in the folded ring as in the open one, and it keeps that length all the way. On the sheet of paper it is a line that no crease crosses. You can make a diagonal rigid here only if, by our count, it takes away one freedom.</p>
+  </div>
+  <div>
+    <h2>Why four dimensions</h2>
+    <p>Put the folded sheet in one plane and the open one in another, at right angles to it. Then turn from one to the other: no two corners come closer (<a href="https://arxiv.org/abs/math/0108098">Bezdek and Connelly</a>, after Alexander), all creases have the same angle, and the paper never touches itself (<a href="https://arxiv.org/abs/1405.6606">Petrunin and Yashinski</a>). Half-way the dark facets are seen from their edges. Three dimensions are not always enough. <a href="https://arxiv.org/abs/1107.0140">Cheng, Tan and Zheng</a> give nine points in the plane and a second arrangement of them in which no distance is smaller. Every motion between the two in three dimensions makes some distance shrink on the way.</p>
+  </div>
+  <div>
+    <h2>Why the pulls form a tree</h2>
+    <p>Air presses evenly on the bars of a strictly convex ring. Cables that only pull and do not cross can hold it, and there is only one choice of pulls. The bars can push or pull. Each corner owns the points nearest to it. At unit pressure a cable pulls as hard as the wall between the cells of its two corners is long. Divide by the length of the cable, and you get the length of an edge in a tree. How such trees change is the subject of <a href="../from-one-triangulation-to-another/index.html">From one triangulation to another</a>.</p>
+  </div>
+</section>
+<p class="fine">On a keyboard, press Tab to reach a corner, then use the arrow keys.</p>
+<a class="next-pic" href="../../explainers/films-on-a-folded-ring/index.html"><img src="../../assets/v2/thumbs/films-on-a-folded-ring.webp" width="320" height="244" alt="" loading="lazy"><span><small>Next picture</small>Pull a ring until its film breaks</span><i aria-hidden="true">→</i></a>
+<footer class="site"><span>Learned Response Labs</span><span>Software Apache-2.0 · papers CC BY 4.0</span><span>Results are proof candidates pending external review unless stated otherwise.</span></footer>
+</main>
+<script>
+{
+  // ---- the ring ----
+  // A ring of n rigid bars on hinges. Bar a goes from corner a to corner a + 1. A flat ring is given by the directions of
+  // its bars, and its corners are placed around the origin. The bars have length 1 unless other sizes are given.
+  const upTo = (n) => [...Array(n).keys()];
+  const sum = (list) => list.reduce((total, x) => total + x, 0);
+  const dot = (p, q) => sum(p.map((x, i) => x * q[i]));
+  const minus = (p, q) => p.map((x, i) => x - q[i]);
+  const apart = (p, q) => Math.hypot(...minus(p, q));
+  const mix = (p, q, part) => p.map((x, i) => x + part * (q[i] - x));
+  const mod = (a, n) => ((a % n) + n) % n;
+
+  // The star that turns the given number of times. With one turn it is the regular polygon.
+  const starOf = (n, turns) => upTo(n).map((a) => Math.PI + (Math.PI * turns * (2 * a + 1)) / n);
+
+  // The ends of the bars, one after the other. A closed ring comes back to its start.
+  function walk(bars, sizes) {
+    const ends = [[0, 0]];
+    bars.forEach((x, a) => ends.push([ends[a][0] + sizes[a] * Math.cos(x), ends[a][1] + sizes[a] * Math.sin(x)]));
+    return ends;
+  }
+  const ones = (bars) => bars.map(() => 1);
+  function cornersOf(bars) {
+    const corners = walk(bars, ones(bars)).slice(0, -1);
+    const middle = [0, 1].map((e) => sum(corners.map((p) => p[e])) / corners.length);
+    return corners.map((p) => minus(p, middle));
+  }
+
+  // The way from the folded ring to the open one. In four dimensions a corner is at (√(1 - part) folded, √part open).
+  // The view turns along with the ring. These are the two coordinates on the screen, the depth and the fourth one.
+  // One folded ring changes into another in the same way. Then `folded` is on the screen, and `aside` is what is hidden.
+  function opened(folded, open, part, aside) {
+    const [hidden, left] = [Math.sqrt(part * (1 - part)), Math.sqrt(1 - part)];
+    return folded.map((p, a) => [...mix(p, open[a], part), ...minus(open[a], p).map((x) => hidden * x), ...(aside ? aside[a].map((x) => left * x) : [])]);
+  }
+
+  function solve(matrix, right) {
+    const m = matrix.map((row, i) => [...row, right[i]]);
+    const size = m.length;
+    for (let c = 0; c < size; c++) {
+      let p = c;
+      for (let r = c + 1; r < size; r++) if (Math.abs(m[r][c]) > Math.abs(m[p][c])) p = r;
+      [m[c], m[p]] = [m[p], m[c]];
+      for (let r = 0; r < size; r++) {
+        if (r === c || m[r][c] === 0) continue;
+        const f = m[r][c] / m[c][c];
+        for (let q = c; q <= size; q++) m[r][q] -= f * m[c][q];
+      }
+    }
+    return m.map((row, i) => row[size] / row[i]);
+  }
+
+  // A ring has to close, and a tie { a, b, long } with a < b keeps two of its corners at a distance. These are the gaps that
+  // are left, and how each gap changes when a bar turns.
+  function gapsOf(bars, ties, sizes) {
+    const ends = walk(bars, sizes);
+    const across = bars.map((x, i) => [-sizes[i] * Math.sin(x), sizes[i] * Math.cos(x)]);
+    const ways = ties.map(({ a, b }) => minus(ends[b], ends[a]));
+    return {
+      gaps: [...ends[bars.length], ...ties.map(({ long }, t) => (dot(ways[t], ways[t]) - long * long) / 2)],
+      rows: [...[0, 1].map((e) => across.map((p) => p[e])), ...ties.map(({ a, b }, t) => across.map((p, i) => (i >= a && i < b ? dot(p, ways[t]) : 0)))],
+    };
+  }
+  const widest = (bars, ties, sizes) => Math.max(...gapsOf(bars, ties, sizes).gaps.map(Math.abs));
+
+  // The smallest turns of the bars that close all gaps.
+  function closed(bars, ties = [], sizes = ones(bars)) {
+    for (let round = 0; round < 40; round++) {
+      const { gaps, rows } = gapsOf(bars, ties, sizes);
+      if (Math.max(...gaps.map(Math.abs)) < 1e-13) break;
+      const load = solve(rows.map((r, i) => rows.map((q, j) => dot(r, q) + (i === j ? 1e-13 : 0))), gaps);
+      bars = bars.map((x, i) => x - sum(load.map((l, t) => l * rows[t][i])));
+    }
+    return bars;
+  }
+  const between = (from, to, part, ties) => closed(mix(from, to, part), ties);
+
+  // Newton's method for the least cost among the rings without gaps. `cost` gives the value at a ring and, if `full` is set,
+  // how it changes with the directions of the bars, up to second order.
+  function settled(bars, cost, ties, sizes, rounds) {
+    let here = cost(bars, true);
+    for (let round = 0; round < rounds; round++) {
+      const { rows } = gapsOf(bars, ties, sizes);
+      const none = rows.map(() => 0);
+      let next = null;
+      for (let extra = 1e-9; extra < 1e6 && !next; extra = Math.max(0.01, 8 * extra)) {
+        const matrix = [...here.curve.map((row, i) => [...row.map((x, j) => x + (i === j ? extra : 0)), ...rows.map((r) => r[i])]), ...rows.map((r) => [...r, ...none])];
+        const step = solve(matrix, [...here.slope.map((x) => -x), ...none]).slice(0, bars.length);
+        const size = Math.max(...step.map(Math.abs));
+        if (size < 1e-8) return bars;
+        if (!(size < Infinity) || dot(step, here.slope) > 0) continue;
+        for (let part = Math.min(1, 0.5 / size); part > 1e-5 && !next; part /= 2) {
+          const tried = closed(bars.map((x, i) => x + part * step[i]), ties, sizes);
+          if (widest(tried, ties, sizes) < 1e-9 && cost(tried).value < here.value) next = tried;
+        }
+      }
+      if (!next) break;
+      bars = next;
+      here = cost(bars, true);
+    }
+    return bars;
+  }
+
+  // ---- which diagonals can be rigid ----
+  // A cut [a, b] with a < b makes the diagonal between two corners rigid. It uses the four bars at its ends. Several cuts that
+  // use three bars more than there are cuts make one rigid piece: all corners between two of its bars.
+  const barsAt = ([a, b], n) => [mod(a - 1, n), a, mod(b - 1, n), b];
+  const cross = ([a, b], [c, d]) => new Set([a, b, c, d]).size === 4 && (a < c && c < b) !== (a < d && d < b);
+  const same = (p, q) => p.length === q.length && p.every((x) => q.includes(x));
+  function subsets(list, size) {
+    if (size === 0) return [[]];
+    return list.flatMap((x, i) => subsets(list.slice(i + 1), size - 1).map((rest) => [x, ...rest]));
+  }
+  function addCut(pieces, cut, n) {
+    for (let r = pieces.length; r >= 0; r--) for (const some of subsets(pieces, r)) {
+      const bars = new Set([...barsAt(cut, n), ...some.flatMap((p) => [...p.bars])]);
+      const cuts = [cut, ...some.flatMap((p) => p.cuts)];
+      if (bars.size === cuts.length + 3) return [...pieces.filter((p) => !some.includes(p)), { bars, cuts }];
+    }
+  }
+
+  // The rigid pieces divide the ring into regions, given by their corners.
+  function regionsOf(hulls, n) {
+    let regions = [upTo(n)];
+    for (const hull of hulls) hull.forEach((x, l) => {
+      const y = hull[(l + 1) % hull.length];
+      const region = regions.find((r) => r.includes(x) && r.includes(y));
+      const [i, j] = [region.indexOf(x), region.indexOf(y)].sort((p, q) => p - q);
+      if (j - i > 1 && j - i < region.length - 1) regions = [...regions.filter((r) => r !== region), region.slice(i, j + 1), [...region.slice(0, i + 1), ...region.slice(j)]];
+    });
+    return regions.filter((r) => !hulls.some((hull) => same(hull, r)));
+  }
+
+  // The rigid pieces and the regions after the cuts, made in this order in a star that turns the given number of times. If a cut
+  // fails, the answer is the reason. A region with r corners has to turn at least twice and at most r - 2 times.
+  function layoutOf(cuts, n, turns) {
+    let [pieces, hulls, regions] = [[], [], [upTo(n)]];
+    for (const [i, cut] of cuts.entries()) {
+      if (hulls.some((hull) => cut.every((a) => hull.includes(a)))) return { fails: "fixed" };
+      pieces = addCut(pieces, cut, n);
+      if (subsets(pieces, 2).some(([p, q]) => p.cuts.some((c) => q.cuts.some((d) => cross(c, d))))) return { fails: "crosses" };
+      hulls = pieces.map((p) => upTo(n).filter((a) => p.bars.has(mod(a - 1, n)) && p.bars.has(a)));
+      const before = regions.length;
+      regions = regionsOf(hulls, n);
+      if (regions.length < before) return { fails: "locks" };
+      if (regions.length > turns - 1) return { fails: "divides" };
+      if (i + 1 > n - 2 - turns) return { fails: "full" };
+    }
+    return { hulls, regions };
+  }
+
+  // The ties that hold the pieces together, as in the regular polygon.
+  const reach = (n, steps) => Math.sin((Math.PI * steps) / n) / Math.sin(Math.PI / n);
+  const tiesOf = (hulls, n) => hulls.flatMap((hull) => [...hull.slice(2).map((b) => [hull[0], b]), ...hull.slice(1).map((b, i) => [hull[i], b])])
+    .filter(([a, b], i, all) => b - a > 1 && b - a < n - 1 && all.findIndex((c) => same(c, [a, b])) === i)
+    .map(([a, b]) => ({ a, b, long: reach(n, b - a) }));
+
+  // ---- the folded ring with rigid pieces ----
+  // Folded, two corners have to be closer than in the open ring. The cost grows without limit as they come to that distance. It
+  // also grows when they come near to each other, but they can pass. `far` is the square of the distance in the open ring, or 0
+  // for two corners that do not count.
+  const foldCost = (far, blur, sizes) => (bars, full) => {
+    const n = bars.length;
+    const ends = walk(bars, sizes);
+    const along = bars.map((x, i) => [sizes[i] * Math.cos(x), sizes[i] * Math.sin(x)]);
+    const slope = bars.map(() => 0);
+    const curve = full ? bars.map(() => bars.map(() => 0)) : null;
+    let value = 0;
+    for (let i = 0; i < n; i++) for (let j = i + 2; j < n; j++) {
+      const most = far(i, j);
+      if (!most) continue;
+      const way = minus(ends[j], ends[i]);
+      const [square, soft] = [dot(way, way), dot(way, way) + blur];
+      if (square >= most) return { value: Infinity };
+      value += 0.1 / soft - Math.log(1 - square / most);
+      if (!full) continue;
+      const [first, second] = [1 / (most - square) - 0.1 / soft ** 2, 1 / (most - square) ** 2 + 0.2 / soft ** 3];
+      const part = along.map(([x, y]) => 2 * (way[1] * x - way[0] * y));
+      for (let s = i; s < j; s++) {
+        slope[s] += first * part[s];
+        curve[s][s] -= 2 * first * dot(way, along[s]);
+        for (let q = i; q < j; q++) curve[s][q] += 2 * first * dot(along[s], along[q]) + second * part[s] * part[q];
+      }
+    }
+    return { value, slope, curve };
+  };
+
+  // A region by itself. Its sides are chords over the given parts of a circle. It begins as a star with equal sides, and the
+  // sides take their lengths step by step. If it gets stuck on the way, it begins again from a star that is bent differently.
+  function foldedRegion(parts, turns, n) {
+    const r = parts.length;
+    const settle = (bars, step, rounds) => {
+      const now = mix(parts.map(() => 1 / r), parts, step);
+      const sizes = now.map((x) => reach(n, n * x));
+      const cost = foldCost((i, j) => (j - i === r - 1 ? 0 : reach(n, n * sum(now.slice(i, j))) ** 2), 0.1, sizes);
+      bars = closed(bars, [], sizes);
+      return widest(bars, [], sizes) < 1e-9 && cost(bars).value < Infinity ? settled(bars, cost, [], sizes, rounds) : null;
+    };
+    for (const start of upTo(12)) {
+      let bars = settle(starOf(r, turns).map((x, i) => x + 0.05 * Math.sin(1.7 * i + 0.4 + start)), 0, 40);
+      let [done, step] = [0, 0.25];
+      while (bars && done < 1 && step > 0.01) {
+        const next = settle(bars, Math.min(1, done + step), 10);
+        if (next) [bars, done] = [next, done + step]; else step /= 2;
+      }
+      if (done >= 1) return bars;
+    }
+    return null;
+  }
+
+  // The turns of the ring minus one are shared out to the regions, each with its turns minus one.
+  function sharesOf(regions, turns) {
+    if (!regions.length) return turns === 1 ? [[]] : [];
+    return upTo(regions[0].length - 1).slice(2).flatMap((x) => sharesOf(regions.slice(1), turns - x + 1).map((rest) => [x, ...rest]));
+  }
+
+  // The folded ring in which the pieces have the same shape as in the regular polygon and lie the same side up.
+  function foldedWith({ hulls, regions }, n, turns) {
+    if (!hulls.length) return starOf(n, turns);
+    const open = cornersOf(starOf(n, 1));
+    const way = (a, b) => Math.atan2(open[b][1] - open[a][1], open[b][0] - open[a][0]);
+    const next = (a) => (a + 1) % n;
+    // A region that turns half as often as it has corners lies nearly on a line. Other shares come first.
+    const onLine = (share) => share.filter((x, i) => 2 * x === regions[i].length).length;
+    const share = sharesOf(regions, turns).sort((p, q) => onLine(p) - onLine(q))[0];
+    const parts = regions.map((region, i) => {
+      const sides = region.map((a, l) => [a, region[(l + 1) % region.length]]);
+      return { sides, bars: foldedRegion(sides.map(([a, b]) => mod(b - a, n) / n), share[i], n) };
+    });
+    if (parts.some((part) => !part.bars)) return null;
+
+    // Every part is put next to a piece that has its place already.
+    const bars = [];
+    const placed = new Set();
+    const place = (part, by) => part.sides.forEach(([a, b], l) => {
+      if (b === next(a)) { bars[a] = part.bars[l] + by; return; }
+      const hull = hulls.find((h) => h.includes(a) && h.includes(b));
+      if (placed.has(hull)) return;
+      placed.add(hull);
+      const turn = part.bars[l] + by - way(a, b);
+      for (const c of hull) if (hull.includes(next(c))) bars[c] = way(c, next(c)) + turn;
+      for (const other of parts) {
+        const side = other === part ? -1 : other.sides.findIndex((s) => s.every((c) => hull.includes(c)));
+        if (side >= 0) place(other, way(...other.sides[side]) + turn - other.bars[side]);
+      }
+    });
+    place(parts[0], 0);
+    for (const a of upTo(n).slice(1)) bars[a] = bars[a - 1] + mod(bars[a] - bars[a - 1], 2 * Math.PI);
+
+    const fixed = (a, b) => hulls.some((h) => h.includes(a) && h.includes(b));
+    const cost = foldCost((a, b) => (b - a === n - 1 || fixed(a, b) ? 0 : reach(n, b - a) ** 2), 0.01, ones(bars));
+    const ties = tiesOf(hulls, n);
+    return settled(closed(bars, ties), cost, ties, ones(bars), 40);
+  }
+
+  // ---- the open ring ----
+  // The point with the same distance to three corners.
+  function centerOf(p, q, r) {
+    const [u, v] = [minus(q, p), minus(r, p)];
+    const [a, b, twice] = [dot(u, u), dot(v, v), 2 * (u[0] * v[1] - u[1] * v[0])];
+    return [p[0] + (a * v[1] - b * u[1]) / twice, p[1] + (b * u[0] - a * v[0]) / twice];
+  }
+
+  // Each corner of a convex ring owns the points that are closer to it than to any other corner. The walls between these
+  // cells are a tree. If air presses on the bars, a cable between two corners has to pull with the length of the wall between
+  // them. Every region of a ring with rigid pieces has walls of its own. In a piece they meet in one point.
+  // Returned are the walls with their cables, for every bar the point where the wall across it begins, and the joints: the
+  // walls across the rigid diagonals, which join the trees of two parts. A joint can have a negative length.
+  function wallsOf(corners, { hulls, regions } = { hulls: [], regions: [upTo(corners.length)] }) {
+    const [cables, begins, joints] = [[], [], []];
+    const side = (a, b, from) => {
+      if (b === (a + 1) % corners.length) { begins[a] = from; return; }
+      const way = minus(corners[b], corners[a]);
+      const inside = (way[0] * (from[1] - corners[a][1]) - way[1] * (from[0] - corners[a][0])) / Math.hypot(...way);
+      const joint = joints.find((j) => same([j.a, j.b], [a, b]));
+      if (joint) { joint.to = from; joint.pull += inside; } else joints.push({ a: Math.min(a, b), b: Math.max(a, b), from, pull: inside, long: Math.hypot(...way) });
+    };
+    for (const region of regions) {
+      const at = region.map((a) => corners[a]);
+      const enter = (i, j, from) => { // through the line from i to j, to the corners between them
+        if (j - i === 1) { side(region[i], region[j], from); return; }
+        const out = [at[j][1] - at[i][1], at[i][0] - at[j][0]];
+        let next = null;
+        for (let l = i + 1; l < j; l++) {
+          const to = centerOf(at[i], at[l], at[j]);
+          if (!next || dot(to, out) < dot(next.to, out)) next = { l, to };
+        }
+        if (from) cables.push({ a: region[i], b: region[j], region, from, to: next.to, pull: apart(from, next.to), long: apart(at[i], at[j]) });
+        else side(region[j], region[i], next.to);
+        enter(i, next.l, next.to);
+        enter(next.l, j, next.to);
+      };
+      enter(0, region.length - 1, null);
+    }
+    for (const hull of hulls.filter((h) => h.length > 2)) {
+      const center = centerOf(...hull.slice(0, 3).map((a) => corners[a]));
+      hull.forEach((a, l) => side(a, hull[(l + 1) % hull.length], center));
+    }
+    return { cables, begins, joints };
+  }
+
+  // The part of a convex polygon that is closer to its corner a than to the others.
+  function cellOf(corners, a) {
+    let cell = corners;
+    for (const [b, other] of corners.entries()) {
+      if (b === a) continue;
+      const toward = minus(corners[a], other);
+      const side = (p) => dot(minus(p, mix(other, corners[a], 0.5)), toward);
+      cell = cell.flatMap((p, i) => {
+        const q = cell[(i + 1) % cell.length];
+        const [s, t] = [side(p), side(q)];
+        return [...(s >= 0 ? [p] : []), ...(s >= 0 !== t >= 0 ? [mix(p, q, s / (s - t))] : [])];
+      });
+    }
+    return cell;
+  }
+
+  // ---- a hand ----
+  // What a hinge does: value, slope and curvature over some angle or room, and how that changes when a bar turns.
+  const bendAt = (bars, a, turns) => bars[a] - bars.at(a - 1) + (a ? 0 : 2 * Math.PI * turns);
+  const bendBy = (bars, a) => bars.map((_, i) => (i === a ? 1 : 0) - (i === mod(a - 1, bars.length) ? 1 : 0));
+
+  // Stops keep an open ring and its regions convex. They are soft, and right at a stop the cost goes on as a steep parabola.
+  const [least, most, soft, last] = [0.12, 2.8, 0.002, 0.0002];
+  const stop = (room, by) => {
+    const u = room / last - 2;
+    if (room < last) return { value: soft * ((u * u - 1) / 2 - Math.log(last)), slope: (soft * u) / last, curve: soft / last ** 2, by };
+    return { value: -soft * Math.log(room), slope: -soft / room, curve: soft / room ** 2, by };
+  };
+  const stopsOf = (regions) => (bars, corners) => {
+    const turn = (x, y) => { // of the line between two corners, when a bar turns
+      const [from, to] = [Math.min(x, y), Math.max(x, y)];
+      const way = minus(corners[to], corners[from]);
+      return bars.map((z, i) => (i >= from && i < to ? (way[0] * Math.cos(z) + way[1] * Math.sin(z)) / dot(way, way) : 0));
+    };
+    return [
+      ...bars.map((_, a) => stop(bendAt(bars, a, 1) - least, bendBy(bars, a))),
+      ...regions.flatMap((region) => region.map((y, l) => {
+        const [x, z] = [region.at(l - 1), region[(l + 1) % region.length]];
+        const [u, v] = [minus(corners[y], corners[x]), minus(corners[z], corners[y])];
+        return stop(most - Math.atan2(u[0] * v[1] - u[1] * v[0], dot(u, v)), minus(turn(x, y), turn(y, z)));
+      })),
+    ];
+  };
+
+  // The push drives the two neighbors of every corner apart with 1 / distance.
+  const pushOf = (strength) => (turn) => {
+    if (Math.abs(turn) > 3.12) return [Infinity, 0, 0];
+    const [c, s] = [Math.cos(turn / 2), Math.sin(turn / 2)];
+    return [1 / (2 * c), s / (4 * c * c), (1 + s * s) / (8 * c ** 3)].map((z) => strength * z);
+  };
+  const pushes = (strength, turns) => (bars) => bars.map((_, a) => {
+    const [value, slope, curve] = pushOf(strength)(bendAt(bars, a, turns));
+    return { value, slope, curve, by: bendBy(bars, a) };
+  });
+
+  // Every corner b is drawn to its goal with the given weight, and the hinges do their part. The ties hold.
+  function moved(bars, goals, weights, hinges, ties = [], rounds = 40) {
+    const n = bars.length;
+    const all = upTo(n);
+    const follow = all.map((i) => all.map((b) => (b > i ? 1 : 0) - (n - 1 - i) / n)); // corner b when bar i turns
+    const shared = all.map((i) => all.map((j) => sum(all.map((b) => weights[b] * follow[i][b] * follow[j][b]))));
+    const cost = (x, full) => {
+      const corners = cornersOf(x);
+      const stand = hinges(x, corners);
+      const value = sum(corners.map((p, b) => (weights[b] / 2) * apart(p, goals[b]) ** 2)) + sum(stand.map((h) => h.value));
+      if (!full || value === Infinity) return { value };
+      const along = x.map((z) => [Math.cos(z), Math.sin(z)]);
+      const force = corners.map((p, b) => minus(p, goals[b]).map((z) => weights[b] * z));
+      const load = all.map((i) => [0, 1].map((e) => sum(all.map((b) => follow[i][b] * force[b][e]))));
+      return {
+        value,
+        slope: all.map((i) => load[i][1] * along[i][0] - load[i][0] * along[i][1] + sum(stand.map((h) => h.slope * h.by[i]))),
+        curve: all.map((i) => all.map((j) => shared[i][j] * dot(along[i], along[j]) + (i === j ? Math.max(0, -dot(load[i], along[i])) : 0) + sum(stand.map((h) => h.curve * h.by[i] * h.by[j])))),
+      };
+    };
+    return settled(bars, cost, ties, ones(bars), rounds);
+  }
+
+  // A hand draws one corner toward a point. The other corners stay as close as they can to where they were.
+  const grip = 60;
+  const drawn = (was, corner, aim) => was.map((p, b) => (b === corner ? mix(p, aim, grip / (1 + grip)) : p));
+  const gripped = (n, corner) => upTo(n).map((b) => (b === corner ? 1 + grip : 1));
+  const whole = (bars) => ({ hulls: [], regions: [upTo(bars.length)] });
+  const pulled = (bars, was, corner, aim, { hulls, regions } = whole(bars), rounds = 40) => moved(bars, drawn(was, corner, aim), gripped(bars.length, corner), stopsOf(regions), tiesOf(hulls, bars.length), rounds);
+
+  // The ring with rigid pieces that is closest to a given open ring.
+  const closest = (bars, { hulls, regions }) => {
+    const n = bars.length;
+    const from = starOf(n, 1);
+    const turn = turnTo(cornersOf(from), cornersOf(bars));
+    return moved(from.map((x) => x + turn), cornersOf(bars), ones(bars), stopsOf(regions), tiesOf(hulls, n));
+  };
+
+  // One picture of a ring that has to stay in the plane, with or without a hand. Every corner lags behind the push.
+  function sprung(bars, turns, push, corner, aim) {
+    const was = cornersOf(bars);
+    const held = corner !== undefined;
+    return moved(bars, held ? drawn(was, corner, aim) : was, held ? gripped(bars.length, corner) : ones(bars), pushes(push, turns), [], 3);
+  }
+
+  // The turn that brings a ring closest to given corners.
+  const turnTo = (corners, goals) => Math.atan2(sum(corners.map((p, a) => p[0] * goals[a][1] - p[1] * goals[a][0])), sum(corners.map((p, a) => dot(p, goals[a]))));
+  // ---- the sheet of paper ----
+  // The open ring is the edge of a sheet of paper, and the folded ring is the same edge after the sheet is folded flat. A point of
+  // the sheet is [x, y, u, v]: its place on the open sheet and its place on the folded one. Folding takes `lost(way, way)` from the
+  // square of the length of a way.
+  const lost = (p, q) => p[0] * q[0] + p[1] * q[1] - p[2] * q[2] - p[3] * q[3];
+  const keeps = (p, q) => { const way = minus(p, q); return Math.abs(lost(way, way)) < 1e-8; };
+
+  // A way that keeps its length is the product of a column and a row.
+  function factors([x, y, u, v]) {
+    const rows = [[x + u, y + v], [v - y, x - u]];
+    const row = Math.hypot(...rows[0]) > Math.hypot(...rows[1]) ? rows[0] : rows[1];
+    const i = Math.abs(row[1]) > Math.abs(row[0]) ? 1 : 0;
+    return [rows.map((r) => r[i] / row[i]), row];
+  }
+  const product = ([a, b], [c, d]) => [a * c + b * d, a * d - b * c, a * c - b * d, a * d + b * c];
+
+  // Galashin's algorithm finds creases from the two rings. A part of the sheet, given by its corners, is divided along every line
+  // between two corners that keep their distance. If there is none, a crease runs from a corner into the part, up to the first
+  // point that keeps its distance from another corner. The new point is added to `points`. In the end all parts are triangles.
+  function creased(points, part, random) {
+    const m = part.length;
+    if (m === 3) return [part];
+    for (let i = 0; i < m; i++) for (let j = i + 2; j < Math.min(m, m + i - 1); j++) {
+      if (keeps(points[part[i]], points[part[j]])) return [part.slice(i, j + 1), [...part.slice(j), ...part.slice(0, i + 1)]].flatMap((half) => creased(points, half, random));
+    }
+    const first = Math.floor(random() * m);
+    const [last, here, next, ...rest] = [...part.slice(first), ...part.slice(0, first)];
+    const [before, after] = [minus(points[here], points[last]), minus(points[next], points[here])];
+    const [[c, r], [d, s]] = [factors(before), factors(after)];
+    let ray = random() < 0.5 ? product(d, r) : product(c, s); // nothing comes closer along these two
+    if (before[0] * ray[1] < before[1] * ray[0]) ray = ray.map((x) => -x);
+    let [far, end] = [Infinity, 0];
+    rest.forEach((b, l) => {
+      const way = minus(points[b], points[here]);
+      const length = lost(way, way) / (2 * lost(way, ray));
+      if (length > 0 && length < far) [far, end] = [length, l];
+    });
+    const point = points.push(points[here].map((x, i) => x + far * ray[i])) - 1;
+    return [[last, here, point], [here, next, point], ...[[next, ...rest.slice(0, end + 1), point], [...rest.slice(end), last, point]].flatMap((smaller) => creased(points, smaller, random))];
+  }
+
+  // Parts that lie the same side up and share a side are one facet. Its corners are listed around it.
+  function facetsOf(points, parts) {
+    let facets = parts;
+    for (let i = 0; i < facets.length; i++) for (let j = i + 1; j < facets.length; j++) {
+      const [f, g] = [facets[i], facets[j]];
+      if (f.over !== g.over || f.part.filter((a) => g.part.includes(a)).length < 2) continue;
+      facets = [...facets.filter((h) => h !== f && h !== g), { part: [...new Set([...f.part, ...g.part])], over: f.over }];
+      [i, j] = [-1, 0];
+      break;
+    }
+    return facets.map(({ part, over }) => {
+      const middle = [0, 1].map((e) => sum(part.map((a) => points[a][e])) / part.length);
+      const angle = (a) => Math.atan2(points[a][1] - middle[1], points[a][0] - middle[0]);
+      return { part: [...part].sort((a, b) => angle(a) - angle(b)), over };
+    });
+  }
+
+  // One crease pattern: the corners, the points where creases meet, and the facets. The dark facets are turned over by folding.
+  function patternOf(open, folded, random) {
+    const points = open.map((p, a) => [...p, ...folded[a]]);
+    const turn = ([a, b, c], e) => (points[b][e] - points[a][e]) * (points[c][e + 1] - points[a][e + 1]) - (points[b][e + 1] - points[a][e + 1]) * (points[c][e] - points[a][e]);
+    const parts = creased(points, upTo(open.length), random).map((part) => ({ part, over: turn(part, 0) * turn(part, 2) < 0 }));
+    return { points, facets: facetsOf(points, parts) };
+  }
+
+  // The narrowest place of a facet on the open sheet, between a corner and a side.
+  function narrowest({ points, facets }) {
+    return Math.min(...facets.flatMap(({ part }) => part.flatMap((a, l) => {
+      const b = part[(l + 1) % part.length];
+      const [[x, y], [u, v]] = [points[a], points[b]];
+      const long = Math.hypot(u - x, v - y);
+      return [long, ...part.filter((c) => c !== a && c !== b).map((c) => Math.abs((u - x) * (points[c][1] - y) - (v - y) * (points[c][0] - x)) / long)];
+    })));
+  }
+
+  // The creases are not unique. Out of a few patterns this is the one whose narrowest facet is widest.
+  function sheetOf(open, folded, tries = 24, seed = 244) {
+    const random = () => (seed = (seed * 48271) % 2147483647) / 2147483647;
+    let [best, width] = [null, -1];
+    for (let i = 0; i < tries; i++) {
+      const next = patternOf(open, folded, random);
+      const wide = narrowest(next);
+      if (wide > width + 1e-9) [best, width] = [next, wide];
+    }
+    return best;
+  }
+
+  // Where exactly four creases meet, the point has one other place where it keeps its distance from all four neighbors. In the
+  // product `lost` it is the mirror image in the space through them.
+  function otherPlace({ points, facets }, point) {
+    const around = facets.filter((f) => f.part.includes(point));
+    const beside = ({ part }) => { const l = part.indexOf(point); return [part.at(l - 1), part[(l + 1) % part.length]]; };
+    const near = [...new Set(around.flatMap(beside))];
+    if (near.length !== 4) return null;
+    const [[a, b, c, d], [e, f, g, h], [i, j, k, l]] = near.slice(1).map((q) => minus(points[q], points[near[0]]));
+    const three = (p, q, r, s, t, u, v, w, x) => p * (t * x - u * w) - q * (s * x - u * v) + r * (s * w - t * v);
+    const normal = [three(b, c, d, f, g, h, j, k, l), -three(a, c, d, e, g, h, i, k, l), -three(a, b, d, e, f, h, i, j, l), three(a, b, c, e, f, g, i, j, k)];
+    const by = (2 * lost(minus(points[point], points[near[0]]), normal)) / lost(normal, normal);
+    const next = points.map((p, q) => (q === point ? p.map((x, m) => x - by * normal[m]) : p));
+    const kept = facets.map((f) => (around.includes(f) ? { ...f, part: f.part.filter((q) => q !== point) } : f)).filter((f) => f.part.length > 2);
+    return { points: next, facets: facetsOf(next, [...kept, ...around.map((f) => ({ part: [point, ...beside(f)], over: !f.over }))]) };
+  }
+
+  // ---- end of the ring ----
+  // ---- the page ----
+  const byId = (id) => document.getElementById(id);
+  function draw(tag, attributes = {}, ...children) {
+    const node = document.createElementNS("http://www.w3.org/2000/svg", tag);
+    for (const [key, value] of Object.entries(attributes)) node.setAttribute(key, value);
+    node.append(...children);
+    return node;
+  }
+  const line = (p, q, attributes) => draw("line", { x1: p[0].toFixed(2), y1: p[1].toFixed(2), x2: q[0].toFixed(2), y2: q[1].toFixed(2), ...attributes });
+  const words = (p, text, attributes = {}) => draw("text", { x: p[0].toFixed(2), y: p[1].toFixed(2), ...attributes }, String(text));
+  const trace = (points, close = "Z") => `M${points.map((p) => p.map((x) => x.toFixed(2)).join(" ")).join("L")}${close}`;
+  const within = (x, low, high) => Math.max(low, Math.min(high, x));
+  const calm = window.matchMedia("(prefers-reduced-motion: reduce)");
+  const numbers = ["No", "One", "Two", "Three", "Four", "Five", "Six", "Seven", "Eight", "Nine"];
+  const small = (count) => numbers[count].toLowerCase();
+
+  // The first shape for each number of bars: the turns at the corners, in degrees.
+  const first = {
+    5: [96, 38, 84, 40, 102],
+    6: [92, 30, 62, 88, 26, 62],
+    7: [84, 28, 40, 90, 34, 24, 60],
+    8: [80, 26, 30, 46, 84, 22, 30, 42],
+    9: [74, 24, 22, 38, 82, 26, 20, 30, 44],
+  };
+
+  let n = 7;
+  let turns = 3; // of the folded ring
+  let where = 0; // 0 folded, 1 open, 2 held out of shape
+  let shape = []; // the directions of the bars when the ring is held out of shape
+  let flat = null; // the directions of the bars while the ring has to stay in the plane
+  let cuts = []; // the rigid diagonals in the order they were made, each given by its two corners
+  let parts = null; // the rigid pieces and the regions between them
+  let ties = []; // what keeps the pieces rigid
+  let chosen = null; // the first corner of the next rigid diagonal
+  let refused = null; // the last diagonal that cannot be rigid, and why
+  let news = null; // what the last change of the rigid diagonals did: title, text, hint, and the new diagonal
+  let hand = null; // what the pointer holds
+  let pick = null; // the corner, the crease point, the cable or the rigid diagonal that is pointed at
+  let motion = 0;
+  let finish = null; // ends a change of the rigid diagonals at once
+  let paper = null; // the sheet inside the ring: its creases, and how the two rings lay when they were made
+  let fading = null; // the creases before the last change, while they fade out
+
+  // The folded and the open ring, their corners, the size of the picture, and the push in the plane.
+  // While the folded ring changes into another one, `folded` is between the two, and `aside` tells how far its corners are out in
+  // two more dimensions.
+  let [star, regular, folded, open, scale, deepest, push] = [];
+  let aside = null;
+  function measure(from, part) {
+    [folded, open, aside] = [cornersOf(star), cornersOf(regular), null];
+    if (from) {
+      const hidden = Math.sqrt(part * (1 - part));
+      aside = folded.map((p, a) => minus(p, from[a]).map((x) => hidden * x));
+      folded = folded.map((p, a) => mix(from[a], p, part));
+    }
+    deepest = Math.max(...folded.map((p, a) => apart(p, open[a]))) / 2 + (aside ? Math.max(...aside.map((p) => Math.hypot(...p))) : 0);
+  }
+  function setRing(bars, times, list) {
+    if (bars !== n || !regular) regular = starOf(bars, 1);
+    [n, turns, cuts] = [bars, times, list];
+    parts = layoutOf(cuts, n, turns);
+    ties = tiesOf(parts.hulls, n);
+    star = foldedWith(parts, n, turns);
+    measure();
+    newCreases();
+    scale = 142 / Math.hypot(...open[0]);
+    push = (0.0009 * n ** 3) / turns ** 2 / pushOf(1)((2 * Math.PI * turns) / n)[2]; // the star is back in under a second
+  }
+  function newCreases() {
+    paper = { ...sheetOf(open, folded), lay: [regular[0], star[0]] };
+    layers.points.replaceChildren(...upTo(paper.points.length - n).map((i) => {
+      const dot = draw("circle", { class: "crease-point", tabindex: 0, role: "button" });
+      dot.addEventListener("keydown", (event) => { if (event.key === "Enter" || event.key === " ") { event.preventDefault(); movePoint(n + i); } });
+      dot.addEventListener("focus", () => { if (!stage.classList.contains("keys")) return; forget(); pick = { point: n + i }; render(); });
+      return dot;
+    }));
+  }
+  const turned = (bars, angle) => bars.map((x) => x + angle);
+  const angleOf = ([x, y]) => Math.atan2(y, x);
+  const lessTurns = (angle) => angle - 2 * Math.PI * Math.round(angle / (2 * Math.PI));
+
+  // How the two planes lie to each other is free. If no hand pulls, the last rigid diagonal keeps its direction on the way.
+  function align() {
+    if (!cuts.length || (where > 0.002 && where < 1)) return;
+    const [a, b] = cuts.at(-1);
+    const by = lessTurns(angleOf(minus(folded[b], folded[a])) - angleOf(minus(open[b], open[a])));
+    if (where < 1) [regular, shape] = [turned(regular, by), turned(shape, by)];
+    else star = turned(star, -by);
+    measure();
+  }
+
+  // The corner follows the hand. The open ring turns until its corner lies on the line from the folded corner through the hand.
+  // The answer is how far the ring is open.
+  function pullOpen(corner, aim) {
+    const [from, radius] = [folded[corner], Math.hypot(...open[corner])];
+    const way = minus(aim, from);
+    const size = Math.hypot(...way);
+    if (size < 1e-6) return 0;
+    const along = dot(from, way) / size;
+    const far = Math.max(0, hand.side * Math.sqrt(Math.max(0, radius ** 2 - dot(from, from) + along ** 2)) - along);
+    const by = lessTurns(angleOf(from.map((x, e) => x + (far * way[e]) / size)) - angleOf(open[corner]));
+    [regular, shape] = [turned(regular, by), turned(shape, by)];
+    measure();
+    return size / Math.max(far, hand.short);
+  }
+
+  const spot = ([x, y]) => [220 + scale * x, 220 - scale * y];
+  const barsNow = () => (where > 1 ? between(regular, shape, where - 1, ties) : regular);
+  const cornersNow = () => {
+    if (!flat && where < 1) return opened(folded, open, where, aside).map(([x, y, u, v, s = 0, t = 0]) => [x, y, u + s, v + t]);
+    return cornersOf(flat ?? barsNow()).map((p) => [...p, 0, 0]);
+  };
+
+  // The points of the paper, first the corners. Each of the two rings may have been turned since the creases were made.
+  function paperNow({ points, lay } = paper) {
+    const [flat, fold] = [regular[0], star[0]].map((x, i) => {
+      const [c, s] = [Math.cos(x - lay[i]), Math.sin(x - lay[i])];
+      return points.map((p) => [c * p[2 * i] - s * p[2 * i + 1], s * p[2 * i] + c * p[2 * i + 1]]);
+    });
+    return opened(fold, flat, Math.min(1, where)).map((p) => p.slice(0, 2));
+  }
+  const isOpen = () => !flat && !aside && Math.abs(where - 1) < 0.001;
+  // The paper is not drawn in the plane, where it could not move, while the folded ring changes, and when the open ring is bent.
+  const paperShown = () => (flat || (aside && where < 1) ? 0 : within((1.05 - where) / 0.05, 0, 1));
+
+  // ---- the ring ----
+  const stage = byId("ring");
+  const layers = Object.fromEntries(["behind", "paper", "pieces", "tree", "bars", "marks", "hits", "points"].map((name) => [name, draw("g", { class: name })]));
+  stage.append(...Object.values(layers));
+  const pairOf = (c) => `${c.a} ${c.b}`;
+
+  const isRigid = (...some) => parts.hulls.some((hull) => some.every((a) => hull.includes(a)));
+
+  // The sheet of paper. Folding turns its dark facets over. While it is open, the points where creases meet can be moved.
+  function drawPaper() {
+    const shown = paperShown();
+    layers.paper.style.opacity = shown;
+    layers.points.style.visibility = isOpen() ? "" : "hidden";
+    if (!shown) return;
+    const place = ([x, y]) => ({ cx: x.toFixed(2), cy: y.toFixed(2) });
+    const sheet = (some, opacity) => {
+      const at = paperNow(some).map(spot);
+      return draw("g", { opacity }, ...some.facets.map(({ part, over }) => draw("path", { class: over ? "facet over" : "facet", d: trace(part.map((a) => at[a])) })), ...at.slice(n).map((p) => draw("circle", { ...place(p), r: 2.5 })));
+    };
+    layers.paper.replaceChildren(...(fading ? [sheet(fading.paper, 1 - fading.part), sheet(paper, fading.part)] : [sheet(paper, 1)]));
+    if (!isOpen()) return;
+    const at = paperNow().map(spot);
+    [...layers.points.children].forEach((dot, i) => {
+      const other = otherPlace(paper, n + i);
+      const picked = pick?.point === n + i;
+      for (const [key, value] of Object.entries({ ...place(at[n + i]), r: picked ? 7 : 5 })) dot.setAttribute(key, value);
+      dot.classList.toggle("picked", picked);
+      dot.setAttribute("aria-label", `Crease point ${i + 1}. ${other ? "Enter tries its other position." : "No move is offered here."}`);
+      if (picked && other) layers.paper.append(draw("circle", { ...place(spot(paperNow({ ...paper, ...other })[n + i])), r: 7, class: "elsewhere" }));
+    });
+  }
+
+  // The rigid pieces. Their sides that are neither bars nor cuts are thin.
+  function drawPieces(corners) {
+    const at = (a) => spot(corners[a]);
+    const sides = parts.hulls.flatMap((hull) => hull.map((a, l) => [a, hull[(l + 1) % hull.length]])).filter(([a, b]) => b !== (a + 1) % n && !cuts.some((cut) => same(cut, [a, b])));
+    layers.pieces.replaceChildren(
+      ...parts.hulls.filter((hull) => hull.length > 2).map((hull) => draw("path", { class: "piece", d: trace(hull.map(at)), opacity: 1 - paperShown() })),
+      ...sides.map(([a, b]) => line(at(a), at(b), { class: "side-of-piece" })),
+    );
+  }
+
+  // Bars, rigid diagonals and hinges from back to front. Size shows the third coordinate, color the fourth.
+  function drawBars(corners) {
+    const sticks = [...cuts, ...upTo(n).map((a) => [a, (a + 1) % n])];
+    const thick = (s) => (s < cuts.length ? 5 : 7);
+    const near = (p) => 1 + (0.5 * p[2]) / deepest;
+    const tint = (p) => {
+      const part = Math.round(100 * Math.min(1, Math.abs(p[3]) / deepest) ** 0.6);
+      return part ? `color-mix(in oklab, var(--${p[3] > 0 ? "over" : "under"}) ${part}%, var(--ink))` : "var(--ink)";
+    };
+    const on = (s, part) => mix(...sticks[s].map((a) => corners[a]), part);
+    const size = (s) => scale * apart(on(s, 0).slice(0, 2), on(s, 1).slice(0, 2)); // on the screen
+    const cut = (s, from, to, pieces) => upTo(pieces).map((i) => {
+      const [start, middle, end] = [i, i + 0.5, i + 1].map((j) => on(s, from + ((to - from) * j) / pieces));
+      return { depth: middle[2], nodes: [line(spot(start), spot(end), { class: s < cuts.length ? "bar cut" : "bar", "stroke-width": (thick(s) * near(middle)).toFixed(2), style: `stroke: ${tint(middle)}` })] };
+    });
+    const level = corners.every((p) => Math.abs(p[2]) + Math.abs(p[3]) < 1e-3);
+    const pieces = upTo(sticks.length).flatMap((s) => cut(s, 0, 1, level ? 1 : 12));
+
+    // Where one bar passes in front of another, it gets an edge in the color of the sheet.
+    if (!level) for (const [a, b] of subsets(upTo(sticks.length), 2)) {
+      if (sticks[a].some((end) => sticks[b].includes(end))) continue;
+      const [u, v, w] = [minus(on(a, 1), on(a, 0)), minus(on(b, 1), on(b, 0)), minus(on(b, 0), on(a, 0))];
+      const turn = u[0] * v[1] - u[1] * v[0];
+      const places = [w[0] * v[1] - w[1] * v[0], w[0] * u[1] - w[1] * u[0]].map((x) => x / turn);
+      if (!places.every((x) => x > 0 && x < 1)) continue;
+      const ahead = on(a, places[0])[2] - on(b, places[1])[2];
+      const [front, back] = ahead > 0 ? [a, b] : [b, a];
+      const place = places[ahead > 0 ? 0 : 1];
+      const half = Math.min(0.16, (8 * size(back)) / (Math.abs(turn) * scale ** 2));
+      const hinge = Math.min(0.45, 10 / size(front));
+      const [from, to] = [place - half, place + half].map((x) => within(x, hinge, 1 - hinge));
+      if (to <= from) continue;
+      const wide = thick(front) * near(on(front, place)) + 6 * Math.min(1, 6 * Math.abs(ahead));
+      const edge = line(spot(on(front, from)), spot(on(front, to)), { class: "gap", "stroke-width": wide.toFixed(2) });
+      pieces.push({ depth: on(front, place)[2], nodes: [edge, ...cut(front, from, to, 4).flatMap((part) => part.nodes)] });
+    }
+
+    const knobs = corners.map((p, a) => {
+      const beside = sticks.filter((ends) => ends.includes(a)).map(([b, c]) => (b === a ? c : b));
+      const [x, y] = spot(p);
+      const kind = isRigid(mod(a - 1, n), a, (a + 1) % n) ? "knob stiff" : "knob";
+      return { depth: p[2] + 0.3 * Math.max(0, ...beside.map((b) => corners[b][2] - p[2])), nodes: [draw("circle", { class: kind, cx: x.toFixed(2), cy: y.toFixed(2), r: (7.5 * near(p)).toFixed(2), style: `--of: ${tint(p)}` })] };
+    });
+    layers.bars.replaceChildren(...[...pieces, ...knobs].sort((p, q) => p.depth - q.depth).flatMap((part) => part.nodes));
+  }
+
+  // The first corner of the next rigid diagonal, the corners that can be its other end, a diagonal that cannot be rigid, and the
+  // rigid one that is pointed at or new, with the numbers of the bars at its ends. In the open ring the tree has these numbers.
+  function drawMarks(corners) {
+    const ring = (a, kind, r) => { const [x, y] = spot(corners[a]); return draw("circle", { class: kind, cx: x.toFixed(2), cy: y.toFixed(2), r }); };
+    const tried = refused?.cut ?? (chosen !== null && pick?.partner !== undefined ? [chosen, pick.partner] : null);
+    const ends = endsOf(chosen);
+    const picked = pick?.pair?.split(" ").map(Number) ?? news?.[3];
+    const lit = picked && isRigid(...picked) ? picked : [];
+    const tag = (a, b, bar) => words(spot(mix(corners[a], corners[b], 0.45)), bar + 1, { class: "bar-name" });
+    layers.marks.replaceChildren(
+      ...(lit.length ? [line(...lit.map((a) => spot(corners[a])), { class: "shown" })] : []),
+      ...(where > 1 ? [] : lit.flatMap((a) => [tag(a, mod(a - 1, n), mod(a - 1, n)), tag(a, (a + 1) % n, a)])),
+      ...(tried ? [line(...tried.map((a) => spot(corners[a])), { class: refused || !ends.includes(tried[1]) ? "tried refused" : "tried" })] : []),
+      ...ends.map((a) => ring(a, "end", 14)),
+      ...(chosen === null ? [] : [-1, 1].map((s) => line(spot(corners[chosen]), spot(mix(corners[chosen], corners[mod(chosen + s, n)], 0.35)), { class: "chosen-bar" }))),
+      ...(chosen === null ? [] : [ring(chosen, "chosen", 11)]),
+    );
+  }
+
+  // The air, the cables and the tree. They appear when the open ring is bent.
+  function drawTree(corners) {
+    const shown = flat ? 0 : within((where - 1) / 0.07, 0, 1);
+    layers.tree.setAttribute("opacity", shown);
+    if (!shown) { layers.tree.replaceChildren(); return; }
+    const { cables, begins, joints } = wallsOf(corners, parts);
+    const picked = [...cables, ...joints].find((c) => pairOf(c) === pick?.pair);
+    const marked = picked ? [picked.a, picked.b] : pick?.corner !== undefined ? [pick.corner] : [];
+    const cells = marked.length ? [...parts.regions, ...parts.hulls].filter((part) => part.length > 2 && marked.every((a) => part.includes(a))) : [];
+    const dim = (c) => (picked && picked !== c ? " away" : "");
+    const pulls = cables.filter((c) => c.pull > 1e-4);
+    const faint = (c) => Math.min(1, c.pull / 0.04).toFixed(2);
+    layers.tree.replaceChildren(
+      draw("path", { class: "air", d: trace(corners.map(spot)) }),
+      ...cells.flatMap((part) => marked.map((a) => draw("path", { class: "cell", d: trace(cellOf(part.map((c) => corners[c]), part.indexOf(a)).map(spot)) }))),
+      ...pulls.map((c) => line(spot(corners[c.a]), spot(corners[c.b]), { class: `cable${dim(c)}`, "stroke-width": (1.5 + 11 * c.pull).toFixed(2), "stroke-opacity": faint(c) })),
+      ...begins.flatMap((from, a) => {
+        const [p, q] = [corners[a], corners[(a + 1) % n]];
+        const out = [q[1] - p[1], p[0] - q[0]];
+        const middle = mix(p, q, 0.5);
+        const far = (more) => middle.map((x, e) => x + (Math.max(0, dot(minus(from, middle), out)) + more / scale) * out[e]);
+        return [line(spot(from), spot(far(24)), { class: "leaf" }), words(spot(far(37)), a + 1, { class: "leaf-name" })];
+      }),
+      ...joints.filter((c) => Math.abs(c.pull) > 1e-4).map((c) => line(spot(c.from), spot(c.to), { class: `joint${dim(c)}` })),
+      ...pulls.map((c) => line(spot(c.from), spot(c.to), { class: `wall${dim(c)}` })),
+    );
+  }
+
+  function drawBehind() {
+    const held = hand?.way === "open" ? [line(spot(folded[hand.corner]), spot(open[hand.corner]), { class: "ghost" })] : [];
+    layers.behind.replaceChildren(draw("path", { class: "ghost", d: trace(open.map(spot)) }), ...held);
+    layers.behind.setAttribute("opacity", within(2 - where, 0, 1) * (cuts.length ? within(where / 0.1, 0, 1) : 1));
+  }
+
+  // ---- the distances ----
+  const chart = byId("chart");
+  const now = draw("line", { class: "now" });
+  const across = (u) => 22 + (u / 2) * (chart.clientWidth - 32);
+  function drawChart() {
+    const [width, base, top] = [chart.clientWidth, chart.clientHeight - 26, Math.floor(n / 2)];
+    const at = (u, d) => [across(u), base - (d / top) * (base - 12)];
+    const curve = (kind, points) => draw("path", { class: kind, d: trace(points, "") });
+    const shapes = upTo(17).map((i) => cornersOf(between(regular, shape, i / 16, ties)));
+    const ways = upTo(33).map((i) => opened(folded, open, i / 32, aside));
+    const tied = wallsOf(shapes.at(-1), parts).cables.filter((c) => c.pull > 0.01).map(pairOf);
+    const pairs = subsets(upTo(n), 2).filter(([a, b]) => b - a > 1 && b - a < n - 1);
+    const [fixed, free] = [pairs.filter(([a, b]) => isRigid(a, b)), pairs.filter(([a, b]) => !isRigid(a, b))];
+    const later = free.map(([a, b]) => curve(tied.includes(`${a} ${b}`) ? "tied" : "loose", shapes.map((corners, i) => at(1 + i / 16, apart(corners[a], corners[b])))));
+    chart.replaceChildren(
+      ...upTo(top + 1).flatMap((d) => [line(at(0, d), at(2, d), { class: "grid" }), words([8, at(0, d)[1]], d)]),
+      line(at(1, 0), at(1, top), { class: "divide" }),
+      ...free.filter(([a, b]) => cuts.length || (a === 0 && b <= top)).map(([a, b]) => curve("loose", ways.map((corners, i) => at(i / 32, apart(corners[a], corners[b]))))),
+      ...later.sort((p, q) => (p.getAttribute("class") > q.getAttribute("class") ? 1 : -1)),
+      ...[0, ...fixed.map(([a, b]) => b - a)].map((j) => { const d = j ? reach(n, j) : 1; return line(at(0, d), at(2, d), { class: "rigid" }); }),
+      words([across(0), base + 15], "folded", { style: "text-anchor: start" }), words([across(1), base + 15], "open"), words([across(2), base + 15], "held", { style: "text-anchor: end" }),
+      now,
+    );
+  }
+
+  // ---- the words ----
+  const said = {};
+  function put(id, html) {
+    if (said[id] !== html) byId(id).innerHTML = said[id] = html;
+  }
+
+  const nameOf = ([a, b]) => barsAt([a, b], n).map((x) => x + 1).join(" ");
+  const room = () => n - 2 - turns - cuts.length;
+  const reasons = {
+    bar: ["Already rigid", "A bar joins these two corners.", "A bar joins these two corners."],
+    fixed: ["Already rigid", "The rigid diagonals you have fix this distance too.", "This distance is fixed already."],
+    crosses: ["Not this one", "This diagonal crosses a rigid one. If both keep their lengths, all four corners are locked together, and that takes away more than one freedom.", "It crosses a rigid diagonal."],
+    locks: ["Not this one", "This would leave a part with only four corners, and the drawing does not use such parts.", "It would leave a part with four corners."],
+    divides: ["Not this one", "The drawing reserves two turns for each folding part, so it cannot split this one.", "There are too few turns for two parts."],
+    full: ["Not this one", "This drawing has reached its limit for rigid diagonals.", "There is no room for more."],
+  };
+
+  function say() {
+    let [title, text, hint] = ["", "", where < 0.998 ? "Pull any corner, or tap two to make their diagonal rigid." : "Pull any corner, tap two of them, or pick a cable."];
+    const form = n % turns ? "star" : { 3: "triangle", 4: "square" }[n / turns];
+    if (flat) {
+      [title, text] = ["Stuck in the plane", `Here the number of turns changes only when a corner folds shut. But the two neighbors of every corner push each other apart. In our tests the ${form} sprang back every time.`];
+      hint = hand ? "Now let go." : "Pull a corner and let go.";
+    } else if (refused) {
+      [title, text, hint] = reasons[refused.why];
+    } else if (news) {
+      [title, text, hint] = news;
+    } else if (where < 0.002) {
+      [title, text] = ["Folded flat", `${numbers[n]} bars lie in a ${form}, and the ring turns ${small(turns)} times. The light facets of the paper keep their side up. The dark ones are turned over.`];
+      if (cuts.length) text = `What is rigid has the same shape here as in the open ring. The rest is folded, and the ring still turns ${small(turns)} times.`;
+    } else if (where < 0.998) {
+      [title, text] = ["Through the fourth dimension", "The bars and all facets stay rigid, and nothing comes closer. Size shows the third dimension, color the fourth. Where two bars seem to pass through each other, their colors differ."];
+      if (cuts.length) text = "What is rigid only moves along, and no crease crosses it. All other distances grow, until the rest is open as well.";
+      hint = `All creases open together, by the same angle: ${Math.round((Math.acos(1 - 2 * where) * 180) / Math.PI)}\u00b0.`;
+    } else {
+      const { cables, joints } = wallsOf(cornersNow(), parts);
+      const pulls = cables.filter((c) => c.pull > 0.005);
+      const picked = pulls.find((c) => pairOf(c) === pick?.pair);
+      const joint = joints.find((c) => pairOf(c) === pick?.pair);
+      if (pulls.length) {
+        [title, text] = [`${numbers[pulls.length]} cable${pulls.length > 1 ? "s hold" : " holds"} it`, "The air pushes outward. Each <b class=\"of-cable\">cable</b> pulls as hard as the <b class=\"of-wall\">wall</b> between its two corners is long. The walls separate the points nearest to each corner. The finite ones form a tree."];
+        if (cuts.length) text = "Every part between rigid pieces has <b class=\"of-cable\">cables</b> and <b class=\"of-wall\">walls</b> of its own. The dashed walls cross rigid diagonals. These can push as well as pull, so they need no cable.";
+      } else {
+        [title, text] = ["Open and flat", "Around every point where creases meet, the light angles make 180\u00b0, and so do the dark ones. That is why the paper can be folded flat."];
+        if (cuts.length) text = `No crease crosses ${cuts.length > 1 ? "the rigid diagonals" : "the rigid diagonal"}. Around every point where creases meet, the light angles make 180\u00b0, and so do the dark ones.`;
+        hint = "Pull any corner, tap two of them, or tap a crease point.";
+      }
+      if (picked) hint = `Pull ${picked.pull.toFixed(2)}, the length of the wall. Divided by the cable\u2019s length ${picked.long.toFixed(2)}: ${(picked.pull / picked.long).toFixed(2)} in tree space.`;
+      else if (joint) hint = Math.abs(joint.pull) < 0.005 ? "This rigid diagonal has nothing to do." : `This rigid diagonal ${joint.pull > 0 ? "pulls" : "pushes"} with ${Math.abs(joint.pull).toFixed(2)}.`;
+      else if (pick?.point) hint = otherPlace(paper, pick.point) ? "Four creases meet here. Tap to try the other position." : "No move is offered here.";
+      else if (pick?.corner !== undefined && !hand && !isOpen()) hint = "The tinted part is nearer to this corner than to any other.";
+    }
+    if (chosen !== null) {
+      hint = endsOf(chosen).length ? "Now tap one of the marked corners." : "There is no new diagonal to add from this corner.";
+      if (nextOnSpot() !== undefined) hint = "Tap a marked corner, or this spot again for the other corner here.";
+    }
+    put("title", title);
+    put("text", text);
+    put("hint", hint);
+    put("room", cuts.length ? `The numbers are the bars at ${cuts.length > 1 ? "their" : "its"} ends. ${room() ? `Room for ${small(room())} more.` : "No room for more."}` : `Tap two corners to make the diagonal between them rigid. This ring has room for ${small(room())}.`);
+    byId("rigid").style.visibility = flat ? "hidden" : "";
+    slider.setAttribute("aria-valuetext", title);
+  }
+
+  // One button for every rigid diagonal, named by the bars at its two ends. It sets the diagonal free.
+  function listCuts() {
+    byId("cuts").replaceChildren(...cuts.map((cut) => {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.append(nameOf(cut), Object.assign(document.createElement("span"), { textContent: "\u00d7", ariaHidden: "true" }));
+      button.setAttribute("aria-label", `Set the diagonal ${nameOf(cut)} free`);
+      const show = (pair) => () => { if (!motion && !hand) { pick = pair && { pair }; render(); } };
+      button.addEventListener("pointerenter", show(cut.join(" ")));
+      button.addEventListener("pointerleave", show(null));
+      button.addEventListener("click", () => { setFree(cut); (byId("cuts").firstElementChild ?? layers.hits.children[cut[0]]).focus({ preventScroll: true }); });
+      return button;
+    }));
+  }
+
+  // ---- putting it together ----
+  const slider = byId("where");
+  function render() {
+    const corners = cornersNow();
+    stage.style.cursor = flat ? "default" : pick?.point ? "pointer" : "";
+    drawBehind();
+    drawPieces(corners);
+    drawPaper();
+    drawTree(corners.map((p) => p.slice(0, 2)));
+    drawBars(corners);
+    drawMarks(corners);
+    [...layers.hits.children].forEach((hit, a) => {
+      const [x, y] = spot(corners[a]);
+      hit.setAttribute("cx", x.toFixed(2));
+      hit.setAttribute("cy", y.toFixed(2));
+      hit.setAttribute("aria-pressed", a === chosen);
+    });
+    for (const [key, value] of [["x1", across(where)], ["x2", across(where)], ["y1", 2], ["y2", chart.clientHeight - 26]]) now.setAttribute(key, value);
+    slider.value = where;
+    say();
+  }
+
+  function fit() {
+    const unit = stage.getScreenCTM()?.a;
+    if (unit) stage.style.setProperty("--u", String(1 / unit));
+    drawChart();
+    render();
+  }
+
+  function rebuild(bars, times, directions, list = []) {
+    halt();
+    setRing(bars, times, list);
+    shape = directions;
+    forget();
+    layers.hits.replaceChildren(...upTo(n).map((a) => {
+      const hit = draw("circle", { class: "hit", tabindex: 0, role: "button", "aria-label": `Corner ${a + 1}. The arrow keys pull it, Enter chooses it for a rigid diagonal.` });
+      hit.addEventListener("keydown", (event) => nudge(event, a));
+      return hit;
+    }));
+    byId("bars").textContent = `${n} bars`;
+    byId("turns").textContent = `${turns} turns`;
+    byId("fewer").disabled = n === 5;
+    byId("more").disabled = n === 9;
+    byId("looser").disabled = turns === 2;
+    byId("tighter").disabled = turns === mostTurns(n);
+    listCuts();
+    fit();
+  }
+
+  const mostTurns = (bars) => Math.ceil(bars / 2) - 1;
+  const firstShape = (bars) => {
+    let angle = 0;
+    return facing(closed(first[bars].map((turn) => (angle += (turn * Math.PI) / 180))));
+  };
+
+  // The same ring, turned so that its corners are as close as possible to those of another one, or of the regular polygon.
+  function facing(bars, goal = starOf(bars.length, 1)) {
+    const next = turned(bars, turnTo(cornersOf(bars), cornersOf(goal)));
+    return turned(next, -2 * Math.PI * Math.round(sum(minus(next, goal)) / bars.length / (2 * Math.PI)));
+  }
+
+  // Out of a few random shapes, the one whose shortest wall is longest.
+  function randomShape() {
+    let best = null;
+    for (let i = 0; i < (cuts.length ? 6 : 80); i++) {
+      const raw = upTo(n).map(() => 0.35 - Math.log(1 - Math.random()));
+      let angle = 0;
+      const free = facing(closed(raw.map((x) => (angle += (x * 2 * Math.PI) / sum(raw)))));
+      const bars = cuts.length ? closest(free, parts) : free;
+      const bends = bars.map((x, a) => (a ? x - bars[a - 1] : x - bars[n - 1] + 2 * Math.PI));
+      const corners = cornersOf(bars);
+      if (Math.min(...bends) < 0.2 || Math.max(...bends) > 2.2 || corners.some((p) => scale * Math.hypot(...p) > 190)) continue;
+      const shortest = Math.min(...wallsOf(corners, parts).cables.map((c) => c.pull));
+      if (!best || shortest > best.shortest) best = { bars, shortest };
+    }
+    return best?.bars ?? closest(firstShape(n), parts);
+  }
+
+  // ---- motion ----
+  function halt() {
+    cancelAnimationFrame(motion);
+    motion = 0;
+    finish?.();
+  }
+  function forget() {
+    [pick, chosen, refused, news] = [null, null, null, null];
+  }
+
+  // Calls `step` with the time since the last picture, in units of 1/60 second, until it returns false.
+  function animate(step, after) {
+    halt();
+    let last = performance.now();
+    const tick = (moment) => {
+      const beat = within((moment - last) / 16.7, 0.2, 3);
+      last = moment;
+      motion = step(beat) ? requestAnimationFrame(tick) : 0;
+      if (!motion) after?.();
+    };
+    motion = requestAnimationFrame(tick);
+  }
+
+  function travel(goal, pace = 1, after) {
+    halt();
+    leavePlane();
+    forget();
+    align();
+    if (calm.matches || where === goal) { where = goal; render(); after?.(); return; }
+    const rate = pace * Math.max(1, Math.abs(goal - where));
+    animate((beat) => {
+      const speed = ((0.1 + 0.5 * Math.abs(Math.sin(Math.PI * where))) * rate * beat) / 60;
+      where = goal > where ? Math.min(goal, where + speed) : Math.max(goal, where - speed);
+      render();
+      return where !== goal;
+    }, after);
+  }
+
+  function newShape() {
+    halt();
+    leavePlane();
+    forget();
+    const next = turned(randomShape(), regular[0] - starOf(n, 1)[0]);
+    if (where <= 1 || calm.matches) { shape = next; drawChart(); travel(2); return; }
+    const from = barsNow();
+    let part = 0;
+    where = 2;
+    animate((beat) => {
+      part = Math.min(1, part + beat / 60);
+      shape = between(from, next, part * part * (3 - 2 * part), ties);
+      drawChart();
+      render();
+      return part < 1;
+    });
+  }
+
+  function enterPlane() {
+    const stay = () => { forget(); flat = star; byId("plane").setAttribute("aria-pressed", "true"); render(); };
+    const fold = () => travel(0, 1.4, stay);
+    if (cuts.length) change([], fold); else fold();
+  }
+
+  function leavePlane() {
+    if (!flat) return;
+    flat = null;
+    where = 0;
+    byId("plane").setAttribute("aria-pressed", "false");
+  }
+
+  // The ring follows the hand at a limited speed, so it never jumps. In the plane the push of the corners goes on until the
+  // star is back. An open ring stays where the hand leaves it: from then on the cables hold it.
+  function follow() {
+    if (motion) return;
+    animate((beat) => {
+      if (!flat && !hand) return false;
+      const old = flat ?? shape;
+      const before = cornersOf(old);
+      let next = flat ? sprung(flat, turns, push * beat, hand?.corner, hand?.aim) : pulled(shape, hand.was, hand.corner, hand.aim, parts, 3);
+      if (flat && !hand) next = next.map((x) => x + 0.08 * beat * turnTo(cornersOf(next), folded));
+      const change = Math.max(...cornersOf(next).map((p, a) => apart(p, before[a])));
+      if (change > 0.1 * beat) next = between(old, next, (0.1 * beat) / change, flat ? [] : ties);
+      if (flat) flat = next;
+      else { shape = next; drawChart(); }
+      render();
+      return change > 1e-4 || Boolean(flat && hand);
+    });
+  }
+
+  // ---- rigid diagonals ----
+  const cutOf = (a, b) => [Math.min(a, b), Math.max(a, b)];
+  function whyNot([a, b]) {
+    if (b - a < 2 || b - a === n - 1) return "bar";
+    return layoutOf([...cuts, [a, b]], n, turns).fails;
+  }
+  const endsOf = (corner) => (corner === null ? [] : upTo(n).filter((b) => b !== corner && !whyNot(cutOf(corner, b))));
+
+  // The ring takes its new shape step by step. The folded ring goes through two more dimensions, so all bars stay rigid.
+  function change(list, after) {
+    halt();
+    const next = layoutOf(list, n, turns);
+    const [from, was, sheet] = [folded, shape, paper];
+    const bent = list.length > cuts.length ? facing(closest(shape, next), shape) : shape;
+    star = facing(foldedWith(next, n, turns), star);
+    ties = tiesOf((list.length > cuts.length ? parts : next).hulls, n);
+    [cuts, parts] = [list, next];
+    listCuts();
+    measure();
+    newCreases();
+    const end = () => {
+      [finish, fading, shape, ties] = [null, null, bent, tiesOf(next.hulls, n)];
+      measure();
+      drawChart();
+    };
+    if (calm.matches) { end(); render(); after?.(); return; }
+    const go = (part) => {
+      shape = between(was, bent, part, ties);
+      fading = { paper: sheet, part };
+      measure(from, part);
+      drawChart();
+    };
+    let part = 0;
+    go(0);
+    animate((beat) => {
+      part = Math.min(1, part + beat / 45);
+      if (part === 1) end(); else go(part * part * (3 - 2 * part));
+      render();
+      return part < 1;
+    }, after);
+    finish = end;
+  }
+
+  function makeRigid(cut) {
+    const [pieces, regions] = [parts.hulls.filter((hull) => hull.length > 2).length, parts.regions.length];
+    change([...cuts, cut]);
+    const kind = parts.regions.length > regions ? "The diagonal divides the ring. Each part folds and opens by itself now."
+      : parts.hulls.filter((hull) => hull.length > 2).length > pieces ? "The diagonal cuts off a corner. The triangle is one rigid piece now, and the rest still opens."
+      : "One more corner belongs to the rigid piece. The rest still opens.";
+    const ways = n - 3 - cuts.length;
+    news = ["Rigid now", `${kind} Once open, the ring can still bend in ${ways > 1 ? `${small(ways)} independent ways` : "one way"}.`,
+      where < 0.998 ? "Pull a corner to see what still opens." : "Fold the ring to see what still moves.", cut];
+  }
+
+  // Without this one, some of the later ones may no longer be possible.
+  function setFree(cut) {
+    const rest = cuts.filter((c) => !same(c, cut));
+    const list = possible(rest, n, turns);
+    halt();
+    forget();
+    change(list);
+    if (list.length < rest.length) news = ["Free again", "The diagonals that were only possible with it are free as well.", "Diagonals that needed it are free as well."];
+    render();
+  }
+  const possible = (list, bars, times) => list.reduce((kept, cut) => (layoutOf([...kept, cut], bars, times).fails ? kept : [...kept, cut]), []);
+
+  // Corners can lie on each other. All that are on the spot of this one:
+  function spotOf(corner) {
+    const corners = cornersNow().map((p) => p.slice(0, 2));
+    return upTo(n).filter((a) => pixels(apart(corners[a], corners[corner])) < 14);
+  }
+  const nextOnSpot = () => { const here = spotOf(chosen); return here[here.indexOf(chosen) + 1]; };
+
+  // The other end that is meant by this spot: a possible one, if there is one.
+  function partnerOn(here) {
+    const ends = endsOf(chosen);
+    return here.find((b) => ends.includes(b)) ?? here.find((b) => cuts.some((c) => same(c, cutOf(chosen, b)))) ?? here[0];
+  }
+  function tapSpot(here) {
+    if (chosen === null) tap(here[0]);
+    else if (here.includes(chosen)) { // the same spot again: the next corner there, or none
+      const next = nextOnSpot();
+      forget();
+      if (next === undefined) render(); else tap(next);
+    } else tap(partnerOn(here));
+  }
+
+  // The first tap chooses a corner, the second one makes the diagonal rigid, or sets it free again.
+  function tap(corner) {
+    const first = chosen;
+    forget();
+    if (first === null) [chosen, pick] = [corner, { corner }];
+    else if (first !== corner) {
+      const cut = cutOf(first, corner);
+      if (cuts.some((c) => same(c, cut))) { setFree(cut); return; }
+      const why = whyNot(cut);
+      if (why) refused = { cut, why }; else makeRigid(cut);
+    }
+    render();
+  }
+
+  // The point goes to its other place. The creases change there, so this is not a motion of the paper.
+  function movePoint(point) {
+    halt();
+    forget();
+    pick = { point };
+    const next = otherPlace(paper, point);
+    if (next) {
+      fading = { paper, part: 0 };
+      paper = { ...paper, ...next };
+      if (calm.matches) fading = null;
+      else {
+        animate((beat) => { fading.part = Math.min(1, fading.part + beat / 15); render(); return fading.part < 1; }, () => { finish?.(); render(); });
+        finish = () => { [fading, finish] = [null, null]; };
+      }
+    }
+    render();
+  }
+
+  // ---- the pointer and the keys ----
+  function pointOf(event) {
+    const p = new DOMPoint(event.clientX, event.clientY).matrixTransform(stage.getScreenCTM().inverse());
+    return [(p.x - 220) / scale, (220 - p.y) / scale];
+  }
+  document.addEventListener("keydown", () => stage.classList.add("keys"));
+  document.addEventListener("pointerdown", () => stage.classList.remove("keys"), true);
+  const inReach = ([x, y]) => { const far = Math.hypot(x, y) * scale; return far > 200 ? [(x * 200) / far, (y * 200) / far] : [x, y]; };
+  const pixels = (d) => d * scale * stage.getScreenCTM().a;
+
+  function nearestCorner(p, reach) {
+    const far = cornersNow().map((q) => pixels(apart(p, q.slice(0, 2))));
+    const a = far.indexOf(Math.min(...far));
+    return far[a] <= reach ? a : undefined;
+  }
+
+  // The crease point that is meant, if it is nearer than every corner.
+  function nearestPoint(p, reach) {
+    if (!isOpen() || chosen !== null) return undefined;
+    const far = paperNow().map((q) => pixels(apart(p, q)));
+    const a = far.indexOf(Math.min(...far));
+    return a >= n && far[a] <= reach ? a : undefined;
+  }
+
+  function pickAt(p) {
+    if (flat) return null;
+    if (chosen !== null) {
+      const near = nearestCorner(p, 30);
+      const here = near === undefined ? [chosen] : spotOf(near);
+      return here.includes(chosen) ? null : { partner: partnerOn(here) };
+    }
+    if (where < 1) return null;
+    const point = nearestPoint(p, 18);
+    if (point !== undefined) return { point };
+    const corners = cornersNow().map((q) => q.slice(0, 2));
+    const corner = nearestCorner(p, 16);
+    if (corner !== undefined) return { corner };
+    if (isOpen()) return null;
+    const toLine = (q, r) => { const u = minus(r, q); return apart(p, mix(q, r, within(dot(minus(p, q), u) / (dot(u, u) || 1), 0, 1))); };
+    const { cables, joints } = wallsOf(corners, parts);
+    const lines = [...cables.filter((c) => c.pull > 0.005), ...joints];
+    const far = lines.map((c) => pixels(Math.min(toLine(corners[c.a], corners[c.b]), toLine(c.from, c.to))));
+    const i = far.indexOf(Math.min(...far));
+    return far[i] <= 16 ? { pair: pairOf(lines[i]) } : null;
+  }
+
+  stage.addEventListener("pointerdown", (event) => {
+    if (hand || event.button) return;
+    const p = pointOf(event);
+    const point = nearestPoint(p, event.pointerType === "mouse" ? 18 : 26);
+    const corner = point === undefined ? nearestCorner(p, 30) : undefined;
+    const start = { id: event.pointerId, x: event.clientX, y: event.clientY, moved: false, paused: motion !== 0 && !finish };
+    halt();
+    if (corner === undefined) hand = { ...start, point, way: "slide", from: where };
+    else {
+      const from = cornersNow()[corner].slice(0, 2);
+      const short = 0.35 * Math.hypot(...open[corner]); // how far a corner has to be pulled at least until the ring is open
+      const [way, long] = [minus(open[corner], folded[corner]), apart(open[corner], folded[corner])];
+      hand = { ...start, corner, offset: minus(p, from), aim: from, way: flat ? "plane" : where < 1 ? "open" : "shape" };
+      hand.short = where < 0.002 ? short : Math.min(short, long);
+      hand.side = where < 0.002 || dot(folded[corner], way) + long * long >= 0 ? 1 : -1; // a folded corner can lie outside the circle
+      layers.hits.children[corner].focus({ preventScroll: true });
+    }
+    stage.setPointerCapture(event.pointerId);
+    event.preventDefault();
+    render();
+  });
+
+  // Under a hand the open ring is easy to hit.
+  const settle = (x) => (Math.abs(x - 1) < 0.02 ? 1 : x);
+
+  // From now on the hand bends the open ring.
+  function hold() {
+    shape = barsNow();
+    where = 2;
+    hand = { ...hand, way: "bend", was: cornersOf(shape) };
+    pick = { corner: hand.corner };
+  }
+
+  stage.addEventListener("pointermove", (event) => {
+    if (!hand) {
+      if (motion || event.pointerType !== "mouse") return;
+      const next = pickAt(pointOf(event));
+      if (JSON.stringify(next) !== JSON.stringify(pick)) { pick = next; render(); }
+      return;
+    }
+    if (event.pointerId !== hand.id) return;
+    const [right, down] = [event.clientX - hand.x, event.clientY - hand.y];
+    if (!hand.moved) {
+      if (Math.hypot(right, down) < (event.pointerType === "touch" ? 9 : 5)) return;
+      hand.moved = true;
+      forget();
+      if (hand.way === "slide" && (flat || Math.abs(right) < Math.abs(down))) hand.way = "none"; // the page scrolls
+    }
+    if (hand.way === "none") return;
+    if (hand.way === "shape") hold();
+    if (hand.way === "slide") {
+      align();
+      where = settle(within(hand.from + (2.4 * right) / stage.clientWidth, 0, 2));
+      render();
+      return;
+    }
+    hand.aim = inReach(minus(pointOf(event), hand.offset));
+    if (hand.way === "open") {
+      const part = pullOpen(hand.corner, hand.aim);
+      where = within(part, 0, 1);
+      if (part > 1.03) hold();
+      else { render(); return; }
+    }
+    follow();
+  });
+
+  function release(event) {
+    if (!hand || event.pointerId !== hand.id) return;
+    const { moved: dragged, paused, corner, point } = hand;
+    hand = null;
+    halt();
+    if (dragged) pick = null;
+    else if (event.type === "pointerup" && !flat && !paused) { // a tap chooses a corner, moves a crease point, opens or folds the paper, or picks something
+      if (corner !== undefined) { tapSpot(spotOf(corner)); return; }
+      if (point !== undefined) { movePoint(point); return; }
+      const waiting = chosen !== null;
+      forget();
+      if (where <= 1 && !waiting) { travel(where < 1 ? 1 : 0); return; }
+      pick = pickAt(pointOf(event));
+    }
+    if (flat) follow();
+    render();
+  }
+  stage.addEventListener("pointerup", release);
+  stage.addEventListener("pointercancel", release);
+  stage.addEventListener("touchstart", (event) => { if (hand?.corner !== undefined) event.preventDefault(); }, { passive: false }); // a corner is dragged, the page is not
+  stage.addEventListener("pointerleave", (event) => { if (event.pointerType === "mouse" && !hand && pick) { pick = null; render(); } });
+
+  function nudge(event, corner) {
+    if (hand) return;
+    if (!flat && (event.key === "Enter" || event.key === " ")) { event.preventDefault(); halt(); tap(corner); return; }
+    if (event.key === "Escape") { forget(); render(); return; }
+    const way = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, 1], ArrowDown: [0, -1] }[event.key];
+    if (!way) return;
+    event.preventDefault();
+    halt();
+    forget();
+    if (flat) {
+      hand = { corner, aim: cornersOf(flat)[corner].map((x, e) => x + 0.6 * way[e]), way: "plane" };
+      follow();
+      setTimeout(() => { if (hand && !hand.id) { hand = null; halt(); follow(); } }, 350);
+    } else if (where < 1) {
+      align();
+      where = within(where + 0.05 * (way[0] + way[1]), 0, 1);
+      render();
+    } else {
+      hand = { corner };
+      hold();
+      shape = pulled(shape, hand.was, corner, inReach(hand.was[corner].map((x, e) => x + 0.08 * way[e])), parts);
+      hand = null;
+      drawChart();
+      render();
+    }
+  }
+
+  function scrub(event) {
+    const box = chart.getBoundingClientRect();
+    halt();
+    leavePlane();
+    forget();
+    align();
+    where = settle(within(((event.clientX - box.left - 22) / (box.width - 32)) * 2, 0, 2));
+    render();
+  }
+  let scrubbing = null;
+  chart.addEventListener("pointerdown", (event) => {
+    if (event.button) return;
+    scrubbing = { x: event.clientX, y: event.clientY, on: event.pointerType === "mouse" };
+    chart.setPointerCapture(event.pointerId);
+    event.preventDefault();
+    if (scrubbing.on) scrub(event);
+  });
+  chart.addEventListener("pointermove", (event) => {
+    if (!scrubbing) return;
+    const [right, down] = [event.clientX - scrubbing.x, event.clientY - scrubbing.y].map(Math.abs);
+    scrubbing.on ||= right > 5 && right > down;
+    if (scrubbing.on) scrub(event);
+  });
+  chart.addEventListener("pointerup", (event) => { if (scrubbing) scrub(event); scrubbing = null; });
+  chart.addEventListener("pointercancel", () => { scrubbing = null; });
+
+  // ---- start ----
+  function start() {
+    slider.addEventListener("input", () => {
+      halt();
+      leavePlane();
+      forget();
+      align();
+      const next = Number(slider.value);
+      where = Math.abs(next - where) < 0.003 ? next : settle(next); // the arrow keys go in single steps
+      render();
+    });
+    byId("fold").addEventListener("click", () => travel(0));
+    byId("open").addEventListener("click", () => travel(1));
+    byId("bend").addEventListener("click", newShape);
+    byId("plane").addEventListener("click", () => { if (flat) { leavePlane(); render(); } else enterPlane(); });
+    const other = (bars, times) => {
+      const wasFlat = Boolean(flat);
+      flat = null;
+      halt();
+      if (bars === n) rebuild(bars, times, shape, possible(cuts, bars, times)); else rebuild(bars, times, firstShape(bars));
+      if (wasFlat) { where = 0; enterPlane(); }
+    };
+    byId("fewer").addEventListener("click", () => other(n - 1, Math.min(turns, mostTurns(n - 1))));
+    byId("more").addEventListener("click", () => other(n + 1, turns));
+    byId("looser").addEventListener("click", () => { where = 0; other(n, turns - 1); });
+    byId("tighter").addEventListener("click", () => { where = 0; other(n, turns + 1); });
+    where = 0;
+    rebuild(7, 3, firstShape(7));
+    new ResizeObserver(fit).observe(stage.parentElement);
+  }
+
+  start();
+}
+</script>
+</body>
+</html>

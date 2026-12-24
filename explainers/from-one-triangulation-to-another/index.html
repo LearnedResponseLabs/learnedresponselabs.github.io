@@ -1,0 +1,975 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>From one triangulation to another · Learned Response Labs</title>
+<meta name="description" content="A polygon of rigid bars swings from one triangulation to another, along a shortest path in the space of trees.">
+<link rel="canonical" href="https://learnedresponselabs.github.io/explainers/from-one-triangulation-to-another/index.html">
+<meta property="og:site_name" content="Learned Response Labs">
+<meta property="og:type" content="website">
+<meta property="og:title" content="From one triangulation to another">
+<meta property="og:description" content="A polygon of rigid bars swings from one triangulation to another, along a shortest path in the space of trees.">
+<meta property="og:url" content="https://learnedresponselabs.github.io/explainers/from-one-triangulation-to-another/index.html">
+<meta property="og:image" content="https://learnedresponselabs.github.io/assets/v2/share/explainer-from-one-triangulation-to-another.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="A pentagon of bars with two diagonals that pull, and the tree that shows how hard they pull">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../../assets/v2/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="../../assets/v2/site.css">
+<style>
+/* The folding pictures on this site: the page around a drawing, in the site's own type and colors. SPDX-License-Identifier: Apache-2.0 */
+:root { --sheet: var(--surface); --soft: var(--muted); --line: var(--rule); }
+main.work { display: block; padding-top: 24px; font-size: 17px; line-height: 1.5; }
+main.work * { min-width: 0; }
+.work > h1 { font-size: clamp(2.1rem, 4.2vw, 3rem); line-height: 1.08; letter-spacing: -0.015em; }
+.work > .lead { max-width: 44em; margin-top: 8px; font: 400 clamp(1.1rem, 1.6vw, 1.25rem)/1.4 var(--font-display); }
+.work h2 { margin: 0; } .work h3 { font: 600 17px/1.3 var(--font-body); margin: 0; }
+.work :focus-visible { outline: 3px solid var(--tree); outline-offset: 2px; }
+.work button { -webkit-tap-highlight-color: transparent; }
+.work .slow-turn { display: grid; place-items: center; min-width: 44px; padding: 0; }
+.work .notes h2 { font-size: 1.3rem; margin-bottom: 6px; } .work .notes p { font-size: 1rem; line-height: 1.55; } .work .notes p + p { margin-top: .55rem; } .work .notes a { color: var(--accent); }
+.work .fine { margin-top: 22px; font-size: .92rem; color: var(--muted); }
+.work > .next-pic { max-width: 32rem; margin-top: 26px; }
+.work > footer { margin-top: 44px; }
+.board { scroll-margin-top: 74px; }
+:root {
+  --rigid: light-dark(#0b7285, #5cc6d6);
+  --rigid-fill: light-dark(#0b728526, #5cc6d62e);
+  --tree: var(--rigid);
+  --on-rigid: light-dark(#ffffff, #0d1318);
+  --end: light-dark(#b4500b, #ffab6b);
+}
+main.work { /* the styles of this page stay inside its content */
+button { font: inherit; color: inherit; cursor: pointer; }
+.tools { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0 14px; align-items: center; }
+.tools button, .stepper { min-height: 44px; border: 1px solid var(--line); border-radius: 8px; background: var(--sheet); font-size: 16px; }
+.tools > button { padding: 0 14px; }
+.tools > button[aria-pressed="true"] { border-color: var(--rigid); box-shadow: inset 0 0 0 1px var(--rigid); }
+.stepper { display: flex; align-items: center; margin-left: auto; }
+.stepper button { width: 44px; border: 0; background: none; font-size: 22px; line-height: 1; }
+.stepper button:disabled { opacity: 0.35; cursor: default; }
+.stepper output { min-width: 4.4em; text-align: center; }
+
+.board { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 20px 36px; align-items: start; }
+.figure { background: var(--sheet); border: 1px solid var(--line); border-radius: 12px; padding: 10px 16px 12px; }
+#linkage, #tree { touch-action: pan-y; cursor: ew-resize; }
+#linkage { display: block; width: 100%; height: clamp(260px, calc(100vh - 484px), 460px); }
+#hint { min-height: 26px; text-align: center; font-size: 16px; }
+
+svg text { font-size: calc(var(--u, 1) * 16px); fill: var(--ink); text-anchor: middle; dominant-baseline: central; user-select: none; }
+.halo { paint-order: stroke; stroke: var(--sheet); stroke-width: calc(var(--u, 1) * 5px); stroke-linejoin: round; }
+.start { --own: var(--rigid); }
+.end { --own: var(--end); }
+.both { --own: var(--soft); }
+.ghost { fill: none; stroke: var(--soft); stroke-width: 1.5; stroke-dasharray: 2 5; opacity: 0.8; }
+.bar { stroke: var(--ink); stroke-width: 7; stroke-linecap: round; }
+.knob { fill: var(--sheet); stroke: var(--ink); stroke-width: 3; }
+.side-name { font-weight: 600; }
+.pull { stroke: var(--own); stroke-linecap: round; fill: none; }
+.idle { stroke: var(--own); stroke-width: 1.5; stroke-dasharray: 2 6; stroke-linecap: round; opacity: 0.55; }
+.badge circle { r: calc(var(--u, 1) * 12px); fill: var(--own); stroke: var(--sheet); stroke-width: 2; }
+.badge text { fill: var(--on-rigid); font-weight: 600; font-size: calc(var(--u, 1) * 15px); }
+.letter { fill: var(--own); font-weight: 600; }
+.leaf { stroke: var(--ink); stroke-width: 2.5; stroke-linecap: round; }
+
+.scrub { position: relative; margin-top: 6px; }
+.scrub label { display: block; font-size: 16px; color: var(--soft); }
+#chart { display: block; width: 100%; height: 124px; touch-action: pan-y; cursor: ew-resize; }
+.axis { stroke: var(--line); stroke-width: 1.5; }
+.swap { stroke: var(--soft); stroke-width: 1.5; stroke-dasharray: 2 4; }
+.now { stroke: var(--ink); stroke-width: 2; }
+.scrub input { --track: var(--line); margin-top: -6px; }
+input[type="range"] { --thumb: 26px; appearance: none; width: 100%; height: 44px; margin: 0; background: none; cursor: pointer; }
+input[type="range"]::-webkit-slider-runnable-track { height: 8px; border-radius: 4px; background: var(--track); }
+input[type="range"]::-moz-range-track { height: 8px; border-radius: 4px; background: var(--track); }
+input[type="range"]::-webkit-slider-thumb { appearance: none; width: 26px; height: 26px; margin-top: -9px; border-radius: 50%; border: 3px solid var(--sheet); background: var(--ink); box-shadow: 0 0 0 1px var(--ink); }
+input[type="range"]::-moz-range-thumb { width: 20px; height: 20px; border-radius: 50%; border: 3px solid var(--sheet); background: var(--ink); box-shadow: 0 0 0 1px var(--ink); }
+input[type="range"]:disabled { opacity: 0.4; cursor: default; }
+
+.runs { display: flex; flex-wrap: wrap; gap: 8px; }
+.runs button { min-height: 44px; padding: 0 16px; border: 1px solid var(--line); border-radius: 8px; background: var(--sheet); font-size: 16px; }
+.runs button:first-child { min-width: 6.2em; background: var(--ink); border-color: var(--ink); color: var(--bg); font-weight: 500; }
+.runs button:disabled { opacity: 0.45; cursor: default; }
+.runs button[aria-pressed="true"] { border-color: var(--rigid); box-shadow: inset 0 0 0 1px var(--rigid); }
+
+.side { display: grid; gap: 10px; }
+.verdict h2 { font-size: 26px; }
+.verdict p { color: var(--soft); min-height: 51px; }
+.tree { margin: 0; }
+#tree { display: block; width: 100%; height: clamp(180px, calc(100vh - 598px), 300px); }
+#tree .halo { stroke: var(--bg); }
+figcaption, .caption { font-size: 16px; line-height: 1.4; color: var(--soft); }
+#where { border-top: 1px solid var(--line); padding-top: 12px; }
+.ends { display: grid; grid-template-columns: 1fr 1fr 1.1fr; gap: 14px; align-items: center; }
+.ends h3 { font-size: 16px; font-weight: 600; margin: 0 0 2px; color: var(--own); text-align: center; }
+.ends svg { display: block; width: 100%; height: 132px; }
+.ends .bar { stroke-width: 3; stroke: var(--soft); }
+.flip { cursor: pointer; outline: none; }
+.flip .reach { stroke: transparent; stroke-width: calc(var(--u, 1) * 26px); stroke-linecap: round; }
+.flip:hover .pull { stroke: var(--ink); }
+.flip:focus-visible .reach { stroke: var(--own); opacity: 0.3; }
+.map { display: grid; grid-template-columns: 1.25fr 1fr; gap: 14px; align-items: center; }
+#map { display: block; width: 100%; height: auto; touch-action: pan-y; cursor: pointer; }
+.disc { fill: var(--sheet); stroke: var(--line); stroke-width: 1.5; }
+.ray { stroke: var(--line); stroke-width: 1.5; }
+.mini { fill: none; stroke: var(--soft); stroke-width: 1.5; stroke-linejoin: round; }
+.route { fill: none; stroke: var(--ink); stroke-width: 2.5; stroke-linejoin: round; }
+.route.detour { stroke-width: 1.5; stroke-dasharray: 3 5; stroke: var(--soft); }
+.dot { cursor: grab; touch-action: none; outline: none; }
+.dot .touch { fill: transparent; r: calc(var(--u, 1) * 22px); }
+.dot .spot { fill: var(--own); stroke: var(--sheet); stroke-width: 3; r: calc(var(--u, 1) * 10px); }
+.dot:focus-visible .touch { stroke: var(--own); stroke-width: 2; }
+.here { fill: var(--ink); stroke: var(--sheet); stroke-width: 2; r: calc(var(--u, 1) * 7px); pointer-events: none; }
+
+.notes { display: grid; grid-template-columns: repeat(3, 1fr); gap: 28px 36px; margin-top: 40px; border-top: 1px solid var(--line); padding-top: 24px; }
+
+@media (max-width: 900px) {
+  .board, .notes { grid-template-columns: minmax(0, 1fr); }
+  #linkage { height: clamp(200px, calc(100vh - 190px), min(84vw, 420px)); }
+  .stepper { margin-left: 0; }
+  [data-do] { display: grid; gap: 14px; margin-top: 14px; }
+  .board { display: contents; }
+  .figure { order: 1; }
+  .tools { order: 2; margin: 0; }
+  .side { order: 3; }
+}
+@media (max-width: 480px) {
+  .figure { padding: 6px 8px 10px; }
+  #hint { min-height: 52px; }
+  .ends { grid-template-columns: 1fr 1fr; }
+  .ends .caption, .map .caption { grid-column: 1 / -1; }
+  .map { grid-template-columns: minmax(0, 1fr); }
+}
+}
+</style>
+<link rel="stylesheet" href="../../assets/v2/tour.css"><script>/[?&]tour=/.test(location.search)&&document.documentElement.classList.add("touring")</script><script src="../../assets/v2/tour.js" defer onerror="document.documentElement.classList.remove('touring')"></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site"><div class="wrap bar">
+<a class="brand" href="../../index.html"><svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true"><circle cx="13" cy="13" r="10" fill="none" stroke="currentColor" stroke-opacity=".45" stroke-width="1"/><polygon points="11.3,3.2 22.4,9.6 20.7,19.4 6.6,20.6 3.6,9.6" fill="none" stroke="currentColor" stroke-width="1.3"/><circle cx="11.3" cy="3.2" r="2" fill="var(--dot1)"/><circle cx="22.4" cy="9.6" r="2" fill="var(--dot2)"/><circle cx="20.7" cy="19.4" r="2" fill="var(--dot3)"/><circle cx="6.6" cy="20.6" r="2" fill="var(--dot4)"/><circle cx="3.6" cy="9.6" r="2" fill="var(--dot5)"/></svg> Learned Response Labs</a>
+<nav class="tabs" aria-label="Sections"><a href="../../index.html">Home</a><a href="../../play.html">Play</a><a href="../../series.html">Series</a><a href="../../papers.html">Papers</a><a href="../../software.html">Software</a><a href="../../about.html">About</a></nav>
+</div></header>
+
+<main class="wrap work" id="main">
+<h1>From one triangulation to another</h1>
+<p class="lead">The sides are rigid bars with hinges. Diagonals pull the corners together, each down to its own stop. Read the pulls as the lengths of a tree, and the shortest path between two trees is drawn as a continuous motion. Drag across the polygon to go back and forth.</p>
+<noscript><p class="fine">The polygon needs JavaScript. The text below it does not.</p></noscript>
+
+<div data-do="Turn one triangulation into another">
+<div class="tools" role="group" aria-label="Examples and settings">
+  <button type="button" data-example="pentagon">Pentagon</button>
+  <button type="button" data-example="flips">Flip by flip</button>
+  <button type="button" data-example="together">Several at once</button>
+  <button type="button" data-example="lift">Floor to roof</button>
+  <button type="button" id="lengths">New lengths</button>
+  <div class="stepper">
+    <button type="button" id="fewer" aria-label="Fewer sides">−</button>
+    <output id="count"></output>
+    <button type="button" id="more" aria-label="More sides">+</button>
+  </div>
+</div>
+
+<div class="board">
+  <section class="figure" aria-label="The polygon">
+    <svg id="linkage" viewBox="0 0 560 440" role="img" aria-label="A polygon of bars, pulled together along the diagonals of a triangulation"></svg>
+    <p id="hint"></p>
+    <div class="scrub">
+      <label for="time">How hard each diagonal pulls along the path</label>
+      <svg id="chart" aria-hidden="true"></svg>
+      <input type="range" id="time" min="0" max="1" step="any" value="0">
+    </div>
+    <div class="runs">
+      <button type="button" id="play">Play</button>
+      <button type="button" id="detour" aria-pressed="false">Detour through the star</button>
+    </div>
+  </section>
+
+  <section class="side" aria-label="The path">
+    <div class="verdict" id="verdict"><h2></h2><p></p></div>
+    <figure class="tree">
+      <svg id="tree" role="img" aria-label="The tree"></svg>
+      <figcaption>A branch for each side, an inner edge for each diagonal that pulls. The stronger the pull, the longer the edge.</figcaption>
+    </figure>
+    <div id="where"></div>
+  </section>
+</div>
+</div>
+
+<section class="notes" aria-label="Background">
+  <div>
+    <h2>Why every pull is a tree</h2>
+    <p>Pull at the corners of a strictly convex polygon with any forces whose sum and total torque are zero. The bars take one part. Diagonals that do not cross carry the rest by pulling, and there is only one way to do this (after <a href="https://arxiv.org/abs/math/0206027">Rote, Santos and Streinu</a>). So all pulls together form the space of trees with the branches in this order. The main routes are shortest paths in that space, found with the algorithm of <a href="https://arxiv.org/abs/0907.3942">Owen and Provan</a>.</p>
+  </div>
+  <div>
+    <h2>What a flip is</h2>
+    <p>While the same diagonals pull hard, the polygon stays near their stops. When a pull reaches zero, its diagonal lets go, and the polygon swings until another diagonal meets its stop. If several pulls reach zero together, several diagonals change at once. If all do, the path goes through the star, the tree without inner edges.</p>
+  </div>
+  <div>
+    <h2>How the picture softens a flip</h2>
+    <p>With hard stops the polygon would jump at every flip. So the drawing starts to resist before each stop. It balances the pulls against a penalty built from a sum over all triangulations. The model behind it is for tiny motions, in which the lengths of the diagonals change in proportion. The picture solves the same problem numerically for larger ones.</p>
+  </div>
+</section>
+<a class="next-pic" href="../../papers/cube_projections_growing_dimension.html"><img src="../../assets/v2/thumbs/shadow.webp" width="289" height="320" alt="" loading="lazy"><span><small>Next picture</small>Turn a cube and watch its shadow</span><i aria-hidden="true">→</i></a>
+<footer class="site"><span>Learned Response Labs</span><span>Software Apache-2.0 · papers CC BY 4.0</span><span>Results are proof candidates pending external review unless stated otherwise.</span></footer>
+</main>
+<script>
+{
+  // ---- trees and the linkage ----
+  // Corners are numbered 0 to n - 1, and side i joins the corners i - 1 and i. A diagonal is written "a b" with a < b.
+  // A tree is a Map from the diagonals of a triangulation to positive lengths.
+  const mod = (a, n) => ((a % n) + n) % n;
+  const nameOf = (a, b) => (a < b ? `${a} ${b}` : `${b} ${a}`);
+  const endsOf = (name) => name.split(" ").map(Number);
+  const upTo = (n) => [...Array(n).keys()];
+
+  function diagonalsOf(n) {
+    return upTo(n).flatMap((a) => upTo(n).filter((b) => b - a > 1 && b - a < n - 1).map((b) => nameOf(a, b)));
+  }
+
+  function crossing(p, q) {
+    const [a, b] = endsOf(p);
+    const [c, d] = endsOf(q);
+    return (a < c && c < b && b < d) || (c < a && a < d && d < b);
+  }
+
+  function triangulationsOf(n) {
+    const own = (a, b) => (b - a > 1 ? [nameOf(a, b)] : []);
+    const between = (a, b) => // all ways to cut the polygon a, a + 1, ..., b
+      b - a < 2 ? [[]] : upTo(b).filter((c) => c > a).flatMap((c) =>
+        between(a, c).flatMap((left) => between(c, b).map((right) => [...left, ...right, ...own(a, c), ...own(c, b)])));
+    return between(0, n - 1);
+  }
+
+  // The diagonal that replaces this one in a flip.
+  function flipOf(names, name, n) {
+    const joined = (a, b) => [1, n - 1].includes(mod(a - b, n)) || names.includes(nameOf(a, b));
+    const [a, b] = endsOf(name);
+    return nameOf(...upTo(n).filter((c) => c !== a && c !== b && joined(a, c) && joined(b, c)));
+  }
+
+  const normOf = (tree, names) => Math.hypot(...names.map((d) => tree.get(d)));
+
+  // The path that takes away and brings in diagonals in the given steps. Every length changes linearly in time.
+  function pathOf(from, to, steps, common) {
+    const list = steps.map(([out, into]) => {
+      const [a, b] = [normOf(from, out), normOf(to, into)];
+      return { out, into, time: a / (a + b), size: a + b };
+    });
+    list.sort((p, q) => p.time - q.time);
+    const at = (t) => {
+      const now = new Map();
+      const add = (d, x) => x > 0 && now.set(d, (now.get(d) ?? 0) + x);
+      for (const d of common) add(d, (1 - t) * from.get(d) + t * to.get(d));
+      for (const { out, into, time } of list) {
+        for (const d of out) add(d, from.get(d) * (1 - t / time));
+        for (const d of into) add(d, (to.get(d) * (t - time)) / (1 - time));
+      }
+      return now;
+    };
+    const length = Math.hypot(...list.map((s) => s.size), ...common.map((d) => from.get(d) - to.get(d)));
+    return { from, to, steps: list, common, at, length };
+  }
+
+  const throughStar = (from, to) => pathOf(from, to, [[[...from.keys()], [...to.keys()]]], []);
+
+  // The shortest path (Owen and Provan). A step is split as long as some diagonals can be exchanged earlier than others.
+  function geodesic(from, to) {
+    const common = [...from.keys()].filter((d) => to.has(d));
+    const sides = (d) => common.map((c) => {
+      const [a, b] = endsOf(c);
+      return endsOf(d).every((x) => a <= x && x <= b) ? 1 : 0;
+    }).join("");
+    const pieces = new Map();
+    for (const [i, tree] of [from, to].entries()) {
+      for (const d of tree.keys()) {
+        if (common.includes(d)) continue;
+        if (!pieces.has(sides(d))) pieces.set(sides(d), [[], []]);
+        pieces.get(sides(d))[i].push(d);
+      }
+    }
+    const split = ([out, into]) => {
+      const share = (tree, part, all) => (normOf(tree, part) / normOf(tree, all)) ** 2;
+      let [least, best] = [1 - 1e-9, null];
+      for (let mask = 1; mask < 2 ** out.length - 1; mask++) {
+        const [stay, go] = [1, 0].map((bit) => out.filter((_, i) => ((mask >> i) & 1) === bit));
+        const late = into.filter((d) => stay.some((e) => crossing(d, e)));
+        const weight = share(from, go, out) + share(to, late, into);
+        if (weight < least) [least, best] = [weight, [[go, into.filter((d) => !late.includes(d))], [stay, late]]];
+      }
+      return best ? best.flatMap((pair) => split(pair)) : [[out, into]];
+    };
+    return pathOf(from, to, [...pieces.values()].flatMap((pair) => split(pair)), common);
+  }
+
+  // Lift the corners of the polygon to the heights. The creases of the lower side of the hull are a triangulation, and
+  // the jump of the slope at a crease is its length.
+  function floorOf(points, heights) {
+    const n = points.length;
+    const plane = (corners) => solve(corners.map((c) => [points[c][0], points[c][1], 1]), corners.map((c) => heights[c]));
+    const under = (a, b, c) => {
+      const p = plane([a, b, c]);
+      return upTo(n).every((x) => [a, b, c].includes(x) || heights[x] > p[0] * points[x][0] + p[1] * points[x][1] + p[2]);
+    };
+    const tree = new Map();
+    for (const name of diagonalsOf(n)) {
+      const [a, b] = endsOf(name);
+      const tips = upTo(n).filter((c) => c !== a && c !== b && under(a, b, c));
+      if (tips.length < 2) continue;
+      const [p, q] = tips.map((c) => plane([a, b, c]));
+      tree.set(name, Math.hypot(p[0] - q[0], p[1] - q[1]));
+    }
+    return tree;
+  }
+
+  function solve(matrix, right) {
+    const m = matrix.map((row, i) => [...row, right[i]]);
+    const size = m.length;
+    for (let c = 0; c < size; c++) {
+      let p = c;
+      for (let r = c + 1; r < size; r++) if (Math.abs(m[r][c]) > Math.abs(m[p][c])) p = r;
+      [m[c], m[p]] = [m[p], m[c]];
+      for (let r = 0; r < size; r++) {
+        if (r === c || m[r][c] === 0) continue;
+        const f = m[r][c] / m[c][c];
+        for (let q = c; q <= size; q++) m[r][q] -= f * m[c][q];
+      }
+    }
+    return m.map((row, i) => row[size] / row[i]);
+  }
+
+  const dot = (u, v) => u.reduce((sum, x, i) => sum + x * v[i], 0);
+  const restAngle = (a, n) => (2 * Math.PI * (a + 0.5)) / n;
+  const restPoints = (n) => upTo(n).map((a) => [Math.sin(restAngle(a, n)), -Math.cos(restAngle(a, n))]);
+
+  // A regular polygon of rigid sides. Each diagonal pulls its corners together and has a stop, a shortest length.
+  // `give` says how far the stops are from the regular polygon, and `soft` how early a stop is felt. The position is the
+  // minimum of (work of the pulls) + soft * log(sum over all triangulations of the product of 1 / room), where the room
+  // of a diagonal is how far its squared length is above the stop, as a part of its squared length in the regular polygon.
+  function linkageOf(n, give, soft) {
+    const names = diagonalsOf(n);
+    const rest = restPoints(n);
+    const side = 2 * Math.sin(Math.PI / n);
+    const square = names.map((d) => { const [a, b] = endsOf(d); return (2 * Math.sin((Math.PI * (b - a)) / n)) ** 2; });
+    const stop = square.map((s) => 1 - give * (s - side ** 2));
+    const cells = triangulationsOf(n).map((t) => t.map((d) => names.indexOf(d)));
+    const spans = names.map((d) => { const [a, b] = endsOf(d); return upTo(n).filter((i) => i > a && i <= b); });
+
+    const roomAt = (angles) => spans.map((span, k) => {
+      const [x, y] = [Math.cos, Math.sin].map((f) => span.reduce((sum, i) => sum + f(angles[i]), 0));
+      return (side ** 2 * (x * x + y * y)) / square[k] - stop[k];
+    });
+
+    // The outline turns to the same side at every corner. (The linkage could also fold to a star, which is not meant here.)
+    const convex = (angles) => angles.every((x, i) => { const turn = (i + 1 < n ? angles[i + 1] : angles[0] + 2 * Math.PI) - x; return turn > 0.01 && turn < 3.1; });
+
+    // Value and, if asked for, gradient and second derivatives in the directions of the sides.
+    function energy(angles, work, deep) {
+      const room = roomAt(angles);
+      if (!convex(angles) || room.some((x) => !(x > 0))) return { value: Infinity };
+      const shares = names.map(() => 0);
+      const pairs = deep ? names.map(() => names.map(() => 0)) : null;
+      let total = 0;
+      for (const cell of cells) {
+        const weight = cell.reduce((w, k) => w / room[k], 1);
+        total += weight;
+        for (const k of cell) {
+          shares[k] += weight;
+          if (deep) for (const l of cell) pairs[k][l] += weight;
+        }
+      }
+      const value = dot(work, room) + soft * Math.log(total);
+      if (!deep) return { value };
+      const slope = names.map((_, k) => work[k] - (soft * shares[k]) / (total * room[k]));
+      const rows = names.map((_, k) => {
+        const [x, y] = [Math.cos, Math.sin].map((f) => spans[k].reduce((sum, i) => sum + f(angles[i]), 0));
+        const row = Array(n).fill(0);
+        for (const i of spans[k]) row[i] = ((2 * side ** 2) / square[k]) * (y * Math.cos(angles[i]) - x * Math.sin(angles[i]));
+        return row;
+      });
+      const gradient = upTo(n).map((i) => rows.reduce((sum, row, k) => sum + slope[k] * row[i], 0));
+      const second = upTo(n).map(() => Array(n).fill(0));
+      for (const k of names.keys()) {
+        for (const l of names.keys()) {
+          const c = (soft * ((pairs[k][l] * (k === l ? 2 : 1)) / total - (shares[k] * shares[l]) / total ** 2)) / (room[k] * room[l]);
+          for (const i of spans[k]) for (const j of spans[l]) second[i][j] += c * rows[k][i] * rows[l][j];
+        }
+        for (const i of spans[k]) {
+          for (const j of spans[k]) {
+            if (i === j) continue;
+            const c = (slope[k] * 2 * side ** 2 * Math.cos(angles[i] - angles[j])) / square[k];
+            second[i][j] += c;
+            second[i][i] -= c;
+          }
+        }
+      }
+      return { value, gradient, second, room, shares: shares.map((x) => x / total) };
+    }
+
+    // Close the chain of sides again with the smallest change of their directions.
+    function closed(angles) {
+      let now = angles;
+      for (let round = 0; round < 20; round++) {
+        const rows = [now.map((x) => -Math.sin(x)), now.map((x) => Math.cos(x))];
+        const miss = [Math.cos, Math.sin].map((f) => now.reduce((sum, x) => sum + f(x), 0));
+        if (Math.hypot(...miss) < 1e-13) return now;
+        const w = solve(rows.map((r) => rows.map((q) => dot(r, q))), miss);
+        now = now.map((x, i) => x - w[0] * rows[0][i] - w[1] * rows[1][i]);
+      }
+      return now;
+    }
+
+    // An orthonormal basis of the motions that keep the chain closed and do not turn it as a whole.
+    function motionsAt(angles) {
+      const fixed = [];
+      const free = [];
+      const given = [angles.map((x) => -Math.sin(x)), angles.map((x) => Math.cos(x)), angles.map(() => 1)];
+      for (const [i, vector] of [...given, ...upTo(n).map((j) => upTo(n).map((l) => (l === j ? 1 : 0)))].entries()) {
+        let v = vector;
+        for (let round = 0; round < 2; round++) for (const u of [...fixed, ...free]) { const c = dot(u, v); v = v.map((x, l) => x - c * u[l]); }
+        const size = Math.hypot(...v);
+        if (size > 1e-3 && free.length < n - 3) (i < 3 ? fixed : free).push(v.map((x) => x / size));
+      }
+      return free;
+    }
+
+    const regular = upTo(n).map((i) => (2 * Math.PI * i) / n);
+
+    // The position under the pulls of a tree, by Newton's method from the given directions of the sides.
+    function settle(tree, start = regular) {
+      const work = names.map((d, k) => (tree.get(d) ?? 0) * Math.sqrt(square[k]));
+      let angles = start;
+      let here = energy(angles, work, true);
+      if (here.value === Infinity) [angles, here] = [regular, energy(regular, work, true)];
+      let rounds = 0;
+      for (; rounds < 200; rounds++) {
+        const free = motionsAt(angles);
+        const down = free.map((v) => -dot(v, here.gradient));
+        if (Math.hypot(...down) < 1e-10) break;
+        const rows = [angles.map((x) => -Math.sin(x)), angles.map((x) => Math.cos(x))];
+        const force = solve(rows.map((r) => rows.map((q) => dot(r, q))), rows.map((r) => dot(r, here.gradient)));
+        const second = here.second.map((row, i) => row.map((x, j) => x + (i === j ? force[0] * Math.cos(angles[i]) + force[1] * Math.sin(angles[i]) : 0)));
+        const small = free.map((u) => { const image = second.map((row) => dot(row, u)); return free.map((v) => dot(v, image)); });
+        let step = null;
+        for (let extra = 0; !step; extra = extra ? 4 * extra : 1e-3) step = solveUpright(small.map((row, i) => row.map((x, j) => x + (i === j ? extra : 0))), down);
+        let [part, next] = [Math.min(1, 0.4 / Math.hypot(...step)), null];
+        for (; part > 1e-12; part /= 2) {
+          const tried = closed(angles.map((x, i) => x + part * free.reduce((sum, v, j) => sum + step[j] * v[i], 0)));
+          const value = energy(tried, work, false).value;
+          if (value <= here.value - 1e-4 * part * dot(step, down) || (part === 1 && Math.hypot(...step) < 1e-7 && value < Infinity)) { next = tried; break; }
+        }
+        if (!next) break;
+        angles = next;
+        here = energy(angles, work, true);
+        if (Math.hypot(...step) * part < 1e-11) break;
+      }
+      return { angles, points: placed(angles), room: here.room, shares: here.shares, rounds };
+    }
+
+    // Cholesky. Returns null if the matrix is not positive definite.
+    function solveUpright(matrix, right) {
+      const size = right.length;
+      const low = matrix.map(() => Array(size).fill(0));
+      for (let i = 0; i < size; i++) {
+        for (let j = 0; j <= i; j++) {
+          const x = matrix[i][j] - dot(low[i].slice(0, j), low[j].slice(0, j));
+          if (i === j) { if (!(x > 1e-12)) return null; low[i][i] = Math.sqrt(x); } else low[i][j] = x / low[j][j];
+        }
+      }
+      const half = [];
+      for (let i = 0; i < size; i++) half.push((right[i] - dot(low[i].slice(0, i), half)) / low[i][i]);
+      const x = Array(size).fill(0);
+      for (let i = size - 1; i >= 0; i--) x[i] = (half[i] - upTo(size).filter((j) => j > i).reduce((sum, j) => sum + low[j][i] * x[j], 0)) / low[i][i];
+      return x;
+    }
+
+    // The corners, moved and turned so that they are as close as possible to the regular polygon.
+    function placed(angles) {
+      const points = [[0, 0]]; // corner 0, then along the sides 1, 2, ...
+      for (let i = 1; i < n; i++) points.push([points[i - 1][0] + side * Math.cos(angles[i]), points[i - 1][1] + side * Math.sin(angles[i])]);
+      const middle = [0, 1].map((e) => points.reduce((sum, p) => sum + p[e], 0) / n);
+      const own = points.map((p) => [p[0] - middle[0], p[1] - middle[1]]);
+      const turn = Math.atan2(own.reduce((sum, p, a) => sum + p[0] * rest[a][1] - p[1] * rest[a][0], 0), own.reduce((sum, p, a) => sum + dot(p, rest[a]), 0));
+      const [c, s] = [Math.cos(turn), Math.sin(turn)];
+      return own.map(([x, y]) => [c * x - s * y, s * x + c * y]);
+    }
+
+    return { n, names, rest, side, square, stop, settle, energy, regular };
+  }
+  // ---- end of trees and the linkage ----
+  // ---- the page ----
+  const byId = (id) => document.getElementById(id);
+  const svgSpace = "http://www.w3.org/2000/svg";
+  function fill(node, attributes, children) {
+    for (const [key, value] of Object.entries(attributes)) node.setAttribute(key, value);
+    node.append(...children);
+    return node;
+  }
+  const draw = (tag, attributes = {}, ...children) => fill(document.createElementNS(svgSpace, tag), attributes, children);
+  const make = (tag, attributes = {}, ...children) => fill(document.createElement(tag), attributes, children);
+  const line = (p, q, attributes) => draw("line", { x1: p[0].toFixed(2), y1: p[1].toFixed(2), x2: q[0].toFixed(2), y2: q[1].toFixed(2), ...attributes });
+  const words = (p, text, attributes = {}) => draw("text", { x: p[0].toFixed(2), y: p[1].toFixed(2), ...attributes }, text);
+  const trace = (points, close = "Z") => `M${points.map((p) => p.map((v) => v.toFixed(2)).join(" ")).join("L")}${close}`;
+  const middle = (p, q) => [(p[0] + q[0]) / 2, (p[1] + q[1]) / 2];
+
+  const calm = window.matchMedia("(prefers-reduced-motion: reduce)");
+  const counts = ["No", "One", "Two", "Three", "Four", "Five"];
+  const listed = (items) => (items.length < 2 ? items.join("") : `${items.slice(0, -1).join(", ")} and ${items.at(-1)}`);
+  const random = (low, high) => low + (high - low) * Math.random();
+  const gives = { 5: 0.2, 6: 0.15, 7: 0.11, 8: 0.085 };
+  const made = {};
+  const linkageFor = (n) => (made[n] ??= linkageOf(n, gives[n], 0.03));
+
+  const examples = {
+    pentagon: { n: 5, from: { "0 2": 0.6, "2 4": 1.6 }, to: { "1 4": 1.4, "1 3": 1 } },
+    flips: { n: 6, from: { "2 4": 1.4, "1 4": 0.4, "0 4": 0.7 }, to: { "3 5": 0.5, "0 2": 1.1, "2 5": 0.7 } },
+    together: { n: 8, from: { "2 4": 0.8, "2 5": 0.6, "1 5": 0.4, "1 6": 1.1, "1 7": 1.6 }, to: { "1 3": 0.9, "4 6": 1.4, "0 3": 0.8, "3 6": 1.3, "0 6": 0.5 } },
+    lift: { n: 6, heights: [0.9, -0.6, 0.5, -0.8, 0.3, -0.1] },
+  };
+
+  let state = null; // n, the trees `from` and `to`, t = position on the path, detour, lift = floor and roof of one lift
+  let shortest = null;
+  let path = null; // the path that is shown: the shortest one or the detour
+  let groups = []; // its steps, with simultaneous ones joined
+  let letters = new Map();
+  let angles = null; // of the last picture; the next search for a position starts there
+  let glide = null; // a short motion after a change
+  let motion = 0;
+  let playing = false;
+  let frame = null; // scale and place of the tree
+
+  const shown = () => (glide ? glide.path.at(glide.u) : path.at(state.t));
+  const kindOf = (d) => (state.from.has(d) === state.to.has(d) ? "both" : state.from.has(d) ? "start" : "end");
+
+  // ---- trees to start with ----
+  function floorAndRoof(n, heights) {
+    const [from, to] = [heights, heights.map((h) => -h)].map((h) => floorOf(restPoints(n), h));
+    const most = Math.max(...from.values(), ...to.values());
+    const scaled = (tree) => new Map([...tree].map(([d, x]) => [d, (1.7 * x) / most]));
+    return { n, from: scaled(from), to: scaled(to), lift: true };
+  }
+
+  function randomLift(n) {
+    for (;;) {
+      const next = floorAndRoof(n, upTo(n).map(() => random(-1, 1)));
+      const all = [...next.from.values(), ...next.to.values()];
+      if (all.length === 2 * (n - 3) && Math.min(...all) > 0.15) return next;
+    }
+  }
+
+  const randomLengths = (names) => new Map(names.map((d) => [d, random(0.35, 1.65)]));
+
+  function randomPair(n) {
+    const all = triangulationsOf(n);
+    for (;;) {
+      const [a, b] = [0, 1].map(() => all[Math.floor(Math.random() * all.length)]);
+      if (a.every((d) => !b.includes(d))) return { n, from: randomLengths(a), to: randomLengths(b), lift: false };
+    }
+  }
+
+  function loaded(name) {
+    const { n, heights, from, to } = examples[name];
+    return heights ? floorAndRoof(n, heights) : { n, from: new Map(Object.entries(from)), to: new Map(Object.entries(to)), lift: false };
+  }
+
+  // ---- the polygon ----
+  const linkage = byId("linkage");
+  const place = ([x, y]) => [280 + 162 * x, 220 + 162 * y];
+  function drawPolygon(tree, points) {
+    const { rest } = linkageFor(state.n);
+    const at = points.map(place);
+    const known = [...new Set([...state.from.keys(), ...state.to.keys(), ...tree.keys()])];
+    const pulls = known.filter((d) => tree.has(d));
+    const along = (d) => endsOf(d).map((a) => at[a]);
+    const sideName = (i) => {
+      const [p, q] = [at[mod(i - 1, state.n)], at[i]];
+      const [x, y] = [q[0] - p[0], q[1] - p[1]];
+      const size = Math.hypot(x, y);
+      const m = middle(p, q);
+      return words([m[0] + (19 * y) / size, m[1] - (19 * x) / size], i + 1, { class: "side-name" });
+    };
+    linkage.replaceChildren(
+      draw("path", { class: "ghost", d: trace(rest.map(place)) }),
+      ...known.filter((d) => !tree.has(d)).map((d) => line(...along(d), { class: `idle ${kindOf(d)}` })),
+      ...pulls.map((d) => line(...along(d), { class: `pull ${kindOf(d)}`, "stroke-width": (1.5 + 6 * tree.get(d)).toFixed(2) })),
+      ...at.map((q, i) => line(at[mod(i - 1, state.n)], q, { class: "bar" })),
+      ...at.map((q) => draw("circle", { class: "knob", cx: q[0].toFixed(2), cy: q[1].toFixed(2), r: 7 })),
+      ...upTo(state.n).map(sideName),
+      ...pulls.filter((d) => letters.has(d)).map((d) => {
+        const m = middle(...along(d));
+        return draw("g", { class: `badge ${kindOf(d)}`, opacity: Math.min(1, 4 * tree.get(d)).toFixed(2) }, draw("circle", { cx: m[0].toFixed(2), cy: m[1].toFixed(2) }), words(m, letters.get(d)));
+      }),
+    );
+  }
+
+  // ---- the tree ----
+  // Every inner edge is drawn at a right angle to its diagonal in the regular polygon, every branch at a right angle to its side.
+  const direction = (angle) => [Math.sin(angle), -Math.cos(angle)];
+  const lean = (d) => { const [a, b] = endsOf(d); return direction((restAngle(a, state.n) + restAngle(b, state.n)) / 2); };
+  function skeleton(tree) {
+    const total = (names) => names.reduce((sum, d) => { const u = lean(d); return [sum[0] + tree.get(d) * u[0], sum[1] + tree.get(d) * u[1]]; }, [0, 0]);
+    const all = [...tree.keys()];
+    const leaves = upTo(state.n).map((i) => total(all.filter((d) => { const [a, b] = endsOf(d); return a < i && i <= b; })));
+    const centre = [0, 1].map((e) => leaves.reduce((sum, p) => sum + p[e], 0) / state.n);
+    const moved = (p) => [p[0] - centre[0], p[1] - centre[1]];
+    const inner = all.map((d) => {
+      const [a, b] = endsOf(d);
+      const far = moved(total(all.filter((c) => { const [x, y] = endsOf(c); return x <= a && b <= y; })));
+      const u = lean(d);
+      return { d, far, near: [far[0] - tree.get(d) * u[0], far[1] - tree.get(d) * u[1]] };
+    });
+    return { leaves: leaves.map(moved), inner };
+  }
+
+  const treeBox = byId("tree");
+  const branch = 24;
+  function frameTree() {
+    const points = upTo(41).flatMap((i) => skeleton(path.at(i / 40)).leaves);
+    const [low, high] = [Math.min, Math.max].map((f) => [0, 1].map((e) => f(...points.map((p) => p[e]))));
+    const room = [treeBox.clientWidth, treeBox.clientHeight].map((x) => x - 2 * (branch + 20));
+    const scale = Math.min(130, ...room.map((x, e) => x / Math.max(0.01, high[e] - low[e])));
+    const size = [treeBox.clientWidth, treeBox.clientHeight];
+    frame = (p) => p.map((x, e) => size[e] / 2 + scale * (x - (low[e] + high[e]) / 2));
+  }
+
+  function drawTree(tree) {
+    const { leaves, inner } = skeleton(tree);
+    const beyond = (p, i, far) => { const u = direction((2 * Math.PI * i) / state.n); return [p[0] + far * u[0], p[1] + far * u[1]]; };
+    treeBox.replaceChildren(
+      ...leaves.map((p, i) => line(frame(p), beyond(frame(p), i, branch), { class: "leaf" })),
+      ...inner.map(({ d, far, near }) => line(frame(far), frame(near), { class: `pull ${kindOf(d)}`, "stroke-width": 6 })),
+      ...leaves.map((p, i) => words(beyond(frame(p), i, branch + 11), i + 1, { class: "side-name" })),
+      ...inner.filter(({ d }) => letters.has(d)).flatMap(({ d, far, near }) => {
+        const [p, q] = [frame(far), frame(near)];
+        const size = Math.hypot(p[0] - q[0], p[1] - q[1]);
+        if (size < 20) return [];
+        const m = middle(p, q);
+        return [words([m[0] + (14 * (q[1] - p[1])) / size, m[1] - (14 * (q[0] - p[0])) / size], letters.get(d), { class: `letter halo ${kindOf(d)}` })];
+      }),
+    );
+  }
+
+  // ---- the lengths over time ----
+  const chart = byId("chart");
+  const now = draw("line", { class: "now" });
+  const timeAt = (t) => 13 + t * (chart.clientWidth - 26);
+  function drawChart() {
+    const [width, base] = [chart.clientWidth, chart.clientHeight - 26];
+    const top = Math.max(...state.from.values(), ...state.to.values());
+    const height = (x) => base - (x / top) * (base - 12);
+    const curve = (d, points) => draw("path", { class: `pull ${kindOf(d)}`, "stroke-width": 3, d: trace(points.map(([t, x]) => [timeAt(t), height(x)]), "") });
+    const curves = [
+      ...path.common.map((d) => curve(d, [[0, state.from.get(d)], [1, state.to.get(d)]])),
+      ...path.steps.flatMap(({ out, into, time }) => [
+        ...out.map((d) => curve(d, [[0, state.from.get(d)], [time, 0]])),
+        ...into.map((d) => curve(d, [[time, 0], [1, state.to.get(d)]])),
+      ]),
+    ];
+    const namesAt = (tree, x) => { // letters beside the curves, at least 15 pixels apart
+      const rows = [...tree.keys()].filter((d) => letters.has(d)).map((d) => ({ d, y: height(tree.get(d)) })).sort((p, q) => p.y - q.y);
+      rows.forEach((row, i) => { if (i) row.y = Math.max(row.y, rows[i - 1].y + 15); });
+      rows.reverse().forEach((row, i) => { row.y = Math.min(row.y, i ? rows[i - 1].y - 15 : base - 4); });
+      return rows.map(({ d, y }) => words([x, y], letters.get(d), { class: `letter ${kindOf(d)}` }));
+    };
+    const spell = (names) => names.map((d) => letters.get(d)).sort().join("");
+    const labels = groups.map(({ out, into, time }) => ({ text: `${spell(out)} → ${spell(into)}`, x: timeAt(time) }));
+    const half = (label) => 4.8 * label.text.length + 4;
+    labels.forEach((label, i) => { label.x = Math.max(label.x, half(label), i ? labels[i - 1].x + half(labels[i - 1]) + half(label) : 0); });
+    [...labels].reverse().forEach((label, i, all) => { label.x = Math.min(label.x, i ? all[i - 1].x - half(all[i - 1]) - half(label) : width - half(label)); });
+    chart.replaceChildren(
+      line([13, base], [width - 13, base], { class: "axis" }),
+      ...groups.map(({ time }) => line([timeAt(time), 8], [timeAt(time), base], { class: "swap" })),
+      ...curves, ...namesAt(state.from, 5), ...namesAt(state.to, width - 5),
+      ...labels.map(({ text, x }) => words([x, base + 14], text)),
+      now,
+    );
+  }
+
+  // ---- the two ends ----
+  const where = byId("where");
+  const wheel = ["0 2", "2 4", "1 4", "1 3", "0 3"]; // the diagonals of the pentagon: neighbors do not cross
+  const reach = 2.4;
+  const spotOf = (tree) => {
+    const names = [...tree.keys()].filter((d) => tree.get(d) > 1e-9);
+    if (!names.length) return [120, 120];
+    const j = upTo(5).find((i) => names.every((d) => [wheel[i], wheel[(i + 1) % 5]].includes(d)));
+    const [x, y] = [wheel[j], wheel[(j + 1) % 5]].map((d) => tree.get(d) ?? 0);
+    const u = direction((2 * Math.PI * (j + (2 * Math.atan2(y, x)) / Math.PI)) / 5);
+    return u.map((v) => 120 + (84 / reach) * Math.hypot(x, y) * v);
+  };
+  function treeAt([x, y]) {
+    const far = Math.min(reach, (Math.hypot(x - 120, y - 120) * reach) / 84);
+    const turn = mod((5 * Math.atan2(x - 120, 120 - y)) / (2 * Math.PI), 5);
+    const j = Math.floor(turn) % 5;
+    const angle = ((turn - Math.floor(turn)) * Math.PI) / 2;
+    return new Map([[wheel[j], Math.max(0.04, far * Math.cos(angle))], [wheel[(j + 1) % 5], Math.max(0.04, far * Math.sin(angle))]]);
+  }
+
+  let here = null;
+  let ends = null;
+  let routes = null;
+  function buildMap() {
+    here = draw("circle", { class: "here" });
+    routes = [draw("path", { class: "route detour" }), draw("path", { class: "route" })];
+    const mini = (j) => {
+      const u = direction((2 * Math.PI * (j + 0.5)) / 5);
+      const points = restPoints(5).map(([x, y]) => [120 + 104 * u[0] + 13 * x, 120 + 104 * u[1] + 13 * y]);
+      return draw("path", { class: "mini", d: trace(points) + [wheel[j], wheel[(j + 1) % 5]].map((d) => trace(endsOf(d).map((a) => points[a]), "")).join("") });
+    };
+    const map = draw("svg", { id: "map", viewBox: "0 0 240 240", role: "group", "aria-label": "A map of all trees with five branches" },
+      draw("circle", { class: "disc", cx: 120, cy: 120, r: 84 }),
+      ...upTo(5).map((j) => line([120, 120], direction((2 * Math.PI * j) / 5).map((v) => 120 + 84 * v), { class: "ray" })),
+      ...upTo(5).map(mini), ...routes);
+    const moves = {};
+    ends = Object.fromEntries([["from", "start", "Start"], ["to", "end", "End"]].map(([which, kind, title]) => {
+      const dot = draw("g", { class: `dot ${kind}`, id: `dot-${which}`, tabindex: 0, role: "button", "aria-label": `${title}: drag it, or use the arrow keys` }, draw("circle", { class: "touch" }), draw("circle", { class: "spot" }));
+      const move = (p) => change({ [which]: treeAt(p) }, which === "from" ? 0 : 1, false);
+      moves[which] = move;
+      dot.addEventListener("keydown", (event) => {
+        const by = { ArrowLeft: [-4, 0], ArrowRight: [4, 0], ArrowUp: [0, -4], ArrowDown: [0, 4] }[event.key];
+        if (!by) return;
+        event.preventDefault();
+        const p = spotOf(state[which]);
+        move([p[0] + by[0], p[1] + by[1]]);
+      });
+      return [which, dot];
+    }));
+    map.append(ends.from, ends.to, here);
+    const spot = (event) => { const p = new DOMPoint(event.clientX, event.clientY).matrixTransform(map.getScreenCTM().inverse()); return [p.x, p.y]; };
+    const nearer = (p) => { const [a, b] = ["from", "to"].map((which) => { const q = spotOf(state[which]); return Math.hypot(p[0] - q[0], p[1] - q[1]); }); return a <= b ? "from" : "to"; };
+    grab(map, (event) => {
+      const p = spot(event);
+      const on = event.target.closest(".dot");
+      const which = on ? on.id.slice(4) : nearer(p);
+      return { at: Boolean(on), move: (e) => { stop(); moves[which](spot(e)); }, tap: (e) => { if (!on) { stop(); moves[which](spot(e)); } ends[which].focus({ preventScroll: true }); } };
+    });
+    where.replaceChildren(make("div", { class: "map" }, map, make("p", { class: "caption" }, "All trees with five branches: one sector for each triangulation, the star in the center. Drag the two ends, or tap where one should go. The map squeezes each sector from 90° to 72°, so shortest paths look bent.")));
+  }
+
+  function drawMap() {
+    const course = (p) => trace(upTo(101).map((i) => spotOf(p.at(i / 100))), "");
+    routes[0].setAttribute("d", course(throughStar(state.from, state.to)));
+    routes[1].setAttribute("d", course(shortest));
+    for (const [which, dot] of Object.entries(ends)) {
+      const [x, y] = spotOf(state[which]);
+      for (const circle of dot.children) { circle.setAttribute("cx", x); circle.setAttribute("cy", y); }
+    }
+  }
+
+  function buildPickers() {
+    here = null;
+    const small = restPoints(state.n).map(([x, y]) => [60 + 50 * x, 60 + 50 * y]);
+    const picker = (which, kind, title) => make("div", { class: kind }, make("h3", {}, title),
+      draw("svg", { viewBox: "0 0 120 120", role: "group", "aria-label": `${title}: the diagonals are buttons` },
+        ...small.map((q, i) => line(small[mod(i - 1, state.n)], q, { class: "bar" })),
+        ...[...state[which]].map(([d, x]) => {
+          const at = endsOf(d).map((a) => small[a]);
+          const node = draw("g", { class: "flip", tabindex: 0, role: "button", "data-flip": `${which} ${d}`, "aria-label": `Flip diagonal ${letters.get(d)}` },
+            line(...at, { class: "reach" }), line(...at, { class: "pull", "stroke-width": (1.5 + 3.5 * x).toFixed(1) }));
+          node.addEventListener("click", () => flip(which, d));
+          node.addEventListener("keydown", (event) => { if (event.key === "Enter" || event.key === " ") { event.preventDefault(); flip(which, d); } });
+          return node;
+        })));
+    where.replaceChildren(make("div", { class: "ends" }, picker("from", "start", "Start"), picker("to", "end", "End"), make("p", { class: "caption" }, "Tap a diagonal to flip it. The new edge of the tree keeps the old length.")));
+  }
+
+  function flip(which, name) {
+    const next = flipOf([...state[which].keys()], name, state.n);
+    change({ [which]: new Map([...state[which]].map(([d, x]) => [d === name ? next : d, x])), lift: false }, which === "from" ? 0 : 1);
+    document.querySelector(`[data-flip="${which} ${next}"]`)?.focus({ preventScroll: true });
+  }
+
+  // ---- the words ----
+  function drawResult() {
+    const size = (x) => x.toFixed(2);
+    const star = throughStar(state.from, state.to).length;
+    const straight = groups.length === 1 && !path.common.length;
+    const single = groups.every((g) => g.out.length === 1);
+    let title = "";
+    let text = `This path has length ${size(shortest.length)}. The detour through the star, where nothing pulls, has length ${size(star)}.`;
+    if (!groups.length) [title, text] = ["The same triangulation twice", "Only the lengths change. Flip a diagonal or take another example."];
+    else if (state.detour && star - shortest.length > 1e-6) [title, text] = ["The detour through the star", `All pulls drop to zero before new ones grow. This path has length ${size(star)}, the shortest one ${size(shortest.length)}.`];
+    else if (straight && state.n > 4 && groups[0].out.length > 1) [title, text] = ["Straight through the star", `All pulls drop to zero together, then the new ones grow. ${state.lift ? "" : "Here this is the shortest path. "}It has length ${size(shortest.length)}.`];
+    else if (single) title = groups.length === 1 ? "One flip" : `${counts[groups.length] ?? groups.length} flips, one after another`;
+    else [title, text] = ["Several diagonals change at once", `${listed(groups.map((g, i) => `${i ? "then" : "First"} ${g.out.length} for ${g.into.length}`)).replace(/ and then/, ", then")}. ${text}`];
+    if (state.lift) text = `Lift the corners: the creases of the floor are the start, those of the roof the end. ${text}`;
+    const [head, body] = byId("verdict").children;
+    head.textContent = title;
+    body.textContent = text;
+  }
+
+  function hintFor(tree) {
+    if (glide) return "";
+    const spell = (names) => listed(names.map((d) => letters.get(d)).sort());
+    const verb = (names, one, many) => (names.length === 1 ? one : many);
+    const near = groups.find((g) => Math.abs(g.time - state.t) < 0.035);
+    if (near && !path.at(near.time).size && Math.abs(near.time - state.t) < 0.02) return "Nothing pulls: the star. The polygon is regular.";
+    if (near) return `${spell(near.out)} ${verb(near.out, "lets", "let")} go, ${spell(near.into)} ${verb(near.into, "takes", "take")} over.`;
+    const names = [...tree.keys()];
+    return `${spell(names)} ${verb(names, "pulls", "pull")}. ${names.length > 1 ? "They draw" : "It draws"} the polygon toward ${verb(names, "its stop", "their stops")}.`;
+  }
+
+  // ---- putting it together ----
+  const time = byId("time");
+  function render() {
+    const tree = shown();
+    const position = linkageFor(state.n).settle(tree, angles ?? undefined);
+    angles = position.angles;
+    drawPolygon(tree, position.points);
+    drawTree(tree);
+    for (const [key, value] of [["x1", timeAt(state.t)], ["x2", timeAt(state.t)], ["y1", 4], ["y2", chart.clientHeight - 20]]) now.setAttribute(key, value);
+    if (here) { const [x, y] = spotOf(tree); here.setAttribute("cx", x); here.setAttribute("cy", y); }
+    const text = hintFor(tree);
+    if (text) byId("hint").textContent = text;
+    time.value = state.t;
+    time.setAttribute("aria-valuetext", text);
+    byId("play").textContent = playing ? "Pause" : "Play";
+  }
+
+  function change(part, t = state.t, smooth = true) {
+    stop();
+    const before = smooth && state && !calm.matches && (part.n ?? state.n) === state.n ? shown() : null;
+    const old = state?.n;
+    state = { detour: false, ...state, ...part, t };
+    if (old !== state.n) angles = null;
+    shortest = geodesic(state.from, state.to);
+    path = state.detour ? throughStar(state.from, state.to) : shortest;
+    groups = joined(path);
+    nameDiagonals();
+    if (old !== state.n || state.n > 5) (state.n === 5 ? buildMap : buildPickers)();
+    if (state.n === 5) drawMap();
+    byId("count").textContent = `${state.n} sides`;
+    byId("fewer").disabled = state.n === 5;
+    byId("more").disabled = state.n === 8;
+    byId("lengths").textContent = state.lift ? "New heights" : "New lengths";
+    byId("detour").setAttribute("aria-pressed", String(state.detour));
+    byId("detour").disabled = throughStar(state.from, state.to).length - shortest.length < 1e-6;
+    drawResult();
+    layout();
+    if (before) glideFrom(before);
+  }
+
+  function joined({ steps }) {
+    const all = [];
+    for (const { out, into, time: t } of steps) {
+      if (all.length && t - all.at(-1).time < 1e-6) { all.at(-1).out.push(...out); all.at(-1).into.push(...into); } else all.push({ time: t, out: [...out], into: [...into] });
+    }
+    return all;
+  }
+
+  // Letters in the order in which the diagonals leave, then those that stay, then the new ones as they come.
+  function nameDiagonals() {
+    const steps = shortest.steps;
+    const names = [...steps.flatMap((s) => [...s.out].sort()), ...shortest.common, ...steps.flatMap((s) => [...s.into].sort())];
+    letters = new Map(names.map((d, i) => [d, "ABCDEFGHIJ"[i]]));
+  }
+
+  function scaleText() {
+    for (const picture of document.querySelectorAll("main svg[viewBox]")) {
+      const scale = picture.getScreenCTM()?.a;
+      if (scale) picture.style.setProperty("--u", String(1 / scale));
+    }
+  }
+
+  function layout() {
+    scaleText();
+    frameTree();
+    drawChart();
+    render();
+  }
+
+  function glideFrom(before) {
+    const way = geodesic(before, path.at(state.t));
+    if (way.length < 1e-6) return;
+    const begun = performance.now();
+    const tick = (moment) => {
+      const u = Math.max(0, Math.min(1, (moment - begun) / 700));
+      glide = u < 1 ? { path: way, u: u * u * (3 - 2 * u) } : null;
+      render();
+      if (glide) motion = requestAnimationFrame(tick);
+    };
+    tick(begun);
+  }
+
+  function stop() {
+    cancelAnimationFrame(motion);
+    playing = false;
+    glide = null;
+  }
+
+  function run(from) {
+    stop();
+    if (calm.matches) { state.t = from < 1 ? 1 : 0; render(); return; }
+    state.t = from >= 1 ? 0 : from;
+    playing = true;
+    const whole = Math.min(7500, 2600 + 1300 * groups.length);
+    let last = performance.now();
+    const tick = (moment) => {
+      state.t = Math.min(1, state.t + Math.max(0, moment - last) / whole);
+      last = moment;
+      playing = state.t < 1;
+      render();
+      if (playing) motion = requestAnimationFrame(tick);
+    };
+    motion = requestAnimationFrame(tick);
+  }
+
+  function resize(n) {
+    change({ ...(state.lift ? randomLift(n) : randomPair(n)), detour: false }, 0);
+    run(0);
+  }
+
+  // A drawing in the hand. `begin` says what a pointer does there: `move` while it is dragged, `tap` if it stays. A mouse takes hold at once,
+  // a finger on a handle too (`at`); elsewhere a finger has to go sideways first, because up and down belong to the page.
+  function grab(node, begin) {
+    let hand = null;
+    node.addEventListener("pointerdown", (event) => {
+      if (hand || event.button) return;
+      hand = { ...begin(event), id: event.pointerId, x: event.clientX, y: event.clientY, on: false };
+      if (hand.at || event.pointerType === "mouse") { node.setPointerCapture(event.pointerId); event.preventDefault(); }
+    });
+    node.addEventListener("pointermove", (event) => {
+      if (event.pointerId !== hand?.id) return;
+      const [right, down] = [event.clientX - hand.x, event.clientY - hand.y].map(Math.abs);
+      if (!hand.on) {
+        if (Math.max(right, down) < (event.pointerType === "mouse" ? 4 : 8)) return;
+        if (!hand.at && event.pointerType !== "mouse" && down >= right) { hand = null; return; }
+        hand.on = true;
+        node.setPointerCapture(event.pointerId);
+      }
+      hand.move(event);
+    });
+    node.addEventListener("pointerup", (event) => { if (event.pointerId === hand?.id) { if (!hand.on) hand.tap?.(event); hand = null; } });
+    node.addEventListener("pointercancel", () => { hand = null; });
+    node.addEventListener("touchstart", (event) => { if (hand?.at) event.preventDefault(); }, { passive: false });
+  }
+  const within = (x) => Math.max(0, Math.min(1, x));
+  const toggle = () => { if (playing) { stop(); render(); } else run(state.t); };
+  function go(t) { stop(); state.t = within(t); render(); }
+
+  function start() {
+    for (const node of [linkage, treeBox]) grab(node, (event) => { const [x, t] = [event.clientX, state.t]; return { move: (e) => go(t + (1.4 * (e.clientX - x)) / node.clientWidth), tap: toggle }; });
+    const timeOf = (event) => (event.clientX - chart.getBoundingClientRect().left - 13) / (chart.clientWidth - 26);
+    grab(chart, () => ({ move: (e) => go(timeOf(e)), tap: (e) => go(timeOf(e)) }));
+    time.addEventListener("input", () => { stop(); state.t = Number(time.value); render(); });
+    byId("play").addEventListener("click", toggle);
+    byId("detour").addEventListener("click", () => change({ detour: !state.detour }));
+    byId("lengths").addEventListener("click", () => change(state.lift ? randomLift(state.n) : { from: randomLengths([...state.from.keys()]), to: randomLengths([...state.to.keys()]) }));
+    byId("fewer").addEventListener("click", () => resize(state.n - 1));
+    byId("more").addEventListener("click", () => resize(state.n + 1));
+    for (const button of document.querySelectorAll("[data-example]")) {
+      button.addEventListener("click", () => { change({ ...loaded(button.dataset.example), detour: false }, 0, false); if (!calm.matches) run(0); });
+    }
+    change(loaded("pentagon"), 0, false);
+    new ResizeObserver(layout).observe(byId("linkage").parentElement);
+    if (!calm.matches) run(0);
+  }
+
+  start();
+}
+</script>
+</body>
+</html>

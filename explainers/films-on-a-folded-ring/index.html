@@ -1,0 +1,1004 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Films on a folded ring · Learned Response Labs</title>
+<meta name="description" content="A ring of rigid bars that lies flat in two ways at once, and the film that spans both. Pull a corner until the film breaks.">
+<link rel="canonical" href="https://learnedresponselabs.github.io/explainers/films-on-a-folded-ring/index.html">
+<meta property="og:site_name" content="Learned Response Labs">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Films on a folded ring">
+<meta property="og:description" content="A ring of rigid bars that lies flat in two ways at once, and the film that spans both. Pull a corner until the film breaks.">
+<meta property="og:url" content="https://learnedresponselabs.github.io/explainers/films-on-a-folded-ring/index.html">
+<meta property="og:image" content="https://learnedresponselabs.github.io/assets/v2/share/explainer-films-on-a-folded-ring.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="A curved film spans a ring of six bars in space. Then it is broken into two films along a diagonal">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../../assets/v2/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="../../assets/v2/site.css">
+<style>
+/* The folding pictures on this site: the page around a drawing, in the site's own type and colors. SPDX-License-Identifier: Apache-2.0 */
+:root { --sheet: var(--surface); --soft: var(--muted); --line: var(--rule); }
+main.work { display: block; padding-top: 24px; font-size: 17px; line-height: 1.5; }
+main.work * { min-width: 0; }
+.work > h1 { font-size: clamp(2.1rem, 4.2vw, 3rem); line-height: 1.08; letter-spacing: -0.015em; }
+.work > .lead { max-width: 44em; margin-top: 8px; font: 400 clamp(1.1rem, 1.6vw, 1.25rem)/1.4 var(--font-display); }
+.work h2 { margin: 0; } .work h3 { font: 600 17px/1.3 var(--font-body); margin: 0; }
+.work :focus-visible { outline: 3px solid var(--tree); outline-offset: 2px; }
+.work button { -webkit-tap-highlight-color: transparent; }
+.work .slow-turn { display: grid; place-items: center; min-width: 44px; padding: 0; }
+.work .notes h2 { font-size: 1.3rem; margin-bottom: 6px; } .work .notes p { font-size: 1rem; line-height: 1.55; } .work .notes p + p { margin-top: .55rem; } .work .notes a { color: var(--accent); }
+.work .fine { margin-top: 22px; font-size: .92rem; color: var(--muted); }
+.work > .next-pic { max-width: 32rem; margin-top: 26px; }
+.work > footer { margin-top: 44px; }
+.board { scroll-margin-top: 74px; }
+:root {
+  --tree: light-dark(#0b7285, #5cc6d6);
+  --cable: light-dark(#d23c0f, #ff7a4d);
+  --front: light-dark(#e6edf5, #d3dde8);
+  --back: light-dark(#4aa3b5, #2f8193);
+  --film0: light-dark(#3aa7b8, #3c9fb0);
+  --film1: light-dark(#e58a63, #d97f58);
+  --film2: light-dark(#9685dc, #9181dd);
+  --film3: light-dark(#d8ab3e, #c99a2e);
+}
+@keyframes snap { from { opacity: 0.95; } to { opacity: 0; } }
+main.work { /* the styles of this page stay inside its content */
+button { font: inherit; color: inherit; cursor: pointer; min-height: 44px; padding: 0 16px; border: 1px solid var(--line); border-radius: 8px; background: var(--sheet); font-size: 16px; }
+button:disabled { opacity: 0.45; cursor: default; }
+.choice { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); border: 1px solid var(--line); border-radius: 8px; padding: 0; margin: 0; overflow: hidden; background: var(--sheet); position: relative; }
+.choice legend { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.choice label { position: relative; display: grid; place-items: center; min-height: 44px; padding: 4px 8px; font-size: 16px; line-height: 1.2; text-align: center; cursor: pointer; }
+.choice label + label { border-left: 1px solid var(--line); }
+.choice input { position: absolute; inset: 0; opacity: 0; margin: 0; cursor: pointer; }
+.choice label:has(:checked) { background: var(--tree); color: var(--sheet); font-weight: 600; }
+.choice label:has(:focus-visible) { outline: 3px solid var(--tree); outline-offset: -5px; }
+.choice label:has(:checked):has(:focus-visible) { outline-color: var(--sheet); }
+[hidden] { display: none !important; }
+
+.board { display: grid; grid-template-columns: minmax(0, 1.42fr) minmax(0, 1fr); gap: 20px 36px; align-items: start; margin-top: 14px; }
+.figure { background: var(--sheet); border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; }
+.view { position: relative; }
+.view canvas, .view svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.view svg { touch-action: pan-y; overflow: visible; }
+#stage { height: clamp(300px, calc(100vh - 372px), 560px); margin-top: 6px; overflow: hidden; }
+#stage svg { cursor: grab; }
+#folded, #disk { aspect-ratio: 1; }
+#folded svg { cursor: grab; }
+#hint { min-height: 26px; text-align: center; font-size: 16px; }
+.dials { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 28px; margin-top: 4px; }
+.dials > div { display: grid; grid-template-columns: 1fr auto; font-size: 16px; align-items: baseline; }
+.dials label { color: var(--soft); }
+.dials output { font-weight: 600; }
+.dials > div input { grid-column: 1 / -1; }
+
+svg text { font: 600 16px "IBM Plex Sans", system-ui, sans-serif; fill: var(--ink); text-anchor: middle; dominant-baseline: central; user-select: none; pointer-events: none; paint-order: stroke; stroke: var(--sheet); stroke-width: 5px; stroke-linejoin: round; }
+.corner { fill: var(--ink); stroke: var(--sheet); stroke-width: 2; pointer-events: none; }
+.corner.end { fill: var(--cable); }
+.hit { fill: transparent; r: 23px; touch-action: none; cursor: grab; outline: none; }
+.hit:focus-visible { stroke: var(--tree); stroke-width: 3; r: 14px; }
+.pulling, .pulling * { cursor: grabbing !important; }
+.marked { stroke: var(--cable); stroke-width: 2.5; stroke-dasharray: 7 6; stroke-linecap: round; pointer-events: none; }
+.flash { stroke: var(--cable); stroke-width: 11; stroke-linecap: round; pointer-events: none; opacity: 0; animation: snap 0.8s ease-out; }
+.probe { fill: var(--cable); stroke: var(--sheet); stroke-width: 2.5; pointer-events: none; }
+.slow-turn { position: absolute; right: 0; bottom: 0; width: 44px; min-height: 44px; padding: 0; border-radius: 50%; display: grid; place-items: center; }
+
+input[type="range"] { appearance: none; display: block; width: 100%; height: 44px; margin: 0; background: none; cursor: pointer; }
+input[type="range"]:disabled { opacity: 0.35; cursor: default; }
+input[type="range"]::-webkit-slider-runnable-track { height: 8px; border-radius: 4px; background: var(--line); }
+input[type="range"]::-moz-range-track { height: 8px; border-radius: 4px; background: var(--line); }
+input[type="range"]::-webkit-slider-thumb { appearance: none; width: 26px; height: 26px; margin-top: -9px; border-radius: 50%; border: 3px solid var(--sheet); background: var(--ink); box-shadow: 0 0 0 1px var(--ink); }
+input[type="range"]::-moz-range-thumb { width: 20px; height: 20px; border-radius: 50%; border: 3px solid var(--sheet); background: var(--ink); box-shadow: 0 0 0 1px var(--ink); }
+
+.side { display: grid; gap: 18px; }
+.verdict p { color: var(--soft); min-height: 6em; }
+.pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; }
+figure { margin: 0; }
+.meter { height: 14px; border-radius: 7px; background: var(--line); overflow: hidden; margin-top: 6px; }
+.meter i { display: block; height: 100%; background: var(--film0); }
+.area { display: grid; grid-template-columns: 1fr auto; align-items: baseline; }
+.area .meter { grid-column: 1 / -1; }
+.area h3 { margin: 0; }
+.area output { font-weight: 600; }
+
+.notes { display: grid; grid-template-columns: repeat(2, 1fr); gap: 28px 36px; margin-top: 34px; border-top: 1px solid var(--line); padding-top: 24px; }
+
+@media (max-width: 900px) {
+  .board, .notes { grid-template-columns: minmax(0, 1fr); }
+  #stage { height: clamp(200px, calc(100vh - 190px), min(92vw, 440px)); }
+  .verdict p { min-height: 4.5em; }
+  .pair { max-width: 520px; }
+}
+@media (max-width: 560px) {
+  .figure { padding: 10px 8px 12px; }
+  .dials { grid-template-columns: minmax(0, 1fr); }
+  #hint { min-height: 52px; }
+  .verdict p { min-height: 6em; }
+}
+@media (prefers-reduced-motion: reduce) { .flash { animation: none; } }
+}
+</style>
+<link rel="stylesheet" href="../../assets/v2/tour.css"><script>/[?&]tour=/.test(location.search)&&document.documentElement.classList.add("touring")</script><script src="../../assets/v2/tour.js" defer onerror="document.documentElement.classList.remove('touring')"></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site"><div class="wrap bar">
+<a class="brand" href="../../index.html"><svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true"><circle cx="13" cy="13" r="10" fill="none" stroke="currentColor" stroke-opacity=".45" stroke-width="1"/><polygon points="11.3,3.2 22.4,9.6 20.7,19.4 6.6,20.6 3.6,9.6" fill="none" stroke="currentColor" stroke-width="1.3"/><circle cx="11.3" cy="3.2" r="2" fill="var(--dot1)"/><circle cx="22.4" cy="9.6" r="2" fill="var(--dot2)"/><circle cx="20.7" cy="19.4" r="2" fill="var(--dot3)"/><circle cx="6.6" cy="20.6" r="2" fill="var(--dot4)"/><circle cx="3.6" cy="9.6" r="2" fill="var(--dot5)"/></svg> Learned Response Labs</a>
+<nav class="tabs" aria-label="Sections"><a href="../../index.html">Home</a><a href="../../play.html">Play</a><a href="../../series.html">Series</a><a href="../../papers.html">Papers</a><a href="../../software.html">Software</a><a href="../../about.html">About</a></nav>
+</div></header>
+
+<main class="wrap work" id="main">
+<h1>Films on a folded ring</h1>
+<p class="lead">A ring of rigid bars lies flat in two ways at once, open and folded. This film spans both. Pull a corner and watch it. When a diagonal inside the ring gets as short as in the folded drawing, the film splits along it.</p>
+<noscript><p class="fine">The film needs JavaScript. The text below it does not.</p></noscript>
+
+<div class="board" data-do="Pull a ring until its film breaks">
+  <section class="figure" aria-label="The ring and its film">
+    <fieldset class="choice" id="rings">
+      <legend>Ring</legend>
+      <label><input type="radio" name="ring" value="5">5 bars</label>
+      <label><input type="radio" name="ring" value="6">6 bars</label>
+      <label><input type="radio" name="ring" value="7">7 bars</label>
+    </fieldset>
+    <div class="view" id="stage"><canvas></canvas><svg role="group" aria-label="The ring in space. Its corners can be pulled."></svg></div>
+    <p id="hint"></p>
+    <div class="dials">
+      <div><label for="tilt">Look from the side</label><output id="tilts" for="tilt"></output><input type="range" id="tilt" min="0" max="80" step="any"></div>
+      <div id="closing"><label for="gap" id="gapname"></label><output id="gaps" for="gap"></output><input type="range" id="gap" min="0" max="100" step="any"></div>
+    </div>
+  </section>
+
+  <section class="side" aria-label="What happens">
+    <div class="verdict"><h2 id="title" aria-live="polite"></h2><p id="text"></p></div>
+    <div class="pair">
+      <figure><h3>Folded</h3><div class="view" id="folded"><canvas></canvas><svg role="group" aria-label="The folded drawing. Its corners can be pulled."></svg></div></figure>
+      <figure><h3>One mark per bar</h3><div class="view" id="disk"><canvas></canvas><svg role="group" aria-label="The disk with its marks and a point to move"></svg></div></figure>
+    </div>
+    <div class="area"><h3>Area of the film</h3><output id="share"></output><div class="meter"><i id="bar"></i></div></div>
+    <div class="pair" id="acts"><button type="button" id="flat">Fold it flat</button><button type="button" id="again">Start again</button></div>
+  </section>
+</div>
+
+<section class="notes" aria-label="Background">
+  <div>
+    <h2>What you see</h2>
+    <p>The open drawing lies on the ground, and the height is the height in the folded drawing. Turn that drawing like a wheel, and the film changes its shape in space. Each bar is one mark on the rim of the disk. Each corner is the whole arc between two marks.</p>
+  </div>
+  <div>
+    <h2>Why it breaks</h2>
+    <p>In this model folding never makes a line on the film longer. If a diagonal is as long folded as open, it has to be straight, and the picture gives each side a film of its own. A piece with three sides cannot bend. When only triangles are left, you hold folded paper, as in <a href="https://arxiv.org/abs/2410.09574">Galashin’s origami</a>.</p>
+  </div>
+  <div>
+    <h2>How its area is measured</h2>
+    <p>How long is a short line on the film? Square its length in the open drawing, subtract the square of its length in the folded one, and take the root. The area comes from these lengths, and the number shown is an estimate.</p>
+  </div>
+  <div>
+    <h2>What it means in physics</h2>
+    <p>The film is a worldsheet. It was written down by <a href="https://arxiv.org/abs/0710.0393">McGreevy and Sever</a>. The bars are the momenta of particles, and the marks solve the scattering equations of <a href="https://arxiv.org/abs/1306.6575">Cachazo, He and Yuan</a>. The diagonal along which the film breaks marks a possible pole of the scattering amplitude. At the pole it splits into two smaller amplitudes. More about such worldsheets: <a href="https://arxiv.org/abs/2111.02576">He, Kuo and Zhang</a>, and <a href="https://arxiv.org/abs/2608.20599">Pipolo de Gioia, Pasterski and Vieira</a>.</p>
+  </div>
+</section>
+<p class="fine">On a keyboard, press Tab to reach a corner, then use the arrow keys.</p>
+<a class="next-pic" href="../../explainers/from-one-triangulation-to-another/index.html"><img src="../../assets/v2/thumbs/from-one-triangulation-to-another.webp" width="271" height="320" alt="" loading="lazy"><span><small>Next picture</small>Turn one triangulation into another</span><i aria-hidden="true">→</i></a>
+<footer class="site"><span>Learned Response Labs</span><span>Software Apache-2.0 · papers CC BY 4.0</span><span>Results are proof candidates pending external review unless stated otherwise.</span></footer>
+</main>
+<script>
+{
+// ---- the films ----
+// A ring has corners x[i] in the open drawing (clockwise, second axis up) and y[i] in the folded one, as pairs of numbers. The bar l
+// joins the corners l and l + 1. A diagonal is never shorter open than folded. Where both lengths agree, the film breaks.
+
+const TAU = 2 * Math.PI, upTo = (n) => Array.from({ length: n }, (_, i) => i);
+const far = (p, q) => Math.hypot(p[0] - q[0], p[1] - q[1]);
+const side = (p, q, r) => (q[0] - p[0]) * (r[1] - p[1]) - (q[1] - p[1]) * (r[0] - p[0]);
+
+// The numbers s of the potential sum s[l][m] log |mark l - mark m|, from the planar sums (open^2 - folded^2) / 4.
+function couplings(x, y) {
+  const n = x.length, S = (i, j) => (far(x[i % n], x[j % n]) ** 2 - far(y[i % n], y[j % n]) ** 2) / 4;
+  return upTo(n).map((l) => upTo(n).map((m) => (l === m ? 0 : S(l, m + 1) + S(l + 1, m) - S(l, m) - S(l + 1, m + 1))));
+}
+
+function cholesky(A, b) { // solves A z = b, or gives nothing if A is not positive definite
+  const n = b.length, L = A.map((r) => r.slice()), z = b.slice();
+  for (let i = 0; i < n; i++) for (let j = 0; j <= i; j++) {
+    let v = L[i][j];
+    for (let k = 0; k < j; k++) v -= L[i][k] * L[j][k];
+    if (i === j) { if (!(v > 0)) return null; L[i][i] = Math.sqrt(v); } else L[i][j] = v / L[j][j];
+  }
+  for (let i = 0; i < n; i++) { for (let k = 0; k < i; k++) z[i] -= L[i][k] * z[k]; z[i] /= L[i][i]; }
+  for (let i = n - 1; i >= 0; i--) { for (let k = i + 1; k < n; k++) z[i] -= L[k][i] * z[k]; z[i] /= L[i][i]; }
+  return z;
+}
+
+// The maximum of the potential near a start. The last mark is at infinity, and g are the logarithms of the gaps between the others.
+function climb(s, start) {
+  const n = s.length, m = n - 2, pairs = [];
+  let size = 0;
+  for (let i = 0; i < n - 1; i++) for (let j = i + 1; j < n - 1; j++) { pairs.push([i, j, s[i][j]]); size = Math.max(size, Math.abs(s[i][j])); }
+  const look = (g) => {
+    const top = Math.max(...g), e = g.map((v) => Math.exp(v - top));
+    let value = 0;
+    const slope = new Array(m).fill(0), bend = upTo(m).map(() => new Array(m).fill(0));
+    for (const [i, j, w0] of pairs) {
+      const w = w0 / size;
+      let gap = 0;
+      for (let l = i; l < j; l++) gap += e[l];
+      value += w * Math.log(gap);
+      for (let l = i; l < j; l++) {
+        const p = e[l] / gap;
+        slope[l] += w * p;
+        bend[l][l] -= w * p;
+        for (let k = i; k < j; k++) bend[l][k] += (w * p * e[k]) / gap;
+      }
+    }
+    return { value, slope, bend }; // bend is minus the second derivative
+  };
+  let g = start ? start.slice() : new Array(m).fill(0), now = look(g), done = false;
+  for (let round = 0; round < 200 && !done; round++) {
+    let step = null, damp = 0;
+    while (!step) {
+      step = cholesky(now.bend.slice(0, -1).map((r, i) => r.slice(0, -1).map((v, j) => v + (i === j ? damp : 0))), now.slope.slice(0, -1));
+      damp = damp ? damp * 4 : 1e-12;
+    }
+    const long = Math.max(...step.map(Math.abs));
+    let t = Math.min(1, 3 / long), next, there;
+    for (;;) {
+      next = g.map((v, i) => v + (i < m - 1 ? t * step[i] : 0));
+      there = look(next);
+      if (there.value >= now.value - 1e-15 || t < 1e-9) break;
+      t /= 2;
+    }
+    done = t * long < 1e-9 || t < 1e-9;
+    g = next;
+    now = there;
+  }
+  const steep = Math.max(...now.slope.map(Math.abs)), firm = !!cholesky(now.bend.slice(0, -1).map((r) => r.slice(0, -1)), now.slope.slice(0, -1));
+  return { gaps: g.map((v) => v - g[m - 1]), steep, firm };
+}
+
+// The marks on the unit circle, counterclockwise, moved by a motion of the disk until their mean is the center.
+function onCircle(gaps) {
+  const top = Math.max(...gaps), r = [0];
+  for (const g of gaps) r.push(r.at(-1) + Math.exp(g - top));
+  const mid = r[r.length >> 1], unit = (r.at(-1) - r[0]) / 2;
+  let marks = r.map((v) => { const t = (v - mid) / unit, d = t * t + 1; return [(t * t - 1) / d, (-2 * t) / d]; });
+  marks.push([1, 0]);
+  for (let round = 0; round < 400; round++) {
+    let a = 0, b = 0;
+    for (const [p, q] of marks) { a += p; b += q; }
+    a *= 0.7 / marks.length; b *= 0.7 / marks.length;
+    if (a * a + b * b < 1e-22) break;
+    marks = marks.map(([p, q]) => { // (m - c) / (1 - conj(c) m)
+      const u = p - a, v = q - b, d = 1 - (a * p + b * q), e = -(a * q - b * p), f = d * d + e * e, z = [(u * d + v * e) / f, (v * d - u * e) / f], h = Math.hypot(...z);
+      return [z[0] / h, z[1] / h];
+    });
+  }
+  return marks;
+}
+
+const turnTo = (a) => a - TAU * Math.floor(a / TAU);
+
+// How a point w of the disk sees the arcs. The arc of the corner l runs from the mark l - 1 to the mark l.
+function shares(marks, u, v, out = []) {
+  const n = marks.length;
+  let before = Math.atan2(marks[n - 1][1] - v, marks[n - 1][0] - u), old = Math.atan2(marks[n - 1][1], marks[n - 1][0]);
+  for (let l = 0; l < n; l++) {
+    const now = Math.atan2(marks[l][1] - v, marks[l][0] - u), arc = Math.atan2(marks[l][1], marks[l][0]);
+    out[l] = turnTo(now - before) / Math.PI - turnTo(arc - old) / TAU;
+    before = now; old = arc;
+  }
+  return out;
+}
+
+// A grid on the disk: rays and circles of the net, and more points near the marks.
+function grid(marks, rays, circles, more = []) {
+  const n = marks.length, at = marks.map(([a, b]) => turnTo(Math.atan2(b, a))), arcs = at.map((a, l) => turnTo(a - at[(l + n - 1) % n])), least = Math.min(...arcs);
+  const angles = upTo(rays).map((q) => [(TAU * q) / rays, true]);
+  for (let l = 0; l < n; l++) {
+    const wide = arcs[l], close = 0.25 * Math.min(wide, arcs[(l + 1) % n], arcs[(l + n - 1) % n]);
+    for (let d = Math.min(close, wide / 4); d < wide / 2; d *= 2.6) angles.push([turnTo(at[l] - d), false], [turnTo(at[l] - wide + d), false]);
+    angles.push([at[l], false]);
+  }
+  for (const a of more) angles.push([turnTo(a), false]);
+  angles.sort((a, b) => a[0] - b[0]);
+  const radii = [[0, false], ...circles.map((r) => [r, true])];
+  for (let d = (1 - circles.at(-1)) / 2.6; ; d /= 2.6) { radii.push([1 - d, false]); if (d < 0.03 * Math.min(least, 0.4) || radii.length > 40) break; }
+  return { angles, radii };
+}
+
+// The film of one piece. x and y are its corners, and before is an earlier result for the same piece.
+function filmOf(x, y, before) {
+  const s = couplings(x, y);
+  let top = climb(s, before && before.gaps);
+  if (!(top.firm && top.steep < 1e-7) && before) top = climb(s);
+  const marks = onCircle(top.gaps);
+  let sum = 0;
+  for (let i = 0; i < s.length; i++) for (let j = 0; j < i; j++) sum += s[i][j] * Math.log(far(marks[i], marks[j]));
+  return { ...top, marks, area: (-2 / Math.PI) * sum, ok: top.firm && top.steep < 1e-6 };
+}
+
+const landArea = (x) => Math.abs(x.reduce((a, p, i) => { const q = x[(i + 1) % x.length]; return a + p[0] * q[1] - p[1] * q[0]; }, 0)) / 2;
+
+// ---- diagonals and pieces ----
+
+const nextTo = (n, i, j) => { const d = (j - i + n) % n; return d === 1 || d === n - 1; };
+const diagonals = (n) => upTo(n).flatMap((i) => upTo(n).filter((j) => j > i && !nextTo(n, i, j)).map((j) => [i, j]));
+
+function crossing(a, b, c, d) { // do the segments ab and cd cross at an inner point?
+  return side(a, b, c) * side(a, b, d) < 0 && side(c, d, a) * side(c, d, b) < 0;
+}
+const simple = (x) => { const n = x.length; return diagonals(n).every(([i, j]) => !crossing(x[i], x[(i + 1) % n], x[j], x[(j + 1) % n])); };
+
+function inner(x, i, j) { // does the diagonal lie inside the outline? The outline runs clockwise.
+  const n = x.length, p = x[i], q = x[j], a = x[(i + n - 1) % n], b = x[(i + 1) % n];
+  const convex = side(a, p, b) < 0, right = side(p, b, q) < 0, left = side(p, a, q) > 0;
+  if (convex ? !(right && left) : !(right || left)) return false;
+  return upTo(n).every((l) => [i, j].includes(l) || [i, j].includes((l + 1) % n) || !crossing(p, q, x[l], x[(l + 1) % n]));
+}
+
+const spare = (ring, i, j) => { const o = far(ring.x[i], ring.x[j]); return (o * o - far(ring.y[i], ring.y[j]) ** 2) / (o * o); };
+
+// Cut the ring along all inner diagonals that have the same length in both drawings.
+function pieces(ring) {
+  const n = ring.x.length, shut = diagonals(n).filter(([i, j]) => Math.abs(spare(ring, i, j)) < 1e-7 && inner(ring.x, i, j));
+  const cuts = [];
+  for (const [i, j] of shut) if (cuts.every(([k, l]) => !((k - i) * (k - j) * (l - i) * (l - j) < 0))) cuts.push([i, j]);
+  let list = [upTo(n)];
+  for (const [i, j] of cuts) list = list.flatMap((p) => { const [a, b] = [p.indexOf(i), p.indexOf(j)].sort((u, v) => u - v); return a < 0 ? [p] : [p.slice(a, b + 1), [...p.slice(b), ...p.slice(0, a + 1)]]; });
+  return { cuts, list };
+}
+
+// ---- rigid bars ----
+// Move one drawing: every corner stays near its old place, the hand pulls one corner, the bars keep their lengths, and diagonals stay on
+// their side of a limit. The nearest such place is found by repeated linear steps, with the active limits as equations.
+function solve(A, b) {
+  const n = b.length, M = A.map((r, i) => [...r, b[i]]);
+  for (let c = 0; c < n; c++) {
+    let p = c;
+    for (let r = c + 1; r < n; r++) if (Math.abs(M[r][c]) > Math.abs(M[p][c])) p = r;
+    if (Math.abs(M[p][c]) < 1e-14) return null;
+    [M[c], M[p]] = [M[p], M[c]];
+    for (let r = c + 1; r < n; r++) { const f = M[r][c] / M[c][c]; if (f) for (let k = c; k <= n; k++) M[r][k] -= f * M[c][k]; }
+  }
+  const z = new Array(n);
+  for (let r = n - 1; r >= 0; r--) { let v = M[r][n]; for (let k = r + 1; k < n; k++) v -= M[r][k] * z[k]; z[r] = v / M[r][r]; }
+  return z;
+}
+
+function settle(old, rules, hand) { // a rule is { i, j, length, sense }: 0 equal, 1 at least, -1 at most
+  const goal = old.map((p) => p.slice()), ease = old.map(() => 1);
+  if (hand) { goal[hand.i] = hand.at.slice(); ease[hand.i] = 1 / 60; }
+  let q = old.map((p) => p.slice()), on = new Set(rules.filter((r) => r.sense === 0 || Math.abs(far(old[r.i], old[r.j]) - r.length) < 1e-7));
+  for (let round = 0; round < 60; round++) {
+    const list = [...on], row = list.map((r) => { const d = [q[r.j][0] - q[r.i][0], q[r.j][1] - q[r.i][1]], l = Math.hypot(...d); return { r, u: [d[0] / l, d[1] / l], off: l - r.length }; });
+    const dot = (a, b) => { let v = 0; for (const [e, s] of [[a.r.i, -1], [a.r.j, 1]]) for (const [f, t] of [[b.r.i, -1], [b.r.j, 1]]) if (e === f) v += s * t * ease[e]; return v * (a.u[0] * b.u[0] + a.u[1] * b.u[1]); };
+    const right = row.map(({ r, u, off }) => -off - u.reduce((v, c, k) => v + c * (goal[r.j][k] - q[r.j][k] - goal[r.i][k] + q[r.i][k]), 0));
+    const pull = solve(row.map((a, i) => row.map((b, j) => dot(a, b) + (i === j ? 1e-10 : 0))), right);
+    if (!pull) return null;
+    const next = goal.map((p) => p.slice());
+    row.forEach(({ r, u }, i) => { for (const k of [0, 1]) { next[r.i][k] -= ease[r.i] * pull[i] * u[k]; next[r.j][k] += ease[r.j] * pull[i] * u[k]; } });
+    const move = Math.max(...next.map((p, i) => far(p, q[i])));
+    q = q.map((p, i) => p.map((v, k) => v + (next[i][k] - v) * Math.min(1, 0.3 / Math.max(move, 1e-12))));
+    if (move > 1e-3) continue;
+    let same = true;
+    list.forEach((r, i) => { if (r.sense && pull[i] * r.sense < -1e-9) { on.delete(r); same = false; } });
+    for (const r of rules) if (!on.has(r) && (far(q[r.i], q[r.j]) - r.length) * r.sense < -1e-9) { on.add(r); same = false; }
+    if (same && move < 1e-11) break;
+  }
+  return rules.every((r) => { const off = far(q[r.i], q[r.j]) - r.length; return r.sense ? off * r.sense > -1e-8 : Math.abs(off) < 1e-8; }) ? q : null;
+}
+
+// The rules for a drawing of the ring: bars, inner diagonals, and the diagonal over every corner.
+function rulesFor(ring, open) {
+  const { x, y } = ring, n = x.length, here = open ? x : y, there = open ? y : x;
+  const rules = upTo(n).map((l) => ({ i: l, j: (l + 1) % n, length: ring.bars[l], sense: 0 }));
+  for (const [i, j] of diagonals(n)) if ((j - i) % n === 2 || (i - j + n) % n === 2 || inner(x, i, j)) rules.push({ i, j, length: far(there[i], there[j]), sense: open ? 1 : -1 });
+  return rules;
+}
+
+// Pull the corner i of one drawing toward a place, by at most reach.
+function pullTo(ring, open, i, place, reach = 0.08, extra = []) {
+  const here = open ? ring.x : ring.y;
+  let hand = null;
+  if (i !== null) { const d = far(here[i], place), t = Math.min(1, reach / Math.max(d, 1e-12)); hand = { i, at: here[i].map((v, k) => v + t * (place[k] - v)) }; }
+  const next = settle(here, [...rulesFor(ring, open).filter((r) => !extra.some((e) => e.i === r.i && e.j === r.j)), ...extra], hand);
+  if (!next) return false;
+  const trial = open ? { ...ring, x: next } : { ...ring, y: next };
+  if (!simple(trial.x) || landArea(trial.x) < 0.02 * landArea(ring.first)) return false;
+  // inner diagonals may be new, so test them once more
+  if (diagonals(trial.x.length).some(([a, b]) => spare(trial, a, b) < -1e-7 && inner(trial.x, a, b))) return false;
+  if (open) ring.x = next; else ring.y = next;
+  return true;
+}
+
+// Bring the open diagonal i, j nearer to a given length. Diagonals that are already shut stay shut.
+function stretch(ring, i, j, length, reach = 0.05) {
+  const now = far(ring.x[i], ring.x[j]), next = Math.abs(length - now) < reach ? length : now + reach * Math.sign(length - now);
+  const shut = pieces(ring).cuts.filter(([k, l]) => k !== i || l !== j).map(([k, l]) => ({ i: k, j: l, length: far(ring.y[k], ring.y[l]), sense: 0 }));
+  return pullTo(ring, true, null, null, 0, [{ i, j, length: next, sense: 0 }, ...shut]);
+}
+
+// The diagonal inside a piece with more than three corners that has the least to go until it is shut.
+function nextToShut(ring, blocked) {
+  let best = null;
+  for (const p of pieces(ring).list) if (p.length > 3) for (const [a, b] of diagonals(p.length)) {
+    const [i, j] = [p[a], p[b]].sort((u, v) => u - v);
+    if (nextTo(ring.x.length, i, j) || blocked.has(`${i} ${j}`) || !inner(ring.x, i, j)) continue;
+    const left = far(ring.x[i], ring.x[j]) - far(ring.y[i], ring.y[j]);
+    if (!best || left < best.left) best = { i, j, left };
+  }
+  return best;
+}
+// ---- end of the films ----
+
+// ---- rings to start with ----
+function star(n, turns, noise, seed) { // near the star {n / turns}, with some disorder, and closed again
+  let a = seed;
+  const rnd = () => { a = (a + 0x6d2b79f5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return 2 * (((t ^ (t >>> 14)) >>> 0) / 4294967296) - 1; };
+  const x = upTo(n).map((i) => [Math.cos(TAU * (0.25 - i / n)) + noise * rnd(), Math.sin(TAU * (0.25 - i / n)) + noise * rnd()]);
+  return closeUp(x, upTo(n).map((l) => (turns * TAU * l) / n + noise * rnd()));
+}
+
+function closeUp(x, phi) { // the folded drawing with the bars of x, in nearly these directions
+  const n = x.length, bars = upTo(n).map((l) => far(x[l], x[(l + 1) % n]));
+  for (let k = 0; k < 60; k++) {
+    let g = [0, 0], A = 0, B = 0, D = 0;
+    const J = phi.map((p, l) => { g[0] += bars[l] * Math.cos(p); g[1] += bars[l] * Math.sin(p); const u = -bars[l] * Math.sin(p), v = bars[l] * Math.cos(p); A += u * u; B += u * v; D += v * v; return [u, v]; });
+    const det = A * D - B * B, u = (g[0] * D - g[1] * B) / det, v = (g[1] * A - g[0] * B) / det;
+    phi = phi.map((p, l) => p - J[l][0] * u - J[l][1] * v);
+  }
+  const y = [[0, 0]];
+  phi.slice(0, -1).forEach((p, l) => y.push([y[l][0] + bars[l] * Math.cos(p), y[l][1] + bars[l] * Math.sin(p)]));
+  return { x, y, bars };
+}
+
+function six() {
+  const y = [[-0.9512, 0.0726], [-0.3402, 0.8854], [-0.1002, -0.705], [0.9575, -0.0815], [0.291, -0.8752], [0.1431, 0.7036]];
+  return closeUp([[-1.3663, -0.0666], [-0.7924, 0.7728], [0.7638, 1.1795], [1.325, 0.0875], [0.808, -0.8107], [-0.7382, -1.1626]], y.map((p, l) => Math.atan2(y[(l + 1) % 6][1] - p[1], y[(l + 1) % 6][0] - p[0])));
+}
+const STARTS = { 5: () => star(5, 2, 0.05, 4), 6: six, 7: () => star(7, 3, 0.05, 8) };
+
+// ---- the page ----
+const $ = (id) => document.getElementById(id), SVG = "http://www.w3.org/2000/svg";
+const make = (kind, set, parent, text) => { const e = document.createElementNS(SVG, kind); for (const k in set) e.setAttribute(k, set[k]); if (text !== undefined) e.textContent = text; parent?.append(e); return e; };
+const mean = (p) => [0, 1].map((k) => p.reduce((s, q) => s + q[k], 0) / p.length);
+const RAYS = 36, CIRCLES = upTo(9).map((k) => 1 - (1 - (k + 1) / 10) ** 1.4);
+const quiet = matchMedia("(prefers-reduced-motion: reduce)");
+const state = { ring: null, name: "6", yaw: 0.62, tilt: 54, wheel: 0, mark: [0, 3], reach: 1, probe: null, drag: null, want: null, plan: null, stuck: false, parts: [], known: {}, turning: !quiet.matches, over: false, until: 0, pace: 0, seen: 0 };
+let paint = {};
+
+function colors() {
+  const probe = document.createElement("span");
+  document.body.append(probe);
+  for (const name of ["sheet", "ink", "soft", "line", "tree", "cable", "front", "back", "film0", "film1", "film2", "film3"]) {
+    probe.style.color = `var(--${name})`;
+    paint[name] = getComputedStyle(probe).color.match(/[\d.]+/g).slice(0, 3).map(Number);
+  }
+  probe.remove();
+}
+const blend = (a, b, t) => `rgb(${a.map((v, k) => Math.round(v + t * (b[k] - v))).join()})`;
+
+// ---- the film on the graphics card ----
+// The shader draws the net of circles and rays from the place in the disk, so that its lines stay thin and smooth.
+function onCard(canvas) {
+  const gl = canvas.getContext("webgl2", { antialias: true, alpha: true });
+  if (!gl) return null;
+  const program = (vertex, fragment) => {
+    const p = gl.createProgram();
+    for (const [kind, code] of [[gl.VERTEX_SHADER, vertex], [gl.FRAGMENT_SHADER, fragment]]) { const s = gl.createShader(kind); gl.shaderSource(s, `#version 300 es\nprecision highp float;\n${code}`); gl.compileShader(s); gl.attachShader(p, s); }
+    gl.linkProgram(p);
+    return gl.getProgramParameter(p, gl.LINK_STATUS) ? p : null;
+  };
+  const film = program(`
+    in vec3 place, up; in vec2 spot; uniform vec4 turn; uniform vec3 frame; uniform vec3 middle; out vec2 w; out vec3 n;
+    vec3 look(vec3 p) { float x = p.x * turn.x - p.y * turn.y, d = p.x * turn.y + p.y * turn.x; return vec3(x, d * turn.z + p.z * turn.w, p.z * turn.z - d * turn.w); }
+    void main() { w = spot; n = look(up); vec3 s = look(place - middle) * frame; gl_Position = vec4(s.xy, -s.z, 1); }`, `
+    in vec2 w; in vec3 n; uniform vec3 one, ink, sheet; uniform vec2 look; out vec4 color;
+    float line(float v, float f) { return (1. - smoothstep(.35, 1.35, abs(fract(v + .5) - .5) / f)) * clamp(1.4 - 2.8 * f, 0., 1.); }
+    void main() {
+      float r = length(w), c = 10. * (1. - pow(max(1. - r, 0.), 1. / 1.4)), a = atan(w.y, w.x) * ${(RAYS / TAU).toFixed(6)}, b = atan(-w.y, -w.x) * ${(RAYS / TAU).toFixed(6)};
+      float net = look.y * max(line(c, fwidth(c)) * step(.5, c) * step(c, 9.5), line(a, min(fwidth(a), fwidth(b))));
+      float light = abs(dot(normalize(n + vec3(0, 0, 1e-6)), vec3(.32, -.42, .85)));
+      vec3 lit = light > .6 ? mix(one, sheet, look.x > 0. ? 0. : (light - .6) * .75) : mix(one, look.x > 0. ? sheet : ink, (.6 - light) * (look.y > 0. ? .55 : .22));
+      color = vec4(mix(lit, ink, .42 * net), 1);
+    }`), flat = program("in vec3 place; void main() { gl_Position = vec4(place, 1); }", "uniform vec3 one; out vec4 color; void main() { color = vec4(one, 1); }");
+  if (!film || !flat) return null;
+  const where = (p, names) => Object.fromEntries(names.map((n) => [n, gl.getUniformLocation(p, n)])), U = where(film, ["turn", "frame", "middle", "one", "ink", "sheet", "look"]), V = where(flat, ["one"]);
+  const buffer = gl.createBuffer(), order = gl.createBuffer(), bars = gl.createBuffer(), hold = gl.createVertexArray(), beams = gl.createVertexArray();
+  gl.bindVertexArray(hold);
+  gl.bindBuffer(gl.ARRAY_BUFFER, buffer);
+  for (const [name, size, at] of [["place", 3, 0], ["up", 3, 12], ["spot", 2, 24]]) { const l = gl.getAttribLocation(film, name); gl.enableVertexAttribArray(l); gl.vertexAttribPointer(l, size, gl.FLOAT, false, 32, at); }
+  gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, order);
+  gl.bindVertexArray(beams);
+  gl.bindBuffer(gl.ARRAY_BUFFER, bars);
+  const l = gl.getAttribLocation(flat, "place");
+  gl.enableVertexAttribArray(l); gl.vertexAttribPointer(l, 3, gl.FLOAT, false, 0, 0);
+  let made = null, runs = [], wheel = null;
+
+  const cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
+  function load() { // all pieces in one list of points, with their upright directions
+    const points = [], faces = [];
+    runs = [];
+    for (const q of state.parts) {
+      const from = faces.length, base = points.length / 8;
+      if (!q.film) { q.x.forEach((p, i) => points.push(p[0], p[1], height(q.y[i]), 0, 0, 1, 0, 0)); faces.push(base, base + 1, base + 2); runs.push({ q, from, count: 3 }); continue; }
+      const { angles, radii, spots } = q, wide = angles.length, deep = radii.length, P = upTo(wide * deep).map((i) => [spots[4 * i], spots[4 * i + 1], height([spots[4 * i + 2], spots[4 * i + 3]])]);
+      const less = (a, b) => a.map((v, k) => v - b[k]), at = (i, j) => P[i * wide + ((j + wide) % wide)];
+      const normal = upTo(wide).map(() => [0, 0, 1]), first = cross(less(at(1, 0), at(1, wide >> 1)), less(at(1, wide >> 2), at(1, (3 * wide) >> 2)));
+      for (let i = 0; i < deep; i++) for (let j = 0; j < wide; j++) {
+        const p = at(i, j);
+        let up = i ? cross(less(at(i, j + 1), at(i, j - 1)), less(at(Math.min(i + 1, deep - 1), j), at(i - 1, j))) : first;
+        const long = Math.hypot(...up);
+        if (long > 1e-13) normal[j] = up.map((v) => v / long);
+        up = normal[j];
+        points.push(p[0], p[1], p[2], up[0], up[1], up[2], radii[i][0] * Math.cos(angles[j][0]), radii[i][0] * Math.sin(angles[j][0]));
+        if (i + 1 < deep) { const a = base + i * wide + j, d = base + i * wide + ((j + 1) % wide); faces.push(a, a + wide, d + wide, a, d + wide, d); }
+      }
+      runs.push({ q, from, count: faces.length - from });
+    }
+    gl.bindVertexArray(hold);
+    gl.bindBuffer(gl.ARRAY_BUFFER, buffer); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(points), gl.DYNAMIC_DRAW);
+    gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, new Uint32Array(faces), gl.DYNAMIC_DRAW);
+  }
+
+  return (cam) => {
+    if (made !== state.parts || wheel !== state.wheel) { made = state.parts; wheel = state.wheel; load(); }
+    const { ring } = state, n = ring.x.length, w = stage.w / 2, h = stage.h / 2, share = (c) => c.map((v) => v / 255), set = (u, c) => gl.uniform3fv(u, share(c)), dark = paint.ink[0] > 128;
+    gl.viewport(0, 0, stage.canvas.width, stage.canvas.height);
+    gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+    gl.enable(gl.DEPTH_TEST); gl.depthFunc(gl.LEQUAL); gl.depthMask(true); gl.disable(gl.BLEND);
+    gl.useProgram(film); gl.bindVertexArray(hold);
+    gl.uniform4f(U.turn, ...cam.turn); gl.uniform3f(U.frame, cam.k / w, cam.k / h, 0.2); gl.uniform3f(U.middle, ...cam.o); set(U.ink, paint.ink); set(U.sheet, paint.sheet);
+    for (const { q, from, count } of runs) {
+      set(U.one, q.film ? paint[q.tone] : paint[q.up ? "front" : "back"]);
+      gl.uniform2f(U.look, dark ? 1 : 0, q.film ? 1 : 0);
+      gl.drawElements(gl.TRIANGLES, count, gl.UNSIGNED_INT, 4 * from);
+    }
+    // bars: flat strips that face the eye, a little in front of the film
+    const strips = [], strip = (i, j, wide) => {
+      const [p, r] = [i, j].map((c) => cam.show(ring.x[c], height(ring.y[c]))), long = Math.hypot(r[0] - p[0], r[1] - p[1]) || 1, u = [((r[0] - p[0]) / long) * wide, ((r[1] - p[1]) / long) * wide];
+      const at = (c, s, t) => [(c[0] + s * u[0] - t * u[1]) / w - 1, 1 - (c[1] + s * u[1] + t * u[0]) / h, -0.2 * c[2] - 0.012];
+      const [a, b, c, d] = [at(p, -0.6, -1), at(p, -0.6, 1), at(r, 0.6, 1), at(r, 0.6, -1)];
+      strips.push(...a, ...b, ...c, ...a, ...c, ...d);
+    };
+    for (let i = 0; i < n; i++) strip(i, (i + 1) % n, 2.6);
+    for (const [i, j] of state.cuts) strip(i, j, 1.3);
+    gl.useProgram(flat); gl.bindVertexArray(beams);
+    gl.bindBuffer(gl.ARRAY_BUFFER, bars); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(strips), gl.DYNAMIC_DRAW);
+    set(V.one, paint.ink); gl.drawArrays(gl.TRIANGLES, 0, strips.length / 3);
+  };
+}
+
+function view(id) {
+  const host = $(id), v = { host, canvas: host.querySelector("canvas"), svg: host.querySelector("svg"), w: 0, h: 0 };
+  if (id !== "stage") v.pen = v.canvas.getContext("2d");
+  v.fit = () => {
+    const box = host.getBoundingClientRect(), dense = Math.min(2, devicePixelRatio || 1);
+    v.w = box.width; v.h = box.height;
+    v.canvas.width = Math.round(v.w * dense); v.canvas.height = Math.round(v.h * dense);
+    v.pen?.setTransform(dense, 0, 0, dense, 0, 0);
+    v.svg.setAttribute("viewBox", `0 0 ${v.w} ${v.h}`);
+  };
+  v.at = (e) => { const box = host.getBoundingClientRect(); return [e.clientX - box.left, e.clientY - box.top]; };
+  return v;
+}
+const stage = view("stage"), folded = view("folded"), disk = view("disk"), solid = onCard(stage.canvas);
+if (!solid) stage.pen = stage.canvas.getContext("2d");
+
+// The film of every piece, on a grid of the disk. A grid point has the open place (two numbers) and the folded one.
+function rebuild() {
+  const { ring } = state, { cuts, list } = pieces(ring), known = {};
+  state.fresh = cuts.filter(([i, j]) => state.cuts && !state.cuts.some((c) => c[0] === i && c[1] === j));
+  state.cuts = cuts;
+  for (const c of state.fresh) flash(c);
+  let area = 0;
+  state.parts = list.map((p) => {
+    const x = p.map((c) => ring.x[c]), y = p.map((c) => ring.y[c]);
+    if (p.length === 3) return { p, x, y, up: side(...x) * side(...y) > 0 };
+    const key = p.join(), film = filmOf(x, y, state.known[key]);
+    known[key] = film;
+    area += film.area;
+    const { angles, radii } = grid(film.marks, RAYS, CIRCLES), wide = angles.length, spots = new Float64Array(4 * wide * radii.length), w = [];
+    radii.forEach(([r], i) => angles.forEach(([a], j) => {
+      shares(film.marks, r * Math.cos(a), r * Math.sin(a), w);
+      const at = 4 * (i * wide + j);
+      for (let c = 0; c < p.length; c++) { spots[at] += w[c] * x[c][0]; spots[at + 1] += w[c] * x[c][1]; spots[at + 2] += w[c] * y[c][0]; spots[at + 3] += w[c] * y[c][1]; }
+    }));
+    return { p, x, y, film, angles, radii, spots };
+  });
+  // colors stay with the pieces: the largest one keeps the first color
+  [...state.parts].sort((a, b) => b.p.length - a.p.length || a.p[0] - b.p[0]).filter((q) => q.film).forEach((q, i) => { q.tone = `film${i % 4}`; });
+  state.known = { ...state.known, ...known };
+  state.area = area / landArea(ring.x);
+  state.middle = mean(ring.y);
+  layDisks();
+}
+
+// Disks touch where the pieces share a diagonal.
+function layDisks() {
+  const parts = state.parts, places = new Map(), first = parts.reduce((a, b) => (b.p.length > a.p.length ? b : a));
+  const rim = (q) => (q.film ? q.film.marks : upTo(3).map((l) => [Math.cos((TAU * l) / 3), Math.sin((TAU * l) / 3)]));
+  const put = (q, center, radius, turn) => {
+    places.set(q, { center, radius, turn });
+    q.p.forEach((c, l) => {
+      const d = q.p[(l + 1) % q.p.length], mate = parts.find((o) => o !== q && !places.has(o) && o.p.some((e, k) => e === d && o.p[(k + 1) % o.p.length] === c));
+      if (!mate) return;
+      const m = rim(q)[l], a = Math.atan2(m[1], m[0]) + turn, k = mate.p.findIndex((e, i) => e === d && mate.p[(i + 1) % mate.p.length] === c), o = rim(mate)[k];
+      const small = mate.film ? 0.72 * radius : 0.42 * radius;
+      put(mate, [center[0] + (radius + small) * Math.cos(a), center[1] + (radius + small) * Math.sin(a)], small, a + Math.PI - Math.atan2(o[1], o[0]));
+    });
+  };
+  put(first, [0, 0], 1, 0);
+  const all = [...places.values()], low = [0, 1].map((k) => Math.min(...all.map((d) => d.center[k] - d.radius))), high = [0, 1].map((k) => Math.max(...all.map((d) => d.center[k] + d.radius)));
+  const size = Math.max(high[0] - low[0], high[1] - low[1], 2) / 2;
+  state.disks = parts.map((q) => { const d = places.get(q); return { q, marks: rim(q), center: d.center.map((v, k) => (v - (low[k] + high[k]) / 2) / size), radius: d.radius / size, turn: d.turn }; });
+}
+
+const height = (p) => (p[0] - state.middle[0]) * Math.sin(state.wheel) + (p[1] - state.middle[1]) * Math.cos(state.wheel);
+const across = (p) => (p[0] - state.middle[0]) * Math.cos(state.wheel) - (p[1] - state.middle[1]) * Math.sin(state.wheel);
+function camera() {
+  const { ring, yaw } = state, tilt = (state.tilt * Math.PI) / 180, k = (Math.min(stage.w, stage.h) - 56) / (2 * ring.size), [a, b, c, s] = [Math.cos(yaw), Math.sin(yaw), Math.cos(tilt), Math.sin(tilt)], o = [...ring.center, 0];
+  return {
+    k, turn: [a, b, c, s], o,
+    show: (p, up) => { const x = p[0] - o[0], y = p[1] - o[1], z = up - o[2], deep = x * b + y * a; return [stage.w / 2 + k * (x * a - y * b), stage.h / 2 - k * (deep * c + z * s), z * c - deep * s]; },
+    ground: (at, up) => { const z = up - o[2], x = (at[0] - stage.w / 2) / k, y = ((stage.h / 2 - at[1]) / k - z * s) / c; return [o[0] + x * a + y * b, o[1] - x * b + y * a]; },
+  };
+}
+
+function drawStage() {
+  state.cam = camera();
+  if (solid) solid(state.cam);
+  else drawTiles();
+}
+
+function drawTiles() { // without a graphics card: tiles from back to front
+  const pen = stage.pen, cam = camera(), items = [], { ring } = state, n = ring.x.length, dark = paint.ink[0] > 128;
+  pen.clearRect(0, 0, stage.w, stage.h);
+  pen.lineJoin = pen.lineCap = "round";
+  for (const q of state.parts) {
+    if (!q.film) {
+      const c = q.x.map((p, i) => cam.show(p, height(q.y[i])));
+      items.push([(c[0][2] + c[1][2] + c[2][2]) / 3, () => { pen.beginPath(); c.forEach((p, i) => pen[i ? "lineTo" : "moveTo"](p[0], p[1])); pen.closePath(); pen.fillStyle = blend(paint[q.up ? "front" : "back"], paint.ink, 0.04); pen.fill(); }]);
+      continue;
+    }
+    const { angles, radii, spots } = q, wide = angles.length, count = wide * radii.length, X = new Float64Array(count), Y = new Float64Array(count), Z = new Float64Array(count);
+    for (let i = 0; i < count; i++) { const [u, v, d] = cam.show([spots[4 * i], spots[4 * i + 1]], height([spots[4 * i + 2], spots[4 * i + 3]])); X[i] = u; Y[i] = v; Z[i] = d * 100; }
+    const tone = paint[q.tone];
+    for (let i = 0; i + 1 < radii.length; i++) for (let j = 0; j < wide; j++) {
+      const e = (j + 1) % wide, a = i * wide + j, b = a + wide, c = (i + 1) * wide + e, d = i * wide + e;
+      if (Math.abs(X[a] - X[c]) + Math.abs(Y[a] - Y[c]) + Math.abs(X[b] - X[d]) + Math.abs(Y[b] - Y[d]) < 0.25) continue;
+      items.push([(Z[a] + Z[b] + Z[c] + Z[d]) / 400, () => {
+        const p = [X[c] - X[a], Y[c] - Y[a], Z[c] - Z[a]], r = [X[d] - X[b], Y[d] - Y[b], Z[d] - Z[b]];
+        const m = [p[1] * r[2] - p[2] * r[1], p[2] * r[0] - p[0] * r[2], p[0] * r[1] - p[1] * r[0]], light = Math.abs(m[0] * 0.32 + m[1] * 0.42 + m[2] * 0.85) / (Math.hypot(...m) || 1);
+        const fill = light > 0.6 ? blend(tone, paint.sheet, dark ? 0 : (light - 0.6) * 0.75) : blend(tone, dark ? paint.sheet : paint.ink, (0.6 - light) * 0.55);
+        pen.beginPath(); pen.moveTo(X[a], Y[a]); pen.lineTo(X[b], Y[b]); pen.lineTo(X[c], Y[c]); pen.lineTo(X[d], Y[d]); pen.closePath();
+        pen.fillStyle = fill; pen.fill();
+        pen.strokeStyle = fill; pen.lineWidth = 0.8; pen.stroke();
+        pen.globalAlpha = 0.6; pen.strokeStyle = blend(tone, paint.ink, 0.62); pen.lineWidth = 0.7;
+        if (radii[i + 1][1]) { pen.beginPath(); pen.moveTo(X[b], Y[b]); pen.lineTo(X[c], Y[c]); pen.stroke(); }
+        if (angles[j][1]) { pen.beginPath(); pen.moveTo(X[a], Y[a]); pen.lineTo(X[b], Y[b]); pen.stroke(); }
+        pen.globalAlpha = 1;
+      }]);
+    }
+  }
+  const bar = (i, j, width) => {
+    const s = 14;
+    for (let k = 0; k < s; k++) {
+      const [p, r] = [k / s, (k + 1) / s].map((t) => cam.show([0, 1].map((c) => ring.x[i][c] + t * (ring.x[j][c] - ring.x[i][c])), height([0, 1].map((c) => ring.y[i][c] + t * (ring.y[j][c] - ring.y[i][c])))));
+      items.push([(p[2] + r[2]) / 2 + 0.1, () => { pen.beginPath(); pen.moveTo(p[0], p[1]); pen.lineTo(r[0], r[1]); pen.strokeStyle = blend(paint.ink, paint.ink, 0); pen.lineWidth = width; pen.stroke(); }]);
+    }
+  };
+  for (let l = 0; l < n; l++) bar(l, (l + 1) % n, 5);
+  for (const [i, j] of state.cuts) bar(i, j, 2.5);
+  items.sort((a, b) => a[0] - b[0]);
+  for (const [, draw] of items) draw();
+}
+
+function drawFolded() {
+  const pen = folded.pen, { ring } = state, k = Math.min(folded.w, folded.h) / (2.25 * ring.tall), show = (p) => [folded.w / 2 + k * across(p), folded.h / 2 - k * height(p)];
+  state.show = show; state.scale = k;
+  pen.clearRect(0, 0, folded.w, folded.h);
+  pen.lineJoin = pen.lineCap = "round";
+  for (const q of state.parts) {
+    if (!q.film) { pen.beginPath(); q.y.forEach((p, i) => pen[i ? "lineTo" : "moveTo"](...show(p))); pen.closePath(); pen.globalAlpha = 0.75; pen.fillStyle = blend(paint[q.up ? "front" : "back"], paint.ink, 0.04); pen.fill(); pen.globalAlpha = 1; continue; }
+    const { angles, radii, spots } = q, wide = angles.length, at = (i, j) => { const o = 4 * (i * wide + (j % wide)); return show([spots[o + 2], spots[o + 3]]); };
+    pen.strokeStyle = blend(paint[q.tone], paint.ink, 0.25); pen.lineWidth = 0.7; pen.globalAlpha = 0.85;
+    pen.beginPath();
+    radii.forEach(([, net], i) => { if (net) for (let j = 0; j <= wide; j++) pen[j ? "lineTo" : "moveTo"](...at(i, j)); });
+    angles.forEach(([, net], j) => { if (net) for (let i = 0; i < radii.length; i++) pen[i ? "lineTo" : "moveTo"](...at(i, j)); });
+    pen.stroke(); pen.globalAlpha = 1;
+  }
+  pen.strokeStyle = blend(paint.ink, paint.ink, 0); pen.lineWidth = 3;
+  pen.beginPath(); ring.y.forEach((p, i) => pen[i ? "lineTo" : "moveTo"](...show(p))); pen.closePath(); pen.stroke();
+}
+
+function drawDisk() {
+  const pen = disk.pen, k = Math.min(disk.w, disk.h) / 2 - 8, o = [disk.w / 2, disk.h / 2];
+  pen.clearRect(0, 0, disk.w, disk.h);
+  for (const d of state.disks) {
+    const c = [o[0] + k * d.center[0], o[1] - k * d.center[1]], r = k * d.radius;
+    pen.beginPath(); pen.arc(...c, r, 0, TAU);
+    pen.fillStyle = d.q.film ? blend(paint[d.q.tone], paint.sheet, 0.72) : blend(paint[d.q.up ? "front" : "back"], paint.ink, 0.04); pen.fill();
+    if (d.q.film) {
+      pen.strokeStyle = blend(paint[d.q.tone], paint.ink, 0.25); pen.lineWidth = 0.6; pen.globalAlpha = 0.7; pen.beginPath();
+      for (const v of CIRCLES) { pen.moveTo(c[0] + v * r, c[1]); pen.arc(...c, v * r, 0, TAU); }
+      for (let q = 0; q < RAYS; q++) { const a = (TAU * q) / RAYS + d.turn; pen.moveTo(...c); pen.lineTo(c[0] + r * Math.cos(a), c[1] - r * Math.sin(a)); }
+      pen.stroke(); pen.globalAlpha = 1;
+    }
+    pen.beginPath(); pen.arc(...c, r, 0, TAU); pen.strokeStyle = blend(paint.ink, paint.ink, 0); pen.lineWidth = 1.6; pen.stroke();
+    const n = state.ring.x.length;
+    d.marks.forEach((m, l) => {
+      const [i, j] = [d.q.p[l], d.q.p[(l + 1) % d.q.p.length]];
+      if ((i + 1) % n !== j) return; // the side is a diagonal, and the disks touch here
+      const a = Math.atan2(m[1], m[0]) + d.turn;
+      pen.beginPath(); pen.arc(c[0] + r * Math.cos(a), c[1] - r * Math.sin(a), 4.2, 0, TAU); pen.fillStyle = blend(paint.ink, paint.ink, 0); pen.fill();
+    });
+    d.screen = { c, r };
+  }
+}
+
+// ---- the parts of the drawings that can be touched ----
+let knobs = {};
+function buildKnobs() {
+  const n = state.ring.x.length;
+  knobs = {};
+  for (const [name, v] of [["stage", stage], ["folded", folded]]) {
+    v.svg.replaceChildren();
+    const k = { marked: make("line", { class: "marked" }, v.svg), probe: make("circle", { class: "probe", r: 6 }, v.svg), corners: [], names: [], hits: [] };
+    for (const i of upTo(n)) { k.corners.push(make("circle", { class: "corner", r: name === "stage" ? 7 : 5 }, v.svg)); k.names.push(make("text", {}, v.svg, i + 1)); }
+    for (const i of upTo(n)) k.hits.push(make("circle", { class: "hit", tabindex: 0, role: "button", "data-corner": i, "aria-label": `Corner ${i + 1}${name === "stage" ? "" : " of the folded drawing"}. Arrow keys pull it, Enter marks it.` }, v.svg));
+    knobs[name] = k;
+  }
+  disk.svg.replaceChildren();
+  knobs.disk = { probe: make("circle", { class: "probe", r: 7 }, disk.svg), hit: make("circle", { class: "hit", tabindex: 0, role: "button", "aria-label": "A point of the disk. Arrow keys move it." }, disk.svg) };
+}
+let flashes = [];
+function flash([i, j]) {
+  for (const [name, v] of [["stage", stage], ["folded", folded]]) {
+    const line = make("line", { class: "flash" }), f = { name, i, j, line };
+    v.svg.prepend(line);
+    flashes.push(f);
+    setTimeout(() => { line.remove(); flashes = flashes.filter((o) => o !== f); }, 850);
+  }
+}
+const move = (e, p, a = "cx", b = "cy") => { e.setAttribute(a, p[0].toFixed(1)); e.setAttribute(b, p[1].toFixed(1)); };
+const join = (e, p, q) => { move(e, p, "x1", "y1"); move(e, q, "x2", "y2"); };
+
+function placeKnobs() {
+  const { ring, mark } = state, n = ring.x.length, flat = { stage: (i) => state.cam.show(ring.x[i], height(ring.y[i])), folded: (i) => state.show(ring.y[i]) };
+  for (const name of ["stage", "folded"]) {
+    const k = knobs[name], spots = upTo(n).map(flat[name]), mid = mean(spots);
+    k.corners.forEach((c, i) => { move(c, spots[i]); c.classList.toggle("end", mark.includes(i)); });
+    k.names.forEach((t, i) => { const d = [spots[i][0] - mid[0], spots[i][1] - mid[1]], l = Math.hypot(...d) || 1; move(t, [spots[i][0] + (18 * d[0]) / l, spots[i][1] + (18 * d[1]) / l], "x", "y"); });
+    k.hits.forEach((c, i) => move(c, spots[i]));
+    for (const f of flashes) if (f.name === name) join(f.line, spots[f.i], spots[f.j]);
+    const shut = state.cuts.some(([i, j]) => mark.includes(i) && mark.includes(j));
+    k.marked.style.display = shut ? "none" : "";
+    join(k.marked, spots[mark[0]], spots[mark[1]]);
+  }
+  placeProbe();
+}
+
+function placeProbe() {
+  const at = state.probe, d = state.disks[Math.min(at.k, state.disks.length - 1)], { c, r } = d.screen, a = Math.atan2(at.w[1], at.w[0]) + d.turn, s = Math.hypot(...at.w);
+  const spot = [c[0] + r * s * Math.cos(a), c[1] - r * s * Math.sin(a)];
+  move(knobs.disk.probe, spot); move(knobs.disk.hit, spot);
+  const w = shares(d.marks, at.w[0], at.w[1]), sum = (list) => [0, 1].map((k) => list.reduce((v, p, i) => v + w[i] * p[k], 0)), x = sum(d.q.x), y = sum(d.q.y);
+  move(knobs.stage.probe, state.cam.show(x, height(y))); move(knobs.folded.probe, state.show(y));
+}
+
+// ---- words ----
+const PLACES = ["no", "one", "two", "three", "four", "five", "six"], say = (k, one, many) => `${PLACES[k] ?? k} ${k === 1 ? one : many}`;
+function words() {
+  const { ring, mark } = state, name = `${mark[0] + 1}–${mark[1] + 1}`, films = state.parts.filter((q) => q.film).length, facets = state.parts.length - films;
+  let title, text;
+  if (!films) { title = "Folded paper"; text = "Only triangles are left, and none of them can bend. White facets lie face up, blue ones are turned over. The film has become a folded sheet, and its area is 0."; }
+  else if (!state.cuts.length) { title = "One film"; text = "Every diagonal inside the ring is longer open than folded. While that is so, the picture shows one film."; }
+  else {
+    title = films + facets === 2 && films === 2 ? "The film broke in two" : `${say(films, "film", "films")}${facets ? `, ${say(facets, "facet", "facets")}` : ""}`;
+    title = title[0].toUpperCase() + title.slice(1);
+    const list = state.cuts.map(([i, j]) => `${i + 1}–${j + 1}`), which = list.length > 1 ? `Diagonals ${list.slice(0, -1).join(", ")} and ${list.at(-1)} are` : `Diagonal ${list[0]} is`;
+    text = `${which} as short as in the folded drawing. ${facets ? "A piece with three sides cannot bend and becomes a facet of paper. " : ""}${state.stuck ? "The automatic fold found no next step. " : ""}Pull a corner outward to mend it.`;
+  }
+  if ($("title").textContent !== title) $("title").textContent = title;
+  $("text").textContent = text;
+  $("share").textContent = `${Math.round(100 * state.area)}% of the open drawing`;
+  $("bar").style.width = `${(100 * state.area).toFixed(1)}%`;
+  $("tilts").textContent = state.tilt < 1 ? "from above" : `${Math.round(state.tilt)}°`;
+  if (state.held !== "tilt") $("tilt").value = state.tilt;
+  {
+    const o = far(ring.x[mark[0]], ring.x[mark[1]]), f = far(ring.y[mark[0]], ring.y[mark[1]]), more = 1 - f / o, out = !inner(ring.x, ...[...mark].sort((a, b) => a - b));
+    state.reach = Math.max(state.reach, more);
+    $("gapname").textContent = `Folding shortens ${name}${out ? " (outside)" : ""} by`;
+    $("gaps").textContent = more < 1e-6 ? "nothing" : `${100 * more < 1 ? "under 1" : Math.round(100 * more)}%`;
+    if (state.want === null) $("gap").value = (100 * more) / state.reach;
+  }
+  $("flat").textContent = state.plan ? "Stop" : "Fold it flat";
+  $("flat").disabled = !films;
+  $("hint").textContent = state.tilt < 1 ? "This is the open drawing. Pull a corner." : "Pull a corner. Drag beside the ring to turn it. Tap two corners to mark a diagonal.";
+}
+
+// ---- everything together ----
+let due = { film: true, still: true };
+function change(film = true) { if (film) due.film = true; due.still = true; wake(); }
+function render() {
+  if (due.film) rebuild();
+  drawStage(); drawFolded(); drawDisk(); placeKnobs(); words();
+  due = { film: false, still: false };
+}
+let asked = false, last = 0, near = true; // near: the ring is in the window
+function wake() { if (!asked) { asked = true; requestAnimationFrame(tick); } }
+function tick(now) {
+  asked = false;
+  const dt = Math.min(0.05, (now - last) / 1000 || 0), d = state.drag;
+  last = now;
+  if (d && d.kind === "corner" && d.moved) {
+    const open = d.view === stage;
+    for (let k = 0; k < 3; k++) {
+      const goal = open ? state.cam.ground(d.at, height(state.ring.y[d.i])) : unfoldPoint(d.at), here = (open ? state.ring.x : state.ring.y)[d.i];
+      if (far(goal, here) < 1e-3) break;
+      if (!pullTo(state.ring, open, d.i, goal, 0.045)) { if (!pullTo(state.ring, open, d.i, goal, 0.012)) break; }
+      due.film = true;
+    }
+    due.still = true;
+  }
+  if (state.want !== null) {
+    const [i, j] = [...state.mark].sort((a, b) => a - b), f = far(state.ring.y[i], state.ring.y[j]), goal = f / (1 - (state.want * state.reach) / 100), here = far(state.ring.x[i], state.ring.x[j]);
+    if (Math.abs(goal - here) > 1e-9 && stretch(state.ring, i, j, goal)) due.film = due.still = true;
+    else if (!state.held) state.want = null;
+  }
+  if (state.plan) foldOn();
+  if (!d && !state.held) { // the view follows the ring
+    const to = mean(state.ring.x), off = far(to, state.ring.center);
+    if (off > 2e-3) { const t = quiet.matches ? 1 : 1 - Math.exp(-5 * dt); state.ring.center = state.ring.center.map((v, k) => v + t * (to[k] - v)); due.still = true; }
+  }
+  const go = state.turning && !state.over && !d && !state.held && now >= state.until && state.tilt > 6 && near && document.visibilityState === "visible";
+  state.pace += ((go ? 1 : 0) - state.pace) * Math.min(1, dt * 2.5);
+  if (!go && state.pace < 0.01) state.pace = 0;
+  state.yaw += 0.055 * dt * state.pace;
+  if (due.film || due.still || state.pace) render();
+  if ((state.turning && state.tilt > 6 && near) || state.pace || (d && d.kind === "corner") || state.want !== null || state.plan || due.still || following()) wake();
+}
+const following = () => !state.drag && !state.held && far(mean(state.ring.x), state.ring.center) > 2e-3;
+
+function foldOn() { // shut one diagonal after another
+  const { plan, ring } = state;
+  if (state.parts.every((q) => !q.film)) { state.plan = null; due.still = true; return; }
+  if (!plan.on || state.cuts.some(([i, j]) => i === plan.on.i && j === plan.on.j)) {
+    if (plan.on) plan.blocked.clear();
+    plan.on = nextToShut(ring, plan.blocked);
+    if (!plan.on) { state.plan = null; state.stuck = true; due.still = true; return; }
+    state.mark = [plan.on.i, plan.on.j]; state.reach = 0;
+  }
+  const { i, j } = plan.on;
+  if (stretch(ring, i, j, far(ring.y[i], ring.y[j]), 0.016)) due.film = due.still = true;
+  else { plan.blocked.add(`${i} ${j}`); plan.on = null; }
+}
+const unfoldPoint = (at) => { const a = (at[0] - folded.w / 2) / state.scale, b = (folded.h / 2 - at[1]) / state.scale, c = Math.cos(state.wheel), s = Math.sin(state.wheel); return [state.middle[0] + a * c + b * s, state.middle[1] - a * s + b * c]; };
+
+function start(name) {
+  const ring = STARTS[name]();
+  ring.first = ring.x.map((p) => p.slice());
+  ring.center = mean(ring.x);
+  ring.size = Math.max(...ring.x.map((p) => far(p, ring.center)));
+  const mid = mean(ring.y);
+  ring.tall = Math.max(...ring.y.map((p) => far(p, mid))) * 1.12;
+  Object.assign(state, { ring, name, known: {}, cuts: null, want: null, plan: null, stuck: false, drag: null, wheel: 0, mark: [0, Math.min(3, ring.x.length - 3) || 2], reach: 0, probe: { k: 0, w: [0.42, 0.3] }, yaw: 0.62, tilt: 54 });
+  if (name === "5") state.mark = [0, 2];
+  document.querySelector(`#rings [value="${name}"]`).checked = true;
+  buildKnobs();
+  change();
+}
+function tapCorner(i) {
+  const [a, b] = state.mark, n = state.ring.x.length;
+  if (i === a || i === b) return;
+  state.mark = nextTo(n, b, i) ? (nextTo(n, a, i) ? state.mark : [a, i]) : [b, i];
+  state.reach = 0; state.want = null;
+  change(false);
+}
+
+function listen(v, name) {
+  v.svg.addEventListener("pointerdown", (e) => {
+    if (e.button) return;
+    const at = v.at(e), i = e.target.dataset?.corner;
+    state.drag = i !== undefined ? { kind: "corner", view: v, i: Number(i), at, from: at, moved: false } : { kind: "turn", view: v, at, from: at, yaw: state.yaw, tilt: state.tilt, wheel: state.wheel, moved: false, touch: e.pointerType !== "mouse" };
+    state.want = state.plan = null;
+    if (i !== undefined) state.stuck = false;
+    v.svg.setPointerCapture(e.pointerId);
+    v.svg.classList.add("pulling");
+    wake();
+  });
+  v.svg.addEventListener("pointermove", (e) => {
+    const d = state.drag;
+    if (!d || d.view !== v) return;
+    d.at = v.at(e);
+    if (!d.moved && far(d.at, d.from) < (e.pointerType === "touch" ? 9 : 5)) return;
+    d.moved = true;
+    if (d.kind === "turn" && name === "stage") { state.yaw = d.yaw + (d.at[0] - d.from[0]) / 150; if (!d.touch) state.tilt = Math.max(0, Math.min(80, d.tilt - (d.at[1] - d.from[1]) / 3)); }
+    if (d.kind === "turn" && name === "folded") { const c = [v.w / 2, v.h / 2], a = (p) => Math.atan2(c[1] - p[1], p[0] - c[0]); state.wheel = d.wheel + a(d.at) - a(d.from); }
+    change(d.kind === "corner");
+  });
+  const end = (e) => {
+    const d = state.drag;
+    if (!d || d.view !== v) return;
+    if (e.type === "pointerup" && !d.moved) { if (d.kind === "corner") tapCorner(d.i); }
+    state.drag = null; state.until = performance.now() + 2000;
+    v.svg.classList.remove("pulling");
+    wake();
+  };
+  v.svg.addEventListener("pointerup", end);
+  v.svg.addEventListener("pointercancel", end);
+  v.svg.addEventListener("touchstart", (e) => { if (state.drag?.kind === "corner") e.preventDefault(); }, { passive: false }); // a corner is pulled, the page is not
+  v.svg.addEventListener("keydown", (e) => {
+    const i = e.target.dataset?.corner, by = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[e.key];
+    if (i === undefined) return;
+    if (e.key === "Enter" || e.key === " ") { e.preventDefault(); tapCorner(Number(i)); return; }
+    if (!by) return;
+    e.preventDefault();
+    const open = name === "stage", p = open ? state.cam.show(state.ring.x[i], height(state.ring.y[i])) : state.show(state.ring.y[i]), to = [p[0] + 9 * by[0], p[1] + 9 * by[1]];
+    if (pullTo(state.ring, open, Number(i), open ? state.cam.ground(to, height(state.ring.y[i])) : unfoldPoint(to), 0.05)) change();
+  });
+}
+listen(stage, "stage");
+listen(folded, "folded");
+stage.svg.addEventListener("pointerenter", (e) => { if (e.pointerType === "mouse") state.over = true; });
+stage.svg.addEventListener("pointerleave", () => { state.over = false; state.until = performance.now() + 2000; wake(); });
+
+function findProbe(at) {
+  let best = null;
+  state.disks.forEach((d, k) => { const { c, r } = d.screen, s = far(at, c) / r; if (!best || s < best.s) best = { k, s, a: Math.atan2(c[1] - at[1], at[0] - c[0]) - d.turn }; });
+  const s = Math.min(best.s, 0.995);
+  state.probe = { k: best.k, w: [s * Math.cos(best.a), s * Math.sin(best.a)] };
+  placeProbe();
+}
+let held = false;
+disk.svg.addEventListener("pointerdown", (e) => { held = true; if (e.target.classList.contains("hit") || e.pointerType === "mouse") disk.svg.setPointerCapture(e.pointerId); findProbe(disk.at(e)); });
+disk.svg.addEventListener("pointermove", (e) => { if (held || e.pointerType === "mouse") findProbe(disk.at(e)); });
+disk.svg.addEventListener("touchstart", (e) => { if (e.target.classList.contains("hit")) e.preventDefault(); }, { passive: false });
+for (const kind of ["pointerup", "pointercancel"]) disk.svg.addEventListener(kind, () => { held = false; });
+disk.svg.addEventListener("keydown", (e) => {
+  const by = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[e.key];
+  if (!by) return;
+  e.preventDefault();
+  findProbe([0, 1].map((k) => Number(knobs.disk.probe.getAttribute(k ? "cy" : "cx")) + 5 * by[k]));
+});
+
+for (const id of ["tilt", "gap"]) {
+  const input = $(id);
+  input.addEventListener("pointerdown", () => { state.held = id; });
+  for (const kind of ["pointerup", "pointercancel", "change", "blur"]) input.addEventListener(kind, () => { state.held = null; wake(); });
+}
+$("tilt").addEventListener("input", (e) => { state.tilt = Number(e.target.value); state.until = performance.now() + 1500; change(false); });
+$("gap").addEventListener("input", (e) => { state.plan = null; state.stuck = false; state.want = Number(e.target.value); wake(); });
+$("flat").addEventListener("click", () => { state.plan = state.plan ? null : { on: null, blocked: new Set() }; state.want = null; state.stuck = false; change(false); });
+$("again").addEventListener("click", () => start(state.name));
+for (const e of document.querySelectorAll("#rings input")) e.addEventListener("change", () => start(e.value));
+
+const spin = document.createElement("button");
+spin.type = "button";
+spin.className = "slow-turn";
+const showSpin = () => {
+  spin.innerHTML = `<svg width="16" height="16" viewBox="0 0 14 14" style="position:static;width:16px;height:16px" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">${state.turning ? '<path d="M4.5 2.5v9M9.5 2.5v9"/>' : '<path d="M11.8 5.2A5.2 5.2 0 1 0 12 8.6M12.2 1.8v3.6H8.6"/>'}</svg>`;
+  spin.title = state.turning ? "Stop turning" : "Turn slowly";
+  spin.setAttribute("aria-label", spin.title);
+};
+spin.addEventListener("click", () => { state.turning = !state.turning; state.until = 0; state.over = false; showSpin(); wake(); });
+showSpin();
+stage.host.append(spin);
+
+colors();
+for (const v of [stage, folded, disk]) v.fit();
+new IntersectionObserver(([e]) => { near = e.isIntersecting; if (near) wake(); }).observe(stage.host);
+start("6");
+const watch = new ResizeObserver(() => { for (const v of [stage, folded, disk]) v.fit(); change(false); });
+for (const v of [stage, folded, disk]) watch.observe(v.host);
+const dress = () => { colors(); change(false); };
+matchMedia("(prefers-color-scheme: dark)").addEventListener("change", dress);
+document.addEventListener("visibilitychange", wake);
+document.fonts?.ready.then(() => change(false));
+}
+</script>
+</body>
+</html>

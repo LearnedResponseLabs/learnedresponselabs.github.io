@@ -1,0 +1,981 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Unfolding a sheet · Learned Response Labs</title>
+<meta name="description" content="A sheet of triangles, folded flat. Pull it open in the plane, in space or in four dimensions, and see where it gets stuck.">
+<link rel="canonical" href="https://learnedresponselabs.github.io/explainers/unfolding-a-sheet/index.html">
+<meta property="og:site_name" content="Learned Response Labs">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Unfolding a sheet">
+<meta property="og:description" content="A sheet of triangles, folded flat. Pull it open in the plane, in space or in four dimensions, and see where it gets stuck.">
+<meta property="og:url" content="https://learnedresponselabs.github.io/explainers/unfolding-a-sheet/index.html">
+<meta property="og:image" content="https://learnedresponselabs.github.io/assets/v2/share/explainer-unfolding-a-sheet.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="A folded sheet of triangles that stays shut in the plane, gets stuck half open in space, and opens in four dimensions">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../../assets/v2/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="../../assets/v2/site.css">
+<style>
+/* The folding pictures on this site: the page around a drawing, in the site's own type and colors. SPDX-License-Identifier: Apache-2.0 */
+:root { --sheet: var(--surface); --soft: var(--muted); --line: var(--rule); }
+main.work { display: block; padding-top: 24px; font-size: 17px; line-height: 1.5; }
+main.work * { min-width: 0; }
+.work > h1 { font-size: clamp(2.1rem, 4.2vw, 3rem); line-height: 1.08; letter-spacing: -0.015em; }
+.work > .lead { max-width: 44em; margin-top: 8px; font: 400 clamp(1.1rem, 1.6vw, 1.25rem)/1.4 var(--font-display); }
+.work h2 { margin: 0; } .work h3 { font: 600 17px/1.3 var(--font-body); margin: 0; }
+.work :focus-visible { outline: 3px solid var(--tree); outline-offset: 2px; }
+.work button { -webkit-tap-highlight-color: transparent; }
+.work .slow-turn { display: grid; place-items: center; min-width: 44px; padding: 0; }
+.work .notes h2 { font-size: 1.3rem; margin-bottom: 6px; } .work .notes p { font-size: 1rem; line-height: 1.55; } .work .notes p + p { margin-top: .55rem; } .work .notes a { color: var(--accent); }
+.work .fine { margin-top: 22px; font-size: .92rem; color: var(--muted); }
+.work > .next-pic { max-width: 32rem; margin-top: 26px; }
+.work > footer { margin-top: 44px; }
+.board { scroll-margin-top: 74px; }
+:root {
+  --tree: light-dark(#0b7285, #5cc6d6);
+  --front: light-dark(#eef3f8, #d3dde8);
+  --back: light-dark(#4aa3b5, #2f8193);
+  --edge: light-dark(#17202b, #0d1217);
+  --cable: light-dark(#d23c0f, #ff5a2b);
+  --over: light-dark(#8a2be2, #9a4dff);
+  --under: light-dark(#e08a00, #ffae1a);
+}
+main.work { /* the styles of this page stay inside its content */
+button { font: inherit; color: inherit; cursor: pointer; min-height: 44px; padding: 0 16px; border: 1px solid var(--line); border-radius: 8px; background: var(--sheet); font-size: 16px; }
+.choice { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); border: 1px solid var(--line); border-radius: 8px; padding: 0; margin: 0; overflow: hidden; background: var(--sheet); }
+.choice legend, .hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.choice label { position: relative; display: grid; place-items: center; min-height: 44px; padding: 4px 8px; font-size: 16px; line-height: 1.2; text-align: center; cursor: pointer; }
+.choice label + label { border-left: 1px solid var(--line); }
+.choice input { position: absolute; inset: 0; opacity: 0; margin: 0; cursor: pointer; }
+.choice label:has(:checked) { background: var(--tree); color: var(--sheet); font-weight: 600; }
+.choice label:has(:focus-visible) { outline: 3px solid var(--tree); outline-offset: -5px; }
+.choice label:has(:checked):has(:focus-visible) { outline-color: var(--sheet); }
+
+.board { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); gap: 20px 36px; align-items: start; margin-top: 14px; }
+.figure { background: var(--sheet); border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; }
+#stage { display: block; width: 100%; height: clamp(300px, calc(100vh - 400px), 580px); touch-action: pan-y; cursor: grab; -webkit-user-select: none; user-select: none; }
+#stage.turns { cursor: ew-resize; }
+#hint { min-height: 26px; text-align: center; font-size: 16px; }
+.runs { display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: center; margin-top: 8px; }
+.runs label { flex: 1 1 200px; display: flex; align-items: center; gap: 12px; font-size: 16px; color: var(--soft); white-space: nowrap; }
+
+svg text { font-size: calc(var(--u, 1) * 16px); fill: var(--soft); text-anchor: middle; dominant-baseline: central; user-select: none; }
+.paper { stroke: none; }
+.link { stroke-linecap: round; }
+.count { font-weight: 600; paint-order: stroke; stroke: var(--sheet); stroke-width: calc(var(--u, 1) * 6px); stroke-linejoin: round; }
+.entity { fill: var(--edge); stroke: var(--front); stroke-width: 1.5; }
+.spring { stroke: var(--cable); stroke-width: 1.5; stroke-linecap: round; }
+.copy { fill: var(--cable); stroke: var(--front); stroke-width: 0.75; }
+.shell { fill: none; stroke: var(--tree); stroke-width: 2; stroke-dasharray: 5 5; }
+.guest { fill: var(--tree); stroke: var(--sheet); stroke-width: 1; }
+.held { fill: var(--tree); stroke: var(--sheet); stroke-width: 2; }
+.reach { stroke: var(--tree); stroke-width: 2; stroke-dasharray: 2 6; stroke-linecap: round; }
+.shown { stroke: var(--tree); stroke-width: 9; stroke-linecap: round; opacity: 0.7; }
+.angle { font-weight: 600; fill: var(--tree); paint-order: stroke; stroke: var(--sheet); stroke-width: calc(var(--u, 1) * 6px); stroke-linejoin: round; }
+.hit { fill: transparent; -webkit-tap-highlight-color: transparent; r: calc(var(--u, 1) * 24px); touch-action: none; cursor: grab; outline: none; }
+.pulling, .pulling .hit { cursor: grabbing; }
+.keys .hit:focus { stroke: var(--tree); stroke-width: 2.5; }
+
+input[type="range"] { appearance: none; display: block; width: 100%; height: 44px; margin: 0; background: none; cursor: pointer; }
+input[type="range"]:disabled { opacity: 0.35; cursor: default; }
+input[type="range"]::-webkit-slider-runnable-track { height: 8px; border-radius: 4px; background: var(--line); }
+input[type="range"]::-moz-range-track { height: 8px; border-radius: 4px; background: var(--line); }
+input[type="range"]::-webkit-slider-thumb { appearance: none; width: 26px; height: 26px; margin-top: -9px; border-radius: 50%; border: 3px solid var(--sheet); background: var(--ink); box-shadow: 0 0 0 1px var(--ink); }
+input[type="range"]::-moz-range-thumb { width: 20px; height: 20px; border-radius: 50%; border: 3px solid var(--sheet); background: var(--ink); box-shadow: 0 0 0 1px var(--ink); }
+
+.side { display: grid; gap: 18px; }
+.verdict h2 { font-size: 1.75rem; }
+.verdict p { color: var(--soft); min-height: 6em; margin-top: 4px; }
+figure { margin: 0; }
+.side h3 { margin-bottom: 4px; }
+#chart { cursor: pointer; touch-action: pan-y; -webkit-user-select: none; user-select: none; display: block; width: 100%; height: clamp(104px, calc(100vh - 640px), 190px); }
+.axis { stroke: var(--soft); stroke-width: 1.5; }
+.grid { stroke: var(--line); }
+.dot { fill: var(--tree); }
+.dot.picked { stroke: var(--ink); stroke-width: 3; }
+.dial { display: grid; grid-template-columns: 1fr auto; }
+.dial input { grid-column: 1 / -1; }
+.dial output { font-weight: 600; }
+
+.tries { margin-top: 30px; }
+.tries-head { display: flex; flex-wrap: wrap; gap: 8px 20px; align-items: center; justify-content: space-between; margin-bottom: 10px; }
+.tries-head p { color: var(--soft); }
+.row { display: grid; grid-template-columns: 172px minmax(0, 1fr); gap: 6px 18px; align-items: center; padding: 10px 0; border-top: 1px solid var(--line); }
+.row p { color: var(--soft); }
+.row b { font-weight: 600; font-size: 21px; color: var(--ink); }
+.thumbs { display: grid; grid-template-columns: repeat(20, minmax(0, 1fr)); }
+.thumb { padding: 0; min-height: 0; aspect-ratio: 1; border: 0; border-radius: 6px; background: none; }
+.thumb svg { display: block; width: 100%; height: 100%; }
+.thumb:hover { background: var(--sheet); }
+.thumb[aria-pressed="true"] { background: var(--sheet); box-shadow: 0 0 0 2px var(--tree); }
+
+.notes { display: grid; grid-template-columns: repeat(2, 1fr); gap: 28px 36px; margin-top: 30px; border-top: 1px solid var(--line); padding-top: 24px; }
+
+@media (max-width: 1160px) { .thumbs { grid-template-columns: repeat(10, minmax(0, 1fr)); } }
+@media (max-width: 900px) {
+  .board, .notes { grid-template-columns: minmax(0, 1fr); }
+  #stage { height: clamp(200px, calc(100vh - 190px), min(96vw, 460px)); }
+  .verdict p { min-height: 3em; }
+  #chart { height: 130px; }
+}
+@media (max-width: 480px) {
+  .figure { padding: 10px 8px 12px; }
+  #hint { min-height: 52px; }
+  .row { grid-template-columns: minmax(0, 1fr); }
+  .row > div:first-child { display: flex; justify-content: space-between; align-items: baseline; }
+  .thumbs { grid-template-columns: repeat(7, minmax(0, 1fr)); }
+  .verdict p { min-height: 4.5em; }
+}
+@media (max-width: 340px) { #rooms label { padding-inline: 4px; font-size: 15px; } }
+}
+</style>
+<link rel="stylesheet" href="../../assets/v2/tour.css"><script>/[?&]tour=/.test(location.search)&&document.documentElement.classList.add("touring")</script><script src="../../assets/v2/tour.js" defer onerror="document.documentElement.classList.remove('touring')"></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site"><div class="wrap bar">
+<a class="brand" href="../../index.html"><svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true"><circle cx="13" cy="13" r="10" fill="none" stroke="currentColor" stroke-opacity=".45" stroke-width="1"/><polygon points="11.3,3.2 22.4,9.6 20.7,19.4 6.6,20.6 3.6,9.6" fill="none" stroke="currentColor" stroke-width="1.3"/><circle cx="11.3" cy="3.2" r="2" fill="var(--dot1)"/><circle cx="22.4" cy="9.6" r="2" fill="var(--dot2)"/><circle cx="20.7" cy="19.4" r="2" fill="var(--dot3)"/><circle cx="6.6" cy="20.6" r="2" fill="var(--dot4)"/><circle cx="3.6" cy="9.6" r="2" fill="var(--dot5)"/></svg> Learned Response Labs</a>
+<nav class="tabs" aria-label="Sections"><a href="../../index.html">Home</a><a href="../../play.html">Play</a><a href="../../series.html">Series</a><a href="../../papers.html">Papers</a><a href="../../software.html">Software</a><a href="../../about.html">About</a></nav>
+</div></header>
+
+<main class="wrap work" id="main">
+<h1>Unfolding a sheet</h1>
+<p class="lead">A sheet of triangles was folded flat onto one of them. Here it has sprung half open and is stuck. Can you pull it all the way open? It depends on how many dimensions the sheet may use.</p>
+<noscript><p class="fine">The sheet needs JavaScript. The text below it does not.</p></noscript>
+
+<div class="board" data-do="Pull a folded sheet open">
+  <section class="figure" aria-label="The sheet">
+    <fieldset class="choice" id="rooms">
+      <legend>Dimensions</legend>
+      <label><input type="radio" name="room" value="2">In the plane</label>
+      <label><input type="radio" name="room" value="3">In space</label>
+      <label><input type="radio" name="room" value="4">In four dimensions</label>
+    </fieldset>
+    <svg id="stage" viewBox="0 0 440 440" role="group" aria-label="A folded sheet of triangles. Its corners can be pulled."></svg>
+    <p id="hint"></p>
+    <div class="runs">
+      <button type="button" id="fold">Fold flat</button>
+      <button type="button" id="shake">Shake</button>
+      <label>Look from the side <input type="range" id="turn" min="-90" max="90" step="any" value="0"></label>
+      <span id="sway"></span>
+    </div>
+  </section>
+
+  <section class="side" aria-label="What happens">
+    <div class="verdict"><h2 id="title" aria-live="polite"></h2><p id="text"></p></div>
+    <figure>
+      <h3>How far each crease is open</h3>
+      <svg id="chart" role="img" aria-label="One dot for each crease, from shut to open"></svg>
+    </figure>
+    <div class="dial">
+      <label for="push">How hard the corners push each other</label><output id="pushes" for="push"></output>
+      <input type="range" id="push" min="0.02" max="0.3" step="any" value="0.05">
+    </div>
+    <fieldset class="choice" id="sizes">
+      <legend>Size of the sheet</legend>
+      <label><input type="radio" name="size" value="1">6 triangles</label>
+      <label><input type="radio" name="size" value="2">24 triangles</label>
+    </fieldset>
+  </section>
+</div>
+
+<section class="tries" aria-labelledby="tries-title">
+  <div class="tries-head">
+    <div><h2 id="tries-title">Twenty small shakes each</h2><p>Every sheet starts folded flat. Tap one to pick it up.</p></div>
+    <button type="button" id="again">Shake new sheets</button>
+  </div>
+  <div class="row" data-room="2"><div><h3>In the plane</h3><p></p></div><div class="thumbs"></div></div>
+  <div class="row" data-room="3"><div><h3>In space</h3><p></p></div><div class="thumbs"></div></div>
+  <div class="row" data-room="4"><div><h3>In four dimensions</h3><p></p></div><div class="thumbs"></div></div>
+</section>
+
+<section class="notes" aria-label="Background">
+  <div>
+    <h2>What you see</h2>
+    <p>The paper is white in front and blue on its back. Thicker lines are nearer to you. The fourth dimension shows as color: purple one way, amber the other. A number like ×3 counts corners that share a spot. An edge turns red when it is too long or too short.</p>
+  </div>
+  <div>
+    <h2>What makes it move</h2>
+    <p>The edges are springs of length 1, and the corners push each other apart. More exactly, every corner sends a copy of itself to each of its neighbors. The copy tries to keep at distance 1 from that neighbor and close to its own corner. Copies around the same neighbor push each other apart. Point at a corner to see the copies around it. Once the sheet has come to rest, the push fades in stages, and the springs try to return to length 1. But a sheet can jam.</p>
+  </div>
+  <div>
+    <h2>Why the plane is a trap</h2>
+    <p>In the plane a triangle lies face up or face down. To turn it over, you have to press it through a line, and its springs resist that. In our tests in the plane, shaking never opened the sheet. A hard pull can turn a triangle over, but then the sheet usually springs back. We pulled the small sheet 200 times at random and the large one 24 times. Two pulls ended in another flat fold, and none opened the sheet.</p>
+  </div>
+  <div>
+    <h2>Why four dimensions are enough</h2>
+    <p>Put the folded sheet in one plane and the open one in another, at right angles to it. That takes four dimensions. Then turn from one to the other. The triangles stay rigid, all creases open by the same angle, and no two corners come closer. This path comes from work of Alexander, and of <a href="https://arxiv.org/abs/math/0108098">Bezdek and Connelly</a>. On it the push between the corners never has to be overcome. In space the sheet can come to rest early, half open.</p>
+  </div>
+</section>
+<p class="fine">The counts on this page are experiments, not theorems. On a keyboard, press Tab to reach a corner, then use the arrow keys.</p>
+<a class="next-pic" href="../../explainers/one-circle-unfolded/index.html"><img src="../../assets/v2/thumbs/one-circle-unfolded.webp" width="278" height="320" alt="" loading="lazy"><span><small>Next picture</small>Fold a sheet that fits one circle</span><i aria-hidden="true">→</i></a>
+<footer class="site"><span>Learned Response Labs</span><span>Software Apache-2.0 · papers CC BY 4.0</span><span>Results are proof candidates pending external review unless stated otherwise.</span></footer>
+</main>
+<script>
+/* A slow turn for drawings in space, so that the eye can read their depth: about one round in two minutes. It waits while a pointer is on a drawing and for
+   two seconds after, starts and stops gently, and does not start by itself for readers who ask for less motion. A small button in the corner of the
+   drawing stops and starts it.
+     const turn = slowTurn([canvas], { when: () => dim === 3 });      in every frame:  yaw += turn(now)
+   With more than one canvas they wait together, and the button goes to the last one, or into `host`, a row of buttons that the page already has. */
+function slowTurn(canvases, { rate = .055, when = () => true, moved = () => {}, host = null } = {}) {
+  let on = !matchMedia('(prefers-reduced-motion: reduce)').matches, over = false, until = 0, last = 0, pace = 0;
+  const hold = () => { over = true; }, free = () => { over = false; until = performance.now() + 2000; };
+  for (const c of canvases) {
+    c.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse') hold(); }); c.addEventListener('pointerdown', hold); c.addEventListener('keydown', free); c.addEventListener('wheel', () => { if (!over) free(); }, { passive: true });
+    c.addEventListener('pointerleave', free); c.addEventListener('pointercancel', free); c.addEventListener('pointerup', e => { if (e.pointerType !== 'mouse') free(); });
+  }
+  const b = document.createElement('button'), show = () => { b.innerHTML = `<svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">${on ? '<path d="M4.5 2.5v9M9.5 2.5v9"/>' : '<path d="M11.8 5.2A5.2 5.2 0 1 0 12 8.6M12.2 1.8v3.6H8.6"/>'}</svg>`; b.setAttribute('aria-label', on ? 'Stop turning' : 'Turn slowly'); b.title = on ? 'Stop turning' : 'Turn slowly'; };
+  b.type = 'button'; b.className = 'slow-turn'; if (!host) b.style.cssText = 'position:absolute;right:10px;bottom:10px;width:30px;height:30px;padding:0;place-items:center;border-radius:50%;z-index:2'; b.onclick = () => { on = !on; over = false; until = 0; show(); moved(); };
+  show(); if (host) host.prepend(b); else canvases.at(-1).parentNode.append(b);
+  const turn = now => { const dt = Math.min(.05, (now - last) / 1000 || 0), go = on && !over && now >= until && when(); last = now; b.hidden = !when(); b.style.display = b.hidden ? 'none' : 'grid'; pace += ((go ? 1 : 0) - pace) * Math.min(1, dt * 2.5); if (!go && pace < .01) pace = 0; return rate * dt * pace; };
+  turn.busy = () => on && !over && when() || pace > 0; turn.stop = () => { on = false; pace = 0; show(); }; return turn;
+}
+
+{
+// ---- the sheet ----
+// Every edge of the sheet is held by two copies: each of its two corners sends a copy of itself to the other one. A copy keeps at distance 1 from the
+// corner it was sent to (stiffness 20), pulls its own corner along (stiffness 1), and repels the other copies that were sent to the same corner.
+// A corner is the mean of its copies. Positions are lists x[4 * copy + axis]. Axes 2 and 3 are the extra dimensions.
+
+const upTo = (n) => Array.from({ length: n }, (_, i) => i);
+const PULL = 1, SHELL = 20, SOFT = 0.01;
+
+function makeSheet(side) {
+  const spots = [];
+  for (let i = -side; i <= side; i++) for (let j = -side; j <= side; j++) if (Math.abs(i + j) <= side) spots.push([i, j]);
+  const flat = spots.map(([i, j]) => [i + j / 2, -j * Math.sqrt(3) / 2]);
+  const color = spots.map(([i, j]) => (((i - j) % 3) + 3) % 3);
+  const third = 1 / Math.sqrt(3), corner = [0, 1, 2].map((c) => [third * Math.sin(2 * Math.PI * c / 3), -third * Math.cos(2 * Math.PI * c / 3)]);
+  const folded = color.map((c) => corner[c]);
+  const near = (a, b) => Math.hypot(flat[a][0] - flat[b][0], flat[a][1] - flat[b][1]) < 1.01;
+  const links = [], facets = [], creases = [], count = spots.length;
+  for (let a = 0; a < count; a++) for (let b = a + 1; b < count; b++) {
+    if (!near(a, b)) continue;
+    links.push([a, b]);
+    for (let c = b + 1; c < count; c++) if (near(a, c) && near(b, c)) {
+      const turn = (flat[b][0] - flat[a][0]) * (flat[c][1] - flat[a][1]) - (flat[b][1] - flat[a][1]) * (flat[c][0] - flat[a][0]);
+      facets.push(turn > 0 ? [a, b, c] : [a, c, b]);
+    }
+  }
+  for (const [a, b] of links) {
+    const tips = facets.filter((f) => f.includes(a) && f.includes(b)).map((f) => f.find((c) => c !== a && c !== b));
+    if (tips.length === 2) creases.push([a, b, ...tips]);
+  }
+  const player = [], stage = [];
+  for (const [a, b] of links) { player.push(a, b); stage.push(b, a); }
+  const own = flat.map((_, e) => player.flatMap((p, i) => (p === e ? [i] : [])));
+  const pairs = [];
+  for (let i = 0; i < player.length; i++) for (let j = i + 1; j < player.length; j++) if (stage[i] === stage[j]) pairs.push(i, j);
+  return { side, count, flat, folded, color, links, facets, creases, player, stage, own, pairs, size: player.length };
+}
+
+function place(sheet, spots) {
+  const x = new Float64Array(4 * sheet.size);
+  sheet.player.forEach((e, i) => spots[e].forEach((v, k) => { x[4 * i + k] = v; }));
+  return x;
+}
+
+function centers(sheet, x, c = new Float64Array(4 * sheet.count)) {
+  c.fill(0);
+  for (let i = 0; i < sheet.size; i++) for (let k = 0; k < 4; k++) c[4 * sheet.player[i] + k] += x[4 * i + k];
+  for (let e = 0; e < sheet.count; e++) for (let k = 0; k < 4; k++) c[4 * e + k] /= sheet.own[e].length;
+  return c;
+}
+
+// The force is minus the gradient of the energy.
+function forces(sheet, x, b, out) {
+  const { player, stage, own, pairs, size, count } = sheet;
+  const c = out.centers = centers(sheet, x, out.centers), f = out.force ??= new Float64Array(4 * size), back = out.back ??= new Float64Array(4 * count);
+  back.fill(0);
+  let energy = 0;
+  for (let i = 0; i < size; i++) {
+    const at = 4 * i, p = 4 * player[i], s = 4 * stage[i];
+    let long = 0, off = 0;
+    for (let k = 0; k < 4; k++) { const u = x[at + k] - c[s + k], w = x[at + k] - c[p + k]; long += u * u; off += w * w; }
+    long = Math.sqrt(long) || 1e-150;
+    energy += PULL / 2 * off + SHELL / 2 * (long - 1) ** 2;
+    const push = SHELL * (1 / long - 1);
+    for (let k = 0; k < 4; k++) {
+      const shell = push * (x[at + k] - c[s + k]);
+      f[at + k] = shell - PULL * (x[at + k] - c[p + k]);
+      back[s + k] -= shell;
+    }
+  }
+  if (b) for (let q = 0; q < pairs.length; q += 2) {
+    const i = 4 * pairs[q], j = 4 * pairs[q + 1];
+    let d = SOFT;
+    for (let k = 0; k < 4; k++) d += (x[i + k] - x[j + k]) ** 2;
+    const one = b / Math.sqrt(d);
+    energy += one;
+    for (let k = 0; k < 4; k++) { const push = one / d * (x[i + k] - x[j + k]); f[i + k] += push; f[j + k] -= push; }
+  }
+  for (let e = 0; e < count; e++) for (const i of own[e]) for (let k = 0; k < 4; k++) f[4 * i + k] += back[4 * e + k] / own[e].length;
+  out.energy = energy;
+  return out;
+}
+
+// One step downhill: speed along the force, and a stop when it goes uphill (the FIRE method). `more` adds the forces of a hand
+// or of a press. Returns the largest force left.
+const mover = (sheet, x) => ({ sheet, x, v: new Float64Array(x.length), out: {}, dt: 0.05, mix: 0.1, good: 0 });
+
+function step(m, b, dimensions, more) {
+  const { x, v } = m, { force } = forces(m.sheet, x, b, m.out);
+  more?.(force, m.out.centers);
+  const mean = [0, 0, 0, 0];
+  for (let i = 0; i < x.length; i++) mean[i % 4] += force[i] * 4 / x.length;
+  let power = 0, ff = 0, vv = 0, top = 0;
+  for (let i = 0; i < x.length; i++) {
+    force[i] = i % 4 < dimensions ? force[i] - mean[i % 4] : 0; // the sheet as a whole stays where it is
+    power += force[i] * v[i]; ff += force[i] ** 2; vv += v[i] ** 2; top = Math.max(top, Math.abs(force[i]));
+  }
+  if (power > 0) {
+    const ratio = m.mix * Math.sqrt(vv / ff);
+    for (let i = 0; i < x.length; i++) v[i] = (1 - m.mix) * v[i] + ratio * force[i];
+    if (++m.good > 5) { m.dt = Math.min(m.dt * 1.1, 0.18); m.mix *= 0.99; }
+  } else { v.fill(0); m.dt *= 0.5; m.mix = 0.1; m.good = 0; }
+  if (m.dt < 0.01) m.dt = 0.01;
+  for (let i = 0; i < x.length; i++) { v[i] += m.dt * force[i]; x[i] += Math.max(-0.1, Math.min(0.1, m.dt * v[i])); }
+  return top;
+}
+
+function settle(sheet, x, b, dimensions, small = 1e-5, most = 6000) {
+  const m = mover(sheet, x);
+  let steps = 0;
+  while (steps < most && step(m, b, dimensions) >= small) steps++;
+  return steps;
+}
+
+// Lets the repulsion fade from b to zero.
+function anneal(sheet, x, b, dimensions) {
+  let steps = 0;
+  for (const fade of [1, 0.3, 0.1, 0.03, 0]) steps += settle(sheet, x, b * fade, dimensions, fade ? 1e-3 * b * fade : 1e-6);
+  return steps;
+}
+
+// The hand pulls a corner towards a place on the screen, like a spring with a largest force.
+function pullOf(sheet, entity, aim, stiff, most) {
+  const own = sheet.own[entity];
+  return (force, c) => {
+    const d = [aim[0] - c[4 * entity], aim[1] - c[4 * entity + 1]], long = Math.hypot(...d);
+    const strength = Math.min(stiff, most / (long || 1)) / own.length;
+    for (const i of own) for (let k = 0; k < 2; k++) force[4 * i + k] += strength * d[k];
+  };
+}
+
+function apart(c, a, b) {
+  let d = 0;
+  for (let k = 0; k < 4; k++) d += (c[4 * a + k] - c[4 * b + k]) ** 2;
+  return Math.sqrt(d);
+}
+
+// The angle between the two facets at a crease: 0 is folded, 180 is open.
+function openings(sheet, c) {
+  return sheet.creases.map(([a, b, s, t]) => {
+    const e = [], u = [], w = [];
+    let ee = 0, eu = 0, ew = 0;
+    for (let k = 0; k < 4; k++) {
+      e[k] = c[4 * b + k] - c[4 * a + k]; u[k] = c[4 * s + k] - c[4 * a + k]; w[k] = c[4 * t + k] - c[4 * a + k];
+      ee += e[k] ** 2; eu += e[k] * u[k]; ew += e[k] * w[k];
+    }
+    let uu = 0, ww = 0, uw = 0;
+    for (let k = 0; k < 4; k++) { const p = u[k] - eu / ee * e[k], q = w[k] - ew / ee * e[k]; uu += p * p; ww += q * q; uw += p * q; }
+    return Math.acos(Math.max(-1, Math.min(1, uw / Math.sqrt(uu * ww || 1)))) * 180 / Math.PI;
+  });
+}
+
+const strain = (sheet, c) => Math.max(...sheet.links.map(([a, b]) => Math.abs(apart(c, a, b) - 1)));
+
+function gauss(random) { return Math.sqrt(-2 * Math.log(1 - random())) * Math.cos(2 * Math.PI * random()); }
+
+function kick(x, dimensions, size, random) {
+  for (let i = 0; i < x.length; i++) if (i % 4 < dimensions) x[i] += size * gauss(random);
+}
+
+// Moves the mean of all copies to the center. No step moves it.
+function recenter(x) {
+  const mean = [0, 0, 0, 0];
+  for (let i = 0; i < x.length; i++) mean[i % 4] += x[i] * 4 / x.length;
+  for (let i = 0; i < x.length; i++) x[i] -= mean[i % 4];
+}
+
+// How well the places of the corners match the open and the folded sheet together: a 4 x 2 matrix whose columns span the best side.
+function match(sheet, x) {
+  const c = centers(sheet, x), m = [[0, 0], [0, 0], [0, 0], [0, 0]];
+  for (let e = 0; e < sheet.count; e++) for (let k = 0; k < 4; k++) for (let j = 0; j < 2; j++) m[k][j] += c[4 * e + k] * (sheet.flat[e][j] + sheet.folded[e][j]);
+  return m;
+}
+
+const inner = (u, w) => u.reduce((s, a, k) => s + a * w[k], 0);
+const less = (u, w, t) => u.map((a, k) => a - t * w[k]);
+const unit = (u) => { const long = Math.sqrt(inner(u, u)) || 1; return u.map((a) => a / long); };
+
+function apply(rows, x) { // the new axes are the rows
+  for (let i = 0; i < x.length; i += 4) {
+    const p = [x[i], x[i + 1], x[i + 2], x[i + 3]];
+    for (let k = 0; k < 4; k++) x[i + k] = inner(rows[k], p);
+  }
+}
+
+// Turns the sheet at once so that its best side is seen, upright.
+function align(sheet, x, dimensions) {
+  const m = match(sheet, x), [p, q] = [0, 1].map((j) => m.map((row) => row[j]));
+  const [a, b, d] = [inner(p, p), inner(p, q), inner(q, q)], root = Math.sqrt(Math.max(0, a * d - b * b)), t = Math.sqrt(a + d + 2 * root);
+  if (root < 1e-9) return;
+  // the inverse root of the 2 x 2 matrix [a b; b d]
+  const f = 1 / (root * t), [aa, bb, dd] = [f * (d + root), -f * b, f * (a + root)];
+  const rows = [p.map((v, k) => aa * v + bb * q[k]), p.map((v, k) => bb * v + dd * q[k])];
+  for (const span of [[0, 1, 2], [0, 1, 2, 3]]) {
+    const rest = span.map((k) => { let e = [0, 1, 2, 3].map((l) => (l === k ? 1 : 0)); for (const r of rows) e = less(e, r, inner(e, r)); return e; });
+    rows.push(unit(rest.reduce((u, w) => (inner(w, w) > inner(u, u) + 1e-12 ? w : u))));
+  }
+  if (dimensions > 2) apply(rows, x);
+}
+
+// Turns the sheet a little towards its best side, without turning it on the screen.
+function face(sheet, xs, gain) {
+  const m = match(sheet, xs[0]), u = unit(m.map((row) => row[0])), w0 = m.map((row) => row[1]), w = unit(less(w0, u, inner(w0, u)));
+  const at = (i, j) => (i < 2 ? 1 : 0) * (u[i] * u[j] + w[i] * w[j]) - (u[i] * u[j] + w[i] * w[j]) * (j < 2 ? 1 : 0);
+  const rows = [];
+  for (let i = 0; i < 4; i++) { let r = [0, 1, 2, 3].map((j) => (i === j ? 1 : 0) + gain * at(i, j)); for (const q of rows) r = less(r, q, inner(r, q)); rows.push(unit(r)); }
+  for (const x of xs) apply(rows, x);
+  return Math.hypot(at(0, 2), at(0, 3), at(1, 2), at(1, 3));
+}
+// ---- end of the sheet ----
+
+  // ---- the page ----
+  const byId = (id) => document.getElementById(id);
+  function draw(tag, attributes = {}, ...children) {
+    const node = document.createElementNS("http://www.w3.org/2000/svg", tag);
+    for (const [key, value] of Object.entries(attributes)) node.setAttribute(key, value);
+    node.append(...children);
+    return node;
+  }
+  const line = (p, q, attributes) => draw("line", { x1: p[0].toFixed(2), y1: p[1].toFixed(2), x2: q[0].toFixed(2), y2: q[1].toFixed(2), ...attributes });
+  const disc = (p, r, attributes) => draw("circle", { cx: p[0].toFixed(2), cy: p[1].toFixed(2), r: r.toFixed(2), ...attributes });
+  const words = (p, text, attributes = {}) => draw("text", { x: p[0].toFixed(2), y: p[1].toFixed(2), ...attributes }, String(text));
+  const trace = (points) => `M${points.map((p) => `${p[0].toFixed(2)} ${p[1].toFixed(2)}`).join("L")}Z`;
+  const within = (x, low, high) => Math.max(low, Math.min(high, x));
+  const mean = (list) => list.reduce((s, x) => s + x, 0) / list.length;
+  const calm = window.matchMedia("(prefers-reduced-motion: reduce)");
+  const stage = byId("stage"), chart = byId("chart"), slider = byId("turn"), dial = byId("push");
+
+  const levels = [1, 0.3, 0.1, 0.03, 0]; // the repulsion fades in these steps once the sheet has calmed down
+  const COUNT = 20;
+  let sheet = null; // its corners, links, facets, creases and copies
+  let m = null; // where the copies are, and how they move
+  let room = 3; // the number of dimensions the sheet may use
+  let wide = 3; // the number it still uses while it is pressed into fewer
+  let press = 0; // how hard it is pressed
+  let push = 0.05; // the repulsion
+  let level = levels.length; // the step of the fading; past the last one the sheet is at rest
+  let age = 0; // pictures since the sheet was last disturbed
+  let turn = 0; // how far the visitor looks from the side, in degrees
+  let hand = null; // what the pointer holds
+  let pick = null; // the corner or the crease that is pointed at
+  let glide = null; // from where to where the sheet is being folded
+  let motion = 0;
+  let last = 0;
+  let sides = []; // for each facet, the numbers of its three links
+  let moving = false; // the sheet itself has not come to rest
+  let near = true; // the picture is in the window
+  let swing = 0; // where the slow swing is; it takes the view from side to side
+  let swingTo = 50; // how far it goes, in degrees
+  const SWAY = 2.6; // one swing takes about 45 seconds
+  let slow = null;
+
+  const resting = () => level >= levels.length && !hand && !press && !glide;
+  const scaleOf = () => (sheet.side === 1 ? 165 : 94);
+
+  // The corners as the visitor sees them: across, down, near, and the fourth dimension.
+  function seen(c = centers(sheet, m.x)) {
+    const [cos, sin] = [Math.cos((turn * Math.PI) / 180), Math.sin((turn * Math.PI) / 180)];
+    return (i) => [cos * c[4 * i] + sin * c[4 * i + 2], c[4 * i + 1], cos * c[4 * i + 2] - sin * c[4 * i], c[4 * i + 3]];
+  }
+
+  // ---- drawing ----
+  const mix = (name, part, other) => (part ? `color-mix(in oklab, var(--${name}) ${part}%, ${other})` : other);
+  function facetsOf(p, spot, offs) {
+    return sheet.facets.map((f, t) => {
+      const q = f.map((e) => p[e]), [a, b, c] = q;
+      const area = ((b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0])) * 2 / Math.sqrt(3); // 1 face up, -1 face down
+      const shade = Math.round(100 - 26 * (1 - Math.min(1, Math.abs(area)))), far = mean(q.map((r) => r[3]));
+      const fill = mix(far > 0 ? "over" : "under", Math.round(62 * Math.min(1, Math.abs(far) / 0.6)), mix(area > 0 ? "front" : "back", shade, "var(--edge)"));
+      const nodes = [draw("path", { class: "paper", d: trace(q.map(spot)), style: `fill: ${fill}` })];
+      if (!offs) nodes[0].style.cssText += "; stroke: var(--edge); stroke-width: 0.9; stroke-linejoin: round";
+      else for (const k of [0, 1, 2]) {
+        const near = within(1 + 0.5 * (q[k][2] + q[(k + 1) % 3][2]) / 2, 0.5, 1.8);
+        nodes.push(line(spot(q[k]), spot(q[(k + 1) % 3]), { class: "link", "stroke-width": (2.6 * near).toFixed(2), style: `stroke: ${mix("cable", Math.round(100 * Math.min(1, offs[sides[t][k]] / 0.25)), "var(--edge)")}` }));
+      }
+      return { depth: mean(q.map((r) => r[2])), nodes };
+    });
+  }
+
+  function render() {
+    const c = centers(sheet, m.x), at = seen(c), copies = seen(m.x), scale = scaleOf();
+    const spot = (p) => [220 + scale * p[0], 220 + scale * p[1]];
+    const p = upTo(sheet.count).map(at);
+    const offs = sheet.links.map(([a, b]) => (glide ? 0 : Math.max(0, Math.abs(apart(c, a, b) - 1) - 0.02)));
+    const parts = facetsOf(p, spot, offs);
+    for (const e of upTo(sheet.count)) {
+      const over = Math.max(...sheet.facets.map((f, t) => (f.includes(e) ? parts[t].depth : -9)));
+      parts.push({ depth: Math.max(p[e][2], over) + 1e-3, nodes: [disc(spot(p[e]), 5 * within(1 + 0.4 * p[e][2], 0.6, 1.6), { class: "entity" })] });
+    }
+    const crease = pick?.crease !== undefined ? sheet.creases[pick.crease] : null;
+    const angle = openings(sheet, c);
+    layers.sheet.replaceChildren(...parts.sort((q, r) => q.depth - r.depth).flatMap((part) => part.nodes));
+    const free = [];
+    for (const i of upTo(sheet.size)) {
+      const [from, to] = [spot(p[sheet.player[i]]), spot(copies(i))];
+      if (Math.hypot(from[0] - to[0], from[1] - to[1]) > 1.5) free.push(line(from, to, { class: "spring" }), disc(to, 2.6, { class: "copy" }));
+    }
+    const lit = hand?.corner ?? pick?.corner, marks = [];
+    if (lit !== undefined) {
+      const center = spot(p[lit]);
+      marks.push(disc(center, scale, { class: "shell" }));
+      for (const i of upTo(sheet.size)) if (sheet.stage[i] === lit) marks.push(disc(spot(copies(i)), 4.5, { class: "guest" }));
+      if (hand?.aim) marks.push(line(center, spot(hand.aim), { class: "reach" }));
+      marks.push(disc(center, 8, { class: "held" }));
+    }
+    if (crease) {
+      const [a, b] = crease.slice(0, 2).map((e) => spot(p[e])), away = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2];
+      marks.push(line(a, b, { class: "shown" }), words(away, `${Math.round(angle[pick.crease])}°`, { class: "angle" }));
+    }
+    layers.marks.replaceChildren(...free, ...marks, ...piles(c, p, spot));
+    [...layers.hits.children].forEach((hit, e) => { const [x, y] = spot(p[e]); hit.setAttribute("cx", x.toFixed(2)); hit.setAttribute("cy", y.toFixed(2)); });
+    drawChart(angle);
+    slider.value = Math.round(turn);
+    say(c, angle, Math.max(...offs));
+  }
+
+  // Corners that share a spot in all dimensions get a common number.
+  function piles(c, p, spot) {
+    const done = new Set(), marks = [];
+    for (const e of upTo(sheet.count)) {
+      if (done.has(e)) continue;
+      const pile = upTo(sheet.count).filter((f) => f >= e && apart(c, e, f) < 0.08);
+      pile.forEach((f) => done.add(f));
+      if (pile.length < 2) continue;
+      const [x, y] = spot(p[e]), far = Math.hypot(x - 220, y - 220) || 1, out = 24 * unitNow;
+      marks.push(words([x + (out * (x - 220)) / far, y + (out * (y - 220)) / far], `×${pile.length}`, { class: "count" }));
+    }
+    return marks;
+  }
+
+  function drawChart(angle) {
+    const width = chart.clientWidth, height = chart.clientHeight, r = sheet.side === 1 ? 8 : 5.5, floor = height - 28;
+    const across = (a) => 22 + ((width - 44) * a) / 180, piled = [];
+    const nodes = [0, 90, 180].flatMap((a) => [line([across(a), 4], [across(a), floor], { class: "grid" }), words([across(a), height - 11], { 0: "shut", 90: "90°", 180: "open" }[a], a === 90 ? {} : { style: `text-anchor: ${a ? "end" : "start"}`, x: a ? width - 4 : 4 })]);
+    nodes.push(line([across(0) - 14, floor], [across(180) + 14, floor], { class: "axis" }));
+    angle.map((a, i) => [a, i]).sort((s, t) => s[0] - t[0]).forEach(([a, i]) => {
+      const x = across(a), below = piled.filter((q) => Math.abs(q[0] - x) < 1.9 * r).length, step = Math.min(2 * r + 1, (floor - 10) / 7);
+      const row = below % 7;
+      piled.push([x]);
+      nodes.push(draw("circle", { class: i === pick?.crease ? "dot picked" : "dot", cx: x.toFixed(1), cy: (floor - r - 2 - row * step).toFixed(1), r, "data-crease": i }));
+    });
+    chart.setAttribute("viewBox", `0 0 ${width} ${height}`);
+    chart.replaceChildren(...nodes);
+  }
+
+  // ---- words ----
+  const facesOf = (c) => sheet.facets.map(([p, q, r]) => (c[4 * q] - c[4 * p]) * (c[4 * r + 1] - c[4 * p + 1]) - (c[4 * q + 1] - c[4 * p + 1]) * (c[4 * r] - c[4 * p]));
+  const said = {};
+  const put = (id, text) => { if (said[id] !== text) byId(id).textContent = said[id] = text; };
+
+  function kind(c, angle, worst) {
+    if (worst > 0.02) return "jammed";
+    if (Math.min(...angle) > 177) return "open";
+    if (Math.max(...angle) < 3) return "folded";
+    return angle.every((a) => a < 3 || a > 177) ? "other" : "stuck";
+  }
+
+  function say(c, angle, worst) {
+    if (glide) return;
+    const off = `${Math.round(100 * worst + 2)}%`;
+    const faces = facesOf(c), up = faces.filter((x) => x > 0).length;
+    let news;
+    if (hand?.aim && room === 2) {
+      const over = hand.faces ? faces.filter((x, t) => x > 0 !== hand.faces[t] > 0).length : 0;
+      news = ["The edges stretch", `They are springs, so they give${worst > 0.02 ? `, here up to ${off}` : " a little"}. ${over ? `Your pull has pressed ${over} ${over > 1 ? "triangles" : "triangle"} through a line and turned ${over > 1 ? "them" : "it"} over.` : "But no triangle has turned over."}`, "Let go and see where it lands."];
+    } else if (hand?.aim) news =
+      ["Pulling", "The rest of the sheet hangs from the corner you hold, and the corners push each other apart.", "Let go when you like."];
+    else if (press) news = ["Pressing it flat", "The sheet loses a dimension and has to find a fold with one less.", ""];
+    else if (!resting()) news = ["On its way", "The corners push each other apart, and the springs hold the edges together.", ""];
+    else news = {
+      folded: ["Folded flat", ["In the plane a triangle lies face up or face down, and there is nothing in between. In our tests no pull opened this sheet.", "In space the triangles can turn. The sheet is balanced on its fold, and a touch sets it off. Where it ends depends on the touch.", "With a fourth dimension, one smooth motion opens all creases at once, and no two corners come closer on the way. In all our tests a small touch was enough."][room - 2], room === 2 ? "Pull a corner as hard as you can." : "Pull a corner, or just tap it."],
+      open: ["Open", "Every crease is within 3\u00b0 of fully open. However you fold this sheet, no two corners get farther apart than in the open one.", room === 2 ? "Fold it flat and try to get back here." : "Fold it flat and try again, or use fewer dimensions."],
+      stuck: ["Stuck half open", "Each edge is within 2% of length 1. The sheet has come to rest, but it is not open.", room === 3 ? "Pull a corner, or give it a fourth dimension." : "Pull a corner, or shake it."],
+      other: ["Another flat fold", `${up} triangles lie face up and ${sheet.facets.length - up} face down. Each edge is within 2% of length 1.`, room === 2 ? "Pull a corner, or give it more dimensions." : "Pull a corner, or shake it."],
+      jammed: ["Jammed", `The sheet found no fold in the plane. Some edges stay up to ${off} too long or too short.`, "Give it a third dimension again."],
+    }[kind(c, angle, worst)];
+    ["title", "text", "hint"].forEach((id, i) => put(id, news[i]));
+  }
+
+  // ---- motion ----
+  function advance(beat) {
+    if (glide) {
+      glide.part = Math.min(1, glide.part + 0.05 * beat);
+      const part = glide.part ** 2 * (3 - 2 * glide.part);
+      turn *= 1 - part;
+      for (let i = 0; i < m.x.length; i++) m.x[i] = glide.from[i] + part * (glide.to[i] - glide.from[i]);
+      if (glide.part < 1) return true;
+      view(0);
+      glide = null;
+      return false;
+    }
+    const { x, v } = m, pull = hand?.aim && pullOf(sheet, hand.corner, hand.aim, 2, 2);
+    const more = (force, c) => {
+      pull?.(force, c);
+      if (press) for (let i = 0; i < x.length; i++) if (i % 4 >= room) force[i] -= press * x[i];
+    };
+    const fade = levels[level] ?? 0;
+    let top = 0;
+    for (let s = Math.max(1, Math.round((sheet.side === 1 ? 8 : 13) * beat)); s > 0; s--) top = step(m, push * fade, wide, more);
+    age += beat;
+    if (press) {
+      press = Math.min(50, press * 1.08 ** beat);
+      turn *= 0.8 ** beat;
+      let far = 0;
+      for (let i = 0; i < x.length; i++) if (i % 4 >= room) far = Math.max(far, Math.abs(x[i]));
+      if (far > 0.01 && age < 60) return true;
+      for (let i = 0; i < x.length; i++) if (i % 4 >= room) x[i] = v[i] = 0;
+      [press, wide, age] = [0, room, 0];
+      view(room === 2 ? 0 : turn);
+      return true;
+    }
+    const off = wide > 2 ? face(sheet, [x, v], 1 - 0.8 ** beat) : 0;
+    if (hand) return true;
+    if (level < levels.length && (level || age > 25) && top < (fade ? 2e-3 * push * fade : 1e-5)) level++;
+    return level < levels.length || off > 0.004;
+  }
+
+  function tick(now) {
+    motion = 0;
+    const beat = within((now - last) / 16.7, 0.2, 3);
+    last = now;
+    if (moving) moving = advance(beat);
+    const part = slow(now);
+    if (part && !glide && !press) { swing += SWAY * part; turn = swingTo * Math.sin(swing); }
+    if (moving || (near && slow.busy())) motion = requestAnimationFrame(tick);
+    render();
+  }
+  const roll = () => { if (!motion) { last = performance.now(); motion = requestAnimationFrame(tick); } };
+  function view(degrees) { turn = degrees; swingTo = Math.max(50, Math.abs(turn)); swing = Math.asin(turn / swingTo); } // the swing goes on from there
+  function wake() {
+    if (calm.matches && !hand) {
+      cancelAnimationFrame(motion);
+      motion = 0;
+      for (let s = 0; s < 3000 && advance(1); s++);
+      render();
+      moving = false;
+      if (slow.busy()) roll();
+    } else { moving = true; roll(); }
+  }
+  function disturb(size = 0) {
+    if (glide) { m.x.set(glide.to); glide = null; view(0); }
+    if (size) { kick(m.x, wide, size, Math.random); recenter(m.x); }
+    m = mover(sheet, m.x);
+    [level, age] = [0, 0];
+    putBack();
+    wake();
+  }
+
+  function putBack() {
+    taken = null;
+    document.querySelector('.thumb[aria-pressed="true"]')?.setAttribute("aria-pressed", false);
+  }
+
+  // What the visitor sees from the side becomes the front.
+  function bake() {
+    if (!turn) return;
+    const [cos, sin] = [Math.cos((turn * Math.PI) / 180), Math.sin((turn * Math.PI) / 180)];
+    apply([[cos, 0, sin, 0], [0, 1, 0, 0], [-sin, 0, cos, 0], [0, 0, 0, 1]], m.x);
+    view(0);
+  }
+
+  // ---- the choices ----
+  function rest(x, dimensions) {
+    m = mover(sheet, x);
+    [glide, press, hand, pick, moving] = [null, 0, null, null, false];
+    view(0);
+    room = wide = dimensions;
+    level = levels.length;
+    show();
+  }
+  function show() {
+    document.querySelector(`#rooms [value="${room}"]`).checked = true;
+    document.querySelector(`#sizes [value="${sheet.side}"]`).checked = true;
+    dial.value = push;
+    byId("pushes").textContent = push.toFixed(2);
+    slider.disabled = room === 2;
+    stage.classList.toggle("turns", room > 2);
+    render();
+    roll();
+  }
+
+  function enter(next) {
+    const old = room;
+    pick = null;
+    if (glide) disturb();
+    room = next;
+    if (next > old) { wide = Math.max(wide, next); press = 0; disturb(); kick(m.x, next, 0.03, Math.random); }
+    else if (next < old) { press = 1; disturb(); }
+    show();
+  }
+
+  function foldFlat() {
+    const to = place(sheet, sheet.folded);
+    recenter(to);
+    [hand, pick, press] = [null, null, 0];
+    wide = room;
+    level = levels.length;
+    glide = { from: Float64Array.from(m.x), to, part: 0 };
+    putBack();
+    m = mover(sheet, m.x);
+    wake();
+  }
+
+  function build(side) {
+    sheet = makeSheet(side);
+    const edge = (a, b) => sheet.links.findIndex(([p, q]) => p === Math.min(a, b) && q === Math.max(a, b));
+    sides = sheet.facets.map((f) => [0, 1, 2].map((k) => edge(f[k], f[(k + 1) % 3])));
+    const tips = upTo(sheet.count).filter((e) => sheet.own[e].length === 3);
+    layers.hits.replaceChildren(...upTo(sheet.count).map((e) => {
+      const tip = tips.indexOf(e), hit = draw("circle", { class: "hit", "data-corner": e });
+      if (tip >= 0) {
+        for (const [key, value] of [["tabindex", 0], ["role", "button"], ["aria-label", `Corner ${tip + 1} of ${tips.length}. The arrow keys pull it, Enter taps it.`]]) hit.setAttribute(key, value);
+        hit.addEventListener("keydown", (event) => nudge(event, e));
+      }
+      return hit;
+    }));
+  }
+
+  // ---- twenty shakes each ----
+  const seeded = (a) => () => { a = (a + 0x6d2b79f5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+  let series = 1; // a new series of random numbers for every press of the button
+  let jobs = [];
+  let working = 0;
+  let taken = null; // the sheet below that lies in the picture, as long as nobody touches it
+
+  function* attempt(dimensions, number) {
+    const x = place(sheet, sheet.folded), own = mover(sheet, x);
+    recenter(x);
+    kick(x, dimensions, 0.1, seeded(1000 * series + 100 * dimensions + number));
+    for (const fade of levels) {
+      own.v.fill(0);
+      for (let s = 1; s < 6000 && step(own, push * fade, dimensions) >= (fade ? 1e-3 * push * fade : 1e-6); s++) if (s % 60 === 0) yield;
+    }
+    recenter(x);
+    align(sheet, x, dimensions);
+    return x;
+  }
+  const isOpen = (x) => Math.min(...openings(sheet, centers(sheet, x))) > 177;
+
+  function shakeAll() {
+    const rows = [...document.querySelectorAll(".row")];
+    jobs = upTo(COUNT).flatMap((number) => rows.map((row) => ({ row, number, dimensions: Number(row.dataset.room) })));
+    for (const row of rows) { row.done = row.open = 0; row.querySelector(".thumbs").replaceChildren(...upTo(COUNT).map(() => document.createElement("span"))); tally(row); }
+    jobs.forEach((job) => { job.run = attempt(job.dimensions, job.number); });
+    clearTimeout(working);
+    working = setTimeout(work);
+  }
+  const tally = (row) => { row.querySelector("p").innerHTML = row.done ? `<b>${row.open}</b> of ${row.done} open` : "&nbsp;"; };
+
+  function work() {
+    const until = performance.now() + 8;
+    while (jobs.length && performance.now() < until) {
+      const { value, done } = jobs[0].run.next();
+      if (done) finish(jobs.shift(), value);
+    }
+    if (jobs.length) working = setTimeout(work, moving ? 10 : 0);
+  }
+
+  function finish({ row, number, dimensions }, x) {
+    const open = isOpen(x), at = seenFlat(x), scale = sheet.side === 1 ? 26 : 13.4;
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "thumb";
+    button.setAttribute("aria-label", `Sheet ${number + 1} ${rooms[dimensions]}: ${open ? "open" : dimensions === 2 ? "not open" : "stuck"}`);
+    button.setAttribute("aria-pressed", taken === `${dimensions} ${number}`);
+    const parts = facetsOf(upTo(sheet.count).map(at), (p) => [30 + scale * p[0], 30 + scale * p[1]]).sort((p, q) => p.depth - q.depth);
+    button.append(draw("svg", { viewBox: "0 0 60 60", "aria-hidden": true }, ...parts.flatMap((part) => part.nodes)));
+    button.addEventListener("click", () => take(button, x, dimensions, number));
+    row.querySelector(".thumbs").children[number].replaceWith(button);
+    row.done++;
+    row.open += open;
+    tally(row);
+  }
+  const rooms = { 2: "in the plane", 3: "in space", 4: "in four dimensions" };
+  function seenFlat(x) { const c = centers(sheet, x); return (i) => [0, 1, 2, 3].map((k) => c[4 * i + k]); }
+
+  function take(button, x, dimensions, number) {
+    putBack();
+    rest(Float64Array.from(x), dimensions);
+    taken = `${dimensions} ${number}`;
+    button.setAttribute("aria-pressed", true);
+    const box = stage.getBoundingClientRect();
+    if (box.top < 0 || box.top > innerHeight / 2) document.querySelector(".board").scrollIntoView({ behavior: calm.matches ? "auto" : "smooth", block: "start" });
+  }
+
+  // ---- the pointer and the keys ----
+  let unitNow = 1; // the size of a pixel in the units of the drawing
+  function pointOf(event) {
+    const p = new DOMPoint(event.clientX, event.clientY).matrixTransform(stage.getScreenCTM().inverse()), scale = scaleOf();
+    return [(p.x - 220) / scale, (p.y - 220) / scale];
+  }
+  document.addEventListener("keydown", () => stage.classList.add("keys"));
+  document.addEventListener("pointerdown", () => stage.classList.remove("keys"), true);
+
+  // Where several corners share a spot, the one with the fewest links is taken, and then the nearest to the visitor.
+  function cornerAt(p, reach) {
+    const at = seen(), scale = scaleOf(), far = upTo(sheet.count).map((e) => { const q = at(e); return { e, far: (Math.hypot(q[0] - p[0], q[1] - p[1]) * scale) / unitNow, near: q[2] }; });
+    const least = Math.min(...far.map((f) => f.far));
+    if (least > reach) return undefined;
+    return far.filter((f) => f.far < least + 4).sort((f, g) => sheet.own[f.e].length - sheet.own[g.e].length || g.near - f.near)[0].e;
+  }
+  function creaseAt(p, reach) {
+    const at = seen(), scale = scaleOf(), far = sheet.creases.map(([a, b]) => { const [q, r] = [at(a), at(b)]; return (Math.hypot((q[0] + r[0]) / 2 - p[0], (q[1] + r[1]) / 2 - p[1]) * scale) / unitNow; });
+    const least = Math.min(...far);
+    return least > reach ? undefined : far.indexOf(least);
+  }
+  function pickAt(p, reach = 20) {
+    const corner = cornerAt(p, 22);
+    if (corner !== undefined) return { corner };
+    const crease = creaseAt(p, reach);
+    return crease === undefined ? null : { crease };
+  }
+  const point = (next) => { if (JSON.stringify(next) !== JSON.stringify(pick)) { pick = next; if (!motion) render(); } };
+
+  stage.addEventListener("pointerdown", (event) => {
+    if (hand || event.button) return;
+    const p = pointOf(event), corner = cornerAt(p, event.pointerType === "mouse" ? 26 : 32);
+    hand = { id: event.pointerId, x: event.clientX, y: event.clientY, corner, from: turn, moved: false };
+    if (corner !== undefined) {
+      const q = seen()(corner);
+      hand.offset = [p[0] - q[0], p[1] - q[1]];
+      layers.hits.children[corner].focus?.({ preventScroll: true });
+    }
+    stage.setPointerCapture(event.pointerId);
+    event.preventDefault();
+    if (!motion) render();
+  });
+
+  stage.addEventListener("pointermove", (event) => {
+    if (!hand) { if (event.pointerType === "mouse") point(pickAt(pointOf(event))); return; }
+    if (event.pointerId !== hand.id) return;
+    const [right, down] = [event.clientX - hand.x, event.clientY - hand.y];
+    if (!hand.moved) {
+      if (Math.hypot(right, down) < (event.pointerType === "touch" ? 9 : 5)) return;
+      hand.moved = true;
+      pick = null;
+      if (hand.corner === undefined && room === 2 && (event.pointerType === "mouse" || Math.abs(right) > Math.abs(down))) { // nothing to turn in the plane: the nearest corner comes along
+        const p = pointOf(event);
+        hand.corner = cornerAt(p, Infinity);
+        const q = seen()(hand.corner);
+        hand.offset = [p[0] - q[0], p[1] - q[1]];
+      }
+      if (hand.corner !== undefined) {
+        bake();
+        stage.classList.add("pulling");
+        hand.faces = facesOf(centers(sheet, m.x));
+        disturb(wide > 2 ? 0.03 : 0);
+      } else if (room === 2 || Math.abs(right) < Math.abs(down)) hand.way = "none";
+    }
+    if (hand.way === "none") return;
+    if (hand.corner === undefined) {
+      view(within(hand.from + (200 * right) / stage.clientWidth, -90, 90));
+      if (!motion) render();
+      return;
+    }
+    const p = pointOf(event), aim = [p[0] - hand.offset[0], p[1] - hand.offset[1]], far = Math.hypot(...aim), most = 205 / scaleOf();
+    hand.aim = far > most ? aim.map((x) => (x * most) / far) : aim;
+    wake();
+  });
+
+  function release(event) {
+    if (!hand || event.pointerId !== hand.id) return;
+    const { moved, corner } = hand;
+    hand = null;
+    stage.classList.remove("pulling");
+    if (moved && corner !== undefined) { [level, age] = [0, 0]; wake(); }
+    else if (!moved && event.type === "pointerup" && corner !== undefined) { bake(); disturb(0.05); }
+    else if (!moved && event.type === "pointerup") pick = pickAt(pointOf(event), 90);
+    if (!motion) render();
+  }
+  stage.addEventListener("pointerup", release);
+  stage.addEventListener("pointercancel", release);
+  stage.addEventListener("touchstart", (event) => { if (hand?.corner !== undefined) event.preventDefault(); }, { passive: false }); // a corner is pulled, the page is not
+  stage.addEventListener("pointerleave", (event) => { if (event.pointerType === "mouse" && !hand) point(null); });
+  for (const type of ["pointermove", "pointerdown"]) chart.addEventListener(type, (event) => { // the nearest dot
+    const box = chart.getBoundingClientRect(), far = [...chart.querySelectorAll(".dot")].map((dot) => [Math.hypot(Number(dot.getAttribute("cx")) - event.clientX + box.left, Number(dot.getAttribute("cy")) - event.clientY + box.top), Number(dot.dataset.crease)]);
+    point({ crease: far.sort((a, b) => a[0] - b[0])[0][1] });
+  });
+  chart.addEventListener("pointerleave", (event) => { if (event.pointerType === "mouse") point(null); });
+
+  function nudge(event, corner) {
+    if (hand) return;
+    if (event.key === "Enter" || event.key === " ") { event.preventDefault(); bake(); disturb(0.05); return; }
+    const way = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[event.key];
+    if (!way) return;
+    event.preventDefault();
+    bake();
+    disturb(wide > 2 ? 0.03 : 0);
+    const q = seen()(corner);
+    hand = { corner, aim: [q[0] + 1.2 * way[0], q[1] + 1.2 * way[1]] };
+    wake();
+    setTimeout(() => { if (hand && hand.id === undefined) { hand = null; [level, age] = [0, 0]; wake(); } }, 450);
+  }
+
+  // ---- start ----
+  const layers = {};
+  for (const name of ["sheet", "marks", "hits"]) stage.append((layers[name] = draw("g", name === "marks" ? { "pointer-events": "none" } : {})));
+
+  function fit() {
+    unitNow = 1 / (stage.getScreenCTM()?.a || 1);
+    stage.style.setProperty("--u", unitNow);
+    render();
+  }
+
+  function start() {
+    slow = slowTurn([stage, slider], { when: () => room > 2, moved: roll, host: byId("sway") });
+    for (const type of ["pointerleave", "pointerup", "pointercancel"]) for (const e of [stage, slider]) e.addEventListener(type, roll);
+    new IntersectionObserver(([e]) => { near = e.isIntersecting; if (near) roll(); }).observe(stage);
+    build(1);
+    const run = attempt(3, 0); // the first sheet below that was shaken in space; it got stuck
+    let next;
+    do next = run.next(); while (!next.done);
+    rest(next.value, 3);
+    taken = "3 0";
+    byId("rooms").addEventListener("change", (event) => enter(Number(event.target.value)));
+    byId("sizes").addEventListener("change", (event) => {
+      putBack();
+      build(Number(event.target.value));
+      const x = place(sheet, sheet.folded);
+      recenter(x);
+      rest(x, room);
+      shakeAll();
+    });
+    byId("fold").addEventListener("click", foldFlat);
+    byId("shake").addEventListener("click", () => { bake(); disturb(0.1); });
+    byId("again").addEventListener("click", () => { series++; putBack(); shakeAll(); });
+    slider.addEventListener("input", () => { view(Number(slider.value)); if (!motion) render(); });
+    let later = 0;
+    dial.addEventListener("input", () => {
+      push = Number(dial.value);
+      byId("pushes").textContent = push.toFixed(2);
+      disturb();
+      clearTimeout(later);
+      later = setTimeout(shakeAll, 500);
+    });
+    new ResizeObserver(fit).observe(stage.parentElement);
+    shakeAll();
+  }
+
+  start();
+}
+</script>
+</body>
+</html>
