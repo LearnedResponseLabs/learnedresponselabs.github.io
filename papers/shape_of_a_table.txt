@@ -1,0 +1,452 @@
+% The Shape of a Table: Repetition, Conflict and Refactoring in a Layout of Linked Rows
+% Adam Guetz, https://doi.org/10.5281/zenodo.25613733
+% The LaTeX source of the posted version in one file. The PDF is the version to cite: https://learnedresponselabs.github.io/sources/papers/shape_of_a_table/shape_of_a_table.pdf
+% Status: proof candidate, external mathematical review pending.
+% Notes such as "% Theorem 1.1, PDF page 2" were added by matching this text with the PDF, so they can be cited.
+
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,microtype,amsmath,amssymb,amsthm,booktabs,graphicx}
+\usepackage[margin=1in]{geometry}
+\usepackage{xcolor}
+\definecolor{ink}{HTML}{15586A}
+\usepackage[colorlinks,allcolors=ink,pdfauthor={Adam Guetz},pdftitle={The Shape of a Table: Repetition, Conflict and Refactoring in a Layout of Linked Rows}]{hyperref}
+\newcommand{\R}{\mathbb R}
+\newcommand{\T}{^{\mathsf T}}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\abs}[1]{\left\lVert#1\right\rVert}
+\graphicspath{{figures/}}
+\setlength{\parskip}{4pt}
+\pdftrailerid{}
+\newtheoremstyle{plainer}{6pt}{4pt}{\normalfont}{}{\bfseries}{.}{.45em}{}
+\theoremstyle{plainer}
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\title{The Shape of a Table\\[6pt]\large Repetition, conflict and refactoring in a layout of linked rows}
+\author{Adam Guetz\thanks{Learned Response Labs; ORCID \href{https://orcid.org/0000-0003-0105-4628}{0000-0003-0105-4628}; \href{mailto:learnedresponselabs@gmail.com}{\nolinkurl{learnedresponselabs@gmail.com}}. See ``A note on process'' for authorship and review status.}}
+\date{December 24, 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+\noindent A database can be laid out in space. Every row gets one point for each key it holds, the point sits at a set distance from the row that the key names, points around the same row push each other apart, and the points of one row are drawn together. We ask what such a layout says about the database. Its energy at rest counts pairs of rows that agree on a key. If the set distance is kept exactly, each such pair costs at least half of the push between two points at that distance, whatever the rows mean. A single table whose values hold no keys can be laid out in space so that a pair costs at most that push on average. In thirteen small databases, shuffling the keys changed the energy by less than two percent. In a table with two keys, what the energy has beyond the count comes from rows that agree on both, and we determine it exactly in the limit of a soft pull. If the layout has enough dimensions, it goes away when the links of one key are turned into rows of their own, and the count stays as it was. Under conditions that we state, the classical steps toward a normal form lower the energy: handing keys to the value that determines them, and splitting a table that lists independent facts. If only some keys move, the energy can rise, but counting is often enough to show that it falls. The layout finds no repetition that counting would miss. It shows where the repetition is, and it turns the refactoring of a database into a motion that one can watch.
+\end{abstract}
+
+\section{A table as a layout}
+
+A dispatcher keeps a list of visits. (We made this one up. It has 77 visits by eight vans to 51 wells.) Each line names a well, the pad the well stands on, the operator of the pad, the van that came, and the yard the van comes from:
+\begin{center}\small
+\begin{tabular}{@{}rlllll@{}}\toprule
+visit & well & pad & operator & van & yard\\\midrule
+1 & Heron 1H & Heron & Operator B & Van 1 & North yard\\
+2 & Heron 2H & Heron & Operator B & Van 1 & North yard\\
+3 & Pipit 1H & Pipit & Operator C & Van 7 & West yard\\
+4 & Pipit 2H & Pipit & Operator C & Van 7 & West yard\\
+5 & Dunlin 1H & Dunlin & Operator B & Van 4 & South yard\\
+\dots\\\bottomrule\end{tabular}
+\end{center}
+The list repeats itself. A van always comes from the same yard, and a pad has one operator, so the list says these facts again and again. A designer would take them out: one table for the visits, one for the wells, one for the pads, one for the vans. This is called \emph{normalization}, and it is as old as relational databases \cite{Codd}.
+
+This paper looks at that step as geometry. We use a layout method, quantum clone radial shells or QCRS \cite{Primer}, which turns linked rows into a cloud of points. (The word \emph{quantum} is a picture for a row that is in several places at once. No physics is meant.) Repetition then costs energy, and taking it out lets the cloud open up (Figure~\ref{sheet}). We ask what the energy measures, which rows are pulled in two directions, which changes of a database are sure to lower the energy, and what can be read off the picture.
+
+\begin{figure}[t]\centering\includegraphics[width=\linewidth]{sheet}
+\caption{The list of 77 visits, before and after three keys are moved to the rows that determine them. Small gray dots are visits, colored dots are the rows that they name, and a line is a key. The layouts are three-dimensional, seen from their broadest side, and have the same scale.}\label{sheet}\end{figure}
+
+\paragraph{Rows and keys.} A \emph{database} is a set of tables. A row can hold \emph{keys}, and each key names a row. In database terms these are foreign keys. Every row also has a name of its own, which we do not count as a key. In a single list like the one above, the wells, pads, operators, vans and yards have no tables of their own yet. We treat every different entry as a row that holds no keys. In both cases the row that is named is called the \emph{value} of the key. So a value is a row here, not the content of a cell, and unless we say otherwise a row has at most one value for each key. Two rows \emph{agree} on a key if they have the same value there.
+
+\paragraph{The layout.} A row gets one point for each key it holds, called a \emph{clone}. The clones of all rows that have the value $s$ for some key are drawn to distance $R$ from $s$, so they sit on a sphere around it, the \emph{shell} of that value for that key. They push each other apart. (Two keys never share a shell, even when they name the same row.) The clones of one row are drawn together. The \emph{center} $c_p$ of a row $p$ is the weighted mean of its clones, and each clone is pulled to the center of its own row. A row without keys is a single free point, its center.
+
+Let $x_i$ be the clone $i$, a copy of the row $p(i)$ for a key with the value $s(i)$, and let $w_i>0$ be the weight of the key. The layout settles where the energy
+\begin{equation}\label{E}
+E=\frac k2\sum_iw_i\abs{x_i-c_{p(i)}}^2+\frac g2\sum_i\bigl(\abs{x_i-c_{s(i)}}-R\bigr)^2+\sum_{\text{shells}}b_n\sum_{i<j}\frac1{\abs{x_i-x_j}}
+\end{equation}
+is low. We call the three parts the pull, the stretch and the push. The first two act like springs. If $g$ is infinite, every clone is at distance exactly $R$ from the row that it names, and we call the shells \emph{rigid}. In the push $i$ and $j$ run over the clones of the shell, and $n$ is their number. The strength $b_n>0$ of the push may depend on it.
+
+Our program uses $k=1$, $g=20$, $R=1$ and equal weights. It sets $b_n=b\min(1,12/n)$ with $b=0.05$, so that very large shells do not drown the rest, and it replaces $1/d$ by $1/\sqrt{d^2+0.01}$, so that the push stays finite. The theorems hold for both forms of the push. The pictures are three-dimensional, but some statements need more dimensions. \emph{In enough dimensions} means that we take the lowest energy over all dimensions. With $N$ points, $N-1$ dimensions are always enough for that. The primer \cite{Primer} describes the method and its uses beyond databases.
+
+\section{What the energy counts}\label{count}
+
+Take a shell with $n$ clones by itself, and let $F_D(n)$ be the least stretch and push that it can have in $\R^D$. The clones then share out the sphere as evenly as they can. In three dimensions this is almost the problem of Thomson, to place $n$ charges on a sphere \cite{Thomson}. In $n-1$ dimensions or more the best shape is a regular simplex (Lemma~\ref{L1} in the appendix). In that case we write $F(n)$.
+
+Now count the pairs of rows that agree. For each key and each value $s$, let $n_s$ be the number of rows that have it, and let
+\[
+A=\sum_sb_{n_s}\frac{n_s(n_s-1)}2 .
+\]
+
+\begin{theorem} % Theorem 1, PDF page 3
+\label{T1}
+\begin{enumerate}\setlength{\itemsep}{1pt}
+\item[(a)] In every dimension $D$, the energy of every layout is at least $\sum_sF_D(n_s)$.
+\item[(b)] Take one table whose values hold no keys. In $D\ge3$ dimensions its lowest energy is at most $c_D\,A/R$, where $c_D$ is the mean of $1/\abs{u-v}$ for two random points $u,v$ of the unit sphere. So $c_3=1$ and $c_4=8/(3\pi)\approx0.85$, and $c_D$ tends to $1/\sqrt2$.
+\item[(c)] In enough dimensions, the lowest energy of any database in which no row names itself is at most $A/R$. If the tables can be given two colors so that every key goes from one color to the other, it is at most
+\[
+\frac{\bigl(A_1^{2/3}+A_2^{2/3}\bigr)^{3/2}}{\sqrt2\,R},
+\]
+where $A_1$ and $A_2$ are the parts of $A$ that belong to the keys of each color. For one table whose values hold no keys this is $A/(\sqrt2\,R)$.
+\end{enumerate}
+\end{theorem}
+\begin{proof}
+(a) The pull is at least $0$, and every clone is on one shell.
+
+(b) Put all values at one point. Put each row, with all its clones, at a random point of the sphere of radius $R$ around it, independently of the others. Then there is no pull and no stretch, and two rows on a shell of $n$ clones pay at most $c_Db_n/R$ on average, with equality for the push $1/d$. Some choice of the points costs no more than the average. For $D=3$ the mean of $1/\abs{u-v}$ is the potential of a uniformly charged unit sphere at one of its own points, which is $1$. In general $\abs{u-v}^2/4$ has the beta distribution with both parameters equal to $a=(D-1)/2$. So $c_D=\mathrm B(a-\frac12,a)/\bigl(2\,\mathrm B(a,a)\bigr)$, which gives $c_4$ and the limit $1/\sqrt2$.
+
+(c) Give every row an axis of its own, with all axes at right angles. Put a row of the first color, with its clones, at distance $\alpha$ from the origin on its axis, and a row of the second color at distance $\beta$, with $\alpha^2+\beta^2=R^2$. Then every clone is at distance $R$ from the row that its key names. Two rows on one shell hold the same key, so they have the same color, and their distance is $\sqrt2\,\alpha$ or $\sqrt2\,\beta$. The energy is at most $A_1/\sqrt2\alpha+A_2/\sqrt2\beta$. The choice $\alpha:\beta=A_1^{1/3}:A_2^{1/3}$ gives the bound. (If only $A_1$ is zero, this is $\alpha=0$, which is allowed because no two rows of the first color share a shell. If both are zero, take $\alpha=\beta$.) Without colors, $\alpha=\beta=R/\sqrt2$ puts any two rows at distance $R$. For one table, $\alpha=R$ and $\beta=0$.
+\end{proof}
+
+\paragraph{What a pair pays.} Let the shells be rigid for the moment, and the push $1/d$. Two clones on a shell are at most $2R$ apart, so each pair of rows that agree pays at least $b_n/2R$, half of the push between two points at distance $R$. (With the push of our program it is a little more than half.) In three dimensions a table can be laid out so that a pair pays at most $b_n/R$ on average. That is a factor of two between the two ends. For $n$ clones the mean of the squared distances is at most $2R^2\frac n{n-1}$, so on average a pair pays at least
+\begin{equation}\label{pair}
+\frac{b_n}R\sqrt{\frac{n-1}{2n}},
+\end{equation}
+and in enough dimensions a shell by itself reaches this. In our program both springs give way a little. Shells grow by up to $1.1\%$, and what a shell saves is less than $1\%$ of its share in \eqref{pair}. In the databases of Table~\ref{dbs}, a pair pays between $0.64$ and $0.85$ of $b_n/R$ (Figure~\ref{price}).
+
+So the energy of a table is close to a count. If $b_n=b$, every pair of rows that agree on a key counts alike. If $b_n=\beta/n$, then $A=\frac\beta2\sum_s(n_s-1)$, which counts the cells that repeat a value already in their column. Our program does the first for values with up to $12$ rows and the second for more.
+
+\paragraph{Shuffled keys.} Deal the entries of a key out again among the rows. Both bounds stay the same, because they depend only on how many rows have each value. Table~\ref{dbs} compares thirteen small databases with copies in which every key is shuffled in this way. In twelve of them the energy of the real database is within half a percent of the average copy. For our list of papers it is $1.5\%$ higher. (With newer versions of the numerical libraries some random starts end in other layouts, and it is $1.3\%$.) So in these examples the energy depends on how often each value occurs, and hardly at all on which rows share it.
+
+\paragraph{Where the databases come from.} Music shop, films and orders are parts of the sample databases Chinook, Sakila and Northwind. The racing season is from F1DB by Marcel Overdijk (CC BY 4.0), the flights are from nycflights13, the prizes from the Nobel Prize data API, and the evenings from the book \emph{Deep South} by A.~Davis, B.~B. Gardner and M.~R. Gardner (1941), as distributed with NetworkX. For \emph{Hamlet} we read who speaks in which scene from the text as marked up by Jon Bosak. We computed the cells, made up the two versions of the visits, and collected the others ourselves. Of each database we keep only the keys.
+
+\begin{table}[t]\centering\small\setlength{\tabcolsep}{4.8pt}
+\begin{tabular}{@{}llrrrrrr@{}}\toprule
+&&&&&\multicolumn{3}{c}{energy in three dimensions}\\\cmidrule(l){6-8}
+database & what it holds & keys & pairs & $A/R$ & at rest & shuffled & shells alone\\\midrule
+sugar & how a cell burns sugar & 167 & 150 & 7.50 & 4.8 & 4.8 & 4.8\\
+wells and vans & which van came to which well & 227 & 521 & 23.20 & 16.1 & 16.1 & 16.1\\
+evenings & women at social events & 178 & 536 & 26.15 & 18.2 & 18.2 & 18.2\\
+Hamlet & who speaks in which scene & 234 & 664 & 32.60 & 22.9 & 22.9 & 22.8\\
+cells & cells of the nonnegative $\mathrm{Gr}(2,4)$ & 336 & 875 & 38.15 & 26.8 & 26.8 & 26.8\\
+films & casts and categories & 474 & 810 & 40.50 & 26.9 & 26.9 & 26.9\\
+orders & a food wholesaler & 486 & 911 & 42.55 & 29.1 & 29.1 & 28.9\\
+one list of visits & \emph{wells and vans}, as one table & 385 & 2{,}596 & 71.10 & 54.9 & 55.1 & 54.4\\
+papers & papers of this program & 550 & 1{,}610 & 74.40 & 53.9 & 53.1 & 52.0\\
+prizes & science Nobel Prizes since 2012 & 689 & 2{,}967 & 72.80 & 54.9 & 54.9 & 54.7\\
+flights & flights of 33 planes & 825 & 18{,}864 & 190.10 & 161.9 & 162.0 & 156.9\\
+racing season & points finishes of 2019 & 840 & 9{,}924 & 220.20 & 174.3 & 175.1 & 173.2\\
+music shop & tracks of 38 albums & 1{,}202 & 79{,}869 & 327.75 & 276.9 & 277.1 & 276.4\\
+\bottomrule\end{tabular}
+\caption{Thirteen small databases. ``Pairs'' are pairs of rows that agree on a key, counted once for each such key. Since $R=1$, the column $A/R$ is just $A$. ``At rest'' is the best of eight random starts, and ``shuffled'' the mean of ten shuffled copies with three starts each. (With three starts for the real databases as well, the comparison comes out the same.) ``Shells alone'' estimates the lower bound of Theorem~\ref{T1}(a) by the best single shells that we found.}\label{dbs}\end{table}
+
+\begin{figure}[t]\centering\includegraphics{price}
+\caption{Left: what a pair of rows with the same value pays on average, in units of $b_n/R$, when the shell is by itself. Right: the energy of the thirteen databases at rest in three dimensions, divided by $A/R$. Gray marks are shuffled copies, and red marks are the sums of the shells by themselves.}\label{price}\end{figure}
+
+\section{Where two keys disagree}\label{disagree}
+
+A layout would be ideal if every shell had its best shape and the clones of each row were in one place. Its energy is then the sum of the shells by themselves, $\sum_sF(n_s)$. We call the lowest energy over all dimensions, minus this sum, the \emph{conflict}. If the rows and their links form a forest, the shells can be put in place one after the other, and there is no conflict \cite{Primer}. Two rows that agree on two keys already make a cycle. (So does a row with two keys that name the same row.)
+
+In a best shell of $n$ clones, all pairs are at one distance $e_n$, the side of the simplex. For a rigid shell $e_n=R\sqrt{2n/(n-1)}$. This falls from $2R$ for two rows to $\sqrt2\,R$ for many. So two rows that share a rare value want to be far apart, and two rows that share a frequent value less so. If they share both, they cannot have it both ways.
+
+\begin{theorem} % Theorem 2, PDF page 5
+\label{T2}
+Take one table with two keys of weights $w_1$ and $w_2$, and let every row have a value for both. Let the values of the two keys be different rows, which hold no keys, and let $\mu=w_1w_2/(w_1+w_2)$. Let $m_{ab}$ be the number of rows with the values $a$ and $b$, and $n_a$ and $n_b$ the numbers of rows with $a$ and with $b$.
+\begin{enumerate}\setlength{\itemsep}{1pt}
+\item[(a)] The conflict is at least $\sum_{m_{ab}\ge2}(m_{ab}-1)\,h_{ab}$, where $h_{ab}\ge0$ depends only on $m_{ab}$, $n_a$, $n_b$ and the constants in \eqref{E}. It is zero exactly if $e_{n_a}=e_{n_b}$.
+\end{enumerate}
+For (b) and (c), let the radius of the best shell not fall, and let its side $e_n$ fall strictly, as $n$ grows. This is so for rigid shells and for our program.
+\begin{enumerate}\setlength{\itemsep}{1pt}
+\item[(b)] As the pull $k$ gets weaker, the conflict divided by $k$ rises to
+\[
+\frac\mu4\sum_{m_{ab}\ge2}(m_{ab}-1)\,(e_{n_a}-e_{n_b})^2 ,
+\]
+and in the limit all of it is pull.
+\item[(c)] The conflict is zero exactly if, for every pair of values that occurs more than once, both values have equally many rows.
+\end{enumerate}
+\end{theorem}
+
+The number $m_{ab}-1$ counts the rows that repeat a pair the table already has. A designer removes just these by giving the pairs a table of their own. Figure~\ref{soft} shows the approach to the limit in (b). At our settings the pull is not soft, the shells give way too, and the conflict is between $10\%$ and $41\%$ of the formula.
+
+\begin{figure}[t]\centering\includegraphics{soft}
+\caption{The conflict of 24 random tables with two keys, divided by $k$ times the limit in Theorem~\ref{T2}(b), as the pull gets softer from left to right. One line for each table.}\label{soft}\end{figure}
+
+The pull that is left has a direct reading. The primer calls the root mean square distance of the clones of a row from their center the \emph{clone spread} of the row, and the pull is a weighted sum of the squared clone spreads. In the limit of a soft pull only rows that repeat a pair keep a clone spread, and only if the sides of their two shells differ. The two clones of such a row are then $\sqrt{(m-1)/2m}\,\lvert e_{n_a}-e_{n_b}\rvert$ apart, where $m=m_{ab}$.
+
+With three keys or more the picture is similar but not as clean. For instance, (c) fails for three keys. Take eight copies of the row $(A,B,C)$ and one each of $(a,b,C)$, $(a,B,c)$ and $(A,b,c)$. All values that repeat a pair have nine rows. Without conflict each of the three single rows would complete the eight copies to a regular simplex, so all three would be at the squared distance $\frac9{16}e_9^2$ from the middle of the eight. But they would also be at the distance $e_2$ from each other, and then no point is closer than $e_2/\sqrt3$ to all of them. For rigid shells this asks for $1.27\,R^2\ge1.33\,R^2$, and it fails at our settings as well. There the conflict that we find is $0.0003$.
+
+\paragraph{An example.} We filed 60 papers of this program by the question they ask, the object they study and the technique they use. The energy of this table is $22.88$, and $22.87$ on average in 30 shuffled copies. (All these layouts have 24 dimensions. For the real table we checked that this is enough.) The clone spread tells them apart. The pull is $0.0053$, and in the copies it is $0.0014$ on average, with a standard deviation of $0.0006$, and never more than $0.0032$. Four of the repeated pairs are \emph{rules}: every row with the value $a$ also has $b$, and $b$ has more rows. They make up about half of the sum in Theorem~\ref{T2}(b), taken over all pairs of keys. As a constraint, such a rule is a conditional functional dependency with a constant pattern \cite{BFGJK}, and in data mining it is an association rule without exceptions \cite{AIS}. Whether it will hold for the next paper, the table cannot say.
+
+\section{Refactoring}\label{refactor}
+
+Suppose that every row of a table has a value for the key $A$, and that all rows with the same value also agree on the key $B$. We say that $A$ \emph{determines} $B$. Then $B$ can be taken off these rows, and each value of $A$ can hold it once: a van holds its yard. We call this \emph{moving} the key. It keeps its weight, and everything else stays as it is. Nothing is lost as long as the rule holds, since each row still finds its value by way of $A$. A second change is for tables that list independent facts. If a film has several actors and several languages, a table with a row for every combination says the same as two shorter tables, one for the actors and one for the languages. (Here no combination is listed twice, and nothing else is known about it.) In database terms, these are steps toward the third and the Boyce--Codd normal form \cite{BCNF} and toward the fourth normal form \cite{Fagin}.
+
+\begin{theorem} % Theorem 3, PDF page 7
+\label{T3}
+Let $T$ be a table in a database, let no key name a row of $T$, and let $b_n=b$ for all shells.
+\begin{enumerate}\setlength{\itemsep}{1pt}
+\item[(a)] Let the key $A$ of $T$ determine all other keys of $T$, of which there is at least one. Let the values of $A$ hold no keys, and let no other key name them. Move all other keys of $T$ to the values of $A$, with the same weights. In every dimension the lowest energy does not rise, and it falls if some value of $A$ has two rows or more.
+\item[(b)] Let the keys of $T$ be $A$, one or more keys $B$, and one or more keys $C$. Suppose that the rows with a given value of $A$ combine each of some choices for $B$ with each of some choices for $C$, and that there are at least two on both sides. Replace $T$ by two tables, one with a row for each value of $A$ and choice for $B$, the other with a row for each value of $A$ and choice for $C$. In every dimension the lowest energy falls, by at least half of the push on the shells of $T$ in a best layout.
+\end{enumerate}
+\end{theorem}
+
+The rest of the database may be anything. (In our program $b_n=b$ holds for shells of up to $12$ clones. With larger shells the theorem does not cover it.) The proof of both parts is one idea: take a best layout of the old database, and let each new row take over the clones of one of its old rows, chosen at random. On average this costs less than before.
+
+In practice one key of a table rarely determines all its other keys. In our list, the van decides the yard, but not the well. If only some keys move, the energy can rise. Take four rows that have the values $1,1,2,2$ for $A$ and for a thousand more keys, and let all four have the same value $c$ for one key and the same value $c'$ for another. (The values of different keys are different rows, all shells have $R=1$ and the same strength $b$ of the push, and we take enough dimensions.) Move the key that names $c'$ to the values of $A$. For a weak enough push the lowest energy then rises, by more than $1.8\,b$ (Appendix~\ref{proofs}). The reason is that a thousand keys hold the two rows with the same value as far apart as possible. Since both are also at distance $R$ from $c$, each value of $A$ has to be almost where $c$ is. So the two values of $A$ are close together, and now that they hold a key, they push each other. (At the settings of our program, the best layouts that we found have $2.8\,b$ less after the move.) But there are two ways to be sure.
+
+\begin{theorem} % Theorem 4, PDF page 8
+\label{T4}
+\begin{enumerate}\setlength{\itemsep}{1pt}
+\item[(a)] Move one key of a table to the values of a key that determines it, some value of which has two rows or more, and suppose that $n\,b_n$ does not fall as $n$ grows. Then $\sum_sF_D(n_s)$ falls. If after the move there is no cycle of rows in which each names the next, the lowest energy in $\R^D$ falls for every weak enough pull.
+\item[(b)] Change a database in any way after which no row names itself. If the bound in Theorem~\ref{T1}(c) for the new database is below $\sum_sF(n_s)$ for the old one, then in enough dimensions the lowest energy falls, whatever the strength of the pull.
+\end{enumerate}
+\end{theorem}
+
+Part (b) follows at once from Theorem~\ref{T1}. It needs only the numbers $n_s$, and so no layout at all.
+
+Table~\ref{steps} shows four databases step by step. In three dimensions the energy fell in every step, by $21$ to $53\%$. In six of the eight steps the numbers $n_s$ alone show that it has to fall in enough dimensions. Real data have exceptions. Two drivers changed teams in the middle of the season, so ten of the 210 results keep their own key to the team, and only the others are moved. Seventeen of the 33 planes flew for two airlines, so 28 of the 198 flights keep their key to the airline. A key that a row keeps counts before the one found by way of another value.
+
+\begin{table}[t]\centering\small
+\begin{tabular}{@{}llrrrrc@{}}\toprule
+&&& & \multicolumn{2}{c}{in enough dimensions} &\\\cmidrule(lr){5-6}
+database & change & keys & energy & at least & at most & sure?\\\midrule
+one list of visits & as it is & 385 & 54.9 & 47.9 & 50.3 & \\
+& the van holds the yard & 316 & 37.6 & 32.8 & 36.5 & yes\\
+& the pad holds the operator & 253 & 20.5 & 19.0 & 24.0 & yes\\
+& the well holds the pad & 227 & 16.1 & 15.0 & 21.2 & no\\
+\addlinespace
+music shop & as it is & 1{,}202 & 276.9 & 226.1 & 232.7 & \\
+& the album holds the genre & 855 & 190.1 & 153.2 & 222.8 & yes\\
+& the album holds the file format & 505 & 88.8 & 79.3 & 117.3 & yes\\
+\addlinespace
+racing season & as it is & 840 & 174.3 & 150.2 & 155.7 & \\
+& the team holds the engine & 640 & 122.9 & 107.7 & 114.8 & yes\\
+& the driver holds the team & 459 & 76.5 & 68.7 & 102.5 & yes\\
+\addlinespace
+flights & as it is & 825 & 161.9 & 130.4 & 151.9 & \\
+& the plane holds the airline & 688 & 122.7 & 99.6 & 146.3 & no\\
+\bottomrule\end{tabular}
+\caption{Four databases, refactored step by step. ``Energy'' is the lowest that we found in three dimensions. The bounds are those of Theorem~\ref{T1}(a) and (c). A step is sure to lower the energy in enough dimensions if ``at most'' is below ``at least'' in the line above. Rows that disagree with most of their fellows keep a key of their own.}\label{steps}\end{table}
+
+\paragraph{Shuffled again.} The first move of each database can also be made in the shuffled copies. There only some rows agree with most of their fellows, so fewer keys are saved. In the list of visits it is 32 keys on average instead of 69, and the energy falls by $9.1$ instead of $17.3$. For each key that is saved, the energy falls by $0.24$ to $0.31$, both in the four databases and on average in their shuffled copies. So the fall of the energy is roughly a count as well.
+
+\paragraph{Links that become rows.} Is the visit of a van to a well a link between the two, or a thing of its own? In our list it is a thing, and it has a row. A designer turns a link into a row as soon as something is to be said about it, such as a date. In general this step is called \emph{reification} \cite{Primer}. For tables we say that a key is \emph{opened}. Where a row $p$ held the key with the value $s$, there is now a new row that holds two keys, one to $p$ and one to $s$. The new rows form a table of their own, which a designer would call a junction table.
+
+Opening a key does not change how many pairs of rows agree. On the shell of $s$ the new rows take the places of the old ones. Around $p$ there is a new shell with a single clone, which costs nothing by itself. So $\sum_sF(n_s)$ stays as it is, and only the conflict can change.
+
+\begin{theorem} % Theorem 5, PDF page 9
+\label{TO}
+\begin{enumerate}\setlength{\itemsep}{1pt}
+\item[(a)] Let $B$ be a key of a table $T$, and let no key name a row of $T$. Suppose that the rows fall into two parts, with $T$ in one and the values of $B$ in the other, and that $B$ is the only key by which a row of one part names a row of the other. Suppose also that no row has more weight on $B$ than on its other keys together, unless $B$ is its only key. Open $B$, and give both keys of the new rows the weight of $B$. In enough dimensions the lowest energy does not rise. It falls if some best layout has a clone for $B$ that is not at the center of its row.
+\item[(b)] Take one table. Let the values of different keys be different rows, which hold no keys. Suppose that no best shell has a radius above $1.05\,R$, as for rigid shells and in our program. Open all keys but one. Then there is no conflict.
+\end{enumerate}
+\end{theorem}
+
+For a table as in (b) with two keys, both present in every row, this means that opening one of them removes the whole conflict of Theorem~\ref{T2}. So in enough dimensions the lowest energy stays the same exactly if there was no conflict. For rigid shells and in our program, that is so exactly if both values of every repeated pair have equally many rows (Theorem~\ref{T2}(c)). In our table of 60 papers, opening one of the three keys lowers the conflict from $0.020$ to between $0.005$ and $0.011$, and opening any two of them removes it. Three dimensions can be enough. When we opened the key to the van (visits), to the event (evenings) or to the scene (\emph{Hamlet}), less than $10^{-6}$ of pull was left, and the energy at rest was within $0.001$ of the shells by themselves.
+
+The condition on $T$ is needed. Take two rows with the same value for $A$ and different values for $B$, and twelve rows that each name both of them. Then opening $B$ raises the lowest energy by more than $0.03$ (Appendix~\ref{proofs}), by our computation from $4.595$ to $4.632$. The clone for $B$ had let its row's center give way, and that is over when the row has a single clone.
+
+The way back is \emph{folding}: a row with two keys becomes a link again. If every van had made just one visit, this would only undo an opening. But a van makes many. Fold the 77 visits, so that a van holds a key to a well for each of its visits there. (Here a row can have several values for one key, and the same value more than once.) Then the shells around the vans are gone, and with them all pairs of visits by the same van. In three dimensions the energy at rest falls from $16.1$ to $6.0$. If the wells hold the vans instead, it rises to $16.8$. The direction decides which shells remain. In both directions, the 77 visits have only 62 different pairs of van and well, and a repeated pair puts several clones of one row on one shell, where they push each other apart while they are pulled together. In both directions, too, a visit is no longer a row, so there is no place left to say anything about it. So the energy can also fall because something has been forgotten.
+
+\paragraph{In three small steps.} Opening also takes a move apart. First give every visit a private copy of its yard. This is a new row that holds the key to the yard, and the visit is tied to it by a link of length $0$. It changes almost nothing: the best energies that we found are $54.89$ before and $54.93$ after. Then merge the copies that belong to one van. This is where the repetition shows. The visits of a van are now all drawn to one point, where they push each other hard, and the energy at rest climbs from $54.9$ to $138.1$. Finally let the visits go, and let the merged copy be the van itself. The energy drops to $37.6$.
+
+\paragraph{A caution.} A falling energy is no proof of a good design. In the music shop, one could also move the file format of a track to its genre. Only 17 of the 388 tracks disagree with most others of their genre. This move saves more keys than any in Table~\ref{steps}. It lowers the energy by $100.6$, more than the first step of Table~\ref{steps} does, which lowers it by $86.8$, and again the numbers $n_s$ alone show that the energy has to fall. Nothing is lost by it, since the tracks that disagree keep a key of their own, which counts before the one found by way of the genre. But a genre does not decide a file format, and the next album may show it. The energy sees that a value is repeated. It cannot see whether the repetition is a rule or an accident. That takes someone who knows what the rows mean.
+
+\section{Reading a layout}\label{read}
+
+\paragraph{Common rows.} Values with many rows in common end up close together, whether or not one decides the other. Without conflict this can be made exact. Let $\rho_n$ be the radius of the best shell of $n$ clones, which is $R$ if the shell is rigid.
+
+\begin{proposition} % Proposition 6, PDF page 10
+\label{P5}
+Take a layout in which every shell has its best shape in enough dimensions and the clones of each row are in one place. If the values $a$ and $b$ have $m\ge1$ common rows, their distance is between $\lvert r_a-r_b\rvert$ and $r_a+r_b$, where
+\[
+r_s=\rho_{n_s}\sqrt{\frac{n_s-m}{m(n_s-1)}}\ \le\ \frac{\rho_{n_s}}{\sqrt m}
+\]
+and $r_s=R$ if $n_s=1$.
+\end{proposition}
+\begin{proof}
+Seen from the center of a regular simplex with $n$ corners and radius $\rho$, two corners have inner product $-\rho^2/(n-1)$. So the middle of $m$ corners is at distance $\rho\sqrt{(n-m)/(m(n-1))}$ from the center. The middle of the common rows is therefore at distance $r_a$ from $a$ and $r_b$ from $b$.
+\end{proof}
+
+So two values with $m$ common rows are at most about $2R/\sqrt m$ apart. Figure~\ref{apart} shows this for the thirteen databases in three dimensions, where there is some conflict. Of 2{,}654 pairs of values with common rows, about 65 are farther apart than this, in distances rounded to $0.001\,R$. The largest excess is about $0.34\,R$. (Some distances are left to chance. If a single row joins two parts of a layout, the parts can turn against each other at no cost.) With ten common rows or more, the median distance is $0.02\,R$ if every row with one of the values has the other, and $0.04\,R$ if not. With two to four it is the other way round, $0.27\,R$ and $0.09\,R$, but only because of the racing season. Without it the medians are $0.27\,R$ and $0.86\,R$. So they do not settle whether a rule brings two values closer. In the racing season most values lie in one pile at the center, and half of the pairs without a common row are closer than $0.06\,R$. So a small distance does not show that two values have rows in common.
+
+\begin{figure}[t]\centering\includegraphics{apart}
+\caption{The distance between two values of two keys, by the number of rows that have both, in the best layouts we found of the thirteen databases. The two kinds are drawn side by side. At $m=1$, the first kind are the pairs in which one of the values occurs only once. The curve is $2R/\sqrt m$.}\label{apart}\end{figure}
+
+\paragraph{Values move onto what they determine.} If one value decides another, more can be said.
+
+\begin{theorem} % Theorem 7, PDF page 11
+\label{T6}
+Let one key $A$ of a table with $W$ keys determine all the others, and let the values hold no keys. Let $b_n=b\,\beta_n$ with fixed numbers $\beta_n>0$ that do not grow with $n$. If every value of $A$ has at least $\frac32W$ rows, then as $b\to0$ the best layouts over all dimensions tend to layouts in which each value of $A$ is in the same place as all the values it determines.
+\end{theorem}
+
+At $b=0.05$ the push is far from this limit. In a table with three keys and five or six rows for each value of $A$, the largest of these distances was $0.27\,R$. It fell to $0.13\,R$ and $0.04\,R$ when $b$ was ten and a hundred times smaller.
+
+\paragraph{In short.}
+\begin{itemize}\setlength{\itemsep}{2pt}
+\item The \textbf{energy} tells how much a database repeats itself. It does not tell whether a design is good.
+\item The \textbf{clone spread} of a row tells that its keys ask for different places. In a table with two keys, and in the limit of a soft pull, these are the rows that repeat a pair whose two shells differ in their sides.
+\item Many common rows bring two values close, exactly so if there is no conflict. A small \textbf{distance} by itself tells little. Compare several layouts before reading anything into it.
+\end{itemize}
+The numbers of agreeing rows behind all this can be counted directly, and faster. We see the use of the layout elsewhere. It shows all tables and their repetition in one picture, and a change of the design becomes a motion.
+
+\section{Related work}
+
+Normal forms and the steps that lead to them are due to Codd \cite{Codd,BCNF} and Fagin \cite{Fagin}, among others. The number of repeated entries is not the only measure of redundancy. Arenas and Libkin \cite{AL} define one by information theory: how much a cell tells that cannot be known from the constraints and a set of other cells, on average over all such sets. In their terms, a design is good if in every instance every cell tells as much as it can. For constraints given by functional dependencies, this is the Boyce--Codd normal form. Kolahi and Libkin \cite{KL} compare designs that fall short of it. Lee \cite{Lee} expresses by entropies when a table can be split without loss. These measures look at the constraints, that is, at what must hold in every instance. Our energy looks at one instance and knows no constraints, which is why it cannot tell a rule from an accident. To test whether one key nearly determines another, Kivinen and Mannila \cite{KM} count, among other things, the pairs of rows that agree on the first and differ on the second. The set of columns on which two rows agree is a standard tool in the theory of dependencies \cite{BDFS}.
+
+Among layout methods, homogeneity analysis \cite{MdL} is close. It places the rows and values of a table as points, with each row at the mean of its values, so that rows with the same values come together. It has no shells and no push. In our layout rows with the same value are held apart, so repetition takes up room and costs energy. The other relatives of QCRS are listed in the primer. We have not found earlier work that relates normal forms to the energy of a layout.
+
+Two gaps remain. In three dimensions, we have the upper bound of Theorem~\ref{T1} only for one table. The databases of Table~\ref{dbs} with several tables all stay below $A/R$ as well. And at the settings of our program we do not know a table in which moving a determined key raises the energy, but we have no proof that there is none.
+
+\section*{A note on process}\addcontentsline{toc}{section}{A note on process}
+{\small
+Learned Response Labs is a research collaboration between the author and AI systems. The proofs, text, software and other artifacts of this program were primarily generated by AI coding harnesses (OpenAI Codex and Anthropic Claude Code) operating adversarially: results were reviewed in multi-model audits, each system checking work produced by the other. The author designed and directed the research program. The QCRS model, its use for databases, the idea of refactoring a database geometrically, the clone spread, and the question which ways of turning links into rows keep the energy are the author's.
+
+The numerical experiments illustrate the statements and enter no proof, except where a proof says so.
+
+The decision to circulate this paper, and the judgment that the process behind it makes the results worth a referee's time, are the author's. The results are offered as proof candidates pending external review. No priority claim is made.\par}
+
+\appendix
+\section{Proofs}\label{proofs}
+
+We write $\varphi(q)$ for the push of two clones at squared distance $q$, divided by $b_n$. So $\varphi(q)=q^{-1/2}$, or $(q+0.01)^{-1/2}$ in our program. In both cases $\varphi$ is positive, falling and strictly convex. We always include the springs. For rigid shells, put $\rho_n=R$ and leave out the stretch.
+
+\subsection*{One shell}
+
+Let $\rho=\rho_n$ be the radius of the regular simplex with $n\ge2$ corners that has the least stretch and push, $\frac{ng}2(\rho-R)^2+\frac{n(n-1)}2b_n\varphi(e^2)$, where $e=e_n=\rho\sqrt{2n/(n-1)}$ is its side. For $q\ge0$ let
+\[
+B_n(q)=b_n\bigl(\varphi(q)-\varphi(e_n^2)-\varphi'(e_n^2)(q-e_n^2)\bigr).
+\]
+This is the gap between $b_n\varphi$ and its tangent at $e_n^2$. It is zero at $q=e_n^2$ and positive elsewhere. (For the push $1/d$ it is infinite at $q=0$.)
+
+\begin{lemma} % Lemma 8, PDF page 13
+\label{L1}
+In every dimension, the stretch and push of a shell of $n$ clones is at least the energy of this simplex plus the sum of $B_n(\abs{x_i-x_j}^2)$ over all pairs of its clones. So $F(n)$ is the energy of the simplex, and it is reached only by the simplex.
+\end{lemma}
+\begin{proof}
+Let $r_i$ be the distances of the clones from the value, and $\tau=-b_n\varphi'(e^2)>0$. By the definition of $B_n$, the push is the sum of the $B_n(\abs{x_i-x_j}^2)$, plus $\frac{n(n-1)}2(b_n\varphi(e^2)+\tau e^2)$, minus $\tau\sum_{i<j}\abs{x_i-x_j}^2$. The last sum is at most $n\sum_ir_i^2$. For rigid shells all $r_i$ are $R=\rho$, this is $n^2\rho^2=\frac{n(n-1)}2e^2$, and the energy of the simplex remains. Otherwise what is left is at least
+\[
+\tfrac{n(n-1)}2\bigl(b_n\varphi(e^2)+\tau e^2\bigr)+\sum_i\Bigl[\tfrac g2(r_i-R)^2-n\tau r_i^2\Bigr].
+\]
+Since $\rho$ is the best radius, $g(\rho-R)=2n\tau\rho$. So the bracket has slope $0$ at $r_i=\rho$. As $2n\tau=g(\rho-R)/\rho<g$, it is convex, and it is lowest there. With $\frac{n(n-1)}2e^2=n^2\rho^2$ the terms with $\tau$ cancel, and the energy of the simplex remains. If it is reached, all pairs are at distance $e$ and all $r_i$ are $\rho$.
+\end{proof}
+
+\paragraph{The condition in Theorem~\ref{T2}.} For rigid shells the radius is constant and the side is $R\sqrt{2n/(n-1)}$. For our program we computed $\rho_n$ and $e_n$ for $n$ up to $12$. From there on $n\,b_n=12b$, and the equation for $\rho$ in the proof above reads $g(1-R/\rho)=12b\,(e^2+0.01)^{-3/2}$ with $e^2=2\rho^2t$ and $t=n/(n-1)$. Let $t$ grow. If $e^2$ did not grow, then $\rho^2=e^2/2t$ would fall and so would the left side, but the right side would not. So $e^2$ grows with $t$, the right side falls, and so does $\rho$. Since $t$ falls as $n$ grows, the side falls and the radius rises.
+
+\subsection*{Theorem~\ref{T2}: repeated pairs}
+
+Let $x_p$ and $x_p'$ be the clones of the row $p$ for the two keys, and $\delta_p=x_p-x_p'$. The pull of the row is $\frac k2\mu\abs{\delta_p}^2$.
+
+(a) Take a group of $m=m_{ab}\ge2$ rows with the same two values. For two of its rows $p$ and $q$ let $d=\abs{x_p-x_q}$ and $d'=\abs{x_p'-x_q'}$. Then $\lvert d-d'\rvert\le\abs{\delta_p-\delta_q}$, and $\sum_{p<q}\abs{\delta_p-\delta_q}^2\le m\sum_p\abs{\delta_p}^2$. So the pull of the group is at least $\frac{k\mu}{2m}\sum_{p<q}(d-d')^2$. By Lemma~\ref{L1}, each of its $\frac{m(m-1)}2$ pairs of rows also pays $B_{n_a}(d^2)+B_{n_b}(d'^2)$ above the ideal, and different groups use different pairs. This gives (a) with
+\[
+h_{ab}=\min_{d,d'}\Bigl[\frac{k\mu}4(d-d')^2+\frac m2\bigl(B_{n_a}(d^2)+B_{n_b}(d'^2)\bigr)\Bigr].
+\]
+The two gaps are zero only at $d=e_{n_a}$ and $d'=e_{n_b}$, so $h_{ab}=0$ only if these are equal.
+
+(b) The conflict is the least value of functions of $k$ that are linear, so it is concave in $k$. For $k=0$ it is $0$, because the two clones of a row are then free of each other. So conflict$/k$ rises as $k$ falls. Let $P$ be the least value of pull$/k$ among the layouts whose shells all have their best shapes. These layouts show that conflict$/k$ is at most $P$. In a best layout for a small $k$, then, the pull is at most $kP$, and the stretch and push are at most $kP$ above the ideal. Move one point of each connected part to a fixed place, and work in a space of fixed dimension that is large enough for all the points. Then the layouts stay bounded, so every sequence of them with $k\to0$ has a convergent subsequence, and in its limit all shells have their best shapes, so that pull$/k$ is at least $P$ there. So pull$/k$ tends to $P$, and with it conflict$/k$.
+
+It remains to find $P$. Now all shells are regular simplices, with side $e_s$ for the value $s$. In a group with the values $a$ and $b$,
+\[
+\sum_p\abs{\delta_p}^2=m\abs{\bar\delta}^2+\frac1m\sum_{p<q}\abs{\delta_p-\delta_q}^2\ \ge\ \frac{m-1}2(e_a-e_b)^2 ,
+\]
+where $\bar\delta$ is the mean of the $\delta_p$. So $P$ is at least the sum in the theorem. It is equal to it if the two copies of each group can be put around the same middle point. Then each group can fill $m-1$ dimensions of its own around this point, with both copies lined up. The middles of two different groups $g$ and $h$ on the shell of $s$ have squared distance
+\[
+D_{gh}=\tfrac12e_s^2\Bigl(\frac1{m_g}+\frac1{m_h}\Bigr),
+\]
+where $m_g$ is the number of rows of $g$, and nothing else restricts them. (A shell with one group restricts nothing, and a value with one row can always be put at distance $R$ from it.) So we need points $z_g$, one for each group, with $\abs{z_g-z_h}^2=D_{gh}$ whenever $g\ne h$ share a value.
+
+Suppose there are none. Take the points, in enough dimensions, for which the sum of $(\abs{z_g-z_h}^2-D_{gh})^2$ over the pairs that share a value is least. (There are such points. If one point of each connected part is fixed, a bounded sum keeps all points bounded.) Let $M$ be the matrix with the entries $M_{gh}=D_{gh}-\abs{z_g-z_h}^2$ if $g\ne h$ share a value and $0$ if they do not, and with a diagonal that makes all rows add up to zero. The sum is a convex function of the matrix $G$ of inner products of the points, and its derivative there is $2M$. Adding a matrix $vv^{\mathsf T}$ to $G$ cannot make the sum smaller, so $M$ is positive semidefinite. Nor can changing the size of $G$, up or down, so $\sum_{g<h}M_{gh}\abs{z_g-z_h}^2=0$. Write $M_{gh}=\zeta_g\cdot\zeta_h$. Then $\sum_g\zeta_g=0$, and
+\begin{equation}\label{star}
+\sum(\zeta_g\cdot\zeta_h)\,D_{gh}=\sum M_{gh}\bigl(D_{gh}-\abs{z_g-z_h}^2\bigr)=\sum M_{gh}^2>0 ,
+\end{equation}
+where all sums are over the pairs $g<h$ that share a value.
+We show that the left side is at most zero.
+
+Let $V_s$ be the sum of $\zeta_g$ over the groups on the shell of $s$. Put $u_g=\abs{\zeta_g}^2/m_g$, and $y_g^s=\zeta_g\cdot V_s/m_g$ for $g$ on $s$. Twice the left side of \eqref{star} is $\sum_se_s^2T_s$ with $T_s=\sum_{g\in s}(y_g^s-u_g)$. The vector $\zeta_g$ is orthogonal to those of all groups that share no value with $g$. So $\sum_h\zeta_h=0$ gives $y_g^a+y_g^b=u_g$ for the two values $a$ and $b$ of $g$, and hence $\sum_sT_s=-\sum_gu_g$.
+
+Let $N$ be the largest number of rows of a value, and $\rho=\rho_N$. Since the radius does not fall, $e_s^2\le2\rho^2\frac{n_s}{n_s-1}$. Since the side falls, $e_s^2\ge e_N^2\ge2\rho^2$. So $e_s^2=2\rho^2(1+\theta_s)$ with $0\le\theta_s\le1/(n_s-1)$. (A shell with a single row has $T_s=0$, and we put $\theta_s=0$.) Twice the left side of \eqref{star} is then $2\rho^2\bigl(\sum_s\theta_sT_s-\sum_gu_g\bigr)$. Let $\bar y_g^s$ be $y_g^s$ cut off below at $0$ and above at $u_g$. Then $\bar y_g^a+\bar y_g^b=u_g$ as well. So it is enough to show for every shell with $n=n_s\ge2$ rows that
+\[
+T_s\le(n-1)\sum_{g\in s}\bar y_g^s .
+\]
+
+Leave out the index $s$. Let $\mathcal A$ be the set of groups with $y_g>u_g$, and $\mathcal B$ the set of those with $0\le y_g\le u_g$. Put $Y=\sum_{\mathcal A}y_g$, $Q=\sum_{\mathcal A}m_gy_g$ and $Q'=\sum_{\mathcal B}m_gy_g$. Since $T\le Y-\sum_{\mathcal A}u_g$, it is enough that $Y\le n\sum_{\mathcal A}u_g+(n-1)\sum_{\mathcal B}y_g$. This is clear if $\mathcal A$ is empty. If not, $\abs V^2=\sum_gm_gy_g\le Q+Q'$, and by Cauchy--Schwarz $m_gy_g^2\le u_g\abs V^2$. Both $Y^2$ and $Q^2$ are at most $n\sum_{\mathcal A}m_gy_g^2$, so $YQ$ is too. Hence
+\[
+n\sum_{\mathcal A}u_g\ \ge\ \frac{YQ}{Q+Q'}\ \ge\ Y-Q' ,
+\]
+where the last step uses $Y\le Q$. A group in $\mathcal B$ has at most $n-1$ rows, because there is another group on the shell. So $Q'\le(n-1)\sum_{\mathcal B}y_g$, and the claim follows. This contradicts \eqref{star}.
+
+If a layout reaches $P$, then in each group $\bar\delta=0$ and all $\abs{\delta_p-\delta_q}$ are equal to $\lvert e_a-e_b\rvert$. So the $\delta_p$ are the corners of a regular simplex around $0$, and $\abs{\delta_p}^2=\frac{m-1}{2m}(e_a-e_b)^2$, as stated after the theorem.
+
+(c) If both values of every repeated pair have equally many rows, the limit in (b) is zero. Since conflict$/k$ is never above its limit, there is no conflict. If this fails for one pair, the conflict is positive by (a), because the side falls.\hfill\qedsymbol
+
+\subsection*{Theorem~\ref{T3}: moving all keys, and splitting}
+
+A clone fewer does not raise the pull of a row: the pull is $\frac k2$ times the least value over $c$ of $\sum_iw_i\abs{x_i-c}^2$.
+
+(a) Let $a$ run over the values of $A$, and let $n_a$ be the number of rows with $a$. After the move each row of $T$ has a single clone, and nothing else depends on where it is. So the shell of $a$ can take its best shape in $\R^D$ wherever $a$ is. Before the move, take a best layout. Its shells for $A$ cost at least $\sum_aF_D(n_a)$. For each $a$, choose one of its rows at random, and give $a$ the clones of this row for the other keys. No clone or center outside of $T$ and of the values of $A$ has moved. So this, with best shells for $A$, is a layout of the new database. Each row, each clone and each pair of clones is kept with probability at most one, so on average the pull, the stretch and the push on the shells of the other keys are at most what they were. Two rows with the same $a$ repel each other on every other shell they are on, and such a pair is never kept. So if there is one, the energy falls.
+
+(b) Take a best layout. Each new row comes from two or more old rows. Choose one of them at random, independently for each new row, and give the new row its clones. Each old row is chosen with probability at most $\frac12$ for each of the two tables. So on average the pull and the stretch of the rows of $T$ are at most what they were. Two old rows that repel each other on a shell are both chosen for the same table with probability at most $\frac14$. So on average at most half of the push is left. There was some, because each shell for $A$ has four rows or more.\hfill\qedsymbol
+
+\subsection*{Theorem~\ref{T4}(a): moving one key}
+
+Take the best shell of $n\ge2$ clones in $\R^D$ and remove one of them at random. On average a fraction $1-\frac1n$ of the stretch is left, and a fraction $1-\frac2n$ of the push, times $b_{n-1}/b_n\le n/(n-1)$. Both numbers are less than one, and there was some push, so $F_D(n-1)<F_D(n)$. When a key is moved, the value $s$ of that key is named by $M_s$ values of $A$ instead of $N_s$ rows, with $M_s\le N_s$, and $M_s<N_s$ for some $s$. All other shells keep their sizes. So $\sum_sF_D(n_s)$ falls.
+
+Now let $k\to0$. For $k=0$ the clones of a row are free of each other. Place the rows of the new database in an order in which each row comes after all rows that it names. When the clones of a row have their places, so has its center, and all shells around it can be put in their best shapes. So the sum $\sum_sF_D(n_s)$ is reached at $k=0$, and for small $k$ the lowest energy is above it by at most a constant times $k$. The lowest energy of the old database is at least its own, larger, sum.\hfill\qedsymbol
+
+\subsection*{After Theorem~\ref{T3}: a move that raises the energy}
+
+Let $R=1$. Before the move, put all values at one point and the four rows at distance $1$ from it, the two rows of each value on opposite sides and the two pairs at right angles. This layout has no pull and no stretch, so for every $b$ the lowest energy is at most $b\,P$ with $P=2006\,\varphi(4)+8\,\varphi(2)$.
+
+As $b\to0$, the lowest energy after the move, divided by $b$, tends to the least push$/b$ among the layouts without pull and stretch (see the proof of Theorem~\ref{T6} below). There are such layouts: put $c'$ at $c$, the two values of $A$ at distance $1$ from $c$ on opposite sides, the values of the thousand other keys where those of $A$ are, and the two rows of a value at different places at distance $1$ from it and from $c$. In any such layout let $u$ and $v$ be the squared distances of the two values of $A$ from $c$. The two rows of a value are at distance $1$ from it and from $c$, so their squared distance is at most $4-u$, or $4-v$. All rows are on the unit sphere around $c$, so their six squared distances add up to at most $16$. The two values of $A$ have squared distance at most $2(u+v)$. Let $q$ be the mean of the squared distances of the two pairs. Then $q\le4-r$ with $r=\frac12(u+v)$, and since $\varphi$ is falling and convex, the push$/b$ is at least
+\[
+2004\,\varphi(q)+4\,\varphi\bigl(4-\tfrac q2\bigr)+\varphi(4r).
+\]
+This falls as $q$ grows to $4-r$. There it is, again by convexity, at least
+\[
+2004\,\varphi(4)+4\,\varphi(2)+\bigl(2004\,\lvert\varphi'(4)\rvert-2\,\lvert\varphi'(2)\rvert\bigr)\,r+\varphi(4r).
+\]
+Let $a$ be the factor of $r$, and let $\varepsilon$ be $0$ for the push $1/d$ and $0.01$ for our program. Then $ar+\varphi(4r)$ is lowest at $4r+\varepsilon=(2/a)^{2/3}$, and the whole expression is at least $P+2.12$ in the first case and $P+1.81$ in the second.\hfill\qedsymbol
+
+\subsection*{Theorem~\ref{TO}: opening keys}
+
+(a) Take a best layout of the old database in $\R^D$, and let $z$ be a vector of length $R$ at right angles to $\R^D$. Move the part of the database with the values of $B$ by $z$, together with the shells for $B$. Their clones now belong to the new rows. All shells keep their shapes, and the pull in both parts stays the same but for the rows of $T$. Let $x$ be the old place of the clone of $p$ for $B$ and $w$ its weight, let $c$ be the center of the other clones of $p$ and $w'$ their weight, and let $\delta=\abs{x-c}$. After the opening $c$ is the center of $p$, and no other clone depends on it, because no key names $p$. The new row has one clone at $x+z$, at distance $\sqrt{R^2+\delta^2}$ from $c$. Put its other clone at distance $R$ from $c$ on the way there. The pull of the new row is then $\frac k2\cdot\frac w2\bigl(\sqrt{R^2+\delta^2}-R\bigr)^2$, and this is less than $\frac k2\cdot\frac w2\delta^2$ if $\delta>0$. The pull of $p$ has fallen by $\frac k2\cdot\frac{ww'}{w+w'}\delta^2$, which is at least as much, since $w\le w'$. If $B$ is the only key of $p$, then $p$ is now a free point. We put it at $x$ and both clones of the new row at $x+z$, and nothing has changed for it. So the energy has not risen, and it has fallen if $\delta>0$ for some row.
+
+(b) Let $R=1$, and let $A$ be the key that is not opened. Put all values of $A$ at the origin, let the rows of each of them form the best shell around it, and use spaces at right angles for different values. (A row without a value for $A$ is treated as if it had one of its own, so it gets a place at distance $1$ in a direction of its own.) This gives every row $p$ of the table a place $x_p$. Now take a value $b$ of another key. Let $n_b$ be the number of its rows. We look for places $y_p$ for the new rows of these $p$, with both clones in one place, so that $\abs{y_p-x_p}=1$ and the $y_p$ form the best shell around some point. That point is then the place of $b$. We can do this for one value after the other, since the shells of different values have nothing in common but the points $x_p$, which stay where they are.
+
+If $n_b=1$, any point at distance $1$ from $x_p$ will do. If the rows with $b$ are just the rows with some value of $A$, let $y_p=x_p+z$, where $z$ has length $1$ and is at right angles to all $x_p$. In all other cases let $y_p=sf_p$ with $s=e_{n_b}/\sqrt2$ and with orthonormal vectors $f_p$. These points form a regular simplex with the right side, and $\abs{y_p-x_p}=1$ means that
+\[
+f_p\cdot x_p=t_p,\qquad t_p=\frac{s^2+\abs{x_p}^2-1}{2s}.
+\]
+Let $m$ of the rows with $b$ have the value $a$ of $A$, and let $n=n_a$ and $\rho=\rho_n$, with $\rho_1=1$. If $n=1$, let $u_p=x_p$ and $h=1$. Otherwise let $H$ be the positive semidefinite square root of the matrix of inner products of the $m$ points $x_p$. The columns of $H$ have the same inner products as these points. So there are orthonormal vectors $u_p$ with $u_p\cdot x_p=H_{pp}$, in the space of these points and at most one more dimension, which we take at right angles to everything else for each value $a$. By symmetry all $H_{pp}$ are equal, say to $h$. No eigenvalue of $H$ is larger than $\rho\sqrt{n/(n-1)}$, and their squares add up to $m\rho^2$. So $h\ge\rho\sqrt{(n-1)/n}$, and $h=\rho$ if $m=1$. Take new orthonormal vectors $v_p$, at right angles to everything so far, and let
+\[
+f_p=\frac{t_p}h\,u_p+\sqrt{1-\frac{t_p^2}{h^2}}\,v_p .
+\]
+These vectors are orthonormal, and $f_p\cdot x_p=t_p$. It remains to see that $0\le t_p\le h$. We have $1\le\rho\le1.05$ and $1\le s\le1.05\sqrt{n_b/(n_b-1)}$, and $t_p$ grows with $s$. If $m=1$ or $n\ge3$, then $h>0.81$, and $n_b\ge2$ gives $t_p<0.78$. If $m=n=2$, then $n_b\ge3$, because otherwise the rows with $b$ would be just those with $a$. Then $h>0.70$ and $t_p<0.69$.
+
+In this layout all shells have their best shapes, the shells around the rows $p$ hold one clone each at distance $1$, and every row has its clones in one place. So its energy is $\sum_sF(n_s)$.\hfill\qedsymbol
+
+\paragraph{Why no key may name a row of $T$.} Take the settings of our program and the example after the theorem: two rows with one value for $A$ and different values for $B$, and twelve rows that name both. We show that the lowest energy is below $4.595$ before the opening and above $4.627$ after it.
+
+Before, put the two rows at $\pm d$ on an axis, their clones for $A$ at $\pm a$ and those for $B$ at $\pm(2d-a)$. Every value goes to distance $1$ from its clones, which is possible with one more dimension. Put the clones of the twelve rows at the corners of regular simplices of radius $r$ at right angles to the axis, around the points $\pm u$ of the axis, with the two clones of each row side by side. The energy is
+\[
+\frac{0.05}{\sqrt{4a^2+0.01}}+2(a-d)^2+12u^2+240\bigl(\sqrt{r^2+(d-u)^2}-1\bigr)^2+\frac{6.6}{\sqrt{24r^2/11+0.01}},
+\]
+and this is less than $4.595$ for $a=0.23$, $d=0.119$, $u=0.0184$ and $r=1.004$.
+
+After the opening, each of the two rows is a single clone on the shell of $A$. Take any layout, and let $2d$ be the distance between them. Let $2u$ be the distance between the middle of the twelve clones around the one and the middle of the twelve around the other, and let $r^2$ be the mean squared distance of the $24$ clones, each from the middle of its twelve. The pull of the twelve rows is at least $12u^2$. The mean squared distance $l^2$ of the $24$ clones from the row that they name is at least $r^2+(d-u)^2$, by the parallelogram law. Since $(l-1)^2\ge\frac{l^2}{100}-\frac1{99}$ for every $l$, their stretch is at least $2.4\bigl(r^2+(d-u)^2\bigr)-\frac{240}{99}$. Their push is at least the last term above, because $\varphi$ is convex and falling. Finally $12u^2+2.4(d-u)^2\ge2d^2$. So the energy is at least
+\[
+\Bigl[\frac{0.05}{\sqrt{4d^2+0.01}}+2d^2\Bigr]+\Bigl[\frac{6.6}{\sqrt{24r^2/11+0.01}}+2.4r^2\Bigr]-\frac{240}{99}.
+\]
+The least values of the two brackets are above $0.1985$ and $6.8532$, so the sum is above $4.627$.\hfill\qedsymbol
+
+\subsection*{Theorem~\ref{T6}: values move onto what they determine}
+
+A layout without pull and stretch exists: put all values at one point, all rows at distance $R$ from it, and the clones of each row together. So the lowest energy is at most $b$ times a constant. As $b\to0$, the best layouts tend to layouts without pull and stretch that have the least push among all such layouts. In a layout without pull and stretch each row $p$ is at one point $x_p$, at distance $R$ from its values. So $\sum_{p<q}\abs{x_p-x_q}^2\le n_s^2R^2$ over the rows on the shell of $s$.
+
+Let $L$ be the layout in which all values are at one point, the rows of each value $a$ of $A$ form a regular simplex of radius $R$ around it, and different values of $A$ use orthogonal spaces. If $a$ has $m$ rows, two of them have squared distance $e_a^2=2R^2\frac m{m-1}$. Two rows with different values of $A$ have $2R^2$. The middle of the rows of each $a$ is at the common point, so all the inequalities above are equalities for $L$. Take any other layout without pull and stretch. For a value $s$ let $\Delta_s\le0$ be its sum of squared distances minus that of $L$. Let $t=\lvert\varphi'(2R^2)\rvert$ and $t_a=\lvert\varphi'(e_a^2)\rvert$. Two rows with the same $a$ meet on the shell of $a$ and on those of the $W-1$ values it determines. Let $B_a$ be the sum of $\beta_{n_s}$ over these $W-1$ shells. By convexity of $\varphi$, the push is above that of $L$ by at least $b$ times
+\[
+-t\sum_{s\text{ not of }A}\beta_{n_s}\Delta_s-\sum_a\bigl[(\beta_m+B_a)\,t_a-B_a\,t\bigr]\Delta_a .
+\]
+The bracket is not negative, because $B_a\le(W-1)\beta_m$ and $t_a/t\ge(1-\frac1m)^{3/2}\ge1-\frac3{2m}\ge1-\frac1W$. So $L$ has the least push. Since $\varphi$ is strictly convex, any layout without pull and stretch that has as little agrees with $L$ on the distance between any two rows that share a value. Then the rows of $a$ form a regular simplex of radius $R$. Only its center is at distance $R$ from all of them, so $a$ and all the values it determines are there.\hfill\qedsymbol
+
+\begin{thebibliography}{99}\footnotesize\setlength{\itemsep}{0pt}\setlength{\parskip}{0pt}
+\bibitem{AIS} R.~Agrawal, T.~Imieli\'nski and A.~Swami, Mining association rules between sets of items in large databases, in \emph{Proc. ACM SIGMOD 1993}, 207--216.
+\bibitem{AL} M.~Arenas and L.~Libkin, An information-theoretic approach to normal forms for relational and XML data, \emph{J. ACM} 52 (2005), 246--283.
+\bibitem{BDFS} C.~Beeri, M.~Dowd, R.~Fagin and R.~Statman, On the structure of Armstrong relations for functional dependencies, \emph{J. ACM} 31 (1984), 30--46.
+\bibitem{BFGJK} P.~Bohannon, W.~Fan, F.~Geerts, X.~Jia and A.~Kementsietsidis, Conditional functional dependencies for data cleaning, in \emph{Proc. ICDE 2007}, 746--755.
+\bibitem{Codd} E.~F. Codd, A relational model of data for large shared data banks, \emph{Comm. ACM} 13 (1970), 377--387.
+\bibitem{BCNF} E.~F. Codd, Recent investigations in relational data base systems, in \emph{Information Processing 74}, North-Holland, 1974, 1017--1021.
+\bibitem{Fagin} R.~Fagin, Multivalued dependencies and a new normal form for relational databases, \emph{ACM Trans. Database Syst.} 2 (1977), 262--278.
+\bibitem{Primer} A.~Guetz, \emph{In several places at once: a primer on quantum clone radial shells (QCRS)}, preprint, 2026. \href{https://doi.org/10.5281/zenodo.25613725}{doi:10.5281/zenodo.25613725}.
+\bibitem{KM} J.~Kivinen and H.~Mannila, Approximate inference of functional dependencies from relations, \emph{Theoret. Comput. Sci.} 149 (1995), 129--149.
+\bibitem{KL} S.~Kolahi and L.~Libkin, An information-theoretic analysis of worst-case redundancy in database design, \emph{ACM Trans. Database Syst.} 35 (2010), Art.~5.
+\bibitem{Lee} T.~T. Lee, An information-theoretic analysis of relational databases, Part I: data dependencies and information metric, \emph{IEEE Trans. Software Eng.} 13 (1987), 1049--1061.
+\bibitem{MdL} G.~Michailidis and J.~de Leeuw, The Gifi system of descriptive multivariate analysis, \emph{Statist. Sci.} 13 (1998), 307--336.
+\bibitem{Thomson} J.~J. Thomson, On the structure of the atom, \emph{Philos. Mag.} (6) 7 (1904), 237--265.
+\end{thebibliography}
+\end{document}
