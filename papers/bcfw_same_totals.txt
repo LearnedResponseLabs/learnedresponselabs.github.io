@@ -1,0 +1,445 @@
+% Do All BCFW Tilings Have Equally Many Faces? Three Totals for Tilings of the m = 4 Amplituhedron
+% Adam Guetz, https://doi.org/10.5281/zenodo.25617664
+% The LaTeX source of the posted version in one file. The PDF is the version to cite: https://learnedresponselabs.github.io/sources/papers/bcfw_same_totals/bcfw_same_totals.pdf
+% Status: proof candidate, external mathematical review pending.
+% Notes such as "% Theorem 1.1, PDF page 2" were added by matching this text with the PDF, so they can be cited.
+
+\documentclass[11pt,letterpaper]{article}
+\usepackage[margin=1.04in,top=1.02in,bottom=1.02in,headheight=23pt,headsep=15pt,footskip=25pt]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage[sc]{mathpazo}
+\usepackage[scaled=.93]{helvet}
+\usepackage{microtype,graphicx,tikz,booktabs,enumitem,xcolor,titlesec,fancyhdr,caption}
+\definecolor{ink}{HTML}{143A4C}
+\definecolor{wave}{HTML}{066662}
+\definecolor{rust}{HTML}{A34128}
+\definecolor{dim}{HTML}{4D616B}
+\usepackage[colorlinks=true,linkcolor=wave,citecolor=wave,urlcolor=wave,bookmarksnumbered=true]{hyperref}
+\setlength{\parindent}{1.3em}
+\setlength{\parskip}{2.3pt plus .5pt}
+\setlength{\emergencystretch}{1.1em}
+\linespread{1.035}
+\raggedbottom
+\widowpenalty=10000
+\clubpenalty=10000
+\setlist{itemsep=2pt,topsep=3pt,leftmargin=2.2em}
+\setlist[enumerate]{label=\textup{(\roman*)}}
+\titleformat{\section}{\Large\bfseries\color{ink}}{\textcolor{rust}{\thesection}}{.65em}{}
+\titlespacing*{\section}{0pt}{12pt plus 2pt}{5pt}
+\newtheoremstyle{tidy}{7pt}{7pt}{\itshape}{}{\bfseries\color{ink}}{.}{.45em}{}
+\theoremstyle{tidy}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\Gr}{\operatorname{Gr}}
+\newcommand{\R}{\mathbb R}
+\newcommand{\arxiv}[1]{\href{https://arxiv.org/abs/#1}{arXiv:#1}}
+\newcommand{\lead}[1]{\par\noindent{\bfseries\color{ink}#1.}\enspace}
+\DeclareCaptionLabelSeparator{gap}{.\enspace}
+\captionsetup{hypcap=false,font=small,labelfont={bf,color=wave},labelsep=gap,format=plain}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\sffamily\small\color{ink}\shorttitle}
+\fancyhead[R]{\sffamily\small\color{dim}Adam Guetz\quad\textcolor{rust}{\thepage}}
+\renewcommand{\headrulewidth}{.35pt}
+\renewcommand{\headrule}{\hbox to\headwidth{\color{wave}\leaders\hrule height \headrulewidth\hfill}}
+\fancypagestyle{first}{\fancyhf{}\renewcommand{\headrulewidth}{0pt}\fancyfoot[R]{\small\color{dim}\thepage}}
+\newcommand{\C}{\mathbb C}
+\newcommand{\br}[1]{\langle #1\rangle}
+\newcommand{\SL}{S_{\mathrm L}}
+\newcommand{\SR}{S_{\mathrm R}}
+\newcommand{\kl}{k_{\mathrm L}}
+\newcommand{\kr}{k_{\mathrm R}}
+\newcommand{\zl}{z^{\mathrm L}}
+\newcommand{\zr}{z^{\mathrm R}}
+\newcommand{\join}{\bowtie}
+\usetikzlibrary{decorations.markings}
+\newcommand{\front}[2]{
+\thispagestyle{first}
+\noindent{\sffamily\footnotesize\bfseries\color{wave}LEARNED RESPONSE LABS}\par
+\vspace{6pt}\noindent{\color{ink}\fontsize{23.2}{28}\selectfont\bfseries #1\par}
+\vspace{3pt}\noindent{\color{ink}\large #2\par}
+\vspace{6pt}\noindent{\large Adam Guetz}\footnote{ORCID \href{https://orcid.org/0000-0003-0105-4628}{0000-0003-0105-4628}; \href{mailto:learnedresponselabs@gmail.com}{learnedresponselabs@gmail.com}. See ``A note on process'' for authorship and review status.}\hfill{\small\sffamily\color{dim}December 24, 2026}\par
+\vspace{3pt}\noindent{\color{wave}\rule{\linewidth}{.65pt}}\par\vspace{4pt}}
+\newcommand{\shorttitle}{Do all BCFW tilings have equally many faces?}
+\hypersetup{pdftitle={Do all BCFW tilings have equally many faces?},pdfauthor={Adam Guetz}}
+
+\pdftrailerid{}
+\begin{document}
+\front{Do all BCFW tilings\\have equally many faces?}{Three totals for tilings of the $m=4$ amplituhedron}
+
+\noindent The BCFW recursion was found for the tree amplitudes of Yang--Mills theory \cite{BCFW}. In planar $\mathcal N=4$ super Yang--Mills theory it writes a tree amplitude as a sum of terms \cite{T}. At each step there are choices, so there are many such sums for one
+amplitude. In geometry a sum is a tiling of the amplituhedron, and a term is one tile \cite{AT,E}. Some poles of a term are not poles of the amplitude. They lie on the faces between the tiles, and they cancel when we add the terms. Here we count
+these inner faces, tile by tile. \textbf{Their number is the same for every BCFW tiling.} The same holds for the outer faces, and for the total rank of the clusters that belong to the tiles (Section~\ref{sec:totals}). The way the faces fit together
+does change (Figure~\ref{fig:faces}). In the standard tiling every inner face is also a face of a second tile. In some other tilings many inner faces have no such partner.
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=.95\linewidth]{faces.pdf}
+\caption{Each bar is a BCFW tiling for $k=2$ and $n=9$. All of them have $50$ tiles with $240$ inner faces. In the standard tiling these are $120$ walls, each a whole face of two tiles. The random
+tilings have fewer walls of this kind.}\label{fig:faces}
+\end{figure}
+
+\section{The totals}\label{sec:totals}
+
+\lead{Tiles}
+Let $1\le k\le n-4$ and $N=n-4$. A real $n\times(k+4)$ matrix $Z$ with positive maximal minors gives the map $V\mapsto VZ$ from the nonnegative Grassmannian $\Gr_{\ge0}(k,n)$ to $\Gr(k,k+4)$. The image is the
+amplituhedron \cite{AT}. A \emph{BCFW cell} is a positroid cell of dimension $4k$ that comes from the recursion below. The map is injective on it, and the closure of its image is a \emph{tile} \cite[Theorem~8.7]{E}.
+
+The columns are marked $1,\dots,n$ on a circle. The recursion uses five markers
+\[
+ a=b-1,\quad b,\quad c=n-2,\quad d=n-1,\quad n\qquad(2\le b\le n-3).
+\]
+They leave two smaller circles, $\{1,\dots,a,b,n\}$ with $b+1$ markers on the left and $\{b,\dots,c,d,n\}$ with $n-b+1$ markers on the right. From cells $\SL$ and $\SR$ on these circles, with $\kl+\kr=k-1$, we get a
+\emph{product} $\SL\join\SR$ for $k$ and $n$ (Section~\ref{sec:glue}).
+
+A \emph{BCFW tiling} \cite[Definition~30]{T} is a set of cells of the following form. For $k=0$ and for $k=N$ it is the top cell alone. Otherwise it consists of the cells of a BCFW tiling for the markers without $d$,
+each with a zero column $d$ added, and for all $b$ and $\kl$ for which both factors exist, of the products $\SL\join\SR$, where $\SL$ and $\SR$ run over one BCFW tiling each. (A factor with $k=0$ is a single point, also on three markers.) We can choose these smaller tilings freely, and at any step we can turn or reflect a whole tiling. If we never do so, we
+get the \emph{standard tiling} \cite{ELT}. The images of the cells of a BCFW tiling are disjoint, and their closures cover the amplituhedron \cite{E}. The number of cells does not depend on the choices. It is
+\begin{equation}\label{eq:number}
+ t(k,n)=\frac1{N+1}\binom{N+1}{k}\binom{N+1}{k+1}\quad(1\le k\le N),\qquad t(0,n)=1 .
+\end{equation}
+
+\lead{Faces}
+For four markers let $\br{ijlm}$ be the determinant of the matrix with the rows of $VZ$ and the rows $i,j,l,m$ of $Z$. A \emph{face} of a tile is a cell of codimension one in the closure of its cell whose image has codimension one too. It is an \emph{outer} face if some
+\emph{boundary bracket} $\br{i\;i{+}1\;j\;j{+}1}$ vanishes on it, and an \emph{inner} face otherwise. We count the faces of each tile separately. So a wall that is a face of two tiles counts twice.
+
+\lead{Cluster rank}
+A step of the recursion that forms a product gives five \emph{coordinate variables}. A tile has $5k$ of them, and some can be equal. They are compatible cluster variables of $\Gr(4,n)$ \cite{E}. Some of them vanish on a face of the tile. The \emph{cluster rank} of the tile is the
+number of its other distinct coordinate variables. If we freeze the variables of the faces, then these are the ones that can mutate \cite{F,G}. The coordinate variables depend on the way a cell was built. We take the ones from the construction of
+the whole tiling, where the top cell for $k=N$ is built as a product with $b=2$.
+
+\begin{theorem} % Theorem 1, PDF page 2
+\label{thm:main}
+Let $Z$ be generic with positive maximal minors, and let $1\le k\le N=n-4$. Every BCFW tiling has the same three totals, where we add over all $t(k,n)$ tiles:
+\begin{center}\upshape
+\begin{tabular}{@{}lll@{}}
+\toprule
+& total & average per tile\\
+\midrule
+inner faces & $\dfrac{4(N+1)}N\dbinom N{k-1}\dbinom N{k+1}$ & $\dfrac{4k(N-k)}N$\\[10pt]
+outer faces & $\dfrac{kn}N\,t(k,n)$ & $\dfrac{kn}N$\\[10pt]
+cluster rank & $\dfrac{k(k-1)(4N+3-k)}{N(N+1)}\,t(k,n)$ & $\dfrac{k(k-1)(4N+3-k)}{N(N+1)}$\\
+\bottomrule
+\end{tabular}
+\end{center}
+\end{theorem}
+
+For $k=2$ and $n=8$ there are $20$ tiles, with $80$ inner faces, $80$ outer faces and total rank $34$. For $k=1$ the tiles are the simplices of a triangulation of a cyclic polytope \cite[Remark~3.6]{GL}. Each simplex has five faces, and each facet of the polytope is a face of one simplex, so in this case the first two totals follow from the number of tiles. The total of inner faces does not change if we exchange $k$ and $N-k$. This agrees with the parity duality of Galashin and Lam,
+which takes BCFW tilings for $k$ to BCFW tilings for $N-k$ \cite[Theorem~3.5 and Remark~3.7]{GL}. For the standard tiling the average rank was known \cite{G}.
+
+In the standard tiling every inner face is a face of exactly two tiles. It is a face of a second tile by \cite[Proposition~7.11]{ELT}, and the two tiles together fill a neighborhood of each of its points \cite[proof of Lemma~9.3]{ELT}. So a third tile with this face would overlap one of them. We call such a common face a \emph{wall}, and we count it once.
+
+\begin{corollary} % Corollary 2, PDF page 3
+\label{cor:walls}
+The standard tiling has $\dfrac{2(N+1)}N\dbinom N{k-1}\dbinom N{k+1}$ inner walls.
+\end{corollary}
+
+The main tool is a rule for the faces of a product (Theorem~\ref{thm:faces}). Even-Zohar, Lakrec, Parisi, Sherman-Bennett, Tessler and Williams prove such a rule for the tiles of the standard tiling \cite[Theorem~4.1]{F}. They also state one for all BCFW tiles and omit its proof \cite[Claim~4.25]{F}. (Their facets must also lie in the topological boundary of the tile. We do not need this here.) Sections~\ref{sec:glue} to~\ref{sec:faces}
+contain an argument for generic $Z$. It uses their results on products. Section~\ref{sec:counts} has two counts, and Section~\ref{sec:sum} adds everything up.
+
+\section{Gluing two cells}\label{sec:glue}
+
+\begin{figure}[ht]
+\centering
+[drawing: see the PDF]
+\caption{The graph of a product, after \cite[Figures~8 and~9]{F}. The graphs of $\SL$ and $\SR$ are inside the two disks. The five labeled edges have the weights $p_a,\dots,p_n$, and all other edges outside the disks have weight one.}\label{fig:graph}
+\end{figure}
+
+\lead{The matrix}
+A positroid cell consists of the points of a planar graph with positive edge weights. Up to a common factor, each maximal minor of a point is the sum of the weights of the almost perfect matchings with the corresponding boundary \cite{PSW}. Figure~\ref{fig:graph} is the graph of $\SL\join\SR$ \cite[Definition~6.4]{E}. We can scale the weights at each inner vertex. So we can assume that outside the disks
+only the five labeled edges have a weight other than one. The scaling changes the columns $a,b,n$ of the matrix $A$ from the left disk and the columns $b,c,d,n$ of the matrix $B$ from the right disk only by positive factors.
+
+The arrows in Figure~\ref{fig:graph} give a second way to read off a point. In the disks we take the matrices $A$ and $B$, with bases that avoid $a,b,n$ and $b,c,d,n$ (see below). Outside the disks there is no directed cycle, and we sum over the directed paths, with a sign for the number of sources that a path passes. Put $h=(-1)^{\kr}$. The path that starts at $d$ gives the row
+\begin{equation}\label{eq:w}
+ w=\alpha e_a+\beta e_b+\gamma e_c+\delta e_d+\varepsilon e_n,\qquad(\alpha,\beta,\gamma,\delta,\varepsilon)=(hp_a,\,hp_b,\,p_c,\,p_d,\,p_n),
+\end{equation}
+up to the factor $1/p_d$. (The edge at $d$ belongs to the matching that goes with these arrows. So a path along it has the weight $1/p_d$.) A path from the left disk that leaves it at $b$ goes on to $a$ or to $b$. A path from the right disk that leaves it at $n$ also goes on to $a$ or to $b$, and one that leaves
+it at $d$ goes on to $a$, $b$ or $n$. The last three entries belong together, and up to a multiple of $w$ we can replace them by entries at $c$ and $d$. We change the signs $A_b\to hA_b$, $A_n\to-hA_n$ and $B_n\to-B_n$ in the columns of $A$ and $B$. From now on ``$A$ in $\SL$'' and ``$B$ in $\SR$'' are meant after these changes. Then the point is spanned by $w$ and by
+\begin{equation}\label{eq:rows}
+\begin{aligned}
+ &\textstyle\sum_{i\le a}A_ie_i+A_b(\alpha e_a+\beta e_b)+A_ne_n &&\text{for each row of }A,\\
+ &\textstyle\sum_{b\le i\le c}B_ie_i+B_d(\gamma e_c+\delta e_d)+B_n(\alpha e_a+\beta e_b)&&\text{for each row of }B .
+\end{aligned}
+\end{equation}
+We call this space $V(A,w,B)$. Up to scaling columns and adding multiples of $w$ it is the matrix in \cite[Figure~10]{E}. The point determines $A$, $w$ and $B$ up to scaling \cite[Proposition~11.2]{E}.
+
+The matrix $A$ has a basis that avoids $a,b,n$, and $B$ has one that avoids $b,c,d,n$ \cite[Corollary~11.7]{E}. This is true for all nonzero complex edge weights, not only for positive ones. The markers $a,b,n$ are consecutive on the left circle, and $b,c,d,n$ on the right one. So we can take the bases from the Grassmann necklaces, and each of their minors comes from a single matching \cite[Propositions~5.13 and~5.14]{MS}. So $V(A,w,B)$ has dimension $k$ for every $w\ne0$, and it is continuous in $w$. If we delete a labeled edge, then its weight in the matching sums becomes zero. We conclude:
+\begin{equation}\label{eq:delete}
+\begin{minipage}{.84\linewidth}
+\emph{The points of the graph without one of the labeled edges are the $V(A,w,B)$ with $A$ in $\SL$ and $B$ in $\SR$, where this one coefficient of $w$ is zero and the others have the signs in \eqref{eq:w}.}
+\end{minipage}
+\end{equation}
+
+\lead{Four-dimensional vectors}
+Let $V$ be a point with $VZ$ of rank $k$, and let $z_i$ be the class of the $i$th row of $Z$ in the four-dimensional quotient of $\C^{k+4}$ by the row space of $VZ$. Then $Vz=0$, where $z$ is the matrix with the rows $z_i$. A point $V'$ with $V'Z$ of rank $k$ has the same image as $V$ if and only if $V'z=0$. In the
+other direction, let $Vz=0$. We add $k$ generic columns to $z$ and change the coordinates of $\C^{k+4}$. This gives a matrix $Z$ for which $z$ comes from $V$, and all generic pairs $(V,Z)$ arise in this way. So we can work with generic pairs $(V,z)$ with $Vz=0$. All conditions below are preserved
+if we change the coordinates of $\C^4$ or scale single vectors $z_i$, and ``generic'' is meant up to this.
+
+We call a cell \emph{finite} if for a generic pair $(V,z)$ with $V$ in the cell only finitely many $V'$ in the cell have $V'z=0$. This is the case if and only if for generic $Z$ the image of the cell has the same dimension as the cell. If a cell has dimension $4k$, then the pairs $(V,z)$ have
+dimension $4k+4(n-k)=4n$. So such a cell is finite if and only if the $z$ that occur are dense. For a finite cell of dimension $4k-1$ they fill a hypersurface. There are finitely many cells for given $k$ and $n$, so one dense open set of matrices $Z$ serves them all. In statements about generic pairs, and in Section~\ref{sec:parallel}, the points of a cell are those with nonzero complex edge weights in a fixed reduced graph. For a product we take the graph in Figure~\ref{fig:graph}. These points form an irreducible set, and the points with positive weights are Zariski dense in it. The closures in Section~\ref{sec:totals} are the usual real ones.
+
+BCFW cells are finite, since the map is injective on them. No point of a BCFW cell with positive weights has a nonzero vector supported on four markers \cite[Corollary~11.7]{E}. A bracket $\br I$ vanishes on a finite cell if and only if every point of the cell has a nonzero vector supported on $I$. If there is such a vector, this is \cite[Lemma~4.3]{F}. If not, then some maximal minor of the point with columns $J$ disjoint from $I$ is not zero. In the Cauchy--Binet expansion of $\br I$ it is multiplied by the minor of $Z$ with rows $I\cup J$. The maximal minors of $Z$ are linearly independent functions, so $\br I\ne0$ for generic $Z$.
+
+\lead{Splitting}
+Let $z_a,z_b,z_c,z_d,z_n$ span $\C^4$. By \eqref{eq:rows} we have $V(A,w,B)z=0$ if and only if $w$ is the relation between these five vectors and $A\zl=0$, $B\zr=0$, where
+\begin{equation}\label{eq:split}
+\begin{gathered}
+ \zl=(z_1,\dots,z_a,b',z_n),\qquad \zr=(z_b,\dots,z_c,d',n'),\\
+ b'=n'=\alpha z_a+\beta z_b=-(\gamma z_c+\delta z_d+\varepsilon z_n),\qquad d'=\gamma z_c+\delta z_d .
+\end{gathered}
+\end{equation}
+Here $A$ sees $b'$ in the place of $z_b$, and $B$ sees $d'$ and $n'$ in the places of $z_d$ and $z_n$.
+
+Let all coefficients of $w$ be nonzero. \emph{If $z_b,z_c,d',n'$ are independent, then a condition on $\zr$ leaves $\zl$ generic. If $z_a,b',z_n$ are independent, then a condition on $\zl$ leaves $\zr$ generic.} For the first statement we fix $\zr$. The possible $z$ are, up to scaling,
+$z_a=n'+tz_b$, $z_d=d'+uz_c$ and $z_n=n'+vd'$ with free $t,u,v$ and free $z_1,\dots,z_{a-1}$. So $\zl$ consists of an independent triple and free vectors. For the second statement we fix $\zl$. Then $z_b$ is a combination of $z_a$ and $b'$, and $d'$ is one of $b'$ and $z_n$, with nonzero
+coefficients, and $z_c$ is free. So $z_b,z_c,d',n'$ is a basis of $\C^4$, and the vectors between $z_b$ and $z_c$ are free.
+
+\section{Two parallel neighbors}\label{sec:parallel}
+
+Each product adds the \emph{chord} $\{a,b,c,d,n\}$ to the chords of $\SL$ and $\SR$. So a BCFW cell has $k$ chords, with five markers each. (These are the chords of the usual chord diagrams for the standard tiling.) A zero column leaves the chords as they are, and turns and reflections move them.
+
+For neighbors $e=\{i,i+1\}$ on the circle let $M_e$ be the set of all $z$ for which $z_i$ and $z_{i+1}$ are parallel. We say that a BCFW cell $S$ \emph{survives} $e$ if for generic $z$ in $M_e$ there is a point $V$ in $S$ with $Vz=0$.
+
+\begin{lemma} % Lemma 3, PDF page 5
+\label{lem:parallel}
+A BCFW cell survives $e$ if and only if none of its chords contains $e$.
+\end{lemma}
+\begin{proof}
+We use the recursion. For $k=0$ all pairs survive. Turns and reflections move the pair along. If $S$ has the zero column $d$, then $z_d$ plays no role. So $S$ survives $\{c,d\}$ and $\{d,n\}$, and any other pair if and only if the smaller cell does. Now let $S=\SL\join\SR$. If $e$ is contained in $\{a,b,c,d,n\}$, then the relation between the five vectors
+is supported on $e$. But no coefficient of $w$ is zero, so $S$ does not survive $e$. Otherwise $e$ lies in $\{1,\dots,a\}$ or is $\{n,1\}$, and then one of its vectors is free in \eqref{eq:split} and $S$ survives $e$ if and only if $\SL$ does. Or $e$ lies in $\{b,\dots,c\}$, and the same holds with $\SR$. The chords that contain $e$ follow the same rules.
+\end{proof}
+
+\section{The faces of a product}\label{sec:faces}
+
+\begin{theorem} % Theorem 4, PDF page 5
+\label{thm:faces}
+Let $Z$ be generic with positive maximal minors. The faces of a product $S=\SL\join\SR$ of BCFW cells are the following cells, and no cell occurs twice.
+\begin{enumerate}
+\item $\SL'\join\SR$ for each face $\SL'$ of $\SL$.
+\item $\SL\join\SR'$ for each face $\SR'$ of $\SR$ on which $\br{b\,c\,d\,n}$ does not vanish.
+\item One cell for each row of Table~\ref{tab:new}, except if a chord of the factor in the last column contains the pair given there. On this cell the bracket of the row vanishes and the other four do not.
+\end{enumerate}
+\end{theorem}
+
+\begin{table}[ht]
+\centering
+\begin{tabular}{@{}ccccl@{}}
+\toprule
+bracket & zero in $w$ & parallel in $\zl$ & parallel in $\zr$ & no face if a chord of \dots{} contains \dots\\
+\midrule
+$\br{b\,c\,d\,n}$ & $\alpha$ & --- & $z_b,\,n'$ & $\SR$,\quad $\{b,n\}$\\
+$\br{a\,c\,d\,n}$ & $\beta$ & $z_a,\,b'$ & --- & $\SL$,\quad $\{a,b\}$\\
+$\br{a\,b\,d\,n}$ & $\gamma$ & --- & --- & always a face\\
+$\br{a\,b\,c\,n}$ & $\delta$ & --- & $z_c,\,d'$ & $\SR$,\quad $\{c,d\}$\\
+$\br{a\,b\,c\,d}$ & $\varepsilon$ & --- & $d',\,n'$ & $\SR$,\quad $\{d,n\}$\\
+\bottomrule
+\end{tabular}
+\caption{The five new faces of a product. Apart from the parallel pair, $\zl$ and $\zr$ are generic.}\label{tab:new}
+\end{table}
+
+\begin{proof}
+By \cite[Lemma~11.5]{E} a cell of codimension one in the closure of $S$ is either a product $\SL'\join\SR'$, where no point of $\SL'$ has a vector supported on $\{a,b,n\}$ and no point of $\SR'$ has one supported on $\{b,c,d,n\}$, or one of the five brackets in Table~\ref{tab:new} vanishes on it. Dimensions add, so in a
+product exactly one factor has codimension one and the other one is unchanged.
+
+\lead{Products}
+On a face of $\SL$ the vectors $z_a,b',z_n$ are independent, because dependent ones have codimension two. On $\SR'$ the vectors $z_b,z_c,d',n'$ are independent if and only if $\br{b\,c\,d\,n}$ does not vanish. By Section~\ref{sec:glue} the points of the product over $z$ are the pairs $(A,B)$ over $\zl$ and $\zr$, and the unchanged factor sees generic vectors. So the product
+is finite if and only if the smaller cell is. This gives (i) and (ii).
+
+\lead{New faces}
+Let a bracket $\br I$ of Table~\ref{tab:new} vanish on a face. Then the face fills the irreducible hypersurface $\br I=0$, and the other four brackets do not vanish on it. By the proof of \cite[Theorem~4.9]{F} there is at most one such cell, and its graph is the one in Figure~\ref{fig:graph} without the labeled edge of the coefficient in the second column. (The proof removes one edge from the graph of $S$. It applies to every cell of codimension one on which exactly one of the five brackets vanishes.)
+By~\eqref{eq:delete} its points are the $V(A,w,B)$ with this coefficient zero. The splitting \eqref{eq:split} holds for them too. Take a generic $z$ with $\br I=0$. If $\alpha=0$, then $n'=\beta z_b$ is parallel to $z_b$. For fixed $\zr$ the vectors $z_1,\dots,z_a$ are free, and $b'$ and $z_n$ are independent. So $\zl$ is generic. The other cases are similar, and we get the third and fourth columns.
+
+If the cell is a face, then a generic $z$ with $\br I=0$ comes from some $A$ in $\SL$ and $B$ in $\SR$, so the factor in the last column survives the parallel pair. For the converse, let it survive. Then every generic $z$ with $\br I=0$ has a point $V(A,w,B)$ with the one coefficient zero. All $V(A,w,B)$ of this kind, with nonzero complex weights,
+form an irreducible family. The points in \eqref{eq:delete} are dense in it. They are limits of points of $S$, and they do not lie in $S$, since $w$ is supported on $I$. So they lie in finitely many cells of the boundary, and one of these is dense in the family. It fills the hypersurface $\br I=0$, so it has dimension $4k-1$ and is a face. Now
+Lemma~\ref{lem:parallel} gives the last column.
+
+\lead{No repetition}
+By \cite[Lemma~11.5]{E} the cells in (i) and (ii) are different, and none of the five brackets vanishes on them. The cells in (iii) differ in the bracket that vanishes.
+\end{proof}
+
+We also need the variables. A coordinate variable of a factor is irreducible, and it gives a variable of the product, its \emph{promotion}. Up to a Laurent monomial in the new brackets it is the old variable at $\zl$ or $\zr$ \cite[Theorem~5.8 and Definition~5.9]{E}. So where the five new brackets are not zero, both vanish for the same $z$. The five new variables are the brackets of Table~\ref{tab:new}. If $\br{b\,c\,d\,n}$ is a variable
+of $\SR$, then it becomes the new variable $\br{b\,c\,d\,n}$. Let $x$ be any other variable of a factor. At a generic point of the hypersurface $x=0$ the special vectors of this factor in Section~\ref{sec:glue} are independent. So the point comes from a $z$ for which the five new brackets are not zero and the other factor is generic. Hence the promotion of $x$ is not a new bracket and not a promotion from the other factor, and different variables of one factor have different promotions. By induction
+the configurations $z$ of a face are dense in the hypersurface of one coordinate variable, and different faces belong to different variables.
+
+\section{Two counts}\label{sec:counts}
+
+Put $T_m=\sum_{k\ge0}t(k,m)x^k$, and $T_2=T_3=1$. For $k=N\ge1$ the top cell is the product with $b=2$ of two top cells, because this product has the full dimension $4k$. So the recursion covers this case too, and it gives, for $m\ge4$,
+\begin{equation}\label{eq:rec}
+ T_m=T_{m-1}+x\sum_{b=2}^{m-3}T_{b+1}T_{m-b+1} .
+\end{equation}
+
+\begin{lemma} % Lemma 5, PDF page 7
+\label{lem:pairs}
+Let $e$ be a pair of neighbors. In every BCFW tiling exactly $t(k,n-1)$ tiles have no chord that contains $e$.
+\end{lemma}
+\begin{proof}
+Turns and reflections permute the pairs. So it is enough to do one step of the recursion for each pair, given the lemma for the smaller tilings. Let $U$ be the generating function of the tiles without such a chord.
+
+For $\{c,d\}$ and $\{d,n\}$ these are the tiles with the zero column $d$. So $U=T_{n-1}$.
+
+For $\{i,i+1\}$ with $i+1\le c$ the tiles with a zero column give $T_{n-2}$. In a product the pair lies in the left factor if $b\ge i+2$ and in the right factor if $b\le i$. For $b=i+1$, and for $b=i=n-3$, the new chord contains it. So
+\[
+ U=T_{n-2}+x\sum_{b=i+2}^{n-3}T_bT_{n-b+1}+x\sum_{b=2}^{\min(i,n-4)}T_{b+1}T_{n-b} .
+\]
+We replace $b$ by $b+1$ in the first sum and get the right side of \eqref{eq:rec} for $m=n-1$.
+
+For $\{n,1\}$ the new chord contains the pair if $b=2$. So $U=T_{n-2}+x\sum_{b=3}^{n-3}T_bT_{n-b+1}$, which is \eqref{eq:rec} again.
+\end{proof}
+
+\begin{lemma} % Lemma 6, PDF page 7
+\label{lem:brackets}
+In every BCFW tiling the number of faces on which $\br{i\;i{+}1\;j\;j{+}1}$ vanishes is
+\[
+ \sum_{h=0}^{k-1}t(h,g+1)\,t(k-1-h,n-g+1),\qquad g=j-i .
+\]
+\end{lemma}
+
+For the proof we need to know which variables of the factors become boundary brackets.
+
+\begin{table}[ht]
+\centering
+\begin{tabular}{@{}ll@{}}
+\toprule
+boundary bracket of a factor & in the product\\
+\midrule
+$\SL$, without the pair $\{b,n\}$ & the same bracket\\
+$\SL$, with $\{b,n\}$ & not a boundary bracket\\
+$\SR$, without $\{d,n\}$ and $\{n,b\}$ & the same bracket\\
+$\SR$, $\{n,b\}$ and $\{j,j+1\}$ with $j<c$ & $\br{a\,b\,j\;j{+}1}$\\
+$\SR$, $\{n,b\}$ and $\{c,d\}$ & $\br{b\,c\,d\,n}$, equal to a new variable\\
+$\SR$, $\{d,n\}$ and $\{c-1,c\}$ & the same bracket\\
+$\SR$, $\{d,n\}$ and $\{b,b+1\}$ & $\br{a\,b\;b{+}1\;n}$, a boundary bracket only for $a=1$\\
+$\SR$, $\{d,n\}$ and another pair & not a boundary bracket\\
+\bottomrule
+\end{tabular}
+\caption{What happens to the boundary brackets of the factors. No other variable of a factor becomes a boundary bracket.}\label{tab:brackets}
+\end{table}
+
+\begin{proof}[Proof of Table~\ref{tab:brackets}]
+Let $x$ be a variable of a factor other than $\br{b\,c\,d\,n}$ of $\SR$, and suppose that it becomes the boundary bracket $\br Q$. Then $\br Q$ vanishes for a generic $\zl$ or $\zr$ with $x=0$ and for all values of the free parameters in Section~\ref{sec:glue}. We expand $\br Q$ in these parameters. All coefficients vanish on $x=0$.
+Two different brackets of the factor cannot both vanish on an irreducible hypersurface. So only one coefficient is not zero, and it is $x$ up to a factor. The variable $\br{b\,c\,d\,n}$ of $\SR$ becomes $\br{b\,c\,d\,n}$ by definition \cite[Definition~5.9]{E}.
+
+\lead{Right factor}
+No marker of $Q$ lies before $a$, since its vector would be free. With $z_a=n'+tz_b$, $z_d=d'+uz_c$ and $z_n=n'+vd'$ we have
+\begin{align*}
+ z_a\wedge z_b&=n'\wedge z_b, & z_d\wedge z_n&=d'\wedge n'+u\,z_c\wedge n'+uv\,z_c\wedge d',\\
+ z_c\wedge z_d&=z_c\wedge d', & z_n\wedge z_a&=t\,n'\wedge z_b+v\,d'\wedge n'+vt\,d'\wedge z_b .
+\end{align*}
+The last product matters only for $a=1$. So $\{a,b\}$ with $\{j,j+1\}$ gives one term. The pair $\{d,n\}$ with $\{j,j+1\}$ gives one term only for $j+1=c$, and $\{n,1\}$ only for $j=b$. Brackets with four of the five special markers are multiples of $\br{b\,c\,d\,n}$ of $\SR$. The other brackets do not change.
+
+\lead{Left factor}
+The vector $z_c$ and the vectors between $z_b$ and $z_c$ are free, and $z_d$ is a combination of $z_c$, $b'$ and $z_n$ with free coefficients at $b'$ and $z_n$. Three dependent vectors of $\zl$ have codimension two. So at a generic point of $x=0$ any three vectors of $\zl$ are independent. Suppose that $Q$ contains one of the markers $b+1,\dots,d$. We choose parameters with $\br Q\ne0$, which is a contradiction. If $Q$ does not contain both $c$ and $d$, then the vector of this marker varies freely (for $z_d$ we vary $z_c$). The other three are different
+vectors of $\zl$ or free vectors, where we take $z_b$ close to $b'$. So they are independent for a generic choice. If $Q$ contains $c$ and $d$, then $z_c\wedge z_d$ is a multiple of $z_c\wedge(b'+qz_n)$ with free $z_c$ and $q$. The other pair is $\{i,i+1\}$ with $i<a$, or $\{a,b\}$, or $\{n,1\}$, or it contains a free vector. (For $c=b+1$ the pairs $\{b,c\}$ and $\{d,n\}$ also give the new bracket $\br{b\,c\,d\,n}$, which Section~\ref{sec:faces} excludes.) In each case its two vectors and $b'+qz_n$ are independent for generic $q$.
+So $Q$ lies in $\{1,\dots,a,b,n\}$. Finally $z_b$ is a
+combination of $b'$ and $z_a$ with free coefficients. So $b$ occurs in $Q$ only together with $a$, and $z_a\wedge z_b$ is a multiple of $z_a\wedge b'$.
+\end{proof}
+
+\begin{proof}[Proof of Lemma~\ref{lem:brackets}]
+The generating function of the claimed numbers is $xT_{g+1}T_{n-g+1}$. It does not change if we exchange $g$ and $n-g$. For $n=5$ there is one tile with $k=1$, and each of the five brackets vanishes on one face. Let $n\ge6$. Among the new variables $\br{a\,b\,d\,n}$ and $\br{a\,b\,c\,d}$ are always boundary brackets, $\br{b\,c\,d\,n}$ only for $c=b+1$ and $\br{a\,c\,d\,n}$ only for $a=1$, and
+$\br{a\,b\,c\,n}$ is not one. We use Theorem~\ref{thm:faces}, Table~\ref{tab:brackets} and induction.
+\begin{itemize}
+\item $\{i,i+1\}$ and $\{j,j+1\}$ with $j+1\le c$. We divide by $xT_{g+1}$ and put $m=n-g+1$. The tiles with a zero column give $T_{m-1}$. The left factors have $b=j+1,\dots,n-3$, the right factors have $b=2,\dots,i$, and the fourth row of Table~\ref{tab:brackets} gives $b=i+1$. After a shift of the index these are the terms $i+2,\dots,m-3$, then $2,\dots,i$, then $i+1$ of
+the sum in \eqref{eq:rec}.
+\item $\{i,i+1\}$ and $\{c,d\}$. The new bracket $\br{a\,b\,c\,d}$ gives $xT_{i+2}T_{g+1}$ by Lemma~\ref{lem:pairs}. The right factors give $x^2T_{g+1}\sum_{b=2}^iT_{b+1}T_{i+4-b}$. The sum is $xT_{g+1}T_{i+3}$ by \eqref{eq:rec}.
+\item $\{i,i+1\}$ and $\{d,n\}$ with $i+1<c$. Only the new bracket $\br{a\,b\,d\,n}$ with $a=i$ contributes, and it gives $xT_{i+2}T_{g+1}$. Here $i+2=n-g+1$.
+\item $\{c-1,c\}$ and $\{d,n\}$. The new bracket $\br{b\,c\,d\,n}$ with $b=c-1$ gives $xT_{n-2}$, and the right factors give $x^2\sum_{b=2}^{n-4}T_{b+1}T_{n-b}$. The sum is $xT_{n-1}$.
+\item $\{n,1\}$ and $\{i,i+1\}$ with $i+1\le c$. The tiles with a zero column and the left factors give $xT_{i+1}$ times the right side of \eqref{eq:rec} for $m=n-i+1$. For $i=2$ the term $b=3$ is missing, since then the left factor has four markers and no chord. The face $\br{1\,2\,3\,n}$ from the right factors with $b=2$ replaces it. Both are $x^2T_{n-2}$.
+\item $\{n,1\}$ and $\{c,d\}$. The new bracket $\br{a\,c\,d\,n}$ with $a=1$ gives $xT_{n-1}$.\qedhere
+\end{itemize}
+\end{proof}
+
+\section{Adding up}\label{sec:sum}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+\lead{Outer faces}
+We add Lemma~\ref{lem:brackets} over all pairs of disjoint pairs of neighbors. By \eqref{eq:rec} the generating function is
+\begin{equation}\label{eq:outer}
+ \frac n2\bigl(T_n-T_{n-1}+xT_{n-1}\bigr) .
+\end{equation}
+
+\lead{All faces}
+Let $F_n$ be the generating function of the number of all faces. The tiles with a zero column give $F_{n-1}$. By Theorem~\ref{thm:faces} a product has the faces of both factors and five more. We take off one for each of the four pairs in Table~\ref{tab:new} that is contained in a chord, and one for each face of $\SR$ on which $\br{b\,c\,d\,n}$ vanishes. Lemma~\ref{lem:pairs} counts the first kind. Lemma~\ref{lem:brackets} with
+$g=2$ counts the second kind, and it gives $xT_3T_{n-b}$ for $b\le n-4$ and nothing for $b=n-3$. So
+\begin{equation}\label{eq:faces}
+\begin{aligned}
+ F_n=F_{n-1}+x\sum_{b=2}^{n-3}\bigl[&F_{b+1}T_{n-b+1}+T_{b+1}F_{n-b+1}+5T_{b+1}T_{n-b+1}\\
+ &-3T_{b+1}(T_{n-b+1}-T_{n-b})-(T_{b+1}-T_b)T_{n-b+1}\bigr]-x^2\sum_{b=2}^{n-4}T_{b+1}T_{n-b} .
+\end{aligned}
+\end{equation}
+This determines $F_n$ from $F_3=F_4=0$. The choices in the recursion do not enter.
+
+\lead{Repeated variables}
+By the end of Section~\ref{sec:faces} a product has the repeated variables of its factors, and one more if $\br{b\,c\,d\,n}$ is a variable of $\SR$. We claim that a bracket $\br Q$ with four consecutive markers is a coordinate variable of a tile only if it vanishes on a face of the tile. For a new variable $\br{b\,c\,d\,n}$ or $\br{a\,b\,c\,d}$ of this kind we have $c=b+1$. Then $\SR$ has no chord, and the variable has a face.
+For $\br{a\,c\,d\,n}$ we have $a=1$, and $\SL$ has no chord. The bracket $\br{a\,b\,d\,n}$ always has a face, and $\br{a\,b\,c\,n}$ is of this kind only for $n=5$. An old variable of this kind comes from four consecutive markers in the factor by Table~\ref{tab:brackets}, and the product keeps its face. The same holds if we add a zero column. This proves the claim. So the number $R_n$ of repeated variables satisfies
+\begin{equation}\label{eq:repeats}
+ R_n=R_{n-1}+x\sum_{b=2}^{n-3}\bigl[R_{b+1}T_{n-b+1}+T_{b+1}R_{n-b+1}\bigr]+x^2\sum_{b=2}^{n-4}T_{b+1}T_{n-b},\qquad R_3=R_4=0 .
+\end{equation}
+Every face belongs to one variable, and different faces to different variables. So the total rank is $5k\,t(k,n)$ minus the number of repeated variables and the number of faces. This proves that the three totals do not depend on the tiling.
+
+\lead{Closed forms}
+Let $T=\sum_{m\ge3}T_ms^{m-3}$, and define $F$ and $R$ in the same way. Then \eqref{eq:rec} becomes $T=1+sT+xsT(T-1)$. Put
+\[
+ E=xsT(T-1)=(1-s)T-1\qquad\text{and}\qquad\Delta=1-s-xs(2T-1) .
+\]
+The quadratic equation for $T$ gives $\Delta^2=(1-s-xs)^2-4xs^2$. The same square root occurs in the constant term in $u$ of $1/\bigl(1-s(1+u)(1+x/u)\bigr)$, which is $1/\Delta$. We expand in $s$ and get
+\begin{equation}\label{eq:squares}
+ \frac1\Delta=\sum_{N\ge0}\sum_{k}\binom Nk^2x^ks^N .
+\end{equation}
+In \eqref{eq:faces} and \eqref{eq:repeats} we collect the terms with $F$ and $R$ on the left and simplify the rest. This gives
+\begin{equation}\label{eq:closed}
+ \Delta\,F=E\,(5-4xsT),\qquad \Delta\,R=xs\,E .
+\end{equation}
+Since $2xsT=1-s+xs-\Delta$, we can write $F$ and $R$ as Laurent polynomials in $x$ and $s$ times $1/\Delta$, plus a multiple of $T$ and a Laurent polynomial without terms $x^k$ for $k\ge1$. The coefficients of $T$ are the numbers \eqref{eq:number}, and \eqref{eq:squares} gives those of $1/\Delta$. (Binomials with a lower index out of range are zero.) After division by $\binom Nk^2$ all terms are rational functions of $N$ and $k$, and we find for the coefficients of $x^ks^{N+1}$
+\[
+ F\colon\ \frac{k(5N+4-4k)}N\,t(k,n),\qquad R\colon\ \frac{k(k^2-1)}{N(N+1)}\,t(k,n)=\binom{N-1}{k-2}\binom Nk .
+\]
+In the same way \eqref{eq:outer} is $\frac{kn}Nt(k,n)$. The difference of $F$ and the outer faces, and $5k\,t(k,n)-R-F$, are the other two totals in the theorem.
+\end{proof}
+
+\section{What does change}\label{sec:change}
+
+\lead{Walls}
+Take a point inside the amplituhedron on an inner face. There are tiles on both sides, but their faces need not be equal. Figure~\ref{fig:faces} shows this for $k=2$ and $n=9$. In the $60$ random tilings between $86$ and $109$ walls are whole faces of two tiles, and the standard tiling has $120$. For $k=2$ and $n=8$ we looked at one tiling more closely. Six of its inner faces have no partner. We took one matrix $Z$ and ten random points on each of the six, and looked for their images in the other five by a numerical search. Each image was found in exactly one
+other face. The six faces split into two groups of three, and a match was always in the other group. This suggests two ways to cut the same piece of wall into three.
+
+\lead{Single tiles}
+The total rank is fixed, but the ranks of the tiles are not. For $k=2$ and $n=8$ the standard tiling has $2,8,4,6$ tiles of rank $0,1,2,3$, and another tiling has $1,10,3,6$. The type of the clusters changes too. For $k=4$ and $n=8$ there is one tile, its cell is the top cell of $\Gr(4,8)$, and its $17$ distinct coordinate variables are a full cluster of $\Gr(4,8)$ together with the frozen variables. This cluster algebra
+has infinite type. For $k=4$ and $n=9$ three cells of the standard tiling, and four cells of some others, are this top cell with a zero column added.
+
+\lead{Computations}
+The programs that come with this article build random BCFW tilings from the recursion. They work with random points modulo a prime. For seven sizes up to $n=9$ they find the faces of each tile from its cell and compare them with Theorem~\ref{thm:faces}, on $789$ products with $7184$ faces. They also test Lemma~\ref{lem:parallel} by a rank, both counts of Section~\ref{sec:counts} for all pairs, and the totals. The closed forms of Section~\ref{sec:sum} are checked by exact algebra for all $k$ and $n$. The proofs use the computer
+only for this algebra. The test for the six faces in this section is numerical.
+
+\lead{Earlier work}
+The tilings, their tiles and the coordinate variables are due to the authors of \cite{ELT,E,F,T}. We did not find the totals of Theorem~\ref{thm:main} or the count in Corollary~\ref{cor:walls} in these papers, or in other work on BCFW terms and amplituhedra that we searched.
+
+\begin{thebibliography}{99}\small
+\setlength{\itemsep}{1pt}
+\bibitem{AT} N. Arkani-Hamed and J. Trnka, \emph{The amplituhedron}, J. High Energy Phys. 2014, no.~10, 030, \arxiv{1312.2007}.
+\bibitem{BCFW} R. Britto, F. Cachazo, B. Feng and E. Witten, \emph{Direct proof of the tree-level scattering amplitude recursion relation in Yang--Mills theory}, Phys. Rev. Lett. \textbf{94} (2005), 181602, \arxiv{hep-th/0501052}.
+\bibitem{ELT} C. Even-Zohar, T. Lakrec and R. J. Tessler, \emph{The amplituhedron BCFW triangulation}, Invent. Math. \textbf{239} (2025), 1009--1138, \arxiv{2112.02703}.
+\bibitem{E} C. Even-Zohar, T. Lakrec, M. Parisi, M. Sherman-Bennett, R. Tessler and L. Williams, \emph{Cluster algebras and tilings for the $m=4$ amplituhedron}, \href{https://arxiv.org/abs/2310.17727v3}{arXiv:2310.17727v3}.
+\bibitem{F} C. Even-Zohar, T. Lakrec, M. Parisi, M. Sherman-Bennett, R. Tessler and L. Williams, \emph{A cluster of results on amplituhedron tiles}, Lett. Math. Phys. \textbf{114} (2024), no.~111, \arxiv{2402.15568}.
+\bibitem{T} C. Even-Zohar, T. Lakrec, M. Parisi, M. Sherman-Bennett, R. Tessler and L. Williams, \emph{BCFW tilings and cluster adjacency for the amplituhedron}, Proc. Natl. Acad. Sci. USA \textbf{122} (2025), no.~12, \arxiv{2504.01217}.
+\bibitem{GL} P. Galashin and T. Lam, \emph{Parity duality for the amplituhedron}, \arxiv{1805.00600}.
+\bibitem{G} A. Guetz, \emph{Cluster rank and finite type from the endpoints of standard BCFW diagrams} (2026), \href{https://doi.org/10.5281/zenodo.25445338}{doi:10.5281/zenodo.25445338}.
+\bibitem{MS} G. Muller and D. E. Speyer, \emph{The twist for positroid varieties}, \arxiv{1606.08383}.
+\bibitem{PSW} A. Postnikov, D. Speyer and L. Williams, \emph{Matching polytopes, toric geometry, and the totally non-negative Grassmannian}, J. Algebraic Combin. \textbf{30} (2009), 173--191, \arxiv{0706.2501}.
+\end{thebibliography}
+
+\section*{A note on process}
+{\small\noindent
+Learned Response Labs is a research collaboration between the author and AI systems. The proofs, text, software and other artifacts of this program were primarily generated by AI coding harnesses (OpenAI Codex and Anthropic Claude Code) operating adversarially: results were reviewed in multi-model audits, each system checking work produced by the other. The author designed and directed the research program.
+
+The calculations on random tilings illustrate the statements and enter no proof. The exact algebra for the closed forms in Section~\ref{sec:sum} does.
+
+The decision to circulate this paper, and the judgment that the process behind it makes the results worth a referee's time, are the author's. The results are offered as proof candidates pending external review. No priority claim is made.\par}
+
+\vfill
+\noindent\begin{minipage}{\linewidth}
+\footnotesize\color{dim}\textcopyright\ 2026 Adam Guetz. Text and figures are licensed under
+\href{https://creativecommons.org/licenses/by/4.0/}{CC BY 4.0}.
+The accompanying original code is licensed under
+\href{https://www.apache.org/licenses/LICENSE-2.0}{Apache 2.0}.\end{minipage}
+\end{document}

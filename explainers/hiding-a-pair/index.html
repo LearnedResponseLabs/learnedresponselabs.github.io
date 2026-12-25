@@ -1,0 +1,1361 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Hiding a pair · Learned Response Labs</title>
+<meta name="description" content="Two neighbors among the corners of a polygon try to move infinitely far away. Drag the corners to open a side for them.">
+<link rel="canonical" href="https://learnedresponselabs.github.io/explainers/hiding-a-pair/index.html">
+<meta property="og:site_name" content="Learned Response Labs">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Hiding a pair">
+<meta property="og:description" content="Two neighbors among the corners of a polygon try to move infinitely far away. Drag the corners to open a side for them.">
+<meta property="og:url" content="https://learnedresponselabs.github.io/explainers/hiding-a-pair/index.html">
+<meta property="og:image" content="https://learnedresponselabs.github.io/assets/v2/share/explainer-hiding-a-pair.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="An eye inside a small glass body, between six points in space. Lines through the eye carry the points to the floor, as the corners of a hexagon">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../../assets/v2/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="../../assets/v2/site.css">
+<style>
+/* The folding pictures on this site: the page around a drawing, in the site's own type and colors. SPDX-License-Identifier: Apache-2.0 */
+:root { --sheet: var(--surface); --soft: var(--muted); --line: var(--rule); }
+main.work { display: block; padding-top: 24px; font-size: 17px; line-height: 1.5; }
+main.work * { min-width: 0; }
+.work > h1 { font-size: clamp(2.1rem, 4.2vw, 3rem); line-height: 1.08; letter-spacing: -0.015em; }
+.work > .lead { max-width: 44em; margin-top: 8px; font: 400 clamp(1.1rem, 1.6vw, 1.25rem)/1.4 var(--font-display); }
+.work h2 { margin: 0; } .work h3 { font: 600 17px/1.3 var(--font-body); margin: 0; }
+.work :focus-visible { outline: 3px solid var(--tree); outline-offset: 2px; }
+.work button { -webkit-tap-highlight-color: transparent; }
+.work .slow-turn { display: grid; place-items: center; min-width: 44px; padding: 0; }
+.work .notes h2 { font-size: 1.3rem; margin-bottom: 6px; } .work .notes p { font-size: 1rem; line-height: 1.55; } .work .notes p + p { margin-top: .55rem; } .work .notes a { color: var(--accent); }
+.work .fine { margin-top: 22px; font-size: .92rem; color: var(--muted); }
+.work > .next-pic { max-width: 32rem; margin-top: 26px; }
+.work > footer { margin-top: 44px; }
+.board { scroll-margin-top: 74px; }
+:root {
+  --paper: var(--surface);
+  --field: light-dark(#0d5e6d, #0a3c47);
+  --tip: light-dark(#2a7f90, #165563);
+  --seam: light-dark(#8cc8d1, #5a9ba7);
+  --beam: light-dark(#b8e8e7, #86c5c9);
+  --plate: light-dark(#ffffff, #e4f1f1);
+  --wall: #06272e;
+  --pair: #ff6b3d;
+  --tree: light-dark(#b93a10, #ff8f69);
+}
+main.work { /* the styles of this page stay inside its content */
+h1 + .fine { margin: 8px 0 0; }
+.fine + .lead { margin-top: 14px; }
+#stage { display: block; width: 100%; height: clamp(240px, min(50vh, 92vw), 560px); border-radius: 12px; background: var(--field); touch-action: pan-y; cursor: pointer; user-select: none; -webkit-user-select: none; }
+#stage text { font-size: 16px; font-weight: 600; text-anchor: middle; dominant-baseline: central; }
+.tips { opacity: 0.62; }
+.tip { fill: var(--tip); }
+.tip.on { fill: var(--seam); }
+.beam { fill: var(--beam); }
+.seam { fill: none; stroke: var(--seam); stroke-width: 1.5; }
+.plate { fill: var(--plate); }
+.wall { stroke: var(--wall); stroke-width: 7; stroke-linecap: round; }
+.wall.on { stroke: var(--pair); }
+.door { stroke: var(--wall); stroke-width: 2.5; stroke-dasharray: 1 8; stroke-linecap: round; opacity: 0.6; }
+.arc { fill: none; stroke: var(--wall); stroke-width: 2; }
+.angle { fill: var(--wall); }
+.reach { fill: color-mix(in srgb, var(--plate) 62%, transparent); stroke: var(--pair); stroke-width: 3; stroke-linejoin: round; }
+.dot { fill: var(--pair); stroke: #ffffff; stroke-width: 3; }
+.tag { letter-spacing: 0; text-transform: none; fill: var(--wall); paint-order: stroke; stroke: var(--beam); stroke-width: 7px; stroke-linejoin: round; }
+.tag.shut { fill: #ffffff; stroke: var(--field); }
+.tag.in { fill: var(--wall); stroke: color-mix(in srgb, var(--plate) 62%, var(--beam)); }
+.knob { fill: var(--plate); stroke: var(--wall); stroke-width: 4; }
+.hit { fill: transparent; stroke: transparent; stroke-width: 3; touch-action: none; cursor: grab; outline: none; }
+.edge { stroke-width: 26; touch-action: pan-y; cursor: pointer; }
+.hit:focus-visible { stroke: var(--pair); }
+.edge:focus-visible { stroke: color-mix(in srgb, var(--pair) 55%, transparent); }
+.held, .held .hit { cursor: grabbing; }
+
+.desk { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1.2fr) minmax(0, 0.95fr); gap: 22px 40px; padding-block: 20px 0; align-items: start; }
+label { display: block; font-weight: 600; }
+.slide { position: relative; }
+.slide + .slide { margin-top: 12px; }
+.ends { display: flex; justify-content: space-between; margin-top: -8px; font-size: 15px; line-height: 1.3; color: var(--soft); }
+#mark { position: absolute; bottom: 0; transform: translateX(-50%); font-size: 15px; line-height: 1.3; font-weight: 600; pointer-events: none; }
+#mark::before { content: ""; position: absolute; left: 50%; bottom: 23px; width: 3px; height: 22px; margin-left: -1.5px; border-radius: 2px; background: var(--ink); }
+#mark.bare { color: transparent; }
+input[type="range"] { appearance: none; position: relative; z-index: 1; display: block; width: 100%; height: 44px; margin: 0; background: none; cursor: pointer; }
+input[type="range"]::-webkit-slider-runnable-track { height: 8px; border-radius: 4px; background: var(--line); }
+input[type="range"]::-moz-range-track { height: 8px; border-radius: 4px; background: var(--line); }
+input[type="range"]::-webkit-slider-thumb { appearance: none; width: 26px; height: 26px; margin-top: -9px; border-radius: 50%; border: 3px solid var(--paper); background: var(--field); box-shadow: 0 0 0 1.5px var(--ink); }
+input[type="range"]::-moz-range-thumb { width: 20px; height: 20px; border-radius: 50%; border: 3px solid var(--paper); background: var(--field); box-shadow: 0 0 0 1.5px var(--ink); }
+#away::-webkit-slider-thumb { background: var(--pair); }
+#away::-moz-range-thumb { background: var(--pair); }
+
+.rule { display: grid; grid-template-columns: 132px minmax(0, 1fr); gap: 20px; align-items: center; }
+#dial { display: block; width: 132px; height: 132px; }
+.rule p { margin-top: 4px; min-height: 4.5em; }
+.rim { fill: var(--field); }
+.home { fill: light-dark(#e3eff0, #20343a); }
+.part { fill: var(--tip); stroke: var(--paper); stroke-width: 1.5; stroke-linejoin: round; }
+.gap { fill: var(--beam); }
+.clash { fill: var(--wall); }
+.number { fill: #ffffff; paint-order: stroke; stroke: var(--tip); stroke-width: 4px; stroke-linejoin: round; font-size: 15px; font-weight: 600; text-anchor: middle; dominant-baseline: central; }
+.ray { stroke: var(--pair); stroke-width: 4; stroke-linecap: round; stroke-linejoin: round; fill: none; }
+
+.shapes { display: flex; flex-wrap: wrap; gap: 8px; }
+button { font: inherit; font-size: 16px; color: inherit; cursor: pointer; }
+.shapes > button, .stepper { min-height: 44px; border: 1.5px solid var(--line); border-radius: 8px; background: none; }
+.shapes > button { padding: 0 14px; }
+.shapes > button:hover, .stepper button:hover:not(:disabled) { background: color-mix(in srgb, var(--beam) 35%, transparent); }
+.stepper { display: flex; align-items: center; overflow: hidden; }
+.stepper button { width: 44px; height: 44px; border: 0; background: none; font-size: 22px; line-height: 1; }
+.stepper button:disabled { opacity: 0.35; cursor: default; }
+.stepper output { min-width: 5.4em; text-align: center; font-size: 16px; }
+#count { margin-bottom: 12px; min-height: 3em; }
+.last > p + .shapes { margin-top: 12px; }
+
+.notes { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 28px 40px; margin-top: 48px; padding-top: 24px; border-top: 1px solid var(--line); }
+.intro { margin: 52px 0 18px; padding-top: 30px; border-top: 1px solid var(--line); }
+.intro h2 { font-size: clamp(1.6rem, 3vw, 2.1rem); line-height: 1.1; }
+.intro p { max-width: 46em; margin-top: 8px; }
+[data-do] { margin-top: 18px; }
+.two { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); overflow: hidden; border: 1px solid var(--line); border-radius: 12px; background: var(--paper); }
+#space, #floor { display: block; width: 100%; height: clamp(280px, 62vh, 600px); user-select: none; -webkit-user-select: none; }
+#space { background: var(--wall); touch-action: pan-y; cursor: grab; }
+#floor { background: var(--field); }
+#spacebox { position: relative; min-width: 0; }
+.slow-turn { position: absolute; right: 10px; bottom: 10px; z-index: 2; display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 1.5px solid var(--line); border-radius: 50%; background: var(--paper); }
+#space.held { cursor: grabbing; }
+.ground { fill: var(--field); }
+.shade { fill: var(--plate); opacity: 0.92; }
+.rim3 { fill: none; stroke: var(--wall); stroke-width: 3; stroke-linecap: round; }
+.rim3.on { stroke: var(--pair); stroke-width: 5; }
+.frame { fill: color-mix(in srgb, var(--seam) 12%, transparent); stroke: var(--seam); stroke-width: 1.5; stroke-linejoin: round; opacity: 0.75; }
+.glass { fill: var(--tip); opacity: 0.32; }
+.glow { fill: var(--beam); opacity: 0.5; }
+.back .glow { opacity: 0.28; }
+.crease { stroke: var(--beam); stroke-width: 1.5; stroke-linecap: round; opacity: 0.9; }
+.crease.far { opacity: 0.35; }
+.slice { fill: color-mix(in srgb, var(--tip) 88%, transparent); stroke: var(--beam); stroke-width: 1.5; stroke-linejoin: round; }
+.lit { fill: #ffffff; }
+.beamline { stroke: var(--beam); stroke-width: 1.5; opacity: 0.75; }
+.beamline.on { stroke: var(--pair); stroke-width: 2.5; opacity: 1; }
+.ball circle { fill: #ffffff; stroke: var(--wall); stroke-width: 2; }
+.ball text { fill: #06272e; font-size: 14px; font-weight: 600; text-anchor: middle; dominant-baseline: central; }
+.ball.low circle { fill: var(--wall); stroke: #ffffff; }
+.ball.low text { fill: #ffffff; }
+#eyeball { cursor: grab; outline: none; }
+#eyeball .white { fill: #ffffff; stroke: var(--wall); stroke-width: 2.5; }
+#eyeball .iris { fill: var(--tip); }
+#eyeball .pupil { fill: #06272e; }
+#eyeball .halo { fill: transparent; stroke: transparent; stroke-width: 3; touch-action: none; }
+#eyeball:focus-visible .halo { stroke: var(--pair); }
+#seen { min-height: 1.25em; }
+#seen + p { margin-top: 4px; min-height: 4.5em; }
+
+#lockbox { position: relative; min-height: clamp(280px, 62vh, 600px); background: var(--field); }
+#lock { position: absolute; inset: 0; display: block; width: 100%; height: 100%; touch-action: pan-y; cursor: grab; user-select: none; -webkit-user-select: none; }
+#lock.held { cursor: grabbing; }
+.near3 { fill: color-mix(in srgb, var(--beam) 62%, var(--plate)); }
+.brim { fill: none; stroke: var(--wall); stroke-width: 2.5; opacity: 0.55; }
+.brim.on { stroke: var(--pair); stroke-width: 6; opacity: 1; }
+.track { fill: none; stroke: var(--wall); stroke-width: 1.5; opacity: 0.22; }
+.lane { stroke: var(--pair); stroke-width: 3; stroke-dasharray: 1 9; stroke-linecap: round; }
+#lock .wall { fill: none; }
+.knob.on { stroke: var(--pair); }
+.gate { touch-action: pan-y; cursor: pointer; }
+.dawn { fill: var(--tip); stroke: var(--tip); }
+.light, .pod { pointer-events: none; }
+.light { fill: #ffffff; stroke: var(--wall); stroke-width: 1.5; }
+.light.off { fill: var(--wall); stroke: #ffffff; opacity: 0.5; }
+.pod { fill: none; stroke: var(--beam); stroke-width: 20; stroke-linecap: round; opacity: 0.6; }
+.pod.deep { stroke: var(--field); opacity: 1; }
+#gates, #levers, #couple { transition: opacity 0.2s; }
+.passing > :is(#gates, #levers, #couple, #beads) { opacity: 0; transition: none; }
+.panel { display: grid; gap: 14px; align-content: center; padding: 22px 28px 24px; }
+.panel .stepper { margin-bottom: 10px; }
+.panel h2 + p { margin-top: 4px; min-height: 6em; }
+#because { margin-top: 10px; min-height: 4.5em; }
+.zones { display: grid; margin: -8px 13px 0; font-size: 15px; line-height: 1.3; text-align: center; color: var(--soft); }
+.zones span + span { border-left: 1.5px solid var(--line); }
+.zones .now { color: var(--ink); font-weight: 600; }
+
+@media (max-width: 1100px) {
+  .desk { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 22px 36px; }
+  .last { grid-column: 1 / -1; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 12px 36px; align-items: center; }
+  #count { margin: 0; min-height: 0; }
+  .last > p + .shapes { margin-top: 0; }
+  .notes { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 28px 36px; }
+}
+@media (max-width: 820px) {
+  .rule { grid-template-columns: 116px minmax(0, 1fr); gap: 14px; }
+  #dial { width: 116px; height: 116px; }
+  .number { font-size: 17px; }
+  .two { grid-template-columns: minmax(0, 1fr); }
+  #space { height: clamp(340px, 92vw, 520px); }
+  #floor { height: clamp(260px, 62vw, 420px); }
+  #lockbox { min-height: clamp(340px, 96vw, 520px); }
+  .panel { padding: 18px 16px 22px; }
+}
+@media (max-width: 640px) {
+  .desk, .notes, .last { grid-template-columns: minmax(0, 1fr); }
+  .desk { padding-block: 12px 0; }
+}
+}
+</style>
+<link rel="stylesheet" href="../../assets/v2/tour.css"><script>/[?&]tour=/.test(location.search)&&document.documentElement.classList.add("touring")</script><script src="../../assets/v2/tour.js" defer onerror="document.documentElement.classList.remove('touring')"></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site"><div class="wrap bar">
+<a class="brand" href="../../index.html"><svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true"><circle cx="13" cy="13" r="10" fill="none" stroke="currentColor" stroke-opacity=".45" stroke-width="1"/><polygon points="11.3,3.2 22.4,9.6 20.7,19.4 6.6,20.6 3.6,9.6" fill="none" stroke="currentColor" stroke-width="1.3"/><circle cx="11.3" cy="3.2" r="2" fill="var(--dot1)"/><circle cx="22.4" cy="9.6" r="2" fill="var(--dot2)"/><circle cx="20.7" cy="19.4" r="2" fill="var(--dot3)"/><circle cx="6.6" cy="20.6" r="2" fill="var(--dot4)"/><circle cx="3.6" cy="9.6" r="2" fill="var(--dot5)"/></svg> Learned Response Labs</a>
+<nav class="tabs" aria-label="Sections"><a href="../../index.html">Home</a><a href="../../play.html">Play</a><a href="../../series.html">Series</a><a href="../../papers.html">Papers</a><a href="../../software.html">Software</a><a href="../../about.html">About</a></nav>
+</div></header>
+
+<main class="wrap work" id="main">
+<h1>Hiding a pair</h1>
+<p class="fine">This page goes with the paper <a href="../../papers/where_two_particles_hide.html">Where can two particles hide?</a> The paper counts only the particles that stay visible. Here the hidden pair counts too.</p>
+<p class="lead">The corners are particles. Two neighbors hide by moving infinitely far away, out through one side. They get away only if the two sides next to it spread apart. Drag a corner, or press beyond a side to put the pair there.</p>
+<noscript><p class="fine">The pictures need JavaScript. The text beside them does not.</p></noscript>
+
+<div data-do="Hide two particles behind a side">
+<svg id="stage" role="group" aria-label="A convex polygon. Its corners and the hidden pair can be dragged."></svg>
+
+<section class="desk" aria-label="Controls">
+  <div>
+    <div class="slide">
+      <label for="tilt">Tilt this side toward you</label>
+      <input type="range" id="tilt" min="0.1" max="0.9" step="0.001" value="0.5">
+      <span id="mark" aria-hidden="true">opens</span>
+      <div class="ends" aria-hidden="true"><span>far</span><span>near</span></div>
+    </div>
+    <div class="slide">
+      <label for="away">Send the pair away</label>
+      <input type="range" id="away" min="0" max="1" step="0.001" value="0.5">
+      <div class="ends" aria-hidden="true"><span>at the side</span><span>infinitely far</span></div>
+    </div>
+  </div>
+  <div class="rule">
+    <svg id="dial" viewBox="-66 -66 132 132" role="img" aria-label="The two angles at this side, moved to one point"></svg>
+    <div>
+      <h2 id="state"></h2>
+      <p id="why"></p>
+    </div>
+  </div>
+  <div class="last">
+    <p id="count" aria-live="polite"></p>
+    <div class="shapes">
+      <div class="stepper"><button type="button" id="fewer" aria-label="Fewer corners">−</button><output id="corners"></output><button type="button" id="more" aria-label="More corners">+</button></div>
+      <button type="button" id="regular">Regular</button>
+      <button type="button" id="one">One open</button>
+      <button type="button" id="two">Two open</button>
+      <button type="button" id="other">New shape</button>
+    </div>
+  </div>
+</section>
+</div>
+
+<section aria-labelledby="many">
+  <div class="intro">
+    <h2 id="many">One point, many hexagons</h2>
+    <p>Hide two of eight particles and six are left. Now one point of the one-loop amplituhedron gives six fixed points in space, three above and three below. Straight lines through the eye carry them to the floor, as the corners of a hexagon. Every place in the glass body gives another hexagon for the same point. Drag the eye, or press a bright place: there a side opens.</p>
+  </div>
+  <div class="two">
+    <div id="spacebox"><svg id="space" role="group" aria-label="Six points in space and a glass body between them with an eye in it. The eye can be dragged."><g id="scene"></g><g id="eyeball" tabindex="0" role="button" aria-label="The eye. Arrow keys move it, Page Up and Page Down raise and lower it."><circle class="halo" r="26"/><path class="white" d="M-15 0Q0 -15 15 0Q0 15 -15 0Z"/><circle class="iris" r="6"/><circle class="pupil" r="2.8"/></g></svg></div>
+    <svg id="floor" role="img" aria-label="The floor from above, with the hexagon"></svg>
+  </div>
+  <div class="desk">
+    <div>
+      <div class="slide">
+        <label for="high">Raise the eye</label>
+        <input type="range" id="high" min="0" max="1" step="0.001" value="0.5">
+        <div class="ends" aria-hidden="true"><span>low</span><span>high</span></div>
+      </div>
+      <div class="slide">
+        <label for="round">Walk around the glass body</label>
+        <input type="range" id="round" min="-180" max="180" step="0.5" value="20">
+      </div>
+      <div class="slide">
+        <label for="closer">Come closer</label>
+        <input type="range" id="closer" min="0" max="1" step="0.001" value="0">
+      </div>
+    </div>
+    <div>
+      <h2 id="seen" aria-live="polite"></h2>
+      <p id="means"></p>
+    </div>
+    <div class="last">
+      <p>At some corner of the glass body the hexagon flattens to a figure with four corners, or a corner runs off to infinity. Four angles add up to 360°, so of two opposite sides one has at most 180°. If it has exactly 180°, as in the regular case, nothing is bright. Such points are exceptions.</p>
+      <div class="shapes">
+        <button type="button" id="walk">Go to an open side</button>
+        <button type="button" id="fresh">New points</button>
+        <button type="button" id="prism">Regular</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section aria-labelledby="inside">
+  <div class="intro">
+    <h2 id="inside">How far inside?</h2>
+    <p>The polygons show the case k&nbsp;=&nbsp;3, with three particles of negative helicity. From k&nbsp;=&nbsp;4 on some points let the pair out nowhere, however many particles there are. It then hides deeper, behind lines of a graph, drawn here as walls. This ring shows the smallest case, k&nbsp;+&nbsp;4 particles: the pair, the k&nbsp;+&nbsp;2 that stay visible, and k&nbsp;−&nbsp;1 curved walls that turn together around the pair.</p>
+    <p>Each wall is in the way of three gaps, the one at its knob and the two beside it. A knob that lines up with a particle counts as just past it. Outside each gap are three lights, and every wall in its way puts one out. A gap on lighter ground can have two lights on at once. Turn the walls, move a particle, or press a gap to send the pair there. Then raise k.</p>
+  </div>
+  <div class="two">
+    <div id="lockbox"><svg id="lock" role="group"><g id="ground"></g><g id="gates"></g><g id="levers"></g><g id="couple"></g><g id="beads"></g><g id="passing"></g></svg></div>
+    <div class="panel">
+      <div>
+        <div class="shapes"><div class="stepper"><button type="button" id="lower" aria-label="Smaller k">−</button><output id="level"></output><button type="button" id="higher" aria-label="Larger k">+</button></div></div>
+        <h2 id="enough" aria-live="polite"></h2>
+        <p id="tally"></p>
+      </div>
+      <div>
+        <div class="slide">
+          <label for="spin">Turn the walls</label>
+          <input type="range" id="spin" min="0" max="360" step="0.5" value="0">
+        </div>
+        <div class="slide">
+          <label for="widen">Widen this gap and the two beside it</label>
+          <input type="range" id="widen" min="45" max="315" step="0.5" value="180">
+          <div class="zones" id="zones" aria-hidden="true"><span>open</span><span>one wall</span><span>two walls</span></div>
+        </div>
+        <p id="because"></p>
+      </div>
+      <p id="opened" aria-live="polite"></p>
+      <div class="shapes">
+        <button type="button" id="best">Best turn</button>
+        <button type="button" id="even">Regular</button>
+        <button type="button" id="gate1">One open</button>
+        <button type="button" id="gate2">Two open</button>
+        <button type="button" id="shuffle">New ring</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="notes" aria-label="Background">
+  <div>
+    <h2>Never three</h2>
+    <p>At each corner a walk around the polygon turns by an outer angle, and these add up to 360°. A side is open exactly if the outer angles at its two ends add up to more than 180°.</p>
+    <p>So two open sides must share a corner. With four or more corners there are never three.</p>
+  </div>
+  <div>
+    <h2>What gets missed</h2>
+    <p>For k = 3 a convex polygon stands for a point of the one-loop amplituhedron. Hiding a pair in a tree amplitude gives this point only if the pair’s side is open.</p>
+    <p>With seven particles, the hidden pair among them, every point is a single pentagon, so nothing near the regular one is reached. From eight particles on, several polygons stand for one point. Apart from borderline cases, at least one of them has an open side. So all sides together miss almost nothing, while any one chosen side misses a whole region.</p>
+    <p>For k = 4 and above, all sides together always miss something, however many particles there are. The missed points have their pair farther inside, behind one wall or two. Apart from borderline cases there are never more, and up to k&nbsp;=&nbsp;7 one wall is always enough. The regular ring for k&nbsp;=&nbsp;7 is such a borderline case.</p>
+    <p>With more than k&nbsp;+&nbsp;4 particles a point has many rings, and the best one counts. For k&nbsp;=&nbsp;8 one wall is then enough again, apart from borderline cases. From k&nbsp;=&nbsp;9 on, two can be needed for every such number of particles, at least for a whole range of external data.</p>
+  </div>
+  <div>
+    <h2>Sources</h2>
+    <p>The polygon picture is due to <a href="https://arxiv.org/abs/1510.03553">Bai, He and Lam</a>. Loops from hidden pairs are described by <a href="https://arxiv.org/abs/1008.2958">Arkani-Hamed, Bourjaily, Cachazo, Caron-Huot and Trnka</a>. Pairs deeper inside a graph, and the proof that they reach everything, are due to <a href="https://arxiv.org/abs/2606.03439">Galashin</a>.</p>
+    <p>What this page says about open sides, missed points and walls comes from the paper <a href="../../papers/where_two_particles_hide.html">Where can two particles hide?</a>, which proposes proofs. For larger numbers of particles, the statements that one wall or two are enough rest on a covering theorem in a recent preprint of <a href="https://arxiv.org/abs/2506.22238">Tessler</a>.</p>
+    <p>The paper counts only the particles that stay visible, so its numbers are smaller by two. In its drawings of the ring every wall stands on the opposite side.</p>
+  </div>
+</section>
+<a class="next-pic" href="../../papers/where_two_particles_hide.html"><img src="../../assets/v2/thumbs/nine-lights.webp" width="320" height="307" alt="" loading="lazy"><span><small>Next picture</small>Try to keep nine lights apart</span><i aria-hidden="true">→</i></a>
+<footer class="site"><span>Learned Response Labs</span><span>Software Apache-2.0 · papers CC BY 4.0</span><span>Results are proof candidates pending external review unless stated otherwise.</span></footer>
+</main>
+<script>
+{
+// ---- geometry ----
+const O = [0, 0];
+const sub = (p, q) => [p[0] - q[0], p[1] - q[1]];
+const add = (p, q, t = 1) => [p[0] + t * q[0], p[1] + t * q[1]];
+const cross = (u, v) => u[0] * v[1] - u[1] * v[0];
+const dot = (u, v) => u[0] * v[0] + u[1] * v[1];
+const size = (u) => Math.hypot(u[0], u[1]);
+const unit = (u) => add(O, u, 1 / size(u));
+const turn = (u, v) => Math.atan2(cross(u, v), dot(u, v));
+const clamp = (x, lo, hi) => Math.max(lo, Math.min(hi, x));
+const at = (P, i) => P[((i % P.length) + P.length) % P.length];
+const outerAngles = (P) => P.map((p, i) => turn(sub(p, at(P, i - 1)), sub(at(P, i + 1), p)));
+const isConvex = (P) => { const t = outerAngles(P); return t.every((x) => x > 1e-6) && Math.abs(t.reduce((a, b) => a + b, 0) - 2 * Math.PI) < 1e-6; };
+
+// Side i runs from corner i to corner i + 1, counterclockwise. E and G continue its two neighbors beyond it,
+// one unit of height for each unit of length. They meet at the height `top`, or never.
+const sideOf = (P, i) => {
+  const b = at(P, i), c = at(P, i + 1), along = unit(sub(c, b)), out = [along[1], -along[0]];
+  const e = unit(sub(b, at(P, i - 1))), g = unit(sub(c, at(P, i + 2)));
+  const E = add(O, e, 1 / dot(e, out)), G = add(O, g, 1 / dot(g, out));
+  const wide = size(sub(c, b)), spread = dot(sub(G, E), along), open = spread > 1e-9;
+  return { b, c, along, out, E, G, wide, open, first: turn(sub(O, along), e), last: turn(g, along), top: open ? Infinity : wide / Math.max(-spread, 1e-9) };
+};
+// The point at height h beyond the side, at the fraction t of the way from one neighbor to the other.
+const beyond = (s, h, t) => { const p = add(s.b, s.E, h); return add(p, sub(add(s.c, s.G, h), p), t); };
+const placeOf = (s, q) => {
+  const h = dot(sub(q, s.b), s.out), flat = Math.max(h, 0), p = beyond(s, flat, 0), v = sub(beyond(s, flat, 1), p);
+  return { h, t: dot(sub(q, p), s.along) / Math.max(dot(v, s.along), 1e-9), inside: h < s.top };
+};
+
+// Tilting the plane around the middle of the polygon. The side keeps its direction.
+const tiltFrame = (P, i) => {
+  const mid = add(O, P.reduce((a, p) => add(a, p), O), 1 / P.length), n = sideOf(P, i).out;
+  const l = P.map((p) => dot(sub(p, mid), n)), A = -1 / Math.min(...l), B = 1 / Math.max(...l);
+  return { P, i, mid, n, A, B, now: A / (A + B) };
+};
+const tilted = (f, v) => {
+  const t = (v - f.now) * (f.A + f.B);
+  return f.P.map((p) => { const q = sub(p, f.mid); return add(f.mid, q, 1 / (1 - t * dot(q, f.n))); });
+};
+const opensAt = (f) => {
+  const line = (p, q) => { const u = sub(p, f.mid), v = sub(q, p), y = [f.n[1], -f.n[0]], m = dot(v, y) / dot(v, f.n); return [dot(u, y) - m * dot(u, f.n), m]; };
+  const [a1, m1] = line(at(f.P, f.i - 1), at(f.P, f.i)), [a2, m2] = line(at(f.P, f.i + 1), at(f.P, f.i + 2));
+  return f.now + (m2 - m1) / (a1 - a2) / (f.A + f.B);
+};
+
+const boxOf = (P) => { const [lo, hi] = [Math.min, Math.max].map((f) => [0, 1].map((j) => f(...P.map((p) => p[j])))); return { mid: add(O, add(lo, hi), 0.5), half: add(O, sub(hi, lo), 0.5) }; };
+const sizeIn = (P, room) => { const { half } = boxOf(P); return Math.max(half[0] / room[0], half[1] / room[1]); };
+const fit = (P, part, mid, room) => {
+  const b = boxOf(P), k = part / sizeIn(P, room);
+  const c = [0, 1].map((j) => { const free = Math.max(0, room[j] - b.half[j] * k); return clamp(mid[j], -free, free); });
+  return P.map((p) => add(c, sub(p, b.mid), k));
+};
+
+// The nearest place to q where corner i keeps the polygon convex and in the room.
+const clip = (region, f) => {
+  const d = region.map(f), kept = [];
+  region.forEach((p, i) => {
+    const j = (i + 1) % region.length;
+    if (d[i] >= 0) kept.push(p);
+    if (d[i] >= 0 !== d[j] >= 0) kept.push(add(p, sub(region[j], p), d[i] / (d[i] - d[j])));
+  });
+  return kept;
+};
+const leftOf = (region, o, v, gap) => { const w = unit(v); return clip(region, (p) => cross(w, sub(p, o)) - gap); };
+const nearest = (region, q) => {
+  let best = q, far = Infinity, inside = true;
+  region.forEach((p, i) => {
+    const v = sub(region[(i + 1) % region.length], p), x = add(p, v, clamp(dot(sub(q, p), v) / (dot(v, v) || 1), 0, 1)), l = size(sub(q, x));
+    if (cross(v, sub(q, p)) < 0) inside = false;
+    if (l < far) { far = l; best = x; }
+  });
+  return inside ? q : best;
+};
+const withCorner = (P, i, q, room, gap) => {
+  const [a, b, c, d] = [i - 2, i - 1, i + 1, i + 2].map((j) => at(P, j)), [x, y] = room;
+  let region = [[-x, -y], [x, -y], [x, y], [-x, y]];
+  region = leftOf(region, c, sub(b, c), 2 * gap);
+  region = leftOf(region, a, sub(b, a), gap);
+  region = leftOf(region, c, sub(d, c), gap);
+  return region.length < 3 ? P : P.map((p, j) => (j === i ? nearest(region, q) : p));
+};
+const withMore = (P, sel) => {
+  const wide = P.map((p, i) => size(sub(at(P, i + 1), p))), i = wide.indexOf(Math.max(...wide)), s = sideOf(P, i);
+  return { P: [...P.slice(0, i + 1), beyond(s, Math.min(0.17 * s.wide, 0.35 * s.top), 0.5), ...P.slice(i + 1)], sel: sel > i ? sel + 1 : sel };
+};
+const withFewer = (P, sel) => {
+  const t = outerAngles(P), i = t.indexOf(Math.min(...t)), n = P.length - 1;
+  return { P: P.filter((p, j) => j !== i), sel: ((sel >= i ? sel - 1 : sel) + n) % n };
+};
+
+// Polygons around a circle with given outer angles in degrees. Side 0 faces the direction `face`.
+const around = (angles, face) => {
+  let way = face;
+  return angles.map((deg, i) => {
+    const t = (deg * Math.PI) / 180;
+    if (i) way += t;
+    return add(O, [Math.cos(way - t / 2), Math.sin(way - t / 2)], 1 / Math.cos(t / 2));
+  });
+};
+const shapes = {
+  regular: (n) => ({ P: around(Array(n).fill(360 / n), 0), sel: 0, mid: [0, 0] }),
+  one: (n) => ({ P: around([106, 112, ...Array(n - 2).fill(142 / (n - 2))], 0.12), sel: 0, mid: [-0.34, 0] }),
+  two: (n) => {
+    const P = around([54, 136, 56, ...Array(n - 3).fill(114 / (n - 3))], (22 * Math.PI) / 180);
+    return { P: P.map(([x, y]) => [1.15 * x, 0.62 * y]), sel: 0, mid: [0, 0] };
+  },
+  other: (n, random = Math.random) => {
+    for (;;) {
+      const w = Array.from({ length: n }, () => 0.22 + random() ** 1.6), sum = w.reduce((a, b) => a + b, 0);
+      const angles = w.map((x) => (360 * x) / sum);
+      if (Math.max(...angles) > 142) continue;
+      const stretch = 0.8 + 0.6 * random(), P = around(angles, 2 * Math.PI * random()).map(([x, y]) => [stretch * x, y]);
+      const open = P.map((p, i) => i).filter((i) => sideOf(P, i).open);
+      return { P, sel: open.length ? open[0] : 0, mid: [0, 0] };
+    }
+  },
+};
+
+// Six points in space, V[0], V[2], V[4] above and the others below. The line through the eye w and V[j] has the slope
+// p[j] = corner j of the hexagon. On a floor under the points one sees the hexagon turned by half a turn.
+const mix = (a, b, t) => a.map((x, i) => x + t * (b[i] - x));
+const dot3 = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+const cross3 = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
+const slopes = (V, w) => V.map((v) => add(O, sub(v, w), 1 / (v[2] - w[2])));
+// The glass body: all places between the heights of the points and on the right side of the six planes through three
+// neighbors. A wall m has the inside m[0] x + m[1] y + m[2] z + m[3] > 0.
+const wallsOf = (V) => [
+  ...V.map((v, j) => (j % 2 ? [0, 0, 1, -v[2]] : [0, 0, -1, v[2]])),
+  ...V.map((v, j) => {
+    const n = cross3(mix(at(V, j - 1), v, 1).map((x, i) => at(V, j - 1)[i] - x), at(V, j + 1).map((x, i) => x - v[i])), k = (j % 2 ? -1 : 1) / Math.hypot(...n);
+    return [k * n[0], k * n[1], k * n[2], -k * dot3(n, v)];
+  }),
+];
+const inside = (m, w) => dot3(m, w) + m[3];
+const bodyOf = (V) => {
+  const walls = wallsOf(V), corners = [];
+  walls.forEach((a, i) => walls.slice(0, i).forEach((b, j) => walls.slice(0, j).forEach((c) => {
+    const bc = cross3(b, c), ca = cross3(c, a), ab = cross3(a, b), d = dot3(a, bc);
+    if (Math.abs(d) < 1e-9) return;
+    const w = [0, 1, 2].map((t) => -(a[3] * bc[t] + b[3] * ca[t] + c[3] * ab[t]) / d);
+    if (walls.every((m) => inside(m, w) > -1e-7) && !corners.some((q) => Math.hypot(...q.map((x, t) => x - w[t])) < 1e-6)) corners.push(w);
+  })));
+  const mid = [0, 1, 2].map((t) => corners.reduce((a, w) => a + w[t], 0) / corners.length);
+  const faces = walls.flatMap((m, wall) => {
+    const on = corners.filter((w) => Math.abs(inside(m, w)) < 1e-6);
+    if (on.length < 3) return [];
+    const c = [0, 1, 2].map((t) => on.reduce((a, w) => a + w[t], 0) / on.length), u = on[0].map((x, t) => x - c[t]), v = cross3(u, m);
+    const way = (w) => { const q = w.map((x, t) => x - c[t]); return Math.atan2(dot3(q, v), dot3(q, u) * Math.hypot(...m.slice(0, 3))); };
+    return [{ wall, m, on: on.sort((a, b) => way(a) - way(b)) }];
+  });
+  return { V, walls, corners, mid, faces };
+};
+// Positive exactly if the neighbors of side g spread apart. At a fixed height this is affine in x and y.
+const spreadOf = (V, g, w) => {
+  const step = (a, b) => [0, 1].map((t) => (a[t] - w[t]) * (b[2] - w[2]) - (b[t] - w[t]) * (a[2] - w[2]));
+  return cross(step(at(V, g), at(V, g - 1)), step(at(V, g + 1), at(V, g + 2)));
+};
+const NARROW = 0.03; // the eye keeps this part of the way from the middle to each wall free
+const sliceOf = (body, z, part = 0) => body.walls.reduce((r, m) => (r.length ? clip(r, (p) => inside(m, [...p, z]) - part * inside(m, body.mid)) : r), [[-99, -99], [99, -99], [99, 99], [-99, 99]]);
+const heightsOf = (body, part = 0) => [Math.min, Math.max].map((f) => { const z = f(...body.corners.map((w) => w[2])); return z + part * (body.mid[2] - z); });
+// The part of a face from which side g is open, as polygons: a horizontal line meets it in one interval.
+const glowOf = (V, face, g, steps = 36) => {
+  const z = face.map((w) => w[2]), lo = Math.min(...z), hi = Math.max(...z), hair = 1e-6 * (hi - lo), runs = [];
+  if (hi - lo < 1e-6) return runs;
+  const cut = (h) => {
+    const ends = [];
+    face.forEach((p, i) => { const q = face[(i + 1) % face.length]; if (p[2] <= h !== q[2] <= h) ends[p[2] <= h ? 0 : 1] = mix(p, q, (h - p[2]) / (q[2] - p[2])); });
+    const [fa, fb] = ends.map((w) => spreadOf(V, g, w)), edge = mix(...ends, fa / (fa - fb));
+    return fa <= 0 && fb <= 0 ? null : [fa > 0 ? ends[0] : edge, fb > 0 ? ends[1] : edge];
+  };
+  // Heights: a grid, both sides of every corner, and the ends of the open part, found by halving.
+  const grid = [...Array.from({ length: steps + 1 }, (_, i) => lo + ((hi - lo) * i) / steps), ...z.flatMap((h) => [h - hair, h + hair])].map((h) => clamp(h, lo + hair, hi - hair)).sort((p, q) => p - q);
+  const heights = grid.flatMap((h, i) => {
+    if (!i || !cut(grid[i - 1]) === !cut(h)) return [h];
+    let [dark, open] = cut(h) ? [grid[i - 1], h] : [h, grid[i - 1]];
+    for (let n = 0; n < 24; n++) { const m = (dark + open) / 2; if (cut(m)) open = m; else dark = m; }
+    return [open, h];
+  });
+  let run = null;
+  for (const h of heights) {
+    const ends = cut(h);
+    if (!ends) { run = null; continue; }
+    if (!run) runs.push((run = [[], []]));
+    ends.forEach((w, i) => run[i].push(w));
+  }
+  return runs.filter((r) => r[0].length > 1).map(([l, r]) => [...l, ...r.reverse()]);
+};
+// Maps (x, y, z) -> (A (x, y) + b z + c, l z + d) change every hexagon only by an affine map. So the middle of the body may go
+// to the origin and the hexagon seen from there be centered below it (b), and the body gets the same width on every side (A, l).
+const FLAT = 0.7;
+const mean = (Q, f) => Q.reduce((a, q) => a + f(q), 0) / Q.length;
+const settled = (V) => {
+  const { corners, mid } = bodyOf(V), p = slopes(V, mid), c = [0, 1].map((t) => mean(p, (q) => q[t]));
+  const upright = (w) => { const z = w[2] - mid[2]; return [w[0] - mid[0] - c[0] * z, w[1] - mid[1] - c[1] * z, z]; };
+  const q = corners.map(upright), xx = Math.sqrt(mean(q, (w) => w[0] * w[0])), xy = mean(q, (w) => w[0] * w[1]) / xx;
+  const yy = Math.sqrt(mean(q, (w) => w[1] * w[1]) - xy * xy), zz = Math.sqrt(mean(q, (w) => w[2] * w[2])) / FLAT;
+  return V.map((v) => { const [x, y, z] = upright(v), u = x / xx; return [u, (y - xy * u) / yy, z / zz]; });
+};
+// How far the body leans, from 0 to 1, for settled points.
+const leanOf = (body) => Math.hypot(mean(body.corners, (w) => w[0] * w[2]), mean(body.corners, (w) => w[1] * w[2])) / FLAT;
+const openFrom = (V, w) => [0, 1, 2, 3, 4, 5].filter((g) => spreadOf(V, g, w) > 1e-9);
+const brightOf = (body, part = 0.07) => body.corners.map((c) => mix(c, body.mid, part)).filter((w) => openFrom(body.V, w).length);
+const ring = (turns, heights) => { let a = 0; return turns.map((x, j) => { const k = j % 2 ? -heights[j] : heights[j], p = [Math.cos(a) * k, Math.sin(a) * k, k]; a += x; return p; }); };
+const prism = settled(ring(Array(6).fill(Math.PI / 3), Array(6).fill(1)));
+const widthOf = (V) => Math.max(...V.map((v) => Math.hypot(v[0], v[1]))), tallOf = (V) => Math.max(...V.map((v) => v[2])) - Math.min(...V.map((v) => v[2]));
+// Random points with a large and rather upright body, no open side in its middle, and at least two sides that open well inside.
+const newPoints = (random = Math.random) => {
+  for (;;) {
+    const w = Array.from({ length: 6 }, () => 0.4 + 1.2 * random()), all = w.reduce((a, b) => a + b, 0);
+    const V = ring(w.map((x) => (2 * Math.PI * x) / all), w.map(() => Math.exp(random() - 0.5))), body = bodyOf(V);
+    if (body.faces.some((f) => f.wall < 6) || openFrom(V, body.mid).length || new Set(brightOf(body, 0.2).flatMap((x) => openFrom(V, x))).size < 2) continue;
+    const S = settled(V);
+    if (2 * widthOf(S) + tallOf(S) < 24 && leanOf(bodyOf(S)) < 0.65) return S;
+  }
+};
+// A ring for k: k + 2 particles at the angles b[0] < b[1] < ..., in degrees and clockwise, and k - 1 walls that turn together,
+// with their knobs evenly spaced. Gap g lies between the particles g and g + 1, counted from 0. Places on the ring have numbers
+// too: 2.5 is the middle of gap 2. No gap is as large as the distance of two knobs. The picture keeps a bit away from that.
+const lap = (x, n) => ((x % n) + n) % n, upTo = (n) => Array.from({ length: n }, (_, i) => i), total = (w) => w.reduce((a, x) => a + x, 0);
+const apart = (n) => 360 / (n - 3), narrow = (n) => 90 / n, wide = (n) => 0.96 * apart(n);
+const gapsOf = (b) => b.map((a, i) => (b[i + 1] ?? b[0] + 360) - a);
+const angleOf = (b, x) => { const n = b.length, j = Math.floor(x), i = lap(j, n); return b[i] + (x - j) * gapsOf(b)[i] + 360 * Math.round((j - i) / n); };
+const numberOf = (b, a) => { const y = b[0] + lap(a - b[0], 360), i = b.filter((v) => v <= y).length - 1; return i + (y - b[i]) / gapsOf(b)[i]; };
+// A wall is in the way of the gap at its knob and of the two beside it. So at gap g one counts the knobs in this gap and the two
+// beside it. The three take up `roomOf` degrees, and at least `leastOf` knobs are always in there.
+const blocks = (x, g, n) => lap(Math.floor(x) - g + 1, n) < 3;
+const knobsOf = (b, spin) => upTo(b.length - 3).map((m) => spin + m * apart(b.length));
+const inWay = (b, spin) => { const at = knobsOf(b, spin).map((a) => numberOf(b, a + 1e-10)); return b.map((_, g) => at.filter((x) => blocks(x, g, b.length)).length); };
+const roomOf = (b, g) => angleOf(b, g + 2) - angleOf(b, g - 1);
+const leastOf = (b, g) => Math.floor(roomOf(b, g) / apart(b.length) + 1e-9);
+// The two ends of a wall. They stay near particles and sweep over a gap when the knob passes a particle.
+const endsOf = (x) => { const e = Math.floor(x), t = 2 * (x - e) - 1, s = (t * t * t) / 2; return [e - 1 + s, e + 2 + s]; };
+// Wall m lies on layer m % layersOf(walls). Two on one layer are at least three knob distances apart, so they never overlap.
+const layersOf = (walls) => [3, 4, 5].find((t) => upTo(walls).every((d) => !d || d % t || walls - d > 2));
+// The nearest turn of the walls with the fewest of them in the way at gap g.
+const bestSpin = (b, g, now) => { const s = apart(b.length), free = Math.max(0, roomOf(b, g) - leastOf(b, g) * s), mid = angleOf(b, g - 1) + (free + s) / 2; return now + lap(mid - now + s / 2, s) - s / 2; };
+// The ring with the gaps w[0], w[1], ... beginning with gap g, whose middle is at the angle mid.
+const ringOf = (w, g, mid) => { const b = [], n = w.length; let a = mid - w[0] / 2; w.forEach((x, j) => { b[(g + j) % n] = a - (g + j >= n ? 360 : 0); a += x; }); return b; };
+// Particle h goes to the angle a. The one opposite stays, and the others are pushed or pulled along.
+const withBead = (b, h, a) => {
+  const n = b.length, lo = narrow(n), hi = wide(n), half = n >> 1, q = upTo(n + 1).map((j) => angleOf(b, h - half + j));
+  const put = (j, from, to, x) => { q[j] = clamp(x, Math.max(q[from] + (j - from) * lo, q[to] - (to - j) * hi), Math.min(q[from] + (j - from) * hi, q[to] - (to - j) * lo)); };
+  put(half, 0, n, a);
+  for (let j = half - 1; j > 0; j--) put(j, 0, j + 1, q[j]);
+  for (let j = half + 1; j < n; j++) put(j, j - 1, n, q[j]);
+  return b.map((_, i) => { const j = lap(i - h + half, n); return q[j] - 360 * Math.round((h - half + j - i) / n); });
+};
+// Gap g and the two beside it take up `room` degrees. They grow by one factor, and the others shrink by one, within the limits.
+const share = (w, sum, n) => {
+  let lo = 0, hi = wide(n) / Math.min(...w);
+  const cut = (f) => w.map((x) => clamp(f * x, narrow(n), wide(n)));
+  for (let i = 0; i < 50; i++) { const f = (lo + hi) / 2; if (total(cut(f)) < sum) lo = f; else hi = f; }
+  return cut(hi);
+};
+const roomEnds = (n) => [Math.max(3 * narrow(n), 360 - (n - 3) * wide(n)), Math.min(3 * wide(n), 360 - (n - 3) * narrow(n))];
+const withRoom = (b, g, room) => {
+  const w = gapsOf(b), n = w.length, near = share([n - 1, 0, 1].map((i) => w[(g + i) % n]), room, n), far = share(upTo(n - 3).map((i) => w[(g + 2 + i) % n]), 360 - room, n);
+  return ringOf([near[1], near[2], ...far, near[0]], g, angleOf(b, g + 0.5));
+};
+// The gaps of some rings, beginning with the chosen one. Here 1 is the distance of two knobs, so n gaps add up to n - 3.
+const waves = (m, sum, d) => { const w = upTo(m).map((i) => d * Math.cos(2.4 * i)), all = total(w); return w.map((x) => x + (sum - all) / m); };
+const scaled = (w) => w.map((x) => x * apart(w.length));
+const rings = {
+  start: (n) => ({ 6: [75, 45, 62, 50, 72, 56], 7: [47, 56, 50, 55, 48, 54, 50], 9: [31, 44, 34, 46, 38, 42, 33, 44, 48] })[n] ?? rings.even(n),
+  even: (n) => Array(n).fill(360 / n),
+  gate1: (n) => scaled([0.24, 0.3, ...waves(n - 3, n - 3.84, 0.04), 0.3]),
+  gate2: (n) => scaled([0.24, 0.22, 0.46, ...waves(n - 4, n - 4.38, 0.01), 0.46]),
+  // At the best gap no wall, one wall, or from ten gaps on also two walls stay in the way.
+  shuffle: (n, random = Math.random) => {
+    const aim = Math.floor(random() * (n < 10 ? 2 : 3)), from = Math.floor(random() * n);
+    for (;;) {
+      const p = upTo(n).map((i) => (aim > 1 ? 1 + 0.4 * random() : -Math.log(1 - random()) * (!aim && lap(i - from, n) < 3 ? 5 : 1))), all = total(p);
+      const w = p.map((x) => 0.96 - (x / all) * (3 - 0.04 * n)), least = Math.min(...w.map((x, g) => x + w[(g + 1) % n] + w[(g + 2) % n]));
+      if (Math.min(...w) * apart(n) > narrow(n) && least > aim + (aim && 0.02) && least < aim + 0.94) return scaled(w);
+    }
+  },
+};
+// ---- end of the geometry ----
+
+const $ = (id) => document.getElementById(id);
+const stage = $("stage"), still = matchMedia("(prefers-reduced-motion: reduce)");
+const REACH = 0.55, FAR = 40, names = ["first", "second"];
+let W = 0, H = 0, S = 1, room = [1, 1];
+let P = shapes.one(5).P, sel = 0, pair = [0.28, 0.72], away = 0.5, frame = null, marks = [], gliding = 0;
+
+const px = (p) => [W / 2 + S * p[0], H / 2 - S * p[1]];
+const xy = (p) => px(p).map((v) => v.toFixed(1)).join(" ");
+const trace = (...points) => "M" + points.map(xy).join("L");
+const heightOf = (s) => Math.min(away < 1 ? (REACH * away) / (1 - away) : FAR, 0.97 * s.top, FAR);
+const degrees = (x) => (x * 180) / Math.PI;
+
+stage.innerHTML = `<g id="under"></g><g id="edges"></g><g id="over" pointer-events="none"></g><g id="knobs"></g><g id="dots"></g>`;
+
+// Handles stay in the page while the drawing is renewed, so a drag or the keyboard focus is not lost.
+function handles() {
+  $("edges").innerHTML = P.map((p, i) => `<line class="hit edge" tabindex="0" role="button" data-side="${i}"/>`).join("");
+  $("knobs").innerHTML = P.map((p, i) => `<circle class="knob" r="9"/><circle class="hit" r="26" tabindex="0" role="button" data-corner="${i}" aria-label="Corner ${i + 1} of ${P.length}. Arrow keys move it."/>`).join("");
+  $("dots").innerHTML = names.map((name, j) => `<path class="dot"/><circle class="hit" r="26" tabindex="0" role="slider" aria-valuemin="0" aria-valuemax="100" data-dot="${j}" aria-label="Direction of the ${name} hidden particle. Arrow keys move the particle."/>`).join("");
+}
+
+// Where a hidden particle is drawn: at its place, or as an arrow at the edge of the picture if it is farther out.
+function markOf(s, h, t, edge = [W / 2 - 20, H / 2 - 20].map((v) => v / S)) {
+  const p = beyond(s, h, t), from = beyond(s, 0, t), way = unit(sub(beyond(s, h + 1, t), from));
+  if (Math.abs(p[0]) <= edge[0] && Math.abs(p[1]) <= edge[1]) return { p, way, out: false };
+  const v = sub(p, from), reach = Math.min(...[0, 1].map((j) => (v[j] ? (Math.sign(v[j]) * edge[j] - from[j]) / v[j] : Infinity)).filter((x) => x >= 0));
+  return { p: add(from, v, Math.min(1, reach)), way, out: true };
+}
+
+function draw() {
+  if (!W) return;
+  const sides = P.map((p, i) => sideOf(P, i)), s = sides[sel], h = heightOf(s);
+  const region = (q) => { const top = Math.min(q.top, FAR); return trace(q.b, beyond(q, top, 0), beyond(q, top, 1), q.c); };
+  $("under").innerHTML =
+    `<g class="tips">${sides.map((q, i) => (q.open ? "" : `<path class="tip${i === sel ? " on" : ""}" d="${region(q)}Z"/>`)).join("")}</g>` +
+    sides.map((q) => (q.open ? `<path class="beam" d="${region(q)}Z"/>` : "")).join("") +
+    sides.map((q) => `<path class="seam" d="${region(q)}"/>`).join("") +
+    `<path class="plate" d="${trace(...P)}Z"/>` +
+    `<path class="reach" d="${trace(s.b, beyond(s, h, pair[0]), beyond(s, h, pair[1]), s.c)}"/>`;
+
+  marks = pair.map((t) => markOf(s, h, t));
+  const both = marks.some((m) => m.out), middle = add(O, add(marks[0].p, marks[1].p), 0.5);
+  const stuck = !s.open && (away >= 1 || h > 0.9 * s.top);
+  const word = both ? "still going" : stuck ? "stuck" : "the pair", half = [4.6 * word.length, 9];
+  const off = (20 + Math.abs(s.out[0]) * half[0] + Math.abs(s.out[1]) * half[1]) / S;
+  const fits = (p) => [0, 1].every((j) => Math.abs(p[j]) <= [W, H][j] / 2 / S - (half[j] + 6) / S);
+  let inward = both, tag = add(middle, s.out, inward ? -off : off);
+  if (!fits(tag)) { inward = !inward; tag = add(middle, s.out, inward ? -off : off); }
+  const arc = (p, from, by, short) => {
+    const r = Math.min(30, 0.3 * short * S), a = Math.atan2(from[1], from[0]), to = (x, l) => { const [X, Y] = px(p); return [X + l * Math.cos(x), Y - l * Math.sin(x)]; };
+    const [q0, q1, q2] = [to(a, r), to(a + by, r), to(a + by / 2, r + 20)];
+    return `<path class="arc" d="M${q0.map((v) => v.toFixed(1)).join(" ")}A${r} ${r} 0 0 0 ${q1.map((v) => v.toFixed(1)).join(" ")}"/><text class="angle" x="${q2[0].toFixed(1)}" y="${q2[1].toFixed(1)}">${shown[p === s.b ? 0 : 1]}</text>`;
+  };
+  const shown = readOut(sides, s, stuck);
+  const before = at(P, sel - 1), after = at(P, sel + 2);
+  $("over").innerHTML =
+    sides.map((q, i) => `<path class="${q.open ? "door" : "wall"}${i === sel ? " on" : ""}" d="${trace(q.b, q.c)}"/>`).join("") +
+    arc(s.b, s.along, s.first, Math.min(s.wide, size(sub(before, s.b)))) +
+    arc(s.c, sub(after, s.c), s.last, Math.min(s.wide, size(sub(after, s.c)))) +
+    `<text class="tag${s.open ? "" : " shut"}${inward ? " in" : ""}" x="${px(tag)[0].toFixed(1)}" y="${px(tag)[1].toFixed(1)}">${word}</text>`;
+
+  [...$("edges").children].forEach((line, i) => {
+    const [a, b] = [px(sides[i].b), px(sides[i].c)];
+    line.setAttribute("x1", a[0]); line.setAttribute("y1", a[1]); line.setAttribute("x2", b[0]); line.setAttribute("y2", b[1]);
+    line.setAttribute("aria-pressed", i === sel); line.setAttribute("aria-label", `Side ${i + 1} of ${P.length}, ${sides[i].open ? "open" : "closed"}`);
+  });
+  const move = (el, p) => { const [x, y] = px(p); el.setAttribute("transform", `translate(${x.toFixed(1)} ${y.toFixed(1)})`); };
+  [...$("knobs").children].forEach((el, i) => move(el, P[i >> 1]));
+  [...$("dots").children].forEach((el, i) => {
+    const m = marks[i >> 1];
+    move(el, m.p);
+    if (i % 2) { el.setAttribute("aria-valuenow", Math.round(100 * pair[i >> 1])); return; }
+    el.setAttribute("d", m.out ? "M12 0L-9 -11L-4 0L-9 11Z" : "M10 0A10 10 0 1 1 -10 0A10 10 0 1 1 10 0Z");
+    if (m.out) el.setAttribute("transform", `${el.getAttribute("transform")} rotate(${(-degrees(Math.atan2(m.way[1], m.way[0]))).toFixed(1)})`);
+  });
+  $("away").value = away;
+  $("away").setAttribute("aria-valuetext", stuck ? "stuck at the tip" : away >= 1 ? "infinitely far" : `${Math.round(100 * away)} percent of the way`);
+}
+
+// The numbers and words beside the picture, and the two angles moved to one point.
+function readOut(sides, s, stuck) {
+  const total = degrees(s.first + s.last), fine = Math.abs(total - 180) < 1 ? 1 : 0, sum = total.toFixed(fine), first = degrees(s.first).toFixed(fine);
+  const last = (sum - first).toFixed(fine), left = Math.abs(180 - sum).toFixed(fine);
+  const parallel = +left === 0;
+  $("state").textContent = parallel ? (s.open ? "Barely open" : "Barely closed") : s.open ? `Open, ${left}° to spare` : `Closed, ${left}° too much`;
+  $("why").textContent = `${first}° + ${last}° = ${sum}°` + (parallel
+    ? ". If the neighbors run exactly parallel, there is no room between them for two directions."
+    : s.open ? ", less than 180°. The neighbors spread apart, and the pair fits between them all the way out."
+    : ", more than 180°. The neighbors meet at a tip, and the pair gets no farther.");
+  const open = sides.filter((q) => q.open).length;
+  const words = open === 0 ? "No side is open. In this polygon no pair can hide." : open === 1 ? `One of ${P.length} sides is open. Can you open two?` : `${open === 2 ? "Two" : open} of ${P.length} sides are open. Can you open a third?`;
+  if ($("count").textContent !== words) $("count").textContent = words;
+  $("corners").textContent = `${P.length} corners`;
+  $("fewer").disabled = P.length <= 5;
+  $("more").disabled = P.length >= 8;
+
+  const R = 60, zero = Math.atan2(-s.along[1], -s.along[0]);
+  const spot = (a, r) => `${(r * Math.cos(a)).toFixed(2)} ${(-r * Math.sin(a)).toFixed(2)}`;
+  const slice = (kind, a, b) => `<path class="${kind}" d="M0 0L${spot(a, R)}A${R} ${R} 0 0 0 ${spot(b, R)}Z"/>`;
+  const e = zero + s.first, g = zero + Math.PI - s.last;
+  const arrow = (t) => {
+    const v = beyond(s, 1, t), w = sub(v, beyond(s, 0, t)), a = Math.atan2(w[1], w[0]);
+    return `<path class="ray" d="M0 0L${spot(a, R - 8)}M${spot(a - 0.17, R - 17)}L${spot(a, R - 8)}L${spot(a + 0.17, R - 17)}"/>`;
+  };
+  const number = (text, a, b) => (b - a < 0.6 ? "" : `<text class="number" x="${(0.62 * R * Math.cos((a + b) / 2)).toFixed(1)}" y="${(-0.62 * R * Math.sin((a + b) / 2)).toFixed(1)}">${text}°</text>`);
+  $("dial").innerHTML = `<circle class="rim" r="${R}"/>` + slice("home", zero + Math.PI, zero + 2 * Math.PI) +
+    (s.open ? slice("gap", e, g) : "") + slice("part", zero, e) + slice("part", g, zero + Math.PI) + (s.open ? pair.map(arrow).join("") : slice("clash", g, e)) +
+    number(first, zero, s.open ? e : g) + number(last, s.open ? g : e, zero + Math.PI);
+  $("dial").setAttribute("aria-label", `The two angles at this side, moved to one point. ${s.open ? `They leave a gap of ${left} degrees.` : `They overlap by ${left} degrees.`}`);
+  return [`${first}°`, `${last}°`];
+}
+
+function settle() {
+  frame = tiltFrame(P, sel);
+  $("tilt").value = frame.now;
+  showMark();
+}
+function showMark() {
+  const { min, max } = $("tilt"), x = (opensAt(frame) - min) / (max - min);
+  $("mark").hidden = x < 0 || x > 1;
+  $("mark").classList.toggle("bare", x < 0.17 || x > 0.8);
+  $("mark").style.left = `calc(13px + (100% - 26px) * ${x.toFixed(4)})`;
+}
+function choose(i) { sel = i; settle(); }
+
+function glide(shape) {
+  const goal = fit(shape.P, 0.72, [shape.mid[0] * room[0], shape.mid[1] * room[1]], room), n = goal.length;
+  let shift = 0, best = Infinity;
+  if (n === P.length) for (let r = 0; r < n; r++) {
+    const l = P.reduce((a, p, i) => a + size(sub(p, goal[(i + r) % n])) ** 2, 0);
+    if (l < best) { best = l; shift = r; }
+  }
+  const to = goal.map((p, i) => goal[(i + shift) % n]), from = P, start = performance.now(), mine = ++gliding;
+  const between = (t) => from.map((p, i) => add(p, sub(to[i], p), t));
+  sel = (shape.sel - shift + n) % n;
+  const smooth = !still.matches && from.length === n && Array.from({ length: 19 }, (_, i) => between((i + 1) / 20)).every(isConvex);
+  const step = (now) => {
+    if (mine !== gliding) return;
+    const t = smooth ? clamp((now - start) / 480, 0, 1) : 1;
+    P = t < 1 ? between(t * t * (3 - 2 * t)) : to;
+    settle();
+    draw();
+    if (t < 1) requestAnimationFrame(step);
+  };
+  step(start);
+}
+
+function recount(next) {
+  gliding++;
+  ({ P, sel } = next(P, sel));
+  handles();
+  settle();
+  draw();
+}
+
+// ---- the picture is the main control ----
+const point = (ev) => { const r = stage.getBoundingClientRect(); return [(ev.clientX - r.left - W / 2) / S, (H / 2 - (ev.clientY - r.top)) / S]; };
+function sideAt(q) {
+  let best = -1, low = Infinity;
+  P.forEach((p, i) => {
+    const s = sideOf(P, i), { h, t, inside } = placeOf(s, q);
+    if (h < -13 / S || !inside || t < 0 || t > 1) return;
+    const rank = i === sel ? -1 : h;
+    if (rank < low) { low = rank; best = i; }
+  });
+  return best;
+}
+function grab(q, reach) {
+  let best = null, far = reach / S;
+  P.forEach((p, i) => { const l = size(sub(p, q)); if (l < far) { far = l; best = { kind: "corner", i, off: sub(p, q) }; } });
+  marks.forEach((m, j) => { const l = size(sub(m.p, q)) - 3 / S; if (l < far) { far = l; best = { kind: "dot", j, off: sub(m.p, q), out: m.out }; } });
+  if (best) return best;
+  const side = sideAt(q);
+  if (side >= 0) return { kind: "pair", side, off: O };
+  const i = P.reduce((a, p, j) => (size(sub(p, q)) < size(sub(P[a], q)) ? j : a), 0);
+  return { kind: "corner", i, off: sub(P[i], q) };
+}
+function carry(hold, q) {
+  const x = add(q, hold.off);
+  if (hold.kind === "corner") {
+    P = withCorner(P, hold.i, x, room, 5 / S);
+    settle();
+  } else {
+    if (hold.kind === "pair" && hold.side !== sel) choose(hold.side);
+    const s = sideOf(P, sel), { h, t } = placeOf(s, x);
+    if (hold.kind === "pair") {
+      const half = (pair[1] - pair[0]) / 2, mid = clamp(t, half + 0.03, 0.97 - half);
+      pair = [mid - half, mid + half];
+    } else pair[hold.j] = hold.j ? clamp(t, pair[0] + 0.07, 0.97) : clamp(t, 0.03, pair[1] - 0.07);
+    const atEdge = Math.abs(q[0]) > W / 2 / S - 44 / S || Math.abs(q[1]) > H / 2 / S - 44 / S;
+    if (hold.out && atEdge) return draw();
+    hold.out = false;
+    const high = clamp(h, 0, Math.min(0.97 * s.top, FAR));
+    away = high / (high + REACH);
+  }
+  draw();
+}
+let hold = null;
+stage.addEventListener("pointerdown", (ev) => {
+  if (hold || (ev.pointerType === "mouse" && ev.button)) return;
+  gliding++;
+  const q = point(ev), touch = ev.pointerType !== "mouse";
+  hold = { ...grab(q, touch ? 32 : 24), id: ev.pointerId, start: q, waits: touch };
+  if (hold.kind !== "pair" && ev.target.closest(".hit:not(.edge)")) hold.waits = false;
+  stage.setPointerCapture(ev.pointerId);
+  stage.classList.add("held");
+  if (!hold.waits) carry(hold, q);
+});
+stage.addEventListener("pointermove", (ev) => {
+  if (!hold || ev.pointerId !== hold.id) return;
+  const q = point(ev);
+  if (hold.waits) { // a finger that moves up or down scrolls the page
+    const [x, y] = sub(q, hold.start).map(Math.abs);
+    if (x * S < 6 || x < y) return;
+  }
+  hold.waits = false;
+  carry(hold, q);
+});
+const drop = (ev, done) => {
+  if (!hold || ev.pointerId !== hold.id) return;
+  if (done && hold.waits && hold.kind === "pair") carry(hold, hold.start);
+  hold = null;
+  stage.classList.remove("held");
+};
+stage.addEventListener("pointerup", (ev) => drop(ev, true));
+stage.addEventListener("pointercancel", (ev) => drop(ev, false));
+stage.addEventListener("touchstart", (ev) => { if (ev.target.closest(".hit:not(.edge)")) ev.preventDefault(); }, { passive: false });
+
+stage.addEventListener("keydown", (ev) => {
+  const { corner, side, dot: j } = ev.target.dataset, way = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, 1], ArrowDown: [0, -1] }[ev.key];
+  if (side !== undefined && (ev.key === "Enter" || ev.key === " ")) choose(+side);
+  else if (corner !== undefined && way) { P = withCorner(P, +corner, add(P[corner], way, (ev.shiftKey ? 30 : 8) / S), room, 5 / S); settle(); }
+  else if (j !== undefined && way) {
+    const s = sideOf(P, sel), h = heightOf(s), up = dot(way, s.out), on = dot(way, s.along);
+    if (Math.abs(up) >= Math.abs(on)) away = clamp((away < 1 || !s.open ? h / (h + REACH) : 1) + 0.03 * Math.sign(up), 0, 1);
+    else { const t = pair[j] + 0.03 * Math.sign(on); pair[j] = +j ? clamp(t, pair[0] + 0.07, 0.97) : clamp(t, 0.03, pair[1] - 0.07); }
+  } else return;
+  ev.preventDefault();
+  gliding++;
+  draw();
+});
+
+$("tilt").addEventListener("input", () => {
+  gliding++;
+  P = fit(tilted(frame, +$("tilt").value), sizeIn(frame.P, room), boxOf(frame.P).mid, room);
+  draw();
+});
+$("away").addEventListener("input", () => { away = +$("away").value; draw(); });
+$("fewer").addEventListener("click", () => recount(withFewer));
+$("more").addEventListener("click", () => recount(withMore));
+for (const kind of ["regular", "one", "two", "other"]) $(kind).addEventListener("click", () => glide(shapes[kind](P.length)));
+
+const sizes = new ResizeObserver(() => {
+  const r = stage.getBoundingClientRect(), first = !W;
+  if (!r.width || (r.width === W && r.height === H)) return;
+  const part = first ? 0.72 : sizeIn(P, room), was = first ? null : add(O, boxOf(P).mid), old = room;
+  W = r.width; H = r.height; S = Math.min(H / 2, W / 2.2);
+  room = [W / 2 - 24, H / 2 - 24].map((v) => v / S);
+  P = fit(P, part, first ? [-0.34 * room[0], 0] : was.map((v, j) => (v / old[j]) * room[j]), room);
+  stage.setAttribute("viewBox", `0 0 ${W} ${H}`);
+  settle();
+  draw();
+});
+
+// ---- the eye and its six points ----
+const space = $("space"), floor = $("floor"), COS = Math.cos(0.47), SIN = Math.sin(0.47), six = [0, 1, 2, 3, 4, 5];
+const first = settled([[1.998, 3.942, 4.739], [1.394, -2.958, -3.821], [-4.068, 0.847, 4.667], [1.735, 1.905, -2.48], [1.441, -3.38, 3.122], [-3.558, -0.213, -3.38]]);
+let body = null, glows = [], goals = [], tour = -1, low = -1, regular = false, eye = [0, 0, 0], yaw = 0, turned = false, closer = null, walking = 0;
+const A = { w: 0, h: 0, s: 1, y: 0 }, F = { w: 0, h: 0 };
+const level = (p) => [Math.cos(yaw) * p[0] + Math.sin(yaw) * p[1], Math.cos(yaw) * p[1] - Math.sin(yaw) * p[0]]; // to the right and away
+const look = (p) => { const [x, d] = level(p); return [A.w / 2 + A.s * x, A.y - A.s * (p[2] * COS + d * SIN)]; };
+const trail = (points) => "M" + points.map((p) => look(p).map((v) => v.toFixed(1)).join(" ")).join("L");
+const viewer = () => [Math.sin(yaw) * COS, -Math.cos(yaw) * COS, SIN];
+const ball = (j, [x, y]) => `<g class="ball${j % 2 ? " low" : ""}" transform="translate(${x.toFixed(1)} ${y.toFixed(1)})"><circle r="11"/><text>${j + 1}</text></g>`;
+const between = (g) => `${g + 1} and ${((g + 1) % 6) + 1}`;
+// A point outside the picture is shown at its edge, on the line from the eye.
+const edged = (from, to) => {
+  const t = Math.min(1, ...[[A.w, 0], [A.h, 1]].flatMap(([far, i]) => [[18, to[i] < 18], [far - 18, to[i] > far - 18]].map(([v, out]) => (out ? (v - from[i]) / (to[i] - from[i]) : 1))));
+  return mix(from, to, Math.max(t, 0));
+};
+
+function scale() {
+  if (!body || A.w < 90 || A.h < 90) return false;
+  const wide = widthOf(body.V), top = Math.max(...body.V.map((v) => v[2])), tall = (top - low) * COS + 1.9 * wide * SIN;
+  const whole = Math.min((A.w - 40) / (2 * wide), (A.h - 44) / tall), near = Math.max(whole, (0.4 * Math.min(A.w, A.h)) / Math.max(...body.corners.map((w) => Math.hypot(...w))));
+  closer ??= near > whole ? clamp(Math.log(38 / whole) / Math.log(near / whole), 0, 1) : 0; // the body is never tiny at first
+  A.s = whole * (near / whole) ** closer;
+  A.y = A.h / 2 + ((1 - closer) * A.s * (top + low) * COS) / 2;
+  if (!turned) bestSide();
+  return true;
+}
+// The side from which most of the bright places are seen, with the numbers apart from each other and from the body.
+function bestSide() {
+  const area = (P) => Math.abs(P.reduce((a, p, i) => a + cross(p, at(P, i + 1)), 0)) / 2, score = [];
+  for (let a = -36; a < 36; a++) {
+    yaw = (a * Math.PI) / 36;
+    const c = viewer(), spots = body.V.map(look), mid = look(body.mid), r = 1.6 * A.s;
+    const seen = body.faces.reduce((n, f, i) => n + (dot3(f.m, c) < 0 ? glows[i].reduce((m, g) => m + area(g.map(look)), 0) : 0), 0) / (A.s * A.s);
+    const crowd = spots.reduce((n, p, i) => n + spots.slice(0, i).reduce((m, q) => m + Math.max(0, 1 - size(sub(p, q)) / 34), 0) + 2 * Math.max(0, 1 - size(sub(p, mid)) / (r + 20)), 0);
+    const x = spots.map((p) => p[0]).sort((p, q) => p - q), apart = Math.min(...x.slice(1).map((v, i) => v - x[i])) / A.s;
+    score.push([seen - 4 * crowd + apart, yaw]);
+  }
+  yaw = score.reduce((m, x) => (x[0] > m[0] + 1e-9 ? x : m))[1];
+  turned = true;
+}
+function place(V, from, side) {
+  body = bodyOf(V);
+  glows = body.faces.map((f) => six.flatMap((g) => glowOf(V, f.on, g)));
+  low = Math.min(...V.map((v) => v[2])) - 0.6;
+  regular = V === prism;
+  eye = from ?? body.mid;
+  tour = -1;
+  walking++;
+  // One place for each side that opens somewhere. In the regular case the three places where it comes closest.
+  const best = (w) => Math.max(...six.map((g) => spreadOf(V, g, w))), seen = new Set();
+  goals = body.corners.map((c) => mix(c, body.mid, regular ? NARROW : 0.12)).sort((a, b) => best(b) - best(a)).filter((w) => {
+    if (regular) return Math.abs(w[2]) < 1e-6;
+    const key = openFrom(V, w).join();
+    return key && !seen.has(key) && seen.add(key);
+  });
+  turned = side !== undefined;
+  if (turned) yaw = side;
+  $("walk").textContent = regular ? "Go to the borderline" : "Go to an open side";
+  drawEye();
+}
+
+function drawEye() {
+  if (!scale() || F.w < 90 || F.h < 90) return;
+  const V = body.V, p = slopes(V, eye), open = openFrom(V, eye), foot = p.map((q) => [...add(eye, q, low - eye[2]), low]), back = viewer();
+  const faces = (near) => `<g class="${near ? "near" : "back"}">` + body.faces.map((f, i) => (dot3(f.m, back) < 0 !== near ? "" :
+    `<path class="glass" d="${trail(f.on)}Z"/>` + (glows[i].length ? `<path class="glow" d="${glows[i].map((r) => trail(r) + "Z").join("")}"/>` : ""))).join("") + "</g>";
+  const creases = new Map();
+  for (const f of body.faces) f.on.forEach((w, i) => {
+    const q = f.on[(i + 1) % f.on.length], key = [w, q].map((x) => body.corners.indexOf(x)).sort().join();
+    creases.set(key, { w, q, near: dot3(f.m, back) < 0 || creases.get(key)?.near });
+  });
+  const lift = (r) => r.map((q) => [...q, eye[2]]), cut = sliceOf(body, eye[2]), ends = new Set(open.flatMap((g) => [g, (g + 1) % 6]));
+  const lit = six.map((g) => clip(cut, (q) => spreadOf(V, g, [...q, eye[2]]))).filter((r, g) => r.length > 2 && !regular);
+  const c = look([0, 0, low]), ground = 1.7 * widthOf(V), here = look(eye);
+  $("scene").innerHTML =
+    `<ellipse class="ground" cx="${c[0].toFixed(1)}" cy="${c[1].toFixed(1)}" rx="${(ground * A.s).toFixed(1)}" ry="${(ground * A.s * SIN).toFixed(1)}"/>` +
+    `<path class="shade" d="${trail(foot)}Z"/>` +
+    six.map((j) => `<path class="rim3${open.includes(j) ? " on" : ""}" d="${trail([foot[j], foot[(j + 1) % 6]])}"/>`).join("") +
+    `<path class="frame" d="${trail([V[1], V[3], V[5]])}Z"/>` +
+    faces(false) + [...creases.values()].map((e) => (e.near ? "" : `<path class="crease far" d="${trail([e.w, e.q])}"/>`)).join("") +
+    `<path class="slice" d="${trail(lift(cut))}Z"/>` + lit.map((r) => `<path class="lit" d="${trail(lift(r))}Z"/>`).join("") +
+    six.map((j) => `<path class="beamline${ends.has(j) ? " on" : ""}" d="${trail([j % 2 ? eye : V[j], foot[j]])}"/>`).join("") +
+    faces(true) + [...creases.values()].map((e) => (e.near ? `<path class="crease" d="${trail([e.w, e.q])}"/>` : "")).join("") +
+    `<path class="frame" d="${trail([V[0], V[2], V[4]])}Z"/>` + six.map((j) => ball(j, edged(here, look(V[j])))).join("");
+  $("eyeball").setAttribute("transform", `translate(${here.map((v) => v.toFixed(1)).join(" ")})`);
+  const [lo, hi] = heightsOf(body, 0.05);
+  $("high").value = (eye[2] - lo) / (hi - lo);
+  $("round").value = degrees(yaw);
+  $("closer").value = closer;
+  drawFloor(p, open);
+}
+
+// The floor from above, turned like the picture beside it.
+function drawFloor(p, open) {
+  const half = [F.w / 2 - 20, F.h / 2 - 20], Q = fit(p.map((q) => level([-q[0], -q[1]])), 0.56, O, half), sides = Q.map((q, i) => sideOf(Q, i));
+  const spot = ([x, y]) => [F.w / 2 + x, F.h / 2 - y], put = (...points) => "M" + points.map((q) => spot(q).map((v) => v.toFixed(1)).join(" ")).join("L");
+  const region = (q) => { const top = Math.min(q.top, 4000); return put(q.b, beyond(q, top, 0), beyond(q, top, 1), q.c); };
+  const sum = sides.map((q) => q.first + q.last), best = sum.indexOf(Math.min(...sum)), s = sides[best], h = Math.min(0.97 * s.top, 4000);
+  const pairs = [0.28, 0.72].map((t) => ({ t, ...markOf(s, h, t, half) }));
+  floor.innerHTML =
+    `<g class="tips">${sides.map((q, i) => (q.open ? "" : `<path class="tip${i === best ? " on" : ""}" d="${region(q)}Z"/>`)).join("")}</g>` +
+    sides.map((q) => (q.open ? `<path class="beam" d="${region(q)}Z"/>` : "")).join("") + sides.map((q) => `<path class="seam" d="${region(q)}"/>`).join("") +
+    `<path class="plate" d="${put(...Q)}Z"/><path class="reach" d="${put(s.b, beyond(s, h, 0.28), beyond(s, h, 0.72), s.c)}"/>` +
+    sides.map((q, i) => `<path class="${q.open ? "door" : "wall"}${i === best ? " on" : ""}" d="${put(q.b, q.c)}"/>`).join("") + six.map((j) => ball(j, spot(Q[j]))).join("") +
+    pairs.map((m) => `<path class="dot" d="${m.out ? "M12 0L-9 -11L-4 0L-9 11Z" : "M8 0A8 8 0 1 1 -8 0A8 8 0 1 1 8 0Z"}" transform="translate(${spot(m.p).map((v) => v.toFixed(1)).join(" ")}) rotate(${(-degrees(Math.atan2(m.way[1], m.way[0]))).toFixed(1)})"/>`).join("");
+  const words = open.length ? `Open between ${open.map(between).join(", and between ")}` : "No side is open from here";
+  const means = open.length ? "The pair gets away there. One such hexagon is enough: hiding a pair reaches this point."
+    : regular ? "The six points are the corners of a prism. No place in the glass body opens a side. At its three outer corners the eye sees a parallelogram, the exact borderline."
+    : `The best side is the one between ${between(best)}. Its two angles are ${Math.max(1, Math.round(degrees(sum[best]) - 180))}° too much. The bright places are better.`;
+  if ($("seen").textContent !== words) $("seen").textContent = words;
+  if ($("means").textContent !== means) $("means").textContent = means;
+}
+
+function moveEye(q, z = eye[2]) {
+  const [lo, hi] = heightsOf(body, 0.05), h = clamp(z, lo, hi);
+  walking++;
+  eye = [...nearest(sliceOf(body, h, NARROW), q.slice(0, 2)), h];
+  drawEye();
+}
+function walkTo(goal) {
+  const from = eye, start = performance.now(), mine = ++walking;
+  const step = (now) => {
+    if (mine !== walking) return;
+    const t = still.matches ? 1 : clamp((now - start) / 900, 0, 1);
+    eye = mix(from, goal, t * t * (3 - 2 * t));
+    drawEye();
+    if (t < 1) requestAnimationFrame(step);
+  };
+  step(start);
+}
+// The place at the height of the eye under a point of the picture, and the place on the glass nearest to the viewer.
+const planeAt = ([x, y]) => { const r = (x - A.w / 2) / A.s, d = ((A.y - y) / A.s - eye[2] * COS) / SIN; return [Math.cos(yaw) * r - Math.sin(yaw) * d, Math.sin(yaw) * r + Math.cos(yaw) * d]; };
+const within = (region, q) => region.length > 2 && region.every((p, i) => cross(sub(region[(i + 1) % region.length], p), sub(q, p)) >= 0);
+const glassAt = (spot) => {
+  const c = viewer(), q = [...planeAt(spot), eye[2]];
+  let far = Infinity;
+  for (const m of body.walls) { const v = dot3(m, c); if (v < 0) far = Math.min(far, -inside(m, q) / v); }
+  const w = q.map((x, t) => x + far * c[t]);
+  return body.walls.every((m) => inside(m, w) > -1e-6) ? w : null;
+};
+// From a bright place on the glass a little way inside, still bright: if necessary toward the middle of the bright place.
+const brightAt = (w) => {
+  if (!openFrom(body.V, w).length) return null;
+  const middles = body.faces.flatMap((f, i) => (Math.abs(inside(f.m, w)) < 1e-6 ? glows[i].map((g) => [0, 1, 2].map((t) => mean(g, (q) => q[t]))) : []));
+  const far = (q) => Math.hypot(...q.map((x, t) => x - w[t])), c = middles.sort((a, b) => far(a) - far(b))[0] ?? w;
+  return [0, 0.15, 0.3, 0.5, 0.75, 1].map((t) => mix(mix(w, c, t), body.mid, NARROW)).find((q) => openFrom(body.V, q).length) ?? null;
+};
+let pull = null;
+const spotOf = (ev) => { const r = space.getBoundingClientRect(); return [ev.clientX - r.left, ev.clientY - r.top]; };
+space.addEventListener("pointerdown", (ev) => {
+  if (pull || !body || (ev.pointerType === "mouse" && ev.button)) return;
+  const at = spotOf(ev), q = planeAt(at), onEye = Math.hypot(...sub(at, look(eye))) < 28;
+  pull = { id: ev.pointerId, at, last: at, moved: false, off: onEye ? sub(eye, q) : null, plane: onEye || within(sliceOf(body, eye[2]), q) };
+  space.setPointerCapture(ev.pointerId);
+  space.classList.add("held");
+});
+space.addEventListener("pointermove", (ev) => {
+  if (!pull || ev.pointerId !== pull.id) return;
+  const at = spotOf(ev);
+  if (!pull.moved && Math.hypot(...sub(at, pull.at)) < 5) return;
+  if (!pull.moved && !pull.off && ev.pointerType !== "mouse" && Math.abs(at[1] - pull.at[1]) > Math.abs(at[0] - pull.at[0])) return;
+  pull.moved = true;
+  if (pull.off) moveEye(add(planeAt(at), pull.off));
+  else if (pull.plane) moveEye(planeAt(at));
+  else { yaw = ((yaw - ((at[0] - pull.last[0]) * 3) / A.w + 3 * Math.PI) % (2 * Math.PI)) - Math.PI; drawEye(); }
+  pull.last = at;
+});
+const letGo = (ev, done) => {
+  if (!pull || ev.pointerId !== pull.id) return;
+  const { at, moved, off, plane } = pull;
+  pull = null;
+  space.classList.remove("held");
+  if (!done || moved || (off && Math.hypot(...sub(at, look(eye))) < 12)) return;
+  // A bright place on the glass in front comes first, then the slice at the height of the eye.
+  const w = glassAt(at), front = w && brightAt(w);
+  if (front) walkTo(front);
+  else if (plane || off) walkTo([...nearest(sliceOf(body, eye[2], NARROW), planeAt(at)), eye[2]]);
+  else if (w) walkTo(mix(w, body.mid, NARROW));
+};
+space.addEventListener("pointerup", (ev) => letGo(ev, true));
+space.addEventListener("pointercancel", (ev) => letGo(ev, false));
+space.addEventListener("touchstart", (ev) => { if (ev.target.closest("#eyeball")) ev.preventDefault(); }, { passive: false });
+$("eyeball").addEventListener("keydown", (ev) => {
+  const way = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, 1], ArrowDown: [0, -1] }[ev.key], up = { PageUp: 1, PageDown: -1 }[ev.key], step = ev.shiftKey ? 0.4 : 0.1;
+  if (!way && !up) return;
+  ev.preventDefault();
+  if (up) return moveEye(eye, eye[2] + up * step);
+  const [c, n] = [Math.cos(yaw), Math.sin(yaw)];
+  moveEye(add(eye, [c * way[0] - n * way[1], n * way[0] + c * way[1]], step));
+});
+$("high").addEventListener("input", () => { const [lo, hi] = heightsOf(body, 0.05); moveEye(eye, lo + $("high").value * (hi - lo)); });
+$("round").addEventListener("input", () => { yaw = ($("round").value * Math.PI) / 180; drawEye(); });
+$("closer").addEventListener("input", () => { closer = +$("closer").value; drawEye(); });
+$("walk").addEventListener("click", () => {
+  const far = (w) => Math.hypot(...w.map((x, t) => x - eye[t]));
+  tour = tour < 0 ? goals.reduce((a, w, i) => (far(w) < far(goals[a]) ? i : a), 0) : (tour + 1) % goals.length;
+  walkTo(goals[tour]);
+});
+$("fresh").addEventListener("click", () => place(newPoints()));
+$("prism").addEventListener("click", () => place(prism));
+const spaceSizes = new ResizeObserver(() => {
+  for (const [el, box] of [[space, A], [floor, F]]) { const r = el.getBoundingClientRect(); box.w = r.width; box.h = r.height; el.setAttribute("viewBox", `0 0 ${r.width} ${r.height}`); }
+  drawEye();
+});
+
+// The body turns slowly, about one round in two minutes, so that it reads as a solid. It stops at once while the picture is held, waits while a pointer is
+// on the picture or a control of it is in use, and does not start by itself for readers who ask for less motion. The button in the corner stops and starts it.
+function slowTurn(canvases, { rate = .055, when = () => true, wait = () => false, moved = () => {}, host = null } = {}) {
+  let on = !matchMedia('(prefers-reduced-motion: reduce)').matches, over = false, until = 0, last = 0, pace = 0;
+  const hold = () => { over = true; }, free = () => { over = false; until = performance.now() + 2000; };
+  for (const c of canvases) {
+    c.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse') hold(); }); c.addEventListener('pointerdown', hold); c.addEventListener('keydown', free); c.addEventListener('wheel', () => { if (!over) free(); }, { passive: true });
+    c.addEventListener('pointerleave', free); c.addEventListener('pointercancel', free); c.addEventListener('pointerup', e => { if (e.pointerType !== 'mouse') free(); });
+  }
+  const b = document.createElement('button'), show = () => { b.innerHTML = `<svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">${on ? '<path d="M4.5 2.5v9M9.5 2.5v9"/>' : '<path d="M11.8 5.2A5.2 5.2 0 1 0 12 8.6M12.2 1.8v3.6H8.6"/>'}</svg>`; b.setAttribute('aria-label', on ? 'Stop turning' : 'Turn slowly'); b.title = on ? 'Stop turning' : 'Turn slowly'; };
+  b.type = 'button'; b.className = 'slow-turn'; if (!host) b.style.cssText = 'position:absolute;right:10px;bottom:10px;width:30px;height:30px;padding:0;place-items:center;border-radius:50%;z-index:2'; b.onclick = () => { on = !on; over = false; until = 0; show(); moved(); };
+  show(); if (host) host.prepend(b); else canvases.at(-1).parentNode.append(b);
+  const turn = now => { const dt = Math.min(.05, (now - last) / 1000 || 0), go = on && !over && !wait() && now >= until && when(); last = now; b.hidden = !when(); b.style.display = b.hidden ? 'none' : 'grid'; pace += ((go ? 1 : 0) - pace) * Math.min(1, dt * 2.5); if (!go && pace < .01) pace = 0; return rate * dt * pace; };
+  turn.busy = () => on && !over && when() || pace > 0; turn.stop = () => { on = false; pace = 0; show(); }; return turn;
+}
+const inUse = "#eyeball:focus-visible, #round:focus-visible, #round:active, #high:active, #closer:active";
+let near = false, rolling = false;
+const roll = () => { if (!rolling) { rolling = true; requestAnimationFrame(rollOn); } };
+const rollOn = (now) => {
+  rolling = near && sway.busy();
+  if (!rolling) return;
+  const by = sway(now);
+  if (by && !pull) { yaw = ((yaw + by + 3 * Math.PI) % (2 * Math.PI)) - Math.PI; drawEye(); }
+  requestAnimationFrame(rollOn);
+};
+const sway = slowTurn([space, floor, $("round")], { wait: () => !!pull || !!document.querySelector(inUse), moved: roll, host: $("spacebox") });
+for (const el of [space, floor, $("round")]) for (const what of ["pointerleave", "pointerup", "pointercancel", "keydown", "wheel"]) el.addEventListener(what, roll, { passive: true });
+new IntersectionObserver(([e]) => { near = e.isIntersecting; if (near) roll(); }).observe(space);
+
+// ---- walls around the pair ----
+const lock = $("lock"), L = { w: 0, h: 0, r: 0 }, MAIN = 0.0001, LIGHTS = [17, 29.5, 42];
+// The gap with the fewest walls in the way at its best turn, and among these the narrowest with its two neighbors.
+const bestGap = (b) => b.reduce((g, _, h) => ((leastOf(b, h) - leastOf(b, g) || roomOf(b, h) - roomOf(b, g) + 1e-6) < 0 ? h : g), 0);
+let beads = ringOf(rings.start(6), 0, 0), base = beads, gate = bestGap(beads), spin = bestSpin(beads, gate, 96), reached = 0, goal = 0, striding = false, strideAt = 0, twist = null, moving = 0, passing = null;
+// Angles run clockwise from the top, in degrees.
+const polar = (a, r) => { const t = (a * Math.PI) / 180; return [L.w / 2 + r * Math.sin(t), L.h / 2 - r * Math.cos(t)]; };
+const put2 = (p) => p.map((v) => v.toFixed(1)).join(" "), shift = (p) => `translate(${put2(p)})`;
+const curve = (a, c, r, back) => `A${r.toFixed(1)} ${r.toFixed(1)} 0 ${Math.abs(c - a) > 180 ? 1 : 0} ${back ? 0 : 1} ${put2(polar(c, r))}`;
+const bow = (a, c, r) => `M${put2(polar(a, r))}${curve(a, c, r)}`;
+const wedge = (a, c, r1, r2) => `${bow(a, c, r2)}L${put2(polar(c, r1))}${r1 > MAIN ? curve(c, a, r1, true) : ""}Z`;
+const angleAt = ([x, y]) => degrees(Math.atan2(x - L.w / 2, L.h / 2 - y));
+const pairAt = () => polar(angleOf(beads, gate + 0.5), reached * L.r);
+const halt = () => { moving++; passing = null; };
+
+// The walls with their knobs, each on its layer.
+const layerAt = (m, walls) => { const t = layersOf(walls), step = Math.min(0.17, 0.44 / (t - 1)); return 0.78 - (t - 1 - (m % t)) * step; };
+const standing = () => ({ b: beads, walls: knobsOf(beads, spin).map((a, m) => ({ a, r: layerAt(m, beads.length - 3) })) });
+// From one k to the next, one particle and one wall part from the first ones. On the way down the last ones go back to them.
+const withLast = ({ b, walls }) => ({ b: [...b, b[0] + 360], walls: [...walls, { a: walls[0].a + 360, r: walls[0].r }] });
+const midway = ({ from, to, t }) => ({ b: from.b.map((a, i) => a + t * (to.b[i] - a)), walls: from.walls.map((w, m) => ({ a: w.a + t * (to.walls[m].a - w.a), r: w.r + t * (to.walls[m].r - w.r) })) });
+
+function ringHandles() {
+  const n = beads.length, [lo, hi] = roomEnds(n), one = apart(n);
+  $("gates").innerHTML = upTo(n).map((g) => `<path class="hit gate" tabindex="0" role="button" data-gate="${g}"/><path class="pod"/><path class="light off"/><path class="light"/>`).join("");
+  $("levers").innerHTML = upTo(n - 3).map(() => `<circle class="knob" r="9"/><circle class="hit" r="22"/>`).join("");
+  $("couple").innerHTML = `<circle class="dot" r="8"/><circle class="dot" r="8"/><circle class="hit" r="24"/>`;
+  $("beads").innerHTML = upTo(n).map((j) => `<g class="ball"><circle/><text>${j + 1}</text></g><circle class="hit" r="24" tabindex="0" role="button" data-bead="${j}" aria-label="Particle ${j + 1}. Arrow keys move it along the ring."/>`).join("");
+  lock.setAttribute("aria-label", `${n} particles on a ring around ${n - 3} curved walls and a hidden pair. The particles and the walls can be dragged.`);
+  $("level").textContent = `k = ${n - 2}`;
+  $("lower").disabled = n < 7;
+  $("higher").disabled = n > 10;
+  $("widen").min = Math.ceil(lo);
+  $("widen").max = Math.floor(hi);
+  $("zones").style.gridTemplateColumns = [one - lo, one, hi - 2 * one].map((x) => `${x.toFixed(1)}fr`).join(" ");
+}
+
+function drawLock() {
+  if (L.w < 90 || L.h < 90) return;
+  const { b, walls } = passing ? midway(passing) : standing(), n = b.length, R = L.r, far = Math.hypot(L.w, L.h), middle = `cx="${L.w / 2}" cy="${L.h / 2}"`, size2 = clamp((0.8 * R) / n, 10, 14);
+  const least = passing ? [] : b.map((_, g) => leastOf(b, g));
+  for (const w of walls) {
+    const x = numberOf(b, w.a + 1e-10), [from, to] = endsOf(x).map((y) => angleOf(b, y)), cap = degrees(7 / (w.r * R));
+    Object.assign(w, { r: w.r * R, on: !passing && blocks(x, gate, n), d: bow(from + cap, to - cap, w.r * R) });
+  }
+  $("ground").innerHTML =
+    least.map((c, g) => (c > 1 ? "" : `<path class="${c ? "dawn" : "beam"}" d="${wedge(angleOf(b, g), angleOf(b, g + 1), R, far)}"/>`)).join("") +
+    `<circle class="plate" ${middle} r="${R}"/>` + (passing ? "" : `<path class="near3" d="${wedge(angleOf(b, gate - 1), angleOf(b, gate + 2), 0, R)}"/>`) +
+    `<circle class="brim" ${middle} r="${R}"/>` + (passing ? "" : `<path class="brim on" d="${bow(angleOf(b, gate), angleOf(b, gate + 1), R)}"/>`) +
+    [...new Set(walls.map((w) => w.r.toFixed(1)))].map((r) => `<circle class="track" ${middle} r="${r}"/>`).join("") +
+    (passing ? "" : `<path class="lane" d="M${put2([L.w / 2, L.h / 2])}L${put2(polar(angleOf(b, gate + 0.5), R - 8))}"/>`) +
+    walls.map((w) => `<path class="wall${w.on ? " on" : ""}" d="${w.d}"/>`).join("");
+  lock.classList.toggle("passing", !!passing);
+  $("passing").innerHTML = !passing ? "" : walls.map((w) => `<circle class="knob" r="9" transform="${shift(polar(w.a, w.r))}"/>`).join("") +
+    b.map((a, j) => `<g class="ball" transform="${shift(polar(a, R))}"><circle r="${size2}"/><text>${j + 1}</text></g>`).reverse().join("");
+
+  const counts = inWay(beads, spin), now = counts[gate], room = roomOf(beads, gate), fewest = beads.map((_, g) => leastOf(beads, g));
+  goal = passing ? 0 : now ? (Math.min(...walls.filter((w) => w.on).map((w) => w.r)) - 19) / R : 1 + 30 / R;
+  if (reached > goal + 0.01) reached = 0; // a wall has come between, so the pair starts again from the middle
+  if (still.matches) reached = goal;
+  else if (!striding && reached !== goal) { striding = true; strideAt = performance.now(); requestAnimationFrame(stride); }
+  drawPair();
+  if (!passing) {
+    const of = (id, parts) => [...$(id).children].map((el, i) => [el, i % parts, Math.floor(i / parts)]);
+    for (const [el, part, g] of of("gates", 4)) {
+      const [a, c] = [angleOf(b, g), angleOf(b, g + 1)], on = 3 - counts[g], spots = LIGHTS.map((r) => put2(polar((a + c) / 2, R + r)));
+      if (part && g === gate && !now) el.setAttribute("d", ""); // here the pair itself stands outside
+      else if (part > 1) el.setAttribute("d", spots.slice(...(part > 2 ? [0, on] : [on])).map((p) => `M${p}m-5 0a5 5 0 1 0 10 0a5 5 0 1 0-10 0`).join(""));
+      else if (part) { // where two lights or three are on
+        el.setAttribute("d", on > 1 ? `M${spots[0]}L${spots[on - 1]}` : "");
+        el.setAttribute("class", least[g] ? "pod" : "pod deep");
+      } else {
+        el.setAttribute("d", wedge(a + 1.5, c - 1.5, R + 4, R + 49));
+        el.setAttribute("aria-pressed", g === gate);
+        el.setAttribute("aria-label", `Gap between ${g + 1} and ${((g + 1) % n) + 1}, ${["no wall", "one wall", "two walls", "three walls"][counts[g]]} in the way, ${["none", "one", "two"][least[g]]} at the best turn`);
+      }
+    }
+    for (const [el, part, m] of of("levers", 2)) { el.setAttribute("transform", shift(polar(walls[m].a, walls[m].r))); if (!part) el.setAttribute("class", walls[m].on ? "knob on" : "knob"); }
+    for (const [el, part, j] of of("beads", 2)) { el.setAttribute("transform", shift(polar(b[j], R))); if (!part) el.firstChild.setAttribute("r", size2); }
+  }
+  tell(beads.length, fewest, now, room);
+}
+// The numbers and words beside the ring.
+function tell(n, least, now, room) {
+  const one = apart(n), best = Math.min(...least), open = least.filter((c) => !c).length, close = Math.min(Math.abs(room - one), Math.abs(room - 2 * one)) < 1;
+  $("spin").value = lap(spin, 360);
+  $("spin").setAttribute("aria-valuetext", `${Math.round(lap(spin, 360))} degrees`);
+  $("widen").value = room;
+  $("widen").setAttribute("aria-valuetext", `${Math.round(room)} degrees`);
+  [...$("zones").children].forEach((el, i) => el.classList.toggle("now", i === least[gate]));
+  const say = (id, words) => { if ($(id).textContent !== words) $(id).textContent = words; };
+  say("enough", n < 9 ? "One wall is always enough" : n < 10 ? "One wall is just enough" : "One wall is not always enough");
+  say("tally", `${n} gaps have ${3 * n} lights, and each of the ${n - 3} walls puts out three. So nine stay on, however you turn. ` + (
+    n < 9 ? `Nine lights for ${n} gaps: somewhere two meet, and at most one wall is in the way there.` :
+    n < 10 ? `Nine lights for nine gaps: ${best > 1 ? "here every gap has exactly one. Move a particle a little, and at some turns two meet." : "they stay apart only if they are shared out evenly. Here two meet at some turns."}` :
+    `Nine lights for ${n} gaps: ${best > 1 ? "here no two ever meet, and every gap keeps at least two walls in the way." : "they can stay apart, but here two meet at some turns."}`));
+  say("because", `This gap and the two beside it take up ${room.toFixed(close ? 1 : 0)}° of the ring. The knobs stand ${+one.toFixed(1)}° apart, so ` +
+    ["none has to be in there.", "one is always in there.", "two are always in there."][least[gate]] + (now > least[gate] ? ` Now there ${["", "is one", "are two", "are three"][now]}. Keep turning.` : ""));
+  say("opened", open ? ["One gap is open. Can you open a second?", "Two gaps are open. Can you open a third?"][open - 1] :
+    n < 9 ? "No gap is open. Can you open one?" : best > 1 ? "Can you bring two lights together?" : "Can you keep the lights apart, however you turn?");
+}
+// The pair goes toward its gap as far as the walls let it.
+function drawPair() {
+  const p = pairAt(), t = (angleOf(beads, gate + 0.5) * Math.PI) / 180, [one, two, hit] = $("couple").children, side = [Math.cos(t), Math.sin(t)];
+  one.setAttribute("transform", shift(add(p, side, -9.5)));
+  two.setAttribute("transform", shift(add(p, side, 9.5)));
+  hit.setAttribute("transform", shift(p));
+}
+function stride(now) {
+  reached += (goal - reached) * (1 - Math.exp(-clamp(now - strideAt, 0, 50) / 90));
+  strideAt = now;
+  if (Math.abs(goal - reached) < 0.003) reached = goal;
+  drawPair();
+  if (reached === goal) striding = false; else requestAnimationFrame(stride);
+}
+function chooseGate(g) {
+  if (g === gate) return;
+  gate = g;
+  base = beads;
+  reached = 0;
+  drawLock();
+}
+// Runs `frame` with a number from 0 to 1 until something else happens to the ring.
+function animate(span, frame) {
+  halt();
+  const start = performance.now(), mine = moving;
+  const step = (now) => {
+    if (mine !== moving) return;
+    const t = still.matches ? 1 : clamp((now - start) / span, 0, 1);
+    frame(t < 1 ? t * t * (3 - 2 * t) : 1);
+    drawLock();
+    if (t < 1) requestAnimationFrame(step);
+  };
+  step(start);
+}
+function glideLock(to, turned) {
+  const from = beads, was = spin;
+  animate(700, (t) => { beads = base = t < 1 ? from.map((a, i) => a + t * (to[i] - a)) : to; spin = was + t * (turned - was); });
+}
+function changeK(n) {
+  if (n < 6 || n > 11 || n === beads.length) return;
+  const old = standing(), up = n > beads.length, gaps = rings.start(n);
+  beads = base = ringOf(gaps, 0, beads[0] + gaps[0] / 2);
+  gate = bestGap(beads);
+  spin = bestSpin(beads, gate, spin);
+  reached = 0;
+  ringHandles();
+  const from = up ? withLast(old) : old, to = up ? standing() : withLast(standing());
+  animate(900, (t) => { passing = t < 1 ? { from, to, t } : null; });
+}
+
+const inLock = (ev) => { const r = lock.getBoundingClientRect(); return [ev.clientX - r.left, ev.clientY - r.top]; };
+const fromMiddle = (p) => size(sub(p, [L.w / 2, L.h / 2]));
+const gapAt = (p) => lap(Math.floor(numberOf(beads, angleAt(p))), beads.length);
+lock.addEventListener("pointerdown", (ev) => {
+  if (twist || !L.w || (ev.pointerType === "mouse" && ev.button)) return;
+  if (passing) { halt(); drawLock(); }
+  const p = inLock(ev), a = angleAt(p), reach = ev.pointerType === "mouse" ? 22 : 28, n = beads.length;
+  const spots = [...beads.map((b) => polar(b, L.r)), pairAt(), ...standing().walls.map((w) => polar(w.a, w.r * L.r))].map((q) => size(sub(p, q)));
+  const i = spots.indexOf(Math.min(...spots)), kind = spots[i] > reach || i > n ? "walls" : i < n ? "bead" : "pair"; // what is nearest
+  twist = { id: ev.pointerId, kind, i, p, last: a, moved: false, free: !!ev.target.closest(".hit:not(.gate)"), from: beads, off: i < n ? lap(beads[i] - a + 180, 360) - 180 : 0 };
+  lock.setPointerCapture(ev.pointerId);
+  lock.classList.add("held");
+});
+lock.addEventListener("pointermove", (ev) => {
+  if (!twist || ev.pointerId !== twist.id) return;
+  const p = inLock(ev), a = angleAt(p);
+  if (!twist.moved) {
+    const [x, y] = sub(p, twist.p).map(Math.abs);
+    if (Math.max(x, y) < 5 || (!twist.free && ev.pointerType !== "mouse" && y > x)) return; // a finger that moves up or down scrolls the page
+    twist.moved = true;
+    halt();
+  }
+  if (twist.kind === "bead") {
+    const zero = angleOf(twist.from, twist.i - (beads.length >> 1));
+    beads = base = withBead(twist.from, twist.i, zero + lap(a + twist.off - zero, 360));
+  } else if (twist.kind === "pair") { if (fromMiddle(p) > 24) chooseGate(gapAt(p)); }
+  else if (fromMiddle(p) > 12) spin += lap(a - twist.last + 180, 360) - 180;
+  twist.last = a;
+  drawLock();
+});
+const release = (ev, done) => {
+  if (!twist || ev.pointerId !== twist.id) return;
+  const { p, kind, moved } = twist;
+  twist = null;
+  lock.classList.remove("held");
+  if (done && !moved && kind !== "bead" && fromMiddle(p) > 24) chooseGate(gapAt(p));
+};
+lock.addEventListener("pointerup", (ev) => release(ev, true));
+lock.addEventListener("pointercancel", (ev) => release(ev, false));
+lock.addEventListener("touchstart", (ev) => { if (ev.target.closest(".hit:not(.gate)")) ev.preventDefault(); }, { passive: false });
+lock.addEventListener("keydown", (ev) => {
+  const { gate: g, bead: j } = ev.target.dataset, way = { ArrowLeft: -1, ArrowUp: -1, ArrowRight: 1, ArrowDown: 1 }[ev.key];
+  if (g !== undefined && (ev.key === "Enter" || ev.key === " ")) chooseGate(+g);
+  else if (j !== undefined && way) { halt(); beads = base = withBead(beads, +j, beads[j] + way * (ev.shiftKey ? 10 : 2)); drawLock(); }
+  else return;
+  ev.preventDefault();
+});
+$("lower").addEventListener("click", () => changeK(beads.length - 1));
+$("higher").addEventListener("click", () => changeK(beads.length + 1));
+$("spin").addEventListener("input", () => { halt(); spin = +$("spin").value; drawLock(); });
+$("widen").addEventListener("input", () => { halt(); beads = withRoom(base, gate, +$("widen").value); drawLock(); });
+$("best").addEventListener("click", () => glideLock(beads, bestSpin(beads, gate, spin)));
+for (const kind of ["even", "gate1", "gate2", "shuffle"]) $(kind).addEventListener("click", () => glideLock(ringOf(rings[kind](beads.length), gate, angleOf(beads, gate + 0.5)), spin));
+const lockSizes = new ResizeObserver(() => {
+  const r = lock.getBoundingClientRect();
+  L.w = r.width; L.h = r.height; L.r = Math.min(L.w, L.h) / 2 - 52;
+  lock.setAttribute("viewBox", `0 0 ${L.w} ${L.h}`);
+  drawLock();
+});
+
+handles();
+sizes.observe(stage);
+place(first);
+spaceSizes.observe(space);
+spaceSizes.observe(floor);
+ringHandles();
+lockSizes.observe(lock);
+}
+</script>
+
+</body>
+</html>
