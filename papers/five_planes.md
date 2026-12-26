@@ -1,7 +1,7 @@
 # Five Planes from One Scale
 
 - Question: Two neighboring observers each report three marks and a scale. If one scale is lost, how many hidden planes still fit?
-- Proposed answer: At most three planes fit if the earlier observer’s scale survives, two if the later one’s does, and five if you also forget whose scale it was. These limits are reached for some setups. They count planes with positive coordinates in both observers’ charts, with general marks or marks whose roles are known.
+- Proposed answer: For a fixed positive frame and general marks, at most three planes with positive coordinates in both observers’ charts fit if the earlier scale survives, two if the later scale survives, and five if its owner is unknown. Some setups attain all three bounds. If the role of each mark is known, the bounds also hold for exceptional marks.
 - Exact statement: A frame is eight vectors in R^5 with every ordered 5×5 minor positive. Two cyclically neighboring starts observe one three-plane that lies in both strict positive charts. After calibration each report is a triple of marks and a scale. Theorem 1: keep both triples and one scale. The number of distinct such planes that fit is at most 3 for the earlier scale, 2 for the later scale, and 5 when the side of the scale is forgotten. The bounds are sharp over the class of frames, on open sets of data. The generic complex counts are 12, 8 and 20. Theorem 8: if unordered marks may be exceptional, the sharp maxima are 6, 4 and 10. Theorem 10: if the two triples may also trade starts, they are 9, 6 and 15.
 - Hypotheses:
   - a known frame of eight vectors in real five-space with all ordered 5×5 minors positive

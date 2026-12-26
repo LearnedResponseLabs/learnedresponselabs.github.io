@@ -1,7 +1,7 @@
 # Sign Regularity and Hall Conditions for Grassmann-Necklace Polynomials
 
 - Question: Build polynomials whose roots are chosen from numbers in increasing order. Which determinants of their coefficients are zero, and can a sign ever flip?
-- Proposed answer: When the root choices come from a Grassmann necklace, a special cyclic list of sets, a count of shared roots decides exactly which determinants are zero. Every other determinant keeps one sign while the numbers stay in increasing order. For other choices the same count is not enough, and a sign can flip.
+- Proposed answer: For a loopless Grassmann necklace, omit label r from set r to get the roots, then count shared roots to determine which full-size determinants vanish and which keep a fixed sign. For other choices the same count is not enough, and a sign can flip.
 - Exact statement: Let f be a loopless bounded affine permutation of rank k on [n], with residues f̄(p) ∈ [n] and Grassmann necklace (I_r), and J_r = I_r ∖ {r}. For real x_1 < … < x_n let C(x) be the k × n matrix whose column r lists the coefficients of P_r(X) = ∏_(p∈J_r)(X − x_p) in increasing powers. Corollary 1 (from Galashin’s Theorem 1.17): the minor Δ_Q(C(x)) is nonzero exactly when Q is a basis of the positroid of f, and its sign is then ∏_(r∈Q) ε_r, independent of x, where ε_r = (−1)^(#{p < r : f̄(p) ≤ p}). Corollary 2: Q is a basis exactly when |T| + |⋂_(r∈T) J_r| ≤ k for every nonempty T ⊆ Q. Proposition 3: over any field, at distinct nodes in any order, every cyclic interval of columns has its positroid rank.
 - Hypotheses:
   - f is a loopless bounded affine permutation, of any rank k and size n
