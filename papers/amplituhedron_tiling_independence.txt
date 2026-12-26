@@ -1,0 +1,441 @@
+% The Amplituhedron Form Does Not Depend on the Tiling
+% Adam Guetz, https://doi.org/10.5281/zenodo.25626799
+% The LaTeX source of the posted version in one file. The PDF is the version to cite: https://learnedresponselabs.github.io/sources/papers/amplituhedron_tiling_independence/amplituhedron_tiling_independence.pdf
+% Status: proof candidate, external mathematical review pending.
+% Notes such as "% Theorem 1.1, PDF page 2" were added by matching this text with the PDF, so they can be cited.
+
+\documentclass[11pt,letterpaper]{article}
+\usepackage[margin=1.04in,top=1.02in,bottom=1.02in,headheight=23pt,headsep=15pt,footskip=25pt]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage[sc]{mathpazo}
+\usepackage[scaled=.93]{helvet}
+\usepackage{tikz}
+\usepackage{microtype,graphicx,booktabs,enumitem,xcolor,titlesec,fancyhdr,caption}
+\definecolor{ink}{HTML}{143A4C}
+\definecolor{wave}{HTML}{066662}
+\definecolor{rust}{HTML}{A34128}
+\definecolor{dim}{HTML}{4D616B}
+\usepackage[colorlinks=true,linkcolor=wave,citecolor=wave,urlcolor=wave,bookmarksnumbered=true]{hyperref}
+\setlength{\parindent}{1.3em}
+\setlength{\parskip}{2.3pt plus .5pt}
+\setlength{\emergencystretch}{1.1em}
+\linespread{1.035}
+\raggedbottom
+\widowpenalty=10000
+\clubpenalty=10000
+\setlist{itemsep=3pt,topsep=4pt,leftmargin=1.5em}
+\titleformat{\section}{\Large\bfseries\color{ink}}{\textcolor{rust}{\thesection}}{.65em}{}
+\titleformat{\subsection}{\large\bfseries\color{ink}}{\thesubsection}{.65em}{}
+\titlespacing*{\section}{0pt}{12pt plus 2pt}{5pt}
+\titlespacing*{\subsection}{0pt}{9pt}{3pt}
+\newtheoremstyle{tidy}{7pt}{7pt}{\itshape}{}{\bfseries\color{ink}}{.}{.45em}{}
+\theoremstyle{tidy}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\newcommand{\Gr}{\operatorname{Gr}}
+\newcommand{\Res}{\operatorname{Res}}
+\newcommand{\dl}{\mathrm{d}\log}
+\newcommand{\dd}{\mathrm{d}}
+\newcommand{\A}{\mathcal A}
+\newcommand{\T}{\mathcal T}
+\newcommand{\R}{\mathbb R}
+\newcommand{\C}{\mathbb C}
+\newcommand{\Dlt}{\Delta^{\mathrm{circ}}}
+\newcommand{\arxiv}[1]{\href{https://arxiv.org/abs/#1}{arXiv:#1}}
+\newcommand{\lead}[1]{\par\noindent{\bfseries\color{ink}#1.}\enspace}
+\newcommand{\pp}[1]{\par\medskip\noindent{\sffamily\small\bfseries\color{wave}#1}\par\nopagebreak\smallskip\noindent\ignorespaces}
+\DeclareCaptionLabelSeparator{gap}{.\enspace}
+\captionsetup{hypcap=false,font=small,labelfont={bf,color=wave},labelsep=gap,format=plain}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\sffamily\small\color{ink}\shorttitle}
+\fancyhead[R]{\sffamily\small\color{dim}Adam Guetz\quad\textcolor{rust}{\thepage}}
+\renewcommand{\headrulewidth}{.35pt}
+\renewcommand{\headrule}{\hbox to\headwidth{\color{wave}\leaders\hrule height \headrulewidth\hfill}}
+\fancypagestyle{first}{\fancyhf{}\renewcommand{\headrulewidth}{0pt}\fancyfoot[R]{\small\color{dim}\thepage}}
+\newcommand{\front}[1]{
+\thispagestyle{first}
+\noindent{\sffamily\footnotesize\bfseries\color{wave}LEARNED RESPONSE LABS}\par
+\vspace{6pt}\noindent{\color{ink}\fontsize{24.5}{28}\selectfont\bfseries #1\par}
+\vspace{6pt}\noindent{\large Adam Guetz}\footnote{ORCID \href{https://orcid.org/0000-0003-0105-4628}{0000-0003-0105-4628}; \href{mailto:learnedresponselabs@gmail.com}{learnedresponselabs@gmail.com}. See ``A note on process'' for authorship and review status.}\hfill{\small\sffamily\color{dim}December 25, 2026}\par
+\vspace{3pt}\noindent{\color{wave}\rule{\linewidth}{.65pt}}\par\vspace{4pt}}
+\newcommand{\shorttitle}{The amplituhedron form does not depend on the tiling}
+\hypersetup{pdftitle={The amplituhedron form does not depend on the tiling},pdfauthor={Adam Guetz}}
+\pdftrailerid{}
+\begin{document}
+\front{The amplituhedron form does not\\[-1pt]depend on the tiling}
+
+\noindent Cut an amplituhedron into images of positroid cells and add the
+pushforwards of their canonical forms, counting all complex inverse branches.
+The sum is independent of the tiling for all $n,k,m$, even when a tile has degree
+greater than one. In degree one this is the independence in Conjectures 8.11 and
+8.15 of Galashin and Lam. The sum has no poles off the algebraic boundary of the amplituhedron. The proof integrates test forms over the tiles and uses a
+theorem of Deligne on logarithmic forms. It needs no description of tile boundaries.
+
+\section{The statement}
+
+Let $Z$ be a real $n\times(k+m)$ matrix with positive maximal minors and put
+$r=km$. The map $C\mapsto CZ$ sends the nonnegative Grassmannian
+$\Gr_{\ge0}(k,n)$ onto the \emph{amplituhedron}
+$\A\subset\Gr(k,k+m)$ \cite{AT}. A \emph{tile} is the image of an
+$r$-dimensional positroid cell on which this map is injective. A
+\emph{tiling} is a finite collection of cells whose tiles are pairwise
+disjoint and have dense union in $\A$. Here $Z$ is fixed, and the cells need
+not tile for any other matrix.
+
+In the positive edge coordinates of a reduced network, with gauge fixed as in
+\cite[\S13]{Lam}, the canonical form $\omega_S$ of $S$ is
+$\pm\,\dl t_1\wedge\cdots\wedge\dl t_r$. It is independent of the network up to
+sign \cite[Thm.~13.2]{Lam}. It is a rational
+form on the Zariski closure $\Pi_S$ of $S$. If $S$ gives a tile, then
+$Z\colon\Pi_S\dashrightarrow\Gr(k,k+m)$ is dominant between varieties of the
+same dimension. A general point $Y$ has a finite number of complex preimages,
+the \emph{degree} at this $Z$. The pushforward sums over all of them,
+\begin{equation}\label{trace}
+ (Z_*\omega_S)(Y)=\sum_{C\in\Pi_S,\;CZ=Y}\omega_S(C),
+\end{equation}
+where $\omega_S(C)$ is carried to $Y$ by the local inverse of $Z$ near $C$. The
+result is a rational $r$-form on $\Gr(k,k+m)$ \cite[\S21.2]{Lam}.
+
+Only the signs remain. The amplituhedron lies in an affine chart
+$E\cong\C^{r}$ of $\Gr(k,k+m)$, given by $\det(YM)\ne0$ for a suitable real
+$M$ \cite[Prop.~15.2, Lemma~15.6]{Lam}. Fix an orientation of $E(\R)$. On a
+cell giving a tile, $Z$ is an injective continuous map from a connected
+$r$-manifold to $\R^r$. By invariance of domain it is an open embedding, so
+it preserves or reverses orientation on the whole cell. Orient $S$ so that it is
+preserved, and choose the sign of $\omega_S$ that makes it positive on $S$.
+
+\begin{theorem} % Theorem 1, PDF page 1
+\label{main}
+For a tiling $\T$ of $\A$ let $\Omega_\T=\sum_{S\in\T}Z_*\omega_S$. Then
+$\Omega_\T$ is the same rational form for every tiling $\T$ of $\A$.
+\end{theorem}
+
+\begin{corollary} % Corollary 2, PDF page 1
+\label{gl}
+Conjectures 8.11 and 8.15 of Galashin and Lam \cite{GL} hold.
+\end{corollary}
+\begin{proof}
+For degree one the trace is the inverse pullback with the sign of
+\cite[Def.~8.9]{GL}. Section~4 checks the normalization. This gives 8.11.
+For 8.15 restrict to a dense open of positive data where both triangulations
+have $Z$-degree one \cite[Rem.~8.2, Def.~8.6]{GL}. Wedging the equal vertical
+forms with the same base volume gives equality of the universal forms there
+\cite[(8.5), Prop.~8.19]{GL}, hence as rational forms.
+\end{proof}
+
+\begin{corollary} % Corollary 3, PDF page 2
+\label{amplitude}
+For $m=4$, every tiling of $\A$ gives the same form as a BCFW tiling.
+\end{corollary}
+\begin{proof}
+BCFW collections tile $\A$ for every positive $Z$ \cite[Thm.~13.3]{ELPone}.
+\end{proof}
+
+\noindent With the usual identification of the BCFW sum with the planar tree
+amplitude in $\mathcal N=4$ super Yang--Mills theory \cite[Rem.~7.13]{ELPtwo},
+any such tiling gives a formula for the amplitude. Akhmedova, Lam and Yost-Wolff
+obtain a tiling with 489 tiles, one of generic degree two, by three flips
+from a BCFW tiling \cite[Thm.~1.5, \S5]{ALY}. They note that by \cite{AHBL} the
+sum of the pushforwards does not change under such a flip, that they verified
+this for the three flips, and that flips therefore give new formulas for the
+amplitude \cite[\S4]{ALY}. A tiling with 489 tiles is also in a preprint of
+Tavakoli \cite{Tav}. Theorem~\ref{main} needs no path of flips between two tilings.
+
+\lead{What was known}
+Arkani-Hamed, Bai and Lam prove additivity for positive geometries
+and discuss the trace \cite[\S\S3--4, App.~B]{AHBL}. For the tile sum at
+$k=m=2$ see \cite[\S4.3.4]{Maz}. We take the trace of the cell form
+\cite[\S21.2]{Lam} without assuming it is the tile's canonical form.
+The single positive inverse in \cite[Def.~7.10, (11)]{ELPtwo} agrees with
+the trace in degree one. Conjectures 7.11 and 7.12 there concern actual
+canonical forms and require additional assertions.
+Galashin and Lam record the degree-one comparison for $k=1$ or
+$n=k+m+1$ \cite[\S8.3]{GL}.
+Brown and Dupont give a pushforward rule for genus-zero pairs
+\cite[\S2.3.4]{BD}. For $m\in\{2,4\}$, $k\ge3$, large $n$ and generic $Z$,
+the Grassmannian paired with the algebraic boundary has positive genus
+\cite[Thms.~4.1, 5.1]{KPSone}. We work on a smooth open with no genus hypothesis.
+
+\section{Why all preimages count}
+
+Consider a one-dimensional positive chart of degree two. The map
+$y=t+t^2$ sends $t>0$ bijectively onto $y>0$. A general $y$ has two
+preimages $t_+$ and $t_-$, and $t_+t_-=-y$. Hence
+\[
+ \dl t_++\dl t_-=\dl(-y)=\frac{\dd y}{y}.
+\]
+This is also the form given by the chart $t=y$, which has the same positive image.
+The positive preimage alone contributes
+\[
+ \dl t_+=\frac{2\,\dd y}{s(s-1)},\qquad s=\sqrt{1+4y},
+\]
+which is not rational and depends on more than the image.
+
+\begin{figure}[t]
+\centering
+[drawing: see the PDF]
+\caption{The positive half-line (thick) maps bijectively to $y>0$, but
+each $y$ has a second preimage. The form downstairs is the sum of both terms.}
+\end{figure}
+
+\lead{The same on a tile}
+Take the example of generic degree two in \cite[\S2]{ALY}, with $n=11$, $k=3$, $m=4$
+and $Z_{ij}=\binom{i-1}{j-1}$. In their matrix set $c_1=s=2$ and all other
+parameters to $1$. Its image $Y$ has two distinct rational preimages, one in
+$S$ and one outside. Both are regular points of the map. In common target
+coordinates the ratio of the positive branch's coefficient in \eqref{trace}
+to the other's lies between $18{,}430$ and $18{,}431$
+(see \texttt{checks/positive\_inverse.py}).
+If the positive inverse gave a rational form $\eta$ on the target, then
+$Z^*\eta=\omega_S$ as rational forms by Zariski density of $S$.
+Both inverse pullbacks would give the same meromorphic germ at $Y$,
+contradicting the ratio. Thus the single inverse in
+\cite[Def.~7.10, (11)]{ELPtwo} need not give a rational form.
+Theorem~\ref{main} uses the full trace.
+
+\section{A theorem about positive charts}
+
+Let $E=\C^r$, with $E(\R)=\R^r$ oriented. Write $O=\R_{>0}^r$, oriented by
+$\dl t_1\wedge\cdots\wedge\dl t_r$. A \emph{positive chart} is a dominant
+morphism $\psi\colon W\to E$ defined over $\R$, where
+$W\subset(\C^\times)^r$ is Zariski open and contains $O$. It gives two objects:
+\begin{itemize}
+\item the rational form
+ $\omega_\psi=\psi_*(\dl t_1\wedge\cdots\wedge\dl t_r)$ on $E$, a sum over all
+ complex preimages as in \eqref{trace};
+\item the integer $N_\psi(Y)$, for almost every $Y\in E(\R)$, that counts the
+ points $t\in O$ with $\psi(t)=Y$ according to the sign of the Jacobian of $\psi$.
+\end{itemize}
+
+\begin{theorem} % Theorem 4, PDF page 3
+\label{charts}
+Let $\psi_1,\dots,\psi_N$ be positive charts and $c_1,\dots,c_N$ complex numbers. If
+$\sum_ic_iN_{\psi_i}=0$ almost everywhere on $E(\R)$, then
+$\sum_ic_i\omega_{\psi_i}=0$.
+\end{theorem}
+
+\begin{proof}
+\pp{A common open set}
+Choose a nonempty real-defined Zariski open $U\subset E$ such that each
+$\psi_i\colon V_i\to U$ is finite and \'etale, where $V_i=\psi_i^{-1}(U)$.
+Indeed, close the graphs in $(\mathbb P^1)^r\times E$. The added sets have
+dimension $<r$. Discard their projections and shrink by generic finiteness
+and separability. Put $U(\R)=U\cap E(\R)$ and $O_i=O\cap V_i$.
+
+The set $\R_{>0}$ is closed in $\C^\times$, so $O_i$ is closed in $V_i$. Since
+$\psi_i$ is finite and \'etale, its restriction $O_i\to U(\R)$ is a proper local
+diffeomorphism. It is a finite covering of a union of components of $U(\R)$. In
+particular $N_{\psi_i}$ is constant on each component, and
+$\sum_ic_iN_{\psi_i}=0$ holds at every point of $U(\R)$.
+
+\pp{Test forms}
+Let $\eta$ be a closed smooth $r$-form with compact support in $U$. Then
+\begin{equation}\label{chain}
+ \sum_ic_i\int_{O_i}\psi_i^*\eta
+ =\int_{U(\R)}\Bigl(\sum_ic_iN_{\psi_i}\Bigr)\eta=0.
+\end{equation}
+
+\pp{From the positive orthant to the torus}
+Let $\beta$ be a closed $r$-form with compact support in $(\C^\times)^r$. We claim
+\begin{equation}\label{angles}
+ \int_{(\C^\times)^r}\beta\wedge\dl t_1\wedge\cdots\wedge\dl t_r
+ =(-1)^{r(r-1)/2}(2\pi i)^r\int_O\beta .
+\end{equation}
+Write $t_j=\exp(x_j+i\theta_j)$. The form $\dl t_1\wedge\cdots\wedge\dl t_r$ differs
+from $i^r\dd\theta_1\wedge\cdots\wedge\dd\theta_r$ by an exact form, because every other
+term contains some $\dd x_j$ and $x_j$ is a function on the torus. By Stokes'
+theorem the left side of \eqref{angles} is unchanged by this replacement. For fixed
+angles, the integral of $\beta$ over the slice $\{\theta=\mathrm{const}\}$
+does not depend on the angles, again by Stokes. Integrating over the angles gives
+$(2\pi)^r\int_O\beta$. The sign moves the $\dd\theta_j$ past the $\dd x_j$
+in the complex orientation $\dd x_1\dd\theta_1\cdots\dd x_r\dd\theta_r$.
+
+The form $\psi_i^*\eta$ has compact support in $V_i$, because $\psi_i$ is proper there.
+Extend it by zero and apply \eqref{angles}. Since $\psi_i\colon V_i\to U$ is a finite covering
+that preserves the complex orientation, summing over its sheets gives
+\[
+ \int_U\eta\wedge\omega_{\psi_i}
+ =\int_{V_i}\psi_i^*\eta\wedge\dl t_1\wedge\cdots\wedge\dl t_r
+ =(-1)^{r(r-1)/2}(2\pi i)^r\int_{O_i}\psi_i^*\eta .
+\]
+Put $\Omega=\sum_ic_i\omega_{\psi_i}$. By \eqref{chain},
+$\int_U\eta\wedge\Omega=0$ for every such $\eta$. Poincar\'e duality on $U$ says
+that the class of $\Omega$ in $H^r(U,\C)$ is zero.
+
+\pp{Logarithmic forms}
+Take a smooth projective compactification $\overline U$ with simple normal
+crossings boundary $D$. The log top forms constitute a line bundle, so check
+for simple poles at general points of the components of $D$. Normalize
+$\overline U$ in the function field of $V_i$. Above a general point of $z=0$
+the source is smooth at each lift and the reduced boundary maps \'etale
+to $z=0$ by separability. In local analytic coordinates $(w,z')$ one has
+$z=w^e$, absorbing a unit in $w$. Each $t_j$ has no zero or pole on $V_i$, so near the
+lift it is a power of $w$ times a unit.
+The source form is $g(w,z')(\dd w/w)\wedge\dd z'$ with $g$ holomorphic.
+Since $\dd w/w=\dd z/(ez)$ and summing $g$ over the $e$ roots keeps only
+powers of $w^e$, every trace has at most a simple pole.
+
+The global log top form $\Omega$ has zero class in $H^r(U,\C)$. By Deligne
+\cite[Cor.~3.2.13(ii), 3.2.14]{Deligne} the map to cohomology is injective.
+Hence $\Omega=0$.
+\end{proof}
+
+\section{From cells to charts}
+
+\begin{proof}[Proof of Theorem \ref{main}]
+Let $S$ be a cell giving a tile. The boundary measurements of a reduced plabic graph for $S$
+give an open immersion $\varphi_S\colon(\C^\times)^r\to\Pi_S$
+\cite[Prop.~7.6]{MS}, taking $O$ onto $S$ \cite[Thm.~12.7]{Pos}.
+The normalized face cluster ratios of \cite[Def.~5.11]{GL} give the same volume
+up to sign. Indeed they are birational by \cite[Prop.~7.8]{MS}, and map
+$S$ diffeomorphically to $O$ \cite[Prop.~5.10]{GL}. In these ratios compare
+$\varphi_S$ with the identity chart into $\C^r$. Their signed counts agree
+up to one sign, so Theorem~\ref{charts} identifies the forms up to that sign.
+
+Write $\varphi_S^*\omega_S=s_S\,\dl t_1\wedge\cdots\wedge\dl t_r$ with
+$s_S=\pm1$. Put $\psi_S(t)=\varphi_S(t)Z$ where defined and in $E$.
+Its domain contains $O$ and it is dominant since the tile is open in $E(\R)$.
+By birationality $Z_*\omega_S=s_S\omega_{\psi_S}$. By orientation,
+$s_SN_{\psi_S}$ is the indicator of the tile almost everywhere.
+
+On the common $U$ of Theorem~\ref{charts} every tile meets $U(\R)$ in an
+open and closed set. For each tiling $\T$ the finite union is therefore closed
+there, and equals $\A\cap U(\R)$ by density. Disjointness gives
+$\sum_{S\in\T}s_SN_{\psi_S}=\mathbf1_\A$ on $U(\R)$. Apply Theorem~\ref{charts}
+to the difference of the two weighted sums.
+\end{proof}
+
+\section{What the argument gives, and what it does not}
+
+\lead{The form belongs to the set}
+Suppose $\A$ has a tiling, and let $\Omega_\A$ be the common form. On a small enough $U$ it
+is the only logarithmic $r$-form with
+\[
+ \int_U\eta\wedge\Omega_\A=(-1)^{r(r-1)/2}(2\pi i)^r\int_{\A\cap U(\R)}\eta
+\]
+for all closed $\eta$ with compact support in $U$. The right side mentions only $\A$ and its
+orientation.
+
+\lead{No poles off the algebraic boundary}
+Let $V$ be the Grassmannian minus the Zariski closure of the real boundary of
+$\A$. Shrink $U$ into $V$ and write $j\colon U\hookrightarrow V$.
+The right side above comes from a class on $V$ by duality, since $\A\cap V(\R)$
+is an oriented locally finite cycle. Thus $[\Omega_\A]\in\operatorname{im}j^*
+\cap F^rH^r(U,\C)=j^*F^rH^r(V,\C)$ by strictness
+\cite[2.3.5(iii), 2.3.8]{Deligne}. This last Hodge step on $V$ is represented by
+log top forms \cite[3.2.13]{Deligne}. Their restrictions remain logarithmic by
+resolving the enlarged boundary. Injectivity on $U$ identifies $\Omega_\A$
+with such a form on $V$, even if every tiling uses the same internal wall.
+
+For $m=4$ the real boundary is the union of the intersections of $\A$ with
+the sections
+\[
+ \langle Y Z_i Z_{i+1} Z_j Z_{j+1}\rangle=0,\qquad
+ \{i,i+1\}\cap\{j,j+1\}=\varnothing
+\]
+with cyclic indices \cite[Cor.~8.8]{ELT}. Its Zariski closure is therefore
+contained in their union. The spurious poles outside this list cancel in every tiling.
+
+This containment can be strict at $n=k+4$
+(compare \cite[Prop.~1.4.5]{Koe} and \cite[Prop.~2.3]{KPSone}).
+For $k=2$ and $Z=I_6$ the image is $\Gr_{\ge0}(2,6)$.
+The pair $12,45$ gives $\Delta_{36}=0$, yet the algebraic boundary
+lies in the union of the six cyclic minor divisors. Indeed, on the nonnegative
+part, positivity of the cyclic minors forces positivity of every minor by
+the Pl\"ucker relation on two disjoint edges. The plane with rows
+$(1,1,1,1,1,1)$ and $(0,1,2,3,4,2)$ lies on $\Delta_{36}=0$ and avoids all six divisors.
+
+\lead{Cells that are not injective}
+Theorem \ref{charts} also allows noninjective dominant cells of dimension $r$.
+Any weighted presentation of $\mathbf 1_\A$ by their signed counts gives
+$\Omega_\A$ with the same weights applied to the corresponding chart forms.
+
+\lead{Other matrices}
+Positivity of $Z$ was used only to define the map on $\Gr_{\ge0}(k,n)$ and to place the image in
+an affine chart. Lam's condition for Grassmann polytopes \cite[Prop.~15.2]{Lam} gives both.
+
+\lead{Limits}
+The theorem gives neither existence of tilings nor positivity of the sum.
+It does not identify the trace by recursive residues. For $m=2$ and generic
+$Z$, positive geometry is known and comparison with a tile sum is a separate
+question \cite[Thm.~5.3, Rem.~5.4]{KPStwo}. Akhmedova, Lam and Yost-Wolff
+conjecture that for even $m$ the sum of generic degrees is the same for every tiling
+\cite[Conj.~1.6]{ALY}. Our argument does not compute that number.
+
+\section{Two numerical checks}
+
+Both checks take $m=4$ and a positive rational matrix $Z$. Positivity, the permutations of the
+cells and the orientation signs were computed in exact arithmetic. The sums were evaluated with
+60 digits at two complex points $Y$ each. The search followed 64 paths
+per cell. It does not certify completeness.
+
+\lead{A tile of degree two}
+Take $n=11$ and $k=3$. The third flip in \cite[App.~B]{ALY} replaces seven tiles by six that
+cover the same region, one of them of degree two. The authors report a direct check of their
+flips \cite[\S4]{ALY}; this is another one. The two signed sums agree to 40 digits
+relative to their largest term. Leaving out one of the two preimages for the special tile breaks the
+agreement by at least $9\%$ of the largest term at both points.
+
+\lead{Tilings with no common tile}
+Take $n=8$ and $k=2$. The standard BCFW tiling has 20 tiles. Its rotation by one step has 20 others.
+A third tiling, with one modified child and a cyclic rotation, shares three tiles
+with the first and two with the second. The same relative error bound holds.
+
+\begingroup\footnotesize
+\begin{thebibliography}{99}
+\setlength{\itemsep}{1.2pt}\setlength{\parsep}{0pt}
+\bibitem{ALY} E. Akhmedova, T. Lam and C. Yost-Wolff,
+\emph{Two examples in amplituhedron tilings}. \arxiv{2611.05216}.
+\bibitem{AHBL} N. Arkani-Hamed, Y. Bai and T. Lam,
+\emph{Positive geometries and canonical forms}. \arxiv{1703.04541}.
+\bibitem{AT} N. Arkani-Hamed and J. Trnka, \emph{The amplituhedron}. \arxiv{1312.2007}.
+\bibitem{BD} F. Brown and C. Dupont, \emph{Positive geometries and canonical
+forms via mixed Hodge theory}. \arxiv{2501.03202}.
+\bibitem{Deligne} P. Deligne, \emph{Th\'eorie de Hodge II},
+\href{https://www.numdam.org/article/PMIHES_1971__40__5_0.pdf}{Publ. Math. IH\'ES \textbf{40} (1971), 5--57}.
+\bibitem{ELT} C. Even-Zohar, T. Lakrec and R. J. Tessler,
+\emph{The amplituhedron BCFW triangulation}.
+\href{https://doi.org/10.1007/s00222-025-01316-1}{Invent. Math. \textbf{239} (2025), 1009--1138}.
+\bibitem{ELPone} C. Even-Zohar, T. Lakrec, M. Parisi, M. Sherman-Bennett, R. Tessler and L. Williams,
+\emph{Cluster algebras and tilings for the $m=4$ amplituhedron}. \arxiv{2310.17727}.
+\bibitem{ELPtwo} C. Even-Zohar, T. Lakrec, M. Parisi, M. Sherman-Bennett, R. Tessler and L. Williams,
+\emph{A cluster of results on amplituhedron tiles}. \arxiv{2402.15568}.
+\bibitem{GL} P. Galashin and T. Lam, \emph{Parity duality for the
+amplituhedron}. \arxiv{1805.00600}.
+\bibitem{Koe} J. Koefler,
+\href{https://joriskoefler.com/Positive-Geometries-for-Physics.pdf}{\emph{Positive Geometries in Physics}}.
+PhD thesis, University of G\"ottingen, 2026.
+\bibitem{KPSone} J. Koefler, D. Pavlov and R. Sinn, \emph{Positive genus pairs from amplituhedra}.
+\arxiv{2601.11142}.
+\bibitem{KPStwo} J. Koefler, D. Pavlov and R. Sinn,
+\emph{The $m=2$ amplituhedron is a positive geometry}. \arxiv{2610.27903}.
+\bibitem{Lam} T. Lam, \emph{Totally nonnegative Grassmannian and Grassmann polytopes}. \arxiv{1506.00603}.
+\bibitem{Maz} E. Mazzucchelli,
+\emph{Positive singularities and volumes in scattering amplitudes}. \arxiv{2608.15606}.
+\bibitem{MS} G. Muller and D. E. Speyer, \emph{The twist for positroid
+varieties}. \arxiv{1606.08383}.
+\bibitem{Pos} A. Postnikov, \emph{Total positivity, Grassmannians, and networks}. \arxiv{math/0609764}.
+\bibitem{Tav} J. Tavakoli, \emph{Unequal tilings of the amplituhedron $A_{11,3,4}$: a
+counterexample to the magic number conjecture}. Preprint, 2026.
+\href{https://doi.org/10.5281/zenodo.23114302}{doi:10.5281/zenodo.23114302}.
+\end{thebibliography}
+\endgroup
+
+\section*{A note on process}
+{\small\noindent
+Learned Response Labs is a research collaboration between the author and AI systems. The proofs, text, software and other artifacts of this program were primarily generated by AI coding harnesses (OpenAI Codex and Anthropic Claude Code) operating adversarially: results were reviewed in multi-model audits, each system checking work produced by the other. The author designed and directed the research program.
+
+The two checks in Section~6 illustrate Theorem~\ref{main} and enter no proof. The example of a tile of degree two in Section~2 rests on an exact computer calculation, which the accompanying code repeats.
+
+The decision to circulate this paper, and the judgment that the process behind it makes the results worth a referee's time, are the author's. The results are offered as proof candidates pending external review. No priority claim is made.\par}
+
+\vfill
+\noindent\begin{minipage}{\linewidth}
+\footnotesize\color{dim}\textcopyright\ 2026 Adam Guetz. Text and figures are licensed under
+\href{https://creativecommons.org/licenses/by/4.0/}{CC BY 4.0}.
+The accompanying original code is licensed under
+\href{https://www.apache.org/licenses/LICENSE-2.0}{Apache 2.0}.\end{minipage}
+\end{document}

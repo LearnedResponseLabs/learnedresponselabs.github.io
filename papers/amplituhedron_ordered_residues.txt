@@ -1,0 +1,1566 @@
+% Which Amplituhedron Residues Survive?
+% Adam Guetz, https://doi.org/10.5281/zenodo.25626320
+% The LaTeX source of the posted version in one file. The PDF is the version to cite: https://learnedresponselabs.github.io/sources/papers/amplituhedron_ordered_residues/amplituhedron_ordered_residues.pdf
+% Status: proof candidate, external mathematical review pending.
+% Notes such as "% Theorem 1.1, PDF page 2" were added by matching this text with the PDF, so they can be cited.
+
+\documentclass[11pt,letterpaper]{article}
+\usepackage[margin=1.04in,top=1.02in,bottom=1.02in,headheight=23pt,headsep=15pt,footskip=25pt]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage[sc]{mathpazo}
+\usepackage[scaled=.93]{helvet}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,calc}
+\usepackage{microtype,graphicx,booktabs,enumitem,xcolor,titlesec,fancyhdr,caption}
+\definecolor{ink}{HTML}{143A4C}
+\definecolor{wave}{HTML}{066662}
+\definecolor{rust}{HTML}{A34128}
+\definecolor{dim}{HTML}{4D616B}
+\usepackage[colorlinks=true,linkcolor=wave,citecolor=wave,urlcolor=wave,bookmarksnumbered=true]{hyperref}
+\setlength{\parindent}{1.3em}
+\setlength{\parskip}{2.3pt plus .5pt}
+\setlength{\emergencystretch}{1.1em}
+\linespread{1.035}
+\raggedbottom
+\widowpenalty=10000
+\clubpenalty=10000
+\setlist{itemsep=3pt,topsep=4pt,leftmargin=1.5em}
+\titleformat{\section}{\Large\bfseries\color{ink}}{\textcolor{rust}{\thesection}}{.65em}{}
+\titleformat{\subsection}{\large\bfseries\color{ink}}{\thesubsection}{.65em}{}
+\titlespacing*{\section}{0pt}{12pt plus 2pt}{5pt}
+\titlespacing*{\subsection}{0pt}{9pt}{3pt}
+\newtheoremstyle{tidy}{7pt}{7pt}{\itshape}{}{\bfseries\color{ink}}{.}{.45em}{}
+\theoremstyle{tidy}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\newcommand{\Gr}{\operatorname{Gr}}
+\newcommand{\Res}{\operatorname{Res}}
+\newcommand{\dl}{\mathrm{d}\log}
+\newcommand{\dd}{\mathrm{d}}
+\newcommand{\A}{\mathcal A}
+\newcommand{\R}{\mathbb R}
+\newcommand{\C}{\mathbb C}
+\newcommand{\arxiv}[1]{\href{https://arxiv.org/abs/#1}{arXiv:#1}}
+\newcommand{\lead}[1]{\par\noindent{\bfseries\color{ink}#1.}\enspace}
+\DeclareCaptionLabelSeparator{gap}{.\enspace}
+\captionsetup{hypcap=false,font=small,labelfont={bf,color=wave},labelsep=gap,format=plain}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\sffamily\small\color{ink}\shorttitle}
+\fancyhead[R]{\sffamily\small\color{dim}Adam Guetz\quad\textcolor{rust}{\thepage}}
+\renewcommand{\headrulewidth}{.35pt}
+\renewcommand{\headrule}{\hbox to\headwidth{\color{wave}\leaders\hrule height \headrulewidth\hfill}}
+\fancypagestyle{first}{\fancyhf{}\renewcommand{\headrulewidth}{0pt}\fancyfoot[R]{\small\color{dim}\thepage}}
+\newcommand{\front}[1]{
+\thispagestyle{first}
+\noindent{\sffamily\footnotesize\bfseries\color{wave}LEARNED RESPONSE LABS}\par
+\vspace{6pt}\noindent{\color{ink}\fontsize{23.2}{28}\selectfont\bfseries #1\par}
+\vspace{6pt}\noindent{\large Adam Guetz}\footnote{ORCID \href{https://orcid.org/0000-0003-0105-4628}{0000-0003-0105-4628}; \href{mailto:learnedresponselabs@gmail.com}{learnedresponselabs@gmail.com}. See ``A note on process'' for authorship and review status.}\hfill{\small\sffamily\color{dim}December 25, 2026}\par
+\vspace{3pt}\noindent{\color{wave}\rule{\linewidth}{.65pt}}\par\vspace{4pt}}
+
+\newcommand{\shorttitle}{Which amplituhedron residues survive?}
+\hypersetup{pdftitle={Which amplituhedron residues survive?},pdfauthor={Adam Guetz}}
+\newcommand{\NN}{\Gr_{\ge0}}
+\newcommand{\lin}{\operatorname{span}}
+\newcommand{\rank}{\operatorname{rank}}
+\newcommand{\sgn}{\operatorname{sign}}
+\newcommand{\br}[1]{\langle #1\rangle}
+\newcommand{\under}[3]{\vspace{1pt}{\small\sffamily\bfseries\color{#1}#2}\par\vspace{-1pt}{\small\color{dim}#3}\end{minipage}}
+\newcommand{\regions}[6]{
+\begin{minipage}[t]{.235\linewidth}\centering
+[drawing: see the PDF]\par}
+\newcommand{\linkage}[5]{
+\begin{minipage}[t]{.315\linewidth}\centering
+[drawing: see the PDF]\par}
+\newcommand{\bars}[2]{\draw[draw=ink!55,line width=2.4pt] (c#1)--(c#2);}
+\newcommand{\growing}[5][.5]{\draw[draw=#4,line width=1.3pt,dash pattern=on 3.2pt off 2pt] (c#2)--node[pos=#1,fill=white,inner sep=.8pt,text=#4,font=\small\bfseries]{$#5$}(c#3);}
+\pdftrailerid{}
+\begin{document}
+\front{Which amplituhedron residues survive?}
+
+\noindent The $m=4$ amplituhedron form for $n$ labels has one possible pole for each diagonal of an
+$n$-gon whose sides are the labels. Take residues along up to $k$ of these poles, one after another.
+\textbf{Each cut splits one region of the polygon in two, and the residue has one factor for each
+region.} A region with $r$ corners carries the form of a smaller amplituhedron with $r$ labels. For
+$r=4$ this form is the constant $1$. It has no pole, so a further cut there gives $0$. This decides which
+residues survive. After $k$ cuts what remains is the canonical form of a single positroid cell, with
+coefficient $\pm1$. The residues in all orders together determine the form. The amplituhedron itself splits
+in the same way, and a residue survives exactly if the faces of its cuts are nested.
+
+\begin{figure}[ht]
+\centering
+\regions{8}{}{(c2)--(c6)}{2}{6}{wave}\under{wave}{cut 2367}{divides into two regions}\hfill
+\regions{8}{\draw[draw=ink!55,line width=2.4pt] (c1)--(c5);}{(c1)--(c2)--(c5)}{2}{5}{wave}\under{wave}{1256, then 2356}{takes off corner 12}\hfill
+\regions{8}{\fill[ink!17] (c1)--(c2)--(c3)--cycle;\draw[draw=ink!55,line width=2.4pt] (c3)--(c6);}{(c1)--(c3)--(c6)}{1}{6}{wave}\under{wave}{1234,
+3467, then 1267}{takes off corner 34}\hfill
+\regions{7}{\fill[ink!17] (c1)--(c2)--(c3)--cycle;\draw[draw=ink!55,line width=2.4pt]
+(c3)--(c6);}{(c1)--(c3)--(c6)--(c7)}{1}{6}{rust}\under{rust}{the same for $n=7$}{fills a region}
+\vspace{-3pt}
+\caption{Corners are named by their two labels. Gray: the hulls before the last cut. Color: the last cut and what it adds
+to the hulls. White: the regions afterwards. In the last picture the region had only four corners, and the residue is $0$.}\label{fig:regions}
+\end{figure}
+
+\section{The rule}\label{sec:rule}
+Let $k\ge1$, $n\ge k+4$ and $V=\R^{k+4}$, and let $Z_1,\ldots,Z_n\in V$ have positive ordered maximal minors. Put
+$L_S=\lin\{Z_s:s\in S\}$. In $X=\Gr(k,V)$ take $\A=\{CZ:C\in\NN(k,n)\}$ and its oriented tiling form $\Omega$, normalized as in
+Section~\ref{sec:trace}. This form encodes the tree amplitudes of planar $\mathcal N=4$ super Yang--Mills theory \cite{AT}. Labels are read
+modulo $n$.
+
+\lead{Cuts}
+Draw an $n$-gon whose sides are the labels in cyclic order. Corner $a$ lies between the sides $a$ and $a+1$. A \emph{cut} is a
+diagonal, from corner $a$ to corner $b$. We also write it as the set $K=\{a,a+1,b,b+1\}$ of the four labels at its ends. It stands for the
+possible pole
+\[
+ H_K=\{Y\in X:\br{Y Z_K}=0\}=\{Y\in X:Y\cap L_K\ne0\}.
+\]
+
+\lead{Regions}
+A \emph{region} is a polygon with a vector $q_s\in V$ on each side $s$. At the start there is one region, the $n$-gon with $q_s=Z_s$. Let $g$
+be a diagonal of a region. In cyclic order let $u,u'$ be the sides at one end of $g$ and $v,v'$ those at the other. If $Y$ contains a nonzero
+vector
+\begin{equation}\label{eq:y}
+ y=c_1q_u+c_2q_{u'}+c_3q_v+c_4q_{v'},
+\end{equation}
+we can cut the region along $g$. Both parts get the new side $g$ with the vector $q_g=c_1q_u+c_2q_{u'}$. The cut carries the form
+\[
+ \omega_g=\frac{\br{c\,\dd^3c}}{c_1c_2c_3c_4},\qquad\br{c\,\dd^3c}=\sum_{i=1}^4(-1)^{i-1}c_i\bigwedge_{l\ne i}\dd c_l,
+\]
+the canonical form of a tetrahedron. A region $Q$ with $r\ge4$ corners can have a \emph{degree} $d$ with $0\le d\le r-4$. It then carries the
+form $\Omega_{Q,d}$ of the $m=4$ amplituhedron with $k=d$ for its $r$ vectors. This is a rational expression in the vectors. It does not change
+when one of them is rescaled, and we use it for all generic vectors, positive or not. For $d=0$ it is $1$. A triangle has degree $0$ and
+the form $1$.
+
+In the products below, $Y$ is spanned by the vectors $y$ of the cuts and the rows of one matrix for each region. Take one tile for each
+region, wedge the log forms, and sum over all tiles and all complex solutions. Equation \eqref{eq:G} says this in coordinates.
+
+\begin{theorem}[One cut] % Theorem 1, PDF page 2
+\label{thm:one}
+Let the cut $K$ divide the $n$-gon into the parts $Q'$ and $Q''$.
+\begin{enumerate}[label=(\roman*),itemsep=1pt]
+\item Up to a set of lower dimension, $\A\cap H_K$ is a disjoint union of products of an open tetrahedron, a tile for $Q'$ of degree $d'$ and a
+tile for $Q''$ of degree $d''$. The union is over all $d'+d''=k-1$ and all tiles of a fixed BCFW tiling for each part and degree.
+\item The residue is
+\[
+ \Res_{H_K}\Omega=-\,\omega_K\wedge\sum_{d'+d''=k-1}\Omega_{Q',d'}\,\Omega_{Q'',d''}.
+\]
+\end{enumerate}
+\end{theorem}
+
+\noindent That a facet splits in this way was stated in the first paper on the amplituhedron, where positivity forces the matrix $C$ into two
+blocks \cite[\S11]{AT}. Sections~\ref{sec:matrices} and~\ref{sec:facet} give an argument.
+
+\lead{Several cuts}
+Cuts $K_1,\ldots,K_j$ with $j\le k$ are \emph{independent} if any $s$ of them use at least $s+3$ labels. This says that no bracket vanishes
+identically on the locus reached before it (Lemma~\ref{lem:independent}). That locus is $\Sigma_i$, the closure of the set of planes $Y$ containing
+linearly independent vectors $y_l\in L_{K_l}$ for $l\le i$. It is irreducible of codimension $i$, and is the \emph{main component} of
+$H_{K_1}\cap\cdots\cap H_{K_i}$. We take residues along $\Sigma_1\supset\cdots\supset\Sigma_j$, each at generic points of the next locus.
+
+A \emph{cluster} is a maximal set of $s$ cuts that use exactly $s+3$ labels. (The word is not meant in the sense of cluster algebras.) Each cut
+lies in exactly one cluster. The \emph{hull} of a cluster is the convex hull of all corners whose two labels it uses. Two clusters \emph{cross} if
+a cut of one crosses a cut of the other. Diagonals that share an end do not cross. If no clusters cross, two hulls have at most a corner in common
+(Lemma~\ref{lem:hulls}), and what they leave of the $n$-gon are the regions. A step is \emph{open} if no clusters cross after it and it does not
+fill a region.
+
+\begin{theorem}[Any number of cuts] % Theorem 2, PDF page 2
+\label{thm:many}
+Let $K_1,\ldots,K_j$ be independent cuts, $j\le k$.
+\begin{enumerate}[label=(\roman*),itemsep=1pt]
+\item If some step is not open, then $\Res_{\Sigma_j}\cdots\Res_{\Sigma_1}\Omega=0$.
+\item If every step is open, then step $i$ cuts one region in two along a diagonal $g_i$. Either $g_i=K_i$ divides it into two regions, or $g_i$
+takes off one corner, and the triangle joins the hull of the new cluster. With the regions $Q$ at the end,
+\[
+ \Res_{\Sigma_j}\cdots\Res_{\Sigma_1}\Omega=(-1)^{j(j+1)/2}\,\omega_{g_1}\wedge\cdots\wedge\omega_{g_j}\wedge
+ \sum_{\sum_Qd_Q=k-j}\ \prod_Q\Omega_{Q,d_Q}.
+\]
+\item In the second case the residue is nonzero if and only if at most $n-k-4$ of the steps divide a region into two regions.
+\end{enumerate}
+\end{theorem}
+
+\noindent All regions have at least four corners, so only a region with exactly four can be filled. After $k$ steps nothing is left to
+distribute.
+
+\begin{corollary}[All $k$ cuts] % Corollary 3, PDF page 3
+\label{cor:all}
+For $j=k$ the residue is $(-1)^{k(k+1)/2}\,\omega_{g_1}\wedge\cdots\wedge\omega_{g_k}$ if every step is open, and $0$ otherwise. If it is not $0$,
+it is up to sign the canonical form of one positroid cell of dimension $3k$, carried to $\Sigma_k$ by $C\mapsto CZ$. The cell does not depend on
+the order. Two surviving orders of the same cuts differ by the sign of the permutation.
+\end{corollary}
+
+\lead{The faces}
+The amplituhedron itself splits in the same way. The set $\A\cap\Sigma_j$ can have parts of lower dimension than $\Sigma_j$. So we define the
+\emph{face} $\A_j$ of $K_1,\ldots,K_j$ as the closed set of all points at which $\A\cap\Sigma_j$ has dimension $\dim\Sigma_j=4k-j$. The locus
+$\Sigma_j$ depends only on the label sets of the clusters (Lemma~\ref{lem:loci}). So the face depends only on them too, and not on the order of the
+cuts.
+
+\begin{theorem}[The faces] % Theorem 4, PDF page 3
+\label{thm:faces}
+Let $K_1,\ldots,K_j$ be independent cuts, $j\le k$.
+\begin{enumerate}[label=(\roman*),itemsep=1pt]
+\item The face $\A_j$ is not empty if and only if no clusters cross and there are at most $n-k-3$ regions.
+\item In this case triangulate the hulls. Together with the sides of the hulls that are not sides of the $n$-gon this gives $j$ diagonals. Up to a
+set of lower dimension, $\A_j$ is a disjoint union of products of $j$ open tetrahedra, one for each diagonal, and a tile of degree $d_Q$ for each
+region $Q$. The union is over all $\sum_Qd_Q=k-j$ and all tiles of a fixed BCFW tiling for each region and degree.
+\item The residue along $\Sigma_1\supset\cdots\supset\Sigma_j$ is nonzero if and only if $\A_j\ne\emptyset$ and
+$\A_1\supset\A_2\supset\cdots\supset\A_j$.
+\end{enumerate}
+\end{theorem}
+
+\noindent So the clusters decide the face. The cuts and their order decide whether the residue sees it.
+Section~\ref{sec:linkage} explains this with bars and hinges.
+
+\lead{In terms of labels}
+A \emph{gap} of a cluster is a maximal run of labels that it does not use. A new cut does one of three things to the clusters present. If no
+clusters cross afterwards, the labels tell whether the step is open (Section~\ref{sec:diagonals}).
+\begin{itemize}
+\item \emph{Seed.} The cut is a cluster by itself. The step is open. It divides a region if the cut has two gaps, and takes off a corner if it has
+one.
+\item \emph{Growth.} The cut joins one cluster and brings one new label $b$. The step is open if exactly one of $b-1$ and $b+1$ is in that cluster.
+\item \emph{Merge.} The cut joins two or more clusters and brings no new label. The step is open if it joins exactly two, they have exactly two
+neighboring labels in common, and no other label of one is next to another label of the other.
+\end{itemize}
+There is also a test at the end. If clusters never cross, every step is open if and only if every cluster has exactly one more gap than it has
+seeds with two gaps.
+
+\begin{theorem}[The residues determine the form] % Theorem 5, PDF page 3
+\label{thm:unique}
+Let $\omega$ be a logarithmic top form on $X$ with poles only on the $H_K$. If its residues along $k$ independent cuts vanish for every choice and
+order of the cuts, then $\omega=0$. Hence $\Omega$ is the only such form with the residues of Corollary~\ref{cor:all}.
+\end{theorem}
+
+\noindent One starting cut already gives a rule for marking single labels.
+
+\begin{corollary}[One marked neighbor] % Corollary 6, PDF page 3
+\label{cor:flag}
+Let $I$ be a cut and $b_1,\ldots,b_{k-1}$ further labels. Put $S_j=I\cup\{b_1,\ldots,b_j\}$, $T=S_{k-1}$ and
+$D_j=\{Y\in X:\dim(Y\cap L_{S_j})>j\}$. The residue of $\Omega$ along $D_0\supset\cdots\supset D_{k-1}=\Gr(k,L_T)$ is, up to sign, the
+canonical form of $\NN(k,k+3)$ in the basis $Z_T$ if
+\[
+ |\{b_j-1,b_j+1\}\cap S_{j-1}|=1\qquad\text{for every }j,
+\]
+and it is $0$ otherwise. Surviving orders with the same $I$ and $T$ differ by the sign of the permutation of the added labels.
+\end{corollary}
+
+\lead{Examples}
+Write $1234$ for the cut $\{1,2,3,4\}$.
+\begin{itemize}
+\item Let $n=8$, $k=2$ and $K=2367$, as in the first picture of Figure~\ref{fig:regions}. Both regions have five corners and share the degree $1$.
+With
+$y=c_1Z_2+c_2Z_3+c_3Z_6+c_4Z_7$ and $P=c_1Z_2+c_2Z_3$,
+\[
+ \Res_{H_K}\Omega=-\,\omega_K\wedge\big([P,Z_3,Z_4,Z_5,Z_6]+[P,Z_7,Z_8,Z_1,Z_2]\big),
+\]
+where the brackets are the canonical forms of simplices in $\mathbb P(V/y)\cong\mathbb P^4$. For $n=6$ and $K=1245$ both regions have four corners.
+There is no room
+for the degree $1$, and the residue is $0$.
+\item The order matters already for $k=2$. After $1245$, the cut $2345$ brings the label $3$, which has two marked neighbors, and the residue is
+$0$. In the other order the new label is $1$. It touches only $2$, and the residue survives. Both orders have the same face. It lies in the facet
+of $2345$ but not in that of $1245$. So $\A\cap H_{1245}$ is larger than the facet of $1245$.
+\item For $n\ge7$ the cuts $1234$, $2345$, $3456$ survive in all six orders. The cuts $1245$, $2356$, $1256$ have the same face, but none of their
+orders survives.
+\item The cuts $1234$, $3467$, $1267$ in this order survive for $n\ge8$. For $n=7$ the residue is $0$, because $7$ is next to $1$
+(Figure~\ref{fig:regions}).
+\end{itemize}
+
+\noindent\begin{minipage}{\linewidth}
+The table counts all orders of $k$ cuts for small $n$ and $k$.
+\begin{center}
+\small
+\begin{tabular}{@{}lrrrrrrr@{}}
+\toprule
+$(n,k)$&$(6,2)$&$(7,2)$&$(8,2)$&$(9,2)$&$(7,3)$&$(8,3)$&$(9,3)$\\
+\midrule
+Orders of independent cuts&72&182&380&702&2,142&6,792&17,496\\
+Nonzero residues&42&112&240&450&518&1,864&5,076\\
+Those with one seed and no merge&24&42&64&90&168&320&504\\
+\bottomrule
+\end{tabular}
+\end{center}
+\end{minipage}
+
+\section{A calculation by hand}\label{sec:hand}
+Take $k=3$, $n=7$ and $Z=I_7$, so that $\A$ is the nonnegative Grassmannian itself. Let
+$\Delta_{ijl}$ be the minor of $C$ on columns $i,j,l$ in this order. Use the pivot columns
+$C_1=e_1$, $C_5=e_2$, $C_6=e_3$ and write
+\[
+ C_7=d\,C_1+x\,C_5+y\,C_6 .
+\]
+The brackets of the cuts $1234$, $2345$, $3456$ are, up to sign, the minors on the three
+other columns,
+\[
+ \Delta_{567}=d,\qquad\Delta_{167}=-x,\qquad
+ \Delta_{127}=x\Delta_{125}+y\Delta_{126}.
+\]
+The form is the coordinate volume divided by the product of the seven cyclic minors, up to
+sign \cite[\S5.5.2]{AHBL}. The other four do not involve column $7$. Let $\eta$ be the
+volume in the free entries of the first six columns divided by
+$\Delta_{123}\Delta_{234}\Delta_{345}\Delta_{456}$. Then
+\[
+ \Omega=\pm\frac{\dd d\wedge\dd x\wedge\dd y}{d\,x\,(x\Delta_{125}+y\Delta_{126})}\wedge\eta .
+\]
+The three factors are independent linear forms in $d,x,y$. In each of the six orders the
+residue is therefore $\pm\eta/\Delta_{126}$, the form of $\NN(3,6)$ on the first six columns,
+since $\Delta_{156}=1$.
+
+Now mark single labels, as in Corollary~\ref{cor:flag}, starting from $1234$, that is, from
+$d=0$. Marking $5$ is the condition $x=0$, since columns $6$ and $7$ must become dependent.
+Marking $6$ is the condition $y=0$. If $5$ comes first the residue survives. If $6$ comes first
+there is nothing to take, because the form has no pole along $y=0$. Side $5$ is next to side
+$4$, while $6$ is isolated at that moment.
+
+\section{What a residue measures}\label{sec:trace}
+Choose the real orientation of a common affine chart containing $\A$
+\cite[Prop.~15.2 and Lemma~15.6]{Lam}. Use a tiling by images of injective
+positroid cells of dimension $4k$, for instance a BCFW tiling \cite{ELT}.
+Orient each cell by its image. Push its positive logarithmic form to $X$,
+summing over \emph{all complex inverse germs}, and add over cells. We use
+two facts about this sum $\Omega$ from \cite[\S\S3--5]{TI}. It is logarithmic,
+and on a dense smooth algebraic open $U$ it satisfies
+\begin{equation}\label{eq:pair}
+ \int_U\beta\wedge\Omega=\lambda_p\int_{\A\cap U(\R)}\beta,
+ \qquad \lambda_p=(-1)^{p(p-1)/2}(2\pi i)^p,\qquad p=4k
+\end{equation}
+for every smooth closed compactly supported $p$-form $\beta$ on $U(\C)$.
+Equivalently these are the hypotheses on $\Omega$ for the argument below.
+Logarithmic means extendible as a log top form on a smooth compactification
+with simple normal crossings complement.
+
+\lead{Why this normalization}
+On a torus chart $t_j=e^{x_j+i\theta_j}$ the log volume is cohomologous
+to $i^p\bigwedge_j\dd\theta_j$. The test integral over a fixed-angle slice
+is independent of the angles by Stokes. Moving the angle factors into
+complex orientation gives $\lambda_p$. After restricting each chart to a
+finite \'etale cover of a common open, change of variables sums all sheets,
+while the positively parameterized real pieces cover the image once.
+On a common splitting cover the trace is a sum of wedges of logarithmic
+differentials. At a prime of ramification index $e$, the order of a pulled
+back top form is $e(\operatorname{ord}\Omega+1)-1$. Thus the log bound
+descends. These arguments also apply to a single positive chart of the
+Grassmannian \cite{GL,Pos}, and to positive charts on the loci $H_K$ and $\Sigma_j$.
+
+\lead{The chain determines the form}
+One may shrink $U$ by extending tests by zero. If two log top forms
+represent the same oriented chain almost everywhere there, duality gives
+equal de Rham classes. The log de Rham theorem identifies global log top
+forms with the top Hodge step of cohomology \cite[3.2.13--14]{Deligne},
+so the rational forms agree. A nonempty real chain alone need not give a
+nonzero class. This is why we follow the residue to a familiar form.
+
+\begin{lemma}[Taking a jump] % Lemma 7, PDF page 5
+\label{lem:jump}
+Suppose a logarithmic top form represents an oriented semialgebraic chain
+by \eqref{eq:pair} in dimension $p$. At a smooth general point of a real prime
+$s=0$, its residue represents the jump of the chain by the same identity in
+dimension $p-1$. With $\dd s/s$ first the multiplicity is $m_{s>0}-m_{s<0}$
+in the orientation preceded by $\dd s$.
+\end{lemma}
+\begin{proof}
+Shrink the prime to a smooth open $H$ missing all other deleted components.
+Near $H$ only the prime is deleted. Take a closed compactly supported
+$(p-1)$-form $\gamma$ on $H$ and pull it back to a normal tube. Multiply
+by a radial cutoff equal to one near the zero section, obtaining $\alpha$.
+The tube can be chosen invariant under conjugation. Use $\dd\alpha$ as the
+test in \eqref{eq:pair}. Real Stokes gives $-\lambda_p\int_J\gamma$, where
+$J$ is the stated inward jump.
+
+On the complex side cut out a tube of radius $\epsilon$ and apply Stokes to
+$\alpha\wedge\Omega$. The inner boundary has the negative of circle-first
+orientation. Passing the angular differential across $\gamma$ gives
+$(-1)^{p-1}$. Only the normal log factor survives as $\epsilon\to0$, giving
+$(-1)^p2\pi i\int_H\gamma\wedge\Res_H\Omega$. Since
+$(-1)^p2\pi i\lambda_{p-1}=-\lambda_p$, the claim follows. Resolving the
+deleted set while preserving the smooth pair over $H$ makes the residue a
+log top form. Compare \cite[Prop.~2.14]{BD}, with the log factor last there.
+\end{proof}
+
+\lead{Several cuts}
+This argument may be repeated on each smooth open. Generic sides suffice, since after deleting
+other algebraic components the multiplicities are locally constant on both sides. For an
+additional deleted hypersurface divide its equation by the maximal power of the current
+coordinate before restricting. A nonzero equation remains on the slice. In successive jumps the
+first coordinate tends to zero \emph{first}, with the others generic and fixed. Let $s_1,\ldots,s_j$
+be equations of the successive cuts, part of a coordinate system at a generic point $Y^0$ of
+$\Sigma_j$. Then the $j$-fold residue of $\Omega$ represents the chain with multiplicity
+\begin{equation}\label{eq:jumps}
+ m(Y^0)=\sum_{\varepsilon\in\{\pm1\}^j}\Big(\prod_i\varepsilon_i\Big)\,
+ [\,(s_1,\ldots,s_j)=(\varepsilon_1\delta_1,\ldots,\varepsilon_j\delta_j)\text{ lies in }\A\,]
+\end{equation}
+for $0<\delta_1\ll\delta_2\ll\cdots\ll\delta_j\ll1$. The last bracket is $1$ if the statement holds and $0$ if not.
+
+\lead{The only possible poles}
+The real boundary of $\A$ is the union
+of its intersections with bracket sections for two disjoint cyclic edges
+\cite[Cor.~8.8]{ELT}. Its algebraic boundary is therefore \emph{contained}
+in the union of the $H_K$. Away from this boundary the jump is zero on a general
+prime, so its residue vanishes by Lemma~\ref{lem:jump}.
+For a non-real prime take the open disjoint from its conjugate and apply the
+same tube calculation with empty real side. Thus $\Omega$ has poles only on the $H_K$. We return
+to equality in Section~\ref{sec:poles}.
+
+\section{Independent cuts and clusters}\label{sec:clusters}
+For a set $J$ of cuts let $T_J$ be the set of all labels that they use. \emph{Generic} means outside finitely many proper algebraic subsets.
+
+\begin{lemma}[Independence] % Lemma 8, PDF page 6
+\label{lem:independent}
+For cuts $K_1,\ldots,K_j$ with $j\le k$ the following are equivalent.
+\begin{enumerate}[label=(\roman*),itemsep=1pt]
+\item $|T_J|\ge|J|+3$ for every nonempty set $J$ of these cuts.
+\item For generic $y_i\in L_{K_i}$ with $i\le j$ and generic $y_i\in V$ with $j<i\le k$ the space $Y=\lin(y_1,\ldots,y_k)$ has dimension $k$, and
+$Y\cap L_{K_i}=\R y_i$ for every $i\le j$.
+\item For every $i\le j$ the bracket of $K_i$ does not vanish identically on $\Sigma_{i-1}$.
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+Condition (ii) says that for each $i\le j$ the images of the other $y_l$ in $V/L_{K_i}$ are independent. By Rado's theorem this holds for generic
+choices if and
+only if $\dim(\sum_{l\in J}L_{K_l}+L_{K_i})\ge|J|+4$ for all $J\subset\{1,\ldots,j\}\setminus\{i\}$. Any $k+4$ of the rows $Z_t$ are independent, so
+this is (i) for
+$J\cup\{i\}$. For (iii) use the same criterion with $J\subset\{1,\ldots,i-1\}$. Every nonempty index set has a largest element.
+\end{proof}
+
+\noindent The locus $\Sigma_j$ is irreducible. It has $3j$ parameters for the lines and $4(k-j)$ for the rest of $Y$, so its codimension is $j$. At a
+generic point the
+differential of the bracket of $K_i$ is $y_i\otimes\xi_i$ with a nonzero $\xi_i\in(V/Y)^*$. These are independent, so the $H_{K_i}$ are smooth there
+and cross normally in
+$\Sigma_j$. Other $H_K$ may also contain $\Sigma_j$. This is why the order matters.
+
+\lead{Clusters}
+Call $J$ \emph{exact} if $|T_J|=|J|+3$. The function $J\mapsto|T_J|-|J|$ is submodular and is at least $3$ on nonempty sets, so two exact sets that
+meet have an exact union.
+Single cuts are exact. Hence the maximal exact sets partition the cuts into clusters. Cluster $\alpha$ has $s_\alpha$ cuts and a label set $T_\alpha$
+of size
+$s_\alpha+3\le k+3<n$. We use three consequences.
+\begin{enumerate}[label=(\alph*),itemsep=1pt]
+\item If $J$ is nonempty and disjoint from $\alpha$ then $J\cup\alpha$ is not exact, so $|T_J\setminus T_\alpha|\ge|J|+1$. In particular
+$|T_\alpha\cap T_\beta|\le2$ for
+$\beta\ne\alpha$.
+\item If a cluster is split into two nonempty parts, the parts share at least three labels, because $|T'|+|T''|-|T_\alpha|\ge3$.
+\item Every label of $T_\alpha$ has a neighbor in $T_\alpha$, because this holds in each cut.
+\end{enumerate}
+When a cut $K$ arrives, let $\alpha_1,\ldots,\alpha_q$ be the earlier clusters inside its new cluster. The new cluster has $\sum_us_{\alpha_u}+4$
+labels. For $q=0$ the step is a
+seed. For $q=1$ exactly one label is new. For $q\ge2$ the earlier clusters already use $\sum_us_{\alpha_u}+4$ labels by maximality, so $K$ brings
+none. These are the three kinds
+of steps of Section~\ref{sec:rule}.
+
+\begin{lemma}[The loci] % Lemma 9, PDF page 7
+\label{lem:loci}
+Let $T_\alpha$ be the label sets of the clusters of the independent cuts $K_1,\ldots,K_j$.
+\begin{enumerate}[label=(\roman*),itemsep=1pt]
+\item $\Sigma_j$ is the closure of the set of all $Y\supset\bigoplus_\alpha N_\alpha$ with $N_\alpha\in\Gr(s_\alpha,L_{T_\alpha})$. So it depends
+only on the sets $T_\alpha$. For generic
+$Y\in\Sigma_j$ we have $N_\alpha=Y\cap L_{T_\alpha}$.
+\item The bracket of a cut $K$ vanishes on $\Sigma_j$ if and only if $K\subset T_\alpha$ for some $\alpha$.
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+For generic $y_i\in L_{K_i}$ let $N_\alpha$ be the span of the $y_i$ of one cluster. By Lemma~\ref{lem:independent} it determines the lines $\R
+y_i=N_\alpha\cap L_{K_i}$. The product of
+the spaces $\mathbb P(L_{K_i})$ and $\Gr(s_\alpha,L_{T_\alpha})$ both have dimension $3s_\alpha$. So a generic
+$N_\alpha\in\Gr(s_\alpha,L_{T_\alpha})$ arises in this way. If $Y\cap L_{T_\alpha}$ were larger than
+$N_\alpha$, it would meet the four-dimensional $L_{K_i}$ in more than $\R y_i$, because $\dim L_{T_\alpha}=s_\alpha+3$.
+
+For (ii) let $C$ have rows $c_i$ with free entries, supported on $K_i$ for $i\le j$ and on all labels for $j<i\le k$. Then $CZ$ runs through a dense
+part of $\Sigma_j$. The bracket is
+$\sum_I\det(C_I)\br{Z_IZ_K}$ over the sets $I$ of $k$ columns outside $K$, and no monomial occurs in two different minors. So it vanishes on
+$\Sigma_j$ if and only if all these minors are identically
+$0$. By the theorem of K\"onig and Hall this means that $|T_J\setminus K|<|J|$ for some nonempty set $J$ of rows. A set with a full row has $n-4\ge
+k$ labels outside $K$. So $J\subset\{1,\ldots,j\}$. Since
+$|T_J\setminus K|\ge|T_J|-4\ge|J|-1$, it means that $J$ is exact and $K\subset T_J$.
+\end{proof}
+
+\section{One diagonal and nonnegative matrices}\label{sec:matrices}
+Rotating the labels, with the factor $(-1)^{k-1}$ on the labels that pass $n$, changes neither $CZ$ nor positivity. So let
+$K=\{a,a+1,b,b+1\}$ with $1\le a$, $a+2\le b$ and $b+1\le n$. The diagonal $g$ divides the $n$-gon into an \emph{inner} polygon with the sides
+$g,a+1,\ldots,b$ and an \emph{outer} one with the sides $1,\ldots,a,g,b+1,\ldots,n$. They have $r'=b-a+1$ and $r''=n+2-r'$ sides.
+
+Write $\R^S$ for the row vectors supported on $S$ and $p_I$ for the minors with ordered columns. The frames of $Y=CZ$ come from nonnegative $C$,
+and $D_K(Y)=\br{Y Z_K}$.
+
+\begin{lemma} % Lemma 10, PDF page 7
+\label{lem:meet}
+On $\A$ the bracket $D_K$ is nonnegative. For $C\in\NN(k,n)$ it vanishes at $CZ$ if and only if $C\cap\R^K\ne0$. The map
+$C\cap\R^K\to CZ\cap L_K$ is injective. If $T$ consists of three consecutive labels and $C\cap\R^T=0$, then $CZ\cap L_T=0$.
+\end{lemma}
+\begin{proof}
+By the Cauchy--Binet formula $D_K(CZ)=\sum_Ip_I(C)\br{Z_I Z_K}$ over the sets $I$ of $k$ labels outside $K$. Each $i\in I$ passes an even number
+of labels of $K$, so $\br{Z_I Z_K}>0$. The sum vanishes exactly if all $p_I(C)$ in it do, that is, if $C$ loses rank without the columns $K$. The
+four rows $Z_K$ are independent, so the map is injective. Compare \cite[Lemma~4.13]{ELT}.
+
+For the last claim rotate the labels so that $T$ comes last. The rows of $C$ followed by the $e_t$ with $t\in T$ have rank $k+3$ and nonnegative
+maximal minors, because these are minors of $C$ without the columns $T$. So the nonzero vectors in $C\oplus\R^T$ have at most $k+2$ sign changes. A
+nonzero $w$ with $wZ=0$ has at least $k+4$ (Gantmacher and Krein, see \cite[Thm.~1.1 and Cor.~1.12]{Kar}). So $Z$ is injective on $C\oplus\R^T$.
+\end{proof}
+
+\begin{lemma}[Gluing] % Lemma 11, PDF page 8
+\label{lem:glue}
+Let $c_a,c_{a+1},c_b,c_{b+1}>0$, and let $C'\in\NN(d',r')$ and $C''\in\NN(d'',r'')$ have the sides of the inner and of the outer polygon as columns.
+Put $P=c_ae_a+c_{a+1}e_{a+1}$ and $P'=c_be_b+c_{b+1}e_{b+1}$. Let $C$ have the following rows, in this order:
+\begin{itemize}[itemsep=1pt]
+\item the rows of $C''$, with $e_g\mapsto P$ and $e_i\mapsto(-1)^{d'+1}e_i$ for $i>b$;
+\item the row $c=P+(-1)^{d'}P'$;
+\item the rows of $C'$, with $e_g\mapsto P$.
+\end{itemize}
+Then all maximal minors of $C$ are nonnegative. The rows are independent if $C''$ has no nonzero vector supported on $\{a,g,b+1\}$, or if $C'$ has
+none supported on $\{g,a+1,b\}$.
+\end{lemma}
+\begin{proof}
+Split $g$ into two columns: $C=\widehat CM$, where $\widehat C$ has the columns $1,\ldots,a,g_1,a+1,\ldots,b,g_2,b+1,\ldots,n$. In $\widehat C$ both
+$C'$ and $C''$
+use $g_1$ for $g$, and the middle row is $e_{g_1}+(-1)^{d'}e_{g_2}$. The matrix $M$ sends $e_{g_1}\mapsto P$, $e_{g_2}\mapsto P'$ and fixes the other
+$e_i$. It is
+totally nonnegative, because it consists of ones and two blocks with the rows $(1,0),(c_a,c_{a+1}),(0,1)$ and $(1,0),(c_b,c_{b+1}),(0,1)$. So it is
+enough to look at the minors of $\widehat C$.
+
+Let the columns be $I_L\subset[1,a]$, $I_M\subset[a+1,b]$, $I_R\subset[b+1,n]$ and possibly $g_1$, $g_2$. Expand along the middle row, which is row
+$d''+1$. Without
+$g_1$ and $g_2$ the minor is $0$. Otherwise it is
+\[
+ p_{I_LI_R}(C'')\,p_{I_M}(C'),\qquad p_{I_L\,g\,I_R}(C'')\,p_{I_M}(C')\qquad\text{or}\qquad p_{I_LI_R}(C'')\,p_{g\,I_M}(C').
+\]
+The first holds if only one of $g_1,g_2$ occurs. If both occur, only the entry at $g_2$ contributes, since the other rows vanish there, and the
+second or third holds for
+$|I_M|=d'$ or $d'-1$. In all cases the expansion with its entry gives the sign $(-1)^{|I_R|}$, moving $I_R$ before the columns of $C'$ gives
+$(-1)^{d'|I_R|}$, and the
+signs on the columns $i>b$ give $(-1)^{(d'+1)|I_R|}$. The product is $+1$.
+
+For the rank take a relation between the rows. Let $w''$ and $w'$ be the vectors of $C''$ and $C'$ in it, and $\lambda$ the coefficient of $c$. Off
+$K$ the two parts have
+disjoint supports. So $w''$ is supported on $\{a,g,b+1\}$ and $w'$ on $\{g,a+1,b\}$. If $w''=0$, the coordinate $b+1$ gives $\lambda=0$, and then
+$w'=0$. If $w'=0$, the
+coordinate $b$ gives $\lambda=0$, and then $w''=0$.
+\end{proof}
+
+\begin{lemma}[Three sides] % Lemma 12, PDF page 8
+\label{lem:three}
+Let $C$ be glued from $c$, $C'$ and $C''$, and suppose that $C'$ and $C''$ have no nonzero vector supported on three consecutive sides. Then $C$ has
+rank $d'+d''+1$, $C\cap\R^K=\R c$, and $C$ has no nonzero vector supported on three consecutive labels.
+\end{lemma}
+\begin{proof}
+The rank is clear from Lemma~\ref{lem:glue}. That part of its proof holds for all matrices, and it needs the assumption for only one of $C'$ and
+$C''$. Let $T''$ be three consecutive sides of the outer polygon. The rows of $C''$ and the $e_s$ with $s\in T''$ are independent. Put them in place
+of $C''$ and keep all signs. The $d'+d''+4$ glued rows are again independent. Modulo $c$ the image $P$ of $e_g$ is $\pm P'$. So these rows span
+$C+\R^T$, where $T=T''$ if $g\notin T''$. Otherwise $T=\{a-1,a,a+1\}$ for $T''=\{a-1,a,g\}$, $T=\{b,b+1,b+2\}$ for $T''=\{g,b+1,b+2\}$, and $T=K$ for
+$T''=\{a,g,b+1\}$. If $T$ has three elements, this says that $C\cap\R^T=0$. For $T=K$ it says that $C\cap\R^K$ is a line. The inner polygon is the
+same. This covers all triples of consecutive labels except those inside $K$. For these use that all four entries of $c$ are nonzero.
+\end{proof}
+
+\noindent If the image of a cell is open, its matrices have no nonzero vector supported on three consecutive sides. Otherwise they would have one
+supported on four, and a bracket would vanish on the whole image.
+
+\begin{lemma}[Splitting] % Lemma 13, PDF page 9
+\label{lem:split}
+Let $C\in\NN(k,n)$, and let $C\cap\R^K$ be a line whose vectors have four nonzero entries. Then $C$ is glued as in Lemma~\ref{lem:glue}, in only one
+way up to a positive
+factor of $c$. Here $d'\le r'-3$ and $d''\le r''-3$.
+\end{lemma}
+\begin{proof}
+Let $c$ span $C\cap\R^K$, let $I_1=\{a+2,\ldots,b-1\}$, let $I_2$ be the other labels outside $K$, and let $B$ be the restriction of $C$ to $I_1\cup
+I_2$. It has dimension $k-1$.
+
+\emph{The ranks add.} For $t\in K$ and $J\subset I_1\cup I_2$ with $|J|=k-1$, expansion along the row $c$ gives $p_{J\cup
+t}(C)=(-1)^{k+1+|J_{<t}|}c_t\,p_J(B)$. Take a basis $J$ of $B$.
+The minors for $t=a$ and $t=b$ are nonzero and have the same sign, so $(-1)^{|J\cap I_1|}$ is the sign of $c_ac_b$. Hence the parity of $|J\cap I_1|$
+is the same for all bases $J$. An exchange
+of one element changes this number by at most one, so it is constant. Call it $d'$. It is the rank of $B|_{I_1}$, and $d''=k-1-d'$ is the rank of
+$B|_{I_2}$, so $B=B|_{I_1}\oplus B|_{I_2}$. This gives the
+bounds, since $|I_1|=r'-3$ and $|I_2|=r''-3$. Comparing $t=a$ with $a+1$ and $t=b$ with $b+1$ we get, after a choice of the sign of $c$,
+\[
+ c=\big(c_a,\ c_{a+1},\ (-1)^{d'}c_b,\ (-1)^{d'}c_{b+1}\big),\qquad c_a,c_{a+1},c_b,c_{b+1}>0 .
+\]
+
+\emph{The two parts.} Let $N_1=C\cap\R^{I_1\cup K}$ and $N_2=C\cap\R^{I_2\cup K}$. Since $B$ is a direct sum, $N_1+N_2=C$. Also $N_1\cap N_2=\R c$,
+so the dimensions are $d'+1$ and $d''+1$. Define
+\begin{itemize}[itemsep=1pt]
+\item $C'$ from the $x\in N_1$ with $x_{b+1}=0$, by $x=w_gP+\sum_{i=a+1}^bw_ie_i$, and
+\item $C''$ from the $x\in N_2$ with $x_b=0$, by $x=w_gP+\sum_{i\le a}w_ie_i+(-1)^{d'+1}\sum_{i>b}w_ie_i$.
+\end{itemize}
+Then $C$ is glued from $C''$, $c$ and $C'$, and this is the only way. It remains to see that $C'$ and $C''$ are nonnegative.
+
+\emph{$C'$ is nonnegative.} Let $J\subset I_2$ be a basis of $B|_{I_2}$. For $S\subset I_1\cup K$ with $|S|=d'+1$ the minor of $C$ on $J\cup S$ is
+$p_S(N_1)$ times a constant, whose sign does not depend
+on $S$ because $I_1\cup K$ is an interval. So $N_1$ is nonnegative. Let $U=\{x\in N_1:x_{b+1}=0\}$. Its columns are $x_a=c_aw_g$,
+$x_{a+1}=c_{a+1}w_g+w_{a+1}$ and $x_i=w_i$ otherwise. Take a basis of $U$ and add $c$ as
+the last row. Expanding along $c$ gives, up to one common sign and for $R\subset I_1$,
+\begin{align*}
+ p_{S\cup(b+1)}(N_1)&=c_{b+1}\,p_S(U)\qquad(S\subset[a,b]),\\
+ p_{a,a+1,R}(N_1)&=c_a\,p_{a+1,R}(C'),\\
+ p_{a,a+1,R,b}(N_1)&=c_a\big(p_{a+1,R,b}(C')+c_b\,p_{g,a+1,R}(C')\big).
+\end{align*}
+So $U$ is nonnegative. Its minors with $a$ are $c_a$ times the minors of $C'$ with $g$, and its minors without $a$ and $a+1$ are minors of $C'$. By
+the second line the minors of $C'$ with $a+1$ and without $g$ and $b$ are
+nonnegative too. What is left are the $p_{a+1,R,b}(C')$. If $p_{g,a+1,R}(C')=0$, use the third line. If not, the columns $g$ and $R$ are independent.
+The columns in $I_1$ span everything, since
+$C'|_{I_1}=B|_{I_1}$ has rank $d'$. So there is $t\in I_1$ with $p_{g,t,R}(C')>0$, and the Pl\"ucker relation
+\[
+ p_{g,t,R}\;p_{a+1,b,R}=p_{g,a+1,R}\;p_{t,b,R}+p_{g,b,R}\;p_{a+1,t,R}\ \ge0
+\]
+for ordered columns gives the claim.
+
+\emph{$C''$ is nonnegative.} Rotate the labels of $C$ so that $b$ comes first, with the factor $(-1)^{k-1}$ on $1,\ldots,b-1$. Now the outer polygon
+is the inner one, and what was just proved applies. Its matrix consists of the
+$x\in N_2$ with $x_{a+1}=0$ instead of $x_b=0$. Subtracting $\frac{x_{a+1}}{c_{a+1}}c$ changes one into the other. In coordinates the new matrix has
+the columns $g,b+1,\ldots,n$ of $C''$, followed by $(-1)^{d''-1}$ times its
+columns $1,\ldots,a$. This is $C''$ rotated, so $C''$ is nonnegative.
+\end{proof}
+
+\section{The facet is tiled by products}\label{sec:facet}
+For $r\ge4$ and $0<d\le r-4$ fix a set $\mathcal T(r,d)$ of BCFW cells that tiles the $m=4$ amplituhedron with $r$ labels and $k=d$ for every
+positive matrix \cite{ELT}. The cells have dimension $4d$ and are mapped injectively, their images are
+disjoint, and their closures cover. For $d=0$ the only cell is a point, also for a triangle.
+
+\emph{Generic} points avoid finitely many subsets of lower dimension. The $H_{K'}$ are irreducible, and they are pairwise different, because any five
+rows of $Z$ are independent. So for generic $Y\in H_K$ the space $Y\cap L_K$ is
+a line whose vectors have four nonzero coordinates, and $D_{K'}(Y)\ne0$ for every cut $K'\ne K$.
+
+Let $C$ be glued from $c,C',C''$ and $Y=CZ$. Put $y=cZ$, and let $Y'$ and $Y''$ be spanned by the images of the rows of $C'$ and $C''$, so that
+$Y=Y''\oplus\R y\oplus Y'$. The vectors of the inner region are $q_g=PZ$ and $q_i=Z_i$ for
+$a<i\le b$. Those of the outer region are $q_g=PZ$, $q_i=Z_i$ for $i\le a$ and $q_i=(-1)^{d'+1}Z_i$ for $i>b$.
+
+\begin{lemma}[Degrees] % Lemma 14, PDF page 10
+\label{lem:degrees}
+Let $Y=CZ$ be a generic point of $\A\cap H_K$. Then Lemma~\ref{lem:split} applies to $C$, with $d'\le\max(r'-4,0)$ and $d''\le\max(r''-4,0)$.
+\end{lemma}
+\begin{proof}
+By Lemma~\ref{lem:meet} the space $C\cap\R^K$ is not $0$ and embeds in the line $Y\cap L_K$, so Lemma~\ref{lem:split} applies. Suppose that
+$d'=r'-3\ge1$. Then $C'$ contains a nonzero vector supported on any four sides. Take all sides if $r'=4$, and four
+consecutive sides other than $g$ if $r'\ge5$. This gives a nonzero vector of $C$ supported on $K'=\{a,\ldots,a+3\}$ or $K'=\{a+1,\ldots,a+4\}$. This
+cut is not $K$, and $D_{K'}(Y)=0$ by Lemma~\ref{lem:meet}, a contradiction. For the outer polygon rotate the labels.
+\end{proof}
+
+\begin{lemma}[Positivity] % Lemma 15, PDF page 10
+\label{lem:positive}
+Let $C\cap\R^K=\R c$. If $d'\le r'-4$, the vectors of the inner region have positive ordered maximal minors for the volume form
+$\br{Y''\,y\;\cdot\;}$ on $V/(Y''\oplus\R y)$. If $d''\le r''-4$, those of the outer region have positive ordered maximal minors for the volume form
+$\br{\;\cdot\;y\,Y'}$ on $V/(\R y\oplus Y')$.
+\end{lemma}
+\begin{proof}
+Let $J$ be a set of $d'+4$ inner sides. In Lemma~\ref{lem:glue} replace $C'$ by the coordinate plane $\R^J$, which is nonnegative. The parity of $d'$
+stays the same, so no sign changes. $C''$ has no nonzero vector supported on $\{a,g,b+1\}$, since it would give a second
+vector in $C\cap\R^K$. So the glued matrix $C_J$ has $k+4$ independent rows and nonnegative minors, and $\det(C_JZ)=\sum_Ip_I(C_J)\det Z_I>0$. This
+is the minor of $J$. For the outer region replace $C''$.
+\end{proof}
+
+\begin{lemma}[Product tiles] % Lemma 16, PDF page 11
+\label{lem:tiles}
+For generic $Y\in\A\cap H_K$ there are unique degrees $d'+d''=k-1$, unique cells $S'\in\mathcal T(r',d')$ and $S''\in\mathcal T(r'',d'')$, and unique
+$C'\in S'$, $C''\in S''$ and $c$, up to a factor, such that $Y=CZ$ for the glued matrix $C$.
+\end{lemma}
+\begin{proof}
+\emph{Existence.} Take any $C$ with $Y=CZ$ and split it. Modulo $W'=Y''\oplus\R y$ the rows of $C'$ give a point of the amplituhedron of the inner
+vectors, which are positive by Lemma~\ref{lem:positive}. The same point comes from some
+$\widetilde C'$ in the closure of a cell of $\mathcal T(r',d')$. Replace $C'$ by $\widetilde C'$. The new matrix is nonnegative of rank $k$ by
+Lemma~\ref{lem:glue}, and it still gives $Y$, because $Y$ contains $W'$ and is determined by its image modulo $W'$. Lemmas
+\ref{lem:degrees} and \ref{lem:positive} hold for the new matrix as well, so $C''$ can be replaced in the same way. If one of the two matrices lies
+on the boundary of its cell, then $Y$ lies in the image of a set of dimension less than $3+4(k-1)=\dim H_K$. Generic points
+avoid it.
+
+\emph{Uniqueness.} Let $C$ and $\widetilde C$ be two such matrices for the same $Y$. The line $Y\cap L_K$ determines $c$ up to a factor, with the
+sign $(-1)^{d'}$. So the region vectors are the same for both, and $\widetilde d'-d'$ is even. Suppose that $\widetilde d'>d'$. The last
+$d'+1$ rows of the reduced echelon form of $\widetilde C'$ span a nonnegative subspace $U$ of dimension $d'+1$. Its image lies in $Y$, and $Y/W'$ has
+dimension $d'$. So some nonzero $w\in U$ is mapped into $W'$. This is a linear relation between the inner vectors modulo $W'$, which are
+positive in dimension $d'+4$. As in the proof of Lemma~\ref{lem:meet}, $w$ has at least $d'+4$ sign changes, but a vector in $U$ has at most $d'$. The
+case $\widetilde d'<d'$ is the same with the roles exchanged. So the degrees agree.
+
+By the same count $\widetilde C'$ maps injectively to $Y/W'$. So $C'$ and $\widetilde C'$ give the same point of the inner amplituhedron. Its tiles
+are disjoint and injectively parametrized, so $\widetilde S'=S'$ and $\widetilde C'=C'$. The outer region is the same.
+\end{proof}
+
+\noindent Conversely, let all four coefficients be positive, $C'\in S'$ and $C''\in S''$. By Lemma~\ref{lem:three} $CZ$ lies in $\A\cap H_K$ and
+Lemma~\ref{lem:positive} applies. One of the regions has at least four sides. By the last claim of Lemma~\ref{lem:meet}, used for this region, the
+vectors of $g$ and of its two neighbors are independent modulo $Y$. So the rows $Z_K$ have rank at least $3$ modulo $Y$, and $Y\cap L_K$ is a line.
+Hence the uniqueness argument applies, the map is injective, and its image has full dimension. This proves part (i) of Theorem~\ref{thm:one}. For
+$k=1$ it says that the facets of a cyclic polytope in $\mathbb P^4$ are tetrahedra.
+
+\section{The form after one cut}\label{sec:onecut}
+\lead{Coordinates}
+As in Section~\ref{sec:trace} choose a basis of $V$ with $\A$ in the chart $Y=[\,1\mid x\,]$. Write $Z_i=(\varphi_i\mid\zeta_i)$ with
+$\varphi_i\in\R^k$ and $\zeta_i\in\R^4$. Then $z_i=\zeta_i-\varphi_ix$ is the image of $Z_i$ in
+$V/Y\cong\R^4$. A row vector $w$ satisfies $wZ\in Y$ exactly when $wz=0$. For a frame of $Y$ let $h$ be its determinant in the basis $[\,1\mid x\,]$,
+so that $\br{Y Z_K}=h\det z_K$. We may assume that $h>0$ for the
+frames $CZ$ with nonnegative $C$. Then $\A$ is oriented by $\dd x=\bigwedge_{i=1}^k\bigwedge_{l=1}^4\dd x_{il}$.
+
+The region forms come from the following function. Let $r\ge4$, $0\le d\le r-4$ and $N\ge0$. For generic $z\in(\C^4)^r$ and $\varphi\in(\C^N)^r$ put
+\[
+ F_{r,d}(z,\varphi)=\sum_{S\in\mathcal T(r,d)}\sgn_S\sum_{\substack{C\in S(\C)\\Cz=0}}\frac{(\text{wedge of the rows of
+}C\varphi)^{\otimes4}}{\delta_S},\qquad
+ \delta_S=\prod_st_s\cdot\det\big((\partial_{t_s}C)z\big)_s ,
+\]
+with values in $(\Lambda^d\C^N)^{\otimes4}$. Here $C=C(t)$ is a positive chart of the cell $S$, and the determinant has the $4d$ rows
+$(\partial_{t_s}C)z\in(\C^4)^d$. The number $\sgn_S=\pm1$ compares $\bigwedge\dl t_s$ with the orientation of the
+amplituhedron. It is a local degree, and positive matrices form a connected set, so it is the same for all of them. Fourth powers are multiplied by
+$v^{\otimes4}w^{\otimes4}=(v\wedge w)^{\otimes4}$. Put $F_r=\sum_{d=0}^{r-4}F_{r,d}$ and
+$F_3=1$. In particular $F_{r,0}=1$ and $F_4=1$.
+
+\lead{Frames}
+Cut along $g_1,\ldots,g_i$ as in Section~\ref{sec:rule}. Let $y_l$ be the vectors of these cuts and $c_l=(c_{l1},\ldots,c_{l4})$ their coefficients,
+normalized by $c_{l1}=1$. Complete the $y_l$ by rows $Y_{i+1},\ldots,Y_k$ to a frame of $Y$. Let $\br{Y\dd^4Y_m}$ be the volume
+form of $V/Y$ in this frame, pulled back by $\dd Y_m$, and
+\[
+ \kappa_i=h^{\,i-k-4}\ \br{c_1\dd^3c_1}\wedge\cdots\wedge\br{c_i\dd^3c_i}\wedge\bigwedge_{m=i+1}^{k}\br{Y\dd^4Y_m}.
+\]
+
+\begin{lemma}[Frames] % Lemma 17, PDF page 12
+\label{lem:frames}
+\begin{enumerate}[label=(\roman*),itemsep=1pt]
+\item $\kappa_i$ does not depend on the rows $Y_m$ or on the order of the rows in the frame, and $\kappa_0=\dd x$.
+\item Let $D=\det(z_u,z_{u'},z_v,z_{v'})$ for the vectors at the ends of $g_i$ before step $i$. On $D=0$ we have $\kappa_{i-1}=(-1)^i\,\dd
+D\wedge\kappa_i$.
+\item Let $C_Q$ be a point of the tile $S_Q$ for each region $Q$ after step $i$, and let the $Y_m$ be the rows of the matrices $C_Q$ applied to the
+region vectors. Then
+\[
+ \omega_{g_1}\wedge\cdots\wedge\omega_{g_i}\wedge\bigwedge_Q\bigwedge_s\dl t_{Q,s}=\frac{h^4}{\prod_{l,m}c_{lm}\,\prod_Q\delta_{S_Q}}\ \kappa_i .
+\]
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+With $c_{l1}=1$ the three-forms contain all $\dd c_{lm}$. The $y_l$ and the region vectors depend only on these numbers. So their differentials can
+be dropped.
+
+(i) Replace the block of the $Y_m$ by $A$ times this block plus combinations of the $y_l$. This multiplies $h$ and each of the $k-i$ volume forms by
+$\det A$, and the product of the $4(k-i)$ one-forms by $(\det A)^4$. The powers cancel. An exchange of two
+rows changes the sign of $h$ and of each volume form, which gives $(-1)^{(i-k-4)+(k-i)}=1$. For $i=0$ take the frame $[\,1\mid x\,]$.
+
+(ii) Let the first new row be $y=q_u+c_2q_{u'}+c_3q_v+c_4q_{v'}+e\,v$ with a fixed generic $v\in V$. Then
+\[
+ \br{Y\dd^4y}=\br{Y\,v\,q_{u'}q_vq_{v'}}\ \dd e\wedge\br{c_i\dd^3c_i}.
+\]
+At $e=0$ replace the row $y$ in this bracket by $q_u$ and exchange it with $v$. The bracket is
+$-\partial_e\br{Y\,q_uq_{u'}q_vq_{v'}}=-\partial_e(hD)$. So $\br{Y\dd^4y}=-h\,\dd D\wedge\br{c_i\dd^3c_i}$. Moving $\dd D$ past $i-1$ three-forms
+gives $(-1)^{i-1}$.
+
+(iii) Modulo $Y$ the $\dd Y_m$ are the rows of $(\dd C_Q)z^Q$, and the volume form of $V/Y$ is $h$ times the determinant in the coordinates $z$. So
+the product of the $\br{Y\dd^4Y_m}$ is
+$h^{k-i}\prod_Q\delta_{S_Q}\bigwedge\dl t_{Q,s}$.
+\end{proof}
+
+\noindent In (iii) $h$ is the determinant of the first $k$ coordinates of the frame. So the sum over all tiles, with their signs, and over all
+solutions is $G_i\kappa_i$ with
+\begin{equation}\label{eq:G}
+ G_i=\Big[\ \prod_{l\le i}\frac{\varphi_{y_l}^{\otimes4}}{c_{l1}c_{l2}c_{l3}c_{l4}}\ \cdot\ \prod_QF_{r_Q}(z^Q,\varphi^Q)\ \Big]_{\text{degree
+}k}\in(\Lambda^k\C^k)^{\otimes4}=\C .
+\end{equation}
+Here $(\varphi^Q\mid\cdot\,)$ and $z^Q$ are the first coordinates of the region vectors and their images in $V/Y$, and $\varphi_{y_l}$ are the first
+coordinates of $y_l$. This is the meaning of the products in Section~\ref{sec:rule}. For $i=0$ it says that $\Omega=F_{n,k}(z,\varphi)\,\dd x$. By
+(ii) the
+residue of $\Omega$ along $H_K$ is $-(\lim D_KF_{n,k})\,\kappa_1$, now with $D_K=\det z_K$. So part (ii) of Theorem~\ref{thm:one} says that on $D_K=0$
+\begin{equation}\label{eq:onecut}
+ \lim\,D_K\,F_{n,k}(z,\varphi)=G_1 .
+\end{equation}
+
+\lead{The residue is the form of the facet}
+The set $\A$ is the closure of its interior, and its boundary lies in the union of the $H_{K'}$. Near a generic point of $\A\cap H_K$ only $H_K$ is
+present, and $D_K\ge0$ on $\A$. So there $\A$ is exactly the side $D_K\ge0$. Near a generic real point of $H_K$ outside
+$\A$ there is nothing. By Lemma~\ref{lem:jump} the residue is the log form on $H_K$ that represents the chain $\A\cap H_K$, with the orientation $o$
+for which $\dd D_K\wedge o$ is the orientation of $\A$.
+
+By Section~\ref{sec:facet} this chain is the sum of the product tiles $T$. The chain determines the log form (Section~\ref{sec:trace}), so
+\[
+ \Res_{H_K}\Omega=\sum_T\varepsilon_T\,\omega_T .
+\]
+Here $\omega_T$ is the sum of $\omega_K\wedge\bigwedge\dl t'\wedge\bigwedge\dl t''$ over all complex preimages, and $\varepsilon_T=\pm1$ compares the
+coordinates of $T$ with $o$. For generic complex $Y\in H_K$ the four vectors $z_a,z_{a+1},z_b,z_{b+1}$ satisfy one relation, which gives $c$. Then
+the matrix glued from $c,C',C''$ lies over $Y$ exactly when $C'z'=0$ and $C''z''=0$ for the two sets of region vectors. So the preimages are all
+pairs of solutions, as in \eqref{eq:G}.
+
+\lead{The sign}
+By Lemma~\ref{lem:frames} $\dd x=-\,\dd D_K\wedge\kappa_1$, so $o$ is the orientation $-\kappa_1>0$. In the frame $(Y'',y,Y')$ of
+Lemma~\ref{lem:glue} $h>0$. So $o$ is given by
+\[
+ -\br{c\,\dd^3c}\wedge\bigwedge_m\br{Y\dd^4Y'_m}\wedge\bigwedge_m\br{Y\dd^4Y''_m}>0 .
+\]
+By Lemma~\ref{lem:positive} the region vectors are positive for the volume forms $\br{Y''\,y\;\cdot\;}$ and $\br{\;\cdot\;y\,Y'}$. Hence these two
+products of volume forms orient the two smaller amplituhedra, because four vectors pass a row without a sign. So $\sgn_{S'}\sgn_{S''}$ compares
+$\bigwedge\dl t'\wedge\bigwedge\dl t''$ with them. Since $c_1c_2c_3c_4>0$, we get $\varepsilon_T=-\sgn_{S'}\sgn_{S''}$. Finally, a region form does
+not change if one of its vectors is multiplied by a nonzero number, because this multiplies the coordinates $t$ of each cell by constants. So the
+signs of the
+outer vectors can be dropped, which proves Theorem~\ref{thm:one}(ii).\hfill$\square$
+
+\section{The formula for all vectors}\label{sec:identity}
+Theorem~\ref{thm:one} is about positive $Z$. After a cut the region vectors are in general no longer positive, and they depend on $Y$. So we turn
+\eqref{eq:onecut} into an identity for all complex vectors. We use three properties of $F_{r,d}$.
+
+\smallskip\noindent\textbf{(F1)} \emph{$F_{r,d}$ does not change if a pair $(z_s,\varphi_s)$ is multiplied by a nonzero number, or if the sides are
+counted from another side.} The first was just shown. For the second let $N=d$ and take positive vectors. A rotation of the labels with its sign
+changes the tiling, but neither the amplituhedron nor its orientation, and these determine the form (Section~\ref{sec:trace}). The rest follows
+because $F_{r,d}$ is rational, and from (F2) for $N>d$.
+
+\smallskip\noindent\textbf{(F2)} \emph{Let $E\in(\Lambda^d\C^N)^{\otimes4}$ be a linear combination of fourth powers of decomposable vectors. If
+every linear map $\C^N\to\C^d$ sends $E$ to $0$, then $E=0$.} Write $E=\sum_ia_iv_i^{\otimes4}$. The assumption says $\sum_ia_i\br{v_i,u}^4=0$ for
+all decomposable $u$, where $\br{\,,}$ is
+the Hermitian product. Taking $u=v_j$ gives $\|E\|^2=\sum_j\bar a_j\sum_ia_i\br{v_i,v_j}^4=0$. These combinations form a linear space, so limits stay
+in it.
+
+\smallskip\noindent\textbf{(F3)} \emph{Multiplied by the brackets $D_{xy}=\det(z_x,z_{x+1},z_y,z_{y+1})$ of all diagonals of the $r$-gon, $F_{r,d}$
+is a polynomial in $z$ and $\varphi$.} So its poles are simple and lie on these brackets. Let first $N=d\ge1$. The function is polynomial in
+$\varphi$ by definition. For positive
+$(\varphi\mid\zeta)$ the form $F_{r,d}(\zeta-\varphi x,\varphi)\,\dd x$ has at most simple poles, and only on these brackets
+(Section~\ref{sec:trace}). Suppose there were another polar divisor $b(z)=0$, or a double pole. For generic $(\varphi\mid\zeta)$ the polynomial
+$b(\zeta-\varphi x)$ is not constant in $x$, since otherwise $b$ would not change
+under translations. Every point $(z,\varphi)$ lies on such a slice, with $\zeta=z+\varphi x$. So this pole would show for generic
+$(\varphi\mid\zeta)$, and hence for some positive one. For $N>d$ apply (F2) to the leading
+coefficient along such a divisor. For $N<d$ and for $d=0$ there is nothing to prove.
+
+\begin{proposition} % Proposition 18, PDF page 14
+\label{prop:one}
+Let $r\ge5$, and let the diagonal $(x,y)$ divide the $r$-gon into the polygons $Q'$ and $Q''$. On $D_{xy}=0$ let
+$c_1z_x+c_2z_{x+1}+c_3z_y+c_4z_{y+1}=0$, and let $\varphi_c$ be the same combination of the $\varphi$. Then
+\[
+ \lim\,D_{xy}\,F_r=\frac{\varphi_c^{\otimes4}}{c_1c_2c_3c_4}\ F_{Q'}\,F_{Q''},
+\]
+where the new side carries $c_1z_x+c_2z_{x+1}$ and $c_1\varphi_x+c_2\varphi_{x+1}$. For $r=4$ the left side is $0$, because $F_4=1$.
+\end{proposition}
+\begin{proof}
+Compare the parts of degree $d$. For $d=0$ both sides are $0$. The degrees on the right are at most $1+(r-5)$ if one part is a triangle, and at most
+$1+(r-6)$ otherwise. So for $d>r-4$ both sides are $0$. Let $1\le d\le r-4$. For $N=d$, positive $(\varphi\mid\zeta)$ and generic real $x$ with
+$D_{xy}(\zeta-\varphi x)=0$ this is \eqref{eq:onecut}
+with $n=r$ and $k=d$. These data form a nonempty open set of real points of the irreducible hypersurface $D_{xy}=0$, so they are Zariski dense in it.
+Both sides are rational there. For $N>d$ use (F2), since both sides commute with linear maps of $\C^N$. For $N<d$ both sides are $0$.
+\end{proof}
+
+\noindent The four-corner case is the only exception. It is the reason why filling a region gives $0$.
+
+\section{Every step adds one diagonal}\label{sec:diagonals}
+Let $T\ne[n]$ be a union of cuts with $w$ gaps. Its hull has a corner for each pair of neighbors in $T$, so $|T|-w$ corners. The $w$ sides of the
+hull that face a gap are diagonals of the $n$-gon. The other sides are sides of the $n$-gon. A triangulation of the hull has $|T|-w-3$ diagonals
+inside. With the
+$w$ sides at the gaps this makes $|T|-3$. The number is also right for a hull that is a single diagonal, where $|T|=4$. This has two consequences.
+\begin{itemize}
+\item \emph{Noncrossing diagonals are independent.} If $s$ of them use the labels $T$, they lie in the hull of $T$, so $s\le|T|-3$. This is also true
+for $T=[n]$.
+\item \emph{The hull of a cluster of $s$ cuts is triangulated by exactly $s$ diagonals of the $n$-gon,} because $|T|=s+3$. Here and below the sides
+at the gaps are counted.
+\end{itemize}
+
+\begin{lemma}[Hulls] % Lemma 19, PDF page 14
+\label{lem:hulls}
+Two clusters do not cross if and only if their hulls have at most one point in common, and this point is a corner of the $n$-gon. So crossing depends
+only on the label sets.
+\end{lemma}
+\begin{proof}
+Cuts lie in the hulls, so one direction is clear. Let $T$ and $T'$ be the label sets, with at most two common labels, and suppose that no cuts cross.
+
+\emph{Claim. If $x,y$ are corners of the hull of $T$ and no cut of $T'$ crosses the segment $xy$, then the hull of $T'$ lies on one closed side of
+it.} This is clear if $x$ and $y$ are neighbors. Otherwise the cuts of $T'$ on the two sides use labels in $[x,y+1]$ and in $[y,x+1]$. These
+intervals share only $x,x+1,y,y+1$, which
+belong to $T$. If both sides occurred, the two parts of $T'$ would share three of these labels by (b). So all cuts lie on one side, say between
+corners in $[y,x]$. A corner $v$ of the hull strictly on the other side would have both labels $v,v+1$ in $[y,x+1]$, so $v=x+1$ and $v+1=y$. In the
+cuts of $T'$ the label $x+1$ occurs only at
+the corner $x$, and $y$ only at the corner $y$. So $x$ and $y+1$ belong to $T'$ too, and $T$ and $T'$ have four common labels, a contradiction.
+
+By the claim the hull of $T'$ lies on one side of each cut of $T$. So no cut of $T$ crosses a segment between two corners of the hull of $T'$. By the
+claim with the roles exchanged, the hull of $T$ lies on one side of each side of the hull of $T'$. If the hull of $T'$ is more than a diagonal and
+this is always the inner side, the hull of $T$ is contained in that of $T'$. Then they
+have two common corners and hence three common labels, a contradiction. So the hull of $T$ lies beyond some side $(x',y')$ of the hull of $T'$. All
+corners lie on a circle, so the two hulls meet at most in $x'$ and $y'$. They do not contain both, again because there are at most two common labels.
+\end{proof}
+
+\noindent So if no clusters cross, their hulls have disjoint interiors and no common diagonal. A step \emph{fills} a region if the region lies in the
+hull of the new cluster. The clusters of noncrossing diagonals never cross.
+
+\begin{lemma}[One diagonal for each step] % Lemma 20, PDF page 15
+\label{lem:diagonal}
+Suppose that no clusters cross after any of the steps $1,\ldots,i$. Then there are noncrossing diagonals $g_1,\ldots,g_i$ such that for each $l\le i$
+the clusters of $g_1,\ldots,g_l$ and of $K_1,\ldots,K_l$ have the same label sets. The diagonal $g_i$ lies in one region $R$ of step $i-1$, and one
+of the following holds.
+\begin{enumerate}[label=(\roman*),itemsep=1pt]
+\item $R$ has four corners, and the step fills it. Either diagonal of $R$ can be taken as $g_i$.
+\item $R$ has at least five corners, and $g_i$ takes off one of them. The triangle joins the hull of the new cluster, and the rest of $R$ is a region.
+\item $g_i$ divides $R$ into two regions with at least four corners each. Then $K_i=g_i$, and it is a cluster by itself.
+\end{enumerate}
+So all regions have at least four corners. As long as no region is filled,
+\begin{equation}\label{eq:room}
+ \sum_Q(r_Q-4)=n-4-i-(\text{number of dividing steps}).
+\end{equation}
+\end{lemma}
+\begin{proof}
+Let $T$ be the label set of the new cluster, with $s$ cuts, and $T_1,\ldots,T_q$ those of the earlier clusters inside it, with $s-1$ cuts together.
+The hulls of the $T_u$ are triangulated by $s-1$ of the earlier diagonals. Extend these to a triangulation of the hull of $T$. This has $s$
+diagonals, so \emph{exactly one is added}. Call it
+$g_i$. It crosses no other earlier diagonal, because the other hulls do not meet the interior of the hull of $T$.
+
+\emph{The label sets agree.} The $s$ diagonals in the hull of $T$ use labels of $T$ only, and at least $s+3$ of them by independence. So they form an
+exact set with the labels $T$. In this way every cluster of the $K$'s gives an exact set of $g$'s with the same labels. Suppose that one of them is
+not maximal. Add to a larger exact set all the others that
+it meets. The result is exact. Then the $K$'s of these clusters form an exact set too, which contradicts maximality.
+
+The earlier diagonals cut the $n$-gon into the triangles of the hulls and the regions. So $g_i$ is a diagonal of one region $R$. The hull of $T$ is a
+union of pieces of the subdivision by $g_1,\ldots,g_i$. Let $R'$ be one of the two parts of $R$.
+
+\emph{If $R'$ is a triangle, it lies in the hull of $T$.} Let $x,y$ be the ends of $g_i$ and $v$ the third corner. Suppose that $v$ is not a corner
+of the hull of $T$. The segment $xv$ is a side of the $n$-gon or a side of the hull of an earlier cluster $T_x$, and similarly $vy$ and $T_y$.
+\begin{itemize}
+\item If both are sides of the $n$-gon, both labels at $v$ are labels at $x$ or $y$. So they belong to $T$, a contradiction.
+\item If only $xv$ is a side of the $n$-gon, $T_y$ and $T$ share the two labels at $y$ and the label of $xv$. That makes three, so $T_y\subset T$, a
+contradiction. The case of $vy$ is the same.
+\item If neither is and $T_x=T_y$, this set shares the four labels at $x$ and $y$ with $T$, a contradiction in the same way.
+\item If neither is and $T_x\ne T_y$, neither of them is contained in $T$. So $T_x$, $T_y$ and $T$ are three different clusters. They share pairwise
+exactly the two labels at $x$, at $y$ and at $v$. No label lies in all three, because $g_i$ is not a side of the $n$-gon. So the union has
+$|T_x|+|T_y|+|T|-6$ labels, three more than the number of its
+cuts. This contradicts maximality.
+\end{itemize}
+
+\emph{If $R'$ has at least four corners, it does not lie in the hull of $T$.} Otherwise the triangulation would have a second new diagonal in $R'$.
+
+The three cases follow. In (iii) neither part belongs to the hull. So the hull is $g_i$ alone, and $T$ is the label set of the single cut $K_i$. For
+\eqref{eq:room}, the first region has $n$ corners. In (ii) one $r_Q$ goes down by one. In (iii) $r'+r''=r+2$, so $(r'-4)+(r''-4)=(r-4)-2$.
+\end{proof}
+
+\lead{Labels}
+Suppose that no clusters cross. The hull of a cluster with $s$ cuts and $w$ gaps has $s+1-w$ triangles. So a step that joins clusters with
+$w_1,\ldots,w_q$ gaps to one with $w$ gaps adds
+\[
+ \Delta=2-w+\sum_{u=1}^q(w_u-1)
+\]
+triangles. By Lemma~\ref{lem:diagonal} it divides a region if $\Delta=0$, takes off a corner if $\Delta=1$ and fills a region if $\Delta=2$. We
+compare this with the list in Section~\ref{sec:rule}.
+\begin{itemize}
+\item For a seed $\Delta=2-w$.
+\item For growth $\Delta=1+w_1-w$. By (c) the new label has one or two neighbors in the cluster, and accordingly $w=w_1$ or $w=w_1-1$.
+\item For a merge let $\Delta=1$, and let $(x,v,y)$ be the new triangle, with $g_i=(x,y)$. Different clusters have no common diagonal. So each joined
+cluster has $xv$ or $vy$ as a side of its hull, and there are two of them, with labels in $[x,v+1]$ and $[v,y+1]$. They share exactly $v$ and $v+1$.
+Also $y+1$ and $x$ are not neighbors, since
+otherwise $R$ would have only the corners $x,v,y,y+1$. Conversely, let the step join two clusters that share exactly the neighbors $v,v+1$. Their
+hulls meet in the corner $v$, so their labels lie in two such intervals. If $y+1$ and $x$ are not neighbors, then $w=w_1+w_2-1$ and $\Delta=1$.
+\end{itemize}
+Now add $1-\Delta$ over the steps of a cluster with $w$ gaps. The result is that $w-1$ is the number of its seeds with two gaps minus the number of
+its steps that fill a region. This is the test at the end of the list.
+
+\section{Any number of cuts}\label{sec:many}
+\lead{The regions over the locus}
+Let the first $i-1$ steps be open, with diagonals $g_1,\ldots,g_{i-1}$. By Lemma~\ref{lem:loci} $\Sigma_{i-1}$ is also the locus of these diagonals.
+It is birational to a bundle over $B=\prod_\alpha\Gr(s_\alpha,L_{T_\alpha})$ with fiber $\Gr(k-i+1,V/Y_0)$, where $Y_0=\bigoplus_\alpha N_\alpha$.
+Cut the $n$-gon along the $g_l$. The vectors
+$y_1,\ldots,y_{i-1}$ and the coefficients of these cuts are functions on $B$, because modulo $y_1,\ldots,y_{l-1}$ the vector $y_l$ spans the line
+$N_\alpha\cap L_{g_l}$ for the cluster $\alpha$ of $g_l$. So the $y_l$ span $Y_0$.
+
+\emph{At every corner $x$ of a region the two region vectors span the plane $\lin(Z_x,Z_{x+1})$ modulo $Y_0$.} This holds at the start. A cut
+replaces the pair $q_u,q_{u'}$ at one end by $q_u,q_g$ and $q_g,q_{u'}$ with $q_g=c_1q_u+c_2q_{u'}$. At the other end $q_g\equiv-(c_3q_v+c_4q_{v'})$
+modulo $y$. All coefficients are nonzero.
+
+Let $f=(x,y)$ be a diagonal of a region. The bracket of the four region vectors at its ends is $\br{Y Z_f}$ times a function on $B$. By
+Lemma~\ref{lem:loci} it does not vanish on $\Sigma_{i-1}$, because $f$ lies in no hull. On a fiber it is the equation of the divisor $\{Y:Y/Y_0\cap
+U\ne0\}$ for a four-dimensional $U\subset V/Y_0$, which is irreducible and
+reduced. These divisors together form the locus of $g_1,\ldots,g_{i-1},f$. We call it the \emph{divisor of $f$}. The new locus $\Sigma_i$ is an
+irreducible divisor of $\Sigma_{i-1}$. It dominates $B$, since $y_1,\ldots,y_{i-1}$ are still arbitrary on it.
+
+\begin{lemma} % Lemma 21, PDF page 17
+\label{lem:divisor}
+Let the first $i-1$ steps be open.
+\begin{enumerate}[label=(\roman*),itemsep=1pt]
+\item If clusters cross after step $i$, then $\Sigma_i$ is not the divisor of a diagonal of a region.
+\item If not, $\Sigma_i$ is the divisor of $g_i$. If the region $R$ of $g_i$ has at least five corners, it is the divisor of no other diagonal of a
+region. If $R$ has four corners, it is the divisor of the two diagonals of $R$ and of no other.
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+Let $\Sigma_i$ be the divisor of $f$, and let $T$ be the new cluster of $K_1,\ldots,K_i$ and $T^*$ the cluster of $f$ among $g_1,\ldots,g_{i-1},f$.
+By Lemma~\ref{lem:loci} $f$ lies in a cluster of $K_1,\ldots,K_i$. It lies in no earlier cluster, so $f\subset T$. Apart from the new cut, $T$
+consists of whole earlier clusters, and these have as many $g$'s as
+$K$'s. So the $g$'s of these clusters and $f$ form an exact set with the labels $T$, and $T\subset T^*$. In the same way $K_i\subset T^*$ and
+$T^*\subset T$. So $K_1,\ldots,K_i$ and $g_1,\ldots,g_{i-1},f$ have the same clusters. Clusters of noncrossing diagonals do not cross. This gives (i).
+
+In (ii) the first claim follows from Lemmas~\ref{lem:diagonal} and \ref{lem:loci}, for both diagonals of $R$ if $R$ has four corners. Let $\Sigma_i$
+also be the divisor of $f\ne g_i$. As we just saw, $f$ lies in the hull of $T$. This hull has room for only one new diagonal, so $f$ crosses $g_i$,
+and both lie in $R$. The four sides of the quadrilateral of
+their ends lie in the hull too. They do not cross $g_i$, and they do not cross an earlier diagonal, since that would also cross $g_i$ or $f$. So they
+are not new. Hence they are sides of $R$, and $R$ is this quadrilateral.
+\end{proof}
+
+\lead{Proof of Theorem~\ref{thm:many}}
+We show by induction that after $i$ open steps
+\begin{equation}\label{eq:many}
+ \Res_{\Sigma_i}\cdots\Res_{\Sigma_1}\Omega=(-1)^{i(i+1)/2}\,G_i\,\kappa_i ,
+\end{equation}
+and that the residue is $0$ if step $i$ is the first that is not open. For $i=0$ this is $\Omega=F_{n,k}\,\dd x$. Let it hold for $i-1$. The form
+$\kappa_{i-1}$ is regular and nonzero at generic points of $\Sigma_i$. The factors of $G_{i-1}$ with $\varphi_{y_l}$ and $c_l$ are functions on $B$.
+So by (F3) the only poles of $G_{i-1}$ along divisors that dominate $B$
+are simple poles along the divisors of diagonals of regions with at least five corners.
+
+\emph{A step that is not open.} If clusters cross, $\Sigma_i$ is not such a divisor by Lemma~\ref{lem:divisor}. If the step fills a region, this
+region has four corners, and $\Sigma_i$ is the divisor only of its two diagonals. In both cases there is no pole along $\Sigma_i$, and the residue is
+$0$.
+
+\emph{An open step.} By Lemma~\ref{lem:divisor} only $F_R$ has a pole along $\Sigma_i$, and only through the bracket $D$ of $g_i$. At a generic point
+of $\Sigma_i$ the four coefficients of $y_i$ are nonzero. By Lemma~\ref{lem:loci} the brackets of the diagonals of the new regions are nonzero there.
+So both sides of Proposition~\ref{prop:one} are regular, and
+$\lim D\,G_{i-1}=G_i$. If a part is a triangle, its factor is $F_3=1$. By Lemma~\ref{lem:frames} $\kappa_{i-1}=(-1)^i\dd D\wedge\kappa_i$. This gives
+\eqref{eq:many}.
+
+\emph{When is it nonzero?} The degree $k-i$ has to be spread over the regions, with at most $r_Q-4$ on each. By \eqref{eq:room} this is possible
+exactly if there were at most $n-k-4$ dividing steps. If it is not possible, $G_i=0$. If it is possible and $i<k$, some region has at least five
+corners. Continue the sequence $g_1,\ldots,g_i$, which has the same loci,
+by a diagonal that takes a corner off this region. This is an open step, and it lowers both sides of $k-i\le\sum_Q(r_Q-4)$ by one. After $k-i$ such
+steps all degrees are $0$, and
+\[
+ G_k=\prod_{l\le k}\frac1{c_{l1}c_{l2}c_{l3}c_{l4}}\,\det(\varphi_{y_1},\ldots,\varphi_{y_k})^4\ne0 .
+\]
+So the residue after step $i$ has itself a nonzero residue, and it is not $0$.\hfill$\square$
+
+\lead{All $k$ cuts}
+For $i=k$ every region has degree $0$, and \eqref{eq:many} is the first claim of Corollary~\ref{cor:all}. By \eqref{eq:room} the condition on the
+dividing steps holds by itself.
+
+\emph{One positroid cell.} Let every step be open. The matroid of the span $C$ of generic vectors $c_l\in\R^{g_l}$, supported on the labels of $g_l$,
+depends only on the label sets of the clusters, as in Lemma~\ref{lem:loci}. Any $s$ of the $g_l$ use at least $s+3$ labels. So by the theorem of
+K\"onig and Hall $C$ contains no nonzero vector that is supported on three
+labels. Let $\Pi\subset\NN(k,n)$ be the set of all matrices with this matroid. If we glue with generic positive coefficients $c_{lm}$, first in the
+two parts at $g_1$ and then along $g_1$, Lemma~\ref{lem:glue} gives points of $\Pi$. So $\Pi$ is a positroid cell. For every $C\in\Pi$ the spaces
+$C\cap\R^{g_l}$ are lines, since their dimensions depend only on the matroid. They span $C$ at the glued points. The Zariski closure of $\Pi$ is
+irreducible, so they span a generic $C\in\Pi$.
+Then Lemma~\ref{lem:split} applies to $C$ and $g_1$, and the two parts are again spanned in this way by the diagonals in the two polygons. By
+induction $C$ is glued from positive coefficients in exactly one way. Hence $\Pi$ has dimension $3k$, and the ratios of the four coefficients of each
+cut are positive coordinates on a dense part of it. They also give coordinates for the generic complex points of its closure. So
+$\omega_{g_1}\wedge\cdots\wedge\omega_{g_k}$ is a log form that represents $\Pi$, like the
+canonical form of $\Pi$, and the two agree up to sign by Section~\ref{sec:trace}. This is the cell of a Wilson loop diagram \cite{AM,Mar,AFY1}.
+
+\emph{The order.} The $D_K$ are nonnegative on $\A$. So by \eqref{eq:jumps} the residue also represents the set $\A\cap\Sigma_k$ with multiplicities
+$0$ and $1$, in the orientation $o$ for which $\dd D_{K_1}\wedge\cdots\wedge\dd D_{K_k}\wedge o$ is that of $\A$. At a generic point $Y=CZ$ of this
+set every $C\cap\R^{g_l}$ is nonzero by Lemma~\ref{lem:meet}, and so $C$ is spanned by generic
+vectors $c_l\in\R^{g_l}$ and lies in $\Pi$. In positive coordinates $t$ of $\Pi$ the residue is $\eta\bigwedge\dl t_i$ with $\eta=\pm1$. Take its
+residues along $t_1=0$, then $t_2=0$ and so on. By \eqref{eq:jumps} the last one is the multiplicity at points with $t_1\ll t_2\ll\cdots\ll1$, up to
+the sign that compares $o$ with the orientation by $t$. It is $\pm1$, so
+this multiplicity is $1$, and $\eta$ is this sign. A permutation of the cuts changes $o$, and hence $\eta$, by its sign. This proves
+Corollary~\ref{cor:all}.\hfill$\square$
+
+\lead{Orders and permutations}
+Let $n=k+4$ and let all $k$ steps be open. By \eqref{eq:room} none of them divides a region, so there is only one region at a time. So the chains
+$\Sigma_1\supset\cdots\supset\Sigma_k$ with a nonzero residue are the $n!/4!$ ways to take $k$ of the $n$ corners off the polygon, one after another.
+Now let the $k$ cuts be pairwise noncrossing. They dissect the $n$-gon into one quadrilateral and $k$ triangles, and the dual tree has its
+root at the quadrilateral. An order of the cuts survives if and only if every cut comes after all cuts behind it, seen from the root. Under this
+condition the region that a cut divides always reaches the root, so it has at least five corners. Otherwise some cut $f$ is the latest of all cuts
+behind a cut $e$ and also later than $e$. Then the two pieces next to $f$ are triangles, all their other
+cuts are present, and step $f$ fills a region. So the number of surviving orders is $k!/\prod_gh_g$, where $h_g$ counts $g$ and the cuts behind it
+\cite[\S5.1.4, Exercise~20]{Knu}.
+
+\lead{Factorization}
+In physics Theorem~\ref{thm:many} is the factorization of tree amplitudes. At the pole of a diagonal an amplitude splits into two smaller ones, one
+for each side, with particle numbers that add up to $n+2$ and degrees that add up to $k-1$ \cite[\S6]{AHT}. An amplitude of four particles has degree
+$0$ and no pole. Two cuts that cross belong to overlapping channels,
+in which an amplitude has no common pole \cite[\S5.1]{DFG}. After $k$ open steps there are $k+1$ amplitudes of degree $0$, joined by $k$ propagators.
+These are the diagrams of \cite{CSW}, whose sum is the amplitude \cite{EFK}. The proof here does not assume factorization. For one cut the form can
+also be read off from the BCFW recursion, where only one term has the pole if the labels are
+rotated suitably.
+
+\section{The faces}\label{sec:faces}
+\lead{Diagonals}
+Suppose that no clusters of $K_1,\ldots,K_j$ cross, and triangulate the hulls. As in the proof of Lemma~\ref{lem:diagonal} this gives $j$ noncrossing
+diagonals whose clusters have the same label sets. So $\Sigma_j$ is also their locus. They cut the $n$-gon into $j+1$ pieces. If a piece is a
+triangle and $m$ of its sides are diagonals, these use $m+3$ labels. So they lie in one cluster, and the triangle lies in its hull. Hence the regions
+are the pieces with at least four corners. The pieces have $n+2j$ corners in total, so
+\[
+ \sum_Q(r_Q-4)=n-j-3-(\text{number of regions}).
+\]
+Call degrees $0\le d_Q\le r_Q-4$ with $\sum_Qd_Q=k-j$ \emph{admissible}. They exist if and only if there are at most $n-k-3$ regions.
+
+We order the diagonals such that every step cuts a piece with at least five corners. Since $j\le n-4$, some piece has at least four corners. Remove a
+diagonal on its boundary. The new piece has at least $4+3-2=5$ corners. Go on with this piece until no diagonal is left. The reverse order is
+$g_1,\ldots,g_j$.
+
+\lead{Generic points split}
+Let $Y=CZ$ be a generic point of $\Sigma_j$, with $C\in\NN(k,n)$. Then $Y\cap L_{g_l}=\R y_l$ with generic $y_l\in L_{g_l}$. By Lemma~\ref{lem:meet}
+$C\cap\R^{g_l}$ is a line $\R c_l$ with $c_lZ=y_l$.
+
+\emph{$C$ can be split along the diagonals one after another, in any order.} The degrees play no role here. Let this be done for some of them, and let
+$C_R$ be the matrix of the piece $R$ that contains the next diagonal $g_i$. First, $C_R$ has a nonzero vector supported on the four sides of $R$ at
+the ends of $g_i$. It is enough to see this for one splitting and a diagonal $f\ne g$ of the inner polygon, with the notation of
+Lemma~\ref{lem:split}. Let $x\in C$ be a nonzero vector supported on the four sides at $f$. If $f$ ends at the corner $b$, subtract a multiple of $c$
+so that $x_{b+1}=0$. Then $x=w_gP+\sum_{i=a+1}^bw_ie_i$ with $w\in C'$, and $w$ is supported on the four sides of the inner polygon at $f$. It is not
+$0$, because all entries of $c$ are nonzero and $x$ was not a multiple of $c$. For the outer polygon rotate the labels.
+
+Second, let $Y_0$ be the span of the $y_l$ used so far. As in Section~\ref{sec:many}, the vectors of the four sides of $R$ at $g_i$ form a basis of
+$L_{g_i}$ modulo $Y_0$. The basis does not depend on $y_i$. So for generic $y_i$ all four coordinates of $y_i$ are nonzero. A vector of $C_R$
+supported on these sides is mapped into $Y\cap(L_{g_i}+Y_0)=\R y_i+Y_0$. So these vectors form a line, their four entries are nonzero, and
+Lemma~\ref{lem:split} applies to $C_R$.
+
+\emph{Degrees.} Split $C$ along $g_1,\ldots,g_j$, and let $d_R$ be the rank of $C_R$ for every piece $R$ on the way. For a triangle $d_R=0$ by
+Lemma~\ref{lem:split}. Let $f$ be a diagonal of a region $Q$. It lies in no hull, so by Lemma~\ref{lem:loci} its bracket is not $0$ at $Y$. Hence
+$Y\cap L_f=0$, and the vectors of the four sides of $Q$ at $f$ are independent modulo $Y$. So $C_Q$ has no nonzero vector supported on these sides,
+and $d_Q\le r_Q-4$. If a step cuts $R$ into $R'$ and $R''$, then $d_R=d_{R'}+d_{R''}+1$ and $r_R=r_{R'}+r_{R''}-2\ge5$. Going backwards we get
+$d_R\le r_R-4$ for every piece on the way with at least four corners.
+
+\emph{Positivity.} Let $W_R$ be spanned by the images of $c$ for all cuts made before $R$ appears and of the rows of all other pieces at this stage.
+Then $V/W_R$ has dimension $d_R+4$. By Lemma~\ref{lem:positive}, used step by step, the vectors of $R$ are positive in $V/W_R$. So $Y/W_R$, the image
+of $C_R$, is a point of the amplituhedron of $R$ of degree $d_R$.
+
+\lead{Products}
+\emph{Every generic point of $\A\cap\Sigma_j$ lies in a product.} Let $Y=CZ$ be split as above. For one region $Q$ after the other replace $C_Q$ by a
+matrix in the closure of a cell of $\mathcal T(r_Q,d_Q)$ with the same image in $V/W_Q$. As in Lemma~\ref{lem:tiles} the new $C$ is nonnegative and
+still gives $Y$, so everything above holds for it. If a new matrix lies on the boundary of its cell, then $Y$ lies in the image of a set of dimension
+less than $3j+4(k-j)=\dim\Sigma_j$, and generic points avoid it. The degrees are admissible, so with more than $n-k-3$ regions
+$\A$ contains no generic point of $\Sigma_j$, and $\A_j=\emptyset$.
+
+\emph{Every product lies in the face.} Take admissible degrees, matrices $C_Q$ in cells of $\mathcal T(r_Q,d_Q)$ and positive coefficients for each
+diagonal, and glue, beginning with $g_j$. The images of BCFW cells are open, so the $C_Q$ have no nonzero vector supported on three consecutive
+sides. By Lemma~\ref{lem:three} the same is true for every piece $R$ on the way. Its matrix has full rank, and its vectors supported on the four sides
+at the diagonal that cuts it form a line. The bounds for the degrees hold as before, and so does positivity. The matrix $C$ of the $n$-gon is
+nonnegative of rank $k$, so $Y=CZ\in\A$. By Section~\ref{sec:many} the image of $c$ for $g_l$ lies in $L_{g_l}$ modulo the earlier ones. So
+$Y\in\Sigma_j$.
+
+\emph{A point lies in only one product.} Let two choices give the same $Y$. As at the end of Section~\ref{sec:facet} $Y\cap L_{g_1}$ is a line. So
+both have the same $c$ for $g_1$, up to a positive factor, the same parity of $d'$ and the same vectors in the two parts. A triangle has degree $0$ in
+both. For a larger part the count of sign changes in Lemma~\ref{lem:tiles} only uses that these vectors are positive. So the degrees of the two parts
+agree, and both choices give the same points of the two smaller amplituhedra. Now use induction on $j$. For $j=0$ the claim holds because tiles are
+disjoint and injectively parametrized.
+
+So the products are disjoint subsets of $\A\cap\Sigma_j$ of dimension $4k-j$, and they contain all its generic points. Hence $\A_j$ is the closure of
+their union, and it is not empty if admissible degrees exist. This proves (ii), and (i) if no clusters cross.
+
+\lead{Clusters that cross}
+Let a cut $K$ of a cluster $\alpha$ cross a cut $H$ of another cluster $\beta$. Suppose that $K$ has an end with both labels in $T_\beta$ and $H$ has
+an end with both labels in $T_\alpha$. These ends are different corners, so $T_\alpha$ and $T_\beta$ share three labels, against (a). So we can
+exchange the roles, if necessary, and assume that both ends of $H$ have a label outside $T_\alpha$. Since $K$ separates the ends of $H$, its labels
+outside $T_\alpha$ lie in two different gaps $G_1$ and $G_2$ of $T_\alpha$, one for each end.
+
+Suppose that $Y=CZ$ with $C\in\NN(k,n)$ is a generic point of $\Sigma_j$. By Lemma~\ref{lem:meet} the space $M=C\cap\R^{T_\alpha}$ has vectors that
+are mapped to the $y_l$ of $\alpha$. So it is mapped onto $N_\alpha=Y\cap L_{T_\alpha}$, a generic subspace of dimension $s_\alpha$, and all maximal
+minors of $M$ are nonzero. Let $B$ be the restriction of $C$ to the labels outside $T_\alpha$. Then $p_{I\cup J}(C)=\pm p_I(M)\,p_J(B)$ for
+$I\subset T_\alpha$ with $s_\alpha$ elements, where the sign sorts $I\cup J$. Let $G$ be the set of labels between two consecutive elements $t<t'$ of
+$T_\alpha$, and let $I$ contain $t$ but not $t'$. If $t'$ replaces $t$ in $I$, this sign changes by $(-1)^{|J\cap G|}$. But both minors of $C$ are
+nonnegative, and they are not $0$ if $J$ is a basis of $B$. So the parity of $|J\cap G|$ is the same for all bases $J$. This is also true for the gap
+that contains the ends of the label order, because $|J|$ is fixed. As in Lemma~\ref{lem:split} it follows that $|J\cap G|$ is constant and that $B$ is
+the direct sum of its restrictions to the gaps.
+
+Let $p_1$ and $p_2$ be the parts of $y_H$ that come from the labels of $H$ in $G_1$ and in $G_2$. As $B$ is a direct sum, both lie in
+$Y+L_{T_\alpha}$. The other $y_l$ outside $\alpha$ and $k-j$ further generic vectors of $Y$ lie there too. Together these are $k+1-s_\alpha=\dim
+V/L_{T_\alpha}$ generic vectors. They are independent modulo $L_{T_\alpha}$ by Rado's theorem, because $H$ has labels in $G_1$ and in $G_2$, and
+because $|T_J\setminus T_\alpha|\ge|J|+1$ and $|(T_J\cup H)\setminus T_\alpha|\ge|J|+2$ for every nonempty set $J$ of the other cuts, by (a). So
+$Y+L_{T_\alpha}=V$. But its dimension is $k+(s_\alpha+3)-s_\alpha<k+4$. So $\A$ contains no generic point of $\Sigma_j$, and (i) is
+proved.
+
+\lead{Nested faces}
+Suppose that no clusters cross after steps $j-1$ and $j$. Take diagonals $g_1,\ldots,g_{j-1}$ as above for the first $j-1$ cuts. By
+Lemma~\ref{lem:independent} they are independent together with $K_j$, and adding $K_j$ gives the same label sets as step $j$. So
+Lemma~\ref{lem:diagonal}, applied to $g_1,\ldots,g_{j-1},K_j$, gives a diagonal $g_j$ of a region $R$. We can keep $g_1,\ldots,g_{j-1}$,
+since they do not cross.
+
+\emph{If step $j$ is open, then $\A_j\subset\A_{j-1}$.} Here $R$ has at least five corners, so $g_1,\ldots,g_j$ is an order as above. Let $Y$ be a
+point of a product for $\A_j$. The matrix $C_R$, glued along $g_j$, gives a point of the amplituhedron of $R$ in $V/W_R$. It is a limit of points in
+open tiles of degree $d_R$. Use these in place of $C_R$. This does not change $W_R$, so we get points of products for $\A_{j-1}$ that converge to $Y$.
+
+\emph{If step $j$ fills a region, then $\A_j\cap\A_{j-1}$ has lower dimension than $\Sigma_j$.} Suppose that a generic point $Y$ of $\Sigma_j$ lies in
+$\A_{j-1}$. Then it is the limit of points $C_mZ$ in one product for $\A_{j-1}$, and we may assume that $C_m\to C\in\NN(k,n)$, so $CZ=Y$. We saw that
+$C$ splits along $g_1,\ldots,g_{j-1}$ and that $C_R$ then has a nonzero vector. But $R$ has only four corners, so the matrix of $R$ for $C_m$ has rank
+$0$. This is impossible if the parts of $C_m$ converge to those of $C$. For $g_1$ this holds, for a subsequence: the lines $C_m\cap\R^{g_1}$ converge
+to $C\cap\R^{g_1}$, whose vectors have four nonzero entries. So the parity of $d'$ is the same for $C_m$ and $C$. By their definition the limits
+of the two parts of $C_m$ lie in the parts of $C$, and for both pairs the ranks add up to $k-1$. So they are equal. Continue in the parts.
+
+\lead{Proof of Theorem~\ref{thm:faces}(iii)}
+Let the residue be nonzero. By Theorem~\ref{thm:many} all steps are open and at most $n-k-4$ of them divide a region. So after every step no clusters
+cross, and the number of regions, one more than the number of dividing steps, is at most $n-k-3$. Hence no $\A_i$ is empty, and the faces are nested.
+Conversely, let them be nested with $\A_j\ne\emptyset$. Then no $\A_i$ is empty, so clusters never cross, and no step fills a region. So all steps are
+open. At the end there are at most $n-k-3$ regions, so at most $n-k-4$ steps divide a region, and the residue is nonzero.\hfill$\square$
+
+\section{The rule as a linkage}\label{sec:linkage}
+There is a mechanical reason for the rule. Take the labels as rigid bars, hinged to a convex polygon, and every cut as one more bar. Near a face the
+directions into $\A$ are the motions of this linkage in which no diagonal of a hull shrinks. All steps are open exactly if every new bar takes one
+freedom from these motions. This gives a second proof of Theorem~\ref{thm:many}(i).
+
+\lead{Bars}
+Let $P_1,\ldots,P_n\in\R^2$ be the corners of a strictly convex $n$-gon, with $P_a$ between the sides $a$ and $a+1$. A \emph{motion} gives every corner a
+velocity $v_a\in\R^2$ such that all sides keep their length to first order. The \emph{growth} of the segment from $P_a$ to $P_b$ is
+$(P_a-P_b)\cdot(v_a-v_b)$, half the rate of change of its squared length. A hull stays \emph{rigid} if the growth between any two of its corners is $0$. A
+diagonal \emph{lies in} a hull if both its ends are corners of it. This includes the sides at the gaps.
+
+For arbitrary velocities the sides of a strictly convex polygon can have any growths. A linear relation between these growths would give one between the two
+nonparallel sides at each corner.
+
+\lead{Four corners}
+Let $p_1,\ldots,p_4$ be the corners of a strictly convex quadrilateral in cyclic order. There are numbers $a_i\ne0$ with alternating signs,
+$\sum_ia_i=0$ and $\sum_ia_ip_i=0$. This gives
+\begin{equation}\label{eq:four}
+ \sum_{i<l}a_ia_l\,(p_i-p_l)\cdot(v_i-v_l)=0
+\end{equation}
+for all velocities $v_i$. The two diagonals have positive coefficients and the four sides negative ones. So if the sides keep their length, the
+diagonals cannot both grow. If the diagonals keep their length and no side shrinks, then no side grows. The first statement is about a region with four
+corners, the second about two cuts that cross (Figure~\ref{fig:linkage}).
+
+\begin{figure}[ht]\centering
+\linkage{8}{\fill[ink!17] (c1)--(c2)--(c3)--cycle;\bars13\bars36}{\growing16{wave}+\growing26{wave}+}{4/1.29/0.09,5/1.19/-0.76,6/0.51/-1.29,7/-0.14/-0.72,8/-0.82/-0.11}{0,0,0,-13,0,0,0,0}\under{wave}{1234 and 3467, $n=8$}{the hinge 34 opens}\hfill
+\linkage{7}{\fill[ink!17] (c1)--(c2)--(c3)--cycle;\bars13\bars36}{\growing[.28]16{wave}+\growing37{rust}-}{4/1.19/-0.47,5/0.60/-1.23,6/-0.36/-1.23,7/-0.52/-0.27}{0,0,0,-11,-11,0,0}\under{rust}{the same, $n=7$}{four rigid sides}\hfill
+\linkage{7}{\bars14\bars25}{\growing24{wave}+\growing15{rust}-}{3/0.68/0.10,4/0.68/-0.84,5/-0.35/-1.05,6/-1.29/-0.94,7/-1.29/0.10}{0,0,0,0,0,0,13}\under{rust}{1245 and 2356}{two crossing bars}
+\vspace{-3pt}\caption{Two cuts as bars (gray) and a motion (arrows). The dashed diagonals grow ($+$) or shrink ($-$).}\label{fig:linkage}
+\end{figure}
+\begin{proposition}[Near a face] % Proposition 22, PDF page 22
+\label{prop:near}
+Let $Y_0$ be a generic point of a nonempty face $\A_j$. For every cluster there is a strictly convex $n$-gon such that the following holds.
+\begin{enumerate}[label=(\roman*),itemsep=1pt]
+\item A tangent vector of $X$ at $Y_0$ gives a motion of each $n$-gon, up to motions in which the hull of its cluster stays rigid. The motions of the
+different $n$-gons can be chosen independently. All hulls stay rigid exactly for the tangent vectors of $\Sigma_j$.
+\item If a diagonal $K$ lies in a hull, the derivative of $D_K$ is a positive multiple of the growth of $K$. The growths of independent cuts that lie in
+the hulls are linearly independent.
+\item Near $Y_0$ the set $\A$ is given by $D_K\ge0$ for all diagonals $K$ in the hulls. So the directions into $\A$ are the motions in which no diagonal
+in a hull shrinks.
+\end{enumerate}
+\end{proposition}
+\begin{proof}
+\emph{The polygon.} Let $T$ be the label set of a cluster with $s$ cuts. Then $N=Y_0\cap L_T$ has dimension $s$. Rotate the labels such that $n\notin T$,
+and choose coordinates of $V/Y_0\cong\R^4$ in which the brackets are positive multiples of determinants of the images $z_i$ of the $Z_i$. Since $\dim
+L_T=s+3$, the $z_i$ with $i\in T$ span a hyperplane. So we may take $z_i=(w_i,0)$ with $w_i\in\R^3$.
+
+Let $Y_0=CZ$ with $C\in\NN(k,n)$. As for the clusters that cross in Section~\ref{sec:faces}, the space $M=C\cap\R^T$ is mapped onto $N$, its maximal
+minors are nonzero, and $p_{I\cup J}(C)=\pm p_I(M)\,p_J(B)$. This holds for every cluster. So $M$ is the space of linear relations between the $w_i$.
+Fix $J$ with $p_J(B)\ne0$. The minors of $C$ are nonnegative. So up to a common sign $p_I(M)$ has the sign $(-1)^m$, where $m$ is the number of pairs
+$l<i$ with $l\in J$ and $i\in I$. The $3\times3$ minors of the $w_i$ are the complementary minors of $M$ with the usual signs. So if $e_i$ is the
+number of elements of $J\cup T$ before $i$, all ordered $3\times3$ minors of the vectors $\hat w_i=(-1)^{e_i}w_i$ are nonzero and have the same sign.
+Hence these are the edges of a convex cone, in cyclic order. Choose the coordinates such that $\sum_i\hat w_i=(0,0,1)$. Then the inequalities $\hat
+w_i\cdot(P,1)\ge0$ define a strictly convex polygon in $\R^2$ with $s+3$ corners. For a corner $a$ of the hull $e_{a+1}=e_a+1$, since $n\notin T$. So
+$w_a\times w_{a+1}=-\hat w_a\times\hat w_{a+1}=\mu_a(P_a,1)$, where $P_a$ is a corner of this polygon and all $\mu_a$ have the same sign. These $P_a$
+are the corners of the hull. Put the other corners close to the sides at the gaps.
+
+\emph{The motion.} A tangent vector is a linear map $Y_0\to V/Y_0$. Let $\psi\colon V\to V/Y_0$ extend it. Then to first order the brackets change as if
+$Y_0$ were fixed and $z_i$ had the velocity $-\psi(Z_i)$. Let $\varphi_i$ be the last coordinate of this velocity. For a corner $a$ of the hull let $u_a$ be
+the vector with last coordinate $0$ and $w_i\cdot u_a=\varphi_i$ for $i=a,a+1$. It exists because $\mu_a\ne0$. Put $v_a=(-u_{a,2},u_{a,1})$. For $K=(a,b)$ in
+the hull the derivative of $D_K$ is, up to a positive factor, the determinant with the columns $(w_i,\varphi_i)$, $i\in K$. Subtract $u_b$ times the first
+three rows from the last one. This gives
+\[
+ \big((w_a\times w_{a+1})\times(w_b\times w_{b+1})\big)\cdot(u_a-u_b)=\mu_a\mu_b\,(P_a-P_b)\cdot(v_a-v_b).
+\]
+If $b=a+1$, two of the columns are equal, so the side between $P_a$ and $P_b$ keeps its length. Another choice of $\psi$ adds $w_i\cdot x$ to all
+$\varphi_i$, for some $x\in\R^3$, and a rigid motion to the $v_a$.
+
+\emph{All motions occur.} The $Z_i$ with $i\in T$ are independent, so all $\varphi_i$ are possible. The $v_a$ determine them, because every label of $T$
+belongs to a corner of the hull. If $T$ has $q$ gaps, the hull has $|T|-q$ corners, and $|T|-2q$ of its sides are sides of the $n$-gon. The velocities that
+keep the lengths of these sides form a space of dimension $2(|T|-q)-(|T|-2q)=|T|$, so all of them occur. They extend to the other corners by the remark on
+sides, applied to the polygons beyond the gaps. Up to rigid motions the $\varphi_i$ describe the linear function $y\mapsto-\varphi(\psi(y))$ on $N$, where
+$\varphi$ is the last coordinate. The spaces $N$ of the clusters form a direct sum in $Y_0$. So the motions of the $n$-gons can be chosen independently, and all
+hulls stay rigid on a space of codimension $\sum_\alpha s_\alpha=j$. It contains the tangent space of $\Sigma_j$, where all $\varphi(\psi(N))=0$, so the two are
+equal. This proves (i).
+
+\emph{Independent cuts.} If $N\cap L_K=\R y_K$, the $w_i$ with $i\in K$ have only one linear relation, and the derivative of $D_K$ is a nonzero multiple of
+$\varphi(\psi(y_K))$. The proof of Lemma~\ref{lem:independent}, with $L_T$ in place of $V$, shows that for independent cuts $K\subset T$ and generic $N$ all
+$N\cap L_K$ are lines and the $y_K$ are linearly independent. This proves (ii).
+
+\emph{Near $Y_0$.} By Lemmas~\ref{lem:meet} and~\ref{lem:loci} the other $D_K$ are positive at $Y_0$. There is a motion in which every diagonal in a hull
+grows. For a hull with corners $p_1,\ldots,p_m$, $m\ge3$, numbered from a gap on, keep the lengths of $p_1p_2,\ldots,p_{m-1}p_m$ and open the angles between
+them. Then all distances $p_ap_b$ with $b\ge a+2$ grow. Add this up over the gaps. A hull that is a single diagonal just grows. In this direction all $D_K$
+with $K$ in a hull increase at every point near $Y_0$. Take a neighborhood made of segments in this direction, so narrow that all these $D_K$ are positive
+at the upper ends. The set $E$ where they are positive meets each segment in an interval up to this end. So $E$ is connected, and its closure is
+the set where they are nonnegative. No bracket vanishes on $E$, so $E$ contains no boundary point of $\A$ (Section~\ref{sec:trace}). But $\A$ is the closure
+of open tiles, on which no $D_K$ is negative or identically $0$. So $E$ contains points of $\A$. Hence $E\subset\A$, and near $Y_0$ its closure is $\A$.
+\end{proof}
+
+\begin{proposition}[One bar, one freedom] % Proposition 23, PDF page 23
+\label{prop:bars}
+Let $\A_j\ne\emptyset$, and let a motion now consist of one motion for each $n$-gon of Proposition~\ref{prop:near}. For $i\le j$ let $\mathcal C_i$ be the cone of all motions in
+which the hulls after step $i$ stay rigid and no diagonal in a hull after step $j$ shrinks, modulo the motions that keep all hulls after step $j$ rigid. Then
+$\dim\mathcal C_0=j$ and $\mathcal C_j=0$. Every step is open if and only if every new bar lowers the dimension by one, so that $\dim\mathcal C_i=j-i$ for all $i$.
+\end{proposition}
+
+\noindent For the cuts $1234$, $3467$, $1267$ of Figure~\ref{fig:regions} the dimensions are $3,2,1,0$ if $n=8$ and $3,2,0,0$ if $n=7$.
+\begin{proof}
+By the count above the motions of a hull with $s$ cuts have dimension $s$ up to rigid motions, and by Proposition~\ref{prop:near}(ii) the growths of its cuts
+are independent. So the hulls after step $i$ stay rigid if and only if $K_1,\ldots,K_i$ keep their length, and $\mathcal C_i$ lies in a space of dimension
+$j-i$. A diagonal in no hull after step $i$ is independent of $K_1,\ldots,K_i$, so its growth is not identically $0$ on this space. Hence
+$\dim\mathcal C_i=j-i$ if and only if there is a motion $\mathbf m_i$ \emph{in which the hulls after step $i$ stay rigid and every other diagonal in a hull after
+step $j$ grows.} It exists for $i=0$, and $\mathbf m_j=0$.
+
+\emph{All steps open.} Let $\mathbf m_{i+1}$ be given. By Lemma~\ref{lem:diagonal} step $i+1$ adds a diagonal $g$ in a region $R$ with at least five corners. In
+the $n$-gon of its cluster give $g$ growth $1$ and all sides of $R$ growth $0$, separately in the two parts of $R$, and let everything beyond a side of $R$
+move rigidly with it. This keeps the hulls after step $i$ rigid. If $g$ divides $R$, the new hull is $g$ alone. If $g=(x,z)$ takes off the corner $y$, the new
+hull consists of the triangle $xyz$ and the earlier hulls at $xy$ and $yz$. The angle at $y$ opens and stays below $180^\circ$, so all distances between
+corners on the two sides of $y$ grow. In both cases all diagonals grow that lie in a hull after step $i+1$ but in none after step $i$. Add a large multiple of
+$\mathbf m_{i+1}$ to get $\mathbf m_i$.
+
+\emph{Some step not open.} Let step $i+1$ be the first one that is not open, and suppose that all $\mathbf m_i$ exist. If the step fills a region $R$ with four
+corners, in $\mathbf m_i$ the sides of $R$ keep their length and both diagonals grow, against \eqref{eq:four}. Otherwise two clusters $\beta$ and $\gamma$ cross
+after step $i+1$. Say $(a,c)$ of $\beta$ crosses $H=(b,d)$ of $\gamma$. After step $j$ no clusters cross, by Theorem~\ref{thm:faces}(i). So $i+1<j$, and
+both cuts lie in the same hull then. In $\mathbf m_{i+1}$ they keep their length, and no side of the quadrilateral $abcd$ shrinks. By \eqref{eq:four} no side grows. So each side is a side of the
+$n$-gon or lies in a hull after step $i+1$. If the hull of $\gamma$ had $a$ or $c$ as a corner and the hull of $\beta$ had $b$ or $d$, the two clusters would
+share three labels, against (a) in Section~\ref{sec:clusters}. By symmetry let neither $a$ nor $c$ be a corner of the hull of $\gamma$. Take a motion in which
+$H$ grows and the other cuts among $K_1,\ldots,K_{i+1}$ keep their length. All hulls after step $i+1$ except that of $\gamma$ stay rigid. Every side of $abcd$
+ends in $a$ or $c$, so all sides and $(a,c)$ keep their length. By \eqref{eq:four} so does $H$, a contradiction.
+\end{proof}
+
+\lead{Back to the residue}
+At generic points of $\Sigma_j$ outside $\A_j$ the multiplicity \eqref{eq:jumps} is $0$, because $\A$ is closed. Let $Y^0=Y_0$ be a generic point of $\A_j$ and
+$s_i=D_{K_i}$. By Proposition~\ref{prop:near}(ii) $\Sigma_l$ is given near $Y_0$ by $D_{K_1}=\cdots=D_{K_l}=0$. Let $K$ be a diagonal in a hull after step $j$,
+and let $l$ be the first step after which it lies in a hull. Then $D_K=\sum_{i\le l}h_iD_{K_i}$ near $Y_0$, and $c_K=h_l(Y_0)$ is not $0$, because
+$K_1,\ldots,K_{l-1},K$ are independent. So at the points of \eqref{eq:jumps} $D_K$ has the sign of $c_K\varepsilon_l$. For $K=K_l$ we have $c_K=1$. By
+Proposition~\ref{prop:near}(iii) only the point with $\varepsilon=(1,\ldots,1)$ can lie in $\A$, and it does if and only if all $c_K$ are positive.
+
+This holds exactly if every step is open. For if all $c_K$ are positive, we get $\mathbf m_i$ when $K_1,\ldots,K_i$ keep their length and $K_{i+1},\ldots,K_j$
+grow, each much faster than the one before. Conversely $K_l$ and $K$ both grow in $\mathbf m_{l-1}$, so $c_K>0$. So the residue represents $\A_j$ with
+multiplicity $1$ if every step is open, and otherwise it is $0$, as in Theorem~\ref{thm:many}(i). That the first is not $0$ still needs
+Theorem~\ref{thm:many}(iii). This proof computes no form of a tile, and it uses
+Section~\ref{sec:faces} only for clusters that cross.
+
+\lead{Related pictures}
+Cuts are independent exactly if the sides and the cuts satisfy Laman's condition for bars in the plane \cite{Laman}, and the clusters are the parts that
+become rigid. Motions in which no distance shrinks are called expansive, and both consequences of \eqref{eq:four} are contained in \cite[Lemma~3.2]{RSS}. In
+\cite{Gal} a bracket is, up to a positive factor, the difference of the squared lengths of a diagonal of a polygon and of its folded copy (formulas (1.20) and
+(8.10) there).
+
+\section{Why the residues determine the form}\label{sec:unique}
+Theorem~\ref{thm:unique} holds for all four-dimensional subspaces, not only for those spanned by rows of $Z$. Let us work in
+$V_\C=\C^{k+4}$ and write $H_L=\{Y:Y\cap L\ne0\}$ for a subspace $L$ of dimension four. Call $L_1,\ldots,L_j$ \emph{independent} if
+$\dim\sum_{i\in J}L_i\ge|J|+3$ for every nonempty $J$. The main component $\Sigma(L_1,\ldots,L_j)$ is defined as in
+Section~\ref{sec:rule}. For cuts this is the earlier notion, since the span has dimension $\min(|T_J|,k+4)$ and $|J|+3<k+4$.
+
+\begin{proposition} % Proposition 24, PDF page 24
+\label{prop:unique}
+Let $\mathcal L$ be a finite set of four-dimensional subspaces of $\C^{k+4}$. Let $\omega\ne0$ be a logarithmic top form on
+$\Gr(k,\C^{k+4})$ with poles only on the $H_L$, $L\in\mathcal L$. Then some independent $L_1,\ldots,L_k\in\mathcal L$, in some order, have
+a nonzero residue $\Res_{\Sigma(L_1,\ldots,L_k)}\cdots\Res_{H_{L_1}}\omega$.
+\end{proposition}
+\begin{proof}
+A Grassmannian has no nonzero regular top form, so $\omega$ has a pole along some $H_{L_1}$. Its residue $\eta$ there is not $0$. For
+$k=1$ this is the claim. Let $k\ge2$ and use induction. Put
+\[
+ \widetilde H=\{(y,Y):y\in\mathbb P(L_1),\ y\subset Y\}.
+\]
+This is a bundle over $\mathbb P(L_1)\cong\mathbb P^3$ with fiber $\Gr(k-1,V_\C/y)$. The map $\widetilde H\to H_{L_1}$ is an isomorphism over the
+planes that meet $L_1$ in a line, and the rest of $\widetilde H$ has codimension two. So $\eta$ is a logarithmic top form on
+$\widetilde H$, with poles only over $H_{L_1}\cap H_L$ for $L\in\mathcal L\setminus\{L_1\}$.
+
+Divide $\eta$ by a rational volume form of $\mathbb P(L_1)$ and restrict it to the fiber over a generic $y$. The result $\eta_y$ is not $0$, and it
+is logarithmic by generic smoothness on a resolution of the polar divisor. Since $y\notin L$, the plane $Y\ni y$ meets $L$ if and only if
+$Y/y$ meets the four-dimensional space $L_y=(L+y)/y$. So $\eta_y$ has poles only on the $H_{L_y}$. By induction there are $L_2,\ldots,L_k$
+for which $(L_2)_y,\ldots,(L_k)_y$ are independent and have a nonzero residue. There are finitely many choices, so one works
+for generic $y$. Independence in $V_\C/y$ says that $\dim(\sum_{i\in J}L_i+y)\ge|J|+4$ for nonempty $J\subset\{2,\ldots,k\}$. This gives the
+condition for $J$ and $J\cup\{1\}$, so $L_1,\ldots,L_k$ are independent.
+
+Where $Y\cap L_1$ is a line $y$ outside the other $L_i$, the locus $\Sigma(L_1,\ldots,L_i)$ is fibered over $\mathbb P(L_1)$ by the loci
+$\Sigma((L_2)_y,\ldots,(L_i)_y)$. The residue of $\omega$ restricts there to $\pm$ that of $\eta_y$. So it is not $0$.
+\end{proof}
+
+\noindent This proves Theorem~\ref{thm:unique}. By Section~\ref{sec:trace} the form $\Omega$ satisfies its hypotheses, and the difference of two such
+forms with the same residues is $0$. The proof works for every $m$, with $m$-dimensional subspaces of $\C^{k+m}$ and $m-1$ in place of $3$.
+
+\lead{Orders with one seed are not enough}
+The residues of Corollary~\ref{cor:flag} alone do not determine the form. Take $k=2$, $n=9$ and the nine cuts $K_i=\{i,i+1,i+3,i+4\}$ modulo $9$. For
+generic positive $Z$ the form
+\[
+ \bigwedge_{i=2}^{9}\dl\frac{\br{Y Z_{K_i}}}{\br{Y Z_{K_1}}}
+\]
+is not $0$. At $Z_j=(1,j,\ldots,j^5)$ and $Y=[I_2\ 0]$, with $Z_{K_i}=[U_i\ V_i]$ and $V_i$ square, the logarithmic derivative of the $i$th
+bracket is $-\operatorname{tr}(V_i^{-1}U_i\,\dd X)$. These nine rows, each with a $1$ in front, have determinant $\pm71$ modulo $101$. But two of
+these cuts share at most two labels. So after a pole at one of them, the second residue in Corollary~\ref{cor:flag} is $0$.
+
+\lead{Residues at points are not enough}
+Theorem~\ref{thm:unique} stops after $k$ residues, when $3k$ dimensions are left. Going on to points can lose information. For $k\ge3$,
+$n\ge4(4k-1)$ and generic $Z$ the Grassmannian with the algebraic boundary of $\A$ is a pair of positive genus \cite[Thm.~5.1]{KPS}. Then there are
+nonzero
+logarithmic top forms with poles only on this boundary whose residues at points all vanish \cite[\S2]{BD}. Theorem~\ref{thm:unique} detects them.
+
+\section{One starting cut}\label{sec:flag}
+We derive Corollary~\ref{cor:flag} from Corollary~\ref{cor:all}. The locus $D_j$ is a Schubert variety, hence irreducible, of codimension $j+1$.
+
+\lead{Every label has a marked neighbor}
+Let $s\in S_{j-1}$ be a marked neighbor of $b_j$, and let $K_{j+1}$ consist of $b_j$, $s$ and an edge of $I$ that misses $s$. With $K_1=I$ each of
+these cuts brings a new
+label, so they are independent. The first $j+1$ of them use exactly the labels $S_j$ and form one cluster that grows step by step. A plane in
+$\Sigma_{j+1}$
+contains $j+1$ independent vectors of $L_{S_j}$. So $\Sigma_{j+1}\subset D_j$, and they are equal, since both are irreducible of the same codimension.
+Now Corollary~\ref{cor:all} gives the claim: a step is open exactly if $b_j$ has only one marked neighbor. At the end there is one cluster with the
+labels $T$, and the cell is the top cell of $\NN(k,T)$.
+
+In a surviving order the marked labels in each gap of $I$ form two segments at its ends, which never meet. So for given $I$ and $T$ the marked
+neighbor of
+a label $b$, at the time when $b$ is added, is always the one on the outer side. We choose the edge of $I$ once for each $b$. Then all surviving
+orders use the same cuts, and Corollary~\ref{cor:all} gives the sign.
+
+\lead{An isolated label}
+Let $j$ be the first step at which $b_j$ has no marked neighbor. Then $D_{j-1}=\Sigma_j$ for one cluster with the labels $S_{j-1}$, as above. We may
+assume that the $j$ steps before are open. We show that the residue along $D_j$ is $0$. Here $B=\Gr(j,L_{S_{j-1}})$. The divisor $D_j$ dominates $B$,
+because every $N\in B$ can be enlarged by any vector of
+$L_{S_j}$. So by \eqref{eq:many} and (F3) a pole along $D_j$ is only possible if $D_j$ is the divisor of a diagonal $f$ of a region. Then a generic
+$Y\in D_j$ meets $L_f$. Such a $Y$ is the sum of a generic $(j+1)$-dimensional subspace of $L_{S_j}$ and a generic complement in $V$. By counting
+dimensions already the subspace meets $L_f$. Since $\dim L_{S_j}=j+4$, this
+needs $L_f\subset L_{S_j}$, and so $f\subset S_j$. Every label of $f$ has a neighbor in $f$, but $b_j$ has none in $S_j$. So $f\subset S_{j-1}$ lies
+in the hull of the cluster. This is a contradiction, because $f$ is a diagonal of a region. \hfill$\square$
+
+\section{The actual poles and the number of flags}\label{sec:poles}
+
+\begin{corollary} % Corollary 25, PDF page 26
+\label{cor:poles}
+The reduced polar divisor of $\Omega$ is the algebraic boundary of $\A$. For $n=k+4$ its $n$ components are the $H_K$ with four
+consecutive labels. For $n\ge k+5$ all $n(n-3)/2$ divisors $H_K$ occur. Every pole is simple.
+\end{corollary}
+\begin{proof}
+By Section~\ref{sec:trace} there are no other poles, and they are simple. Let first $n\ge k+5$. By Theorem~\ref{thm:many} with $j=1$ the residue
+along every $H_K$ is nonzero. By Theorem~\ref{thm:one} also $\dim(\A\cap H_K)=4k-1$, because the degree $k-1$ can be spread over the two parts. So
+every $H_K$ belongs to the algebraic boundary. Distinct cuts give distinct
+divisors, because any five rows of $Z$ are independent.
+
+For $n=k+4$ the same holds for the cuts with one gap, which take off a corner. If a cut divides the $n$-gon, its residue is $0$. Here $Z$ is an
+invertible change of basis. The boundary of $\NN(k,n)$ lies in the union of the divisors of the cyclic maximal minors, because a nonnegative point at
+which all of them are positive lies in the top cell
+\cite[Thm.~17.1]{Pos}. The cyclic minors are complementary to four consecutive labels.
+\end{proof}
+
+\lead{Two boundaries}
+The case $n=k+4$ shows why the algebraic boundary has to be distinguished from the union of the $H_K$. Take $n=6$, $k=2$, $Z=I_6$ and the cut $1245$,
+which gives
+$\Delta_{36}=0$. On the nonnegative Grassmannian
+\[
+ \Delta_{25}\Delta_{36}=\Delta_{23}\Delta_{56}+\Delta_{26}\Delta_{35},
+\]
+so this divisor meets the real set only where a cyclic minor vanishes. But the plane with rows $(1,1,1,1,1,1)$ and $(0,1,2,3,4,2)$ has
+$\Delta_{36}=0$ and no
+vanishing cyclic minor. The real boundary statement of \cite[Cor.~8.8]{ELT} concerns intersections with $\A$. Passing to full divisors, as in
+\cite[Prop.~1.4.5]{Koe} and \cite[Prop.~2.3]{KPS}, needs $n\ge k+5$.
+
+\lead{Counting flags}
+Corollary~\ref{cor:flag} allows a count of the surviving flags $(I;b_1,\ldots,b_{k-1})$ of label sets. Write $\ell=n-k-4$, and let the $t$ gaps of a
+cut $I$ have lengths $r_i$. Up to $r_i-1$ labels of each gap can be marked, always from its ends. For fixed $I$ the number of flags is
+\[
+ 2^{k-1}\!\!\sum_{\substack{\sum_i a_i=k-1\\0\le a_i<r_i}}\binom{k-1}{a_1,\ldots,a_t}.
+\]
+The multinomial coefficient chooses the gap used at each step, and each use allows two ends. There are $n$ cuts $I$ with one gap. For two gaps choose
+the first edge
+in $n$ ways. For given $a_1+a_2=k-1$ the lengths $r$ and $n-4-r$ must satisfy $a_1<r$ and $a_2<n-4-r$, which leaves $\ell$ choices. Divide by two for
+the choice of the first edge. The total is
+\begin{equation}\label{eq:count}
+ n\,2^{k-1}\big(1+\ell\,2^{k-2}\big)\qquad\text{out of}\qquad\frac{n(n-3)}2\,\frac{(n-4)!}{(n-k-3)!}.
+\end{equation}
+For $n=8$, $k=3$ this is $96$ of $240$. Different cuts can give the same flag, so these numbers are smaller than those in the last row of the table in
+Section~\ref{sec:rule}.
+
+\section{Checks, scope and earlier work}\label{sec:checks}
+The arguments above do not depend on these checks. Unless stated otherwise the arithmetic is exact. The programs use
+\href{https://github.com/flintlib/python-flint}{python-flint}.
+
+\lead{Steps and diagonals}
+We compared the list in terms of labels, the test with gaps and the definition with regions on all orders of $k$ independent cuts in the seven cases
+of the table in Section~\ref{sec:rule}, and on random orders, $1{,}500$ for $(n,k)=(9,4)$ and for $(10,5)$ and $1{,}000$ for $(12,6)$. They always
+agree, and at each step exactly the diagonals of Lemma~\ref{lem:diagonal} give the right clusters. In the seven cases the number of chains
+$\Sigma_1\supset\cdots\supset\Sigma_k$ with a nonzero residue is the number of ways to split an amplitude of $n$ particles and degree $k$ into $k+1$
+amplitudes of
+degree $0$, one pole after another. For $n=k+4=6,7,8$ we also counted the surviving orders of every noncrossing set of $k$ cuts. The numbers agree
+with the formula in Section~\ref{sec:many}.
+
+\lead{Gluing}
+We glued $10{,}000$ random pairs of nonnegative matrices, many of them with vanishing minors, and split $744$ matrices. The results are always
+nonnegative, and the two operations undo each other. The sign $\varepsilon_T$ of Section~\ref{sec:onecut} was confirmed for $2{,}000$ product tiles.
+In four cases with one cut and five cases with two cuts we took $500$ random points of the face each, and every one lies in exactly one product tile.
+
+\lead{Faces}
+The amplituhedron is the union of the images of all cells of $\NN(k,n)$, and an image lies on $H_K$ as a whole or not at all. So the dimensions of the
+images give all faces. We computed them, as ranks modulo a prime at random points, for the nine pairs with $6\le n\le9$, $2\le k\le4$ and $n\ge k+4$.
+The $3{,}254$ faces are exactly those of Theorem~\ref{thm:faces}(i). In each image that is open in a face, and for $n=9$ in one of each class under
+rotation, we took a random point and two random triangulations of the hulls. All these points lie in exactly one product, tested with sign flips in
+the regions. Then we moved each point off its last cut in both directions within the locus of the other cuts. In $6{,}439$ cases the last step is
+open, and the new point lies in the earlier face on one side only. In $3{,}011$ cases it fills a region, and neither point lies in the earlier face.
+
+\lead{Linkage}
+For the same nine pairs we took every set of $k$ independent cuts whose clusters do not cross, each with a random convex $n$-gon. In all $169{,}840$
+orders of these cuts the numbers $c_K$ of Section~\ref{sec:linkage}, computed from the growths, are all positive exactly if every step is open. At random points
+of $540$ random faces we found the $n$-gons of Proposition~\ref{prop:near} and compared the derivatives of the brackets with the growths, for $40$ random tangent
+vectors each. After a small step in such a direction the point lies in $\A$, tested with sign flips, exactly if no diagonal in a hull shrinks.
+
+\lead{The residues}
+We tested Theorem~\ref{thm:many} in $5{,}351$ orders of up to four cuts with $n\le10$ and $k\le4$. These include all orders of one or two cuts for
+$(n,k)=(6,2)$, $(7,2)$, $(8,2)$, $(7,3)$, $(8,3)$, $(8,4)$ and of three cuts for $(7,3)$. The others are random. The form was evaluated with the BCFW
+recursion at random points near the locus.
+Their distances from the divisors were powers of the prime $p=2^{61}-1$, with the largest exponent for the first cut, and the $p$-adic limit was
+compared with \eqref{eq:many} modulo $p$, including the sign. All $2{,}482$ residues that should be nonzero agree with the formula, and the others
+are $0$. For $1{,}588$ surviving orders of
+$k$ cuts the product of the $\omega_{g_i}$ was also compared with the form of the positroid cell in its bridge chart. For each set of cuts it is the
+form of one cell, up to the sign of the permutation.
+
+\lead{Flags of label sets}
+For $n=k+4$ and $1\le k\le6$ all $29{,}027$ flags of Corollary~\ref{cor:flag} were computed as in Section~\ref{sec:hand}, and $573$ survive. For
+$n=k+5$ and
+$2\le k\le5$ all flags were tested on two positive frames each, $29{,}004$ samples in total. In $1{,}452$ of them two terms of the BCFW sum cancel.
+
+\lead{Uniqueness}
+For $k=2$ and $n=9$ we took four sets of $11$ to $13$ cuts that contain the nine cuts of Section~\ref{sec:unique}, and the products of eight
+factors $\dl(\br{YZ_K}/\br{YZ_{K'}})$. Modulo a prime these forms have rank $45$, $165$, $165$ and $495$ at random points. Their residues along all
+independent
+pairs have the same ranks. The residues of Corollary~\ref{cor:flag} alone have ranks $44$, $164$, $164$ and $492$.
+
+\lead{Scope}
+The theorems concern main components. When two cuts share three labels, the intersection of their divisors has a second component, the planes that
+meet the common three-dimensional space. Residues and faces there are not covered. Neither are residues beyond the first $k$, nor the parts of
+$\A\cap\Sigma_j$ of lower dimension. The topology of the faces is not studied. The results do not show that $\A$ is a positive geometry with
+recursively defined boundaries.
+
+\lead{Earlier work}
+That a facet of $\A$ splits into two smaller amplituhedra is stated in \cite[\S11]{AT}. There positivity forces $C$ into two blocks that overlap in
+the columns of $K$. Lemma~\ref{lem:split} is a precise form of this. The products were derived in \cite[\S6]{AHT} from the description of the
+amplituhedron by sign flips, which agrees with $\A$ by \cite[Thm.~8.22]{Gal}. In terms of matrices, the authors of \cite{AHT} note, it is not
+obvious that the products do not overlap. Sections~\ref{sec:matrices} and~\ref{sec:facet} show this directly.
+
+For $m=2$ the faces of the amplituhedron are described in \cite{Luk} and \cite{LamS}. For $m=4$ a study of the stratification by the $H_K$ is
+suggested in \cite[Remark~22]{LamS}. A program that finds boundaries from the images of positroid cells is described in \cite{LM}. The $m=4$
+amplituhedron is homeomorphic to a closed ball \cite{LamB}.
+
+Cuts are the propagators of Wilson loop diagrams. A set of noncrossing cuts is a weakly admissible diagram. In \cite[\S3]{AFY1} such a diagram is
+drawn as a dissection of a polygon, and the maximal exact subdiagrams, our clusters, are its maximal triangulated pieces. Two diagrams give the same
+positroid exactly if they differ by a
+new triangulation of these pieces, and the classes correspond to the faces of an associahedron up to parallelism. The positroid cells and their
+dimension are known as well \cite{AM,Mar}, and their boundaries are studied in \cite{ADY}. The cancellation of spurious poles between diagrams is
+treated in \cite{AMc}.
+
+For loop amplituhedra the order of residues can matter \cite{DHS}.
+Boundaries of the momentum amplituhedron are compared with factorization channels in \cite{FLM}. For pairs of genus
+zero the canonical form is determined by its residues at points \cite{BD}. In small examples the numerator of the form was found from the places
+where it must
+vanish \cite[\S2]{AHoT}, and for $k=m=2$ such conditions determine it \cite[Thm.~5.2]{RST}. We did not find
+Theorems~\ref{thm:many}, \ref{thm:faces} or~\ref{thm:unique} in these papers, but our search was limited.
+
+\begingroup\footnotesize
+\begin{thebibliography}{99}
+\setlength{\itemsep}{1.1pt}\setlength{\parsep}{0pt}
+\bibitem{ADY} S. Agarwala, C. Delaney and K. Yeats, \emph{Rado matroids and a graphical calculus for boundaries of Wilson loop diagrams}.
+\arxiv{2401.05592}.
+\bibitem{AFY1} S. Agarwala, S. Fryer and K. Yeats, \emph{Combinatorics of the geometry of Wilson loop diagrams I: equivalence classes via matroids and
+polytopes}. \arxiv{1908.10919}.
+\bibitem{AMc} S. Agarwala and C. Marcott, \emph{Cancellation of spurious poles in N=4 SYM: physical and geometric}. \arxiv{2105.00541}.
+\bibitem{AM} S. Agarwala and E. Marin Amat, \emph{Wilson loop diagrams and positroids}. \arxiv{1509.06150}.
+\bibitem{AHBL} N. Arkani-Hamed, Y. Bai and T. Lam, \emph{Positive geometries and canonical forms}. \arxiv{1703.04541}.
+\bibitem{AHoT} N. Arkani-Hamed, A. Hodges and J. Trnka, \emph{Positive amplitudes in the amplituhedron}. \arxiv{1412.8478}.
+\bibitem{AHT} N. Arkani-Hamed, H. Thomas and J. Trnka, \emph{Unwinding the amplituhedron in binary}. \arxiv{1704.05069}.
+\bibitem{AT} N. Arkani-Hamed and J. Trnka, \emph{The amplituhedron}. \arxiv{1312.2007}.
+\bibitem{BD} F. Brown and C. Dupont, \emph{Positive geometries and canonical forms via mixed Hodge theory}. \arxiv{2501.03202}.
+\bibitem{CSW} F. Cachazo, P. Svrcek and E. Witten, \emph{MHV vertices and tree amplitudes in gauge theory}. \arxiv{hep-th/0403047}.
+\bibitem{Deligne} P. Deligne, \emph{Th\'eorie de Hodge II},
+\href{https://www.numdam.org/article/PMIHES_1971__40__5_0.pdf}{Publ. Math. IH\'ES \textbf{40} (1971), 5--57}.
+\bibitem{DHS} G. Dian, P. Heslop and A. Stewart, \emph{Internal boundaries of the loop amplituhedron}. \arxiv{2207.12464}.
+\bibitem{DFG} J. Drummond, J. Foster and \"O. G\"urdo\u{g}an, \emph{Cluster adjacency beyond MHV}. \arxiv{1810.08149}.
+\bibitem{EFK} H. Elvang, D. Z. Freedman and M. Kiermaier, \emph{Proof of the MHV vertex expansion for all tree amplitudes in N=4 SYM theory}.
+\arxiv{0811.3624}.
+\bibitem{ELT} C. Even-Zohar, T. Lakrec and R. J. Tessler, \emph{The amplituhedron BCFW triangulation}.
+\href{https://doi.org/10.1007/s00222-025-01316-1}{Invent. Math. \textbf{239} (2025), 1009--1138}.
+\bibitem{FLM} L. Ferro, T. \L{}ukowski and R. Moerman, \emph{From momentum amplituhedron boundaries to amplitude singularities and back}.
+\arxiv{2003.13704}.
+\bibitem{Gal} P. Galashin, \emph{Amplituhedra and origami, I: tree level}. \arxiv{2410.09574}.
+\bibitem{GL} P. Galashin and T. Lam, \emph{Parity duality for the amplituhedron}. \arxiv{1805.00600}.
+\bibitem{TI} A. Guetz, \emph{The amplituhedron form does not depend on the tiling}. Preprint, 2026.
+\href{https://doi.org/10.5281/zenodo.25626799}{doi:10.5281/zenodo.25626799}.
+\bibitem{Kar} S. N. Karp, \emph{Sign variation, the Grassmannian, and total positivity}. \arxiv{1503.05622}.
+\bibitem{Knu} D. E. Knuth, \emph{The Art of Computer Programming, Volume 3: Sorting and Searching}, 2nd ed. Addison-Wesley, 1998.
+\bibitem{Koe} J. Koefler, \href{https://joriskoefler.com/Positive-Geometries-for-Physics.pdf}{\emph{Positive Geometries in Physics}}.
+PhD thesis, University of G\"ottingen, 2026.
+\bibitem{KPS} J. Koefler, D. Pavlov and R. Sinn, \emph{Positive genus pairs from amplituhedra}. \arxiv{2601.11142}.
+\bibitem{LamB} T. Lam, \emph{The amplituhedron is a ball}. \arxiv{2612.04015}.
+\bibitem{LamS} T. Lam, \emph{On the face stratification of the $m=2$ amplituhedron}. \arxiv{2403.06948}.
+\bibitem{Lam} T. Lam, \emph{Totally nonnegative Grassmannian and Grassmann polytopes}. \arxiv{1506.00603}.
+\bibitem{Laman} G. Laman, \emph{On graphs and rigidity of plane skeletal structures}.
+\href{https://doi.org/10.1007/BF01534980}{J. Engrg. Math. \textbf{4} (1970), 331--340}.
+\bibitem{Luk} T. \L{}ukowski, \emph{On the boundaries of the $m=2$ amplituhedron}. \arxiv{1908.00386}.
+\bibitem{LM} T. \L{}ukowski and R. Moerman, \emph{Boundaries of the amplituhedron with amplituhedronBoundaries}. \arxiv{2002.07146}.
+\bibitem{Mar} C. Marcott, \emph{Basis shape loci and the positive Grassmannian}. \arxiv{1904.13361}.
+\bibitem{Pos} A. Postnikov, \emph{Total positivity, Grassmannians, and networks}. \arxiv{math/0609764}.
+\bibitem{RST} K. Ranestad, R. Sinn and S. Telen, \emph{Adjoints and canonical forms of tree amplituhedra}. \arxiv{2402.06527}.
+\bibitem{RSS} G. Rote, F. Santos and I. Streinu, \emph{Expansive motions and the polytope of pointed pseudo-triangulations}. \arxiv{math/0206027}.
+\end{thebibliography}
+\endgroup
+
+\section*{A note on process}
+{\small\noindent
+Learned Response Labs is a research collaboration between the author and AI systems. The proofs, text, software and other artifacts of this program were primarily generated by AI coding harnesses (OpenAI Codex and Anthropic Claude Code) operating adversarially: results were reviewed in multi-model audits, each system checking work produced by the other. The author designed and directed the research program.
+
+The checks in Section~\ref{sec:checks} illustrate the statements and enter no proof. One computer calculation does enter an argument: the determinant modulo $101$ in Section~\ref{sec:unique}, which shows for $n=9$ and $k=2$ that orders with one seed are not enough.
+
+The decision to circulate this paper, and the judgment that the process behind it makes the results worth a referee's time, are the author's. The results are offered as proof candidates pending external review. No priority claim is made.\par}
+
+\vfill
+\noindent\begin{minipage}{\linewidth}
+\footnotesize\color{dim}\textcopyright\ 2026 Adam Guetz. Text and figures are licensed under
+\href{https://creativecommons.org/licenses/by/4.0/}{CC BY 4.0}.
+The accompanying original code is licensed under
+\href{https://www.apache.org/licenses/LICENSE-2.0}{Apache 2.0}.\end{minipage}
+\end{document}

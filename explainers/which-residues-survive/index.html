@@ -1,0 +1,1203 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Which residues survive? · Learned Response Labs</title>
+<meta name="description" content="Each cut across a polygon of rigid bars is a step toward a residue of a scattering amplitude. Change the order of the cuts, and nothing may be left.">
+<link rel="canonical" href="https://learnedresponselabs.github.io/explainers/which-residues-survive/index.html">
+<meta property="og:site_name" content="Learned Response Labs">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Which residues survive?">
+<meta property="og:description" content="Each cut across a polygon of rigid bars is a step toward a residue of a scattering amplitude. Change the order of the cuts, and nothing may be left.">
+<meta property="og:url" content="https://learnedresponselabs.github.io/explainers/which-residues-survive/index.html">
+<meta property="og:image" content="https://learnedresponselabs.github.io/assets/v2/share/explainer-which-residues-survive.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="A polygon of bars with two cuts, one in place and one still open">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../../assets/v2/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="../../assets/v2/site.css">
+<style>
+/* The folding pictures on this site: the page around a drawing, in the site's own type and colors. SPDX-License-Identifier: Apache-2.0 */
+:root { --sheet: var(--surface); --soft: var(--muted); --line: var(--rule); }
+main.work { display: block; padding-top: 24px; font-size: 17px; line-height: 1.5; }
+main.work * { min-width: 0; }
+.work > h1 { font-size: clamp(2.1rem, 4.2vw, 3rem); line-height: 1.08; letter-spacing: -0.015em; }
+.work > .lead { max-width: 44em; margin-top: 8px; font: 400 clamp(1.1rem, 1.6vw, 1.25rem)/1.4 var(--font-display); }
+.work h2 { margin: 0; } .work h3 { font: 600 17px/1.3 var(--font-body); margin: 0; }
+.work :focus-visible { outline: 3px solid var(--tree); outline-offset: 2px; }
+.work button { -webkit-tap-highlight-color: transparent; }
+.work .slow-turn { display: grid; place-items: center; min-width: 44px; padding: 0; }
+.work .notes h2 { font-size: 1.3rem; margin-bottom: 6px; } .work .notes p { font-size: 1rem; line-height: 1.55; } .work .notes p + p { margin-top: .55rem; } .work .notes a { color: var(--accent); }
+.work .fine { margin-top: 22px; font-size: .92rem; color: var(--muted); }
+.work > .next-pic { max-width: 32rem; margin-top: 26px; }
+.work > footer { margin-top: 44px; }
+.board { scroll-margin-top: 74px; }
+:root {
+  --rigid: light-dark(#0b7285, #5cc6d6);
+  --rigid-fill: light-dark(#0b728526, #5cc6d62e);
+  --zero: light-dark(#c03a12, #ff8f66);
+  --zero-fill: light-dark(#c03a1222, #ff8f662b);
+  --on-rigid: light-dark(#ffffff, #0d1318);
+  --tree: var(--rigid);
+}
+main.work { /* the styles of this page stay inside its content */
+button { font: inherit; color: inherit; cursor: pointer; }
+.tools { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0 14px; align-items: center; }
+.tools button, .stepper { min-height: 44px; border: 1px solid var(--line); border-radius: 8px; background: var(--sheet); font-size: 16px; }
+.tools > button { padding: 0 14px; }
+.tools > button[aria-pressed="true"] { border-color: var(--rigid); box-shadow: inset 0 0 0 1px var(--rigid); }
+.stepper { display: flex; align-items: center; margin-left: auto; }
+.stepper button { width: 44px; border: 0; background: none; font-size: 22px; line-height: 1; }
+.stepper button:disabled { opacity: 0.35; cursor: default; }
+.stepper output { min-width: 4.4em; text-align: center; }
+
+.board { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 20px 36px; align-items: start; }
+.figure { background: var(--sheet); border: 1px solid var(--line); border-radius: 12px; padding: 10px 16px 12px; }
+#linkage { display: block; width: 100%; height: clamp(300px, calc(100vh - 440px), 520px); touch-action: pan-y; cursor: ew-resize; user-select: none; -webkit-user-select: none; }
+#hint { min-height: 26px; text-align: center; font-size: 16px; color: var(--soft); }
+
+svg text { font-size: calc(var(--u, 1) * 16px); fill: var(--ink); text-anchor: middle; dominant-baseline: central; user-select: none; }
+.ghost { fill: none; stroke: var(--soft); stroke-width: 1.5; stroke-dasharray: 2 5; opacity: 0.8; }
+.piece { fill: var(--rigid-fill); stroke: none; }
+.piece.zero, .stuck { fill: var(--zero-fill); }
+.stuck.line { stroke: var(--zero); stroke-width: 2; stroke-dasharray: 6 5; }
+.watch { stroke: var(--rigid); stroke-width: 1.2; opacity: 0.45; }
+.short { stroke: var(--zero); stroke-width: 4; }
+.cut { stroke: var(--rigid); stroke-width: 4.5; stroke-linecap: round; }
+.cut.open { stroke-dasharray: 9 8; stroke-width: 3.5; }
+.cut.trial { stroke-width: 3; stroke-dasharray: 2 7; }
+.bar { stroke: var(--ink); stroke-width: 7; stroke-linecap: round; }
+.hinge { fill: none; stroke: var(--rigid); stroke-width: 3; stroke-linecap: round; }
+.name { font-weight: 600; }
+.corners { fill: var(--soft); }
+.halo { paint-order: stroke; stroke: var(--sheet); stroke-width: calc(var(--u, 1) * 5px); stroke-linejoin: round; }
+.knob { fill: var(--sheet); stroke: var(--ink); stroke-width: 3; }
+.corner { cursor: pointer; outline: none; touch-action: none; }
+.corner .touch { fill: transparent; r: calc(var(--u, 1) * 22px); }
+.corner:hover .knob, .corner:focus-visible .knob { stroke: var(--rigid); stroke-width: 4; }
+.corner:focus-visible .touch { stroke: var(--rigid); stroke-width: 2; }
+.corner[aria-pressed="true"] .knob { fill: var(--rigid); stroke: var(--rigid); }
+.badge circle { r: calc(var(--u, 1) * 12px); fill: var(--rigid); stroke: var(--rigid); stroke-width: 2; }
+.badge text { fill: var(--on-rigid); font-weight: 600; font-size: calc(var(--u, 1) * 15px); }
+.badge.open circle { fill: var(--sheet); stroke-dasharray: 4 3; }
+.badge.open text { fill: var(--rigid); }
+
+.slide { padding: 4px 4px 0; }
+.slide label { display: block; font-weight: 500; font-size: 16px; }
+input[type="range"] { --thumb: 26px; appearance: none; width: 100%; height: 44px; margin: 0; background: none; cursor: pointer; }
+input[type="range"]::-webkit-slider-runnable-track { height: 8px; border-radius: 4px; background: var(--track); }
+input[type="range"]::-moz-range-track { height: 8px; border-radius: 4px; background: var(--track); }
+input[type="range"]::-webkit-slider-thumb { appearance: none; width: 26px; height: 26px; margin-top: -9px; border-radius: 50%; border: 3px solid var(--sheet); background: var(--ink); box-shadow: 0 0 0 1px var(--ink); }
+input[type="range"]::-moz-range-thumb { width: 20px; height: 20px; border-radius: 50%; border: 3px solid var(--sheet); background: var(--ink); box-shadow: 0 0 0 1px var(--ink); }
+input[type="range"]:disabled { opacity: 0.4; cursor: default; }
+.ticks { position: relative; height: 26px; margin: -8px 13px 0; font-size: 15px; color: var(--soft); }
+.ticks span { position: absolute; transform: translateX(-50%); white-space: nowrap; }
+.ticks span:first-child { transform: translateX(-13px); }
+.ticks span:last-child:not(:first-child) { transform: translateX(calc(-100% + 13px)); }
+
+.side { display: grid; gap: 14px; }
+.verdict h2 { font-size: 26px; }
+.verdict.good h2 { color: var(--rigid); }
+.verdict.bad h2 { color: var(--zero); }
+.verdict p { color: var(--soft); min-height: 51px; }
+#cuts { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--line); }
+#cuts li { display: grid; grid-template-columns: 26px 3.1em 1fr auto; gap: 10px; align-items: center; min-height: 46px; border-bottom: 1px solid var(--line); }
+#cuts .letter { width: 26px; height: 26px; border-radius: 50%; background: var(--rigid); color: var(--on-rigid); font-weight: 600; font-size: 15px; display: grid; place-items: center; }
+#cuts .sides { font-weight: 600; font-variant-numeric: tabular-nums; letter-spacing: 0.04em; }
+#cuts .what { font-size: 16px; line-height: 1.3; color: var(--soft); }
+#cuts .bad { color: var(--zero); }
+#cuts .moves { display: flex; }
+#cuts .moves button { width: 36px; height: 44px; border: 0; border-radius: 6px; background: none; color: var(--soft); font-size: 18px; }
+#cuts .moves button:hover:not(:disabled) { color: var(--ink); background: var(--bg); }
+#cuts .moves button:disabled { opacity: 0.25; cursor: default; }
+
+.orders > p { color: var(--soft); }
+.all { display: flex; flex-wrap: wrap; gap: 4px 18px; align-items: center; margin-top: 6px; }
+.slice { position: relative; flex: 1 1 300px; max-width: 400px; }
+.slice.line { flex-basis: 100%; margin: 0 auto; }
+.slice svg { display: block; width: 100%; height: auto; cursor: pointer; touch-action: pan-y; }
+.slice.list { display: grid; grid-template-columns: repeat(6, 1fr); gap: 6px; flex-basis: 100%; max-width: none; }
+.chip { min-height: 32px; padding: 0 9px; border: 1px solid var(--line); border-radius: 16px; background: var(--sheet); font-size: 15px; font-weight: 500; white-space: nowrap; line-height: 1; }
+.slice:not(.list) .chip { position: absolute; transform: translate(-50%, -50%); }
+.chip::after { content: ""; position: absolute; inset: -6px; }
+.slice.list .chip { position: relative; min-height: 38px; padding: 0 4px; }
+.chip.good { color: var(--rigid); border-color: var(--rigid); }
+.chip.bad { color: var(--soft); }
+.chip[aria-pressed="true"] { background: var(--rigid); border-color: var(--rigid); color: var(--on-rigid); }
+.chip.bad[aria-pressed="true"] { background: var(--zero); border-color: var(--zero); color: var(--on-rigid); }
+.simplex { fill: none; stroke: var(--soft); stroke-width: 1.5; }
+.shade { fill: var(--rigid-fill); stroke: var(--rigid); stroke-width: 2; stroke-linejoin: round; }
+line.shade { stroke-width: 12; stroke-linecap: butt; opacity: 0.55; }
+.route { fill: none; stroke: var(--ink); stroke-width: 1.5; stroke-dasharray: 4 4; }
+.dot { cursor: grab; touch-action: none; outline: none; }
+.dot .touch { fill: transparent; r: calc(var(--u, 1) * 22px); }
+.dot .spot { fill: var(--ink); stroke: var(--sheet); stroke-width: 3; r: calc(var(--u, 1) * 9px); }
+.dot:focus-visible .touch { stroke: var(--rigid); stroke-width: 2; }
+.dot.off .spot { fill: var(--zero); }
+.caption { flex: 1 1 150px; font-size: 16px; line-height: 1.4; color: var(--soft); }
+
+.notes { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 28px 36px; margin-top: 40px; border-top: 1px solid var(--line); padding-top: 24px; }
+
+@media (max-width: 900px) {
+  .board, .notes { grid-template-columns: minmax(0, 1fr); }
+  #linkage { height: clamp(200px, calc(100vh - 190px), min(88vw, 460px)); }
+  .stepper { margin-left: 0; }
+  [data-do] { display: grid; gap: 14px; margin-top: 14px; }
+  .board { display: contents; }
+  .figure { order: 1; }
+  .tools { order: 2; margin: 0; }
+  .side { order: 3; }
+}
+@media (max-width: 480px) {
+  .figure { padding: 6px 8px 10px; }
+  #cuts li { grid-template-columns: 26px 3.4em 1fr auto; gap: 7px; }
+  #cuts .moves button { width: 30px; }
+  .slice.list { grid-template-columns: repeat(4, 1fr); }
+  .slice { max-width: none; }
+  #hint { min-height: 52px; }
+}
+}
+</style>
+<link rel="stylesheet" href="../../assets/v2/tour.css"><script>/[?&]tour=/.test(location.search)&&document.documentElement.classList.add("touring")</script><script src="../../assets/v2/tour.js" defer onerror="document.documentElement.classList.remove('touring')"></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site"><div class="wrap bar">
+<a class="brand" href="../../index.html"><svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true"><circle cx="13" cy="13" r="10" fill="none" stroke="currentColor" stroke-opacity=".45" stroke-width="1"/><polygon points="11.3,3.2 22.4,9.6 20.7,19.4 6.6,20.6 3.6,9.6" fill="none" stroke="currentColor" stroke-width="1.3"/><circle cx="11.3" cy="3.2" r="2" fill="var(--dot1)"/><circle cx="22.4" cy="9.6" r="2" fill="var(--dot2)"/><circle cx="20.7" cy="19.4" r="2" fill="var(--dot3)"/><circle cx="6.6" cy="20.6" r="2" fill="var(--dot4)"/><circle cx="3.6" cy="9.6" r="2" fill="var(--dot5)"/></svg> Learned Response Labs</a>
+<nav class="tabs" aria-label="Sections"><a href="../../index.html">Home</a><a href="../../play.html">Play</a><a href="../../series.html">Series</a><a href="../../papers.html">Papers</a><a href="../../software.html">Software</a><a href="../../about.html">About</a></nav>
+</div></header>
+
+<main class="wrap work" id="main">
+<h1>Which residues survive?</h1>
+<p class="fine">This page goes with the paper <a href="../../papers/amplituhedron_ordered_residues.html">Which amplituhedron residues survive?</a> It proposes a proof of the rule.</p>
+<p class="lead">The formula for a scattering amplitude has a possible pole for each diagonal of a polygon. Taking the residue there is a cut: it fixes the distance between two corners. Cut several times in a row. We follow the main component for independent cuts. If a cut enters a four-corner region or two rigid pieces cross, the residue vanishes. Otherwise the guide lists the values of k for which it survives. Drag from corner to corner to cut.</p>
+<noscript><p class="fine">The polygon needs JavaScript. The text below it does not.</p></noscript>
+
+<div data-do="Cut a polygon until nothing is left">
+  <div class="tools" role="group" aria-label="Examples and settings">
+    <button type="button" data-example="matters">Order matters</button>
+    <button type="button" data-example="all">Every order works</button>
+    <button type="button" data-example="none">No order works</button>
+    <button type="button" data-example="cross">Pieces cross</button>
+    <button type="button" id="clear">Clear</button>
+    <div class="stepper">
+      <button type="button" id="fewer" aria-label="Fewer sides">−</button>
+      <output id="count"></output>
+      <button type="button" id="more" aria-label="More sides">+</button>
+    </div>
+  </div>
+
+  <div class="board">
+    <section class="figure" aria-label="The polygon">
+      <svg id="linkage" viewBox="0 0 560 500" role="group" aria-label="A polygon of bars. Its corners are buttons."></svg>
+      <p id="hint" aria-live="polite"></p>
+      <div class="slide">
+        <label for="progress">Make the cuts, one after another</label>
+        <input type="range" id="progress" min="0" max="1" step="any" value="0">
+        <div class="ticks" id="ticks" aria-hidden="true"></div>
+      </div>
+    </section>
+
+    <section class="side" aria-label="The result">
+      <div class="verdict" id="verdict" aria-live="polite"><h2></h2><p></p></div>
+      <ol id="cuts"></ol>
+      <div class="orders" id="orders">
+        <h2></h2>
+        <p>The cuts decide the face. Their order can change whether the residue survives. A zero marks a vanishing order. For surviving orders, + and − show even and odd permutations of the letters in alphabetical order. When the number of cuts is k, these signs compare the residues up to a common sign.</p>
+        <div class="all">
+          <div class="slice" id="slice"></div>
+          <p class="caption" id="caption"></p>
+        </div>
+      </div>
+    </section>
+  </div>
+</div>
+
+<section class="notes" aria-label="Background">
+    <div>
+      <h2>Why no diagonal gets shorter</h2>
+      <p>A point of the amplituhedron gives a sheet of paper and a folded copy with the same sides (<a href="https://arxiv.org/abs/2410.09574">Galashin</a>). Folding never moves two corners apart, so no diagonal is shorter on the sheet than on the copy. A cut is a diagonal without a fold. The picture follows the pieces that become rigid; the dotted outline is their copy. The other regions have folds of their own, which are not drawn.</p>
+    </div>
+    <div>
+      <h2>Why four corners are too few</h2>
+      <p>Take four corners whose sides keep their lengths. One diagonal can get longer only if the other gets shorter. So in a region with four corners no diagonal can be open, and there is nothing left to take a residue of.</p>
+    </div>
+    <div>
+      <h2>What it depends on</h2>
+      <p>An amplituhedron has two numbers, n and k. Here n is the number of sides, and the text above the list of cuts says for which k the residue survives. The shape of the polygon does not matter. The bars are one way to read the rule, and they are exact next to a face of the amplituhedron.</p>
+    </div>
+    <div>
+      <h2>Sources</h2>
+      <p>What this page says about cuts, their order and the faces comes from the paper <a href="../../papers/amplituhedron_ordered_residues.html">Which amplituhedron residues survive?</a>, which proposes proofs. The amplituhedron is due to <a href="https://arxiv.org/abs/1312.2007">Arkani-Hamed and Trnka</a>, who also stated how a single cut splits it. The sheet of paper and its folded copy are due to <a href="https://arxiv.org/abs/2410.09574">Galashin</a>.</p>
+    </div>
+</section>
+<a class="next-pic" href="../../explainers/hiding-a-pair/index.html"><img src="../../assets/v2/thumbs/hiding-a-pair.webp" width="320" height="220" alt="" loading="lazy"><span><small>Next picture</small>Hide two particles behind a side</span><i aria-hidden="true">→</i></a>
+<footer class="site"><span>Learned Response Labs</span><span>Software Apache-2.0 · papers CC BY 4.0</span><span>Results are proof candidates pending external review unless stated otherwise.</span></footer>
+</main>
+<script>
+{
+  // ---- the rule ----
+  // Side i joins corner i - 1 to corner i, so corner a lies between the sides a and a + 1 (counted from 0).
+  // A cut [a, b] joins two corners. It uses the four sides that meet there.
+  const mod = (a, n) => ((a % n) + n) % n;
+  const sidesOf = ([a, b], n) => [a, mod(a + 1, n), b, mod(b + 1, n)];
+
+  function subsets(list, size) {
+    if (size === 0) return [[]];
+    return list.flatMap((x, i) => subsets(list.slice(i + 1), size - 1).map((rest) => [x, ...rest]));
+  }
+
+  // Cuts are independent if any s of them use at least s + 3 sides.
+  function independent(cuts, n) {
+    for (let s = 1; s <= cuts.length; s++) {
+      for (const some of subsets(cuts, s)) {
+        if (new Set(some.flatMap((cut) => sidesOf(cut, n))).size < s + 3) return false;
+      }
+    }
+    return true;
+  }
+
+  // A rigid piece is a maximal set of s cuts with exactly s + 3 sides.
+  function addCut(pieces, cut, n) {
+    let joined = [];
+    const sides = new Set(sidesOf(cut, n));
+    search: for (let r = pieces.length; r > 0; r--) {
+      for (const some of subsets(pieces, r)) {
+        const all = new Set([...sides, ...some.flatMap((p) => [...p.sides])]);
+        if (all.size === some.reduce((sum, p) => sum + p.cuts.length, 4)) {
+          joined = some;
+          break search;
+        }
+      }
+    }
+    const piece = {
+      sides: new Set([...sides, ...joined.flatMap((p) => [...p.sides])]),
+      cuts: [...joined.flatMap((p) => p.cuts), cut],
+    };
+    return [...pieces.filter((p) => !joined.includes(p)), piece];
+  }
+
+  const cornersOf = (piece, n) => [...Array(n).keys()].filter((a) => piece.sides.has(a) && piece.sides.has(mod(a + 1, n)));
+
+  function cutsCross([a, b], [c, d]) {
+    return new Set([a, b, c, d]).size === 4 && (a < c && c < b) !== (a < d && d < b);
+  }
+
+  function crossingPieces(pieces) {
+    return subsets(pieces, 2).find(([p, q]) => p.cuts.some((c) => q.cuts.some((d) => cutsCross(c, d)))) ?? null;
+  }
+
+  // What the rigid pieces leave of the polygon: a list of frames, each given by its corners in order.
+  function framesOf(pieces, n) {
+    const hulls = pieces.map((p) => cornersOf(p, n));
+    let frames = [[...Array(n).keys()]];
+    for (const hull of hulls) {
+      hull.forEach((x, l) => {
+        const y = hull[(l + 1) % hull.length];
+        const frame = frames.find((f) => f.includes(x) && f.includes(y));
+        const [i, j] = [frame.indexOf(x), frame.indexOf(y)].sort((p, q) => p - q);
+        if (j - i > 1 && j - i < frame.length - 1) {
+          frames = frames.filter((f) => f !== frame);
+          frames.push(frame.slice(i, j + 1), [...frame.slice(0, i + 1), ...frame.slice(j)]);
+        }
+      });
+    }
+    const same = (f, g) => f.length === g.length && f.every((x) => g.includes(x));
+    return frames.filter((f) => !hulls.some((h) => same(f, h)));
+  }
+
+  // One entry per cut: what the cut does, and the rigid pieces and frames after it.
+  function stepsOf(cuts, n) {
+    let pieces = [];
+    let frames = framesOf([], n);
+    let zero = false;
+    return cuts.map((cut) => {
+      pieces = addCut(pieces, cut, n);
+      const pair = crossingPieces(pieces);
+      const step = { cut, pieces, pair, before: frames };
+      if (pair || frames === null) {
+        step.kind = pair ? "crosses" : "later";
+        frames = pair ? null : framesOf(pieces, n);
+      } else {
+        const next = framesOf(pieces, n);
+        const gone = frames.filter((f) => !next.some((g) => String(g) === String(f)));
+        step.kind = next.length > frames.length ? "divides" : next.length < frames.length ? "locks" : "closes";
+        step.frame = gone[0];
+        step.parts = next.filter((g) => !frames.some((f) => String(g) === String(f)));
+        frames = next;
+      }
+      step.frames = frames;
+      zero = zero || step.kind === "crosses" || step.kind === "locks";
+      step.zero = zero;
+      return step;
+    });
+  }
+
+  const survives = (cuts, n) => !stepsOf(cuts, n).some((s) => s.zero);
+
+  // ---- the linkage ----
+  // The drawn polygon at rest. The rule does not depend on its shape, as long as it is convex.
+  function restShape(n) {
+    const wobble = [0.05, -0.11, 0.08, 0.1, -0.09, 0.04, -0.06, 0.11, -0.04];
+    return [...Array(n).keys()].map((a) => {
+      const angle = (2 * Math.PI * (a + 0.5 + wobble[a])) / n;
+      return [1.06 * Math.sin(angle), -0.97 * Math.cos(angle)];
+    });
+  }
+
+  function solve(matrix, right) {
+    const m = matrix.map((row, i) => [...row, right[i]]);
+    const size = m.length;
+    for (let c = 0; c < size; c++) {
+      let p = c;
+      for (let r = c + 1; r < size; r++) if (Math.abs(m[r][c]) > Math.abs(m[p][c])) p = r;
+      [m[c], m[p]] = [m[p], m[c]];
+      for (let r = 0; r < size; r++) {
+        if (r === c || m[r][c] === 0) continue;
+        const f = m[r][c] / m[c][c];
+        for (let q = c; q <= size; q++) m[r][q] -= f * m[c][q];
+      }
+    }
+    return m.map((row, i) => row[size] / row[i]);
+  }
+
+  const dot = (u, v) => u.reduce((sum, x, i) => sum + x * v[i], 0);
+
+  // Half the rate of change of the squared distance of two corners, as a linear function of all velocities.
+  function growthRow(points, a, b) {
+    const row = Array(2 * points.length).fill(0);
+    for (const e of [0, 1]) {
+      row[2 * a + e] = points[a][e] - points[b][e];
+      row[2 * b + e] = -row[2 * a + e];
+    }
+    return row;
+  }
+
+  // The smallest change that gives the rows prescribed values.
+  function leastChange(rows, values) {
+    const weights = solve(rows.map((r) => rows.map((q) => dot(r, q))), values);
+    return rows[0].map((_, i) => rows.reduce((sum, r, l) => sum + weights[l] * r[i], 0));
+  }
+
+  const sideRows = (points) => points.map((_, i) => growthRow(points, mod(i - 1, points.length), i));
+  const lengthOf = (points, a, b) => Math.hypot(points[a][0] - points[b][0], points[a][1] - points[b][1]);
+
+  // Every diagonal of a final rigid piece: how fast it grows, as a combination of the openings of the cuts.
+  // An opening is the growth of the cut itself, measured in units of its length.
+  function diagonalsOf(cuts, n, points) {
+    let pieces = [];
+    for (const cut of cuts) pieces = addCut(pieces, cut, n);
+    if (crossingPieces(pieces)) return null;
+    return pieces.flatMap((piece) => {
+      const corners = cornersOf(piece, n);
+      const neighbors = (a, b) => mod(a + 1, n) === b || mod(b + 1, n) === a;
+      const pairs = subsets(corners, 2);
+      const bars = pairs.filter(([a, b]) => neighbors(a, b)).map(([a, b]) => growthRow(points, a, b));
+      const own = piece.cuts.map(([a, b]) => growthRow(points, a, b));
+      const rows = [...bars, ...own];
+      const gram = rows.map((r) => rows.map((q) => dot(r, q)));
+      return pairs.filter(([a, b]) => !neighbors(a, b)).map(([a, b]) => {
+        const row = growthRow(points, a, b);
+        const weights = solve(gram, rows.map((r) => dot(r, row))).slice(bars.length);
+        const growth = cuts.map((cut) => {
+          const l = piece.cuts.indexOf(cut);
+          return l < 0 ? 0 : (weights[l] * lengthOf(points, ...cut)) / lengthOf(points, a, b);
+        });
+        return { pair: [a, b], growth };
+      });
+    });
+  }
+
+  function determinant(m) {
+    if (m.length === 0) return 1;
+    return m[0].reduce((sum, x, c) => sum + (c % 2 ? -x : x) * determinant(m.slice(1).map((r) => r.filter((_, q) => q !== c))), 0);
+  }
+
+  const small = 1e-7;
+
+  // The corners of the slice "openings add up to 1" of all motions in which no diagonal gets shorter.
+  function sliceCorners(diagonals, count) {
+    const found = [];
+    for (const some of subsets(diagonals.map((d) => d.growth), count - 1)) {
+      const ray = [...Array(count).keys()].map((c) => (c % 2 ? -1 : 1) * determinant(some.map((r) => r.filter((_, q) => q !== c))));
+      const total = ray.reduce((sum, x) => sum + x, 0);
+      if (Math.abs(total) < 1e-9) continue;
+      const x = ray.map((v) => v / total);
+      if (diagonals.some((d) => dot(d.growth, x) < -small)) continue;
+      if (!found.some((y) => y.every((v, i) => Math.abs(v - x[i]) < 1e-6))) found.push(x);
+    }
+    return found;
+  }
+
+  function rankOf(rows) {
+    const m = rows.map((r) => [...r]);
+    let rank = 0;
+    for (let c = 0; m.length && c < m[0].length && rank < m.length; c++) {
+      let p = rank;
+      for (let r = rank; r < m.length; r++) if (Math.abs(m[r][c]) > Math.abs(m[p][c])) p = r;
+      if (Math.abs(m[p][c]) < 1e-6) continue;
+      [m[rank], m[p]] = [m[p], m[rank]];
+      for (let r = rank + 1; r < m.length; r++) {
+        const f = m[r][c] / m[rank][c];
+        for (let q = c; q < m[r].length; q++) m[r][q] -= f * m[rank][q];
+      }
+      rank += 1;
+    }
+    return rank;
+  }
+
+  // The route of an order through the slice: point i has the first i cuts in place. It is "clear" while it can stay
+  // among the motions in which no diagonal gets shorter, without losing more than one freedom per cut.
+  function routeOf(order, corners) {
+    const count = order.length;
+    const average = (list) => list[0].map((_, i) => list.reduce((sum, x) => sum + x[i], 0) / list.length);
+    const route = [];
+    for (let i = 0; i < count; i++) {
+      const placed = order.slice(0, i);
+      const left = corners.filter((x) => placed.every((c) => x[c] < 1e-6));
+      if (rankOf(left) === count - i) {
+        route.push({ point: average(left), clear: i === 0 || route[i - 1].clear });
+      } else {
+        const last = route[i - 1].point.map((v, c) => (placed.includes(c) ? 0 : v));
+        const total = last.reduce((sum, v) => sum + v, 0);
+        const point = total > 1e-6 ? last.map((v) => v / total) : last.map((_, c) => (placed.includes(c) ? 0 : 1 / (count - i)));
+        route.push({ point, clear: false });
+      }
+    }
+    return route;
+  }
+
+  // The turn of the outline at its sharpest inward corner, in radians. It is negative if a corner points inward.
+  function leastTurn(points) {
+    const n = points.length;
+    return Math.min(...points.map((q, a) => {
+      const p = points[mod(a - 1, n)];
+      const r = points[mod(a + 1, n)];
+      const [u, v] = [[q[0] - p[0], q[1] - p[1]], [r[0] - q[0], r[1] - q[1]]];
+      return Math.atan2(u[0] * v[1] - u[1] * v[0], dot(u, v));
+    }));
+  }
+
+  // The linkage with the given openings: sides keep their lengths, cuts get theirs, and nothing moves more than needed.
+  // The fastest corner moves by `reach`, or less if the outline would get a dent. `amount` runs from 0 (closed) to 1.
+  function openLinkage(points, cuts, openings, reach, amount = 1) {
+    const n = points.length;
+    const values = cuts.map((cut, i) => openings[i] * lengthOf(points, ...cut));
+    const velocity = leastChange([...sideRows(points), ...cuts.map((cut) => growthRow(points, ...cut))], [...points.map(() => 0), ...values]);
+    const fastest = Math.max(...points.map((_, a) => Math.hypot(velocity[2 * a], velocity[2 * a + 1])));
+    if (fastest < 1e-12 || amount === 0) return points;
+    const pairs = [...points.map((_, i) => [mod(i - 1, n), i]), ...cuts];
+    const position = (step) => {
+      const target = pairs.map(([a, b], l) => lengthOf(points, a, b) ** 2 + (l < n ? 0 : 2 * step * values[l - n]));
+      let now = points.map(([x, y], a) => [x + step * velocity[2 * a], y + step * velocity[2 * a + 1]]);
+      for (let round = 0; round < 12; round++) {
+        const miss = pairs.map(([a, b], l) => (target[l] - lengthOf(now, a, b) ** 2) / 2);
+        if (Math.max(...miss.map(Math.abs)) < 1e-9) return now;
+        const change = leastChange(pairs.map(([a, b]) => growthRow(now, a, b)), miss);
+        now = now.map(([x, y], a) => [x + change[2 * a], y + change[2 * a + 1]]);
+      }
+      return null;
+    };
+    const fits = (step) => {
+      const now = position(step);
+      return now !== null && leastTurn(now) > 0.06;
+    };
+    let good = 0;
+    let bad = null;
+    for (let part = 1; part <= 8 && bad === null; part++) {
+      const step = (part * reach) / (8 * fastest);
+      if (fits(step)) good = step;
+      else bad = step;
+    }
+    for (let round = 0; bad !== null && round < 12; round++) {
+      const middle = (good + bad) / 2;
+      if (fits(middle)) good = middle;
+      else bad = middle;
+    }
+    return position(good * amount);
+  }
+  // ---- end of the rule and the linkage ----
+  // ---- the page ----
+  const byId = (id) => document.getElementById(id);
+  const svgSpace = "http://www.w3.org/2000/svg";
+  function draw(tag, attributes = {}, ...children) {
+    const node = document.createElementNS(svgSpace, tag);
+    for (const [key, value] of Object.entries(attributes)) node.setAttribute(key, value);
+    node.append(...children);
+    return node;
+  }
+  function make(tag, attributes = {}, ...children) {
+    const node = document.createElement(tag);
+    for (const [key, value] of Object.entries(attributes)) node.setAttribute(key, value);
+    node.append(...children);
+    return node;
+  }
+
+  const mostCuts = 4;
+  const examples = {
+    matters: { n: 8, cuts: [[1, 3], [0, 3]] },
+    all: { n: 8, cuts: [[0, 2], [1, 3], [2, 4]] },
+    none: { n: 8, cuts: [[0, 3], [1, 4], [0, 4]] },
+    cross: { n: 8, cuts: [[0, 4], [2, 6]] },
+  };
+  const letters = ["A", "B", "C", "D"];
+  const calm = window.matchMedia("(prefers-reduced-motion: reduce)");
+
+  let state = null; // n, cuts in their order (letter and ends), t = how far the cuts are made, free = openings chosen by hand
+  let chosen = null; // the first corner of a new cut
+  let message = "";
+  let motion = 0;
+
+  const loaded = (name) => ({
+    n: examples[name].n,
+    cuts: examples[name].cuts.map((ends, i) => ({ letter: letters[i], ends })),
+    free: null,
+    t: 0,
+  });
+
+  const sidesText = (ends, n) => sidesOf(ends, n).map((s) => s + 1).sort((p, q) => p - q).join("");
+  const listText = (items) => (items.length < 2 ? items.join("") : `${items.slice(0, -1).join(", ")} and ${items.at(-1)}`);
+
+  // Everything that depends only on the cuts and their order.
+  let known = { key: "" };
+  function facts() {
+    const key = JSON.stringify([state.n, state.cuts]);
+    if (known.key === key) return known;
+    const { n, cuts } = state;
+    const list = [...cuts].sort((p, q) => (p.letter < q.letter ? -1 : 1)); // fixed places for the letters
+    const ends = list.map((c) => c.ends);
+    const order = cuts.map((c) => list.indexOf(c));
+    const points = restShape(n);
+    const steps = stepsOf(cuts.map((c) => c.ends), n);
+    const failing = steps.findIndex((s) => s.zero);
+    const diagonals = cuts.length ? diagonalsOf(ends, n, points) : [];
+    const corners = cuts.length && diagonals ? sliceCorners(diagonals, cuts.length) : [];
+    const route = cuts.length && diagonals ? routeOf(order, corners) : null;
+    known = { key, n, list, ends, order, points, steps, failing, diagonals, corners, route };
+    known.stop = failing < 0 ? cuts.length : steps[failing].kind === "locks" ? failing : failing + 1;
+    known.red = redFrom(known);
+    return known;
+  }
+
+  // The openings of the cuts (by letter) at slider position t.
+  function openingsAt(f, t) {
+    const count = f.list.length;
+    if (!f.route) return { openings: f.list.map(() => 0), amount: 0 };
+    const i = Math.min(Math.floor(t + 1e-6), count);
+    if (i === count) return { openings: f.list.map(() => 0), amount: 0 };
+    const part = Math.max(0, t - i);
+    if (i === count - 1) return { openings: f.route[i].point, amount: 1 - part };
+    const [p, q] = [f.route[i].point, f.route[i + 1].point];
+    return { openings: p.map((x, c) => (1 - part) * x + part * q[c]), amount: 1 };
+  }
+
+  const shorter = (f, openings) => (f.diagonals ?? []).filter((d) => dot(d.growth, openings) < -1e-5);
+
+  // The slider position from which some diagonal is too short.
+  function redFrom(f) {
+    if (f.failing < 0) return null;
+    if (!f.route) return f.failing;
+    for (let t = 0; t < f.list.length; t += 0.02) if (shorter(f, openingsAt(f, t).openings).length) return t;
+    return f.failing;
+  }
+
+  function now() {
+    const f = facts();
+    const count = f.list.length;
+    if (state.free) {
+      const openings = state.free.map((x) => (x < 0.015 ? 0 : x));
+      return { f, openings, amount: 1, placed: f.order.filter((c) => openings[c] === 0), inOrder: false };
+    }
+    const { openings, amount } = openingsAt(f, state.t);
+    return { f, openings, amount, placed: f.order.slice(0, Math.min(Math.floor(state.t + 1e-6), count)), inOrder: true };
+  }
+
+  // ---- the polygon ----
+  const linkage = byId("linkage");
+  const layers = Object.fromEntries(["below", "bars", "corners", "above"].map((name) => [name, linkage.appendChild(draw("g"))]));
+  const place = ([x, y]) => [280 + 206 * x, 250 + 206 * y];
+  const path = (list) => `M${list.map((p) => p.map((v) => v.toFixed(2)).join(" ")).join("L")}Z`;
+  const middle = (p, q, part = 0.5) => [p[0] + part * (q[0] - p[0]), p[1] + part * (q[1] - p[1])];
+  const segment = (p, q, attributes) => draw("line", { x1: p[0], y1: p[1], x2: q[0], y2: q[1], ...attributes });
+  const words = (p, text, attributes = {}) => draw("text", { x: p[0], y: p[1], ...attributes }, text);
+
+  function centroid(list) {
+    let [area, x, y] = [0, 0, 0];
+    list.forEach((p, i) => {
+      const q = list[(i + 1) % list.length];
+      const w = p[0] * q[1] - p[1] * q[0];
+      area += w;
+      x += w * (p[0] + q[0]);
+      y += w * (p[1] + q[1]);
+    });
+    return [x / (3 * area), y / (3 * area)];
+  }
+
+  function badge(p, letter, open) {
+    return draw("g", { class: open ? "badge open" : "badge" }, draw("circle", { cx: p[0], cy: p[1] }), words(p, letter));
+  }
+
+  function hingeArc(q, p, r) {
+    const [u, v] = [p, r].map((s) => {
+      const l = Math.hypot(s[0] - q[0], s[1] - q[1]);
+      return [q[0] + (34 * (s[0] - q[0])) / l, q[1] + (34 * (s[1] - q[1])) / l];
+    });
+    const turn = (u[0] - q[0]) * (v[1] - q[1]) - (u[1] - q[1]) * (v[0] - q[0]) > 0 ? 1 : 0;
+    return draw("path", { class: "hinge", d: `M${u.join(" ")}A34 34 0 0 ${turn} ${v.join(" ")}` });
+  }
+
+  function hullOf(list) {
+    const sorted = [...list].sort((p, q) => p[0] - q[0] || p[1] - q[1]);
+    const half = (points) => {
+      const out = [];
+      for (const p of points) {
+        while (out.length > 1 && (out.at(-1)[0] - out.at(-2)[0]) * (p[1] - out.at(-2)[1]) <= (out.at(-1)[1] - out.at(-2)[1]) * (p[0] - out.at(-2)[0])) out.pop();
+        out.push(p);
+      }
+      return out.slice(0, -1);
+    };
+    return [...half(sorted), ...half(sorted.reverse())];
+  }
+
+  function drawPolygon() {
+    const { f, openings, amount, placed } = now();
+    const { n } = f;
+    const at = openLinkage(f.points, f.ends, openings, 0.2, amount).map(place);
+    const rest = f.points.map(place);
+    const steps = stepsOf(placed.map((c) => f.ends[c]), n);
+    const last = steps.at(-1);
+    const pieces = last?.pieces ?? [];
+    const frames = last ? last.frames : framesOf([], n);
+    const bad = steps.find((s) => s.zero);
+    const isOpen = amount > 0 && openings.some((x) => x > 0);
+    const next = !state.free && placed.length < f.steps.length ? f.steps[placed.length] : null;
+    const red = isOpen ? shorter(f, openings) : [];
+    const below = [];
+    const above = [];
+
+    if (isOpen) below.push(draw("path", { class: "ghost", d: path(rest) }));
+    for (const piece of pieces) {
+      const corners = cornersOf(piece, n);
+      const wrong = bad?.kind === "locks" && bad.cut.every((e) => corners.includes(e));
+      if (corners.length > 2) below.push(draw("path", { class: wrong ? "piece zero" : "piece", d: path(corners.map((a) => at[a])) }));
+    }
+    if (last?.pair) {
+      const ends = [...new Set(last.pair.flatMap((p) => [...cornersOf(p, n), ...p.cuts.flat()]))];
+      below.push(draw("path", { class: "stuck line", d: path(hullOf(ends.map((a) => at[a]))) }));
+    }
+    if (next?.kind === "locks" && frames) below.push(draw("path", { class: "stuck", d: path(next.frame.map((a) => at[a])) }));
+
+    if (isOpen) for (const { pair } of f.diagonals) below.push(segment(at[pair[0]], at[pair[1]], { class: "watch" }));
+    f.ends.forEach(([a, b], c) => {
+      const open = !placed.includes(c);
+      below.push(segment(at[a], at[b], { class: open ? "cut open" : "cut" }));
+    });
+    for (const { pair } of red) below.push(segment(at[pair[0]], at[pair[1]], { class: "short" }));
+
+    const hinge = next?.kind === "closes" && frames ? next.frame.find((a) => !next.parts[0].includes(a)) : null;
+    if (hinge !== null && isOpen) {
+      const i = next.frame.indexOf(hinge);
+      below.push(hingeArc(at[hinge], at[next.frame.at(i - 1)], at[next.frame[(i + 1) % next.frame.length]]));
+    }
+
+    // names in the picture
+    const spots = [];
+    const free = (p, distance) => spots.every((q) => Math.hypot(p[0] - q[0], p[1] - q[1]) > distance);
+    f.ends.forEach(([a, b], c) => {
+      const options = [0.5, 0.36, 0.64, 0.25, 0.75].map((part) => middle(at[a], at[b], part));
+      const p = options.find((q) => free(q, 34)) ?? options[0];
+      spots.push(p);
+      above.push(badge(p, f.list[c].letter, !placed.includes(c)));
+    });
+    for (const frame of frames ?? []) {
+      const c = centroid(frame.map((a) => at[a]));
+      const options = [[0, 0], [0, 34], [0, -34], [52, 0], [-52, 0], [0, 62], [0, -62]].map(([x, y]) => [c[0] + x, c[1] + y]);
+      const p = options.find((q) => free(q, 44)) ?? c;
+      spots.push(p);
+      above.push(words(p, `${frame.length} corners`, { class: frame.length === 4 ? "corners full halo" : "corners halo" }));
+    }
+    const center = centroid(at);
+    at.forEach((q, a) => {
+      const p = at[mod(a - 1, n)];
+      const m = middle(p, q);
+      let normal = [q[1] - p[1], p[0] - q[0]];
+      const size = Math.hypot(...normal) * (normal[0] * (m[0] - center[0]) + normal[1] * (m[1] - center[1]) < 0 ? -1 : 1);
+      normal = normal.map((x) => (21 * x) / size);
+      above.push(words([m[0] + normal[0], m[1] + normal[1]], String(a + 1), { class: "name" }));
+    });
+
+    const tip = f.trial === undefined ? f.tip && [f.tip.x, f.tip.y] : f.trial === chosen ? null : at[f.trial];
+    if (chosen !== null && tip) below.push(segment(at[chosen], tip, { class: "cut trial" }));
+    layers.below.replaceChildren(...below);
+    layers.above.replaceChildren(...above);
+    layers.bars.replaceChildren(...at.map((q, a) => segment(at[mod(a - 1, n)], q, { class: "bar" })));
+    at.forEach((p, a) => {
+      const node = layers.corners.children[a];
+      node.setAttribute("transform", `translate(${p[0].toFixed(2)} ${p[1].toFixed(2)})`);
+      node.setAttribute("aria-pressed", String(chosen === a));
+    });
+  }
+
+  function buildCorners() {
+    const { n } = state;
+    layers.corners.replaceChildren(...[...Array(n).keys()].map((a) => {
+      const node = draw("g", { class: "corner", role: "button", tabindex: 0, id: `corner-${a + 1}`, "aria-label": `Corner between sides ${a + 1} and ${mod(a + 1, n) + 1}` },
+        draw("circle", { class: "touch" }), draw("circle", { class: "knob", r: 8 }));
+      node.addEventListener("click", (event) => { if (!event.detail) pick(a); }); // a press without a pointer, as from a screen reader
+      node.addEventListener("keydown", (event) => {
+        if (event.key === "Enter" || event.key === " ") {
+          event.preventDefault();
+          pick(a);
+        }
+        if (event.key === "Escape") pick(chosen);
+      });
+      for (const name of ["pointerenter", "focus"]) node.addEventListener(name, () => aim(a));
+      node.addEventListener("pointerleave", () => aim(undefined));
+      return node;
+    }));
+  }
+
+  function aim(a, event) { // the corner under the pointer, or the pointer itself while a line is drawn
+    if (chosen === null) return;
+    facts().trial = a;
+    facts().tip = event && a === undefined ? new DOMPoint(event.clientX, event.clientY).matrixTransform(linkage.getScreenCTM().inverse()) : null;
+    drawPolygon();
+  }
+
+  function pick(a) {
+    message = "";
+    const { n, cuts } = state;
+    if (a === null) return;
+    if (chosen === null || chosen === a) {
+      chosen = chosen === a ? null : a;
+      if (cuts.length >= Math.min(mostCuts, n - 4) && chosen !== null) {
+        chosen = null;
+        message = `With ${n} sides you can try up to ${Math.min(mostCuts, n - 4)} cuts here. Remove one to go on.`;
+      }
+      return render();
+    }
+    const ends = [chosen, a].sort((p, q) => p - q);
+    chosen = null;
+    const distance = ends[1] - ends[0];
+    if (distance === 1 || distance === n - 1) message = "A bar already joins these two corners.";
+    else if (!independent([...cuts.map((c) => c.ends), ends], n)) message = "The other cuts already fix this distance.";
+    else {
+      const letter = letters.find((l) => !cuts.some((c) => c.letter === l));
+      const from = cuts.length;
+      state.cuts = [...cuts, { letter, ends }];
+      return run(Math.max(0, Math.min(from, facts().stop) - (facts().failing < 0 ? 0 : 1)));
+    }
+    render();
+  }
+
+  // ---- the result ----
+  function stepText(step, f, i) {
+    const name = (c) => (c === f.n - 1 ? `${f.n} and 1` : `${c + 1} and ${c + 2}`);
+    if (step.kind === "closes") return `closes the hinge between ${name(step.frame.find((a) => !step.parts[0].includes(a)))}`;
+    if (step.kind === "divides") return `splits a region: ${step.parts.map((p) => p.length).join(" + ")} corners`;
+    if (step.kind === "locks") return "goes into a region with four corners";
+    if (step.kind === "crosses") {
+      const other = step.pair.find((p) => !p.cuts.includes(step.cut)) ?? step.pair[0];
+      return `crosses ${listText(other.cuts.map((cut) => f.list[f.ends.indexOf(cut)].letter).sort())}`;
+    }
+    return "";
+  }
+
+  function drawResult() {
+    const f = facts();
+    const { n, cuts } = state;
+    const box = byId("verdict");
+    const [title, reason] = box.children;
+    const fail = f.failing < 0 ? null : f.steps[f.failing];
+    box.className = !cuts.length ? "verdict" : fail ? "verdict bad" : "verdict good";
+    if (!cuts.length) {
+      title.textContent = "No cut yet";
+      reason.textContent = "Drag from a corner of the polygon to another one that is not next to it.";
+    } else if (!fail) {
+      const room = f.steps.at(-1).frames.reduce((sum, r) => sum + r.length - 4, 0);
+      const values = [...Array(room + 1).keys()].map((x) => cuts.length + x);
+      title.textContent = "The residue survives";
+      reason.textContent = `It is nonzero for k = ${listText(values)}${values.length > 1 ? "" : " only"}. What is left is built from smaller amplituhedra, one for each region.`;
+    } else {
+      title.textContent = "The residue is zero";
+      const letter = cuts[f.failing].letter;
+      reason.textContent = fail.kind === "locks"
+        ? `${letter} goes into a region with four corners. There, one diagonal can be open only if another one is too short.`
+        : `After ${letter}, two rigid pieces cross. At that step the amplituhedron has no face.`;
+    }
+
+    const rows = cuts.map((cut, i) => {
+      const step = f.steps[i];
+      const button = (label, sign, off, act) => {
+        const node = make("button", { type: "button", "aria-label": `${label} ${cut.letter}`, "data-key": `${label}-${cut.letter}` }, sign);
+        node.disabled = off;
+        node.addEventListener("click", act);
+        return node;
+      };
+      const moved = (j) => {
+        const next = [...cuts];
+        next.splice(j, 0, ...next.splice(i, 1));
+        reorder(next);
+      };
+      return make("li", {},
+        make("span", { class: "letter" }, cut.letter),
+        make("span", { class: "sides", title: "The sides that meet at the two corners" }, sidesText(cut.ends, n)),
+        make("span", { class: i === f.failing ? "what bad" : "what" }, stepText(step, f, i)),
+        make("span", { class: "moves" },
+          button("Earlier", "↑", i === 0, () => moved(i - 1)),
+          button("Later", "↓", i === cuts.length - 1, () => moved(i + 1)),
+          button("Remove", "×", false, () => {
+            state.cuts = cuts.filter((c) => c !== cut);
+            state.free = null;
+            state.t = facts().stop;
+            render();
+          })));
+    });
+    refill(byId("cuts"), rows);
+  }
+
+  // Replace the children and keep the keyboard focus where it was.
+  function refill(box, nodes) {
+    const key = box.contains(document.activeElement) ? document.activeElement.dataset.key : null;
+    box.replaceChildren(...nodes);
+    if (key) box.querySelector(`[data-key="${key}"]:not(:disabled)`)?.focus();
+  }
+
+  // ---- all orders ----
+  const slice = byId("slice");
+  const frameOf = { 2: [[320, 24], [40, 24]], 3: [[180, 44], [84, 210], [276, 210]] }; // where only this cut is open
+  const inSlice = (x) => {
+    const spots = frameOf[x.length];
+    return [0, 1].map((e) => x.reduce((sum, v, c) => sum + v * spots[c][e], 0));
+  };
+  const permutations = (items) => (items.length < 2 ? [items] : items.flatMap((x, i) => permutations([...items.slice(0, i), ...items.slice(i + 1)]).map((rest) => [x, ...rest])));
+  const signOf = (order) => (subsets([...order.keys()], 2).filter(([i, j]) => order[i] > order[j]).length % 2 ? "−" : "+");
+
+  let dot3 = null;
+  function drawOrders() {
+    const f = facts();
+    const count = f.list.length;
+    const [title, idea] = byId("orders").children;
+    const caption = byId("caption");
+    const orders = count > 1 ? permutations([...Array(count).keys()]) : [];
+    const good = orders.map((order) => survives(order.map((c) => f.ends[c]), f.n));
+    const surviving = good.filter(Boolean).length;
+    const drawn = count === 2 || count === 3;
+    title.textContent = count < 2 ? "" : count === 2 && surviving !== 1 ? (surviving ? "Both orders survive" : "Neither order survives") : `${surviving === orders.length ? "All" : surviving || "None"}${surviving === orders.length ? "" : " of the"} ${orders.length} orders survive${surviving === 1 ? "s" : ""}`;
+    idea.hidden = count < 2;
+    slice.className = count === 2 ? "slice line" : drawn ? "slice" : "slice list";
+    dot3 = null;
+
+    const chips = orders.map((order, i) => {
+      const name = order.map((c) => f.list[c].letter).join("");
+      const chip = make("button", { type: "button", class: good[i] ? "chip good" : "chip bad", "data-key": name, "aria-pressed": String(String(order) === String(f.order)) },
+        `${name} ${good[i] ? signOf(order) : "0"}`);
+      chip.title = good[i] ? `First ${listText([...name])}: the residue survives` : `First ${listText([...name])}: the residue is zero`;
+      chip.addEventListener("click", () => reorder(order.map((c) => f.list[c])));
+      if (drawn) {
+        const spots = frameOf[count];
+        const end = spots[order.at(-1)];
+        let p;
+        if (count === 2) p = [end[0] + (end[0] > 180 ? -30 : 30), end[1] + 44];
+        else {
+          const other = spots[order[1]];
+          const far = spots[order[0]];
+          const m = middle(end, other, 0.24);
+          const side = [other[0] - end[0], other[1] - end[1]];
+          const size = Math.hypot(...side);
+          let normal = [-side[1] / size, side[0] / size];
+          if (normal[0] * (far[0] - m[0]) + normal[1] * (far[1] - m[1]) > 0) normal = normal.map((x) => -x);
+          p = [m[0] + 46 * normal[0], m[1] + (Math.abs(normal[1]) > 0.9 ? 30 : 46) * normal[1]];
+        }
+        chip.style.left = `${(100 * p[0]) / 360}%`;
+        chip.style.top = `${(100 * p[1]) / (count === 2 ? 90 : 262)}%`;
+      }
+      return chip;
+    });
+
+    const nodes = [];
+    if (drawn) {
+      const picture = draw("svg", { viewBox: `0 0 360 ${count === 2 ? 90 : 262}`, id: "slice-picture", role: "group", "aria-label": "The openings of the cuts" });
+      const spots = frameOf[count];
+      if (count === 2) {
+        picture.append(segment(spots[0], spots[1], { class: "simplex" }));
+        if (f.corners.length > 1) picture.append(segment(...f.corners.map(inSlice), { class: "shade" }));
+      } else {
+        picture.append(draw("path", { class: "simplex", d: path(spots) }));
+        if (f.corners.length > 2) picture.append(draw("path", { class: "shade", d: path(hullOf(f.corners.map(inSlice))) }));
+      }
+      if (f.route && !state.free) picture.append(draw("polyline", { class: "route", points: f.route.map((r) => inSlice(r.point).join(",")).join(" ") }));
+      spots.forEach((p, c) => {
+        const others = spots.filter((q) => q !== p);
+        const away = others.reduce(([x, y], q) => [x + p[0] - q[0], y + p[1] - q[1]], [0, 0]);
+        const size = Math.hypot(...away);
+        picture.append(badge([p[0] + (24 * away[0]) / size, p[1] + (24 * away[1]) / size], f.list[c].letter, true));
+      });
+      if (f.route) {
+        dot3 = draw("g", { class: "dot", id: "opening", tabindex: 0, role: "img", "aria-label": "How far each cut is open. Move with the arrow keys." },
+          draw("circle", { class: "touch" }), draw("circle", { class: "spot" }));
+        dot3.addEventListener("keydown", nudge);
+        picture.append(dot3);
+        grab(picture, (event) => ({ at: Boolean(event.target.closest(".dot")), move: (e) => drag(e, picture), tap: (e) => { drag(e, picture); dot3.focus({ preventScroll: true }); } }));
+      }
+      nodes.push(picture);
+    }
+    refill(slice, [...nodes, ...chips]);
+    caption.textContent = count < 2
+      ? "Make a second cut to compare orders."
+      : !f.route
+        ? "The pieces cross in every order, so there is nothing to shade."
+        : drawn
+          ? `Shaded: all ways to open the rigid pieces without shortening any of their diagonals. At end A, only A is still open. An order survives if the ${count === 3 ? "edge" : "line"} next to it is shaded, starting from the end of its last cut. Drag the dot, or tap where it should go.`
+          : "With two or three cuts, this place shows all ways to open them.";
+    moveDot();
+    scaleText();
+  }
+
+  function moveDot() {
+    if (!dot3) return;
+    const { f, openings, amount } = now();
+    const x = amount > 0 && openings.some((v) => v > 0) ? openings : f.route.at(-1).point;
+    const total = x.reduce((sum, v) => sum + v, 0);
+    const p = inSlice(x.map((v) => v / total));
+    dot3.spot = p;
+    dot3.setAttribute("transform", `translate(${p[0].toFixed(2)} ${p[1].toFixed(2)})`);
+    dot3.setAttribute("class", shorter(f, x).length ? "dot off" : "dot");
+  }
+
+  // The point of the slice closest to a place in the picture.
+  function openingsFrom([x, y]) {
+    const spots = frameOf[state.cuts.length];
+    if (spots.length === 2) {
+      const part = Math.min(1, Math.max(0, (x - spots[1][0]) / (spots[0][0] - spots[1][0])));
+      return [part, 1 - part];
+    }
+    const raw = solve([spots.map((p) => p[0]), spots.map((p) => p[1]), [1, 1, 1]], [x, y, 1]).map((v) => Math.max(0, v));
+    const total = raw.reduce((sum, v) => sum + v, 0);
+    return raw.map((v) => v / total);
+  }
+
+  function drag(event, picture) {
+    const m = picture.getScreenCTM().inverse();
+    setFree([m.a * event.clientX + m.c * event.clientY + m.e, m.b * event.clientX + m.d * event.clientY + m.f]);
+  }
+
+  function nudge(event) {
+    const move = { ArrowLeft: [-8, 0], ArrowRight: [8, 0], ArrowUp: [0, -8], ArrowDown: [0, 8] }[event.key];
+    if (!move) return;
+    event.preventDefault();
+    setFree([dot3.spot[0] + move[0], dot3.spot[1] + move[1]]);
+  }
+
+  function setFree(p) {
+    cancelAnimationFrame(motion);
+    const had = state.free;
+    state.free = openingsFrom(p);
+    if (!had) slice.querySelector(".route")?.remove();
+    moveDot();
+    drawPolygon();
+    drawSlider();
+    drawHint();
+  }
+
+  // ---- the slider and the words under the polygon ----
+  const progress = byId("progress");
+  function drawSlider() {
+    const f = facts();
+    const count = f.list.length;
+    progress.max = Math.max(count, 1);
+    progress.disabled = count === 0;
+    progress.value = state.free ? 0 : state.t;
+    const share = (t) => `calc(13px + (100% - 26px) * ${count ? t / count : 0})`;
+    const at = share(state.free ? 0 : state.t);
+    const red = f.red === null ? "100%" : share(f.red);
+    progress.style.setProperty("--track", f.red === null || state.free
+      ? `linear-gradient(90deg, var(--rigid) ${at}, var(--line) ${at})`
+      : `linear-gradient(90deg, var(--rigid) min(${at}, ${red}), var(--line) min(${at}, ${red}), var(--line) ${red}, var(--zero) ${red})`);
+    progress.setAttribute("aria-valuetext", count ? `${now().placed.length} of ${count} cuts in place` : "no cuts");
+    const ticks = [["0%", "all open"], ...state.cuts.map((c, i) => [`${(100 * (i + 1)) / count}%`, i === count - 1 && count > 1 ? `${c.letter} in place` : `${c.letter}${count < 3 ? " in place" : ""}`])];
+    byId("ticks").replaceChildren(...(count ? ticks : []).map(([left, text]) => {
+      const node = make("span", {}, text);
+      node.style.left = left;
+      return node;
+    }));
+  }
+
+  function drawHint() {
+    const { f, openings, amount, placed } = now();
+    const hint = byId("hint");
+    const red = amount > 0 ? shorter(f, openings) : [];
+    const name = (list) => listText(list.map((c) => f.list[c].letter));
+    let text = message;
+    if (!text && chosen !== null) text = "Now the second corner.";
+    if (!text && !state.cuts.length) text = "Drag from corner to corner to make a cut.";
+    if (!text && !f.route) text = placed.length === f.list.length ? "Two rigid pieces cross, and nothing between their ends can move." : "";
+    if (!text && red.length) text = "The red diagonal is too short. The amplituhedron has no such point.";
+    if (!text) {
+      const open = f.order.filter((c) => !placed.includes(c));
+      text = !open.length || amount === 0
+        ? "All cuts are in place."
+        : `${placed.length ? `${name(placed)} ${placed.length > 1 ? "are" : "is"} in place, ` : ""}${name(open)} ${open.length > 1 ? "are" : "is"} still open.`;
+    }
+    hint.textContent = text;
+  }
+
+  // ---- changes ----
+  function render() {
+    if (layers.corners.children.length !== state.n) buildCorners();
+    drawPolygon();
+    drawResult();
+    drawOrders();
+    drawSlider();
+    drawHint();
+    byId("count").textContent = `${state.n} sides`;
+    byId("fewer").disabled = state.n === 6;
+    byId("more").disabled = state.n === 9;
+    const same = (e) => e.n === state.n && String([...e.cuts].map(String).sort()) === String(state.cuts.map((c) => String(c.ends)).sort());
+    for (const button of document.querySelectorAll("[data-example]")) button.setAttribute("aria-pressed", String(same(examples[button.dataset.example])));
+  }
+
+  function setTime(t) {
+    state.t = t;
+    state.free = null;
+    drawPolygon();
+    drawSlider();
+    drawHint();
+    moveDot();
+  }
+
+  // Make the cuts from position `from` up to the end, or up to the place where the order gets stuck.
+  function run(from) {
+    cancelAnimationFrame(motion);
+    const { stop } = facts();
+    state.free = null;
+    state.t = calm.matches ? stop : Math.min(from, stop);
+    render();
+    if (calm.matches || state.t === stop) return;
+    const start = performance.now();
+    const first = state.t;
+    const pace = 900; // milliseconds for each cut
+    const tick = (time) => {
+      const t = Math.min(stop, first + Math.max(0, time - start) / pace);
+      setTime(t);
+      if (t < stop) motion = requestAnimationFrame(tick);
+    };
+    motion = requestAnimationFrame(tick);
+  }
+
+  function reorder(cuts) {
+    chosen = null;
+    message = "";
+    state.cuts = cuts;
+    run(0);
+  }
+
+  function resize(n) {
+    chosen = null;
+    message = "";
+    const last = Math.min(n, state.n) - 1;
+    const kept = [];
+    for (const cut of state.cuts) {
+      if (cut.ends[1] < last && kept.length < n - 4 && independent([...kept, cut].map((c) => c.ends), n)) kept.push(cut);
+    }
+    state = { n, cuts: kept, free: null, t: 0 };
+    state.t = facts().stop;
+    render();
+  }
+
+  function scaleText() {
+    for (const picture of document.querySelectorAll("main svg[viewBox]")) {
+      const scale = picture.getScreenCTM()?.a;
+      if (scale) picture.style.setProperty("--u", String(1 / scale));
+    }
+  }
+
+  // A drawing in the hand. `begin` says what a pointer does there: `move` while it is dragged, `tap` if it stays, `drop` when it
+  // is let go. A mouse takes hold at once, a finger on a handle too (`at`); elsewhere a finger has to go sideways first, because up and down belong to the page.
+  function grab(node, begin) {
+    let hand = null;
+    node.addEventListener("pointerdown", (event) => {
+      if (hand || event.button) return;
+      hand = { ...begin(event), id: event.pointerId, x: event.clientX, y: event.clientY, on: false };
+      if (hand.at || event.pointerType === "mouse") { node.setPointerCapture(event.pointerId); event.preventDefault(); }
+    });
+    node.addEventListener("pointermove", (event) => {
+      if (event.pointerId !== hand?.id) return;
+      const [right, down] = [event.clientX - hand.x, event.clientY - hand.y].map(Math.abs);
+      if (!hand.on) {
+        if (Math.max(right, down) < (event.pointerType === "mouse" ? 4 : 8)) return;
+        if (!hand.at && event.pointerType !== "mouse" && down >= right) { hand = null; return; }
+        hand.on = true;
+        node.setPointerCapture(event.pointerId);
+      }
+      hand.move(event);
+    });
+    node.addEventListener("pointerup", (event) => { if (event.pointerId === hand?.id) { const was = hand; hand = null; (was.on ? was.drop : was.tap)?.(event); } });
+    node.addEventListener("pointercancel", () => { const was = hand; hand = null; if (was?.on) was.drop?.(null); });
+    node.addEventListener("touchstart", (event) => { if (hand?.at) event.preventDefault(); }, { passive: false });
+  }
+
+  // On a corner: tap it, or draw a line to another one. Beside the corners: sideways makes the cuts one after another, a tap makes them again.
+  const nearest = (event) => {
+    const box = [...layers.corners.children].map((node) => node.querySelector(".touch").getBoundingClientRect());
+    const far = box.map((b) => Math.hypot(b.x + b.width / 2 - event.clientX, b.y + b.height / 2 - event.clientY));
+    const a = far.indexOf(Math.min(...far));
+    return far[a] < 34 ? a : undefined;
+  };
+  function begin(event) {
+    const corner = event.target.closest(".corner");
+    if (corner) {
+      const a = [...layers.corners.children].indexOf(corner);
+      return {
+        at: true,
+        move: (e) => { if (chosen !== a) { chosen = null; pick(a); } if (chosen === a) aim(nearest(e), e); },
+        drop: (e) => { if (chosen !== a) return; const b = e && nearest(e); if (b === undefined || b === a || !e) { chosen = null; facts().trial = undefined; render(); } else pick(b); },
+        tap: () => { corner.focus({ preventScroll: true }); pick(a); },
+      };
+    }
+    const [x, t] = [event.clientX, state.free ? 0 : state.t];
+    const count = state.cuts.length;
+    return { move: (e) => { if (count) scrub(Math.max(0, Math.min(count, t + (1.4 * count * (e.clientX - x)) / linkage.clientWidth))); }, tap: () => { if (chosen !== null) pick(chosen); else if (count) run(0); } };
+  }
+  function scrub(t) {
+    cancelAnimationFrame(motion);
+    const [hadFree, near] = [state.free, Math.round(t)];
+    setTime(Math.abs(t - near) < 0.03 ? near : t);
+    if (hadFree) drawOrders();
+  }
+
+  function start() {
+    state = loaded("matters");
+    state.t = 1;
+    grab(linkage, begin);
+    progress.addEventListener("input", () => scrub(Number(progress.value)));
+    for (const button of document.querySelectorAll("[data-example]")) {
+      button.addEventListener("click", () => {
+        chosen = null;
+        message = "";
+        state = loaded(button.dataset.example);
+        run(0);
+      });
+    }
+    byId("clear").addEventListener("click", () => {
+      cancelAnimationFrame(motion);
+      chosen = null;
+      message = "";
+      state = { n: state.n, cuts: [], free: null, t: 0 };
+      render();
+    });
+    byId("fewer").addEventListener("click", () => resize(state.n - 1));
+    byId("more").addEventListener("click", () => resize(state.n + 1));
+    new ResizeObserver(scaleText).observe(linkage);
+    render();
+  }
+
+  start();
+}
+</script>
+
+</body>
+</html>
