@@ -1,0 +1,545 @@
+% Why Is the Amplituhedron Form Positive? A Volume Counted with Sign Changes, and What It Explains
+% Adam Guetz, https://doi.org/10.5281/zenodo.25645685
+% The LaTeX source of the posted version in one file. The PDF is the version to cite: https://learnedresponselabs.github.io/sources/papers/why_positive/why_positive.pdf
+% Status: proof candidate, external mathematical review pending.
+% Notes such as "% Theorem 1.1, PDF page 2" were added by matching this text with the PDF, so they can be cited.
+
+\documentclass[11pt,letterpaper]{article}
+\usepackage[margin=1.04in,top=1.02in,bottom=1.02in,headheight=23pt,headsep=15pt,footskip=25pt]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage[sc]{mathpazo}
+\usepackage[scaled=.93]{helvet}
+\usepackage{microtype,graphicx,booktabs,enumitem,xcolor,titlesec,fancyhdr,caption}
+\definecolor{ink}{HTML}{143A4C}
+\definecolor{wave}{HTML}{066662}
+\definecolor{rust}{HTML}{A34128}
+\definecolor{dim}{HTML}{4D616B}
+\usepackage[colorlinks=true,linkcolor=wave,citecolor=wave,urlcolor=wave,bookmarksnumbered=true]{hyperref}
+\setlength{\parindent}{1.3em}
+\setlength{\parskip}{2.3pt plus .5pt}
+\setlength{\emergencystretch}{1.1em}
+\linespread{1.035}
+\raggedbottom
+\widowpenalty=10000
+\clubpenalty=10000
+\setlist{itemsep=2pt,topsep=3pt,leftmargin=2.2em}
+\setlist[enumerate]{label=\textup{(\roman*)}}
+\titleformat{\section}{\Large\bfseries\color{ink}}{\textcolor{rust}{\thesection}}{.65em}{}
+\titlespacing*{\section}{0pt}{12pt plus 2pt}{5pt}
+\newtheoremstyle{tidy}{7pt}{7pt}{\itshape}{}{\bfseries\color{ink}}{.}{.45em}{}
+\theoremstyle{tidy}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\R}{\mathbb R}
+\newcommand{\C}{\mathbb C}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\T}{\mathsf T}
+\newcommand{\abs}[1]{\lvert #1\rvert}
+\newcommand{\Abs}[1]{\bigl\lvert #1\bigr\rvert}
+\DeclareMathOperator{\sgn}{sgn}
+\DeclareMathOperator{\den}{den}
+\DeclareMathOperator{\cone}{cone}
+\DeclareMathOperator{\vol}{vol}
+\DeclareMathOperator{\tr}{tr}
+\DeclareMathOperator{\Pf}{Pf}
+\newcommand{\arxiv}[1]{\href{https://arxiv.org/abs/#1}{arXiv:#1}}
+\newcommand{\lead}[1]{\par\noindent{\bfseries\color{ink}#1.}\enspace}
+\DeclareCaptionLabelSeparator{gap}{.\enspace}
+\captionsetup{hypcap=false,font=small,labelfont={bf,color=wave},labelsep=gap,format=plain}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\sffamily\small\color{ink}\shorttitle}
+\fancyhead[R]{\sffamily\small\color{dim}Adam Guetz\quad\textcolor{rust}{\thepage}}
+\renewcommand{\headrulewidth}{.35pt}
+\renewcommand{\headrule}{\hbox to\headwidth{\color{wave}\leaders\hrule height \headrulewidth\hfill}}
+\fancypagestyle{first}{\fancyhf{}\renewcommand{\headrulewidth}{0pt}\fancyfoot[R]{\small\color{dim}\thepage}}
+\newcommand{\front}[2]{
+\thispagestyle{first}
+\noindent{\sffamily\footnotesize\bfseries\color{wave}LEARNED RESPONSE LABS}\par
+\vspace{6pt}\noindent{\color{ink}\fontsize{23.2}{28}\selectfont\bfseries #1\par}
+\vspace{3pt}\noindent{\color{ink}\large #2\par}
+\vspace{6pt}\noindent{\large Adam Guetz}\footnote{ORCID \href{https://orcid.org/0000-0003-0105-4628}{0000-0003-0105-4628}; \href{mailto:learnedresponselabs@gmail.com}{learnedresponselabs@gmail.com}. See ``A note on process'' for authorship and review status.}\hfill{\small\sffamily\color{dim}December 25, 2026}\par
+\vspace{3pt}\noindent{\color{wave}\rule{\linewidth}{.65pt}}\par\vspace{4pt}}
+\newcommand{\shorttitle}{Why is the amplituhedron form positive?}
+\hypersetup{pdftitle={Why is the amplituhedron form positive?},pdfauthor={Adam Guetz}}
+
+\pdftrailerid{}
+\begin{document}
+\front{Why is the amplituhedron form positive?}{A volume counted with sign changes, and what it explains}
+
+\noindent The canonical form of the amplituhedron seems to be positive at every point inside. For $k=1$ the reason is simple: the form is the volume of a polytope. For larger $k$ Arkani-Hamed, Hodges and Trnka
+conjectured the positivity in 2014 \cite{AHoT}. The form is then built from $k$ propagators, and this paper takes the sum over one of them. \textbf{It is again a volume, in which every point is counted with a
+whole number. The number depends only on how often a list of $n$ numbers changes its sign on the way around a circle.} For $m=2$ the volume is the area of a closed polygon that may wind around several times
+(Figure~\ref{fig:star}). The form is a determinant made of such areas, and so it is positive. For $m=4$, the case from particle physics, the number is never negative. But here the propagators also influence each
+other. The part of the form that ignores this is not negative for $k=2$ and $k=3$, for every $n$. The other part is open. In the first open case, $k=2$ and $n=8$, the numerator of the form has 124,118,112,440
+coefficients. We computed all of them, and none is negative. This is strong evidence, but not a proof.
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=.97\linewidth]{pentagram.pdf}
+\caption{The smallest polygon that winds around twice ($m=2$, $k=3$, $n=5$). A point $w$ gives each of the five lines a sign: $+$ if $w$ lies on the same side as the center. We read the signs in the order of
+the numbers, once around the circle. The point is counted $(4-c)/2$ times, where $c$ is the number of changes.}\label{fig:star}
+\end{figure}
+
+\section{A volume for one propagator}\label{sec:one}
+
+\lead{The setting}
+Let $k\ge1$, let $m=2p$ be even, and let $n\ge k+m$. Let $C$ be a real $k\times n$ matrix and $Z$ a real $(k+m)\times n$ matrix, and let all their maximal minors be positive. The columns of $Z$ are
+$Z_1,\dots,Z_n$. The rows of $CZ^{\T}$ span a $k$-dimensional space $Y\subset\R^{k+m}$. This is a point of the amplituhedron $\mathcal A_{n,k,m}(Z)$ \cite{AT}. Let $z_a$ be the image of $Z_a$ in
+$\R^{k+m}/Y\cong\R^m$. We orient $\R^m$ so that $\det(z_{a_1},\dots,z_{a_m})$ is a positive multiple of the determinant of the $k$ rows of $CZ^{\T}$, followed by $Z_{a_1},\dots,Z_{a_m}$.
+
+We think of the labels $1,\dots,n$ as points on a circle and put $z_{a+n}=\tau z_a$ with $\tau=(-1)^{k-1}$, for all integers $a$. In the same way a \emph{function} $f$ on the labels has $f(a+n)=\tau f(a)$, and a list
+of signs has $\sigma_{a+n}=\tau\sigma_a$.
+
+\lead{One propagator}
+A \emph{propagator} $I$ consists of $p$ separate pairs of neighbors,
+\[
+ (i_1,i_1+1),\ \dots,\ (i_p,i_p+1),\qquad i_s+1<i_{s+1},\quad i_p+1<i_1+n .
+\]
+For $m=2$ this is one pair $(i,i+1)$, and for $m=4$ it is two of them. If we move a whole pair by $n$, nothing changes below: two factors $\tau$ cancel, and a pair passes other pairs by an even permutation. On the
+circle the propagators are the sets of $m$ labels in which every block of neighbors has even length. For every propagator
+\begin{equation}\label{eq:pos}
+ \det z_I>0 ,
+\end{equation}
+with the labels in increasing order. Section~\ref{sec:proof} begins with the reason.
+
+Choose a \emph{reference vector} $z_*\in\R^m$ in general position and any real number $f(*)$. For a propagator $I$ let $r_*=\det z_I$, and for $a\in I$ let $r_a$ be minus the same determinant with $z_*$ in place of $z_a$.
+By Cramer's rule $r_*z_*+\sum_{a\in I}r_az_a=0$. Let
+\begin{equation}\label{eq:J}
+ f(I)=r_*f(*)+\sum_{a\in I}r_af(a),\qquad \den(I)=r_*\prod_{a\in I}r_a,\qquad J[f^m]=\sum_I\frac{f(I)^m}{\den(I)} .
+\end{equation}
+We also write $J[f_1\cdots f_m]$ for the sum with the product $f_1(I)\cdots f_m(I)$ in the numerator.
+
+The most important functions are $f(a)=\varphi(Z_a)$, where $\varphi$ is a linear function on $\R^{k+m}$. For $k=1$ the sum $J[f^m]$ is then the canonical form of the cyclic polytope with the corners $Z_a$, at the point
+$Y$. For $m=4$ and larger $k$ one term is the contribution of a propagator between the edges $(i,i+1)$ and $(j,j+1)$, and $z_*$ is the reference vector in the expansion of Bullimore, Mason and Skinner~\cite{BMS}.
+
+\begin{theorem} % Theorem 1, PDF page 2
+\label{thm:volume}
+Let $f$ be a real function on the labels. For $w\in\R^m$ let $h_a(w)=f(a)-w\cdot z_a$. Let $c(w)$ be the number of $a\in\{1,\dots,n\}$ with $h_a(w)h_{a+1}(w)<0$, and let $\ell(w)=\frac12\bigl(k+m-1-c(w)\bigr)$. Then
+\begin{equation}\label{eq:volume}
+ J[f^m]=m!\int_{\R^m}\binom{\ell(w)}{m/2}\,dw .
+\end{equation}
+\end{theorem}
+
+The points $w$ with $h_a(w)=0$ for some $a$ have no volume, and we leave them out. For all others the product of all $h_ah_{a+1}$ has the sign $\tau$. So $c(w)$ has the same parity as $k-1$, and $\ell(w)$ is an
+integer. It can be negative, and $\binom xp$ stands for $x(x-1)\cdots(x-p+1)/p!$. The integrand is zero outside a bounded set. In particular $J[f^m]$ does not depend on $z_*$ and $f(*)$.
+
+For $k=1$ and $f(a)=\varphi(Z_a)$ the integrand is $1$ on a polytope, where all $h_a$ have the same sign, and $0$ outside. In general it is a winding number. Volumes of this kind belong to the \emph{multi-polytopes} of
+Hattori and Masuda \cite[Theorem~6.6]{HM}. What Theorem~\ref{thm:volume} adds is the value of the number.
+
+\begin{corollary} % Corollary 2, PDF page 3
+\label{cor:positive}
+\begin{enumerate}
+\item If $m$ is a multiple of $4$, then $J[f^m]\ge0$ for every real function $f$ and every $k$.
+\item If $m$ is even and $f(a)=\varphi(Z_a)$ for a linear function $\varphi$ that is not zero on $Y$, then $J[f^m]>0$.
+\end{enumerate}
+\end{corollary}
+
+For $m=4$ the binomial coefficient takes the values $0,0,1,3,6$ for $\ell=0,1,2,3,4$, and it is positive for every negative $\ell$. So the sum over one propagator is never negative.
+
+\lead{A polygon}
+Let $m=2$. Then $h_a(w)=0$ describes a line $L_a$, and $L_{a+n}=L_a$. Let $v_a$ be the point where $L_a$ and $L_{a+1}$ meet. The closed polygon $v_1v_2\dots v_n$ has its sides on these lines. The term of the propagator $(a,a+1)$ is
+twice the area of the triangle between $L_a$, $L_{a+1}$ and the line $w\cdot z_*=f(*)$, with a sign. Together these triangles make up the polygon. So $J[f^2]$ is twice the area of the polygon, where every point is counted as often as
+the polygon winds around it. By the theorem it does this $\frac12(k+1-c(w))$ times. Figure~\ref{fig:star} shows this for a pentagram.
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=\linewidth]{strings.pdf}
+\caption{Strings from the point $a$ to the point $ka$, for $40$ points on a circle ($m=2$). The shaded polygon has one side on each string.}\label{fig:strings}
+\end{figure}
+
+The most symmetric choice of $C$ and $Z$ gives a familiar picture. Put $n$ points on the unit circle, at the angles $\theta_a=2\pi a/n$, and stretch a string from the point $a$ to the point $ka$, as in the well-known
+pictures of the multiplication tables (Figure~\ref{fig:strings}). If the two points are the same, take the tangent. The string $a$ lies on the line $L_a$ for
+\[
+ z_a=\bigl(\cos\tfrac{k+1}2\theta_a,\ \sin\tfrac{k+1}2\theta_a\bigr),\qquad f(a)=\cos\tfrac{k-1}2\theta_a ,
+\]
+and Section~\ref{sec:proof} explains why these vectors occur. For $k=2$ the strings surround a cardioid, and for $k=3$ a nephroid. The area of the polygon is
+\begin{equation}\label{eq:area}
+ \tfrac12J[f^2]=\frac{n\,\sin\frac\pi n\,\sin\frac{k\pi}n}{\sin\frac{(k+1)\pi}n}\qquad(k\ge2),
+\end{equation}
+which tends to $\pi k/(k+1)$ for large $n$.
+
+\lead{What is known}
+The table collects the cases of this paper. For $m=2$ there is also a formula of Arkani-Hamed, Bai and Lam \cite[(7.56)--(7.58)]{AHBL}, which shows the positivity in another way.
+\begin{center}\small
+\begin{tabular}{@{}lll@{}}
+\toprule
+Case & What is positive or zero & Reason\\
+\midrule
+$k=1$, every $m$ & the form & volume of a polytope\\
+$m=2$, every $k$ & the form & determinant of areas (Section~\ref{sec:two})\\
+$m=4$, every $k$ & the sum over one propagator & Corollary~\ref{cor:positive}\\
+$m=4$, $k=2$ and $3$ & the product part & Corollary~\ref{cor:product}\\
+$m=4$, $n=k+4$ and $k+5$ & the form & one tile; mirror image of $k=1$ \cite{GL}\\
+$m=4$, $k=2$, $n=8$ & the form & only a computation (Section~\ref{sec:octagon})\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\section{The proof}\label{sec:proof}
+
+\lead{The signs}
+We begin with \eqref{eq:pos}. By the formula of Cauchy and Binet, the determinant of the rows of $CZ^{\T}$, followed by $Z_I$, is $\sum_Jp_J(C)\det(Z_J,Z_I)$. Here $J$ runs over the sets of $k$ labels from $1$ to $n$, and
+$p_J(C)$ is a minor of $C$. Terms with $J\cap I\ne\emptyset$ vanish, and there is a $J$ that avoids $I$, because $n\ge k+m$. If all labels of $I$ lie between $1$ and $n$, we sort $(J,I)$. Every element of $J$ passes whole
+pairs, so the number of exchanges is even, and all remaining terms are positive. Now let $I$ contain the pair $(n,n+1)$, with $z_{n+1}=\tau z_1$. Moving $z_1$ to the front of $I$ takes $m-1$ exchanges. Then every
+element of $J$ passes the label $1$ and whole pairs, which gives the sign $(-1)^k$. In total the sign is $\tau(-1)^{m-1}(-1)^k=(-1)^m=1$.
+
+\lead{Cones}
+For a list of signs $\sigma$ let $x_a=\sigma_az_a$, so that $x_{a+n}=x_a$, and $\sigma_I=\prod_{a\in I}\sigma_a$. A \emph{wall} is a hyperplane spanned by $m-1$ of the $m$ vectors of a propagator. The vector $z_*$ is on no wall. For
+$u\in\R^m$ on no wall let
+\[
+ D(\sigma;u)=\sum_I\sigma_I\,[\,u\in\cone_\sigma(I)\,],
+\]
+where $\cone_\sigma(I)$ is the open cone spanned by the $x_a$ with $a\in I$, and the bracket is $1$ if the statement is true and $0$ if not.
+
+\begin{lemma} % Lemma 3, PDF page 4
+\label{lem:simplex}
+Let $\sigma(w)$ be the signs of the $h_a(w)$ and $\sigma_*(w)$ the sign of $f(*)-w\cdot z_*$. Then
+\[
+ J[f^m]=m!\int_{\R^m}D\bigl(\sigma(w);\,-\sigma_*(w)z_*\bigr)\,dw .
+\]
+\end{lemma}
+\begin{proof}
+Let $h_*(w)=f(*)-w\cdot z_*$. Fix a propagator $I$, and let $S_I$ be the set of all $w$ for which the $m+1$ numbers $r_*h_*(w)$ and $r_ah_a(w)$, $a\in I$, have the same sign. The sum of these numbers is $R=f(I)$ for
+every $w$. If $R=0$, then $S_I$ is empty. If $R\ne0$, the map $w\mapsto(r_ah_a(w))_{a\in I}$ is an affine bijection of $\R^m$ that multiplies volumes by $r_*\prod\abs{r_a}$. It takes $S_I$ to the set of all $t$ with
+$t_a/R>0$ and $\sum t_a/R<1$, which has the volume $\abs R^m/m!$. Since $m$ is even, in both cases
+\[
+ \frac{f(I)^m}{\den(I)}=m!\;\sgn\Bigl(\prod_{a\in I}r_a\Bigr)\vol(S_I) .
+\]
+Now let $w$ be a point where no $h_a(w)$ and not $h_*(w)$ is zero. Since $r_*>0$, the point $w$ lies in $S_I$ exactly if $\sgn r_a=\sigma_*\sigma_a$ for all $a\in I$. The relation between the vectors gives
+$-\sigma_*z_*=\sum_{a\in I}\sigma_*\sigma_a\frac{r_a}{r_*}x_a$. So $w\in S_I$ means that $-\sigma_*z_*$ lies in $\cone_\sigma(I)$, and then $\sgn\prod r_a=\sigma_*^m\sigma_I=\sigma_I$. Sum over $I$.
+\end{proof}
+
+The sets $S_I$ are bounded, so the integrand is zero outside a bounded set. It remains to compute $D$.
+
+\begin{lemma}[The direction does not matter] % Lemma 4, PDF page 4
+\label{lem:direction}
+$D(\sigma;u)$ is the same number $D(\sigma)$ for all $u$ on no wall. Also $D(-\sigma)=D(\sigma)$.
+\end{lemma}
+\begin{proof}
+We can join two such $u$ by a path that crosses the walls one at a time, away from the spans of $m-2$ vectors of a propagator. At a crossing $D$ can change only through propagators $I$ and sets $F=I\setminus\{a\}$ for
+which the crossing point lies in the open cone of the $x_b$ with $b\in F$. So it is enough to show for each $F$ that all propagators that contain $F$ together do not change $D$.
+
+On the circle all blocks of $I$ are even. So $F$ has exactly one odd block $x,x+1,\dots,y$, and a propagator that contains $F$ is $F\cup\{x-1\}$ or $F\cup\{y+1\}$. These two are different, since otherwise $n\le m$. We take
+all labels from the window $x-1,\dots,x-2+n$. Then $F=\{x,\dots,y\}\cup E$, where $E$ consists of whole pairs behind $y+1$. By \eqref{eq:pos}, $\det(z_{x-1},z_F)>0$ and $\det(z_x,\dots,z_y,z_{y+1},z_E)>0$. Moving the extra
+vector to the end takes $m-1$ exchanges in the first case and $\abs E$ in the second. So the linear function $\lambda(v)=\det(z_F,v)$ has $\lambda(z_{x-1})<0$ and $\lambda(z_{y+1})>0$.
+
+Let $u$ cross from $\lambda<0$ to $\lambda>0$. The cone of $F\cup\{x-1\}$ lies on the side where $\lambda$ has the sign $-\sigma_{x-1}$, and it counts $\sigma_F\sigma_{x-1}$. If $\sigma_{x-1}=1$, we leave it and lose
+$\sigma_F$. If $\sigma_{x-1}=-1$, we enter it and gain $-\sigma_F$. In both cases $D$ changes by $-\sigma_F$. In the same way the cone of $F\cup\{y+1\}$ changes $D$ by $+\sigma_F$. The sum is zero.
+
+If we reverse all signs, the cones become their negatives, and $\sigma_I$ stays the same because $m$ is even. So $D(-\sigma;u)=D(\sigma;-u)$.
+\end{proof}
+
+\begin{lemma}[One sign can be flipped] % Lemma 5, PDF page 5
+\label{lem:flip}
+If $\sigma_{a-1}=-\sigma_{a+1}$, then $D(\sigma)$ does not change when $\sigma_a$ is flipped.
+\end{lemma}
+\begin{proof}
+Let $\sigma^+$ and $\sigma^-$ have the signs $+$ and $-$ at $a$ and agree elsewhere. Propagators without $a$ give the same in both. A bar denotes the projection $\R^m\to\R^m/z_a$. A propagator $I\ni a$ gives
+$\sigma_{I\setminus a}\,[u\in\cone(z_a,x_b)]$ for $\sigma^+$ and $-\sigma_{I\setminus a}\,[u\in\cone(-z_a,x_b)]$ for $\sigma^-$, where $b$ runs over $I\setminus a$. So for general $u$
+\begin{equation}\label{eq:project}
+ D(\sigma^+)-D(\sigma^-)=\sum_{I\ni a}\sigma_{I\setminus a}\,[\,\bar u\in\cone(\bar x_b:\ b\in I\setminus a)\,] .
+\end{equation}
+By Lemma~\ref{lem:direction} we may choose $u$, and we take it close to $-x_{a+1}$. It is enough that $-\bar x_{a+1}$ lies in none of the closed cones in \eqref{eq:project}.
+
+If $a+1\in I$, then $-\bar x_{a+1}$ has the coordinate $-1$ at $\bar x_{a+1}$ in the basis $\bar x_b$, $b\in I\setminus a$. So it is not in the closed cone.
+
+If $a+1\notin I$, then $a$ is paired with $a-1$. So $I=\{a-1,a\}\cup P$, where $P$ consists of pairs in $a+2,\dots,a+n-2$, and $\{a,a+1\}\cup P$ is a propagator too. In the linear relation between $z_{a-1},z_a,z_{a+1}$ and
+$z_P$, the coefficients of $z_{a-1}$ and $z_{a+1}$ are $A=\det(z_a,z_{a+1},z_P)$ and $B=\det(z_{a-1},z_a,z_P)$. Both are positive by \eqref{eq:pos}. So $\bar z_{a+1}$ is $-\frac AB\bar z_{a-1}$ plus a combination of
+$\bar z_P$. Hence the coordinate of $-\bar x_{a+1}=-\sigma_{a+1}\bar z_{a+1}$ at $\bar x_{a-1}=\sigma_{a-1}\bar z_{a-1}$ is $\sigma_{a+1}\sigma_{a-1}\frac AB=-\frac AB<0$. So it is not in the closed cone.
+\end{proof}
+
+\begin{lemma} % Lemma 6, PDF page 5
+\label{lem:count}
+$D(\sigma)$ depends only on the number $c$ of sign changes $\sigma_a\sigma_{a+1}=-1$ with $1\le a\le n$. We write $D_c$. Here $0\le c\le n$, and $c$ has the same parity as $k-1$.
+\end{lemma}
+\begin{proof}
+Up to a common sign, $\sigma$ is given by the places on the circle where the sign changes. If $\sigma_{a-1}=-\sigma_{a+1}$, then exactly one of the two steps at $a$ is a sign change, and flipping $\sigma_a$ moves it to the
+other step. So by Lemma~\ref{lem:flip} a sign change can move to a free neighboring place. In this way any $c$ places can be moved to any other $c$ places.
+\end{proof}
+
+\begin{lemma} % Lemma 7, PDF page 5
+\label{lem:facts}
+\begin{enumerate}
+\item $\displaystyle\sum_{j=0}^p(-1)^j\binom pjD_{c+2j}=1$ for $0\le c\le n-2p$, if $c$ has the same parity as $k-1$.
+\item $D_c=0$ for $c=k+1,\,k+3,\,\dots,\,k+m-1$.
+\end{enumerate}
+\end{lemma}
+\begin{proof}[Proof of \textup{(i)}]
+Choose $\sigma$ with $\sigma_1=\dots=\sigma_{2p+1}=1$ and exactly $c$ sign changes among the $n-2p$ steps from $2p+1$ to $n+1$. Let $A=\{2,4,\dots,2p\}$. Flipping the signs of a subset $S\subset A$ creates $2\abs S$ new sign
+changes. So the left side is $\sum_{S\subset A}(-1)^{\abs S}D(\sigma^S)$. We take the same general $u$ for all $S$. If a propagator $I$ does not contain some $a\in A$, its terms cancel in pairs. If $I=A\cup Q$, its terms add up as
+in \eqref{eq:project}, and we get $\sigma_Q\,[\bar u\in\cone(\bar x_b:b\in Q)]$ in $\R^m/\langle z_a:a\in A\rangle\cong\R^p$.
+
+No two elements of $A$ are neighbors on the circle. So in a propagator that contains $A$ every pair has exactly one element of $A$, and the other one is an odd label from $1$ to $2p+1$. Hence these propagators are
+$I_j=\{1,\dots,2p+1\}\setminus\{j\}$ with $j$ odd. The signs at $1,\dots,2p+1$ are all $+$, so $\sigma_Q=1$ and $x_b=z_b$. The relation between $z_1,\dots,z_{2p+1}$ becomes $\sum_{j\text{ odd}}\det(z_{I_j})\,\bar z_j=0$, and all
+coefficients are positive by \eqref{eq:pos}. So the $p+1$ vectors $\bar z_1,\bar z_3,\dots,\bar z_{2p+1}$ span $\R^p$ and have a positive relation. All ways to write $\bar u=\sum t_j\bar z_j$ differ by multiples of
+this relation, and in general exactly one of them has the smallest coefficient zero. So $\bar u$ lies in exactly one of the cones spanned by $p$ of these vectors, and the sum is $1$.
+\end{proof}
+\begin{proof}[Proof of \textup{(ii)}]
+For fixed $\sigma$ the number $D(\sigma)$ does not depend on $C$ and $Z$. Indeed, a general $u$ stays general when we change the matrices a little, and it does not enter or leave a cone. So $D(\sigma)$ is locally
+constant. The set of real $k\times n$ matrices with positive maximal minors is connected, because the positive Grassmannian is an open ball \cite{Pos} and the $k\times k$ matrices with positive determinant are
+connected. The same holds for $Z$. So we may compute $D$ for one special pair of matrices.
+
+Let $\theta_a=2\pi a/n$. Let $T_N$ be the space of the real functions $\sum_\omega c_\omega e^{i\omega\theta}$ with the frequencies $\omega=-\frac{N-1}2,-\frac{N-1}2+1,\dots,\frac{N-1}2$. It has dimension $N$. For
+$\theta_{a_1}<\dots<\theta_{a_N}$ within one turn
+\[
+ \det\bigl(e^{i\omega\theta_{a_s}}\bigr)_{\omega,s}=\prod_{s<t}2i\sin\tfrac{\theta_{a_t}-\theta_{a_s}}2 .
+\]
+All these numbers have the same phase. So a basis of $T_N$, evaluated at $\theta_1,\dots,\theta_n$ and suitably oriented, gives a matrix with positive maximal minors. Let $C$ come from $T_k$ and $Z$ from $T_{k+m}$. The
+functions $a\mapsto u\cdot z_a$ for $u\in\R^m$ are the functions in $T_{k+m}$ that are orthogonal to $T_k$ under $\sum_{a=1}^n$. The sum $\sum_ae^{i(\omega+\omega')\theta_a}$ is zero unless $\omega+\omega'$ is a multiple of $n$,
+and here $\abs{\omega+\omega'}\le\frac{k+m-1}2+\frac{k-1}2=k+p-1<n$. So these are the functions with the frequencies $\pm\omega_j$, where $\omega_j=\frac{k-1}2+j$ and $j=1,\dots,p$. (For $m=2$ this gives the vectors of the string pictures.)
+
+Now fix $j$ and take $u$ with $u\cdot z_a=\cos(\omega_j\theta_a+\delta)$ for a general $\delta$. This function has $2\omega_j=k-1+2j$ zeros in one turn. Their distance $\pi/\omega_j\ge2\pi/(k+m-1)$ is larger than $2\pi/n$. So there
+is at most one zero between two neighbors, and the signs $\sigma_a$ of this function have exactly $k-1+2j$ changes. For these signs $u\cdot x_a=\abs{u\cdot z_a}>0$ for all $a$. So all cones lie in one half space, and
+$D(\sigma)=0$ by Lemma~\ref{lem:direction}.
+\end{proof}
+
+\begin{proof}[End of the proof of Theorem~\ref{thm:volume}]
+Let $B_c=\binom\ell p$ with $\ell=\frac12(k+m-1-c)$. If $c$ grows by $2j$, then $\ell$ falls by $j$. So the sum in Lemma~\ref{lem:facts}(i) for $B_c$ is a $p$-th difference of a polynomial of degree $p$ with leading coefficient $1/p!$, which is $1$. For
+$c=k-1+2j$ with $1\le j\le p$ we have $\ell=p-j$, which lies between $0$ and $p-1$, so (ii) holds for $B_c$ too. Now (ii) gives $p$ consecutive values, and the first and last coefficients in (i) are $1$ and
+$(-1)^p$. So together they determine all $D_c$ with $0\le c\le n$, and $D_c=B_c$. With Lemma~\ref{lem:simplex} this is the theorem.
+\end{proof}
+
+\section{When the number is not negative}\label{sec:when}
+
+\begin{proof}[Proof of Corollary~\ref{cor:positive}]
+(i) Here $p$ is even, and $\binom xp\ge0$ for every integer $x$. For $x<0$ this follows from $\binom xp=(-1)^p\binom{p-1-x}p$.
+
+(ii) A theorem of Gantmacher and Krein says: if all maximal minors of a real $N\times n$ matrix are nonzero and have the same sign, then a nonzero vector in its row space has at most $N-1$ sign changes, even if its zeros
+are replaced by arbitrary signs \cite[Theorem~1.1(ii)]{Karp}. Here $h_a(w)=W(Z_a)$, where $W$ runs through the linear functions on $\R^{k+m}$ that agree with $\varphi$ on $Y$. So $h(w)$ is a nonzero vector in the row space of $Z$. From $1$ to
+$n$ it has at most $k+m-1$ sign changes, and the last step from $n$ to $n+1$ adds at most one. Since $c(w)$ has the parity of $k-1$, we get $c(w)\le k+m-1$. So $\ell(w)\ge0$, and the integrand is never negative.
+
+It remains to find an open set of $w$ with $c(w)\le k-1$. There $\ell(w)\ge p$, and the integrand is at least $1$. Take any propagator $P$. Since $Y$ and $Z_P$ span $\R^{k+m}$, there is exactly one $W_0$ that agrees with $\varphi$ on $Y$ and
+is zero on $Z_a$ for $a\in P$. Let $h^0_a=W_0(Z_a)$, and let $N_0\supset P$ be the set of labels with $h^0_a=0$. It does not contain all labels, since $W_0\ne0$. Every pair of $P$ lies in one block of $N_0$ on the circle, so $P$ has
+an even number of labels in each block. Replace them by the same number of labels at the beginning of the block. This gives a propagator inside $N_0$ with the same $W_0$, so we may assume that $P$ has this form. The
+$z_a$ with $a\in P$ are a basis. So there are $w$ arbitrarily close to the point of $W_0$ for which the $h_a(w)$ with $a\in P$ are nonzero and have prescribed signs. Give the labels of $P$ in a block the sign of the last label before
+the block, where $h^0$ is not zero. We may also assume that no $h_a(w)$ is zero. Now we can delete the labels of $P$ without changing the number of sign changes around the circle.
+
+The vector $(h^0_a)_{a\notin P}$ is nonzero and lies in the row space of the $k\times(n-m)$ matrix of the $Z_a$ modulo $\langle Z_P\rangle$. Up to a common factor its maximal minors are $\det(Z_J,Z_P)$ with $J\cap P=\emptyset$. As
+in the proof of \eqref{eq:pos} they all have the same sign. If $w$ is close enough, $(h_a(w))_{a\notin P}$ has the signs of $(h^0_a)_{a\notin P}$, with some signs in place of the zeros that are left. By the theorem of Gantmacher
+and Krein it has at most $k-1$ sign changes, and the step that closes the circle adds at most one. So $c(w)\le k$, and by parity $c(w)\le k-1$. This holds in an open set of $w$.
+\end{proof}
+
+For $f(a)=\varphi(Z_a)$ the integrand in \eqref{eq:volume} is at most $\binom{\lfloor(k+m-1)/2\rfloor}{m/2}$, because $c(w)\ge0$. This number is the winding number of the amplituhedron \cite{AHT}, \cite[Theorem~1]{BL}.
+
+\section{\texorpdfstring{$m=2$}{m=2}: a determinant of areas}\label{sec:two}
+
+Choose linear functions $\varphi_1,\dots,\varphi_k$ on $\R^{k+m}$ whose restrictions to $Y$ are a basis of the dual space of $Y$, and let $f_\alpha(a)=\varphi_\alpha(Z_a)$. With this choice the canonical form becomes a number $\Omega$ for
+every $C$ and $Z$. Another choice multiplies $\Omega$ by the $m$-th power of a determinant, which is positive. So it makes sense to ask for the sign of $\Omega$.
+
+The form is the sum over the tiles of a tiling. For $m=2$ we take the fan. Its tiles are the sets of $k$ different triangles among $\{1,i,i+1\}$ with $2\le i\le n-1$ \cite[Theorem~5.1]{BH}, and
+\begin{equation}\label{eq:fan}
+ \Omega=\sum_{\{I_1,\dots,I_k\}}\frac{\det\bigl(f_\alpha(I_\beta)\bigr)_{\alpha,\beta}^2}{\den(I_1)\cdots\den(I_k)}\qquad\text{with }z_*=z_1,\ f(*)=f(1),
+\end{equation}
+where the $I_\beta$ are the propagators $(i,i+1)$ with $2\le i\le n-1$.
+
+\begin{corollary} % Corollary 8, PDF page 8
+\label{cor:two}
+For $m=2$ we have $\Omega=\det\bigl(J[f_\alpha f_\beta]\bigr)_{\alpha,\beta}>0$.
+\end{corollary}
+\begin{proof}
+First suppose that $\det(z_1,z_i)\ne0$ for $i\ne1$. Put $f(*)=f(1)$ and $z_*=z_1+tu$ for a general vector $u$, and let $t$ tend to $0$. In the terms of the two propagators that contain the label $1$, the numerator
+$f_\alpha(I)f_\beta(I)$ is of order $t^2$ and $\den(I)$ is of order $t$. So these terms tend to zero, and the others become the terms of the triangles. By the formula of Cauchy and Binet, $\det(J[f_\alpha f_\beta])$ is the sum \eqref{eq:fan}.
+For all other $C$ and $Z$ the equation follows by continuity, because $J$ is continuous: we can choose $z_*$ away from the walls.
+
+For real numbers $u_\alpha$ that are not all zero, $\sum u_\alpha\varphi_\alpha$ is not zero on $Y$. So $\sum u_\alpha u_\beta J[f_\alpha f_\beta]=J[(\sum u_\alpha f_\alpha)^2]>0$ by Corollary~\ref{cor:positive}(ii). Hence the
+matrix is positive definite.
+\end{proof}
+
+All entries of this matrix come from areas, since $J[f^2]$ is twice the area of a polygon and $2J[f_\alpha f_\beta]=J[(f_\alpha+f_\beta)^2]-J[f_\alpha^2]-J[f_\beta^2]$. The determinant is the sum over \emph{all} sets of $k$ propagators, for every
+$z_*$. In this sense the propagators do not influence each other.
+
+\section{\texorpdfstring{$m=4$}{m=4}: a hyperdeterminant and a rest}\label{sec:four}
+
+\lead{The form}
+For $m=4$ the form is also a sum over sets of $k$ propagators \cite{BMS}, but with two changes. Two propagators must not \emph{cross}, which means that their pairs of neighbors do not alternate around the circle. And if propagators share a pair of
+neighbors, some vectors are replaced. For $k=2$ the rule is as follows. Let the propagators consist of $(e,e+1)$ with $(a,a+1)$ and of $(e,e+1)$ with $(b,b+1)$, where we meet $b$ before $a$ when we go around from $e$. Then in the
+second propagator we replace $z_e$ by the combination of $z_e$ and $z_{e+1}$ that lies in the span of $z_*,z_a,z_{a+1}$, and each $f_\alpha(e)$ by the same combination of $f_\alpha(e)$ and $f_\alpha(e+1)$. The form is
+\begin{equation}\label{eq:pairs}
+ \Omega=\sum_{\{I_1,I_2\}}\frac{\det\bigl(f_\alpha(I_\beta)\bigr)^4}{\den(I_1)\den(I_2)}\qquad(k=2),
+\end{equation}
+over all sets of two propagators that do not cross, with these replacements. For $n=8$ there are $120$ of them.
+
+If the propagators did not influence each other, the form would be the \emph{product part}
+\[
+ P_k=\frac1{k!}\sum_{(I_1,\dots,I_k)}\frac{\det\bigl(f_\alpha(I_\beta)\bigr)_{\alpha,\beta}^4}{\den(I_1)\cdots\den(I_k)} ,
+\]
+the sum over all $k$-tuples of propagators, without replacements. What is left we call the \emph{rest} $R_k=\Omega-P_k$. For $m=2$ the same sum with squares is the whole form.
+
+\lead{The product part}
+Let $T_{\alpha\beta\gamma\delta}=J[f_\alpha f_\beta f_\gamma f_\delta]$. This is a symmetric tensor, and it belongs to the quartic form
+\[
+ q(u)=\sum T_{\alpha\beta\gamma\delta}\,u_\alpha u_\beta u_\gamma u_\delta=J\bigl[(u_1f_1+\dots+u_kf_k)^4\bigr] .
+\]
+By Corollary~\ref{cor:positive}(i), $q(u)\ge0$ for all $u\in\R^k$. If we expand the four determinants, we get $P_k=H_k(q)$ with
+\[
+ H_k(q)=\sum_{\pi_2,\pi_3,\pi_4\in S_k}\sgn(\pi_2\pi_3\pi_4)\prod_{\beta=1}^kT_{\beta\,\pi_2(\beta)\,\pi_3(\beta)\,\pi_4(\beta)} .
+\]
+This is Cayley's \emph{hyperdeterminant} of $T$ \cite[(1)]{LT}. For $m=2$ it was a determinant.
+
+For a quadratic form that is never negative the determinant is not negative. For quartic forms and the hyperdeterminant this is true only in part. The border lies between four and five squares.
+
+\begin{theorem} % Theorem 9, PDF page 9
+\label{thm:squares}
+Let $q(u)=\sum_{s=1}^r(u^{\T}M_su)^2$ with real symmetric $k\times k$ matrices $M_s$.
+\begin{enumerate}[beginpenalty=10000,midpenalty=10000]
+\item If $r\le4$, then $H_k(q)\ge0$.
+\item If $r=5$, then $H_k(q)$ can be negative. There are such forms for every sufficiently large $k$.
+\end{enumerate}
+\end{theorem}
+
+\begin{corollary} % Corollary 10, PDF page 9
+\label{cor:product}
+For $k=2$ and $k=3$ and every $n$ we have $P_k\ge0$. This holds for arbitrary real functions $f_1,\dots,f_k$ on the labels.
+\end{corollary}
+\begin{proof}
+By a theorem of Hilbert, a real quartic form that is never negative is a sum of two squares of quadratic forms if $k=2$, and of three squares if $k=3$ \cite{PRSS}. So this follows from part (i).
+\end{proof}
+
+The proof of the theorem uses a formula for sums of squares. For $x\in\R^6$ let $S(x)=\sum_ax_aS_a$ be the antisymmetric $4\times4$ matrix with the entries
+\[
+\begin{array}{l@{\qquad}l@{\qquad}l}
+ S_{12}=x_1+ix_2, & S_{14}=x_3+ix_4, & S_{13}=x_6+ix_5,\\
+ S_{34}=x_1-ix_2, & S_{23}=x_3-ix_4, & S_{24}=-x_6+ix_5 .
+\end{array}
+\]
+Its Pfaffian $S_{12}S_{34}-S_{13}S_{24}+S_{14}S_{23}$ is $\abs x^2$. For real symmetric $k\times k$ matrices $B_1,\dots,B_6$ let $\Phi(B)$ be the Pfaffian of the antisymmetric $4k\times4k$ matrix $\sum_aB_a\otimes S_a$. We need two rules.
+\begin{enumerate}[label=\textup{(\alph*)}]
+\item If all $B_a$ have the same block form, then $\Phi(B)$ is the product over the blocks. For $k=1$ we have $\Phi(B)=\sum_aB_a^2$.
+\item $\Phi(B)$ does not change under rotations $B_a\mapsto\sum_bR_{ab}B_b$ with $R\in SO(6)$. Indeed, for $U\in SU(4)$ the map $S\mapsto USU^{\T}$ is a rotation of $\R^6$, every rotation arises in this way, and the Pfaffian is multiplied by $(\det U)^k=1$.
+\end{enumerate}
+
+\begin{lemma} % Lemma 11, PDF page 9
+\label{lem:gauss}
+Let $q=\sum_s(u^{\T}M_su)^2$, and let $x_{as}$ be independent standard normal random numbers. Then $H_k(q)$ is $6^{-k}$ times the mean of $\Phi(B)$ for $B_a=\sum_sx_{as}M_s$.
+\end{lemma}
+\begin{proof}
+Let $\psi^I_\alpha$ with $I=1,\dots,4$ and $\alpha=1,\dots,k$ be anticommuting variables, and let $[\,\cdot\,]$ be the coefficient of $\prod_\alpha\psi^1_\alpha\psi^2_\alpha\psi^3_\alpha\psi^4_\alpha$. By definition
+$H_k(q)=\bigl[\exp\sum T_{\alpha\beta\gamma\delta}\psi^1_\alpha\psi^2_\beta\psi^3_\gamma\psi^4_\delta\bigr]$. Let $\beta_s^{IJ}=\sum_{\alpha,\beta}(M_s)_{\alpha\beta}\psi^I_\alpha\psi^J_\beta$. These elements commute, and $\beta_s^{JI}=-\beta_s^{IJ}$. Since
+$T_{\alpha\beta\gamma\delta}=\frac13\sum_s(M_{\alpha\beta}M_{\gamma\delta}+M_{\alpha\gamma}M_{\beta\delta}+M_{\alpha\delta}M_{\beta\gamma})$ with $M=M_s$, the exponent is $\frac13\sum_s\Pf(\beta_s)$.
+
+The Pfaffian is $\Phi(B)=\bigl[\exp\sum_{a,s}x_{as}\theta_{as}\bigr]$ with $\theta_{as}=\sum_{I<J}(S_a)_{IJ}\beta_s^{IJ}$. The mean of this exponential is $\exp\frac12\sum\theta_{as}^2$, and the definition of the $S_a$ gives $\sum_a\theta_{as}^2=4\,\Pf(\beta_s)$. So the mean of $\Phi(B)$ is
+$\bigl[\exp2\sum_s\Pf(\beta_s)\bigr]$. Only products of $k$ factors $\Pf(\beta_s)$ contribute, so this is $6^k\,H_k(q)$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:squares}\textup{(i)}]
+We show that $\Phi(B)\ge0$ for all numbers $x_{as}$. The vectors $(x_{1s},\dots,x_{6s})$ with $s\le r\le4$ lie in a space of dimension four. So by (b) we may assume that $B_5=B_6=0$. Then $\sum_aB_a\otimes S_a$ only connects the indices $I=1,3$ with $J=2,4$, by the matrix
+\[
+ D=\begin{pmatrix}V&W\\-\bar W&\bar V\end{pmatrix},\qquad V=B_1+iB_2,\quad W=B_3+iB_4 .
+\]
+So $\Phi(B)=\pm\det D$, and the sign is $+$, because both sides are $1$ if $B_1=1$ and the other $B_a$ are $0$. The antilinear map $j(\xi,\eta)=(-\bar\eta,\bar\xi)$ commutes with $D$, and $j^2=-1$. So the eigenvalues of $D$ that are not real come in conjugate
+pairs, and the real ones have even multiplicity. Hence $\det D\ge0$. (In other words, $D$ is the quaternion matrix $V+Wj$. The argument is known in physics, with time reversal as $j$ \cite[Section~III]{WZ}.)
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:squares}\textup{(ii)}]
+We write $u\in\R^8$ as a pair of quaternions $\xi,\eta$. The \emph{Hopf map} $V(u)=(\abs\xi^2-\abs\eta^2,\,2\bar\xi\eta)$ goes from $\R^8$ to $\R^5$. Its coordinates are $u^{\T}A_su$ with symmetric matrices $A_1,\dots,A_5$ that anticommute and have the square $1$. We claim that for all real numbers $g_1,\dots,g_5$
+\begin{equation}\label{eq:hopf}
+ \Phi(g_1A_1,\dots,g_5A_5,0)=\prod(g_1\pm g_2\pm g_3\pm g_4\pm g_5) ,
+\end{equation}
+where the product runs over the $16$ choices of the signs. For $s\ge2$ let $T_s=A_1A_s\otimes S_1^{-1}S_s$. The four matrices $A_1A_s$ anticommute and have the square $-1$. A direct computation shows the same for the four matrices $S_1^{-1}S_s$. So the $T_s$ commute and have the square $1$. In a product of different $T_s$ the first factor is, up to its sign, a product $W$ of two or four different $A_s$. For each of these we have $A_sWA_s^{-1}=-W$, so $W$ has trace zero. Hence all products of different $T_s$ have trace zero, and so each of the $16$ combinations of eigenvalues $\pm1$ has multiplicity $2$. Since $\sum_sg_sA_s\otimes S_s=(A_1\otimes S_1)\bigl(g_1+\sum_{s\ge2}g_sT_s\bigr)$ and $\det(A_1\otimes S_1)=1$, both sides of \eqref{eq:hopf} have the same square. The sign is $+$, because for $g=(1,0,0,0,0)$ both sides are $1$.
+
+For $g=(1,1,1,1,1)$ the factors are $5$, four times $3$, six times $1$, four times $-1$, and $-3$. So $\Phi(A_1,\dots,A_5,0)=-1215$.
+
+Let $v_1,\dots,v_N\in\R^5$. We take $k=8+N$ variables $u\in\R^8$, $y\in\R^N$ and the sum of five squares $q(u,y)=\abs{V(u)+\sum_jy_j^2v_j}^2$. Let $X=(x_{as})$ be the $6\times5$ matrix of the random numbers in Lemma~\ref{lem:gauss}. By (a), each variable $y_j$ gives a factor $\abs{Xv_j}^2$, so
+\begin{equation}\label{eq:five}
+ H_k(q)=6^{-k}\,\mathbb E\Bigl[F(X)\prod_{j=1}^N\abs{Xv_j}^2\Bigr],\qquad F(X)=\Phi\Bigl(\sum_sx_{1s}A_s,\dots,\sum_sx_{6s}A_s\Bigr) .
+\end{equation}
+If the columns $x_1,\dots,x_5$ of $X$ are orthonormal, then $F(X)=-1215$ by (b).
+
+Now let the $v_j$ be the $20$ vectors $e_a\pm e_b$ with $a<b$, each taken $p$ times. Then the product in \eqref{eq:five} is $w^p$ with $w=\prod_{a<b}\abs{x_a+x_b}^2\abs{x_a-x_b}^2$. Everything is homogeneous, so $H_k(q)$ is a positive multiple of the mean of $F\,w^p$ over the sphere $\abs X^2=5$. There the $20$ factors of $w$ have the
+sum $8\abs X^2=40$. So $w\le2^{20}$, with equality only if all factors are $2$, that is, if the $x_a$ are orthonormal. There $F$ is negative. So for large $p$ the mean is negative.
+
+This also gives all larger $k$. The mean of $\abs{Xv}^2$ over the unit vectors $v$ is $\frac15\abs X^2$, and an additional factor $\abs X^2$ only multiplies \eqref{eq:five} by a positive number, because $F\prod\abs{Xv_j}^2$ is homogeneous. So if \eqref{eq:five} is negative, it stays negative for some additional vector $v$.
+\end{proof}
+
+We did not look for the smallest $k$, but there are negative values for every $k\ge68$. Let the $v_j$ be twelve orthonormal bases of $\R^5$. The programs that come with this paper compute the mean of $H_{68}(q)$ over all choices of these bases exactly, and it is negative. (With eleven bases, for $k=63$, it is still positive.) They use that $F(X)$ is the product in \eqref{eq:hopf} for the singular values $g_s$ of $X$. Indeed, rotations of $\R^6$ do not change $F$ by (b), and a rotation of $\R^5$ replaces all $A_s$ by $OA_sO^{\T}$ with one rotation $O$ of $\R^8$, which does not change $\Phi$ either. (For a rotation by the angle $t$ that only changes $A_r$ and $A_s$, take $O=\exp(\frac t2A_rA_s)$.)
+
+\lead{A shortcut that fails}
+If the sum over one propagator behaved like the integral over a positive measure, then $J[g(f_1,\dots,f_k)^2]$ would be positive or zero for every quadratic form $g$. Then $P_k\ge0$ would follow at once for every $k$, because $\det^4$ is the square of $\det^2$. But this is not true. Let $n=8$ and $k=2$, and let
+\[
+ C=\begin{pmatrix}1&1&1&3&3&1&1&1\\0&1&2&9&39&14&15&16\end{pmatrix},\qquad
+ K=\begin{pmatrix}1&-1&3&-1&1&-3&1&-1\\0&-1&33&-12&13&-42&24&-25\end{pmatrix},
+\]
+where the rows of $K$ span the kernel of $Z$. All maximal minors of $C$ and $Z$ are positive. But the matrix of the quadratic form $g\mapsto J[g(f_1,f_2)^2]$ has a negative determinant, so this form also takes negative values.
+
+\section{The first open case}\label{sec:octagon}
+
+Let $m=4$. For $n=k+4$ there is only one tile, and the form is positive. For $n=k+5$ it is the mirror image of a form with $k=1$, by the parity duality of Galashin and Lam~\cite{GL}. The first case that is not covered by this is $n=8$, $k=2$. We checked it by
+computer.
+
+\lead{Coefficients}
+Let $K$ be a $2\times8$ matrix whose rows span the kernel of $Z$. Let $P_{ij}$ be the minors of $C$, for $1\le i<j\le8$, and $Q_{ij}$ those of $K$ after we multiply every second column by $-1$. For a suitable orientation of $K$ all $P_{ij}$ and $Q_{ij}$ are positive. The form can only have a pole where one of the $20$ determinants
+$\det z_I$ vanishes. We multiply $\Omega$ by all of them. With the right normalization the result is a polynomial $N$ of degree $14$ in the $P_{ij}$ and of degree $18$ in the $Q_{ij}$, and every label from $1$ to $8$ occurs $8$ times in each term.
+
+The $P_{ij}$ satisfy the relations $P_{ik}P_{jl}=P_{ij}P_{kl}+P_{il}P_{jk}$, so $N$ can be written in many ways. We think of $P_{ij}$ as the chord from $i$ to $j$ in an octagon. The products of chords that do not cross are a basis \cite[Section~1.2]{FWZ}. So there is only one way to write $N$ in products
+without crossings, and the coefficients are whole numbers.
+
+\lead{Result}
+$N$ has 124,118,112,440 coefficients of this kind. \emph{None of them is negative.} The $16$ symmetries of the octagon leave 7,846,177,920 to compute. Of these, 5,766,541,833 are positive and 2,079,636,087 are zero. The largest is 5,825,430,059,940. Since all $P_{ij}$ and $Q_{ij}$ are
+positive, the form is then positive for $n=8$, $k=2$ at every point, under the two assumptions below.
+
+\lead{Method}
+We evaluated $N$ modulo a prime $p_1$ close to $2^{31}$, at points where the columns of $C$ are multiplied by eighth roots of unity. A Fourier transform then separates the coefficients by their degrees in the eight labels modulo $8$. Up to symmetry this leaves 94,978 systems of linear equations, which were
+solved exactly modulo $p_1$. For the 18,727 larger systems we did the same modulo a second prime. Each system had more equations than unknowns, and nothing contradicted it. All this took about 14 hours of computing time on one core. The programs come
+with this paper. They divide the work into $130$ batches that can be computed again one by one.
+
+\lead{What the result rests on}
+We tested the final list of coefficients in two steps. First, the list with all $16$ symmetries gives a polynomial $S$, and we evaluated it at one point modulo $q=2^{61}-1$. The point was fixed before the computation. The value agrees with the value of $N$ from a separate short program, which only adds up the $20$ tiles of a
+tiling. If two polynomials of degree $64$ are different modulo $q$, they agree at a random point with probability at most $64/q<3\cdot10^{-17}$. So we take it that $S$ and $N$ agree modulo $q$.
+
+Second, the list could still differ from $N$ by a multiple of $q$. Suppose that the linear systems were solved correctly modulo both primes. If a symmetry maps a system to itself, $S$ takes the mean of the numbers that it exchanges. These numbers are equal, because they are equal in $N$ and
+the programs always took the number of smallest absolute value with the remainders found. So $S$ has whole coefficients, and $N-S=p_1q\,B$ for a polynomial $B$ with whole coefficients. Take a prime $M$ and a point whose $32$ coordinates are $M$-th roots of unity. The conjugates of
+this point arise by raising all coordinates to the same power. The product of the values of $B$ at all $M-1$ conjugates is a whole number. So if $B$ is not zero at the point, the mean of $\log\abs{N-S}$ over the conjugates is at least $\log(p_1q)\approx63.77$.
+
+But $N$ and $S$ are too small for that. The mean of $\abs N$ is about $3\cdot10^{11}$. We computed it with floating-point numbers and without bounds for the rounding errors, but even $3\cdot10^{27}$ would be small enough. Each term of $S$ is a coefficient times $32$ factors of the form $\abs{1-\zeta}$ with $\zeta^M=1$. By H\"older's inequality the mean of $\abs S$ is at most $\binom{32}{16}\frac M{M-1}$ times the sum of the coefficients. Together the mean of $\log\abs{N-S}$ is less than $62.8$. We did this for eight random points with $M=30011$. For $B\ne0$ all eight would be zeros of $B$, and this has probability at most $(64/M)^8<5\cdot10^{-22}$.
+
+So the result rests on two assumptions: the programs did what they should, and the test points, which are only pseudo-random, are as good as random ones. We regard it as strong computational evidence, not as a proof. And the list does not say \emph{why} no coefficient is negative.
+
+\section{What is missing}\label{sec:missing}
+
+For $m=4$ and $k=2$ the rest is missing. At all points that we tested $R_2$ was positive too, but we have no proof. It also behaves differently from the product part. Corollary~\ref{cor:product} holds for arbitrary real functions $f_1,\dots,f_k$ on the labels, not only for $f_\alpha(a)=\varphi_\alpha(Z_a)$. For
+arbitrary $f_1$ and $f_2$ the rest is often negative. So a proof has to use where these functions come from.
+
+From $k=4$ on the product part is open as well. By Theorem~\ref{thm:squares}(ii) it is not enough for large $k$ that $q$ is never negative. So a proof for every $k$ has to use more than that. We do not know whether this is already so for $k=4$. In numerical tests we found no quartic form in four variables that is never negative but has a
+negative hyperdeterminant. At $300$ points of the amplituhedron with $n$ from $8$ to $12$, many of them very uneven, $P_4$ was always positive.
+
+Arkani-Hamed, Hodges and Trnka took the positivity as a sign of a ``dual amplituhedron'' in which it would be obvious \cite{AHoT}. For one propagator Theorem~\ref{thm:volume} describes such a dual: the space of all $w$, where a point counts $\binom\ell2$ times. For the whole form one would have to count sets of $k$ points at the same time, in a way that also sees which propagators cross.
+
+\begingroup\footnotesize
+\begin{thebibliography}{99}
+\setlength{\itemsep}{1.1pt}\setlength{\parsep}{0pt}
+\bibitem{AHBL} N. Arkani-Hamed, Y. Bai and T. Lam, \emph{Positive geometries and canonical forms}. \arxiv{1703.04541}.
+\bibitem{AHoT} N. Arkani-Hamed, A. Hodges and J. Trnka, \emph{Positive amplitudes in the amplituhedron}. \arxiv{1412.8478}.
+\bibitem{AHT} N. Arkani-Hamed, H. Thomas and J. Trnka, \emph{Unwinding the amplituhedron in binary}. \arxiv{1704.05069}.
+\bibitem{AT} N. Arkani-Hamed and J. Trnka, \emph{The amplituhedron}. \arxiv{1312.2007}.
+\bibitem{BH} H. Bao and X. He, \emph{The $m=2$ amplituhedron}. \arxiv{1909.06015}.
+\bibitem{BL} X. Blot and J.-R. Li, \emph{The amplituhedron crossing and winding numbers}. \arxiv{2206.03435}.
+\bibitem{BMS} M. Bullimore, L. Mason and D. Skinner, \emph{MHV diagrams in momentum twistor space}. \arxiv{1009.1854}.
+\bibitem{FWZ} S. Fomin, L. Williams and A. Zelevinsky, \emph{Introduction to cluster algebras. Chapters 1--3}. \arxiv{1608.05735}.
+\bibitem{GL} P. Galashin and T. Lam, \emph{Parity duality for the amplituhedron}. \arxiv{1805.00600}.
+\bibitem{HM} A. Hattori and M. Masuda, \emph{Theory of multi-fans}. \arxiv{math/0106229}.
+\bibitem{Karp} S. N. Karp, \emph{Sign variation, the Grassmannian, and total positivity}. \arxiv{1503.05622}.
+\bibitem{LT} J.-G. Luque and J.-Y. Thibon, \emph{Hankel hyperdeterminants and Selberg integrals}. \arxiv{math-ph/0211044}.
+\bibitem{Pos} A. Postnikov, \emph{Total positivity, Grassmannians, and networks}. \arxiv{math/0609764}.
+\bibitem{PRSS} V. Powers, B. Reznick, C. Scheiderer and F. Sottile, \emph{A new proof of Hilbert's theorem on ternary quartics}. \arxiv{math/0405475}.
+\bibitem{WZ} C. Wu and S.-C. Zhang, \emph{A sufficient condition for the absence of the sign problem in the fermionic quantum Monte-Carlo algorithm}. \arxiv{cond-mat/0407272}.
+\end{thebibliography}
+\endgroup
+
+\section*{A note on process}
+{\small\noindent
+Learned Response Labs is a research collaboration between the author and AI systems. The proofs, text, software and other artifacts of this program were primarily generated by AI coding harnesses (OpenAI Codex and Anthropic Claude Code) operating adversarially: results were reviewed in multi-model audits, each system checking work produced by the other. The author designed and directed the research program.
+
+Most of the accompanying programs only illustrate the statements. Two calculations with exact numbers enter an argument: the one for $k=68$ after the proof of Theorem~\ref{thm:squares}, and the example at the end of Section~\ref{sec:four}. The computation in Section~\ref{sec:octagon} is evidence and enters no proof.
+
+The decision to circulate this paper, and the judgment that the process behind it makes the results worth a referee's time, are the author's. The results are offered as proof candidates pending external review. No priority claim is made.\par}
+
+\vfill
+\noindent\begin{minipage}{\linewidth}
+\footnotesize\color{dim}\textcopyright\ 2026 Adam Guetz. Text and figures are licensed under
+\href{https://creativecommons.org/licenses/by/4.0/}{CC BY 4.0}.
+The accompanying original code is licensed under
+\href{https://www.apache.org/licenses/LICENSE-2.0}{Apache 2.0}.\end{minipage}
+\end{document}
