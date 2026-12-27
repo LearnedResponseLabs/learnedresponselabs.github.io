@@ -1,0 +1,486 @@
+% How Many Tiles Does an Amplituhedron Tiling Need? Quadratic Forms and the Tiles of the m = 4 Amplituhedron
+% Adam Guetz, https://doi.org/10.5281/zenodo.25654543
+% The LaTeX source of the posted version in one file. The PDF is the version to cite: https://learnedresponselabs.github.io/sources/papers/how_many_tiles/how_many_tiles.pdf
+% Status: proof candidate, external mathematical review pending.
+% Notes such as "% Theorem 1.1, PDF page 2" were added by matching this text with the PDF, so they can be cited.
+
+\documentclass[11pt,letterpaper]{article}
+\usepackage[margin=1.04in,top=1.02in,bottom=1.02in,headheight=23pt,headsep=15pt,footskip=25pt]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage[sc]{mathpazo}
+\usepackage[scaled=.93]{helvet}
+\usepackage{microtype,graphicx,tikz,booktabs,enumitem,xcolor,titlesec,fancyhdr,caption}
+\definecolor{ink}{HTML}{143A4C}
+\definecolor{wave}{HTML}{066662}
+\definecolor{rust}{HTML}{A34128}
+\definecolor{dim}{HTML}{4D616B}
+\usepackage[colorlinks=true,linkcolor=wave,citecolor=wave,urlcolor=wave,bookmarksnumbered=true]{hyperref}
+\setlength{\parindent}{1.3em}
+\setlength{\parskip}{2.3pt plus .5pt}
+\setlength{\emergencystretch}{1.1em}
+\linespread{1.035}
+\raggedbottom
+\widowpenalty=10000
+\clubpenalty=10000
+\setlist{itemsep=2pt,topsep=3pt,leftmargin=2.2em}
+\setlist[enumerate]{label=\textup{(\roman*)}}
+\titleformat{\section}{\Large\bfseries\color{ink}}{\textcolor{rust}{\thesection}}{.65em}{}
+\titlespacing*{\section}{0pt}{12pt plus 2pt}{5pt}
+\newtheoremstyle{tidy}{7pt}{7pt}{\itshape}{}{\bfseries\color{ink}}{.}{.45em}{}
+\theoremstyle{tidy}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{definition}[theorem]{Definition}
+\newcommand{\Gr}{\operatorname{Gr}}
+\newcommand{\GL}{\operatorname{GL}}
+\newcommand{\R}{\mathbb R}
+\newcommand{\C}{\mathbb C}
+\newcommand{\T}{\mathcal T}
+\newcommand{\br}[1]{\langle #1\rangle}
+\newcommand{\tr}{^{\mathsf T}}
+\newcommand{\SL}{S_{\mathrm L}}
+\newcommand{\SR}{S_{\mathrm R}}
+\newcommand{\kl}{k_{\mathrm L}}
+\newcommand{\kr}{k_{\mathrm R}}
+\newcommand{\zl}{z^{\mathrm L}}
+\newcommand{\zr}{z^{\mathrm R}}
+\newcommand{\join}{\bowtie}
+\newcommand{\arxiv}[1]{\href{https://arxiv.org/abs/#1}{arXiv:#1}}
+\newcommand{\lead}[1]{\par\addvspace{3pt plus 1pt}\noindent{\bfseries\color{ink}#1.}\enspace}
+\DeclareCaptionLabelSeparator{gap}{.\enspace}
+\captionsetup{hypcap=false,font=small,labelfont={bf,color=wave},labelsep=gap,format=plain}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\sffamily\small\color{ink}\shorttitle}
+\fancyhead[R]{\sffamily\small\color{dim}Adam Guetz\quad\textcolor{rust}{\thepage}}
+\renewcommand{\headrulewidth}{.35pt}
+\renewcommand{\headrule}{\hbox to\headwidth{\color{wave}\leaders\hrule height \headrulewidth\hfill}}
+\fancypagestyle{first}{\fancyhf{}\renewcommand{\headrulewidth}{0pt}\fancyfoot[R]{\small\color{dim}\thepage}}
+\newcommand{\front}[2]{
+\thispagestyle{first}
+\noindent{\sffamily\footnotesize\bfseries\color{wave}LEARNED RESPONSE LABS}\par
+\vspace{6pt}\noindent{\color{ink}\fontsize{23.2}{28}\selectfont\bfseries #1\par}
+\vspace{3pt}\noindent{\color{ink}\large #2\par}
+\vspace{6pt}\noindent{\large Adam Guetz}\footnote{ORCID \href{https://orcid.org/0000-0003-0105-4628}{0000-0003-0105-4628}; \href{mailto:learnedresponselabs@gmail.com}{learnedresponselabs@gmail.com}. See ``A note on process'' for authorship and review status.}\hfill{\small\sffamily\color{dim}December 26, 2026}\par
+\vspace{3pt}\noindent{\color{wave}\rule{\linewidth}{.65pt}}\par\vspace{4pt}}
+\newcommand{\shorttitle}{How many tiles does an amplituhedron tiling need?}
+\hypersetup{pdftitle={How many tiles does an amplituhedron tiling need?},pdfauthor={Adam Guetz}}
+
+\pdftrailerid{}
+\begin{document}
+\front{How many tiles does an\\amplituhedron tiling need?}{Quadratic forms and the tiles of the $m=4$ amplituhedron}
+
+\noindent The amplituhedron is the image of a nonnegative Grassmannian $\Gr_{\ge0}(k,n)$ under a positive linear map. For $m=4$ it belongs to the tree amplitudes of planar $\mathcal N=4$ super Yang--Mills theory \cite{AT}. A \emph{tiling} cuts it into images of positroid cells, and writes the amplitude as a sum with one term for each tile. The BCFW recursion gives many tilings \cite{E}, and for given $k$ and $n$ all of them have the same number of tiles,
+\[
+M(k,n)=\frac1{n-3}\binom{n-3}{k}\binom{n-3}{k+1}.
+\]
+Must every tiling have this many tiles? This is the \emph{magic number conjecture} of Galashin and Lam \cite[Conjecture~3.9]{GL}, and it is not quite true. For $k=3$ and $n=11$ there are tilings with $489$ tiles, one less than $M(3,11)=490$ \cite{ALY,Tav}. In the one of \cite{ALY} one tile has \emph{degree} two: over a general complex point it has two solutions and not one. Akhmedova, Lam and Yost-Wolff \cite{ALY} conjecture that the degrees of the tiles add up to $M(k,n)$ in every tiling. Earlier, Karp, Williams and Zhang \cite[Remark~8.8]{KWZ} had noticed that $M(k,n)$ is also the number of independent quadratic forms on the Grassmannian $\Gr(k,n-4)$. They wrote that a geometric explanation would be interesting.
+
+Here is one. \textbf{A tiling computes a linear function of quartic forms from their values at a few points. Such a rule needs at least as many points as there are independent quadratic forms.}
+
+\begin{theorem} % Theorem 1, PDF page 1
+\label{thm:main}
+Let $\T$ be a tiling of the $m=4$ amplituhedron for all $Z$ in some open set \textup(Section~\textup{\ref{sec:setting})}, with $k\ge1$ and $n\ge k+4$.
+\begin{enumerate}
+\item The degrees of the tiles add up to at least $M(k,n)$.
+\item Their sum is $M(k,n)$ if and only if every tile is good. This is a condition on each tile alone \textup(Definition~\textup{\ref{def:good})}.
+\item BCFW cells have degree one and are good. So if all tiles of $\T$ are BCFW cells, then $\T$ has exactly $M(k,n)$ tiles.
+\end{enumerate}
+\end{theorem}
+
+Part (i) is one half of the conjecture in \cite{ALY}. By part (ii) the other half is a question about single tiles. In part (iii) the tiles may be any cells that can be built with the steps of the BCFW recursion. The tiling itself need not come from the recursion, and its tiles need not meet face to face.
+
+For small $k$ all tiles can be tested. Here a tiling must work for all positive $Z$, as in \cite{ALY}.
+
+\begin{theorem} % Theorem 2, PDF page 2
+\label{thm:small}
+Let $\T$ be a tiling for all positive $Z$, and let $k\le3$ or $n-k-4\le3$. Then the degrees of the tiles add up to $M(k,n)$, and each of them is $1$ or $2$. If $k\le2$ or $n-k-4\le2$, then all tiles have degree one, and $\T$ has exactly $M(k,n)$ tiles.
+\end{theorem}
+
+So the conjecture of \cite{ALY} holds for $m=4$ in these cases, in particular whenever $n\le11$. For tilings for all positive $Z$ the original magic number conjecture holds if $k\le2$ or $n-k-4\le2$. The argument uses a computation in exact arithmetic (Appendix~\ref{sec:small}). For $k=1$, where the tiles are simplices, the statement was known \cite[Section~3]{GL}. For $k=3$ and $n\le10$ Tavakoli \cite{Tav} has another computer-assisted proof that every tiling has $M(3,n)$ tiles.
+
+\lead{The idea} Fix a general complex point. Each tile has a few planes $V$ over this point, its \emph{solutions}. A tile of degree one has one of them. A tiling writes the canonical form of the amplituhedron at the point as a sum with one term $1/J(V)$ for each solution, if we choose bases of the planes $V$ that have the same image. The sum does not depend on the tiling \cite{TI}. This stays true if we replace the numerators by the values $F(V)$ of any quartic form $F$, that is, of a polynomial of degree four in the Pl\"ucker coordinates. So we get one linear function
+\[
+L(F)=\sum_V\frac{F(V)}{J(V)}
+\]
+of quartic forms, and each tiling computes it from the values at its own solutions, as a quadrature rule computes an integral. For quadrature rules there is a classical lower bound for the number of points, see \cite{Xu}. The argument is short. If there were fewer solutions than independent quadratic forms, some quadratic form $p\neq0$ would be zero at all of them. Then $L(pq)=0$ for every quadratic form $q$. What takes work is to show that no such $p$ exists (Sections~\ref{sec:far} and~\ref{sec:nondeg}).
+
+\begin{figure}[t]
+\centering
+[drawing: see the PDF]
+\caption{The case $k=1$, $n=6$. Each simplex has one solution, a point of a projective line that is drawn as a circle. The point $i$ belongs to the simplex without vertex $i$. The two triangulations use the points $1,3,5$ and $2,4,6$. Both give the same linear function of quartic forms.}\label{fig:six}
+\end{figure}
+
+\lead{The smallest example} Let $k=1$ and $n=6$. The amplituhedron is a cyclic polytope of dimension four with six vertices, and the tiles are simplices. For a general point the six vertices give six vectors $z_1,\dots,z_6$ in a space of dimension four, and the solution for a simplex is the linear relation between its five vectors. All linear relations between $z_1,\dots,z_6$ form a plane. So a solution is a line in this plane, a point of a projective line (Figure~\ref{fig:six}).
+The polytope has two triangulations with three simplices each. For the amplitude they give the two sides of the six-term identity between $R$-invariants, see \cite{AB}. Quartic forms are now polynomials of degree four in two variables, and there are three independent quadratic forms. So three simplices are needed.
+
+\section{Points, planes and signs}\label{sec:setting}
+
+Let $z$ be a complex $4\times n$ matrix with columns $z_1,\dots,z_n$, and $\br{abcd}=\det(z_a,z_b,z_c,z_d)$. We write a $k$-plane $V$ in $\C^n$ as the row space of a $k\times n$ matrix that we also call $V$. We write $V\perp z$ if $Vz\tr=0$. A statement holds for \emph{general} $z$ if it holds outside a proper algebraic subset, which may depend on the cells in question.
+
+\lead{Positive points} Let $Z$ be a real $(k+4)\times n$ matrix with positive maximal minors. The amplituhedron consists of the images $VZ\tr$ of the planes $V$ in $\Gr_{\ge0}(k,n)$. Take such a plane, given by a matrix with nonnegative minors, and let $z_i$ be the image of the column $Z_i$ in the quotient of $\R^{k+4}$ by the row space of $VZ\tr$. We choose coordinates in this quotient such that
+\[
+\br{abcd}=\det(VZ\tr,Z_a,Z_b,Z_c,Z_d).
+\]
+Then $V\perp z$, and the planes with the same image as $V$ are planes $V'\perp z$. For $V$ in a positroid cell $S$ we call $(V,z)$ a \emph{positive point} of $S$.
+
+\lead{Solutions} Let $S$ be a positroid cell of dimension $4k$, $\Pi_S$ its Zariski closure and $\omega_S$ its canonical form \cite{KLS,ABL}. For general $z$ there are only finitely many planes $V\in\Pi_S$ with $V\perp z$, and they lie in any dense open part of $\Pi_S$ that we have fixed before. We call them the \emph{solutions} of $S$ over $z$, and their number is the \emph{degree} $\deg S$. Let $J_S(V,z)$ be the determinant of the derivative of $V\mapsto Vz\tr$ along $\Pi_S$ at a solution, measured with $\omega_S$. In a positive chart with $\omega_S=\pm\prod dt_i/t_i$ it is a $4k\times4k$ determinant with the rows $t_i\,\partial(Vz\tr)/\partial t_i$. Another basis of $V$ multiplies it by the fourth power of a determinant. By itself $S$ determines $J_S$ up to a sign.
+
+\lead{Tilings} Let $N$ be a non-empty connected open set of matrices $Z$ with positive maximal minors. A \emph{tiling} is a finite set $\T$ of positroid cells of dimension $4k$, the tiles, such that for every $Z$ in $N$ the map $V\mapsto VZ\tr$ is injective on each tile, the images of the tiles are disjoint, and their union is dense in the amplituhedron. In \cite{ALY} and in \cite[Theorem~3.5]{GL} this is required for all positive $Z$. Such tilings are included.
+
+\lead{Signs} Let $S$ be a tile. We describe its points by matrices $V(t)$ with nonnegative minors, in a positive chart. The map $(h,t,Z)\mapsto(hV(t)Z\tr,Z)$ is injective and continuous on the connected set $\GL_k^+(\R)\times S\times N$. So it is a homeomorphism onto an open set, and it preserves the orientation everywhere or reverses it everywhere. At $h=1$ its Jacobian determinant is a positive multiple of $J_S$, up to a fixed sign, because the matrix is block triangular in a basis of $\R^{k+4}$ that begins with the rows of $V(t)Z\tr$. Hence $J_S$ has one sign at all positive points of $S$ with $Z\in N$ and $J_S\neq0$. We choose the sign of $\omega_S$ such that $J_S>0$ there.
+
+\lead{Forms} For $z$ of rank four let $U(z)$ be the space of all $u\in\C^n$ with $\sum u_iz_i=0$. Its dimension is $n-4$, and $V\perp z$ means $V\subset U(z)$. So all solutions over $z$, for all cells, are points of one Grassmannian $\Gr(k,U(z))$. A \emph{form of degree $d$} on it is a homogeneous polynomial of degree $d$ in the $k\times k$ minors of $V$. If $F$ is a quartic form, then $F(V)/J_S(V,z)$ does not depend on the basis of $V$.
+Let $Q(z)$ be the space of quadratic forms on $\Gr(k,U(z))$. By Hodge it has a basis of products of two minors that correspond to the semistandard tableaux with two columns of length $k$ and entries at most $n-4$. There are $\binom{n-4}k\binom{n-3}k/(k+1)=M(k,n)$ of them.
+
+\section{A tiling is a rule for quartic forms}
+
+\begin{proposition} % Proposition 3, PDF page 4
+\label{prop:rule}
+Let $\T$ be a tiling. For general $z$ and every quartic form $F$ on $\Gr(k,U(z))$ the number
+\begin{equation}\label{eq:rule}
+L_z(F)=\sum_{S\in\T}\ \sum_{V\in\Pi_S,\;V\perp z}\frac{F(V)}{J_S(V,z)}
+\end{equation}
+is the same for all tilings $\T$.
+\end{proposition}
+
+\begin{proof}
+Let $x$ be a $k\times n$ matrix, and let $Z$ be the matrix with the rows of $x$ above the rows of $z$. Then $VZ\tr=(Vx\tr,Vz\tr)$. So $V$ is mapped to the point $Y_0=(1,0)$ of $\Gr(k,k+4)$ if $V\perp z$ and $\det(Vx\tr)\neq0$. Near $Y_0$ we use the coordinates $y$ in $Y=(1,y)$. There $y=(Vx\tr)^{-1}Vz\tr$, and at a solution $V$ we have $dy=(Vx\tr)^{-1}dV\,z\tr$. So the push-forward of $\omega_S$, summed over all complex solutions, is at $Y_0$ up to a common sign
+\[
+\sum_{V}\frac{\det(Vx\tr)^4}{J_S(V,z)}\,dy.
+\]
+For fixed $Z$ the sum of these push-forwards over all tiles is the same for all tilings of the amplituhedron, also with tiles of higher degree \cite[Theorem~1]{TI}. The signs are the ones that we have chosen. Indeed, the brackets orient $\R^{k+4}/Y$, and so the tangent space $\operatorname{Hom}(Y,\R^{k+4}/Y)$ of $\Gr(k,k+4)$ at $Y$. If $Y$ is the image of a point $V$ of $S$, then the term of this $V$ is positive for this orientation. (If $S$ has a higher degree, the terms of the other solutions can have both signs.) A \emph{BCFW tiling} $\T_0$ from the recursion in \cite[Definition~13.2]{E} is a tiling for every positive $Z$ \cite[Theorem~13.3]{E}. We compare $\T$ with $\T_0$. The sums of $\det(Vx\tr)^4/J_S(V,z)$ agree for all pairs $(x,z)$ that come from a matrix in $N$ by a change of basis of $\R^{k+4}$. These pairs form a non-empty open set. Both sums are rational functions of $(x,z)$, so they agree everywhere.
+
+Now fix a general $z$. The functions $V\mapsto\det(Vx\tr)^4$, for all $x$, span a space of quartic forms on $\Gr(k,U(z))$. It is not $0$, and it is invariant under $\GL(U(z))$. By the theorem of Borel and Weil the quartic forms are an irreducible representation of this group. So the span contains all quartic forms.
+\end{proof}
+
+In physics $L_z$ is a superamplitude: the N$^k$MHV tree amplitude divided by the MHV one, in momentum twistor variables. Its fermionic variables $\eta_i^A$ enter through the numerators $\prod_{A=1}^4\prod_{\alpha=1}^k\sum_iV_{\alpha i}\eta_i^A$. For each $A$ the product over $\alpha$ is a linear function of the minors of $V$. So the components of the superamplitude are the values $L_z(F)$ for products $F$ of four minors, and these products span the quartic forms.
+
+\section{Counting solutions}\label{sec:count}
+
+For $p,q\in Q(z)$ let $B_z(p,q)=L_z(pq)$. This is a symmetric bilinear form on $Q(z)$, and it does not depend on the tiling. For a solution $V$ let $[V]$ be the linear function $p\mapsto p(V)$ on $Q(z)$. By \eqref{eq:rule}
+\begin{equation}\label{eq:B}
+B_z=\sum_{S\in\T}\ \sum_{V}\frac{[V]\otimes[V]}{J_S(V,z)}.
+\end{equation}
+Proposition~\ref{prop:nondeg} below says that $B_z$ is not degenerate for general $z$. Let $K_z$ be the inverse form on the dual space of $Q(z)$.
+
+\begin{definition} % Definition 4, PDF page 5
+\label{def:good}
+A tile $S$ is \emph{good} if $K_z([V],[V])=J_S(V,z)$ for general $z$ and every solution $V$ of $S$ over $z$.
+\end{definition}
+
+Both sides are quartic in $V$, so the choice of a basis of $V$ does not matter. The pairs $(V,z)$ with $V\in\Pi_S$ and $V\perp z$ form an irreducible variety. So this is one identity between two rational functions. The sign of $J_S$ was chosen in Section~\ref{sec:setting}. It depends on $S$ and $N$, and for tilings for all positive $Z$ only on $S$, but not on the other tiles. The identity can be tested at a random point in exact arithmetic. If it fails there, the tile is not good.
+
+\begin{proposition} % Proposition 5, PDF page 5
+\label{prop:count}
+Let $\T$ be a tiling and $z$ general.
+\begin{enumerate}
+\item $\sum_{S\in\T}\deg S\ge M(k,n)$.
+\item $\displaystyle\sum_{S\in\T}\sum_V\frac{K_z([V],[V])}{J_S(V,z)}=M(k,n)$.
+\item If $\sum_{S\in\T}\deg S=M(k,n)$, then all tiles of $\T$ are good. Moreover the $[V]$, for all solutions of all tiles, are a basis of the dual space of $Q(z)$, and this basis is orthogonal for $K_z$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+(i) The right side of \eqref{eq:B} is a sum of $\sum\deg S$ forms of rank one, and $B_z$ has the rank $\dim Q(z)=M(k,n)$. (ii) By \eqref{eq:B} the sum is the trace of $K_zB_z$, which is the identity of a space of dimension $M(k,n)$. (iii) Now \eqref{eq:B} writes a form of rank $M(k,n)$ with exactly $M(k,n)$ terms of rank one. So the $[V]$ are a basis of the dual space. In the dual basis of $Q(z)$ the matrix of $B_z$ is diagonal with the entries $1/J_S(V,z)$. So the matrix of $K_z$ in the basis $[V]$ is diagonal with the entries $J_S(V,z)$.
+\end{proof}
+
+\section{BCFW cells, seen from far away}\label{sec:far}
+
+\emph{BCFW cells} are the general BCFW cells of \cite[Definition~7.1]{E}. They are built from the one cell with $k=0$ by four steps: insert a zero column, turn, reflect, and multiply. A turn takes $V=(v_1,\dots,v_n)$ to $(v_2,\dots,v_n,(-1)^{k-1}v_1)$, and a reflection reverses the columns. We recall the product. Let $a<b<c<d<n$ with $b=a+1$, $c=n-2$ and $d=n-1$, and let $k=\kl+\kr+1$. Let $\SL$ be a BCFW cell for $\kl$ on the columns $1,\dots,a,b,n$, and $\SR$ one for $\kr$ on the columns $b,\dots,c,d,n$. The product $S=\SL\join\SR$ consists of the row spaces $V(A,B)$ of
+\[
+\setlength{\arraycolsep}{3.6pt}
+\begin{array}{r|ccccccc}
+ & 1\cdots a{-}1 & a & b & b{+}1\cdots c{-}1 & c & d & n\\\hline
+A & A_i & A_a+\frac\alpha\beta A_b & A_b & 0 & 0 & 0 & (-1)^{\kr+1}A_n\\
+m & 0 & \alpha & \beta & 0 & (-1)^{\kr}\gamma & (-1)^{\kr}\delta & (-1)^{\kr}\varepsilon\\
+B & 0 & 0 & B_b & B_i & B_c+\frac\gamma\delta B_d' & B_d' & B_n
+\end{array}
+\qquad B_d'=B_d+\tfrac\delta\varepsilon B_n,
+\]
+with $A\in\SL$, $B\in\SR$ and $\alpha,\dots,\varepsilon>0$ \cite[Definition~6.2, Proposition~6.8]{E}. We use the following facts from \cite{E}. The map $V\mapsto VZ\tr$ is injective on every BCFW cell, for every positive $Z$, and it has a rational inverse, so the cell has degree one (Theorem~8.7). For any four columns, a BCFW cell has a nonzero minor that avoids them (Corollary~11.7). We write $V_S(z)$ for the solution of $S$ over $z$. In the appendix we also need products of other cells. The product is defined in the same way for cells $\SL$ and $\SR$ of dimension $4\kl$ and $4\kr$, if $\SL$ has a nonzero minor that avoids $a,b,n$ and $\SR$ has one that avoids $b,c,d,n$ \cite[Proposition~6.8]{E}.
+
+The row $m$ is the linear relation between $z_a,z_b,z_c,z_d,z_n$. So up to a common factor
+\begin{equation}\label{eq:m}
+\alpha=(-1)^{\kr}\br{bcdn},\quad \beta=(-1)^{\kr+1}\br{acdn},\quad \gamma=\br{abdn},\quad \delta=-\br{abcn},\quad \varepsilon=\br{abcd}.
+\end{equation}
+The other rows are orthogonal to $z$ if and only if $A\perp\zl$ and $B\perp\zr$, where
+\begin{equation}\label{eq:z}
+\begin{aligned}
+\zl&=(z_1,\dots,z_a,\hat b,(-1)^{\kr+1}z_n), & \hat b&=z_b+\tfrac\alpha\beta z_a,\\
+\zr&=(z_b,\dots,z_c,\hat d,\hat n), & \hat d&=z_d+\tfrac\gamma\delta z_c,\qquad \hat n=z_n+\tfrac\delta\varepsilon\hat d=\tfrac{\br{acdn}}{\br{abcd}}\,\hat b.
+\end{aligned}
+\end{equation}
+Let $E(z)=\br{bcdn}\br{acdn}\br{abdn}\br{abcn}\br{abcd}$.
+
+\emph{If $z$ is general, so are $\zl$ and $\zr$.} It is enough to show that $\zl$ and $\zr$ take all general values. By the relation $m$, $\hat b$ is the only vector $z_b+xz_a$ in the span of $z_c,z_d,z_n$, $\hat d$ is the only vector $z_d+xz_c$ in the span of $z_a,z_b,z_n$, and $\hat n$ is the only vector $z_n+x\hat d$ in the span of $z_a,z_b$. So we get a given general $\zl$ if we take $z_b=\hat b-z_a$, and $z_c,z_d$ such that $\hat b$ lies in the span of $z_c,z_d,z_n$. We get a given general $\zr$ if we take $z_d=\hat d-z_c$, $z_n=\hat n-\hat d$ and $z_a=\hat n-z_b$.
+
+\begin{lemma} % Lemma 6, PDF page 6
+\label{lem:product}
+Let $S=\SL\join\SR$ be a product. The factors need not be BCFW cells. With $\varepsilon=1$ we have $J_S(V(A,B),z)=\pm E(z)\,\br{abcd}^{-4}\,J_{\SL}(A,\zl)\,J_{\SR}(B,\zr)$, where the sign depends only on the cells and the chosen forms.
+\end{lemma}
+
+\begin{proof}
+In the proof of \cite[Proposition~6.8]{E} a graph of $S$ is glued from graphs of $\SL$ and $\SR$. Its edge weights, up to gauge, are those of the two graphs and four new ones, $\beta/\alpha$, $\varepsilon/\alpha$, $\delta/\varepsilon$ and $\gamma/\delta$. Their number is $\dim S$, so they are a positive chart of $S$, and $\omega_S$ is up to sign the product of their logarithmic differentials. The four new weights are Laurent monomials in the ratios $\alpha/\varepsilon,\dots,\delta/\varepsilon$, and conversely. So $\omega_S=\pm\,\omega_{\SL}\wedge\omega_{\SR}\wedge d\log\frac\alpha\varepsilon\wedge\dots\wedge d\log\frac\delta\varepsilon$. Row $m$ of $Vz\tr$ contains only $\alpha,\dots,\delta$. The rows $A$ contain the chart of $\SL$ and $\alpha/\beta$, and the rows $B$ contain the chart of $\SR$ and $\gamma,\delta$. So the matrix of derivatives is block triangular. Its middle block is $\det(\alpha z_a,\beta z_b,\pm\gamma z_c,\pm\delta z_d)=\pm\alpha\beta\gamma\delta\br{abcd}$, which is $\pm E(z)/\br{abcd}^4$ by \eqref{eq:m}. The other two blocks are $J_{\SL}(A,\zl)$ and $J_{\SR}(B,\zr)$, because $\zl$ and $\zr$ do not depend on the charts of the factors.
+\end{proof}
+
+\begin{lemma} % Lemma 7, PDF page 6
+\label{lem:positive}
+If $(V(A,B),z)$ is a positive point of $S=\SL\join\SR$, then $E(z)>0$, and $(A,\zl)$ and $(B,\zr)$ are positive points of $\SL$ and $\SR$. So the sign in Lemma~\textup{\ref{lem:product}} is $+$.
+\end{lemma}
+
+\begin{proof}
+If $A$ and $B$ have nonnegative minors, then so does the matrix above. This is part of \cite[Proposition~6.8]{E} for points of cells, and it follows for all $A$ and $B$ by continuity. (The common sign is $+$: the minor for $b$ and suitable columns among $1,\dots,a-1$ and $b+1,\dots,c-1$ is $\beta$ times a minor of $A$ and a minor of $B$.) The signs in the matrix depend only on the parity of $\kr$. So four more rows in $A$ or in $B$ do not change them.
+
+Let $\kl>0$. Replace $A$ by the coordinate vectors of $\kl+4$ of its columns. The minors stay nonnegative. They are not all zero: modulo the coordinates $1,\dots,b,n$ the rows $m$ and $B$ still have the rank $\kr+1$, because $B$ has a nonzero minor in $b+1,\dots,c-1$ and $m$ has an entry at $c$. So by Cauchy and Binet the determinant of these $k+4$ rows times $Z\tr$ is positive. In other words, the vectors $Z_1,\dots,Z_a$, $Z_b+\frac\alpha\beta Z_a$, $(-1)^{\kr+1}Z_n$ have positive maximal minors in the quotient of $\R^{k+4}$ by the rows of $mZ\tr$ and $BZ\tr$, with the orientation $\det(\,\cdot\,,mZ\tr,BZ\tr)$. Let $Z^{\mathrm L}$ be the matrix of these vectors. The brackets that belong to $(A,Z^{\mathrm L})$ are $\det(A Z\tr,p,q,r,s,mZ\tr,BZ\tr)=\det(VZ\tr,p,q,r,s)$, because four vectors pass $\kr+1$ others. So they are the brackets of $\zl$, and $(A,\zl)$ is a positive point. The same argument works for $B$: modulo the coordinates $b,\dots,n$ the rows $A$ and $m$ have the rank $\kl+1$, because $A$ has a nonzero minor in $1,\dots,a-1$ and $m$ has an entry at $a$.
+
+By \eqref{eq:m} the five brackets with their signs are a common factor times the positive numbers $\alpha,\dots,\varepsilon$. The product of the five signs is $1$, so $E(z)$ has the sign of $\br{abcd}$. By Cauchy and Binet $\br{abcd}$ is the sum of $\Delta_K(V)\det(Z_K,Z_a,Z_{a+1},Z_c,Z_{c+1})$ over all $k$-sets $K$. No term is negative, because sorting the columns takes an even number of exchanges. Some nonzero minor of $V$ avoids $a,b,c,d$. So $\br{abcd}>0$.
+\end{proof}
+
+We call a real $z$ \emph{far} if $\br{abcd}>0$ for all $a<b<c<d$. Such points lie outside the amplituhedron.
+
+\begin{lemma} % Lemma 8, PDF page 7
+\label{lem:far}
+If $z$ is far, then $E(z)>0$, and $\zl$ and $\zr$ are far up to signs of columns.
+\end{lemma}
+
+\begin{proof}
+The first claim is clear. All minors below have sorted columns. For a set $R$ of three columns without $a$ and $b$ let $\rho_R=\br{R\cup b}/\br{R\cup a}$. \emph{If one element of $R$ moves forward in the cyclic order $b+1,\dots,n,1,\dots,a-1$, then $\rho_R$ grows.} Indeed, if $p$ comes before $q$ in this order and $R'$ is a set of two other columns, then
+\[
+\br{R'\cup ap}\br{R'\cup bq}-\br{R'\cup aq}\br{R'\cup bp}=\br{R'\cup ab}\br{R'\cup pq}>0 .
+\]
+By \eqref{eq:m} and \eqref{eq:z} we have $\hat b=z_b-\rho_{cdn}z_a$.
+
+\emph{Left factor.} A minor of $(z_1,\dots,z_a,\hat b,z_n)$ with $\hat b$ and without $a$ is $\br{R\cup a}(\rho_R-\rho_{cdn})$ with $R$ in $n,1,\dots,a-1$. This $R$ arises from $\{c,d,n\}$ by moving elements forward. So the minor is positive. A minor with $a$ and $\hat b$ is equal to the one with $a$ and $b$.
+
+\emph{Right factor.} In the same way $\hat d=z_d-\rho'_{abn}z_c$ with $\rho'_R=\br{R\cup d}/\br{R\cup c}$, which grows in the order $n,1,\dots,c-1$. A set $R$ of three columns in $b,\dots,c-1,n$ arises from $\{n,a,b\}$ by moving forward, and it is not $\{n,a,b\}$. So the minors with $\hat d$ and without $\hat n$ are positive, and so are those with $\hat d$ and $z_n$ in place of $\hat n$. (If $c$ occurs too, $\hat d$ can be replaced by $z_d$.) As $\hat n$ is $z_n$ plus a multiple of $\hat d$, the minors with $\hat d$ and $\hat n$ are positive. A minor with $\hat n$ and a set $R$ of three columns in $b,\dots,c$ is $\det(z_R,\hat n)$, and $\hat n$ is a positive multiple of $z_b-\rho_{cdn}z_a$. If $b$ is not in $R$, this is a positive multiple of $\br{R\cup a}(\rho_{cdn}-\rho_R)$, and $R$ comes before $\{c,d,n\}$. If $R=R'\cup b$, it is a positive multiple of $\br{R'\cup ab}$.
+\end{proof}
+
+\begin{proposition} % Proposition 9, PDF page 7
+\label{prop:far}
+Let $S$ be a BCFW cell and $z$ a general far point. Then $V_S(z)$ is real, and $J_S(V_S(z),z)>0$.
+\end{proposition}
+
+\begin{proof}
+The solution is unique, so it is real. We use induction over the steps that build $S$. For $k=0$ there is nothing to show. For a product use Lemmas~\ref{lem:product}, \ref{lem:positive} and~\ref{lem:far}, and that $\zl$ and $\zr$ are general too. Signs of columns do not matter: if a column of $V$ and the same column of $z$ change their signs, then $V\perp z$ and $J_S$ stay the same. A zero column can be dropped in $V$, $z$ and $Z$.
+We turn $z$ and $Z$ like $V$, with the same sign. This keeps $J$ and positive points, and far points stay far up to signs of columns.
+A reflection reverses the columns of $V$, $z$ and $Z$. Reversing four columns is an even permutation, so far points stay far. The minors of $V$ and $Z$ change by the signs $(-1)^{k(k-1)/2}$ and $(-1)^{(k+4)(k+3)/2}$. If such a sign is $-1$, we change the sign of one row of the matrix. The product of the two signs is $(-1)^{k^2+3k+6}=1$, so $z$ has the right orientation, and positive points stay positive points.
+\end{proof}
+
+\section{No quadratic form is missed}\label{sec:nondeg}
+
+\begin{lemma} % Lemma 10, PDF page 7
+\label{lem:planes}
+Let $\dim U=r\ge2k$, $k\ge1$, and let $u_1,\dots,u_{2k+1}$ be linear forms on $U$ such that any $\min(r,2k+1)$ of them are linearly independent. If a quadratic form $p$ on $\Gr(k,U)$ vanishes on $\Gr(k,\ker u_i)$ for every $i$, then $p=0$.
+\end{lemma}
+
+\begin{proof}
+We use induction on $k$. For $k=1$, $p$ is a polynomial of degree two on $U$ that is divisible by three different linear forms. So $p=0$. Let $k\ge2$. We write $p(x\wedge W)$ for the value at the plane spanned by $x$ and $W$, with $x$ followed by a fixed basis of $W$.
+
+\emph{First step.} Let $i\neq j$, $U_{ij}=\ker u_i\cap\ker u_j$ and $W\in\Gr(k-1,U_{ij})$. The function $x\mapsto p(x\wedge W)$ is a polynomial of degree two on $U$, and it vanishes if $u_i(x)=0$ or $u_j(x)=0$. So $p(x\wedge W)=c(W)\,u_i(x)u_j(x)$, and $c$ is a quadratic form on $\Gr(k-1,U_{ij})$. Let $l$ be another index. If $W$ lies in $\ker u_l$ too, then $p(x\wedge W)=0$ also for all $x$ in $\ker u_l$. But $u_iu_j$ is not zero on all of $\ker u_l$, so $c(W)=0$. So $c$ vanishes on $\Gr(k-1,U_{ij}\cap\ker u_l)$ for the $2k-1$ other $l$. We have $\dim U_{ij}=r-2\ge2(k-1)$. Any $\min(r-2,2k-1)$ of these forms $u_l$ are independent on $U_{ij}$, because together with $u_i$ and $u_j$ they are independent on $U$. By induction $c=0$. So $p(x\wedge W)=0$ for all $x\in U$ and all $W\in\Gr(k-1,U_{ij})$.
+
+\emph{Second step.} Fix $x$ with $u_1(x)\neq0$. Then $p_x(W)=p(x\wedge W)$ is a quadratic form on $\Gr(k-1,U/x)$, and $\dim U/x=r-1\ge2(k-1)$. For $j=2,\dots,2k+1$ let $v_j=u_1(x)u_j-u_j(x)u_1$. This is a linear form on $U/x$, and its kernel is the image of $U_{1j}$. So by the first step $p_x$ vanishes on $\Gr(k-1,\ker v_j)$ for these $2k$ values of $j$. Any $\min(r-1,2k-1)$ of the $v_j$ are independent: a relation $\sum a_jv_j=0$ is a relation between $u_1$ and the same $u_j$. These are at most $\min(r,2k)$ forms, so the relation is trivial, and its coefficient at $u_j$ is $a_ju_1(x)$. By induction $p_x=0$. This holds for all $x$ outside a hyperplane, so $p=0$.
+\end{proof}
+
+With $2k$ hyperplanes the lemma is false. Split the $2k$ linear forms into two groups of $k$. For each group the determinant of its $k$ forms on a basis of $V$ is linear in the minors of $V$, and the product of the two determinants vanishes on every $\Gr(k,\ker u_i)$.
+
+\begin{lemma} % Lemma 11, PDF page 8
+\label{lem:missed}
+Let $z$ be general. If $p\in Q(z)$ and $p(V_S(z))=0$ for all BCFW cells $S$ for $(k,n)$, then $p=0$.
+\end{lemma}
+
+\begin{proof}
+We use induction on $n$. For $k=0$ there is one point and one cell. Let $k\ge1$ and $U=U(z)$.
+
+\emph{Zero columns.} Let $n-1\ge k+4$, let $i$ be a column, and let $z'$ be $z$ without this column. For a BCFW cell $S'$ for $(k,n-1)$ the cell with a zero column inserted at $i$ is a BCFW cell for $(k,n)$. Its solution is $V_{S'}(z')$ with a zero in column $i$. These planes lie in $U_i=\{u\in U:u_i=0\}$, which is $U(z')$. By induction for $z'$, $p=0$ on $\Gr(k,U_i)$.
+
+\emph{Products.} Take a product with $a=1$ and $b=2$. Then $\kl=0$, and $\SR$ is any BCFW cell for $(k-1,n-1)$ on the columns $2,\dots,n$. The solution is spanned by the relation $e$ between $z_1,z_2,z_{n-2},z_{n-1},z_n$ and by the rows of $Bh$, where $B=V_{\SR}(\zr)$ and $h$ is the column operation in the last row of the table above. By definition of $\zr$ we have $B\perp\zr$ if and only if $Bh\perp(z_2,\dots,z_n)$. So $h$ maps $U(\zr)$ isomorphically onto $U_1$. Hence $W\mapsto p(e\wedge Wh)$ is a quadratic form on $\Gr(k-1,U(\zr))$ that vanishes at $V_{\SR}(\zr)$ for all BCFW cells $\SR$ for $(k-1,n-1)$.
+
+As $\zr$ is general, $p(e\wedge Wh)=0$ for all $W$ by induction. As $e_1\neq0$, every $k$-plane in $U$ that contains $e$ is spanned by $e$ and a $(k-1)$-plane in $U_1$. So $p(V)=0$ for every $V\in\Gr(k,U)$ that contains $e$. Turns of BCFW cells are BCFW cells. So the same holds for the relation $e_{(j)}$ between the five vectors $z_{j-2},\dots,z_{j+2}$, for every $j$ modulo $n$.
+
+\emph{The case $r=n-4\ge2k$.} Then $n-1\ge k+4$, and $p$ vanishes on $\Gr(k,U_i)$ for $i=1,\dots,n$. Here $n\ge2k+1$. Any $r$ of the linear forms $u\mapsto u_i$ are independent on $U$: a relation between them is a vector in the row space of $z$ that is zero in the four other columns, and these four columns are a basis of $\C^4$. So $p=0$ by Lemma~\ref{lem:planes}.
+
+\emph{The case $r<2k$.} Put $k'=r-k$. Then $0\le2k'<r$. The vectors $e_{(3)},\dots,e_{(n-2)}$ are a basis of $U$, because their first non-zero entries are in the columns $1,\dots,r$. If $k'=0$, then $U$ is the only point of $\Gr(k,U)$, and it contains $e_{(3)}$. So $p=0$. Let $k'\ge1$. The map $V\mapsto V^\perp$ identifies $\Gr(k,U)$ with $\Gr(k',U^*)$ and quadratic forms with quadratic forms. The planes $V$ that contain $e$ correspond to the planes in $\ker e$, where $e$ is a linear form on $U^*$. So $p$ vanishes on $\Gr(k',\ker e_{(j)})$ for $2k'+1\le r$ independent linear forms $e_{(j)}$, and $p=0$ by Lemma~\ref{lem:planes} for $k'$.
+\end{proof}
+
+\begin{proposition} % Proposition 12, PDF page 9
+\label{prop:nondeg}
+$B_z$ is positive definite for general far $z$. So it is not degenerate for general $z$.
+\end{proposition}
+
+\begin{proof}
+Every BCFW cell occurs in a BCFW tiling. This follows by induction over the steps that build the cell. For a zero column we turn the cell so that this is column $n-1$, and use a tiling for $n-1$ columns that contains the smaller cell. For a product $\SL\join\SR$ we use the products of the tiles in a tiling with $\SL$ and in a tiling with $\SR$. The rest of the recursion \cite[Definition~13.2]{E} can be filled in any way, and turns and reflections of BCFW tilings are BCFW tilings.
+
+Let $z$ be a general far point and $p\in Q(z)$ real. For every BCFW tiling $\T$
+\[
+B_z(p,p)=\sum_{S\in\T}\frac{p(V_S(z))^2}{J_S(V_S(z),z)}\ge0
+\]
+by Proposition~\ref{prop:far}. If $B_z(p,p)=0$, then $p(V_S(z))=0$ for all $S\in\T$. The left side does not depend on $\T$. So $p(V_S(z))=0$ for all BCFW cells $S$, and $p=0$ by Lemma~\ref{lem:missed}. The far points form a non-empty open set of real matrices, and ``degenerate'' is a polynomial condition on $z$.
+\end{proof}
+
+\section{Theorem~\ref{thm:main}, and what follows}\label{sec:end}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+Part (i) is Proposition~\ref{prop:count}(i). In part (ii) one direction is Proposition~\ref{prop:count}(iii). If all tiles are good, every term in Proposition~\ref{prop:count}(ii) is $1$, so $\sum\deg S=M(k,n)$. For part (iii), let $S$ be a BCFW cell. It has degree one, and it occurs in a BCFW tiling. This tiling has $M(k,n)$ tiles \cite[Section~2]{E}. (To see this, let $g_{kl}$ be the number of tiles for $k$ and $n=k+l+4$, and $G=\sum g_{kl}x^ky^l$. The recursion \cite[Definition~13.2]{E} says $G=1+yG+x(1+yG)G$, and Lagrange inversion for $yG$ gives $g_{kl}=\frac1{l+1}\binom{k+l}k\binom{k+l+1}{l}$.) So the sum of the degrees is $M(k,n)$, and $S$ is good by (ii). If all tiles of $\T$ are BCFW cells, then $|\T|=\sum\deg S=M(k,n)$, again by (ii).
+\end{proof}
+
+The tiles of the tiling with $489$ tiles in \cite{ALY} are good too, because one of them has degree two and the others have degree one.
+
+\lead{Signs} Let $z$ be real and general. \emph{The number of tiles with $J_S(V_S(z),z)>0$ is the same for all tilings by BCFW cells.} By Theorem~\ref{thm:main}(iii) and \eqref{eq:B} it is the number of positive squares of the quadratic form $B_z$.
+
+\lead{Shortest formulas} The first bound holds for other formulas as well. Suppose that $L_z(F)=\sum_{i=1}^Nc_iF(V_i)$ for all quartic forms $F$, with any points $V_i\in\Gr(k,U(z))$ and any numbers $c_i$. Then $N\ge M(k,n)$, by the proof of Proposition~\ref{prop:count}(i). For amplitudes this means: no formula for the tree superamplitude whose terms have the numerators $\prod_A\prod_\alpha\sum_iV_{\alpha i}\eta_i^A$ has fewer terms than the BCFW formula.
+
+\lead{Swaps} A bistellar flip exchanges two sets of cells that tile the same region, for all positive $Z$. The sum of the push-forwards is the same for both sets (\cite{ABL}, see \cite[Section~4]{ALY}). So with the arguments above the sums \eqref{eq:B} over the two sets agree, and so do the traces after multiplication with $K_z$. If all these cells are good, both sets have the same sum of degrees. This is Conjecture~4.4 of \cite{ALY} for such flips, and in particular for all flips between BCFW cells.
+
+\lead{Other even $m$} For tilings with a common set $N$, Propositions~\ref{prop:rule} and~\ref{prop:count} work for every even $m$, with forms of degree $m$ in place of quartic forms and forms of degree $m/2$ in place of quadratic forms, as long as the bilinear form is not degenerate. The number of independent forms of degree $m/2$ on $\Gr(k,n-m)$ is the number of plane partitions in a box with sides $k$, $n-k-m$ and $m/2$. This is the number of tiles that \cite{KWZ} expect. We have shown that the form is not degenerate only for $m=4$. For $m=2$ all tilings have $\binom{n-2}k$ tiles \cite{PSTW}.
+
+\section{Open questions and checks}\label{sec:open}
+
+\emph{Is every tile good?} For $m=4$ and tilings for all positive $Z$ this is the conjecture of \cite{ALY}, by Theorem~\ref{thm:main}(ii). It is open for $k\ge4$ and $n\ge k+8$. The first case is $k=4$, $n=12$. For each $k$ this is a finite problem, because $n\le5k$ for cells without zero columns, but the lists grow fast. An argument for all $k$ would be better. For $k\le3$ every cell of dimension $4k$ and degree one is good, whether it is a tile or not. So there may be a reason that does not use tilings.
+
+\emph{Tiles for some $Z$ only.} Theorem~\ref{thm:small} does not cover tilings that work for some positive $Z$ but not for all.
+
+\lead{Checks} Three programs come with this paper. One is the proof checker of Appendix~\ref{sec:small}. The other two are tests and are not used in the arguments. The first test illustrates Theorem~\ref{thm:main}. It builds random BCFW tilings from the formulas in Section~\ref{sec:far}, in exact arithmetic. For $(k,n)$ up to $(3,9)$ it confirms that two tilings give the same form $B_z$, that its rank is $M(k,n)$, and that the BCFW cells of one tiling are good if $K_z$ comes from the other. For small cases it confirms that $J_S>0$ at far points. It also confirms that the tile of degree two in \cite{ALY} is good, at a random point modulo a prime. The second test does the same for the results of the appendix. It computes $K_z$ from a BCFW tiling and finds $K_z([V],[V])=J_S(V,z)$ at a random point modulo a prime, for one cell of each type of degree one without zero columns, with $k\le3$ and $n\le13$ (types are defined in the appendix).
+
+\appendix
+\section{All tiles for small \texorpdfstring{$k$}{k}}\label{sec:small}
+
+This appendix contains the argument for Theorem~\ref{thm:small}. For $k\le3$ only finitely many cells matter. We exclude some of them as tiles, and show that the others are good. Here all tilings are for all positive $Z$.
+
+A cell $S$ of dimension $4k$ is \emph{full} if $\deg S>0$. Tiles are full. If $S$ is a full cell that may not be a tile, we choose the sign of $\omega_S$ such that $J_S>0$ at one fixed positive point. For a tile the choice of this point does not matter. Then Definition~\ref{def:good} makes sense for all full cells. Two full cells $S\neq S'$ are \emph{orthogonal} if $K_z([V],[V'])=0$ for general $z$ and all solutions $V$ of $S$ and $V'$ of $S'$. We say that two cells have the same \emph{type} if they differ by turns, reflections and zero columns. All these operations keep $J$, $K$ and positive points, if the fixed points are moved along. So good cells go to good cells, and orthogonal pairs to orthogonal pairs. (An operation can take a good cell to itself. Then it also keeps the sign of $J_S$, because $J_S=K_z([V],[V])$.)
+
+\lead{A finite list} \emph{A cell $S$ of dimension $4k$ without zero columns has $n\le5k$.} To see this, let the torus $(\C^*)^n$ act on $\Pi_S$ by scaling the columns. If the matroid of $S$ has $c$ connected components, a general orbit has dimension $n-c$. Without zero columns every component has rank at least one, so $c\le k$ and $n-k\le4k$. For $k\le3$ there are $583$ types of full cells, and $486$ of them are BCFW cells.
+
+\lead{Cells that are not tiles} If $J_S$ has different signs at two positive points of $S$ with the same $Z$, then $V\mapsto VZ\tr$ is not injective on $S$. This is the argument under ``Signs'' in Section~\ref{sec:setting}, for a fixed $Z$. We call $S$ a \emph{fold} if there are two such points with $Z_i=(1,i,i^2,\dots,i^{k+3})$. More columns of this kind can be put between the old ones. So no cell of the same type as a fold is a tile. For $k\le3$ we have found $40$ types of folds. For $k=2$ there is one, the cell with four pairs of parallel columns.
+
+\lead{Products} Fix the last three columns $c=n-2$, $d=n-1$ and $n$ of a product. Let $W_0$ be the space spanned by the $[V]$ for all $V\perp z$ in which column $d$ is zero. For $b$ and $\kl$ as in Section~\ref{sec:far} let $W_{b,\kl}$ be the space spanned by all $[V(A,B)]$ with $A\perp\zl$, $\dim A=\kl$, and $B\perp\zr$, $\dim B=k-1-\kl$. Here $\alpha,\dots,\varepsilon$ are the numbers from \eqref{eq:m}, scaled such that $\varepsilon=1$. If there are no such planes, the space is $0$. For $k=0$ the dual space of $Q(z)$ is $\C$.
+
+\begin{proposition} % Proposition 13, PDF page 11
+\label{prop:split}
+For general $z$ the dual space of $Q(z)$ is the direct sum of $W_0$ and all $W_{b,\kl}$, and these spaces are orthogonal for $K_z$. Dropping the column $d$ is an isometry from $W_0$ to the dual space of $Q(z')$, where $z'$ is $z$ without this column. The map $[A]\otimes[B]\mapsto[V(A,B)]$ is an isomorphism from the tensor product of the dual spaces of $Q(\zl)$ and $Q(\zr)$ to $W_{b,\kl}$, and it takes $E(z)\br{abcd}^{-4}K_{\zl}\otimes K_{\zr}$ to $K_z$.
+\end{proposition}
+
+\begin{proof}
+If $n=k+4$, the top cell is the only tile. It is the product for $b=2$ and $\kl=0$, and all other spaces are $0$. Let $n>k+4$. Planes $A$ and $B$ as above exist if and only if $\kl=0$ or $b\ge\kl+3$, and $b\le n-3-\kr$. Take a BCFW tiling for $(k,n-1)$, and for each of these pairs $(b,\kl)$ BCFW tilings for the two factors. The cells of the first with a zero column, and the products of the others, are a BCFW tiling \cite[Definition~13.2]{E}. By Proposition~\ref{prop:count}(iii) its solutions give a basis of the dual space of $Q(z)$, which is orthogonal for $K_z$, with the values $J$.
+Inserting a zero column is linear in the minors of $V$. The minors of $V(A,B)$ are linear in the minors of $A$ and in those of $B$. So both maps are linear maps between the dual spaces, and they are defined for all planes and not only for solutions of BCFW cells. They take the orthogonal bases from the smaller tilings to the parts of the orthogonal basis for $z$. The values agree, by Lemmas~\ref{lem:product} and~\ref{lem:positive} in the second case.
+\end{proof}
+
+A full cell in which column $d$ is zero belongs to the summand $W_0$, and a product $\SL\join\SR$ to $W_{b,\kl}$. Two cells that belong to different summands are orthogonal. If they belong to the same summand, they are orthogonal if the two smaller cells are, or if the two left factors or the two right factors are. If $\SL$ and $\SR$ are good, then $K_z([V],[V])=\pm J_S(V,z)$ for $S=\SL\join\SR$, with one sign for all $V$ and $z$. This sign can be found at one point. It is $+$ in all cases that we need. In this way $26$ more types are good.
+
+\lead{Curves} Let $G$ be a positroid cell of dimension $4k+1$ with at least one full facet, and let $D$ be the sum of the degrees of its full facets. For general $z$ the planes $V\in\Pi_G$ with $V\perp z$ form a non-empty smooth projective curve $C_z$. This follows from Kleiman's transversality theorem, because $\Pi_G$ is normal and $\Gr(k,U(z))$ is in general position. The curve meets the facets of $G$ in the $D$ solutions of the full facets. The form $\omega_G$ has a simple pole on each facet and no other zeros or poles in codimension one (\cite[Section~5.5.2]{ABL}, \cite[Lemma~5.4]{KLSp}). Divided by the derivative of $V\mapsto Vz\tr$ it becomes a section $\eta$ of $K_{C_z}\otimes(\det\mathcal S)^4$, where $\mathcal S$ is the tautological bundle. So $\eta$ has no zeros. Its poles are simple, they are the $D$ solutions, and the residue at a solution $V$ of $S$ is $\pm\varepsilon_S/J_S(V,z)$. Here $\varepsilon_S=\pm1$ is given by $\operatorname{Res}\omega_G=\varepsilon_S\,\omega_S$, and the other sign is common to all. For a quartic form $F$ the product $F\eta$ is a differential form, so its residues add up to zero:
+\begin{equation}\label{eq:residue}
+\sum_S\varepsilon_S\sum_V\frac{F(V)}{J_S(V,z)}=0 .
+\end{equation}
+The \emph{sides} of $G$ are the solutions with $\varepsilon_S=1$ and those with $\varepsilon_S=-1$.
+
+Let $\delta$ be the degree of $C_z$ in the Pl\"ucker embedding. The degree of $K_{C_z}$ is $4\delta-D$. We call $G$ \emph{rational} if $4\delta=D-2$. The pairs $(V,z)$ with $V\in\Pi_G$ and $V\perp z$ form an irreducible variety, so all components of a general $C_z$ have the same genus. Hence for a rational $G$ the curve is a projective line. Let $t$ be a parameter on it and $N=D/2=2\delta+1$. The minors of $V(t)$ are polynomials of degree $\delta$ in $t$. So quadratic forms on $C_z$ are polynomials of degree at most $N-1$, and quartic forms have degree at most $D-2$.
+
+\begin{lemma} % Lemma 14, PDF page 12
+\label{lem:signs}
+Let $G$ be rational, and suppose that the vectors $[V(t)]$ span a space of dimension $N$. Let $V_1,\dots,V_D$ be the solutions on the facets, $t_i$ their parameters, and $[V_i]=\mu_i[V(t_i)]$. Then there is a number $C\neq0$ with
+\[
+\frac{\varepsilon_i\,\mu_i^2}{J(V_i,z)}=C\prod_{j\neq i}\frac1{t_i-t_j}\qquad(i=1,\dots,D).
+\]
+\end{lemma}
+
+\begin{proof}
+The quadratic forms on $C_z$ are now all polynomials of degree at most $N-1$. So their products span all polynomials $h$ of degree at most $D-2$, and by \eqref{eq:residue} $\sum_i\varepsilon_i\mu_i^2J(V_i,z)^{-1}h(t_i)=0$ for all of these. By Lagrange interpolation such coefficients are unique up to a factor.
+\end{proof}
+
+So the sides of $G$ can be computed from the parameters and the values $J$. We use $G$ in three ways.
+
+\begin{proposition} % Proposition 15, PDF page 12
+\label{prop:rules}
+Let $G$ be a cell of dimension $4k+1$ with a full facet.
+\begin{enumerate}
+\item Suppose that all full facets of $G$ but one are good, that the last one has degree one, and that both sides have the same number of solutions. Then the last one is good.
+\item Let $S'$ be a full cell that is not a facet of $G$, and suppose that it is orthogonal to all full facets of $G$ except some with $r$ solutions in total. If $r\le3$, or if $G$ is rational and $r\le D/2$, then $S'$ is orthogonal to all full facets of $G$.
+\item Let $G$ be rational, let the $[V(t)]$ span a space of dimension $N$, and let both sides have $N$ solutions. Consider the symmetric polynomials $X(s,t)$ of degree at most $N-1$ in $s$ and in $t$ that vanish at $(t_i,t_i)$ if $V_i$ belongs to a facet that is known to be good, and at $(t_i,t_j)$ if $V_i$ and $V_j$ are on the same side and belong to two facets that are known to be orthogonal. If $X=0$ is the only one for general $z$, then all full facets of $G$ are good, and any two of them on the same side are orthogonal.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+(i) Use \eqref{eq:residue} for the quartic form $F(V)=K_z([V],[V])$. A good facet contributes $\varepsilon_S\deg S$. As the two sides are equal, $F(V)/J_S(V,z)=1$ for the last facet.
+
+(ii) Let $V'$ be a solution of $S'$. Use \eqref{eq:residue} with $F(V)=K_z([V],[V'])\,q(V)$ for quadratic forms $q$. This gives a linear relation between the vectors $[V]$ of the $r$ remaining solutions $V$, with the coefficients $\pm K_z([V],[V'])/J(V,z)$. If $r\le3$, these vectors are independent, because for three points of a projective space there is a product of two linear forms that is zero at the first two and not at the third. If $G$ is rational, $K_z([V(t)],[V'])$ is a polynomial of degree at most $D/2-1$ in $t$ with at least $D/2$ zeros, so it is $0$.
+
+(iii) Any $N$ of the $[V_i]$ are a basis of the span. For products $F=pq$, \eqref{eq:residue} says that $\sum[V_i]\otimes[V_i]/J(V_i,z)$ is the same for both sides. So this tensor is the inverse of a bilinear form $K'$ on the span, and the $[V_i]$ of each side are orthogonal for $K'$, with the values $J$. The difference of $K_z$ and $K'$ is a polynomial $X$ as described. So $K_z=K'$ on the span.
+\end{proof}
+
+\lead{The computation} The $31$ types that are left are settled with rational cells $G$ of $28$ types. Part (i) is used $21$ times and part (iii) $8$ times, with one type of $G$ twice. They need some orthogonal pairs, which come from Proposition~\ref{prop:split} and from $80$ applications of part (ii). Table~\ref{tab:cells} counts the cells. The program that comes with this paper makes the lists and checks all steps in less than a minute. It does the following.
+
+\begin{table}[ht]
+\centering\small
+\begin{tabular}{@{}lrrrrrrrrrrrrrrr@{}}
+\toprule
+$k$ & 1 & 2 & 2 & 2 & 2 & 2 & 3 & 3 & 3 & 3 & 3 & 3 & 3 & 3 & 3\\
+$n$ & 5 & 6 & 7 & 8 & 9 & 10 & 7 & 8 & 9 & 10 & 11 & 12 & 13 & 14 & 15\\\midrule
+full cells & 1 & 1 & 2 & 5 & 3 & 1 & 1 & 4 & 35 & 102 & 178 & 154 & 77 & 16 & 3\\
+BCFW cells & 1 & 1 & 2 & 4 & 2 & 1 & 1 & 4 & 32 & 89 & 145 & 123 & 64 & 14 & 3\\
+folds & & & & 1 & & & & & 2 & 9 & 16 & 10 & 2 & &\\
+other products & & & & & & & & & & 2 & 6 & 10 & 6 & 2 &\\
+settled by curves & & & & & 1 & & & & 1 & 2 & 11 & 11 & 5 & &\\\bottomrule
+\end{tabular}
+\caption{Full cells without zero columns, up to turns and reflections.}\label{tab:cells}
+\end{table}
+
+\begin{itemize}
+\item \emph{The lists.} For $n>k+4$ every cell of dimension $4k$ is a facet of a cell of dimension $4k+1$. The program makes all cells of dimension $4k+1$ without zero columns, and compares their number with Williams' formula \cite[Theorem~4.1]{W}.
+\item \emph{Degrees.} The numbers $\deg S$ and $\delta$ are integrals of products of Chern classes of $\mathcal S^*$ over $\Pi_S$ and $\Pi_G$. These varieties are birational images of Richardson varieties \cite[Theorem~5.9]{KLS}. So the program counts chains of permutations, by Sottile's Pieri formula \cite[Theorem~1]{So}.
+\item \emph{One point is enough.} For parts (i) and (iii) the program takes one random point $\bar z$ over the field with $P=2^{31}-1$ elements, and for every facet of degree one a solution $\bar V$ with nonzero chart coordinates and $J(\bar V,\bar z)\neq0$. It gets the parameters $t_i$ from the coordinates of the $[\bar V_i]$ in a basis of $N$ of them, and checks that all points lie on one rational normal curve. Let $z$ be a lift of $\bar z$ to the $P$-adic integers with algebraically independent entries. Then $z$ is general, and by Hensel's lemma $\bar V$ is the reduction of the solution over $z$. So a determinant that is not zero at $\bar z$ is not zero for general $z$, and a sign that is the same for all $z$ can be read off at $\bar z$. Only such conclusions are used.
+\item \emph{A facet of degree two} occurs in three of the cells $G$. There the program chooses $\bar z$ over a random point of this facet. Then the second solution is defined over the $P$-adic numbers too, because there are only two. Let $u=c/a$ be its parameter. By Lemma~\ref{lem:signs} the $D-1$ known solutions satisfy $\varepsilon_i(at_i-c)=Cw_i$ with known numbers $w_i$ and with $P$-adic integers $a,c,C$ that are not all divisible by $P$. The program finds $w_1\neq\pm w_2$ modulo $P$. So $a$ is not divisible by $P$, because otherwise the first two equations would give $C\equiv0$ and $c\equiv0$. These two equations leave two possible reductions of $u$ and $C/a$, and only one of them satisfies the other equations with signs $\pm1$.
+\item \emph{Folds and products.} The signs of $J$ at rational points are computed with integers. That a cell is a product is checked with a matrix of integers, and the conditions on the minors of the factors are checked by ranks.
+\end{itemize}
+
+\noindent So every full cell for $k\le3$ is good or in the list of $40$ folds. The cells outside this list have degree one, except three types with degree two. In terms of bounded affine permutations \cite{KLS} these are
+\[
+\begin{gathered}
+(2,4,9,7,6,12,8,11,10,16,14),\\
+(2,3,9,7,6,13,8,11,10,17,12,16),\qquad (2,3,9,8,6,7,13,12,10,11,17,16).
+\end{gathered}
+\]
+The first is the tile in \cite{ALY}. We do not know whether the other two are tiles.
+
+\begin{proof}[Proof of Theorem~\ref{thm:small}]
+Let $k\le3$. A tile is a full cell and not a fold. So it is good, and it has degree one or two. For $k\le2$ all cells outside the list of folds have degree one. Now use Theorem~\ref{thm:main}(ii).
+
+Let $l=n-k-4\le3$. For $l=0$ the only cell of dimension $4k$ is the top cell. Let $l\ge1$. Galashin and Lam \cite[Theorem~3.5]{GL} have a bijection between the tilings for $(k,n)$ and those for $(l,n)$, for all positive $Z$. It takes a cell with bounded affine permutation $f$ to the one of $f^{-1}$, if both are shifted to average zero. The degree stays the same, for the following reason. By \cite[Proposition~4.8]{Lam} the degree is the coefficient of the Schur function of a $k\times l$ rectangle in the affine Stanley function of $f$. By \cite[Proposition~12.4]{GL} inversion acts on affine Stanley functions by an involution $\omega^+$. The dual involution acts on the algebra generated by the complete symmetric functions $h_1,\dots,h_{n-1}$, and it exchanges $h_i$ with the elementary symmetric function $e_i$. The Jacobi--Trudi formulas for our two rectangles need only indices up to $k+l-1<n$. So the dual involution exchanges the Schur functions of the $k\times l$ and the $l\times k$ rectangle. As $M(k,n)=M(l,n)$, the theorem for $(l,n)$ gives the one for $(k,n)$.
+\end{proof}
+
+\begin{thebibliography}{99}\small
+\setlength{\itemsep}{1pt}
+\bibitem{ALY} E. Akhmedova, T. Lam and C. Yost-Wolff, \emph{Two examples in amplituhedron tilings}, \arxiv{2611.05216}.
+\bibitem{ABL} N. Arkani-Hamed, Y. Bai and T. Lam, \emph{Positive geometries and canonical forms}, \arxiv{1703.04541}.
+\bibitem{AB} N. Arkani-Hamed, J. L. Bourjaily, F. Cachazo, A. Hodges and J. Trnka, \emph{A note on polytopes for scattering amplitudes}, JHEP 04 (2012) 081, \arxiv{1012.6030}.
+\bibitem{AT} N. Arkani-Hamed and J. Trnka, \emph{The amplituhedron}, JHEP 10 (2014) 030, \arxiv{1312.2007}.
+\bibitem{E} C. Even-Zohar, T. Lakrec, M. Parisi, M. Sherman-Bennett, R. Tessler and L. Williams, \emph{Cluster algebras and tilings for the $m=4$ amplituhedron}, \href{https://arxiv.org/abs/2310.17727v3}{arXiv:2310.17727v3}.
+\bibitem{GL} P. Galashin and T. Lam, \emph{Parity duality for the amplituhedron}, \arxiv{1805.00600}.
+\bibitem{TI} A. Guetz, \emph{The amplituhedron form does not depend on the tiling} (2026), \href{https://doi.org/10.5281/zenodo.25626799}{doi:10.5281/zenodo.25626799}.
+\bibitem{KWZ} S. N. Karp, L. K. Williams and Y. X. Zhang, \emph{Decompositions of amplituhedra}, \arxiv{1708.09525}.
+\bibitem{KLS} A. Knutson, T. Lam and D. E. Speyer, \emph{Positroid varieties: juggling and geometry}, \arxiv{1111.3660}.
+\bibitem{KLSp} A. Knutson, T. Lam and D. E. Speyer, \emph{Projections of Richardson varieties}, \arxiv{1008.3939}.
+\bibitem{Lam} T. Lam, \emph{Amplituhedron cells and Stanley symmetric functions}, \arxiv{1408.5531}.
+\bibitem{PSTW} M. Parisi, M. Sherman-Bennett, R. Tessler and L. Williams, \emph{The magic number conjecture for the $m=2$ amplituhedron and Parke--Taylor identities}, \arxiv{2404.03026}.
+\bibitem{So} F. Sottile, \emph{Pieri's rule for flag manifolds and Schubert polynomials}, \arxiv{alg-geom/9505001}.
+\bibitem{Tav} J. Tavakoli, \emph{Unequal tilings of the amplituhedron $A_{11,3,4}$: a counterexample to the magic number conjecture}, preprint, 2026, \href{https://doi.org/10.5281/zenodo.23114302}{doi:10.5281/zenodo.23114302}.
+\bibitem{W} L. K. Williams, \emph{Enumeration of totally positive Grassmann cells}, \arxiv{math/0307271}.
+\bibitem{Xu} Y. Xu, \emph{Minimal cubature rules and Koornwinder polynomials}, \arxiv{2407.09903}.
+\end{thebibliography}
+
+\section*{A note on process}
+{\small\noindent
+Learned Response Labs is a research collaboration between the author and AI systems. The proofs, text, software and other artifacts of this program were primarily generated by AI coding harnesses (OpenAI Codex and Anthropic Claude Code) operating adversarially: results were reviewed in multi-model audits, each system checking work produced by the other. The author designed and directed the research program.
+
+Both theorems use \cite{TI}, a note by the same author that has not been refereed.
+
+The decision to circulate this paper, and the judgment that the process behind it makes the results worth a referee's time, are the author's. The results are offered as proof candidates pending external review. No priority claim is made.\par}
+
+\vfill
+\noindent\begin{minipage}{\linewidth}
+\footnotesize\color{dim}\textcopyright\ 2026 Adam Guetz. Text and figures are licensed under
+\href{https://creativecommons.org/licenses/by/4.0/}{CC BY 4.0}.
+The accompanying original code is licensed under
+\href{https://www.apache.org/licenses/LICENSE-2.0}{Apache 2.0}.\end{minipage}
+\end{document}
