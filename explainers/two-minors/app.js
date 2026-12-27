@@ -46,7 +46,7 @@ const spots=()=>Six.place(q,corner),heavy=p=>Direct.nearest([2,3,4].map(i=>({i,a
 let load=false;const place=x=>lo+(x-26)/374*(hi-lo);
 Direct.on($('points'),{grab:p=>near0(p)||!!heavy(p),
   drag:p=>{stop();if(near0(p)){load=false;const all=track();return u=>hold(Direct.nearest(all,u).z)}
-    const h=heavy(p);if(!h)return null;load=true;const from=a,r=Math.hypot(p[0]-h.at[0],p[1]-h.at[1]);return u=>{a=Math.max(1,Math.min(8,Math.round(20*(from+(Math.hypot(u[0]-h.at[0],u[1]-h.at[1])-r)/14))/20));draw()}},
+    const h=heavy(p);load=true;const from=a;if(!h)return u=>{a=Math.max(1,Math.min(8,Math.round(20*(from+7*(u[0]-p[0])/300))/20));draw()};const r=Math.hypot(p[0]-h.at[0],p[1]-h.at[1]);return u=>{a=Math.max(1,Math.min(8,Math.round(20*(from+(Math.hypot(u[0]-h.at[0],u[1]-h.at[1])-r)/14))/20));draw()}},
   end:()=>{if(!load)release()},
   tap:p=>{stop();if(near0(p)){trial=.22;return release()}if(heavy(p)){a=a>=8?1:Math.min(8,Math.floor(a)+1);return draw()}
     const side=[[1,3],[3,5],[5,1]].map(([i,j])=>Direct.gap(p,corner[i],corner[j])),k=side.indexOf(Math.min(...side))+1,now='UPQW'.indexOf(kind);kind='UPQW'[k>now?k:k-1];q=null;draw()}});

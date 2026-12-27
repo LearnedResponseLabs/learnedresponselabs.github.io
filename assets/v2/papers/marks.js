@@ -12,7 +12,7 @@
     const e = extra(n, r), end = (CX(n - 1) + CX(n)) / 2; body += line([end, 14], [end, 98], BLUE, 2.4, { strokeLinecap: 'round' }) + dot([end, 56], 7, BLUE, { stroke: PAPER, strokeWidth: 2 }) + Direct.grip([end, 56], 15);
     body += line([36, FLOOR], [324, FLOOR], RULE, 2) + word(36, 128, 'error added by marks', { at: 'start' }) + paths.map((ps, i) => i + 1 === n ? '' : curve(ps, SOFT, 1.6, { opacity: .6 })).join('') + curve(paths[n - 1], BLUE, 3.4) + [3, 4, 5].map(k => word(338, Y(extra(k, 1)) + 5, k, { c: k === n ? BLUE : '', big: k === n })).join('');
     body += line([X(r), Y(e)], [X(r), RAIL], BLUE, 1.4, { opacity: .6 }) + dot([X(r), Y(e)], 6.5, BLUE, { stroke: PAPER, strokeWidth: 1.6 });
-    show(body + rail(RAIL, r, [[0, 'mark nothing'], [1, 'mark them all']]), `${n} bit${n > 1 ? 's' : ''}: ${(100 * (base(n) + e)).toFixed(1)}% off, ${e ? (100 * e < .05 ? '<0.1' : (100 * e).toFixed(1)) + '%' : 'none'} from marks`);
+    show(body + rail(RAIL, r, [[0, 'mark nothing'], [1, 'mark them all']]), `${n} bit${n > 1 ? 's' : ''}: ${(100 * (base(n) + e)).toFixed(1)}% off, ${r ? `${e ? (100 * e < .05 ? '<0.1' : (100 * e).toFixed(1)) + '%' : 'none'} from marks` : 'nothing is marked'}`);
   }
   const high = p => p[1] < 106, pick = p => { const k = clamp(Math.round((p[0] - CX(0)) / 46 + .5), 1, 5); if (k !== n) { n = k; draw(); } };
   sweep(RAIL, () => r, v => { r = v; draw(); }, { tap: p => { if (high(p)) { n = clamp(Math.floor((p[0] - CX(0)) / 46 + .5) + 1, 1, 5); draw(); } else { r = clamp((p[0] - 36) / 288, 0, 1); draw(); } }, other: p => high(p) ? q => { stop(); pick(q); } : null, enter: () => { n = n % 5 + 1; draw(); }, step: .02 }); draw();

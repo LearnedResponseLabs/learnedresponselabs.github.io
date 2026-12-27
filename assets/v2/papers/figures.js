@@ -1,27 +1,30 @@
-// Small live pictures at the top of eight papers. Drag to turn or move them, and tap where a ring shows.
+// Small live pictures at the top of six papers. Drag to turn or move them, and tap where a ring shows.
 // SPDX-License-Identifier: Apache-2.0
 (() => {
   'use strict';
   const f1 = x => x.toFixed(1), el = document.querySelector('[data-fig]'); if (!el) return;
   const svg = el.querySelector('svg'), out = el.querySelector('output');
   const mul = (A, v) => A.map(r => r[0] * v[0] + r[1] * v[1] + r[2] * v[2]), mm = (A, B) => A.map(r => [0, 1, 2].map(j => r[0] * B[0][j] + r[1] * B[1][j] + r[2] * B[2][j]));
+  const unit = v => { const n = Math.hypot(...v); return v.map(x => x / n); }, cross = (u, v) => [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]];
+  const tidy = R => { const x = unit(R[0]), z = unit(cross(x, R[1])); return [x, cross(z, x), z]; };   // a rotation stays a rotation after any number of turns
   const rx = a => [[1, 0, 0], [0, Math.cos(a), -Math.sin(a)], [0, Math.sin(a), Math.cos(a)]], ry = a => [[Math.cos(a), 0, Math.sin(a)], [0, 1, 0], [-Math.sin(a), 0, Math.cos(a)]];
   const poly = (ps, a) => `<polygon points="${ps.map(p => f1(p[0]) + ',' + f1(p[1])).join(' ')}" ${a}/>`, line = (p, q, a) => `<line x1="${f1(p[0])}" y1="${f1(p[1])}" x2="${f1(q[0])}" y2="${f1(q[1])}" ${a}/>`;
   // Turning: a drag of the picture's width is about half a turn. Arrow keys do the same in steps. Left alone, a solid turns slowly by itself, with a button to stop it (papers/pic.js).
   // tap(point, turn) may change the picture, or hand a new position for the solid to roll into.
   function turning(R, draw, { tap } = {}) {
-    let rolling = 0, busy = false; const go = (dx, dy) => { cancelAnimationFrame(rolling); busy = false; R = mm(mm(rx(dy), ry(dx)), R); draw(R); };
-    const roll = to => {
-      const from = R, Q = mm(to, from[0].map((_, j) => from.map(r => r[j]))), turn = Math.acos(Math.max(-1, Math.min(1, (Q[0][0] + Q[1][1] + Q[2][2] - 1) / 2))), s = 2 * Math.sin(turn); cancelAnimationFrame(rolling);
-      if (Math.abs(s) < 1e-3 || matchMedia('(prefers-reduced-motion:reduce)').matches) { R = to; return draw(R); }
-      const a = [(Q[2][1] - Q[1][2]) / s, (Q[0][2] - Q[2][0]) / s, (Q[1][0] - Q[0][1]) / s]; let t0 = null;
+    let rolling = 0, busy = false; const go = (dx, dy) => { cancelAnimationFrame(rolling); busy = false; R = tidy(mm(mm(rx(dy), ry(dx)), R)); draw(R); };
+    const roll = goal => {
+      const from = R, to = tidy(goal), Q = mm(to, from[0].map((_, j) => from.map(r => r[j]))), turn = Math.acos(Math.max(-1, Math.min(1, (Q[0][0] + Q[1][1] + Q[2][2] - 1) / 2))); cancelAnimationFrame(rolling);
+      if (turn < 1e-3 || matchMedia('(prefers-reduced-motion:reduce)').matches) { R = to; return draw(R); }
+      let axis = [Q[2][1] - Q[1][2], Q[0][2] - Q[2][0], Q[1][0] - Q[0][1]], t0 = null; if (Math.hypot(...axis) < 1e-3) axis = [0, 1, 2].map(j => Q.map((r, i) => r[j] + (i === j ? 1 : 0))).reduce((b, v) => Math.hypot(...v) > Math.hypot(...b) ? v : b);   // half a turn
+      const a = unit(axis);
       busy = true; const step = t => { t0 ??= t; const u = Math.min(1, (t - t0) / 420), w = turn * (1 - (1 - u) ** 3), c = Math.cos(w), d = Math.sin(w); R = u === 1 ? to : mm([0, 1, 2].map(i => [0, 1, 2].map(j => (i === j ? c : 0) + (1 - c) * a[i] * a[j] + d * [[0, -a[2], a[1]], [a[2], 0, -a[0]], [-a[1], a[0], 0]][i][j])), from); draw(R); if (u < 1) rolling = requestAnimationFrame(step); else busy = false; };
       rolling = requestAnimationFrame(step);
     };
     const press = p => { const to = tap(p, R); if (to) roll(to); else draw(R); };
     Direct.on(svg, { tap: tap && press, grab: Pic.held, drag: p => q => { go((q[0] - p[0]) / 105, -(q[1] - p[1]) / 105); p = q; } });
     svg.addEventListener('keydown', e => { const s = { ArrowLeft: [-.14, 0], ArrowRight: [.14, 0], ArrowUp: [0, .14], ArrowDown: [0, -.14] }[e.key]; if (s) { e.preventDefault(); go(...s); } else if (tap && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); press(null); } });
-    draw(R); Pic.slow(d => { R = mm(ry(d), R); draw(R); }, { when: () => !busy });
+    draw(R); Pic.slow(d => { R = tidy(mm(ry(d), R)); draw(R); }, { when: () => !busy });
   }
   const start = mm(rx(.5), ry(-.62)), flat = (v, s, c = [180, 140]) => [c[0] + s * v[0], c[1] - s * v[1]];
   // A convex solid from its corners and faces: hidden edges dashed, faces toward the viewer filled.
@@ -50,45 +53,22 @@
         return mm([[1 - a * a * k, -a * b * k, -a], [-a * b * k, 1 - b * b * k, -b], [a, b, c]], R);
       } });
     },
-    // One corner of the cube, at a quarter of each edge, as in the paper's example x1 + x2 + x3 <= 5/2 on [-1, 1]^3.
-    corner() {
-      let cut = false, spot = [0, 0]; const V = [...corner, [1, 1, .5], [1, .5, 1], [.5, 1, 1]], G = [[1, 3, 8, 9, 5], [0, 4, 6, 2], [2, 6, 10, 8, 3], [0, 1, 5, 4], [4, 5, 9, 10, 6], [0, 2, 3, 1], [8, 10, 9]];
-      turning(mm(rx(.52), ry(-.7)), R => {
-        const [back, front, P] = solid(R, V, cut ? G : faces, 62, (i, near) => near ? `fill="var(${i === 6 ? '--inverse' : '--accent'})" fill-opacity="${i === 6 ? .75 : .2}" stroke="var(--ink)" stroke-width="1.8" stroke-linejoin="round"` : 'fill="none" stroke="var(--muted)" stroke-width="1" stroke-dasharray="4 4" opacity=".6"');
-        spot = cut ? [0, 1].map(j => (P[8][j] + P[9][j] + P[10][j]) / 3) : P[7]; svg.innerHTML = back + front + (cut ? '' : `<circle cx="${f1(spot[0])}" cy="${f1(spot[1])}" r="6" fill="var(--inverse)"/>`) + Direct.grip(spot, 18)
-          + `<g class="t"><text x="180" y="306" text-anchor="middle" class="big">${cut ? 'True only at the two ends' : 'True all the way along the path'}</text></g>`;
-        out.textContent = cut ? 'A cube with one corner cut off' : 'A cube';
-      }, { tap: () => { cut = !cut; } });
-    },
-    // Two flat fans whose planes meet in the dashed line. They turn about the middle of the drawing, so every tip stays in the frame.
-    fans() {
-      const ray = (t, side) => side ? [0, Math.sin(t), Math.cos(t)] : [Math.sin(t), 0, Math.cos(t)], A = [.42, .86, 1.3], B = [.42, .86, 1.3], C = [.32, .32, .43], place = (R, v) => flat(mul(R, v.map((x, i) => x - C[i])), 162, [180, 150]); let last = 1;
-      turning(mm(rx(-1.02), [[Math.cos(.78), -Math.sin(.78), 0], [Math.sin(.78), Math.cos(.78), 0], [0, 0, 1]]), R => {
-        const pt = v => place(R, v), O = pt([0, 0, 0]), parts = [[A, 0, '--accent'], [B, 1, '--inverse']].map(([T, side, c]) => {
-          const arc = Array.from({ length: 21 }, (_, i) => pt(ray(1.5 * i / 20, side))), mid = mul(R, ray(.8, side))[2];
-          return [mid, poly([O, ...arc], `fill="var(${c})" fill-opacity=".17"`) + T.map(t => { const p = pt(ray(t, side)); return line(O, p, `stroke="var(${c})" stroke-width="3.4" stroke-linecap="round"`) + `<circle cx="${f1(p[0])}" cy="${f1(p[1])}" r="6.5" fill="var(${c})"/>`; }).join('')];
-        }).sort((a, b) => a[0] - b[0]);
-        const top = pt([0, 0, 1.13]), low = pt([0, 0, -.2]); svg.innerHTML = line(low, top, 'stroke="var(--ink)" stroke-width="2" stroke-dasharray="7 6"') + parts.map(p => p[1]).join('') + `<circle cx="${f1(O[0])}" cy="${f1(O[1])}" r="5" fill="var(--ink)"/>`;
-      }, { tap(p, R) { // the fan under the hand is laid flat, with the dashed line upright, or, if it lies flat already, the other one
-        const O = place(R, [0, 0, 0]), far = [A, B].map((T, side) => Math.min(...T.map(t => Direct.gap(p || O, O, place(R, ray(t, side)))))); const seen = side => Math.abs(mul(R, side ? [1, 0, 0] : [0, 1, 0])[2]) > .999, near = far[1] < far[0] ? 1 : 0, side = last = p === null ? 1 - last : seen(near) ? 1 - near : near;
-        const n = side ? [1, 0, 0] : [0, 1, 0], toward = mul(R, n)[2] >= 0 ? n : n.map(x => -x), up = [0, 0, 1]; return [[up[1] * toward[2] - up[2] * toward[1], up[2] * toward[0] - up[0] * toward[2], up[0] * toward[1] - up[1] * toward[0]], up, toward];
-      } });
-    },
     // Sand from repeated splits of [0, 1] at the fraction a, each with a fresh uniform share. Moving the split keeps the shares.
     sand() {
-      const X0 = 22, W = 316, N = 79, DEPTH = 11; let a = .38, seed = 7, share;
+      const X0 = 22, W = 316, N = 79, DEPTH = 11, HIDE = [.64, .27, .72, .45, .33, .58, .22, .68]; let a = .38, seed = 7, share, hidden = HIDE[0];
       const fresh = () => { let s = seed * 7919 + 13; share = Array.from({ length: 2 ** DEPTH }, () => (s = Math.imul(s ^ s >>> 15, 2246822519) + 1640531527 | 0, (.2 + .6 * ((s ^ s >>> 13) >>> 0) / 4294967296))); };
       const draw = () => {
-        const bin = new Float64Array(N), put = (l, w, m) => { for (let i = Math.floor(l * N); i <= Math.min(N - 1, Math.floor((l + w) * N)); i++) bin[i] += m * Math.max(0, Math.min(l + w, (i + 1) / N) - Math.max(l, i / N)) / w; };
-        const go = (k, d, l, w, m) => { if (d === DEPTH || w < 1 / (4 * N)) return put(l, w, m); const y = share[k]; go(2 * k, d + 1, l, w * a, m * y); go(2 * k + 1, d + 1, l + w * a, w * (1 - a), m * (1 - y)); };
-        go(1, 0, 0, 1, 1); const top = Math.max(...bin), x = X0 + a * W, mark = (t, o) => line([X0 + t * W, 262], [X0 + t * W, 276], `stroke="var(--ink)" stroke-width="1.5" opacity="${o}"`);
-        svg.innerHTML = Array.from(bin, (b, i) => `<rect x="${f1(X0 + i * W / N + .4)}" y="${f1(262 - 214 * b / top)}" width="${f1(W / N - .8)}" height="${f1(214 * b / top)}" fill="var(--inverse)" opacity=".82"/>`).join('') + line([X0, 262], [X0 + W, 262], 'stroke="var(--ink)" stroke-width="1.6"')
+        const pile = a => { const bin = new Float64Array(N), put = (l, w, m) => { for (let i = Math.floor(l * N); i <= Math.min(N - 1, Math.floor((l + w) * N)); i++) bin[i] += m * Math.max(0, Math.min(l + w, (i + 1) / N) - Math.max(l, i / N)) / w; };
+          const go = (k, d, l, w, m) => { if (d === DEPTH || w < 1 / (4 * N)) return put(l, w, m); const y = share[k]; go(2 * k, d + 1, l, w * a, m * y); go(2 * k + 1, d + 1, l + w * a, w * (1 - a), m * (1 - y)); }; go(1, 0, 0, 1, 1); return bin; };
+        const mine = pile(a), aim = pile(hidden), x = X0 + a * W, mark = (t, o) => line([X0 + t * W, 262], [X0 + t * W, 276], `stroke="var(--ink)" stroke-width="1.5" opacity="${o}"`);
+        const bars = (bin, foot, high, c) => { const top = Math.max(...bin); return Array.from(bin, (b, i) => `<rect x="${f1(X0 + i * W / N + .4)}" y="${f1(foot - high * b / top)}" width="${f1(W / N - .8)}" height="${f1(high * b / top)}" fill="var(${c})" opacity=".82"/>`).join('') + line([X0, foot], [X0 + W, foot], 'stroke="var(--ink)" stroke-width="1.6"'); };
+        const same = Math.abs(a - hidden) < .001; svg.innerHTML = bars(aim, 134, 92, '--muted') + bars(mine, 262, 92, same ? '--accent' : '--inverse')
           + mark(a * a, .55) + mark(a + (1 - a) * a, .55) + line([x, 26], [x, 282], 'stroke="var(--accent)" stroke-width="2.4" stroke-dasharray="7 5"') + `<circle cx="${f1(x)}" cy="26" r="9" fill="var(--accent)"/>` + Direct.grip([x, 26], 19) + `<g class="t"><text x="${f1(x)}" y="302" text-anchor="middle">${a.toFixed(2)}</text><text x="${X0}" y="302" text-anchor="middle">0</text><text x="${X0 + W}" y="302" text-anchor="middle">1</text></g>`;
-        out.textContent = 'Every split at ' + a.toFixed(2) + ' of its length';
+        const match = Math.round(100 * mine.reduce((s, m, i) => s + Math.min(m, aim[i]), 0)); out.textContent = same ? `The same pattern: the split was at ${a.toFixed(2)}` : `Split at ${a.toFixed(2)}: ${Math.min(99, match)}% the same`;
       };
-      const move = v => { a = Math.max(.08, Math.min(.92, v)); draw(); }, pour = () => { seed++; fresh(); draw(); };
+      const move = v => { a = Math.round(100 * Math.max(.08, Math.min(.92, v))) / 100; draw(); }, pour = () => { seed++; hidden = HIDE[(seed + 1) % HIDE.length]; if (Math.abs(a - hidden) < .1) hidden = 1 - hidden; fresh(); draw(); };
       fresh(); draw(); el.querySelector('button').addEventListener('click', pour);
-      Direct.on(svg, { grab: p => Math.abs(p[0] - X0 - a * W) < 26, tap: pour, drag: () => q => move((q[0] - X0) / W) });
+      Direct.on(svg, { grab: p => Math.abs(p[0] - X0 - a * W) < 26, tap: p => move((p[0] - X0) / W), drag: () => q => move((q[0] - X0) / W) });
       svg.addEventListener('keydown', e => { const s = { ArrowLeft: -.01, ArrowRight: .01 }[e.key]; if (s) { e.preventDefault(); move(a + s); } else if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); pour(); } });
     },
     // Three quadratics, each with the ends of one arch as roots. Rows 1, X, X^2 and columns in the order of the left ends.
@@ -133,7 +113,7 @@
         svg.innerHTML = seven.map(v => line(to(v, -E, 0), to(v, E, 0), 'stroke="var(--muted)" stroke-width="1" opacity=".4"') + line(to(-E, v, 0), to(E, v, 0), 'stroke="var(--muted)" stroke-width="1" opacity=".4"')).join('') + poly(cell(0), 'fill="var(--muted)" fill-opacity=".3" stroke="var(--muted)" stroke-width="1.6" stroke-dasharray="4 3"')
           + poly(m, 'fill="var(--inverse)" fill-opacity=".6" stroke="var(--inverse)" stroke-width="2"') + seven.map(v => line(to(v, -E), to(v, E), 'stroke="var(--accent)" stroke-width="2"') + path(edge(-E, 0, v).concat(edge(0, E, v)), 'stroke="var(--accent)" stroke-width="2"')).join('') + line(mid(0), mid(), 'stroke="var(--ink)" stroke-width="2"') + [mid(0), mid()].map((p, i) => `<circle cx="${f1(p[0])}" cy="${f1(p[1])}" r="${i ? 4.5 : 3.5}" fill="var(--ink)"/>`).join('')
           + `<circle cx="${f1(k[0])}" cy="${f1(k[1])}" r="9" fill="var(--inverse)"/>` + Direct.grip(k, 19) + `<g class="t"><text x="10" y="${f1(C[1] + 5)}">c = ${c.toFixed(2).replace('-', '−')}</text></g>`;
-        out.textContent = 'Area of the marked tile: ' + area.toFixed(2);
+        out.textContent = (Math.abs(c) > .595 ? 'Bent as far as it goes: still ' : c ? 'Bent, and the marked tile has ' : 'Flat, and the marked tile has ') + area.toFixed(2);
       };
       const bendTo = v => { c = Math.max(-.6, Math.min(.6, v)); if (Math.abs(c) < .005) c = 0; draw(); }, mark = p => { const x = Math.max(-E, Math.min(E, (p[0] - C[0]) / S)), y = (C[1] - p[1]) / S - c * x * x; tile = [x, y].map(v => Math.max(0, Math.min(N - 1, Math.floor((v + E) * 2)))); draw(); }, held = p => { const k = to(E, E); return Math.hypot(p[0] - k[0], p[1] - k[1]) < 30; };
       draw(); Direct.on(svg, { tap: mark, grab: held, drag: p => { if (!held(p)) return mark; const c0 = c; return q => bendTo(c0 + (p[1] - q[1]) / (S * E * E)); } });

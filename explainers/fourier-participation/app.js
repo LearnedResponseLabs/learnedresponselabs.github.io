@@ -169,7 +169,7 @@
     $('mode').textContent = mode;
     $('detailTitle').textContent = aside;
     $('hint').textContent = hint;
-    $('read').textContent = read + ' ↗'; $('read').href = 'guide.html#' + anchor;
+    $('read').textContent = read + ' →'; $('read').href = 'guide.html#' + anchor;
   }
   function selection() {
     const {n,a,b} = state;

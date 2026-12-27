@@ -25,12 +25,12 @@
       art += line(p, q, BLUE, w, { strokeLinecap: 'round' }) + (long ? line(end, cut, GOLD, w + 1.5, { strokeLinecap: 'round' }) : '');
     }));
     // The angle of each rod stands outside its ring, or inside if the other ring is in the way. The sum stands in the middle.
-    const others = (r, i) => now.flatMap((g, s) => g.rods.filter((_, j) => s !== r || j !== i)), clear = (q, r, i) => Math.min(...others(r, i).flatMap(([a, b]) => [-9, 0, 9].map(x => Direct.gap([q[0] + x, q[1]], a, b))));
+    const told = [], others = (r, i) => now.flatMap((g, s) => g.rods.filter((_, j) => s !== r || j !== i)), clear = (q, r, i) => Math.min(...others(r, i).flatMap(([a, b]) => [-9, 0, 9].map(x => Direct.gap([q[0] + x, q[1]], a, b))));
     now.forEach((g, r) => {
       if (g.open) return; const m = g.at.reduce((s, q) => [s[0] + q[0] / g.at.length, s[1] + q[1] / g.at.length], [0, 0]), room = Math.min(...g.rods.map(([a, b]) => Direct.gap(m, a, b))), deg = g.a.map(x => Math.round(x * 180 / Math.PI)); deg[C.top(g.a)] += 180 - C.sum(deg);
       g.rods.forEach(([p, q], i) => {
         const d = Math.hypot(q[0] - p[0], q[1] - p[1]) || 1, c = g.mid[i], s = (q[1] - p[1]) * (c[0] - m[0]) - (q[0] - p[0]) * (c[1] - m[1]) < 0 ? -1 : 1, u = [s * (q[1] - p[1]) / d, -s * (q[0] - p[0]) / d], more = r === hr && i === hi ? 7 : 0;
-        const spot = [1, -1].map(k => [c[0] + k * (22 + more) * u[0], c[1] + k * (17 + more) * u[1]]).find(z => z[0] > 16 && z[0] < 344 && z[1] > 10 && z[1] < 290 && clear(z, r, i) > 9); if (spot) art += word(spot[0], spot[1] + 5, `${deg[i]}°`);
+        const spot = [.5, .3, .7].flatMap(v => [1, -1].map(k => [p[0] + v * (q[0] - p[0]) + k * (22 + more) * u[0], p[1] + v * (q[1] - p[1]) + k * (17 + more) * u[1]])).find(z => z[0] > 16 && z[0] < 344 && z[1] > 10 && z[1] < 290 && clear(z, r, i) > 9 && told.every(y => Math.abs(y[0] - z[0]) > 34 || Math.abs(y[1] - z[1]) > 16)); if (spot) told.push(spot); if (spot) art += word(spot[0], spot[1] + 5, `${deg[i]}°`);
       });
       if (room > 27) art += word(m[0], m[1] + 6, '180°', { big: true });
     });
@@ -41,6 +41,12 @@
     art += dot(knob, 6, PAPER, { stroke: BLUE, strokeWidth: 3 }) + Direct.grip(knob, 16);
     const o = now.map(g => g.open); show(art, LINES[o[0] + 2 * o[1]], o[0] || o[1] ? 'Close both rings' : 'Break a ring');
   }
+  const corner = p => { let best = null, d = 16; now.forEach((g, r) => g.at.forEach((q, i) => { const e = Math.hypot(q[0] - p[0], q[1] - p[1]); if (i && e < d) { d = e; best = [r, i]; } })); return best; };
+  function bring(r, i, to) {
+    const off = l => { rings[r] = l; const q = ring(r).at[i]; return Math.hypot(q[0] - to[0], q[1] - to[1]); }, twist = (l, a, b) => { const v = l.map((x, j) => j === i - 1 ? x * Math.exp(a) : j === i ? x * Math.exp(b) : x), s = C.sum(v); return v.map(x => x / s); }, fits = l => Math.min(...l) >= C.LEAST && Math.max(...l) <= C.MOST;
+    let l = rings[r], d = off(l); for (const h of [.16, .04, .01]) for (let more = true, n = 0; more && n < 12; n++) { more = false; for (const [a, b] of [[h, 0], [-h, 0], [0, h], [0, -h], [h, h], [-h, -h], [h, -h], [-h, h]]) { const v = twist(l, a, b), e = fits(v) ? off(v) : Infinity; if (e < d - 1e-6) { l = v; d = e; more = true; } } }
+    rings[r] = l; hand = [r, i]; draw();
+  }
   const near = p => { let best = null, d = Infinity; now.forEach((g, r) => g.rods.forEach(([a, b], i) => { const x = Direct.gap(p, a, b); if (x < d) { d = x; best = [r, i]; } })); return best; };
   const size = (r, i, x) => { rings[r] = C.stretch(rings[r], i, x); draw(); }, flat = v => [v.slice(0, COUNT[0]), v.slice(COUNT[0])];
   const to = goal => glide(rings.flat(), goal.flat(), v => { rings = flat(v); draw(); }, 700);
@@ -49,9 +55,9 @@
   const even = l => { if (C.closes(l) && Math.max(...l) < .45) return l; const u = 1 / l.length, m = Math.max(...l), t = (m - .42) / (m - u); return l.map(x => x + t * (u - x)); };
   const press = () => { stop(); if (now.some(g => g.open)) to(rings.map(even)); else { const goal = rings.map(l => l.slice()); goal[hand[0]] = C.stretch(goal[hand[0]], hand[1], .58); to(goal); } };
   Direct.on(svg, {
-    grab: held, tap: p => { stop(); hand = near(p); longer(hand, .05); },
+    grab: p => held(p) || !!corner(p), tap: p => { stop(); hand = near(p); longer(hand, .05); },
     // Away from the shared corner is longer.
-    drag: p => { const h = held(p) ? hand : near(p), was = rings[h[0]], x = was[h[1]], m = now[h[0]].mid[h[1]], v = [SIDE[h[0]] * Math.max(40, Math.abs(m[0] - O[0])), m[1] - O[1]], n = Math.hypot(...v); return q => { stop(); hand = h; rings[h[0]] = was; size(h[0], h[1], x + ((q[0] - p[0]) * v[0] + (q[1] - p[1]) * v[1]) / n / 330); }; }
+    drag: p => { const c = corner(p); if (c) { const z = now[c[0]].at[c[1]], d = [z[0] - p[0], z[1] - p[1]]; return q => { stop(); bring(...c, [q[0] + d[0], q[1] + d[1]]); }; } const h = held(p) ? hand : near(p), was = rings[h[0]], x = was[h[1]], m = now[h[0]].mid[h[1]], v = [SIDE[h[0]] * Math.max(40, Math.abs(m[0] - O[0])), m[1] - O[1]], n = Math.hypot(...v); return q => { stop(); hand = h; rings[h[0]] = was; size(h[0], h[1], x + ((q[0] - p[0]) * v[0] + (q[1] - p[1]) * v[1]) / n / 330); }; }
   });
   const all = C.LABELS.flatMap((l, r) => l.map((_, i) => [r, i])), step = d => { stop(); const i = all.findIndex(h => h[0] === hand[0] && h[1] === hand[1]); hand = all[(i + d + all.length) % all.length]; draw(); }, by = d => { stop(); size(...hand, rings[hand[0]][hand[1]] + d); };
   keys({ ArrowLeft: () => by(-.012), ArrowRight: () => by(.012), ArrowUp: () => step(1), ArrowDown: () => step(-1), Enter: press });

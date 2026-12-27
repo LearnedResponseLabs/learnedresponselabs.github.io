@@ -46,7 +46,7 @@ else (() => {
       + scale + (one ? '' : dot([X(-x), RAIL], 6, PAPER, { stroke: other, strokeWidth: 2.6 })) + dot([X(x), RAIL], 9, one ? INK : mine, { stroke: PAPER, strokeWidth: 2 }) + Direct.grip([X(x), RAIL]));
     tell(one ? 'At the wall: one root' : `Your root: z = ${z}, z̄ = ${w}`);
   }
-  const put = v => { x = clamp(v, -M.MOST, M.MOST); if (Math.abs(x) < .35 * M.D) x = 0; draw(); }, walk = () => glide([x], [Math.abs(x) < 2 * M.D ? .72 * M.MOST : -x], v => put(v[0]), 1600), low = p => p[1] > RAIL - 26, from = q => (q - 180) * M.MOST / 144;
+  const put = v => { x = clamp(v, -M.MOST, M.MOST); if (Math.abs(x) < .6 * M.D) x = 0; draw(); }, walk = () => glide([x], [Math.abs(x) < 2 * M.D ? .72 * M.MOST : -x], v => put(v[0]), 1600), low = p => p[1] > RAIL - 26, from = q => (q - 180) * M.MOST / 144;
   Direct.on(svg, {
     grab: held, tap: p => low(p) ? glide([x], [clamp(from(p[0]), -M.MOST, M.MOST)], v => put(v[0]), 500) : walk(),
     drag: p => { stop(); if (low(p)) { const near = Math.abs(p[0] - X(x)) < 26 ? X(x) - p[0] : 0; return q => put(from(q[0] + near)); } return q => { R = mm(mm(rx((p[1] - q[1]) / -105), ry((q[0] - p[0]) / 105)), R); p = q; draw(); }; }

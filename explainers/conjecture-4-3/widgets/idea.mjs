@@ -303,7 +303,7 @@ for(let n=1;n<=7;n++) {
  const host=document.querySelector(`[data-widget="step${n}"]`);if(!host)continue;
  const fallback=host.querySelector('img')?.getAttribute('src');
  const panel=document.createElement('div');panel.className='iw';panel.dataset.step=String(n);
- panel.innerHTML=`<p class="iw-instruction">${instructions[n-1]}</p>${controls(n)}<div class="iw-result" aria-live="off"></div>${fallback?`<a class="iw-static" href="${esc(fallback)}">Drawn by Lean · static picture</a>`:''}`;
+ panel.innerHTML=`<p class="iw-instruction">${instructions[n-1]}</p>${controls(n)}<div class="iw-result" aria-live="off"></div>${fallback?`<a class="iw-static" href="${esc(fallback)}" target="_blank" rel="noopener">Drawn by Lean · static picture</a>`:''}`;
  mounted.set(n,panel);
  panel.addEventListener('input',handleInput);panel.addEventListener('click',handleClick);
  // Each static figure stays in place until that widget has rendered successfully.

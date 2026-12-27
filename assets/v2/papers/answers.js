@@ -26,7 +26,7 @@
   function league(m) { const P = [[24, 22], [66, 22], [66, 64], [24, 64]]; return PAIRS.map(([i, j]) => line(P[i], P[j], plan.group && (i < plan.group) !== (j < plan.group) ? BLUE : INK, 1 + 1.35 * (REAL ? Math.max(0, 5 + Math.log10(m[i][j])) : .6), { opacity: .75, strokeLinecap: 'round' })).join('') + P.map((p, i) => dot(p, 6, plan.group && i >= plan.group ? PAPER : BLUE, { stroke: BLUE, strokeWidth: 2 })).join(''); }
   function draw() {
     const s = get(k), D = s.dots, ends = plan.group && plan.hi === STEPS ? get(STEPS).dots.map(d => Math.hypot(d.p[0] - at([1, 0])[0], d.p[1] - O[1]) < 5) : null, good = D.find(d => d.good), solid = D.filter(d => d.real).length;
-    const body = dot(O, R + 5, 'none', { stroke: RULE, strokeWidth: 1.5 }) + line([O[0] - R - 5, O[1]], [O[0] + R + 5, O[1]], RULE, 1.5) + line(at([0, 0]), at([1, 0]), BLUE, 12, { opacity: .22, strokeLinecap: 'round' }) + word(at([0, 0])[0] - 18, O[1] + 24, '0%', { halo: true }) + word(at([1, 0])[0] + 21, O[1] + 24, '100%', { halo: true }) + tracks()
+    const body = dot(O, R + 5, 'none', { stroke: RULE, strokeWidth: 1.5 }) + line([O[0] - R - 5, O[1]], [O[0] + R + 5, O[1]], RULE, 1.5) + line(at([0, 0]), at([1, 0]), BLUE, 12, { opacity: .22, strokeLinecap: 'round' }) + word(at([0, 0])[0] - 18, O[1] + 24, '0%', { halo: true }) + word(at([1, 0])[0] + 21, O[1] + 24, '100%', { halo: true }) + tracks() + (mine < 0 ? '' : curve(Object.keys(plan.known).map(Number).sort((a, b) => a - b).map(j => plan.known[j].dots[mine].p), GOLD, 2.2, { opacity: .8 }) + dot(D[mine].p, 13, 'none', { stroke: GOLD, strokeWidth: 2 }))
       + D.map((d, i) => d.good ? '' : dot(d.p, REAL && !d.real ? 4.5 : plan.n > 4 ? 4 : 6, (REAL ? d.real : ends ? ends[i] : true) ? GOLD : SOFT, { stroke: PAPER, strokeWidth: 1 })).join('') + dot(good.p, 9, BLUE, { stroke: PAPER, strokeWidth: 1.5 }) + (COUNT ? Direct.grip(good.p, 17) : '');
     if (COUNT) return show(body, `${D.length} answers fit these results`);
     if (REAL) return show(body + league(s.m) + rail(272, k / STEPS, [[0, 'equal games'], ...plan.rises.map(r => [r, '']), [1, 'very uneven']]), `${solid} of 13 answers ${solid > 1 ? 'are' : 'is'} real`);
@@ -34,6 +34,9 @@
     show(body + league(s.m) + rail(272, k / STEPS, [[0, 'a close contest'], [1, 'near a sweep']]), `${win >= .995 ? 'Near a sweep' : `Group wins ${(100 * win).toFixed(0)}%`}: ${ends ? `${n} of 13 go${n === 1 ? 'es' : ''} to 100%` : 'working out the rest'}`);
   }
   // Shows state j, or the closest one that is ready. The rest of the road is worked out a little at a time, first toward the state that is asked for.
+  let mine = -1; const dotAt = p => { const far = get(k).dots.map(d => Math.hypot(d.p[0] - p[0], d.p[1] - p[1])), m = Math.min(...far); return m < 17 ? far.indexOf(m) : -1; }, drop = () => { if (mine >= 0) { mine = -1; draw(); } };
+  // A dot in the hand: the road goes to the state in which that dot is closest to the hand.
+  const pull = (i, p) => { const z = get(k).dots[i].p, off = [z[0] - p[0], z[1] - p[1]]; return q => { Pic.stop(); let best = k, d = Infinity; for (const j of Object.keys(plan.known)) { const x = plan.known[j].dots[i].p, e = Math.hypot(x[0] - q[0] - off[0], x[1] - q[1] - off[1]) + .2 * Math.abs(j - k); if (e < d) { d = e; best = +j; } } if (mine !== i) { mine = i; draw(); } go(best); }; };
   let want = 0, turn = 0; const refresh = all => { const i = clamp(want, plan.lo, plan.hi); if (all || i !== k) { k = i; draw(); } }, go = j => { want = clamp(Math.round(j), 0, STEPS); refresh(!svg.firstChild); };
   function start(p, j) { plan = { known: {}, rises: [.3775, .4525, .565, .64, .85, .885], ...p }; k = -1; get(plan.from); go(j); fill(); }
   function fill() {
@@ -45,10 +48,10 @@
   }
   if (COUNT) {
     // The blue answer follows the hand along the stretch from 0 to 1.
-    const spot = x => ((x - at([0, 0])[0]) / R - .03) / .94 * STEPS; Direct.on(svg, { grab: Pic.held, tap: p => Pic.glide([k], [clamp(spot(p[0]), 0, STEPS)], v => go(v[0]), 450), drag: p => { const near = Math.abs(p[0] - get(k).dots.find(d => d.good).p[0]) < 30, from = k; Pic.stop(); return q => go(near ? spot(q[0]) : from + (q[0] - p[0]) / R * STEPS); } });
+    const spot = x => ((x - at([0, 0])[0]) / R - .03) / .94 * STEPS; Direct.on(svg, { grab: p => Pic.held(p) || dotAt(p) >= 0, end: drop, tap: p => Pic.glide([k], [clamp(spot(p[0]), 0, STEPS)], v => go(v[0]), 450), drag: p => { const i = dotAt(p); if (i >= 0 && !get(k).dots[i].good) return pull(i, p); const near = Math.abs(p[0] - get(k).dots.find(d => d.good).p[0]) < 30, from = k; Pic.stop(); return q => go(near ? spot(q[0]) : from + (q[0] - p[0]) / R * STEPS); } });
     let who = 1; const pick = i => { who = i; btns.forEach((b, j) => b.setAttribute('aria-pressed', j === i)); start(count(3 + i), 30); }; btns.forEach((b, i) => b.addEventListener('click', () => pick(i))); keys({ ArrowLeft: () => go(k - 2), ArrowRight: () => go(k + 2), Enter: () => pick((who + 1) % 3) }); pick(1);
   } else {
-    sweep(272, () => k / STEPS, v => go(v * STEPS), { enter: () => btns[0] && btns[(plan.group || 0) % btns.length].click() });
+    sweep(272, () => k / STEPS, v => go(v * STEPS), { enter: () => btns[0] && btns[(plan.group || 0) % btns.length].click(), end: drop, hold: p => dotAt(p) >= 0, other: p => { const i = dotAt(p); return i < 0 ? null : pull(i, p); } });
     const pick = g => { btns.forEach((b, j) => b.setAttribute('aria-pressed', j === g - 1)); start(group(g), 22); }; btns.forEach((b, j) => b.addEventListener('click', () => pick(j + 1))); if (REAL) start(schedule, 72); else pick(1);
   }
 })();

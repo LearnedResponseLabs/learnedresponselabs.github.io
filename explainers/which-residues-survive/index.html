@@ -82,6 +82,7 @@ svg text { font-size: calc(var(--u, 1) * 16px); fill: var(--ink); text-anchor: m
 .corner[aria-pressed="true"] .knob { fill: var(--rigid); stroke: var(--rigid); }
 .badge circle { r: calc(var(--u, 1) * 12px); fill: var(--rigid); stroke: var(--rigid); stroke-width: 2; }
 .badge text { fill: var(--on-rigid); font-weight: 600; font-size: calc(var(--u, 1) * 15px); }
+.badge { cursor: pointer; }
 .badge.open circle { fill: var(--sheet); stroke-dasharray: 4 3; }
 .badge.open text { fill: var(--rigid); }
 
@@ -149,7 +150,9 @@ line.shade { stroke-width: 12; stroke-linecap: butt; opacity: 0.55; }
   .board { display: contents; }
   .figure { order: 1; }
   .tools { order: 2; margin: 0; }
-  .side { order: 3; }
+  .side { display: contents; }
+  .verdict { order: 1; }
+  .side > :not(.verdict) { order: 3; }
 }
 @media (max-width: 480px) {
   .figure { padding: 6px 8px 10px; }
@@ -161,7 +164,7 @@ line.shade { stroke-width: 12; stroke-linecap: butt; opacity: 0.55; }
 }
 }
 </style>
-<link rel="stylesheet" href="../../assets/v2/tour.css"><script>/[?&]tour=/.test(location.search)&&document.documentElement.classList.add("touring")</script><script src="../../assets/v2/tour.js" defer onerror="document.documentElement.classList.remove('touring')"></script>
+<link rel="stylesheet" href="../../assets/v2/goal.css"><link rel="stylesheet" href="../../assets/v2/tour.css"><script>{const t=/[?&]tour=([\w-]+)/.exec(location.search);t&&document.documentElement.classList.add("touring",/^(start|same|bias|cut|moment|best)$/.test(t[1])?"tour":"walk")}</script><script src="../../assets/v2/goal.js" defer></script><script src="../../assets/v2/tour.js" defer onerror="document.documentElement.classList.remove('touring','tour','walk')"></script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -171,11 +174,11 @@ line.shade { stroke-width: 12; stroke-linecap: butt; opacity: 0.55; }
 </div></header>
 
 <main class="wrap work" id="main">
-<h1>Which residues survive?</h1>
-<p class="fine">This page goes with the paper <a href="../../papers/amplituhedron_ordered_residues.html">Which amplituhedron residues survive?</a> It proposes a proof of the rule.</p>
-<p class="lead">The formula for a scattering amplitude has a possible pole for each diagonal of a polygon. Taking the residue there is a cut: it fixes the distance between two corners. Cut several times in a row. We follow the main component for independent cuts. If a cut enters a four-corner region or two rigid pieces cross, the residue vanishes. Otherwise the guide lists the values of k for which it survives. Drag from corner to corner to cut.</p>
-<noscript><p class="fine">The polygon needs JavaScript. The text below it does not.</p></noscript>
-
+<div class="exhibit"><p class="from"><b>Interactive guide</b> From the paper <a href="../../papers/amplituhedron_ordered_residues.html">Which Amplituhedron Residues Survive?</a></p>
+<div class="opens"><h1>Which residues survive?</h1><p class="asks">Which cuts leave something behind?</p>
+<p class="lead">When particles collide, physicists use a long formula to predict what comes out. It can blow up along certain walls, one for each diagonal of a polygon. What is left at a wall is called a residue, and taking it is a cut. Cut several times in a row: sometimes something is left, sometimes nothing, and the order matters. Drag from corner to corner to cut.</p>
+<noscript><p class="fine">The polygon needs JavaScript. The text below it does not.</p></noscript></div>
+<div class="works"><p class="goal trade" data-hit="^The residue is zero" data-on="#verdict" data-won="These cuts leave nothing in this order. Try the same cuts in another order."><b>Try this</b> <span>Draw cuts from corner to corner until the page says “The residue is zero”.</span><span class="won" role="status"></span></p>
 <div data-do="Cut a polygon until nothing is left">
   <div class="tools" role="group" aria-label="Examples and settings">
     <button type="button" data-example="matters">Order matters</button>
@@ -195,7 +198,7 @@ line.shade { stroke-width: 12; stroke-linecap: butt; opacity: 0.55; }
       <svg id="linkage" viewBox="0 0 560 500" role="group" aria-label="A polygon of bars. Its corners are buttons."></svg>
       <p id="hint" aria-live="polite"></p>
       <div class="slide">
-        <label for="progress">Make the cuts, one after another</label>
+        <label for="progress">Make the cuts in turn, or tap a letter</label>
         <input type="range" id="progress" min="0" max="1" step="any" value="0">
         <div class="ticks" id="ticks" aria-hidden="true"></div>
       </div>
@@ -214,12 +217,13 @@ line.shade { stroke-width: 12; stroke-linecap: butt; opacity: 0.55; }
       </div>
     </section>
   </div>
-</div>
+</div></div>
+<div class="idea"><p class="local-label">In the paper</p><p>The paper says which orders of cuts leave something, and what is left. It proposes a proof of the rule.</p></div></div><p class="fine">The guide follows the main component for independent cuts. If a cut enters a four-corner region or two rigid pieces cross, the residue vanishes. Otherwise the guide lists the values of k for which it survives.</p>
 
 <section class="notes" aria-label="Background">
     <div>
       <h2>Why no diagonal gets shorter</h2>
-      <p>A point of the amplituhedron gives a sheet of paper and a folded copy with the same sides (<a href="https://arxiv.org/abs/2410.09574">Galashin</a>). Folding never moves two corners apart, so no diagonal is shorter on the sheet than on the copy. A cut is a diagonal without a fold. The picture follows the pieces that become rigid; the dotted outline is their copy. The other regions have folds of their own, which are not drawn.</p>
+      <p>A point of the amplituhedron gives a sheet of paper and a folded copy with the same sides (<a href="https://arxiv.org/abs/2410.09574" target="_blank" rel="noopener">Galashin</a>). Folding never moves two corners apart, so no diagonal is shorter on the sheet than on the copy. A cut is a diagonal without a fold. The picture follows the pieces that become rigid; the dotted outline is their copy. The other regions have folds of their own, which are not drawn.</p>
     </div>
     <div>
       <h2>Why four corners are too few</h2>
@@ -231,10 +235,10 @@ line.shade { stroke-width: 12; stroke-linecap: butt; opacity: 0.55; }
     </div>
     <div>
       <h2>Sources</h2>
-      <p>What this page says about cuts, their order and the faces comes from the paper <a href="../../papers/amplituhedron_ordered_residues.html">Which amplituhedron residues survive?</a>, which proposes proofs. The amplituhedron is due to <a href="https://arxiv.org/abs/1312.2007">Arkani-Hamed and Trnka</a>, who also stated how a single cut splits it. The sheet of paper and its folded copy are due to <a href="https://arxiv.org/abs/2410.09574">Galashin</a>.</p>
+      <p>What this page says about cuts, their order and the faces comes from the paper <a href="../../papers/amplituhedron_ordered_residues.html">Which amplituhedron residues survive?</a>, which proposes proofs. The amplituhedron is due to <a href="https://arxiv.org/abs/1312.2007" target="_blank" rel="noopener">Arkani-Hamed and Trnka</a>, who also stated how a single cut splits it. The sheet of paper and its folded copy are due to <a href="https://arxiv.org/abs/2410.09574" target="_blank" rel="noopener">Galashin</a>.</p>
     </div>
 </section>
-<a class="next-pic" href="../../explainers/hiding-a-pair/index.html"><img src="../../assets/v2/thumbs/hiding-a-pair.webp" width="320" height="220" alt="" loading="lazy"><span><small>Next picture</small>Hide two particles behind a side</span><i aria-hidden="true">→</i></a>
+<a class="next-pic" href="../../explainers/hiding-a-pair/index.html"><img src="../../assets/v2/thumbs/hiding-a-pair.webp" width="320" height="220" alt="" loading="lazy"><span><small>Next picture</small>How many sides can two particles hide behind?</span><i aria-hidden="true">→</i></a>
 <footer class="site"><span>Learned Response Labs</span><span>Software Apache-2.0 · papers CC BY 4.0</span><span>Results are proof candidates pending external review unless stated otherwise.</span></footer>
 </main>
 <script>
@@ -1160,7 +1164,27 @@ line.shade { stroke-width: 12; stroke-linecap: butt; opacity: 0.55; }
     }
     const [x, t] = [event.clientX, state.free ? 0 : state.t];
     const count = state.cuts.length;
-    return { move: (e) => { if (count) scrub(Math.max(0, Math.min(count, t + (1.4 * count * (e.clientX - x)) / linkage.clientWidth))); }, tap: () => { if (chosen !== null) pick(chosen); else if (count) run(0); } };
+    const letter = chosen === null && !state.free ? letterAt(event) : undefined;
+    return { move: (e) => { if (count) scrub(Math.max(0, Math.min(count, t + (1.4 * count * (e.clientX - x)) / linkage.clientWidth))); }, tap: () => { if (chosen !== null) pick(chosen); else if (letter !== undefined) toggle(letter); else if (count) run(0); } };
+  }
+  function letterAt(event) {
+    const far = [...layers.above.querySelectorAll(".badge")].map((node) => { const b = node.getBoundingClientRect(); return Math.hypot(b.x + b.width / 2 - event.clientX, b.y + b.height / 2 - event.clientY); });
+    const c = far.indexOf(Math.min(...far));
+    return far[c] < 22 ? c : undefined;
+  }
+  function toggle(c) {
+    const { order, stop } = facts();
+    const [from, k] = [state.t, order.indexOf(c)];
+    const goal = Math.min(stop, from > k + 0.5 ? k : k + 1);
+    cancelAnimationFrame(motion);
+    if (calm.matches || goal === from) { setTime(goal); return; }
+    const [start, long] = [performance.now(), 700 * Math.max(0.5, Math.abs(goal - from))];
+    const tick = (time) => {
+      const part = Math.min(1, Math.max(0, time - start) / long);
+      setTime(part < 1 ? from + (goal - from) * part : goal);
+      if (part < 1) motion = requestAnimationFrame(tick);
+    };
+    motion = requestAnimationFrame(tick);
   }
   function scrub(t) {
     cancelAnimationFrame(motion);

@@ -305,6 +305,7 @@ function luceDraw(m, knots) {
       s+=line(x,y,x,y+dir*(reach-8),c,c===copper?2:1.15);
       s+=dot(x,y+dir*4,c===copper?4.1:2.8,c,'data-clock="'+(i+1)+'"');
       s+=txt(x,y+dir*reach,i+1,w<355?12:14,c,'middle',650);
+      s+=dot(x,y+dir*reach*.6,13,'transparent','data-owner="'+i+'" data-runner="'+i+'" style="cursor:ew-resize"');
     }
     // Preserve the two moving strokes when only clock times have changed.
     if(!keepRings)s='<g>'+cycles(race,w,top,lead,false)+'</g><g>'+s+'</g>';
@@ -795,8 +796,8 @@ function startLuce(knots, host) {
         (exact?'weighted mean':'simulated mean')+' is '+pct(point[0])+'.'+
         (showLimit?' The proposed limit for all pairs is '+pct(m.conditional(k))+'.':''));
       el('orders').disabled=!exact;
-      put('orders-label',exact?'All 40,320 orders ↗':'256 races · ±1 SE');
-      put('example-label',s.scope==='cycle'?'This cycle ↗':exact?'This race ↗':'8 clocks ↗');
+      put('orders-label',exact?'All 40,320 orders →':'256 races · ±1 SE');
+      put('example-label',s.scope==='cycle'?'This cycle →':exact?'This race →':'8 clocks →');
       put('orders-number',pct(point[0]));put('example-number',pct(observed));
       el('orders').setAttribute('aria-label',pct(point[0])+'. '+(exact?'Open the weighted grid in Pick a pair':'256 simulated races with one standard error'));
       el('example-grid').setAttribute('aria-label',pct(observed)+'. '+(s.scope==='cycle'?'Follow this cycle in One swap':'Inspect this race in Pick a pair'));
@@ -942,6 +943,14 @@ function startLuce(knots, host) {
     if(s.b>=272)move(30);
     run(s.b>=100?30:170,1050);
   };
+  const bring=(i,to,w)=>{
+    let best=s.b,d=Infinity;
+    for(let k=0;k<=300;k++){
+      const b=m.fromX(k/300),t=m.race(b).time,lo=Math.min(...t),x=14+(w-28)*(t[i]-lo)/(Math.max(...t)-lo),far=Math.abs(x-to)+.06*w*Math.abs(k/300-m.x(s.b));
+      if(far<d){d=far;best=b}
+    }
+    s.b=best;
+  };
   function atPoint(e,click=false){
     const rect=plot.getBoundingClientRect(), u=e.clientX-rect.left, v=e.clientY-rect.top;
     if(s.scene==='pairs'){
@@ -958,6 +967,7 @@ function startLuce(knots, host) {
         const owner=drag.owner??[...plot.querySelectorAll('[data-owner]')].reduce((b,t)=>{const r=t.getBoundingClientRect(),d=Math.hypot(r.left+r.width/2-e.clientX,r.top+r.height/2-e.clientY);return d<b.d?{d,o:t.dataset.owner}:b},{d:Infinity}).o;
         if(owner!=null)follow(Number(owner));
       }
+      else if(drag.runner)bring(drag.runner.i,drag.runner.x+e.clientX-drag.x-rect.left,rect.width);
       else if(!click)s.b=m.fromX(clamp(drag.bias+(e.clientX-drag.x)/(rect.width-26),0,1));
       render();
     }else if(click && drag.event!=null)move(+drag.event);
@@ -966,7 +976,8 @@ function startLuce(knots, host) {
   plot.onpointerdown=e=>{
     if(!e.isPrimary||e.button!==0)return;
     stop();
-    drag={x:e.clientX,y:e.clientY,bias:m.x(s.b),active:false,id:e.pointerId,
+    const near=s.scene!=='swap'?null:[...plot.querySelectorAll('[data-runner]')].map(t=>{const r=t.getBoundingClientRect(),x=r.left+r.width/2;return {i:+t.dataset.runner,x,d:Math.hypot(x-e.clientX,r.top+r.height/2-e.clientY)}}).sort((a,b)=>a.d-b.d)[0];
+    drag={runner:near&&near.d<18?near:null,x:e.clientX,y:e.clientY,bias:m.x(s.b),active:false,id:e.pointerId,
       owner:e.target.dataset.owner,event:e.target.dataset.event};
     plot.setPointerCapture(e.pointerId);
   };
@@ -1088,7 +1099,7 @@ function luceReading({el,put,root,home,pct},state,m,r,geometry,point) {
   const hint={
     swap:['One constructed race','Can one swap double the longest cycle?',
       r.rank[lead]===lead?'This label finished in its own place. It points straight back to itself. Slide the bias back to see when that changes.':
-        'Press Step to follow a label to its finishing place. That place becomes your next label. Trace the loop, then swap 1 and 8 and watch the two copper arrows.',
+        'Press Step to follow a label to its finishing place. That place becomes your next label. Trace the loop, then pull 1 past 8 on the line of finish times and watch the two copper arrows.',
       'How does a ranking turn into a cycle?',
       '#map/cycles-variation/cycles/question','Map · Sorting and cycles'],
     path:['Hold the clocks fixed','Does every swap shorten a loop?',

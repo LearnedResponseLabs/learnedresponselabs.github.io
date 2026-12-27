@@ -22,7 +22,13 @@
 <meta name="twitter:image" content="https://learnedresponselabs.github.io/assets/luce/race.png">
 <meta name="twitter:image:alt" content="Gold traces a longest cycle of 174 runners in a simulated Luce ranking of 400 at bias one. The other cycles are blue.">
 <link rel="icon" href="../../assets/v2/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="../../assets/v2/header.css">
+<link rel="stylesheet" href="../../assets/v2/goal.css"><script src="../../assets/v2/goal.js" defer></script>
 <style>
+body{margin:0}
+:root{--inverse:#8a5914}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--inverse:#e8b04b;--ok:#79c58f}:root:not([data-theme="light"]) header.site{background:#17202a;border-bottom-color:#45545f}:root:not([data-theme="light"]) header.site :is(.brand,nav.tabs a:hover){color:#e8e7e3}:root:not([data-theme="light"]) header.site nav.tabs a{color:#b0bcc6}}
 /* Layout: one working screen. Controls strip on top; permutation matrix left; cycle bar, curves and readouts right. Stacks on phones. */
 :root{
   --ink:#18212b; --muted:#5a6976; --paper:#f6f3ed; --surface:#fffdf9; --rule:#cfc6b9; --accent:#263b4d; --on-accent:#fff; --focus:#ab4407;
@@ -46,7 +52,7 @@ h1{font:500 clamp(1.5rem,2.6vw,2.1rem)/1.15 var(--serif);margin:0;text-wrap:bala
 .sub{color:var(--muted);font-size:.9rem;margin:0}
 .controls{display:flex;flex-wrap:wrap;align-items:end;gap:10px 18px;padding:10px 12px;background:var(--surface);border:1px solid var(--rule);border-radius:4px}
 .ctl{display:grid;gap:4px;font-size:.78rem;color:var(--muted);min-width:0}
-.ctl.temp{flex:1 1 320px}
+.ctl.temp{flex:1 1 320px;grid-template-columns:minmax(0,1fr)}
 .ctl .row{display:flex;align-items:center;gap:10px}
 input[type=range]{flex:1;min-width:0;accent-color:var(--accent)}
 .temp-val{font:600 .9rem var(--mono);color:var(--ink);font-variant-numeric:tabular-nums;white-space:nowrap;min-width:12.5em}
@@ -80,12 +86,17 @@ svg text{fill:var(--muted);font:11px var(--sans)}
 @media (prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
 </style>
 
+<header class="site"><div class="wrap bar">
+<a class="brand" href="../../index.html"><svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true"><circle cx="13" cy="13" r="10" fill="none" stroke="currentColor" stroke-opacity=".45" stroke-width="1"/><polygon points="11.3,3.2 22.4,9.6 20.7,19.4 6.6,20.6 3.6,9.6" fill="none" stroke="currentColor" stroke-width="1.3"/><circle cx="11.3" cy="3.2" r="2" fill="var(--dot1)"/><circle cx="22.4" cy="9.6" r="2" fill="var(--dot2)"/><circle cx="20.7" cy="19.4" r="2" fill="var(--dot3)"/><circle cx="6.6" cy="20.6" r="2" fill="var(--dot4)"/><circle cx="3.6" cy="9.6" r="2" fill="var(--dot5)"/></svg> Learned Response Labs</a>
+<nav class="tabs" aria-label="Sections"><a href="../../index.html">Home</a><a href="../../play.html">Play</a><a href="../../series.html">Series</a><a href="../../papers.html">Papers</a><a href="../../software.html">Software</a><a href="../../about.html">About</a></nav>
+</div></header>
 <div class="wrap">
-  <header>
-    <h1>Luce Temperature Path</h1>
-    <p class="sub">n labels race exponential clocks with rates e<sup>β·a(i)</sup>. Raise β and watch the permutation freeze.</p>
-    <p class="sub">The curves are simulations in your browser, not proofs. The statements below marked as proof candidates are proved in the companion paper, <a href="../../papers/luce_cycles_temperature_path.html">Cycles of Luce Permutations Along a Temperature Path</a>, pending external review.</p>
-  </header>
+<div class="exhibit tool"><p class="from"><b>Tool for a closer look</b> From the paper <a href="../../papers/luce_cycles_temperature_path.html">Cycles of Luce Permutations Along a Temperature Path</a> · Series: <a href="../../series/luce-permutations.html">Luce permutations</a></p>
+<div class="opens"><h1>Luce Temperature Path</h1><p class="asks">What happens to a race as the bias grows?</p>
+<p class="lead">Every runner has a clock, and the order in which the clocks ring is the finishing order. The sharpness β says how much the fast clocks are favored. When it is small, the race is almost fair.</p>
+<noscript><p class="small">The curves need JavaScript. The paper page does not.</p></noscript></div>
+<div class="idea"><p class="local-label">Try this first</p><p>Slide the sharpness β up and watch the longest loop shrink.</p></div></div>
+<p class="sub">The curves are simulations in your browser, not proofs. Statements marked as proof candidates come from the paper and await outside review.</p>
 
   <div class="controls" role="group" aria-label="Controls">
     <label class="ctl temp" for="beta">Sharpness β (temperature τ = 1/β), log scale
@@ -149,7 +160,7 @@ svg text{fill:var(--muted);font:11px var(--sans)}
 
   <div class="notes">
     <p><b>Model.</b> Label i has log-rate β·a(i), with a(i) in [0,1] set by the arrangement; T<sub>i</sub> = E<sub>i</sub>e<sup>−β·a(i)</sup> with E<sub>i</sub> ~ Exp(1), and σ(i) is the finishing position of label i. With frozen noise, the E<sub>i</sub> stay fixed as β moves, so the log-weights move on a straight line and each pair of labels swaps at most once: the swap counter only goes up.</p>
-    <p><b>Cycles.</b> For every fixed β the normalized rate spectrum is log-uniform with no mass at zero, so the cycle lengths over n tend to PD(1) whatever the arrangement (Long, <a href="https://hexagonmath.org/2612.00052v2" target="_blank" rel="noopener">Hexagon 2612.00052</a>). How fast β may grow with n before that fails is his Question 9.5. The answer is the scale β ~ √n, and the drop of the orange curve is that transition at this n. The companion paper gives proof candidates for three regimes with the rates e<sup>βi/n</sup>. When β/√n → 0 the limit is PD(1). When β ~ c√n macroscopic cycles persist, but the limit is not PD(1) for any c &gt; 0. When β/√n → ∞ the largest cycle is o(n), at most of order (n/β)²·log(β²/n). So PD(1) holds exactly when β = o(√n). What the limit is inside the window is open.</p>
+    <p><b>Cycles.</b> For every fixed β the normalized rate spectrum is log-uniform with no mass at zero, so the cycle lengths over n tend to PD(1) whatever the arrangement (Long, <a href="https://hexagonmath.org/2612.00052v2" target="_blank" rel="noopener">Hexagon 2612.00052</a>). How fast β may grow with n before that fails is his Question 9.5. The answer is the scale β ~ √n, and the drop of the orange curve is that transition at this n. The companion paper gives proof candidates for three regimes with the rates e<sup>βi/n</sup>. When β/√n → 0 the limit is PD(1). When β ~ c√n macroscopic cycles persist, but the limit is not PD(1) for any c &gt; 0. When β/√n → ∞ the largest cycle is o(n), at most of order (n/β)²·log(β²/n). So PD(1) holds exactly when β = o(√n). For these rates the limit inside the window is open. With low labels fastest, the paper <a href="../../papers/fleming_viot_cycles.html"><cite>Fleming–Viot Limits for Cycles of Luce and Mallows Permutations</cite></a> proposes what it is.</p>
     <p><b>Total variation.</b> The purple curve is 2Φ(β√(n·Var a)/2) − 1, the limit when β√n stays bounded (a proof candidate in the companion paper), from a Gaussian log-likelihood ratio; with a uniform on [0,1] this is 2Φ(β√n/(4√3)) − 1, the Bayer–Diaconis riffle-shuffle profile with β√n in place of 2<sup>−j</sup>. The dots average (1 − n!·P<sub>β</sub>(π))<sup>+</sup> over uniform permutations π with the exact Plackett–Luce probability, an unbiased estimate of the distance. It depends only on the rate spectrum, so it is the same for every arrangement.</p>
     <p><b>Excedances.</b> The dashed line is ∫ exp(−r(x)F<sup>−1</sup>(x)) dx with F(t) = ∫(1 − e<sup>−rt</sup>)ν(dr), the mass above the diagonal of the Borga–Chatterjee–Diaconis permuton (<a href="https://arxiv.org/abs/2509.07729" target="_blank" rel="noopener">arXiv:2509.07729</a>). Shuffled arrangements give exactly ½. The two-piece arrangement (split at 0.84) is the shape that maximizes excedances for uniform rate spectra; here it is applied to every β as a fixed shape.</p>
   </div>

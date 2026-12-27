@@ -48,7 +48,7 @@
     art += curve([...L.rim, L.rim[0]].map(S => at.get(S)), INK, 1.8); for (const S of C) { const r = size(S); art += L.rim.includes(S) ? dot(at.get(S), Math.max(2.4, .75 * r), INK) : dot(at.get(S), r, GOLD, { stroke: PAPER, strokeWidth: Math.min(1.4, .3 * r) }); }
     if (path) art += way(eye);
     HOME.forEach((_, i) => { art += flower(i, off[i]); });
-    const no = broken(), n = no ? sheet().left(X) : 4, flat = open < .5, said = path ? path.far < 5 ? (q === 0 ? 'One step for each of five labels' : 'One turn for each of five labels') : path.again ? 'Another order, the same end' : q === 0 ? 'Five steps lead to this corner' : 'Five turns lead to this corner' : no ? (n ? `${n === 1 ? '1 law is' : n + ' laws are'} left` : flat ? 'Folded flat, but no law is left' : 'Same outline, but no law is left') : law >= 0 ? `Law ${law + 1}: thicker creases, more charge` : flat ? 'Folded flat, with four laws' : q === 0 ? 'A critical sheet with four laws' : 'A spiral sheet with four laws';
+    const no = broken(), n = no ? sheet().left(X) : 4, flat = open < .5, said = path ? path.far < 5 ? (q === 0 ? 'One step for each of five labels' : 'One turn for each of five labels') : path.again ? 'Another order, the same end' : q === 0 ? 'Five steps lead to this corner' : 'Five turns lead to this corner' : no ? (n ? `${n === 1 ? '1 law is' : n + ' laws are'} left` : flat ? 'Folded flat, but no law is left' : 'Same outline, but no law is left') : law >= 0 ? flat ? `Folded flat, and law ${law + 1} still holds` : `Law ${law + 1}: thicker creases, more charge` : flat ? 'Folded flat, with four laws' : q === 0 ? 'A critical sheet with four laws' : 'A spiral sheet with four laws';
     show(art + rail(RAIL, q / QMAX, [[0, 'critical'], [1, 'spiral']]) + (fresh ? Direct.grip(at.get(pick), 14) : ''), said, open > .5 ? 'Fold it' : 'Open it', no ? 'Restore the laws' : 'Break the laws');
   }
   const act = () => { stop(); fresh = false; if (path) path.far = 5; };
@@ -72,7 +72,7 @@
   });
   const pulls = [['01469', 34, -20], ['14679', -28, 24], ['01349', 26, 26], ['13469', -30, -18]]; let turn = 0;
   if (Pic.out.style) Pic.out.style.flexBasis = '100%';   // the buttons stay below the line, however short it is
-  btns[0].onclick = () => { act(); glide([open], [open > .5 ? 0 : 1], v => { open = v[0]; draw(); }, 1600); };
+  btns[0].onclick = () => { act(); path = null; glide([open], [open > .5 ? 0 : 1], v => { open = v[0]; draw(); }, 1600); };
   btns[1].onclick = () => { if (broken()) return restore(); const [s, x, y] = pulls[turn++ % pulls.length]; go(L.mask(s), [x, y], 700); };
   keys({ ArrowUp: () => { act(); path = null; law = (law + 2) % 5 - 1; draw(); }, ArrowDown: () => { act(); path = null; law = (law + 5) % 5 - 1; draw(); } });
   build(); draw();

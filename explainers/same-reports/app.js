@@ -20,9 +20,10 @@ $('reports').innerHTML=R[0].map((_,i)=>`<button data-row="${i}"><b>${i}</b><span
 document.querySelectorAll('#reports button').forEach((b,i)=>b.onclick=()=>{pick=i;draw()});
 const mark=p=>{const i=Direct.nearest(at.map((q,i)=>({i,at:q})),p).i;if(i!==pick){pick=i;draw()}};
 // The curved link from 5 to 7 is a cubic. The others are straight. A tap on a dashed one lets the two links trade partners.
-const bend=[at[5],[425,-52],[210,-80],at[7]],cubic=Array.from({length:25},(_,k)=>{const t=k/24,u=1-t;return [0,1].map(j=>u**3*bend[0][j]+3*u*u*t*bend[1][j]+3*u*t*t*bend[2][j]+t**3*bend[3][j])});
-const off=([i,j],p)=>i===5&&j===7?Math.min(...cubic.slice(1).map((q,k)=>Direct.gap(p,cubic[k],q))):Direct.gap(p,at[i],at[j]);
-Direct.on($('net'),{drag:()=>mark,tap:p=>{if(!Direct.nearest(at.map(q=>({at:q})),p,22)&&Math.min(...Reports.swap[net].map(e=>off(e,p)))<13){net=1-net;return draw()}mark(p)}});
+const cubic=()=>{const bend=[at[5],[425,-52],[210,-80],at[7]];return Array.from({length:25},(_,k)=>{const t=k/24,u=1-t;return [0,1].map(j=>u**3*bend[0][j]+3*u*u*t*bend[1][j]+3*u*t*t*bend[2][j]+t**3*bend[3][j])})};
+const off=([i,j],p)=>i===5&&j===7?Math.min(...cubic().map((q,k,all)=>k?Direct.gap(p,all[k-1],q):Infinity)):Direct.gap(p,at[i],at[j]);
+const vertex=p=>Direct.nearest(at.map((q,i)=>({i,at:q})),p,26);
+Direct.on($('net'),{grab:p=>!!vertex(p),drag:p=>{const v=vertex(p);if(!v)return mark;const i=v.i,d=[at[i][0]-p[0],at[i][1]-p[1]];return q=>{pick=i;at[i]=[Math.max(20,Math.min(400,q[0]+d[0])),Math.max(-26,Math.min(282,q[1]+d[1]))];draw()}},tap:p=>{if(!Direct.nearest(at.map(q=>({at:q})),p,22)&&Math.min(...Reports.swap[net].map(e=>off(e,p)))<13){net=1-net;return draw()}mark(p)}});
 document.querySelectorAll('[data-say]').forEach(b=>b.onclick=()=>{say=+b.dataset.say;draw()});
 document.querySelectorAll('[data-net]').forEach(b=>b.onclick=()=>{net=+b.dataset.net;draw()});
 
