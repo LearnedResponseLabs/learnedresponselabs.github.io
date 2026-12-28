@@ -1,0 +1,592 @@
+% Can a Whirl Have Two Best Planes? Weighted Plücker Scores on the Whirl Cells
+% Adam Guetz, https://doi.org/10.5281/zenodo.25677640
+% The LaTeX source of the posted version in one file. The PDF is the version to cite: https://learnedresponselabs.github.io/sources/papers/whirl_best_plane/whirl_best_plane.pdf
+% Status: proof candidate, external mathematical review pending.
+% Notes such as "% Theorem 1.1, PDF page 2" were added by matching this text with the PDF, so they can be cited.
+
+\documentclass[11pt,letterpaper]{article}
+\usepackage[margin=1.04in,top=1.02in,bottom=1.02in,headheight=23pt,headsep=15pt,footskip=25pt]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage[sc]{mathpazo}
+\usepackage[scaled=.93]{helvet}
+\usepackage{microtype,graphicx,tikz,booktabs,enumitem,xcolor,titlesec,fancyhdr,caption}
+\definecolor{ink}{HTML}{143A4C}
+\definecolor{wave}{HTML}{066662}
+\definecolor{rust}{HTML}{A34128}
+\definecolor{dim}{HTML}{4D616B}
+\usetikzlibrary{calc}
+\usepackage[colorlinks=true,linkcolor=wave,citecolor=wave,urlcolor=wave,bookmarksnumbered=true]{hyperref}
+\setlength{\parindent}{1.3em}
+\setlength{\parskip}{2.3pt plus .5pt}
+\setlength{\emergencystretch}{1.1em}
+\linespread{1.035}
+\raggedbottom
+\widowpenalty=10000
+\clubpenalty=10000
+\setlist{itemsep=2pt,topsep=3pt,leftmargin=2.2em}
+\setlist[enumerate]{label=\textup{(\roman*)}}
+\titleformat{\section}{\Large\bfseries\color{ink}}{\textcolor{rust}{\thesection}}{.65em}{}
+\titlespacing*{\section}{0pt}{12pt plus 2pt}{5pt}
+\newtheoremstyle{tidy}{7pt}{7pt}{\itshape}{}{\bfseries\color{ink}}{.}{.45em}{}
+\theoremstyle{tidy}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{conjecture}[theorem]{Conjecture}
+\newcommand{\R}{\mathbb R}
+\newcommand{\W}{\mathcal W}
+\newcommand{\K}{\mathcal K}
+\newcommand{\ip}[1]{\langle #1\rangle}
+\newcommand{\pb}{\bar p}
+\newcommand{\artanh}{\operatorname{artanh}}
+\newcommand{\diag}{\operatorname{diag}}
+\newcommand{\tr}{^{\mathsf T}}
+\newcommand{\arxiv}[1]{\href{https://arxiv.org/abs/#1}{arXiv:#1}}
+\newcommand{\doi}[1]{\href{https://doi.org/#1}{doi:#1}}
+\newcommand{\lead}[1]{\par\addvspace{3pt plus 1pt}\noindent{\bfseries\color{ink}#1.}\enspace}
+\DeclareCaptionLabelSeparator{gap}{.\enspace}
+\captionsetup{hypcap=false,font=small,labelfont={bf,color=wave},labelsep=gap,format=plain}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\sffamily\small\color{ink}\shorttitle}
+\fancyhead[R]{\sffamily\small\color{dim}Adam Guetz\quad\textcolor{rust}{\thepage}}
+\renewcommand{\headrulewidth}{.35pt}
+\renewcommand{\headrule}{\hbox to\headwidth{\color{wave}\leaders\hrule height \headrulewidth\hfill}}
+\fancypagestyle{first}{\fancyhf{}\renewcommand{\headrulewidth}{0pt}\fancyfoot[R]{\small\color{dim}\thepage}}
+\newcommand{\front}[2]{
+\thispagestyle{first}
+\noindent{\sffamily\footnotesize\bfseries\color{wave}LEARNED RESPONSE LABS}\par
+\vspace{6pt}\noindent{\color{ink}\fontsize{23.2}{28}\selectfont\bfseries #1\par}
+\vspace{3pt}\noindent{\color{ink}\large #2\par}
+\vspace{6pt}\noindent{\large Adam Guetz}\footnote{ORCID \href{https://orcid.org/0000-0003-0105-4628}{0000-0003-0105-4628}; \href{mailto:learnedresponselabs@gmail.com}{learnedresponselabs@gmail.com}. See ``A note on process'' for authorship and review status.}\hfill{\small\sffamily\color{dim}December 26, 2026}\par
+\vspace{3pt}\noindent{\color{wave}\rule{\linewidth}{.65pt}}\par\vspace{4pt}}
+\newcommand{\shorttitle}{Can a whirl have two best planes?}
+\hypersetup{pdftitle={Can a whirl have two best planes?},pdfauthor={Adam Guetz}}
+
+\pdftrailerid{}
+\begin{document}
+\front{Can a whirl have\\two best planes?}{Weighted Pl\"ucker scores on the whirl cells}
+
+\noindent Give each of $n$ labels a positive weight, and let the weight $w_I$ of a set $I$ of labels be the product of its label weights. Take a positroid cell. It consists of the $k$-planes in $\R^n$ whose maximal minors $q_I$ are positive at the bases of a fixed matroid and zero at all other sets \cite{Postnikov}. The \emph{score} of a plane in the closed cell is
+\begin{equation}\label{eq:score}
+\Phi_w(q)=\frac{\bigl(\sum_Iw_Iq_I\bigr)^2}{\sum_Iq_I^2},
+\end{equation}
+where $I$ runs over the bases. The score is large if the vector of minors has a small angle with the vector of weights. The closed cell is compact, so some plane has the largest score. We call it a \emph{best plane}. How many best planes can there be?
+
+If the matroid is uniform, there is only one, for all weights. The same holds for every positroid built from uniform matroids by direct sums and 2-sums \cite[Theorems~1 and~2]{stability}. The next case is the whirl $\W^r$ with $r\ge2$. It has rank $r$ and $2r$ labels in the cyclic order $s_1,t_1,s_2,t_2,\dots,s_r,t_r$. The $s_i$ are the \emph{spokes} and the $t_i$ are the \emph{rims}. Its bases come from the matchings of the cycle with these $2r$ vertices, that is, from the sets of edges without common vertices. The spokes that a matching misses and the rims that it meets form a basis. Every basis comes from exactly one matching, except $t_1\cdots t_r$, which comes from both perfect matchings (Figure~\ref{fig:whirl}). For $r=2$ all six pairs are bases, and $\W^2$ is uniform.
+
+\begin{figure}[ht]
+\centering
+[drawing: see the PDF]
+\caption{The whirl $\W^3$. The matching with the single edge $t_1s_2$ misses the spokes $s_1,s_3$ and meets the rim $t_1$. On the right the six labels are points of a projective plane. The three sides of the triangle are the only triples that are not bases. The rims $t_1t_2t_3$ are not on a line, so they form a basis.}\label{fig:whirl}
+\end{figure}
+
+All best planes of a whirl lie in the open cell \cite[Section~3]{interior}. By \cite[Theorem~1.1 and Section~7]{interior}, uniform matroids and whirls are the only 3-connected positroids for which this holds at all weights. But it is not known whether a whirl of rank at least three always has only one best plane. There is a warning sign. Compare the score of a plane with the largest score. For a uniform matroid the relative loss is at least a positive constant times the squared sine of the angle between the two vectors of minors, and the constant does not depend on the weights. For $\W^r$ with $r\ge3$ there is no such constant \cite[Theorem~7]{stability}.
+
+Here are weights at which there is only one best plane.
+
+\begin{theorem}[A heavy basis] % Theorem 1, PDF page 2
+\label{thm:heavy}
+Let $r\ge2$.
+\begin{enumerate}
+\item Suppose that the basis $S=s_1\cdots s_r$ of all spokes satisfies $w_S^2\ge(\sqrt3-1)\sum_Iw_I^2$. Then the score has exactly one critical point in the open cell of $\W^r$. It is a nondegenerate maximum.
+\item For every $C\ge1$ there is an $\varepsilon_0>0$, which depends only on $r$ and $C$, with the following property. If all ratios $w_{s_i}/w_{t_j}$ lie in $[\varepsilon,C\varepsilon]$ for some $\varepsilon<\varepsilon_0$, the same conclusion holds.
+\end{enumerate}
+\end{theorem}
+
+In particular, take any weights and multiply those of all spokes by $\lambda$. If $\lambda$ is large enough or small enough, there is only one best plane. Note that $\sqrt3-1\approx.732$ does not depend on $r$, and that (i) has no condition on the other weights.
+
+\begin{theorem}[Extreme labels] % Theorem 2, PDF page 2
+\label{thm:labels}
+Let $\K$ be a compact set of positive weightings of the labels of $\W^r$. There is an $\varepsilon_0>0$ such that $\W^r$ has only one best plane, and this plane is a nondegenerate maximum of the score, at every weighting that is made from one in $\K$ in one of two ways.
+\begin{enumerate}
+\item Choose $r-1$ or $r-2$ labels, no two of them adjacent in the cyclic order. Multiply the weight of each chosen label $a$ by a number $\varepsilon_a<\varepsilon_0$ if $a$ is a spoke, and by $1/\varepsilon_a$ if it is a rim.
+\item Choose one label. Multiply its weight by $1/\varepsilon$ if it is a spoke, and by $\varepsilon$ if it is a rim, with $\varepsilon<\varepsilon_0$.
+\end{enumerate}
+\end{theorem}
+
+For six labels this covers every single label. Fix five weights of $\W^3$. If the sixth is large enough or small enough, there is only one best plane. The case of $r-1$ labels is the delicate one. In the limit there is a whole segment of best planes, and we have to find out which of them survives.
+
+What would have to happen before a second best plane can appear?
+
+\begin{theorem}[Degenerate critical points] % Theorem 3, PDF page 2
+\label{thm:count}
+Let $r\ge2$.
+\begin{enumerate}
+\item If the weights stay in a compact set $\K$, then the critical points of the score in the open cell stay in a compact subset of the open cell.
+\item If the score has no degenerate critical point in the open cell at any weighting, then it has exactly one critical point there at every weighting.
+\end{enumerate}
+\end{theorem}
+
+So we only have to look for degenerate critical points. In Section~\ref{sec:zigzag} we write all critical points, at all weights together, as closed zigzags of $2r$ numbers that satisfy one equation. The critical point is degenerate if and only if an explicit $2r\times2r$ determinant is zero. In Section~\ref{sec:conjecture} we conjecture a positive lower bound for this determinant. If it holds, a whirl never has two best planes.
+
+\section{Matchings and critical points}\label{sec:matchings}
+\lead{The cell} We work with the cycle $s_1t_1s_2t_2\cdots s_rt_r$ and its set $E$ of $2r$ edges. The open cell of $\W^r$ has one coordinate $x_e>0$ for each edge. The planes are the row spaces of the matrices with the unit vectors as the columns $s_i$, and with
+\[
+t_i=x_{s_it_i}s_i+x_{t_is_{i+1}}s_{i+1}\quad(i<r),\qquad t_r=x_{s_rt_r}s_r+(-1)^{r-1}x_{t_rs_1}s_1 .
+\]
+Let $P$ be the perfect matching with the edges $s_it_i$ and $Q$ the one with the edges $t_is_{i+1}$. \emph{From now on, $M$ denotes a matching that is not perfect.} The empty matching is allowed. We identify $M$ with its basis and write $*$ for the basis $t_1\cdots t_r$. Up to a common factor the minors are
+\begin{equation}\label{eq:minors}
+q_M=\prod_{e\in M}x_e,\qquad q_*=q_P+q_Q,\qquad q_P=\prod_{e\in P}x_e,\quad q_Q=\prod_{e\in Q}x_e
+\end{equation}
+\cite[Section~3.2]{interior}. We divide the weights of all bases by $w_\emptyset=w_{s_1}\cdots w_{s_r}$. This only changes the score by a factor. Then
+\[
+w_M=\prod_{e\in M}W_e,\qquad W_{st}=w_t/w_s,\qquad \prod_{e\in P}W_e=\prod_{e\in Q}W_e=w_* .
+\]
+We also write $w_P=w_Q=w_*$. Conversely, all $W_e>0$ with $\prod_PW_e=\prod_QW_e$ come from label weights. The \emph{level} of $M$ is $r-|M|$, the number of spokes in its basis.
+
+\lead{Critical points} Let $q$ be a critical point of the score in the open cell. Scale $q$ so that $\ip{w,q}=|q|^2$, and call this number $F$. Then $F=\ip{w,q}\le|w||q|$ gives $F\le|w|^2$. We compare $q$ with $w$ and put
+\[
+\theta_M=\frac{q_M}{w_M},\quad\theta_P=\frac{q_P}{w_*},\quad\theta_Q=\frac{q_Q}{w_*},\qquad T=\theta_P+\theta_Q=\frac{q_*}{w_*},\qquad p=\frac{\theta_P}T,\quad\pb=1-p .
+\]
+With $v_e=x_e/W_e$ we have $\theta_M=\theta_\emptyset\prod_{e\in M}v_e$, also for $M=P$ and $M=Q$. Let $t_M=w_Mq_M/F$ and $t_*=w_*q_*/F$. These are positive numbers with sum $1$. We call a function $h$ on matchings \emph{linear} if $h_M=h_\emptyset+\sum_{e\in M}\delta_e$ with real numbers $\delta_e$, also for $P$ and $Q$, and we put $\bar h_*=ph_P+\pb h_Q$. Moving $q$ along $q_M\mapsto q_Me^{\tau h_M}$ shows that $q$ is critical if and only if
+\begin{equation}\label{eq:critical}
+\sum_Mt_M(\theta_M-1)h_M+t_*(T-1)\bar h_*=0\qquad\text{for all linear }h.
+\end{equation}
+
+The next identity holds for all matchings of a cycle, perfect ones included.
+
+\begin{lemma} % Lemma 4, PDF page 3
+\label{lem:swap}
+Let $y_e>0$ for $e\in E$, and give a matching the weight $\prod y_e$ over its edges. Let $Z$ be the total weight of all matchings. For an edge $e=ab$ let $A$ be the total weight of the matchings that contain $e$, and let $U_a$ and $U_b$ be the total weights of those that miss $a$ and that miss $b$. Then
+\[
+y_eU_aU_b=A(Z-A)-\prod_{f\in E}y_f .
+\]
+\end{lemma}
+
+\begin{proof}
+The product $A(Z-A)$ is a sum over pairs $(M,M')$ of matchings with $e\in M$ and $e\notin M'$. If $M$ and $M'$ are the two perfect matchings, the pair contributes $\prod y_f$. Otherwise the component of $M\cup M'$ that contains $e$ is a path. Remove $e$ from $M$, and exchange $M$ and $M'$ on the part of this path beyond $b$. The result is a pair $(N,N')$ such that $N$ misses $a$ and $N'$ misses $b$, and the product of the weights has lost the factor $y_e$.
+
+Every such pair $(N,N')$ arises once. Indeed, the component of $b$ in $N\cup N'$ is a path that starts at $b$ with an edge of $N$, or it is only $b$. It does not contain $e$. If it reached $a$, it would have $2r-1$ edges and would end with an edge of $N$. But $N$ misses $a$. So we can exchange $N$ and $N'$ on this path and add $e$ again.
+\end{proof}
+
+\begin{lemma} % Lemma 5, PDF page 4
+\label{lem:bounds}
+At every critical point the following holds.
+\begin{enumerate}
+\item $1\le T\le e^{H(p)}\le2$, where $H(p)=-p\log p-\pb\log\pb$.
+\item For $e\in E$ let $g_e=\sum_{M\ni e}t_M+p\,t_*$ if $e\in P$, and $g_e=\sum_{M\ni e}t_M+\pb\,t_*$ if $e\in Q$. Then
+\begin{equation}\label{eq:v}
+v_e=\frac{g_e(1-g_e)-p\pb\,t_*T}{g_e(1-g_e)-p\pb\,t_*^2}<1 .
+\end{equation}
+\item $\theta_\emptyset>1$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(i) Take $h_M=\log\theta_M$ in \eqref{eq:critical}. Then $\bar h_*=p\log(pT)+\pb\log(\pb T)=\log T-H(p)$, so
+\begin{equation}\label{eq:log}
+\sum_Mt_M(\theta_M-1)\log\theta_M=t_*(T-1)\bigl(H(p)-\log T\bigr).
+\end{equation}
+The left side is not negative. If $T<1$, or if $\log T>H(p)$, the right side is negative.
+
+(ii) Apply Lemma~\ref{lem:swap} to $y_e=W_ex_e$. As $w_*q_*=w_Pq_P+w_Qq_Q$, the total weight is $Z=\ip{w,q}$ up to the factor $q_\emptyset$, and we get
+\[
+W_ex_e\,\frac{U_aU_b}{Z^2}=g_e(1-g_e)-p\pb\,t_*^2 .
+\]
+Now take $y_e=x_e^2$, with $Z_0$, $A_0$, $U_a$, $U_b$ as in the lemma, and put $\varrho=\prod_fx_f$. We have $|q|^2=q_\emptyset^2(Z_0+2\varrho)$, because $q_*^2=q_P^2+q_Q^2+2q_Pq_Q$. Put $Z=Z_0+2\varrho$ and $A=A_0+\varrho$. The lemma says $x_e^2U_aU_b=A_0(Z_0-A_0)-\varrho^2=A(Z-A)-\varrho Z$. Moreover $\varrho/Z=q_Pq_Q/F=p\pb\,t_*T$, and $A/Z$ is the sum of $q_M^2/F$ over $M\ni e$ plus $q_*^2/F$ times $p$ or $\pb$. By \eqref{eq:critical} with the indicator of $e$ as $h$ this is $g_e$. Hence
+\[
+x_e^2\,\frac{U_aU_b}{Z^2}=g_e(1-g_e)-p\pb\,t_*T .
+\]
+In both cases $U_a/Z$ is $1$ minus the two numbers $g_f$ at the vertex $a$. So the two values of $U_aU_b/Z^2$ agree, and the quotient of the two equations is \eqref{eq:v}. The denominator is positive, and $T\ge1>t_*$.
+
+(iii) Take $h_M=|M|-r$, which is zero at $P$ and $Q$. Then $\sum_Mt_M(\theta_M-1)(|M|-r)=0$. By (ii), $\theta_M<\theta_\emptyset$ for $M\ne\emptyset$. If $\theta_\emptyset\le1$, all terms would be at least zero, and those with $|M|=1$ would be positive.
+\end{proof}
+
+\begin{lemma} % Lemma 6, PDF page 4
+\label{lem:criterion}
+If $\theta_M>\frac12$ for all $M$ at every critical point, then there is exactly one critical point in the open cell, and it is a nondegenerate maximum.
+\end{lemma}
+
+\begin{proof}
+There is a best plane in the open cell \cite[Section~3]{interior}, so there is a critical point. Let $q$ and $q'$ be two critical points for the same weights, both scaled as above, with ratios $\theta$ and $\theta'$. Take $h=\log(\theta'/\theta)$ in \eqref{eq:critical} at both points, multiply by $F$ and $F'$, and subtract. The result is
+\begin{multline*}
+\sum_Mw_M^2(\theta'_M-\theta_M)\log\frac{\theta'_M}{\theta_M}\,(\theta_M+\theta'_M-1)\\
++w_*^2\Bigl[(T'-T)\log\frac{T'}T\,(T+T'-1)+T(T-1)D(p\,\|\,p')+T'(T'-1)D(p'\,\|\,p)\Bigr]=0,
+\end{multline*}
+where $D(p\,\|\,p')=p\log\frac p{p'}+\pb\log\frac{\pb}{\pb'}\ge0$. All terms are at least zero, since $T,T'\ge1$. So all are zero, and $\theta_M=\theta'_M$ for all $M$. The empty matching and the single edges give $q=q'$.
+
+For the second derivative let $h\ne0$ be linear with $\sum_Mt_Mh_M+t_*\bar h_*=0$. We can always reach this by adding a constant to $h$, which only rescales $q$. By \eqref{eq:critical} both $\ip{w,q}$ and $|q|^2$ are then stationary along $q_M\mapsto q_Me^{\tau h_M}$, and at $\tau=0$
+\begin{equation}\label{eq:second}
+\frac{d^2}{d\tau^2}\log\Phi_w=-2\Bigl[\sum_Mt_M(2\theta_M-1)h_M^2+t_*(2T-1)\bar h_*^2+t_*(T-1)p\pb\,(h_P-h_Q)^2\Bigr].
+\end{equation}
+This is negative, unless $h_M=0$ for all $M$. Then all $\delta_e$ are zero, and $h=0$.
+\end{proof}
+
+\section{A heavy basis}\label{sec:heavy}
+For $e\in E$ let $R_e$ be the sum of $w_A^2w_B^2$ over all pairs of disjoint matchings $A\ni e$ and $B$, where one of them may be perfect, but not both. Here $w_P=w_Q=w_*$.
+
+\begin{lemma} % Lemma 7, PDF page 5
+\label{lem:ratio}
+At every critical point $v_e>1-|w|^2w_*^2/R_e$.
+\end{lemma}
+
+\begin{proof}
+Put $t_P=pt_*$ and $t_Q=\pb t_*$. The denominator of \eqref{eq:v} is the sum of $t_At_B$ over all pairs of matchings with $e\in A$ and $e\notin B$ that are not the two perfect ones. If $A$ and $B$ are disjoint, then
+\[
+\frac{t_Pt_Q}{t_At_B}=\frac{w_*^4}{w_A^2w_B^2}\prod_{f\notin A\cup B}v_f\le\frac{w_*^4}{w_A^2w_B^2}
+\]
+by \eqref{eq:v}. So the denominator is at least $p\pb\,t_*^2R_e/w_*^4$. Therefore
+\[
+1-v_e=\frac{p\pb\,t_*(T-t_*)}{\text{denominator}}<\frac{T}{t_*}\cdot\frac{w_*^4}{R_e}=\frac{Fw_*^2}{R_e}\le\frac{|w|^2w_*^2}{R_e}.\qedhere
+\]
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\textup{\ref{thm:heavy}(i)}]
+We have $w_\emptyset=1$. Put $\delta=|w|^2-1$. The condition says $1/(1+\delta)\ge\sqrt3-1$, which is the same as $\delta(1+\delta)\le\frac12$. The pair $A=\{e\}$, $B=\emptyset$ gives $R_e\ge W_e^2$. Let $N(e)$ be the perfect matching through $e$ without the edge $e$. Its weight is $w_*/W_e$. So Lemma~\ref{lem:ratio} gives $v_e>1-\epsilon_e$ with $\epsilon_e=(1+\delta)w_{N(e)}^2$. The $2r$ matchings $N(e)$ are different from each other, not empty and not perfect, so $\sum_e\epsilon_e\le(1+\delta)\delta\le\frac12$. For every $M$ we get
+\[
+\theta_M=\theta_\emptyset\prod_{e\in M}v_e\ge\theta_\emptyset\Bigl(1-\sum_{e\in M}\epsilon_e\Bigr)\ge\frac{\theta_\emptyset}2>\frac12
+\]
+by Lemma~\ref{lem:bounds}(iii). Lemma~\ref{lem:criterion} completes the proof.
+\end{proof}
+
+The proof of part (ii) is in Appendix~\ref{app:rims}. There all $\theta_M$ turn out to be close to $2^{r-1-|M|}\ge1$. Lemma~\ref{lem:criterion} is not enough for all weights. Already for $r=2$ some $\theta_M$ can be smaller than $\frac12$, and then the other terms in \eqref{eq:second} are needed.
+
+\section{Extreme labels}\label{sec:labels}
+We say that a label is \emph{pushed} if its weight is changed as in Theorem~\ref{thm:labels}(i). Let $A$ be a set of pushed labels, no two of them adjacent, with $|A|=r-1$ or $|A|=r-2$. Start from weights $w^0\in\K$. After division by a common factor the new weights are
+\[
+w_I=\varepsilon_{S(I)}w^0_I,\qquad \varepsilon_{S}=\prod_{a\in S}\varepsilon_a ,
+\]
+where $S(I)\subseteq A$ is the set of pushed labels that are \emph{unmatched}: the spokes of $A$ in $I$ and the rims of $A$ not in $I$. When all $\varepsilon_a$ tend to zero, only the bases with $S=\emptyset$ keep their weight. They are the bases of a minor $N$ of $\W^r$. Let $v^0$ be the vector of the weights $w^0_I$ of these bases, with zeros elsewhere.
+
+\lead{Coordinates near the limit} Write the parameters $x_e$ of the two edges at $a\in A$ as $1/\eta_a$ and $\rho_a/\eta_a$. The other edges do not meet $A$. We call them \emph{free}. There are $2r-2|A|$ of them. After multiplication by $\prod\eta_a$ the minors are $q_I=\eta_{S(I)}\,x'_I$. Here $x'_I$ is the sum over the matchings of $I$ of the product of the $\rho_a$ and $x_e$ that they use. Let $\xi$ consist of all $\rho_a$ and of the $x_e$ of the free edges. As $\eta\to0$ only the bases of $N$ remain.
+
+\lead{The case $|A|=r-2$} There are four free edges. If we contract the two edges at each label of $A$, the cycle becomes a cycle with four vertices. A matching with $S=\emptyset$ becomes a matching of this 4-cycle, and it is perfect if and only if its image is. So the $\rho_a$ and the $x_e$ of the free edges are quotients of minors with $S=\emptyset$: the hole next to $a$ can move past $a$, and a single free edge can be added to a matching that misses both its ends. Hence $\xi$ gives an embedding into projective space. Its image is the open cell of $N$. Indeed, the image is an open subset of this cell, because both have dimension $r+2$. It is closed in the cell, because the coordinates in $\xi$ are quotients of nonzero minors. And the cell is connected.
+
+Pushing a spoke means to delete it and pushing a rim means to contract it. Deleting $s_i$ from a whirl puts the rims $t_{i-1}$ and $t_i$ in series, and contracting one of them leaves a whirl of rank one less. Contracting $t_i$ puts the two spokes next to it in parallel, and deleting one of them has the same effect. No two labels of $A$ are adjacent, so these steps do not interfere. After $r-2$ of them $\W^2$ remains. So $N$ is made from the uniform matroid $\W^2=U_{2,4}$ by series and parallel extensions, that is, by 2-sums with $U_{2,3}$ and $U_{1,3}$. By \cite[Theorem~2]{stability} the score on $N$ with the weights $v^0$ has only one best plane $\xi^0$. It lies in the open cell, and the score falls off from it at least like a positive multiple of the squared distance. So it is a nondegenerate maximum.
+
+\emph{Best planes are near $\xi^0$, $\eta=0$.} The weights converge to $v^0$, uniformly for $w^0\in\K$. So the best planes converge to the planes in the closed cell of $\W^r$ that are best for $v^0$. Let $q$ be such a plane, and let $q'$ be the part of $q$ at the bases of $N$. It lies in the closed cone over the cell of $N$, because we can put $\eta=0$ in points of the open cell near $q$. Moreover $\ip{v^0,q}=\ip{v^0,q'}$ and $|q|\ge|q'|$, with equality only for $q=q'$. So $q$ is the plane $\xi^0$. All best planes lie in the open cell \cite[Section~3]{interior}, so they have coordinates $(\xi,\eta)$. Quotients of minors with $S=\emptyset$ show that $\xi$ is close to $\xi^0$. For each $a$ there is a matching $M$ with $S(M)=\{a\}$ without free edges, so $\eta_a$ is small.
+
+\emph{Size of $\eta$.} Let $N_0(\xi)$ and $D_0(\xi)$ be the sums of $w^0_Iq_I$ and $q_I^2$ over the bases with $S=\emptyset$. For $S\ne\emptyset$ let $p_S(\xi)=\sum w^0_Ix'_I$ and $r_S(\xi)=\sum(x'_I)^2$ over the bases with $S(I)=S$. Then $\Phi_w=\mathsf N^2/\mathsf D$ with
+\begin{equation}\label{eq:nd}
+\mathsf N=N_0+\sum_{S\ne\emptyset}\varepsilon_S\eta_S\,p_S,\qquad\mathsf D=D_0+\sum_{S\ne\emptyset}\eta_S^2\,r_S .
+\end{equation}
+At a best plane the derivative in $\eta_a$ is zero. So $\mathsf D\varepsilon_a(p_{\{a\}}+o(1))=\mathsf N\eta_a(r_{\{a\}}+o(1))$, and all these functions are bounded above and below near $\xi^0$. Hence $\eta_a=\varepsilon_a\zeta_a$, where $\zeta_a$ stays between two positive constants that depend only on $\K$.
+
+\emph{Only one solution.} Put $\tau_a=\varepsilon_a^2$. Then $\varepsilon_S\eta_S=\tau_S\zeta_S$ and $\eta_S^2=\tau_S\zeta_S^2$, so $\Phi_w$ is a smooth function of $(\xi,\zeta,\tau)$, also at $\tau=0$. All terms that contain $\zeta_a$ also contain $\tau_a$. So $\tau_a^{-1}\partial\Phi_w/\partial\zeta_a$ is smooth, too. At a best plane
+\begin{equation}\label{eq:system}
+\frac{\partial\Phi_w}{\partial\xi}=0,\qquad\frac1{\tau_a}\frac{\partial\Phi_w}{\partial\zeta_a}=0\quad(a\in A).
+\end{equation}
+At $\tau=0$ the first equation says $\xi=\xi^0$, and the second one gives $\zeta_a=D_0p_{\{a\}}/(N_0r_{\{a\}})$. The matrix of derivatives of \eqref{eq:system} in $(\xi,\zeta)$ is block triangular there. The diagonal blocks are the Hessian of $N_0^2/D_0$ and a diagonal matrix with negative entries, so both are negative definite. By compactness and the implicit function theorem there is exactly one solution for small $\tau$. If we use the variables $\sqrt{\tau_a}\,\zeta_a$, the Hessian of $\Phi_w$ is close to a negative definite block diagonal matrix, so the solution is a nondegenerate maximum. This proves the case $|A|=r-2$.
+
+\lead{The case $|A|=r-1$} Now there are only two free edges $e_0$ and $e_1$. Without them the cycle consists of two arcs, on which the labels outside and inside $A$ alternate. Both arcs start and end outside $A$. An arc may be a single label. Let $1/\eta_a$ belong to the edge at $a$ that is nearer to $e_0$ along the arc, and $\rho_a/\eta_a$ to the other one. Write the weights $W_e$ in the same way, with $\rho^0_a$ for $\rho_a$. This changes the $\varepsilon_a$ by factors that are bounded above and below on $\K$, so we may assume that $w^0$ has the weight $1$ at the first edge.
+
+A matching with $S=\emptyset$ that is not perfect contains no free edge, and it leaves one hole in each arc. Each perfect matching contains exactly one of $e_0,e_1$. Let $\pi_0$ and $\pi_1$ be the products of the $\rho_a$ in the perfect matchings through $e_0$ and through $e_1$. Then $q_*=x_{e_0}\pi_0+x_{e_1}\pi_1$. As coordinates we use $\eta$, $\xi=(\rho,q_*)$ and
+\[
+\omega=\frac{x_{e_1}\pi_1}{q_*}\in(0,1),\qquad\text{so that}\quad x_{e_0}=\frac{(1-\omega)q_*}{\pi_0},\quad x_{e_1}=\frac{\omega q_*}{\pi_1}.
+\]
+\emph{The minors with $S=\emptyset$ do not depend on $\omega$.} In the limit the score is flat in this direction. The number $q_*$ and all $\rho_a$ are again quotients of minors with $S=\emptyset$, so $\xi$ is an embedding. Let $\xi^0=(\rho^0,w^0_*)$. At $\eta=0$, $\xi=\xi^0$ the minors are $v^0$ itself, for every $\omega$. So the best planes for $v^0$ have exactly these minors. As before, the best planes for $w$ have $\xi$ close to $\xi^0$, $\eta_a=\varepsilon_a\zeta_a$ with $\zeta_a$ between two positive constants, and any $\omega\in(0,1)$. In \eqref{eq:nd} the functions $p_S$ and $r_S$ now depend also on $\omega$, and they are smooth for $\omega$ near $[0,1]$.
+
+At $\tau=0$ the system \eqref{eq:system} has the solution $\xi=\xi^0$, $\zeta_a=p_{\{a\}}/r_{\{a\}}$, because $N_0=D_0$ at $\xi^0$. Here $N_0^2/D_0$ is $|v^0|^2$ times the squared cosine of the angle between $v^0$ and the vector of the minors with $S=\emptyset$. The entries of $\xi$ are quotients of these minors, so $\xi^0$ is a nondegenerate maximum of $N_0^2/D_0$. Again the matrix of derivatives in $(\xi,\zeta)$ is block triangular at $\tau=0$ with negative definite diagonal blocks. So there is exactly one solution for each $\omega\in[0,1]$ and all small $\tau$, and it is smooth in $(\omega,\tau)$. Let $f(\omega,\tau)$ be the value of $\Phi_w$ there. Then $f(\omega,0)=|v^0|^2$, and at $\tau=0$
+\[
+\frac{\partial f}{\partial\tau_a}=2\zeta_ap_{\{a\}}-\zeta_a^2r_{\{a\}}=\frac{p_{\{a\}}^2}{r_{\{a\}}}=:c_a(\omega).
+\]
+So
+\begin{equation}\label{eq:f}
+f(\omega,\tau)=|v^0|^2+\sum_{a\in A}\tau_a\bigl(c_a(\omega)+o(1)\bigr),
+\end{equation}
+where $o(1)$ is small together with its first two derivatives in $\omega$, uniformly on $\K$. The best planes are the points at which $f(\cdot,\tau)$ is largest.
+
+A matching with $S=\{a\}$ cannot contain both $e_0$ and $e_1$, since it would have $r$ edges. Let $K_a$, $K_a/X_a$ and $K_a/Y_a$ be the sums of $(w^0_M)^2$ over the $M$ with $S(M)=\{a\}$ that contain no free edge, that contain $e_1$, and that contain $e_0$. All three are positive. At $\xi=\xi^0$ the parameters are $x_{e_0}=(1-\omega)W^0_{e_0}$, $x_{e_1}=\omega W^0_{e_1}$ and $\rho=\rho^0$. This gives
+\begin{equation}\label{eq:c}
+c_a(\omega)=K_a\,\frac{\bigl(1+\omega/X_a+(1-\omega)/Y_a\bigr)^2}{1+\omega^2/X_a+(1-\omega)^2/Y_a}=\frac{K_a}{X_aY_a}\cdot\frac{(X_aY_a+\omega Y_a+(1-\omega)X_a)^2}{X_aY_a+\omega^2Y_a+(1-\omega)^2X_a}.
+\end{equation}
+These functions need not be concave in $\omega$. But there is a better variable, and it is the same for all $a$.
+
+\begin{lemma} % Lemma 8, PDF page 8
+\label{lem:concave}
+Let $s(\omega)=\int_0^\omega z(1-z)\,dz$ and $X,Y>0$. The function
+\[
+c=\frac{(XY+\omega Y+(1-\omega)X)^2}{XY+\omega^2Y+(1-\omega)^2X}
+\]
+is strictly concave in $s$ for $0<\omega<1$. Moreover $dc/d\omega=2Y$ at $\omega=0$ and $dc/d\omega=-2X$ at $\omega=1$.
+\end{lemma}
+
+\begin{proof}
+Put $\bar\omega=1-\omega$, $u=\omega\bar\omega$, and let $\mathcal D$ be the denominator of $c$. We have $dc/ds=c'/u$. Expanding gives
+\[
+\frac d{d\omega}\Bigl(\frac{c'}u\Bigr)=-\frac{XY\,\mathcal T}{\mathcal D^3u^2},
+\]
+\begin{align*}
+\mathcal T={}&2\omega^2X^3Y^2+2\bar\omega^2X^2Y^3+10u^2(X^3Y+XY^3)+8u^2(\bar\omega X^3+\omega Y^3)\\
+&+2(10u^2-12u+3)X^2Y^2+4u^2XY+2\bar\omega^2\alpha(\bar\omega)X^2Y+2\omega^2\alpha(\omega)XY^2\\
+&+2\bar\omega^3\beta(\bar\omega)X^2+2\omega^3\beta(\omega)Y^2,
+\end{align*}
+with $\alpha(z)=4z^3+8z^2-16z+7$ and $\beta(z)=8z^2-11z+4$. All coefficients are positive for $0<\omega<1$. The polynomial $10u^2-12u+3$ decreases for $0<u\le\frac14$, and it is $\frac58$ at $u=\frac14$. For $z>0$ the least value of $\alpha$ is $\alpha(\frac23)=\frac{29}{27}$. The discriminant of $\beta$ is $-7$. The values at the ends follow by differentiation.
+\end{proof}
+
+\begin{proof}[End of the proof of Theorem~\textup{\ref{thm:labels}(i)}]
+Divide $f-|v^0|^2$ by $\sum\tau_a$. By \eqref{eq:f} the result is close, with two derivatives in $\omega$, to a function $c=\sum_a\lambda_ac_a$ with $\lambda_a\ge0$ and $\sum\lambda_a=1$. By Lemma~\ref{lem:concave} $dc/ds$ is strictly decreasing, positive near $\omega=0$ and negative near $\omega=1$. So $dc/d\omega$ has exactly one zero in $[0,1]$. It lies in the open interval, and the second derivative is negative there. The numbers $\lambda_a,K_a,X_a,Y_a$ stay in a compact set on which the last three are positive. So for small $\tau$ the function $f(\cdot,\tau)$ also has only one critical point in $[0,1]$, a nondegenerate maximum. Thus there is only one best plane. In the variables $\xi$, $\sqrt{\tau_a}\zeta_a$ and $\omega$ the Hessian of $\Phi_w$ is negative definite, because its block in the first two is, and the Schur complement is $\partial^2f/\partial\omega^2<0$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\textup{\ref{thm:labels}(ii)}]
+Now one label $a$ is changed in the opposite sense. After division by a common factor the weights $W_e$ of the two edges at $a$ are multiplied by $\varepsilon$, and all others stay. In the limit only the bases remain whose matching misses $a$. They are the bases of $N=\W^r/a$ if $a$ is a spoke, and of $N=\W^r\setminus a$ if $a$ is a rim. In the second case $N$ is the cycle matroid of a fan, which is a series-parallel graph, and in the first case it is dual to such a matroid. So $N$ is built from uniform matroids by 2-sums, and by \cite[Theorem~2]{stability} it has only one best plane at each weighting, which is a nondegenerate maximum in its open cell.
+
+Let $\xi$ consist of the $2r-2$ parameters $x_e$ away from $a$, and $\eta=(\eta_1,\eta_2)$ of the two at $a$. Each $x_e$ in $\xi$ is the quotient of the minors of a single edge and of the empty matching. So, as before, $\xi$ describes the open cell of $N$, and all best planes for $w$ have $\xi$ close to the best plane $\xi^0$ of $N$ and $\eta$ close to $0$. The score is
+\[
+\Phi_w=\frac{(N_0+\varepsilon\,b\tr\eta)^2}{D_0+\eta\tr G\eta},\qquad G=\begin{pmatrix}r_1&\pi_1\pi_2\\\pi_1\pi_2&r_2\end{pmatrix},
+\]
+where $N_0,D_0,b,G$ depend on $\xi$. The number $r_i$ is the sum of the squares of $\prod x_f$ over the matchings through the $i$th edge at $a$, without this edge itself, and $\pi_i$ is this product for the perfect one. The off-diagonal entry comes from $q_*=\eta_1\pi_1+\eta_2\pi_2$. Since $r\ge2$, a single edge is not perfect. So $r_i>\pi_i^2$, and $G$ is positive definite. For fixed $\xi$ the function $\Phi_w$ has only one critical point $\eta\in\R^2$ with $N_0+\varepsilon b\tr\eta>0$, a nondegenerate maximum. By the Cauchy--Schwarz inequality its value is
+\[
+\phi_\varepsilon(\xi)=\frac{N_0^2}{D_0}+\varepsilon^2\,b\tr G^{-1}b .
+\]
+At a best plane both derivatives of $\Phi_w$ are zero, so $\xi$ is a critical point of $\phi_\varepsilon$. For small $\varepsilon$ this function is close to $N_0^2/D_0$ near $\xi^0$, with two derivatives. So it has only one critical point there, and this is a nondegenerate maximum. All estimates are uniform on $\K$.
+\end{proof}
+
+\section{Counting critical points}\label{sec:count}
+\begin{proof}[Proof of Theorem~\textup{\ref{thm:count}(i)}]
+We use the scaling $w_\emptyset=1$ and $\ip{w,q}=|q|^2=F$. We may assume that $\K$ is symmetric under reflections of the cycle. Below, $c$ and $C$ are positive constants that depend only on $\K$. As $|q|\le|w|$, all $q_M$ are at most $C$. By Lemma~\ref{lem:bounds}(iii) $q_\emptyset>1$. So $1<F\le C$ and $x_e=q_e/q_\emptyset\le C$. We need a lower bound for the numbers $v_e=x_e/W_e$. By a reflection of the cycle we may assume $p\ge\frac12$.
+
+Let $e\in P$. Then $\frac12\le pT=\theta_P\le\theta_\emptyset v_e$, since all $v_f<1$. So $v_e\ge c$.
+
+Let $e\in Q$, and suppose that there are weights in $\K$ and critical points for which $v_e$ tends to zero. Then $\pb T=\theta_Q\le\theta_\emptyset v_e$, so $\pb\le Cv_e$ and $p\to1$. By Lemma~\ref{lem:bounds}(i) $T\to1$. For every $M\ni e$ we have $\theta_M\le\theta_\emptyset v_e$. So $g_e\le Cv_e$. The denominator in \eqref{eq:v} is at most $g_e\le Cv_e$. For the numerator we use $p<1$ and the definition of $g_e$ to get
+\[
+g_e(1-g_e)-p\pb\,t_*T\ \ge\ \sum_{M\ni e}t_M-\pb\,t_*(T-1)-g_e^2\ \ge\ t_{\{e\}}-o(v_e).
+\]
+Here $t_{\{e\}}=W_e^2\theta_\emptyset v_e/F\ge cv_e$, because $\{e\}$ is not a perfect matching. By \eqref{eq:v} $v_e\ge c/C-o(1)$. This is a contradiction. So all $x_e$ stay between two positive constants.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\textup{\ref{thm:count}(ii)}]
+Let $\Omega\cong\R^{2r-1}$ be the space of weightings up to a common factor, and let $\mathcal C$ be the set of all pairs of a weighting and a critical point in the open cell. The projection $\mathcal C\to\Omega$ is proper by part (i). If no critical point is degenerate, it is a local homeomorphism by the implicit function theorem. A proper local homeomorphism to a connected space is a covering with finitely many sheets. So the number of critical points is the same at all weights. By Theorem~\ref{thm:heavy}(i) it is one.
+\end{proof}
+
+\section{Critical points as zigzags}\label{sec:zigzag}
+For $\theta\in\R^E$ let $Z(\theta)=\sum\exp(\sum_{e}\theta_e)$, where the first sum runs over all matchings of the cycle, perfect ones included, and the second over the edges of the matching. The two perfect matchings alone contribute at least $2\exp(\frac12\sum_{e\in E}\theta_e)$. So there is a number $L(\theta)>0$ with
+\begin{equation}\label{eq:L}
+Z(\theta)=2\exp\Bigl(\tfrac12\sum_{e\in E}\theta_e\Bigr)\cosh L(\theta).
+\end{equation}
+Let $e-$ and $e+$ be the two edges next to $e$ on the cycle.
+
+\begin{lemma} % Lemma 9, PDF page 10
+\label{lem:levels}
+The map $\theta\mapsto u=-2\nabla L(\theta)$ is a bijection from $\R^E$ to the set of all $u\in\R^E$ with $|u_e|<1$ and $u_e+u_{e+}>0$ for all $e$. Its inverse and the function $L$ are given by
+\begin{equation}\label{eq:levels}
+e^{\theta_e}=\frac{1-u_e^2}{(u_{e-}+u_e)(u_e+u_{e+})},\qquad L(\theta)=\sum_{e\in E}\artanh u_e .
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+Put $y_e=e^{\theta_e}$ and $t=\tanh L(\theta)$. If a matching is chosen with probability proportional to its weight, it contains $e$ with a probability $g_e$. The derivative of $\log Z$ gives $g_e=\frac12+t\,\partial L/\partial\theta_e=\frac12(1-tu_e)$. The probability that it misses the common vertex of $e$ and $e+$ is $1-g_e-g_{e+}=\frac t2(u_e+u_{e+})$. This is positive. We have $\prod y_f/Z^2=1/(4\cosh^2L)=\frac14(1-t^2)$. So Lemma~\ref{lem:swap}, divided by $Z^2$, reads
+\[
+y_e\,\tfrac{t^2}4(u_{e-}+u_e)(u_e+u_{e+})=\tfrac14(1-t^2u_e^2)-\tfrac14(1-t^2)=\tfrac{t^2}4(1-u_e^2).
+\]
+This is the first formula in \eqref{eq:levels}. It shows $|u_e|<1$, and that $u$ determines $\theta$.
+
+Now take any $u$ in the given set, and define $y$ by \eqref{eq:levels}. The numbers
+\[
+R_e=\frac{1+u_{e+}}{u_e+u_{e+}}>0\qquad\text{and}\qquad R'_e=\frac{u_{e+}-1}{u_e+u_{e+}}<0
+\]
+both solve the recursion $R_e=1+y_e/R_{e-}$. So they belong to solutions of the linear recursion $a_e=a_{e-}+y_ea_{(e-)-}$ that are multiplied by $\prod R_e$ and by $\prod R'_e$ after one turn around the cycle. The matrix of one turn is the product of the matrices $\bigl(\begin{smallmatrix}1&y_e\\1&0\end{smallmatrix}\bigr)$. Its trace is $Z$, because the factors describe whether the last edge was used, and its determinant is $\prod y_e$. So its eigenvalues are $\exp(\frac12\sum\theta_e)\,e^{\pm L}$, and
+\[
+e^{2L}=\prod_{e\in E}\frac{R_e}{R'_e}=\prod_{e\in E}\frac{1+u_e}{1-u_e}.
+\]
+The right side is greater than $1$, since $\artanh u_e+\artanh u_{e+}>0$ for all $e$. This gives the formula for $L$. The two eigenlines are different, so $R$ and $R'$ are determined by $y$. Let $u'$ be the image of $\theta$ under the map of the lemma. By the first part $y$ is given by \eqref{eq:levels} with $u'$, too. So $u$ and $u'$ have the same $R$ and $R'$, and $R_e/(R_e-R'_e)=\frac12(1+u_{e+})$ gives $u=u'$.
+\end{proof}
+
+Put $\epsilon_e=1$ for $e\in P$ and $\epsilon_e=-1$ for $e\in Q$. For a vector $n\in\R^E$ with
+\begin{equation}\label{eq:zigzag}
+|n_e|<1,\qquad n_e+n_{e+}>0\qquad(e\in E)
+\end{equation}
+let $N_e=\epsilon_en_e$. The numbers $N_e$ go up and down around the cycle: those of $P$ are larger than their two neighbours, those of $Q$ are smaller. So $n$ is a closed \emph{zigzag} in the interval $(-1,1)$ with $2r$ turns, and its strands have the lengths $n_e+n_{e+}$ (Figure~\ref{fig:zigzag}).
+
+\begin{figure}[t]
+\centering
+[drawing: see the PDF]
+\caption{A closed zigzag with six turns. Each turn belongs to an edge of the cycle $s_1t_1s_2t_2s_3t_3$. The last point is the first one again. On the right, $\mu(x)$ is half the number of strands that cross the level $x$. It is used in Section~\ref{sec:conjecture}.}\label{fig:zigzag}
+\end{figure}
+
+For each such $n$ there is exactly one pair of numbers $a_1,a_2$ in $(\max|n_e|,1)$ with
+\begin{equation}\label{eq:a}
+\artanh a_1=\sum_{e\in E}\artanh\frac{n_e}{a_1},\qquad 2\artanh a_2=\sum_{e\in E}\artanh\frac{n_e}{a_2},
+\end{equation}
+and $a_2<a_1$. To see this, let $\psi(a)$ be the sum on the right. Its derivative is $-X(a)$ with
+\[
+X(a)=\sum_{e\in E}\frac{n_e}{a^2-n_e^2}.
+\]
+The function $x/(a^2-x^2)$ is odd and increasing on $(-a,a)$. So $n_e+n_{e+}>0$ gives $X(a)>0$. The largest $|n_e|$ is attained only where $n_e>0$, so $\psi(a)\to\infty$ as $a$ tends to $\max|n_e|$. Hence the increasing functions $k\artanh a-\psi(a)$ with $k=1,2$ have exactly one zero each. At $a_2$ we have $\artanh a_2<\psi(a_2)$, so $a_2<a_1$.
+
+For $a\in\{a_1,a_2\}$ let $\mathsf D_a$ be the diagonal matrix with the entries $2n_e/(a^2-n_e^2)$. Let $\Delta$ be the Laplace matrix of the cycle that has the elements of $E$ as vertices, joins $e$ and $e+$, and gives this pair the conductance $1/(n_e+n_{e+})$. Finally, put $X_i=X(a_i)$, $(u_i)_e=\epsilon_e/(a_i^2-n_e^2)$ and
+\begin{equation}\label{eq:Y}
+Y=\Delta+2\mathsf D_{a_1}-\mathsf D_{a_2}+\frac{2a_2^2}{X_2+\frac2{1-a_2^2}}\,u_2u_2\tr-\frac{4a_1^2}{X_1+\frac1{1-a_1^2}}\,u_1u_1\tr .
+\end{equation}
+
+\begin{theorem}[Zigzags] % Theorem 10, PDF page 11
+\label{thm:zigzag}
+Take all critical points in the open cell of $\W^r$ at all weightings, up to common factors of the weights. They correspond one to one to the zigzags \eqref{eq:zigzag} that satisfy
+\begin{equation}\label{eq:third}
+\prod_{e\in P}\frac{(a_1^2-n_e^2)^2}{a_2^2-n_e^2}=\prod_{e\in Q}\frac{(a_1^2-n_e^2)^2}{a_2^2-n_e^2}.
+\end{equation}
+The parameters and the weights are given by
+\begin{equation}\label{eq:back}
+x_e^2=\frac{a_2^2-n_e^2}{(n_{e-}+n_e)(n_e+n_{e+})},\qquad W_ex_e=\frac{a_1^2-n_e^2}{(n_{e-}+n_e)(n_e+n_{e+})},
+\end{equation}
+and the score is $w_*^2(1-a_2^2)/(1-a_1^2)$. The critical point is a nondegenerate maximum if and only if $Y$ is positive definite, and it is degenerate if and only if $\det Y=0$.
+\end{theorem}
+
+We call the zigzags that satisfy \eqref{eq:third} \emph{critical}.
+
+\begin{proof}
+Put $l_e=\log x_e$ and $\sigma_e=\log W_e$. Up to the factor $q_\emptyset$ we have $\ip{w,q}=Z(l+\sigma)$, because $w_P=w_Q=w_*$. Up to the factor $q_\emptyset^2$ we have $|q|^2=Z(2l)+2\exp(\sum l_e)=4\exp(\sum l_e)\cosh^2(\frac12L(2l))$, because $q_*^2=q_P^2+q_Q^2+2q_Pq_Q$. Since $\exp(\sum_E\sigma_e)=w_*^2$,
+\begin{equation}\label{eq:cosh}
+\Phi_w=w_*^2\left[\frac{\cosh L(l+\sigma)}{\cosh\bigl(\frac12L(2l)\bigr)}\right]^2 .
+\end{equation}
+Let $u^{(1)}$ and $u^{(2)}$ belong to $l+\sigma$ and to $2l$ by Lemma~\ref{lem:levels}, and put $a_1=\tanh L(l+\sigma)$ and $a_2=\tanh(\frac12L(2l))$. The derivative of $\log\Phi_w$ in $l$ is zero if and only if $a_1u^{(1)}=a_2u^{(2)}$. Let $n$ be this vector. The formula for $L$ in \eqref{eq:levels} gives \eqref{eq:a}, and the first formula gives \eqref{eq:back}, because it does not change if $1$, $u$ are replaced by $a$, $au$. The condition $\sum\epsilon_e\sigma_e=0$ on the weights is \eqref{eq:third}, since the factors $n_e+n_{e+}$ cancel. Conversely, a zigzag with \eqref{eq:third} defines $u^{(i)}=n/a_i$, and Lemma~\ref{lem:levels} gives $l$ and $\sigma$. The score is \eqref{eq:cosh}.
+
+For the second derivative write $\mathsf E=\diag(\epsilon_e)$. Differentiate the first formula in \eqref{eq:levels} and multiply by $-\epsilon_e$. With $U_e=\epsilon_eu_e$ this gives
+\[
+-\epsilon_ed\theta_e=\frac{2u_e}{1-u_e^2}\,dU_e+\frac{dU_e-dU_{e-}}{u_{e-}+u_e}+\frac{dU_e-dU_{e+}}{u_e+u_{e+}} .
+\]
+For $u=n/a$ the right side is $a(\Delta+\mathsf D_a)\,dU$. So the matrix $\Delta+\mathsf D_a$ is invertible, and with $G_a=(\Delta+\mathsf D_a)^{-1}$ we get $\nabla^2L=-\frac12\partial u/\partial\theta=\frac1{2a}\mathsf EG_a\mathsf E$. The Hessians of $\log\cosh L(l+\sigma)$ and of $\log\cosh(\frac12L(2l))$ in $l$ are therefore $\mathsf EC_1\mathsf E$ and $\mathsf EC_2\mathsf E$ with
+\[
+C_1=\tfrac12G_{a_1}+\tfrac14\Bigl(\frac1{a_1^2}-1\Bigr)NN\tr,\qquad C_2=G_{a_2}+\tfrac14\Bigl(\frac1{a_2^2}-1\Bigr)NN\tr .
+\]
+Up to linear terms these two functions are $\log Z(l+\sigma)$ and $\frac12\log(Z(2l)+2\exp\sum l_e)$. Both are logarithms of sums of exponentials whose exponents span all directions, so they are strictly convex, and $C_1$, $C_2$ are positive definite. The Hessian of $\frac12\log\Phi_w$ is $-\mathsf E(C_2-C_1)\mathsf E$. It is negative definite if and only if $C_1^{-1}-C_2^{-1}$ is positive definite. And $C_1^{-1}-C_2^{-1}=C_1^{-1}(C_2-C_1)C_2^{-1}$, so one of them is singular if and only if the other is.
+
+It remains to see that $Y=C_1^{-1}-C_2^{-1}$. We have $(\Delta N)_e=2\epsilon_e$, so $(\Delta+\mathsf D_a)N=2a^2u$ with $u_e=\epsilon_e/(a^2-n_e^2)$, and $N\tr(\Delta+\mathsf D_a)N=2a^2X(a)$. The formula for the inverse after a change of rank one gives
+\[
+C_1^{-1}=2(\Delta+\mathsf D_{a_1})-\frac{4a_1^2}{X_1+\frac1{1-a_1^2}}\,u_1u_1\tr,\qquad C_2^{-1}=\Delta+\mathsf D_{a_2}-\frac{2a_2^2}{X_2+\frac2{1-a_2^2}}\,u_2u_2\tr .\qedhere
+\]
+\end{proof}
+
+So a whirl has exactly one critical point at every weighting if $\det Y\ne0$ at every critical zigzag. This is Theorem~\ref{thm:count}(ii). Equation \eqref{eq:third} cannot be left out here. At other zigzags $Y$ need not be positive definite.
+
+\section{A conjecture}\label{sec:conjecture}
+In \eqref{eq:Y} there are two terms of rank one with opposite signs. We can do with one, and it is positive.
+
+\begin{proposition} % Proposition 11, PDF page 13
+\label{prop:one}
+Let
+\[
+\mathsf M=\Delta+2\mathsf D_{a_1}-\mathsf D_{a_2}+\beta\,u_2u_2\tr,\qquad\beta=\frac{2a_2^2}{X_2+\frac{2a_1^2}{a_1^2-a_2^2}}>0 .
+\]
+Then $\det Y$ is a positive multiple of $\det\mathsf M$. With $K_1=X_1+\frac1{1-a_1^2}$ and $K_2=X_2+\frac2{1-a_2^2}$ we have
+\[
+\det Y=\frac{\kappa}{4a_1^2K_1}\det\mathsf M,\qquad\kappa=\frac{4(a_1^2-a_2^2)}{(1-a_1^2)(1-a_2^2)}+\frac{8a_2^2}{(1-a_2^2)^2K_2}.
+\]
+\end{proposition}
+
+\begin{proof}
+Let $H=\Delta+2\mathsf D_{a_1}-\mathsf D_{a_2}$, $\alpha=2a_2^2/K_2$ and $\gamma=4a_1^2/K_1$, so $Y=H+\alpha u_2u_2\tr-\gamma u_1u_1\tr$. By the end of the last proof $HN=4a_1^2u_1-2a_2^2u_2$, and $u_i\tr N=X_i$. Consider the quadratic form
+\[
+z\tr(H+\alpha u_2u_2\tr)z+2s\,u_1\tr z+s^2/\gamma
+\]
+in $(z,s)$. Eliminating $s$ shows that its determinant is $\det Y/\gamma$. Now substitute $s=4a_1^2t$ and $z=z'-tN$, which multiplies the determinant by $16a_1^4$. The terms with $u_1\tr z'$ cancel, and we get
+\[
+z'^{\mathsf T}Hz'+4a_2^2t\,u_2\tr z'+\alpha(u_2\tr z'-tX_2)^2+t^2\Bigl(\frac{4a_1^2}{1-a_1^2}-2a_2^2X_2\Bigr).
+\]
+With $\varrho=2/(1-a_2^2)=K_2-X_2$ the coefficient of $t^2$ is $\frac{4a_1^2}{1-a_1^2}-2a_2^2X_2\varrho/K_2=\kappa$, and that of $2t\,u_2\tr z'$ is $2a_2^2\varrho/K_2$. Eliminating $t$ leaves $H+\beta'u_2u_2\tr$ and the factor $\kappa$, with
+\[
+\beta'=\frac{2a_2^2}{K_2}\Bigl(1-\frac{2a_2^2\varrho^2}{K_2\kappa}\Bigr)=\frac{2a_2^2}{K_2+2a_2^2\varrho^2\frac{(1-a_1^2)(1-a_2^2)}{4(a_1^2-a_2^2)}}=\beta .
+\]
+So $16a_1^4\det Y/\gamma=\kappa\det\mathsf M$.
+\end{proof}
+
+Let $R$ be the difference between the largest and the smallest $N_e$. For a level $x$ between them let $\mu(x)$ be half the number of strands of the zigzag that cross $x$. This is a positive integer for almost all $x$. Its integral is $\Lambda=\int\mu(x)\,dx=\sum_en_e$. Let $\mathsf v$ be the variance of the probability density $\mu/\Lambda$. For $r\ge2$ we have $\mathsf v<\Lambda^2/12$. Indeed, take a level at random with density $\mu/\Lambda$, as a function of a number that is uniform in $[0,\Lambda]$. This function has the derivative $1/\mu\le1$. So its variance is at most that of the uniform distribution, and it is smaller because $\mu\ge2$ somewhere. Otherwise the zigzag would have only two turns.
+
+\begin{conjecture} % Conjecture 12, PDF page 13
+\label{conj:bound}
+At every critical zigzag with $2r\ge4$ turns
+\begin{equation}\label{eq:conj}
+\det\mathsf M\prod_{e\in E}(n_e+n_{e+})\ \ge\ \frac{32\,(4-R)^2}{(6-R)(2-R)^2}\Bigl(\frac{\Lambda^2}{12}-\mathsf v\Bigr).
+\end{equation}
+\end{conjecture}
+
+\begin{corollary} % Corollary 13, PDF page 13
+\label{cor:one}
+If Conjecture~\textup{\ref{conj:bound}} holds for some $r$, then at every weighting the score on $\W^r$ has exactly one critical point in the open cell, and only one best plane.
+\end{corollary}
+
+\begin{proof}
+The right side of \eqref{eq:conj} is positive, since $R<2$. So $\det Y>0$ at every critical zigzag. By Theorem~\ref{thm:zigzag} no critical point is degenerate, and Theorem~\ref{thm:count}(ii) applies. All best planes are critical points in the open cell.
+\end{proof}
+
+\lead{Why this bound} Take a zigzag that goes up once and down once between two levels, and add one very short wiggle on the way. Both sides of \eqref{eq:conj} are zero if the wiggle has length zero. To first order in its length $\ell$ they are explicit rational functions of $R$ and of the position of the wiggle. The program \texttt{wiggle.py} computes them in exact arithmetic, at the height at which \eqref{eq:third} holds to first order. They agree if the wiggle is in the middle, and otherwise the left side is larger. The bound cannot be improved by a constant factor. To see this, take the heights $\frac R2,-\frac\ell2,\frac\ell2,-\frac R2$ with $0<\ell<R<2$. This zigzag is critical, because both sides of \eqref{eq:third} have the same factors. The first-order terms depend continuously on the position of the wiggle, so here the quotient of the two sides of \eqref{eq:conj} tends to one as $\ell\to0$.
+
+\lead{Numerical tests} The program \texttt{critical.py} tests \eqref{eq:conj} at 125 random critical zigzags with $r\le5$. Larger random searches with $r$ up to $9$ and descents with $r$ up to $6$ are not included here. They also found no counterexample. This is weak evidence. A failure may sit in a narrow limit that such searches do not reach.
+
+\lead{What is open} We do not know whether $\W^3$ has only one best plane at every weighting. Theorems~\ref{thm:heavy} and~\ref{thm:labels} leave out many weightings with extreme labels, for example those where a basis other than the two in Theorem~\ref{thm:heavy} has almost all of the weight. Any positive lower bound in \eqref{eq:conj}, and even $\det\mathsf M\ne0$, would settle the question for the given $r$. In the other direction, a critical zigzag with $\det\mathsf M\le0$ would be a good place to look for a whirl with two best planes.
+
+\section*{Programs}
+The proofs do not depend on computer calculations, except for the expansion in Lemma~\ref{lem:concave}, which can also be done by hand. The program \texttt{identities.py} confirms this expansion, Lemma~\ref{lem:swap}, Lemma~\ref{lem:levels}, formula \eqref{eq:Y} and Proposition~\ref{prop:one} in exact arithmetic. The program \texttt{critical.py} solves \eqref{eq:a} and \eqref{eq:third} for random shapes with 50 digits. It computes the weights and the plane from \eqref{eq:back}, and tests with sums over all matchings that the plane is a critical point with the given score. The programs use Python, SymPy \cite{sympy} and mpmath \cite{mpmath}.
+
+\appendix
+\section{Heavy rims}\label{app:rims}
+\begin{proof}[Proof of Theorem~\textup{\ref{thm:heavy}(ii)}]
+Multiply all $w_I$ by a common factor so that $w_*=1$. A basis of level $k$ has $k$ spokes, and its weight lies in $[\varepsilon^k,(C\varepsilon)^k]$. Suppose that the claim is false for some $r$ and $C$. By Lemma~\ref{lem:criterion} there are weightings with $\varepsilon\to0$ and critical points at which some $\theta_M\le\frac12$. We pass to subsequences whenever we like. All constants depend only on $r$ and $C$. By a reflection of the cycle we may assume $p\ge\frac12$, so $\theta_P=pT\ge\frac12$.
+
+\lead{Level one} For each $i$ and $j$ there is one matching $M_{ij}$ of level one that misses only $s_i$ and $t_j$. Go forward around the cycle from $s_i$ to $t_j$, and call this arc $a$. It starts and ends with an edge of $P$. The matching $M_{ij}$ is $P$, with the edges of $P$ in $a$ replaced by those of $Q$ in $a$. So
+\[
+\theta_{M_{ij}}=\theta_P\,f(a),\qquad f(a)=\prod_{e\in a\cap Q}v_e\Big/\prod_{e\in a\cap P}v_e .
+\]
+The function $f$ is multiplicative in the edges. For one full turn it is $\theta_Q/\theta_P=\pb/p$.
+
+\lead{Higher levels} Let $M$ have level $k\ge1$. The vertices that it misses are spokes and rims in turn. On the arcs from a missed spoke forward to the next missed rim it consists of edges of $Q$, and on the other arcs of edges of $P$. Let $M_1,\dots,M_k$ be the matchings of level one that belong to the arcs of the first kind. Then
+\begin{equation}\label{eq:product}
+\theta_M\,\theta_P^{k-1}=\theta_{M_1}\cdots\theta_{M_k},\qquad\text{so}\quad\theta_M\le2^{k-1}\prod_i\theta_{M_i}.
+\end{equation}
+Each spoke and each rim that $M$ misses is missed by one of the $M_i$, and each edge of $M\cap Q$ lies in one $M_i$.
+
+\lead{Step 1. All $\theta_M$ are bounded} From $t_*=T/F\le1$ we get $F\ge T\ge1$. So $|q-w|^2=|w|^2-F\le|w|^2-1=O(\varepsilon^2)$. The weights at level one are at least $\varepsilon$, so their $\theta_M$ are bounded. By \eqref{eq:product} this holds at all levels.
+
+\lead{Step 2. At level one each $\theta_M$ tends to $0$ or to $1$, and $T\to1$} The function that is $1$ if $M$ misses $s_i$ and $0$ otherwise is linear and is zero at $P$ and $Q$. The same holds for $t_j$. So \eqref{eq:critical} gives
+\begin{equation}\label{eq:missing}
+\sum_{M\text{ misses }s_i}w_M^2\theta_M(1-\theta_M)=0,\qquad\sum_{M\text{ misses }t_j}w_M^2\theta_M(1-\theta_M)=0 .
+\end{equation}
+Let $\sigma_k=O(\varepsilon^{2k})$ be the sum of $w_M^2\theta_M(1-\theta_M)$ over level $k$. Adding \eqref{eq:missing} over all $i$ gives $\sum_kk\sigma_k=0$. With $h=1$ \eqref{eq:critical} gives $T(T-1)=\sum_k\sigma_k=\sum_k(1-k)\sigma_k=O(\varepsilon^4)$. Hence $T\to1$, and \eqref{eq:log} reads
+\[
+\sum_Mw_M^2\theta_M(\theta_M-1)\log\theta_M=T(T-1)\bigl(H(p)-\log T\bigr)=O(\varepsilon^4).
+\]
+All terms on the left are at least zero. So $\theta_M(\theta_M-1)\log\theta_M=O(\varepsilon^2)$ at level one.
+
+\lead{Step 3. For each $i$ there is a $j$ with $\theta_{M_{ij}}\to1$, and for each $j$ there is such an $i$} Otherwise $m=\max_j\theta_{M_{ij}}\to0$ for some $i$. In the first sum of \eqref{eq:missing} level one contributes at least $\frac12\varepsilon^2m$. By \eqref{eq:product} the higher levels contribute $O(\varepsilon^4m)$. This is a contradiction. The second claim follows in the same way.
+
+\lead{Step 4. $\pb$ does not tend to zero} Suppose $\pb\to0$. Then $\theta_P\to1$ and $\theta_Q\to0$. By Step 2 $f(a)\le1+o(1)$ for all arcs $a$ from a spoke forward to a rim. We call such an arc \emph{good} if $f(a)\to1$.
+
+First, each $e\in Q$ lies in a good arc. Indeed, \eqref{eq:critical} with the indicator of $e$ gives $\sum_{M\ni e}w_M^2\theta_M(1-\theta_M)=\pb T(T-1)=O(\pb\varepsilon^4)$. Suppose that $\theta_M\to0$ for all $M\ni e$ of level one, and let $m$ be the largest of these numbers. By \eqref{eq:product} the left side is at least $\frac12\varepsilon^2m-O(\varepsilon^4m)$. For $f\in Q$ with $f\ne e$ the matching $Q\setminus f$ has level one, and $m\ge\theta_{Q\setminus f}=\theta_Q/v_f>\theta_Q\ge\pb$. This is a contradiction. So $\theta_M\to1$ for some $M=M_{ij}\ni e$, and its arc is good and contains $e$.
+
+Next, let $a$ and $b$ be good arcs that overlap but do not cover the cycle together. Their intersection $c$ is again an arc from a spoke forward to a rim. So $f(a\cup b)=f(a)f(b)/f(c)\ge1-o(1)$, and $a\cup b$ is good.
+
+Good arcs that contain two consecutive edges of $Q$ both contain the edge of $P$ between them. And no arc from a spoke forward to a rim contains all edges of $Q$. So we can start with one good arc and add good arcs through the next edge of $Q$ until we have two good arcs $a$ and $b$ that cover the cycle. Their intersection consists of two arcs $c,c'$ of the same kind, and
+\[
+\frac{\pb}p=\frac{f(a)f(b)}{f(c)f(c')}\ge1-o(1).
+\]
+This contradicts $\pb\to0$.
+
+\lead{Step 5. At level one all $\theta_M$ tend to $1$, and $p\to\frac12$} By Step 4 $p$ stays in a compact subset of $(0,1)$. Let $i\ne i'$ and $j\ne j'$. The arcs $i\to j$ and $i'\to j'$ together have the same ends as $i\to j'$ and $i'\to j$ together. So the two pairs contain each edge equally often, or they differ by one full turn, and
+\begin{equation}\label{eq:square}
+\frac{\theta_{M_{ij}}\theta_{M_{i'j'}}}{\theta_{M_{ij'}}\theta_{M_{i'j}}}\in\Bigl\{1,\frac p{\pb},\frac{\pb}p\Bigr\}.
+\end{equation}
+Suppose $\theta_{M_{ij}}\to0$. By Step 3 there are $j'$ and $i'$ with $\theta_{M_{ij'}}\to1$ and $\theta_{M_{i'j}}\to1$. Then \eqref{eq:square} gives $\theta_{M_{i'j'}}\to\infty$, against Step 1. So all $\theta_M$ of level one tend to $1$. For $i=j=1$ and $i'=j'=2$ the arcs $1\to2$ and $2\to1$ contain one full turn more than $1\to1$ and $2\to2$. So the quotient in \eqref{eq:square} is $p/\pb$, and $p\to\frac12$.
+
+\lead{Step 6. Conclusion} Now $\theta_P\to\frac12$ and $\theta_Q\to\frac12$. For $e\in P$ the matching $P\setminus e$ has level one, so $v_e=\theta_P/\theta_{P\setminus e}\to\frac12$. The same holds for $e\in Q$. Hence $\theta_\emptyset=\theta_P/\prod_{e\in P}v_e\to2^{r-1}$ and $\theta_M\to2^{r-1-|M|}\ge1$ for all $M$. This contradicts $\theta_M\le\frac12$.
+\end{proof}
+
+\begin{thebibliography}{9}
+\bibitem{interior} A. Guetz. \emph{Two excluded minors for interior attainment on positroid cells}. Preprint, version~2, 2026. \doi{10.5281/zenodo.25565216}.
+
+\bibitem{stability} A. Guetz. \emph{Weighted Pl\"ucker stability on uniform matroids and their 2-sums}. Preprint, 2026. \doi{10.5281/zenodo.25546347}.
+
+\bibitem{sympy} A. Meurer et al. \emph{SymPy: symbolic computing in Python}. PeerJ Computer Science \textbf{3} (2017), e103. \doi{10.7717/peerj-cs.103}.
+
+\bibitem{mpmath} The mpmath development team. \emph{mpmath: a Python library for arbitrary-precision floating-point arithmetic}. \url{https://mpmath.org}.
+
+\bibitem{Postnikov} A. Postnikov. \emph{Total positivity, Grassmannians, and networks}. \arxiv{math/0609764}.
+\end{thebibliography}
+
+\section*{A note on process}
+{\small\noindent
+Learned Response Labs is a research collaboration between the author and AI systems. The proofs, text, software and other artifacts of this program were primarily generated by AI coding harnesses (OpenAI Codex and Anthropic Claude Code) operating adversarially: results were reviewed in multi-model audits, each system checking work produced by the other. The author designed and directed the research program.
+
+The proofs use \cite{interior} and \cite{stability}, preprints by the same author that have not been refereed.
+
+The decision to circulate this paper, and the judgment that the process behind it makes the results worth a referee's time, are the author's. The results are offered as proof candidates pending external review. No priority claim is made.\par}
+
+\vfill
+\noindent\begin{minipage}{\linewidth}
+\footnotesize\color{dim}\textcopyright\ 2026 Adam Guetz. Text and figures are licensed under
+\href{https://creativecommons.org/licenses/by/4.0/}{CC BY 4.0}.
+The accompanying original code is licensed under
+\href{https://www.apache.org/licenses/LICENSE-2.0}{Apache 2.0}.\end{minipage}
+\end{document}
