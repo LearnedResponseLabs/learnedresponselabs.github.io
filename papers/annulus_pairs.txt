@@ -1,0 +1,466 @@
+% Is Passing Every Test Enough? Which Pairs of Positive Spaces Come from a Graph in an Annulus
+% Adam Guetz, https://doi.org/10.5281/zenodo.25678881
+% The LaTeX source of the posted version in one file. The PDF is the version to cite: https://learnedresponselabs.github.io/sources/papers/annulus_pairs/annulus_pairs.pdf
+% Status: proof candidate, external mathematical review pending.
+% Notes such as "% Theorem 1.1, PDF page 2" were added by matching this text with the PDF, so they can be cited.
+
+\documentclass[11pt,letterpaper]{article}
+\usepackage[margin=1.04in,top=1.02in,bottom=1.02in,headheight=23pt,headsep=15pt,footskip=25pt]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage[sc]{mathpazo}
+\usepackage[scaled=.93]{helvet}
+\usepackage{microtype,graphicx,booktabs,enumitem,xcolor,titlesec,fancyhdr,caption}
+\definecolor{ink}{HTML}{143A4C}
+\definecolor{wave}{HTML}{066662}
+\definecolor{rust}{HTML}{A34128}
+\definecolor{dim}{HTML}{4D616B}
+\usepackage[colorlinks=true,linkcolor=wave,citecolor=wave,urlcolor=wave,bookmarksnumbered=true]{hyperref}
+\setlength{\parindent}{1.3em}
+\setlength{\parskip}{2.3pt plus .5pt}
+\setlength{\emergencystretch}{1.1em}
+\linespread{1.035}
+\raggedbottom
+\widowpenalty=10000
+\clubpenalty=10000
+\setlist{itemsep=2pt,topsep=3pt,leftmargin=2.2em}
+\setlist[enumerate]{label=\textup{(\roman*)}}
+\titleformat{\section}{\Large\bfseries\color{ink}}{\textcolor{rust}{\thesection}}{.65em}{}
+\titlespacing*{\section}{0pt}{12pt plus 2pt}{5pt}
+\newtheoremstyle{tidy}{7pt}{7pt}{\itshape}{}{\bfseries\color{ink}}{.}{.45em}{}
+\theoremstyle{tidy}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newcommand{\Gr}{\operatorname{Gr}}
+\newcommand{\alt}{\operatorname{alt}}
+\newcommand{\R}{\mathbb R}
+\newcommand{\T}{\mathsf T}
+\newcommand{\Lt}{\tilde\Lambda}
+\newcommand{\abs}[1]{\lvert #1\rvert}
+\newcommand{\arxiv}[1]{\href{https://arxiv.org/abs/#1}{arXiv:#1}}
+\newcommand{\lead}[1]{\par\noindent{\bfseries\color{ink}#1.}\enspace}
+\DeclareCaptionLabelSeparator{gap}{.\enspace}
+\captionsetup{hypcap=false,font=small,labelfont={bf,color=wave},labelsep=gap,format=plain}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\sffamily\small\color{ink}\shorttitle}
+\fancyhead[R]{\sffamily\small\color{dim}Adam Guetz\quad\textcolor{rust}{\thepage}}
+\renewcommand{\headrulewidth}{.35pt}
+\renewcommand{\headrule}{\hbox to\headwidth{\color{wave}\leaders\hrule height \headrulewidth\hfill}}
+\fancypagestyle{first}{\fancyhf{}\renewcommand{\headrulewidth}{0pt}\fancyfoot[R]{\small\color{dim}\thepage}}
+\newcommand{\front}[2]{
+\thispagestyle{first}
+\noindent{\sffamily\footnotesize\bfseries\color{wave}LEARNED RESPONSE LABS}\par
+\vspace{6pt}\noindent{\color{ink}\fontsize{23.2}{28}\selectfont\bfseries #1\par}
+\vspace{3pt}\noindent{\color{ink}\large #2\par}
+\vspace{6pt}\noindent{\large Adam Guetz}\footnote{ORCID \href{https://orcid.org/0000-0003-0105-4628}{0000-0003-0105-4628}; \href{mailto:learnedresponselabs@gmail.com}{learnedresponselabs@gmail.com}. See ``A note on process'' for authorship and review status.}\hfill{\small\sffamily\color{dim}December 26, 2026}\par
+\vspace{3pt}\noindent{\color{wave}\rule{\linewidth}{.65pt}}\par\vspace{4pt}}
+\newcommand{\shorttitle}{Is passing every test enough?}
+\hypersetup{pdftitle={Is passing every test enough?},pdfauthor={Adam Guetz}}
+
+\pdftrailerid{}
+\begin{document}
+\front{Is passing every test enough?}{Which pairs of positive spaces come from a graph in an annulus}
+
+\noindent A planar graph in an annulus gives two positive spaces, one inside the other. Their coordinates count the matchings of the graph. Galashin found a list of sign tests that every
+pair of spaces from such a graph passes, and he asks whether passing every test is enough \cite[Question~6.18]{Gal}. Here $n$ is the number of ends of the graph on the inner circle, and the spaces
+have the dimensions $k-2$ and $k+2$. \textbf{The answer is yes for $k\le3$ and for $k\ge n-3$, and no for all other $k$.} For $4\le k\le n-4$ a graph forces one more inequality, which the tests do not see.
+For $k=3$ the pair of spaces is a closed polygon. If it passes the tests, then there is a point such that every hyperplane through this point crosses at least six sides of the polygon, and from such a point we can
+build a graph. In this case $n(n-5)/2$ of the tests are enough.
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=.8\linewidth]{stars.pdf}
+\caption{Two closed polygons with seven corners ($n=7$, $k=3$). The left one passes all tests. Every line through a point of the shaded region crosses six of the seven sides. The right one fails a test, and
+there is no such point.}\label{fig:stars}
+\end{figure}
+
+\section{The question and the answer}\label{sec:question}
+
+\lead{Pairs}
+Let $2\le k\le n-2$. Let $E$ be a real $(k-2)\times n$ matrix and $F$ a real $(n-k-2)\times n$ matrix, both of full rank. Their columns are $E_j$ and $F_j$, and $e_I$ and $f_I$ are their maximal minors with the
+columns $I$. (A matrix without rows has the minor $1$.) We call $(E,F)$ a \emph{pair} if
+\begin{equation}\label{eq:flag}
+ \sum_{j=1}^n(-1)^jE_jF_j^{\T}=0 .
+\end{equation}
+The pair is \emph{nonnegative} if no minor $e_I$ or $f_I$ is negative, and \emph{positive} if they are all positive. In \cite{Gal} $\Lambda^\perp$ is the row space of $E$, and $\Lt$ is the space of all $v\in\R^n$ with
+$\sum_j(-1)^jv_jF_j=0$. So a positive pair stands for two positive spaces $\Lambda^\perp\subset\Lt$ of dimension $k-2$ and $k+2$. Such spaces are the external data of the momentum amplituhedra \cite{DFLP}.
+
+We arrange the numbers $1,\dots,n$ in a circle, so $n$ and $1$ are neighbors, and put $E_{j+n}=(-1)^{k-3}E_j$ and $F_{j+n}=(-1)^{n-k-3}F_j$. Then \eqref{eq:flag} and all minors stay the same when we rotate the numbers.
+
+\lead{Graphs}
+We consider planar bipartite graphs in an annulus, with positive edge weights. They have $n$ \emph{ends} on the inner circle, numbered from $1$ to $n$, and four ends on the outer one. An end is a black vertex with
+one edge. A \emph{matching} covers every other vertex exactly once and every end at most once. Its weight is the product of the weights of its edges, and for several matchings we add the weights. The pair $(E,F)$ \emph{comes from the graph} if the graph is connected and,
+up to one common factor for the $e_I$ and one for the $f_I$,
+\begin{equation}\label{eq:graph}
+\begin{aligned}
+ e_I&=\text{weight of all matchings that use no outer end and all inner ends except those in }I,\\
+ f_I&=\text{weight of all matchings that use all outer ends and exactly the inner ends in }I .
+\end{aligned}
+\end{equation}
+This is \cite[Definition~4.17]{Gal}. Whenever such matchings exist, a graph gives a nonnegative pair.
+
+\lead{Tests}
+Split $\{1,\dots,n\}$ into sets $T$, $U$ and $S$ with $2\abs T+\abs S=2k$. Put the numbers on the boundary of a disk and join those in $S$ in pairs by arcs that do not cross. Choose two places on the boundary, each of them between two
+neighbors, and let $\gamma_1,\dots,\gamma_r$ be the arcs that separate the two places, in this order. If $r\ge2$, this gives an \emph{immanant}
+\begin{equation}\label{eq:immanant}
+ \sum_{1\le a<b\le r}(-1)^{b-a-1}\sum_Y e_{T\cup Y}\,f_{U\cup Y} .
+\end{equation}
+Here $Y$ contains one end of every arc except $\gamma_a$ and $\gamma_b$, in all possible ways. This is \cite[eq.~(6.4)]{Gal}. A pair \emph{passes the tests} if no immanant is negative, and it \emph{passes them strictly} if
+all immanants are positive. Galashin shows that every positive pair from a graph passes the tests \cite[Proposition~6.13]{Gal}, and he asks about the converse.
+
+\medskip\noindent\textbf{Question} (Galashin \cite[Question~6.18]{Gal}). \emph{Does every positive pair that passes the tests come from a graph in an annulus? Is this true at least if it passes them strictly?}
+
+\begin{theorem} % Theorem 1, PDF page 2
+\label{thm:main}
+Let $2\le k\le n-2$.
+\begin{enumerate}
+\item If $k\le3$ or $k\ge n-3$, then every positive pair that passes the tests comes from a graph in an annulus.
+\item If $4\le k\le n-4$, then there is a positive pair that passes the tests strictly and does not come from a graph in an annulus.
+\end{enumerate}
+\end{theorem}
+
+So the two questions have the same answer, and in part (i) the positive pairs that pass the tests are exactly those from graphs. For $k=3$ there is more to say. Let $n\ge6$. Now $E$ is a row of positive numbers $e_1,\dots,e_n$, and the $F_j$ are vectors in $\R^{n-5}$. By \eqref{eq:flag} the points
+\begin{equation}\label{eq:polygon}
+ x_j=x_{j-1}+(-1)^je_jF_j,\qquad x_0\text{ arbitrary},
+\end{equation}
+are the corners of a closed polygon, $x_n=x_0$. For two disjoint triples of neighbors $a,a+1,a+2$ and $b,b+1,b+2$ let $U$ be the set of the other $n-6$ numbers and
+\begin{equation}\label{eq:tab}
+ t_{ab}=e_af_{U\cup\{a\}}-e_{a+1}f_{U\cup\{a+1\}}+e_{a+2}f_{U\cup\{a+2\}} .
+\end{equation}
+
+\begin{theorem} % Theorem 2, PDF page 3
+\label{thm:three}
+Let $k=3$ and $n\ge6$. For a positive pair $(E,F)$ the following are equivalent.
+\begin{enumerate}
+\item The pair comes from a graph in an annulus.
+\item It passes the tests.
+\item $t_{ab}\ge0$ for all $n(n-5)/2$ choices of two disjoint triples of neighbors.
+\item There is a point $o\in\R^{n-5}$ such that every hyperplane through $o$ crosses at least six sides of the polygon~\eqref{eq:polygon}. (For each corner on the hyperplane we may choose on which side of it the corner counts.)
+\end{enumerate}
+\end{theorem}
+
+\lead{Symmetry}
+Formula \eqref{eq:immanant} does not change if we exchange $E$ with $F$ and $T$ with $U$. This replaces $k$ by $n-k$. The same can be done with a graph. Give each end one more neighbor, which is the new end, by an edge of weight $1$. A matching uses the new end
+exactly if it did not use the old one. Then exchange the two colors. By \eqref{eq:graph} this exchanges $E$ and $F$. So if Theorem~\ref{thm:main} holds for $k$, it holds for $n-k$. For $k=2$ every immanant is a minor of $F$, and
+every positive pair comes from a graph \cite[eq.~(4.16), Lemma~4.24]{Gal}. So part (i) follows from Theorem~\ref{thm:three}. Sections~\ref{sec:force} and~\ref{sec:more} contain the proof of part (ii), and
+Sections~\ref{sec:polygon} and~\ref{sec:build} that of Theorem~\ref{thm:three}.
+
+\section{What a graph forces}\label{sec:force}
+
+Let $4\le k\le n-4$. Take disjoint sets $T$ and $U$ of $k-4$ and $n-k-4$ numbers, and let $S$ be the set of the other eight. For each set $X\subset S$ of two numbers let $\pi_X=e_{T\cup X}\,f_{U\cup X}$.
+
+\begin{lemma} % Lemma 3, PDF page 3
+\label{lem:force}
+Let the pair come from a graph in an annulus, and let $a,b,c,d$ be four neighbors in $S$, in this order around the circle. Then
+\begin{equation}\label{eq:force}
+ \pi_{ac}+\pi_{bd}\le\pi_{ab}+\pi_{bc}+\pi_{cd}+\pi_{ad} .
+\end{equation}
+\end{lemma}
+\begin{proof}
+By \eqref{eq:graph}, $\pi_X$ is the total weight of the pairs $(M_1,M_2)$ of matchings where $M_1$ uses no outer end and all inner ends except those in $T\cup X$, and $M_2$ uses all outer ends and exactly the inner ends in $U\cup X$. Lay the two on
+top of each other. The ends in $T$ are used by neither of them, and those in $U$ by both. The ends in $X$ and the outer ends are used only by $M_2$, and the six ends in $S\setminus X$ only by $M_1$. So we see double edges, closed loops and six paths between these
+twelve ends. All ends are black, so a path has an even number of edges. They belong to $M_1$ and $M_2$ in turn. Hence one end of each path is used by $M_1$ and the other one by $M_2$. So every outer end is joined to an end in $S\setminus X$, by a \emph{line}.
+The other four ends in $S$ are joined by two \emph{arcs}, and $X$ contains one end of each arc.
+
+It follows that $\pi_X=\sum_\tau J_\tau$. The sum runs over all sets $\tau$ of two arcs for which $X$ contains one end of each arc, and $J_\tau\ge0$ is the total weight of all pictures with these arcs, times $2$ for every loop. This number does not depend on $X$.
+The four lines cut the annulus into four parts, and an arc cannot leave its part. So either each arc joins two neighbors in $S$, or one arc joins two neighbors and the other one runs around it (Figure~\ref{fig:pairings}). In both cases
+\begin{equation}\label{eq:next}
+ \text{an end of an arc has a neighbor in $S$ that is an end of an arc as well.}
+\end{equation}
+
+It is enough to check \eqref{eq:force} for a single $\tau$, where $\pi_X=1$ if $X$ contains one end of each arc and $\pi_X=0$ otherwise. If $a,b,c,d$ are the ends of the arcs, then the arcs are $ab$ and $cd$, or $bc$ and $ad$, and both sides are $2$. If only three of them
+are ends of arcs, then two belong to one arc and the third one, $q$, belongs to the other. So $\pi_X=1$ for two of the six sets, and both contain $q$. In the cycle $abcd$ only one number is opposite to $q$, so the left side is at most $1$ and
+the right side is at least $1$. If only two of them are ends of arcs, then these are not $a$ and $c$, because $b$ and $d$ are the neighbors of $c$ in $S$, and by the same reason not $b$ and $d$. So the left side is $0$. In all other cases every term is $0$.
+\end{proof}
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=.6\linewidth]{pairings.pdf}
+\caption{Two arcs (red) and four lines. Of the $28$ possible positions of the arcs, $20$ are of the first kind and $8$ of the second.}\label{fig:pairings}
+\end{figure}
+
+\lead{An example}
+Let $n=8$ and $k=4$, and let $E_j=(1,x_j)^{\T}$ and $F_j=t_j(1,x_j)^{\T}$ with
+\[
+ (x_1,\dots,x_8)=(0,1,2,3,4,5,7,8),\qquad (t_1,\dots,t_8)=(1,1,1,4,6,6,7,4) .
+\]
+Condition \eqref{eq:flag} says that $\sum(-1)^jt_jx_j^m=0$ for $m=0,1,2$. This is true, because the sums over the even $j$ and over the odd $j$ are both $15$, both $75$ and both $443$. The minors $x_j-x_i$ and $t_it_j(x_j-x_i)$ are positive. Formula
+\eqref{eq:immanant} gives $980$ different sums of products of minors here. Their values are whole numbers, and all of them are positive. (This is a finite computation, see Section~\ref{sec:checks}.) So the pair passes the tests strictly. Here $T$ and $U$ are empty and $\pi_{ij}=t_it_j(x_j-x_i)^2$, so
+\[
+ \pi_{35}+\pi_{46}=24+96=120>118=4+24+36+54=\pi_{34}+\pi_{45}+\pi_{56}+\pi_{36} .
+\]
+By Lemma~\ref{lem:force} the pair does not come from a graph.
+
+\section{More ends}\label{sec:more}
+
+Let $p$ and $q=p+1$ be neighbors, and let $t>0$. A \emph{bridge} of weight $t$ replaces $E_p$ by $E_p+tE_q$ and $F_q$ by $F_q+tF_p$. A bridge in the other direction replaces $E_q$ by $E_q+tE_p$ and $F_p$ by $F_p+tF_q$. Both keep \eqref{eq:flag}.
+(For a pair from a graph they add one edge to the graph.)
+
+\begin{lemma} % Lemma 4, PDF page 4
+\label{lem:bridge}
+Add a bridge of weight $t$ to a pair. Then every immanant of the new pair has the form $A+tB+t^2C$, where $A$ is the same immanant of the old pair, and each of $B$ and $C$ is $0$, an immanant of the old pair, or twice an immanant of the old pair.
+\end{lemma}
+\begin{proof}
+By the symmetry between $E$ and $F$ it is enough to consider the first kind of bridge, and by a rotation we may assume $p<q\le n$. Let the immanant belong to the sets $T$ and $U$, some arcs and two places. We claim that $B$ and $C$ are the immanants with the
+following changes. A dash stands for $0$, and in case 5 there is a factor $2$ in front of the immanant. By definition an immanant is $0$ if fewer than two of its arcs separate the places.
+\begin{center}\small
+\begin{tabular}{@{}lllll@{}}
+\toprule
+& $p$ & $q$ & changes for $B$ & changes for $C$\\
+\midrule
+1 & in $T$ & in $U$ & $T\setminus p$, $U\setminus q$, a new arc $pq$ & $T\setminus p\cup q$, $U\setminus q\cup p$\\
+2 & in $T$ & end of an arc $qr$ & $T\setminus p\cup q$, an arc $pr$ in place of $qr$ & --\\
+3 & end of an arc $pr$ & in $U$ & $U\setminus q\cup p$, an arc $qr$ in place of $pr$ & --\\
+4 & end of an arc $pr$ & end of an arc $qs$ & $T\cup q$, $U\cup p$, an arc $rs$ in place of both & --\\
+5 & \multicolumn{2}{l}{ends of the same arc $pq$} & $T\cup q$, $U\cup p$, without the arc $pq$ & --\\
+6 & \multicolumn{2}{l}{all other cases} & -- & --\\
+\bottomrule
+\end{tabular}
+\end{center}
+We draw the new arcs close to the old ones and close to the boundary between $p$ and $q$. In the cases 1 to 4 the arcs cut the disk into regions, and the region at this part of the boundary touches the boundary at other parts as well. So in these
+cases we may assume that neither of the two places lies between $p$ and $q$.
+
+The new minors are $e_I+t\,e_{I\setminus p\cup q}$ if $p\in I$ and $q\notin I$, and $f_I+t\,f_{I\setminus q\cup p}$ if $q\in I$ and $p\notin I$. The other minors do not change. So a term $e_{T\cup Y}f_{U\cup Y}$ of \eqref{eq:immanant} contributes to $B$ if $p\in T\cup Y$ and $q\notin T\cup Y$, or if
+$q\in U\cup Y$ and $p\notin U\cup Y$, and to $C$ if both is true. Both is only true in case 1. In case 6 neither is.
+
+In case 1 the contributions to $B$ are $e_{T\setminus p\cup q\cup Y}f_{U\cup Y}$ and $e_{T\cup Y}f_{U\setminus q\cup p\cup Y}$. These are the terms for the sets $T\setminus p$ and $U\setminus q$ with $Y\cup q$ and $Y\cup p$ in place of $Y$. The new arc does not separate the two places.
+In case 2 the terms with $q\in Y$ contribute $e_{T\cup Y}f_{U\cup Y\setminus q\cup p}$, and the others contribute $e_{T\setminus p\cup q\cup Y}f_{U\cup Y}$. These are the terms for the set $T\setminus p\cup q$, with $p$ in place of $q$ in $Y$. Case 3 follows by symmetry.
+
+In case 5 the terms where $pq$ is not one of the arcs $\gamma_a,\gamma_b$ contribute $e_{T\cup q\cup Y'}f_{U\cup p\cup Y'}$ with $Y'=Y\setminus\{p,q\}$, once for $p\in Y$ and once for $q\in Y$. If the arc $pq$ separates the places, it is the first or the last one of the $\gamma$'s, so the other
+signs do not change without it.
+
+In case 4 let $Y'$ be the part of $Y$ on the other arcs. If neither $pr$ nor $qs$ is one of $\gamma_a,\gamma_b$, then the sets $Y=Y'\cup\{p,s\}$ and $Y=Y'\cup\{q,r\}$ contribute the terms with $Y'\cup s$ and $Y'\cup r$ in place of $Y$ for the new arc $rs$. If only one of $pr$ and $qs$ is one
+of $\gamma_a,\gamma_b$, the contribution is $e_{T\cup q\cup Y'}f_{U\cup p\cup Y'}$. If both are, there is none. Since $p$ and $q$ are neighbors, no arc runs between $pr$ and $qs$. So if exactly one of them separates the places, then $rs$ separates them as well and
+takes its place in the order. If neither does, $rs$ does not separate them either. If both do, they are neighbors in the order, and $rs$ does not separate the places. In this case the terms where one of them is $\gamma_a$ or $\gamma_b$ cancel, because their signs are
+opposite. In the other terms $b-a-1$ changes by $0$ or by $2$.
+\end{proof}
+
+\begin{lemma} % Lemma 5, PDF page 5
+\label{lem:positive}
+Let a nonnegative pair pass the tests. Add bridges with any positive weights between all neighbors, in both directions, and repeat this often enough. Then the pair becomes positive, and it passes the tests strictly.
+\end{lemma}
+\begin{proof}
+By Lemma~\ref{lem:bridge} the immanants of the new pair are polynomials in the weights without negative coefficients, and the same is true for the minors. We have to show that none of these polynomials is zero. A bridge multiplies
+both spaces $\Lambda^\perp\subset\Lt$ by the same elementary matrix from the right, and these matrices generate $SL_n(\R)$. So the products that belong to a long enough sequence of bridges are Zariski dense in $SL_n(\R)$, also if we allow only positive weights. This group acts transitively on the pairs
+of spaces $\Lambda^\perp\subset\Lt$ of these dimensions. No minor is zero for all these pairs, and no immanant is \cite[Lemma~6.14]{Gal}.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main} (ii)]
+Suppose that a nonnegative pair for $(n,k)$ passes the tests, and that \eqref{eq:force} fails for some $T$, $U$ and $a,b,c,d$. There are two ways to add the number $n+1$. In the first one, $E$ gets a column of zeros, and $F$ gets a column of zeros and then a new row
+$(0,\dots,0,1)$. This is a nonnegative pair for $(n+1,k)$. All terms of \eqref{eq:immanant} are zero, except when $n+1\in U$. So every immanant of the new pair is $0$ or an immanant of the old pair, and \eqref{eq:force} still fails, with $U\cup\{n+1\}$ in place of $U$.
+In the second one we exchange the roles of $E$ and $F$. This gives a pair for $(n+1,k+1)$ with the same properties, where $n+1$ has to belong to $T$.
+
+If we begin with the example of Section~\ref{sec:force}, we reach all $(n,k)$ with $4\le k\le n-4$. At the end we add bridges as in Lemma~\ref{lem:positive}. Then the pair is positive and passes the tests strictly. If the weights are small enough, \eqref{eq:force} still fails, and by
+Lemma~\ref{lem:force} the pair does not come from a graph.
+\end{proof}
+
+\section{A closed polygon}\label{sec:polygon}
+
+From now on let $k=3$, $n\ge6$ and $d=n-5$. Take positive numbers $c_j$, and multiply $e_j$ by $c_j$ and $F_j$ by $1/c_j$. This does not change the polygon \eqref{eq:polygon} or the sign of any minor, any immanant or any $t_{ab}$. If the pair comes from a graph, we multiply the weight of
+the edge at the inner end $j$ by $1/c_j$. So we may assume that $E=(1,\dots,1)$. Then we write $Q$ for $F$ and $q_j$ for its columns. This is a positive matrix with $d$ rows, and
+\begin{equation}\label{eq:closed}
+ \sum_{j=1}^n(-1)^jq_j=0,\qquad x_j=x_{j-1}+(-1)^jq_j,\qquad q_{j+n}=(-1)^{d-1}q_j,\qquad x_{j+n}=x_j .
+\end{equation}
+
+\lead{The tests}
+Take six numbers $s_1<\dots<s_6$, let $U$ be the set of the others, and let $\pi_a$ be the minor of $Q$ with the columns $U\cup\{s_a\}$. By \eqref{eq:closed}, $\sum_a(-1)^a\pi_a=0$. Join $s_1s_6$, $s_2s_5$ and $s_3s_4$ by arcs, and take two places that are separated by all three. With
+$T=\varnothing$ the immanant \eqref{eq:immanant} is $\pi_1-\pi_2+\pi_3+\pi_4-\pi_5+\pi_6=2(\pi_1-\pi_2+\pi_3)$. If the six numbers are two triples of neighbors, and we rotate the numbers such that $s_1,s_2,s_3$ is the first one, this says that $t_{ab}=t_{ba}$ and that $2t_{ab}$ is an immanant.
+So in Theorem~\ref{thm:three} (ii) implies (iii), and (i) implies (ii) by \cite[Proposition~6.13]{Gal}. We still have to show that (iii) implies (iv), and that (iv) implies (i).
+
+\lead{The matrices $Y_o$}
+For a point $o\in\R^d$ let $y_j=(-1)^j(x_j-o)$, and let $Y_o$ be the $d\times n$ matrix with the columns $y_1,\dots,y_n$. Then
+\begin{equation}\label{eq:sum}
+ y_j+y_{j-1}=q_j\quad\text{for all }j,\qquad y_{j+n}=(-1)^{d-1}y_j .
+\end{equation}
+So the columns of $Y_o$ span $\R^d$. \emph{Condition (iv) holds for $o$ exactly if $Y_o$ is nonnegative.} For by a theorem of Gantmacher and Krein \cite[Theorem~1.1]{Karp} no two maximal minors of $Y_o$ have opposite signs exactly if, for every linear function $\ell\ne0$, the numbers $\ell(y_1),\dots,\ell(y_n)$ change their sign at
+most $d-1$ times, where zeros are left out. (Then none is negative, because by \eqref{eq:sum} every minor of $Q$ is a sum of minors of $Y_o$.) This says that the numbers $\ell(x_1-o),\dots,\ell(x_n-o)$ change their sign at least $n-d=5$ times, if each zero may count as positive or as negative \cite[Lemma~1.11]{Karp}. A closed polygon crosses a hyperplane an even number of times, so
+it crosses at least six times.
+
+\lead{Five neighbors}
+For $i=1,\dots,n$ let
+\begin{equation}\label{eq:D}
+ D_i(o)=\det(y_{i+3},y_{i+4},\dots,y_{i+n-3})=\det(y_{i+3},q_{i+4},\dots,q_{i+n-3}) .
+\end{equation}
+This is the minor of $Y_o$ without the five neighboring columns $i-2,\dots,i+2$. The second equation follows from \eqref{eq:sum}. So $D_i$ is an affine function of $o$. It vanishes at the corners $x_{i+3},\dots,x_{i+n-3}$.
+
+\begin{lemma} % Lemma 6, PDF page 7
+\label{lem:region}
+There is a point $o$ with $D_i(o)\ge0$ for all $i$ if and only if $t_{ab}\ge0$ for all $a,b$. There is a point $o$ with $D_i(o)>0$ for all $i$ if and only if $t_{ab}>0$ for all $a,b$. There is no point where all $D_i$ vanish.
+\end{lemma}
+\begin{proof}
+The linear part of $D_i$ is $\varphi_i=(-1)^i\psi_i$ with $\psi_i(v)=\det(v,q_{i+4},\dots,q_{i+n-3})$. After a cyclic shift of the indices the $\psi_i$ are the columns of the twist of $Q$, a positive $d\times n$ matrix \cite[Corollary~9.5]{MS}. So any $d$ of them are independent, and in the relation between $d+1$ of them the signs alternate.
+Hence every relation $\sum\lambda_i\varphi_i=0$ with all $\lambda_i\ge0$ is a sum of such relations with $d+1=n-4$ terms, in which even and odd indices alternate. This means that the four missing indices form two pairs of neighbors $\alpha,\alpha+1$ and $\beta,\beta+1$. Conversely, for any two disjoint pairs of
+neighbors there is a relation where $\lambda_i>0$ for all other $i$. For each of these relations $\sum\lambda_iD_i$ is a constant $c_{\alpha\beta}$. By Farkas' lemma there is a point with all $D_i\ge0$ exactly if all these constants are nonnegative, and a point with all $D_i>0$ exactly if they are all positive.
+So we need the sign of $c_{\alpha\beta}$.
+
+Let $\alpha<\beta<\alpha+n$, let $A$ consist of the indices from $\alpha+2$ to $\beta-1$, and $B$ of those from $\beta+2$ to $\alpha+n-1$. First let both be nonempty. If $i\in A$, then $D_i$ vanishes at the corners $x_j$ with $j\in B$, and if $i\in B$, at those with $j\in A$. So the function $G=\sum_{i\in A}\lambda_iD_i$ is
+$c_{\alpha\beta}$ at the corners in $A$ and $0$ at those in $B$. Its linear part $\theta$ vanishes at all $q_j$ except $q_\alpha,q_{\alpha+1},q_{\alpha+2}$ and $q_\beta,q_{\beta+1},q_{\beta+2}$, because all others are differences of two corners in $A$ or of two corners in $B$. And
+\[
+ c_{\alpha\beta}=G(x_{\beta-1})-G(x_{\beta+2})=\theta(x_{\beta-1}-x_{\beta+2})=(-1)^{\beta+1}\,\theta(q_\beta-q_{\beta+1}+q_{\beta+2}) .
+\]
+Let $W$ be the matrix of the $d-1$ columns $q_j$ on which $\theta$ vanishes, in the order that begins after $\beta+2$. They are independent, so $\theta(v)=\kappa\det(v,W)$ with a number $\kappa$. For $v=q_\beta,q_{\beta+1},q_{\beta+2}$ the determinants are the three minors in $t_{\beta\alpha}$, so
+$c_{\alpha\beta}=(-1)^{\beta+1}\kappa\,t_{\beta\alpha}$. To find the sign of $\kappa$ we look at $v=q_{\beta+2}$. Of the $\varphi_i$ with $i\in A$ only $\varphi_{\beta-1}$ does not vanish there. So $\kappa\det(q_{\beta+2},W)=\lambda_{\beta-1}(-1)^{\beta-1}\det(q_{\beta+2},\dots,q_{\beta+n-4})$, and both determinants are positive.
+Hence $c_{\alpha\beta}$ has the sign of $t_{\alpha\beta}$. Every pair of disjoint triples of neighbors occurs in this way.
+
+If $A$ is empty, then $B$ consists of $d+1$ neighbors $i,\dots,i+d$. At the corner $x_{i+n-2}$ only $D_i$ is not zero. There $y_{i+n-2}=0$, so $D_i=\det(q_{i+4},\dots,q_{i+n-2})>0$ by \eqref{eq:sum}. So $c_{\alpha\beta}$ is positive in any case, and therefore the $D_i$ cannot all vanish at one point. If $B$ is empty, it is the same.
+\end{proof}
+
+\begin{lemma} % Lemma 7, PDF page 7
+\label{lem:flow}
+If $D_i(o)\ge0$ for all $i$, then $Y_o$ is nonnegative. If $D_i(o)>0$ for all $i$, then $Y_o$ is positive.
+\end{lemma}
+\begin{proof}
+For $d=1$ the $D_i(o)$ are the entries of $Y_o$. Let $d\ge2$. We let the matrix flow until it is positive, and then go back. Let $S$ be the $n\times n$ matrix that moves the columns by one place, so the $j$th column of $Y_oS$ is $y_{j-1}$. By \eqref{eq:sum}, $Y_o(1+S)=Q$. For $\tau\ge0$ let
+\[
+ Y(\tau)=Y_oe^{\tau(1+S)},\qquad Q(\tau)=Qe^{\tau(1+S)},\qquad\text{so}\qquad Y(\tau)(1+S)=Q(\tau)=Y'(\tau) .
+\]
+From now on $y_j$ and $q_j$ are the columns of $Y(\tau)$ and $Q(\tau)$. Equation \eqref{eq:sum} still holds. A small step of the flow $e^{\tau S}$ adds to each column a positive multiple of the one before it. So the minors of $Q(\tau)$ do not get smaller, and $Q(\tau)$ is positive for all $\tau\ge0$.
+
+\emph{The minors with neighboring columns.} Let $\Delta_j=\det(y_j,\dots,y_{j+d-1})$. At $\tau=0$ these are the $D_i(o)$. The derivative of $\Delta_j$ is the sum of the $d$ determinants in which one column $y_i$ is replaced by $q_i=y_i+y_{i-1}$. Except for the first one, they are all equal to $\Delta_j$. So
+\begin{equation}\label{eq:flow}
+ \Delta_j'=(d-1)\Delta_j+\det(q_j,y_{j+1},\dots,y_{j+d-1}),\qquad
+ \det(q_j,y_{j+1},\dots,y_{j+d-1})=\frac{m_j^{\ast}\Delta_j+m_j\Delta_{j+1}}{m_{j+1}}
+\end{equation}
+with $m_j=\det(q_j,\dots,q_{j+d-1})$ and $m_j^\ast=\det(q_j,q_{j+2},\dots,q_{j+d})$. The second equation is a Pl\"ucker relation. For vectors $u,v$ let $[u\,v]=\det(u,v,q_{j+2},\dots,q_{j+d-1})$. By \eqref{eq:sum} the determinant on the left is $[q_j\,y_{j+1}]$, and $\Delta_j=[q_{j+1}\,y_{j+1}]$, $m_j=[q_j\,q_{j+1}]$. Up to one common
+sign, $\Delta_{j+1}$, $m_{j+1}$ and $m^\ast_j$ are $[y_{j+1}\,q_{j+d}]$, $[q_{j+1}\,q_{j+d}]$ and $[q_j\,q_{j+d}]$. So the equation is $[q_j\,y_{j+1}][q_{j+1}\,q_{j+d}]=[q_j\,q_{j+d}][q_{j+1}\,y_{j+1}]+[q_j\,q_{j+1}][y_{j+1}\,q_{j+d}]$.
+
+So $\Delta_j'=a_j\Delta_j+b_j\Delta_{j+1}$, where $a_j$ and $b_j$ are continuous functions of $\tau$ and $b_j>0$. At $\tau=0$ no $\Delta_j$ is negative, and by Lemma~\ref{lem:region} they are not all zero. Hence no $\Delta_j$ ever becomes negative, and if $\Delta_{j+1}$ is positive at some time, then $\Delta_j$ is positive at all later times. If we go around the circle, it
+follows that $\Delta_j(\tau)>0$ for all $j$ and all $\tau>0$.
+
+\emph{Large $\tau$.} The eigenvalues of $S$ are the numbers $\zeta$ with $\zeta^n=(-1)^{d-1}$. Let $H\subset\R^n$ be the $d$-dimensional space of row vectors that belongs to the $d$ eigenvalues with the largest real parts. Galashin, Karp and Lam showed that $H$ is positive, and that no nonnegative space of dimension $d$ contains a nonzero vector that is orthogonal to $H$
+\cite[Section~3.1]{GKL}. Suppose that a vector $uY_o$ with $u\in\R^d$ is orthogonal to $H$. Since $S$ is an orthogonal matrix, $uQ=uY_o(1+S)$ is orthogonal to $H$ as well. But $Q$ is positive, so $uQ=0$ and $u=0$. So the row space of $Y_o$ contains no nonzero vector orthogonal to $H$, and therefore the row space of $Y(\tau)$ tends to $H$ for $\tau\to\infty$. Hence for large
+$\tau$ all maximal minors of $Y(\tau)$ have the same sign, which is the sign of the $\Delta_j$. So $Y(\tau)$ is positive for large $\tau$.
+
+\emph{Back to $\tau=0$.} A nonnegative matrix with $\Delta_j>0$ for all $j$ lies in the top cell, so it is positive \cite[Theorem~17.2]{Pos}. So when $\tau$ decreases, $Y(\tau)$ stays positive as long as $\tau>0$. Therefore $Y_o$ is nonnegative. If all $D_i(o)$ are positive, then $Y_o$ is positive for the same reason.
+\end{proof}
+
+So in Theorem~\ref{thm:three} (iii) implies (iv). If all $t_{ab}$ are positive, the points $o$ for which $Y_o$ is positive form an open convex set. It is the shaded region in Figure~\ref{fig:stars}.
+
+\section{A graph from the polygon}\label{sec:build}
+
+Let $o$ be a point for which $Y=Y_o$ is nonnegative. The minors of $Y$ with complementary columns are the maximal minors of a nonnegative $5\times n$ matrix $V$, whose rows span $\alt(Y^\perp)$: here $\alt$ changes the sign of every second coordinate, and the minor $v_I$ of $V$ is the minor of $Y$ with the
+columns $\{1,\dots,n\}\setminus I$. Let $V_j$ be the columns of $V$ and $V_{j+n}=V_j$. Since five is odd, this is the right sign for a rotation. We call the place between $n$ and $1$ \emph{free} if for every set $R$ of four numbers
+\begin{equation}\label{eq:free}
+\begin{aligned}
+ &v_{R\cup\{n-1\}}\ne0\ \text{ implies }\ v_{R\cup\{n\}}\ne0,\quad\text{if }n-1,n\notin R,\\
+ &v_{R\cup\{2\}}\ne0\ \text{ implies }\ v_{R\cup\{1\}}\ne0,\quad\text{if }1,2\notin R.
+\end{aligned}
+\end{equation}
+For the place between $c-1$ and $c$ it is the same after a rotation, with $c-2,c-1$ in place of $n-1,n$ and $c+1,c$ in place of $2,1$. If $Y$ is positive, all $v_I$ are positive and all places are free.
+
+\begin{lemma} % Lemma 8, PDF page 8
+\label{lem:graph}
+If $Y_o$ is nonnegative and one of the $n$ places is free, then the pair $(E,F)=((1,\dots,1),Q)$ comes from a graph in an annulus.
+\end{lemma}
+\begin{proof}
+We may assume that the place between $n$ and $1$ is free.
+
+\emph{Four more columns.} For small $s>0$ and $r>0$ let $X$ be the $5\times(n+4)$ matrix with the columns
+\[
+ V_1,\ \dots,\ V_n,\quad V_n,\quad V_n-sV_{n-1},\quad V_1-rV_2,\quad V_1 .
+\]
+We claim that $X$ is nonnegative if $s$ is small enough and then $r$ is small enough. A copy of a column next to it does no harm, and since five is odd, the last columns also count as neighbors of the first ones. First we add only the column $V_n-sV_{n-1}$. A minor with this column is the same minor with $V_n$
+in its place, minus $s$ times the one with $V_{n-1}$ in its place. Let $R$ be the set of the other four numbers. If $n\in R$, only the second part is left, and it has the right sign because $V_n$ and $V_{n-1}$ are in the wrong order. If $n\notin R$ and $n-1\in R$, only the first part is left. In all other cases the minor is
+$v_{R\cup\{n\}}-s\,v_{R\cup\{n-1\}}$. By \eqref{eq:free} the first part is positive if the second one is not zero, and we make $s$ small enough.
+
+Then we add $V_1-rV_2$. By reflection the same argument works if the second line of \eqref{eq:free} also holds for sets $R$ that contain the new column $V_n-sV_{n-1}$. Let $R'$ be the other three numbers in $R$. If $n\in R'$, the new column counts as a multiple of $V_{n-1}$, and we are back at \eqref{eq:free}. If $n\notin R'$, the minor with $V_2$ is
+$v_{R'\cup\{n,2\}}-s\,v_{R'\cup\{n-1,2\}}$, where the second part is $0$ if $n-1\in R'$. Suppose that this is not zero. Then $v_{R'\cup\{n,2\}}\ne0$ by the first line of \eqref{eq:free}, so $v_{R'\cup\{n,1\}}>0$ by the second line. Hence the minor with $V_1$, which is $v_{R'\cup\{n,1\}}-s\,v_{R'\cup\{n-1,1\}}$, is positive for small $s$.
+
+The last four columns of $X$ span the same space as $V_{n-1},V_n,V_1,V_2$. These are independent, because by \eqref{eq:sum}
+\begin{equation}\label{eq:span}
+ \text{any $d+1$ neighboring columns of $Y$ span $\R^d$}
+\end{equation}
+(their sums give $d$ neighboring columns of $Q$), and so the columns $3,\dots,n-2$ do. Let $p_l$ be the minor of $X$ with $V_l$ and the last four columns. It follows that $p_l>0$ for some $l\le n$.
+
+\emph{The graph.} By a theorem of Postnikov there is a planar bipartite graph $G$ in the disk with $n+4$ black ends, such that for all sets $I$ of five ends the matchings of $G$ that use exactly the ends not in $I$ have the total weight $\det X_I$ \cite{Pos}, \cite[Theorem~2.1]{Lam}. (In \cite{Lam} the set $I$ consists of the black ends that are used and the white ones that are not. We give each black end one more neighbor, which is the new end, and then exchange the colors.) We leave out edges of weight $0$ and components without an end. We cut the annulus open between $n$ and $1$ and put $G$ into it, with the ends $1,\dots,n$ towards the inner circle and the last four towards the outer one. Then we add vertices as in Figure~\ref{fig:cut}. All new edges have weight $1$.
+\begin{itemize}
+\item Each of the last four ends of $G$ gets a white neighbor, and behind it there is an outer end.
+\item Each end $l\le n$ of $G$ gets a white neighbor $z_l$. There are $n$ new black vertices $b_1,\dots,b_n$, and $b_j$ is joined to $z_j$ and to $z_{j-1}$, where $z_0=z_n$. So the $z_l$ and the $b_j$ form a closed ring. Each $b_j$ gets one more white neighbor $w_j$, and behind it there is the inner end $j$.
+\end{itemize}
+
+\emph{Matchings that use no outer end.} Then the outer white vertices are matched with the last four ends of $G$. So inside $G$ exactly these four and one end $l\le n$ are not used, with total weight $p_l$. The end $l$ is matched with $z_l$. The other $n-1$ of the $z$'s are matched with $n-1$ of the $b$'s. The remaining one,
+$b_j$, is matched with $w_j$, and $j$ is the only inner end that is not used. The ring without $z_l$ and $b_j$ consists of paths that have exactly one matching. So for each $j$ the total weight is $\sum_lp_l$. This is positive and does not depend on $j$. Up to a factor this is the row $E=(1,\dots,1)$.
+
+\emph{Matchings that use all outer ends.} Now the last four ends of $G$ are used inside $G$. So a set $I$ of five of the ends $1,\dots,n$ is not used, and the weight is $v_I=\det Y_K$, where $K$ is the set of the other $d$. The $z_l$ with $l\in I$ are matched with these ends, and the $z_l$ with $l\in K$ are matched with $d$ of the
+$b$'s. An inner end $j$ is used exactly if $b_j$ is one of them. So for a set $J$ of $d$ inner ends the total weight is the sum of $\det Y_K$ over all ways to choose one of $j$ and $j-1$ for each $j\in J$, all different. By \eqref{eq:sum} this is the determinant with the columns $y_j+y_{j-1}=q_j$ for $j\in J$. So it is the minor of $F=Q$ with
+the columns $J$.
+
+\emph{Connected.} The ring joins the ends $1,\dots,n$ of $G$. If a component of $G$ had only ends among the last four, the row space of $X$ would be a direct sum of a space on these ends and one on the other ends. The columns $1,\dots,n$ have rank five, so the first space would be zero. But the last four columns of $X$ are not zero.
+\end{proof}
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=.48\linewidth]{cut.pdf}
+\caption{The graph of Lemma~\ref{lem:graph} for $n=7$. The graph $G$ is in the shaded part of the annulus, which is cut open between $7$ and $1$. The ring closes the cut.}\label{fig:cut}
+\end{figure}
+
+It remains to find a free place when some minors of $Y$ are zero. Call a run of at most $d$ neighboring columns of $Y$ \emph{tight} if they are linearly dependent, but no shorter run in it is.
+
+\begin{lemma} % Lemma 9, PDF page 10
+\label{lem:zeros}
+Let $Y=Y_o$ be nonnegative.
+\begin{enumerate}
+\item Any $d+1$ neighboring columns contain at most one tight run.
+\item If the place between $c-1$ and $c$ is not free, then a tight run ends at $c-2$ or begins at $c+1$.
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+(i) By \eqref{eq:span} there is only one relation between $d+1$ neighboring columns, up to a factor. The relation of a tight run contains the first and the last column of the run. So two different tight runs have different relations.
+
+(ii) Let $c=1$, and let the first line of \eqref{eq:free} fail for the set $R$. (For the second line we reverse the order of the columns.) Let $K$ be the set of all numbers except $R$ and $n-1$. The columns $y_j$ with $j\in K$ are a basis of $\R^d$, because $v_{R\cup\{n-1\}}\ne0$. Let $W$ be the space spanned by those with $j\in K\setminus\{n\}$.
+Then $y_{n-1}\in W$, because $v_{R\cup\{n\}}=0$. If $y_{n-1}=0$, this column is a tight run that ends at $n-1$. Otherwise write $y_{n-1}$ in the basis of $W$, and let $i$ be the smallest number that occurs in this relation. We show that $y_i,\dots,y_{n-1}$ all belong to $W$.
+
+Project $\R^d$ to a plane along the columns with the numbers in $K\setminus\{i,n\}$. After a change of signs, the images $\bar y_j$ of the other columns form a nonnegative matrix with two rows. The vector $\bar y_{n-1}$ is a multiple of $\bar y_i$, and the factor is positive, because $\det(\bar y_i,\bar y_n)>0$ and $\det(\bar y_{n-1},\bar y_n)\ge0$. So
+for $i<j<n-1$ and $j\notin K$ the inequalities $\det(\bar y_i,\bar y_j)\ge0$ and $\det(\bar y_j,\bar y_{n-1})\ge0$ say that $\bar y_j$ is a multiple of $\bar y_i$ as well. Hence $y_j\in W$.
+
+Since $W$ has dimension $d-1$, the run from $i$ to $n-1$ has at most $d$ columns by \eqref{eq:span}. So the relation above is the only one between its columns. It contains the first and the last one, so the run is tight, and it ends at $n-1$.
+\end{proof}
+
+\begin{proof}[End of the proof of Theorem~\ref{thm:three}]
+We show that (iv) implies (i). Let $Y_o$ be nonnegative. If there is a point $o'$ with $D_i(o')>0$ for all $i$, then $Y_{o'}$ is positive by Lemma~\ref{lem:flow}. So all places are free, and Lemma~\ref{lem:graph} gives the graph.
+
+If there is no such point, one of the constants $c_{\alpha\beta}=\sum\lambda_iD_i$ in the proof of Lemma~\ref{lem:region} is not positive. But no $D_i(o)$ is negative, and $\lambda_i>0$ for all $i$ except $\alpha,\alpha+1,\beta,\beta+1$. So $D_i(o)=0$ for all other $i$. Now $D_i(o)=0$ means that the run from $i+3$ to $i+n-3$ contains a tight run.
+For each tight run these $i$ form a group of at most $d$ neighbors. By Lemma~\ref{lem:zeros}~(i) two such groups do not overlap and are not next to each other, because otherwise the $d+1$ columns from $i+3$ to $i+n-2$ would contain both tight runs for some $i$. So between any two groups there is an $i$ with $D_i(o)>0$. All these $i$ belong to the two pairs
+$\alpha,\alpha+1$ and $\beta,\beta+1$. Hence there are at most two tight runs. By Lemma~\ref{lem:zeros}~(ii) each of them spoils at most two places. There are $n\ge6$ places, so one is free, and Lemma~\ref{lem:graph} gives the graph.
+\end{proof}
+
+\section{Limits and checks}\label{sec:checks}
+
+\lead{What is missing}
+For $4\le k\le n-4$ we do not know which conditions describe the pairs that come from graphs. The proof of Lemma~\ref{lem:force} gives more than \eqref{eq:force}. For fixed $T$ and $U$ the $28$ numbers $\pi_X$ lie in the cone that is generated by the $28$ positions of the two arcs. It has dimension $20$ and $656$ facets, in
+$55$ classes up to rotation and reflection. Inequality \eqref{eq:force} is one of the facets, and the example violates no other one. There are similar conditions for larger sets $S$. We do not know whether all of them together are enough.
+
+\lead{Checks}
+The program that comes with this paper uses the rational arithmetic of FLINT and does not round. The proof needs it only for the immanants of the example in Section~\ref{sec:force}. It also gives the numbers of facets above. As an illustration it tests
+Lemma~\ref{lem:force} on $60$ random graphs and Lemma~\ref{lem:bridge} on all immanants with $n\le8$ and $3\le k\le n-3$, and it finds pairs as in Theorem~\ref{thm:main}~(ii) for $(n,k)=(9,4)$, $(9,5)$ and $(10,5)$. For $k=3$ it builds the graph of Lemma~\ref{lem:graph} for $176$ random polygons that pass the tests and gets $E$ and $F$ back. For $n\le9$ it
+also goes through all $719$ positions of the tight runs.
+
+\begingroup\footnotesize
+\begin{thebibliography}{99}
+\setlength{\itemsep}{1.1pt}\setlength{\parsep}{0pt}
+\bibitem{DFLP} D. Damgaard, L. Ferro, T. \L{}ukowski and M. Parisi, \emph{The momentum amplituhedron}. \arxiv{1905.04216}.
+\bibitem{Gal} P. Galashin, \emph{Amplituhedra and origami, I: tree level}. \arxiv{2410.09574}, version 3.
+\bibitem{GKL} P. Galashin, S. N. Karp and T. Lam, \emph{The totally nonnegative Grassmannian is a ball}. \arxiv{1707.02010}.
+\bibitem{Karp} S. N. Karp, \emph{Sign variation, the Grassmannian, and total positivity}. \arxiv{1503.05622}.
+\bibitem{Lam} T. Lam, \emph{Dimers, webs, and positroids}. \arxiv{1404.3317}.
+\bibitem{MS} R. J. Marsh and J. S. Scott, \emph{Twists of Pl\"ucker coordinates as dimer partition functions}. \arxiv{1309.6630}.
+\bibitem{Pos} A. Postnikov, \emph{Total positivity, Grassmannians, and networks}. \arxiv{math/0609764}.
+\end{thebibliography}
+\endgroup
+
+\clearpage
+\section*{A note on process}
+{\small\noindent
+Learned Response Labs is a research collaboration between the author and AI systems. The proofs, text, software and other artifacts of this program were primarily generated by AI coding harnesses (OpenAI Codex and Anthropic Claude Code) operating adversarially: results were reviewed in multi-model audits, each system checking work produced by the other. The author designed and directed the research program.
+
+The program that comes with the paper checks finitely many cases. The proof needs it only for the example in Section~\ref{sec:force}. The other steps were checked by reading.
+
+The decision to circulate this paper, and the judgment that the process behind it makes the results worth a referee's time, are the author's. The results are offered as proof candidates pending external review. No priority claim is made.\par}
+
+\vfill
+\noindent\begin{minipage}{\linewidth}
+\footnotesize\color{dim}\textcopyright\ 2026 Adam Guetz. Text and figures are licensed under
+\href{https://creativecommons.org/licenses/by/4.0/}{CC BY 4.0}.
+The accompanying original code is licensed under
+\href{https://www.apache.org/licenses/LICENSE-2.0}{Apache 2.0}.\end{minipage}
+\end{document}
