@@ -66,7 +66,7 @@ button { font: inherit; }
 .index-head { padding-inline: 18px; display: grid; gap: 6px; }
 .brand { font-family: var(--font-display); font-weight: 600; font-size: 20px; letter-spacing: 0.01em; margin: 0; text-wrap: balance; }
 .brand-sub { color: var(--muted); font-size: 13px; margin: 0; }
-.brand-paper { justify-self: start; }
+.brand-paper { justify-self: start; } .chip.link.brand-paper { padding-block: 4px; font-size: 12px; }
 .tally { display: flex; gap: 10px; flex-wrap: wrap; font-size: 12.5px; color: var(--muted); font-variant-numeric: tabular-nums; }
 .tally b { color: var(--ink); font-weight: 600; }
 .bar { height: 6px; border-radius: 3px; background: var(--rule); display: flex; overflow: hidden; }
@@ -505,8 +505,10 @@ details.def > pre { padding: 8px 12px 12px; border-top: 1px solid var(--rule); }
   // Plain DOM: this runs before the page's helpers (h and what it reads) are initialized.
   if (C.has_pdf && (!PUB || PUB.paper_url)) {
     const a = document.createElement("a");
-    Object.assign(a, { className: "chip link brand-paper", href: PUB ? PUB.paper_url : "paper.pdf", target: "_blank", rel: "noopener", textContent: "The paper (PDF)" });
-    document.getElementById("brandSub").after(a);
+    Object.assign(a, { className: "chip link brand-paper", href: PUB ? PUB.paper_url : "paper.pdf", target: "_blank", rel: "noopener", textContent: "Edition PDF · Dec 11, 2026" });
+    const latest = document.createElement("a");
+    Object.assign(latest, { className: "chip link brand-paper", href: "../../papers/conj43_loopless_homeomorphism.html", textContent: "Current paper · Dec 15, 2026" });
+    document.getElementById("brandSub").after(a, latest);
   }
 
   // ---------- index of items ----------
@@ -2129,7 +2131,7 @@ details.def > pre { padding: 8px 12px 12px; border-top: 1px solid var(--rule); }
     }
     if (s.examples && s.examples.length) {
       app.push(h("section", { class: "panel" }, h("h3", { class: "sub" }, "Computed by Lean"),
-        s.examples.map((eid) => { const e = D.examples[eid] || {}; return h("div", { class: "ex" },
+        s.examples.map((eid) => { const e = D.examples[eid] || {}; return h("div", { class: "ex", "data-example": eid, tabindex: "-1" },
           h("div", { class: "ex-title" }, eid + " · ", e.title || ""),
           e.paper_value ? h("dl", { class: "kv" }, h("dt", null, "The paper says"), h("dd", null, e.paper_value)) : null,
           e.lean_output ? pre([].concat(e.lean_output).join("\n")) : null); })));
@@ -3069,8 +3071,12 @@ details.def > pre { padding: 8px 12px 12px; border-top: 1px solid var(--rule); }
       playgroundTarget = null;
     }
   });
+  // Figure gallery links to examples inside the cited statements.
+  const exampleLinks = new Map([["EX03", "S37"], ["EX04", "S39"], ["EX06", "S19"], ["EX11", "S12"]]);
   function render() {
-    const id = (location.hash || "#overview").slice(1);
+    const anchor = (location.hash || "#overview").slice(1);
+    const example = exampleLinks.get(anchor);
+    const id = example || anchor;
     if (NI) NI.pageAt(id);
     playFetch = null;
     currentId = id;
@@ -3127,6 +3133,29 @@ details.def > pre { padding: 8px 12px 12px; border-top: 1px solid var(--rule); }
     view.replaceChildren(...content.flat(Infinity).filter((x) => x != null && x !== false));
     fitWideMath(view);
     buildNav();
+    if (example) {
+      const target = view.querySelector('[data-example="' + anchor + '"]');
+      if (target) requestAnimationFrame(async () => {
+        if (!target.isConnected) return;
+        // The preceding paper excerpts have no intrinsic size until decoded.
+        // Respect any input or change of page while those excerpts arrive.
+        const pending = new AbortController();
+        for (const event of ["pointerdown", "wheel", "keydown", "touchstart"]) {
+          window.addEventListener(event, () => pending.abort(), {passive: true, signal: pending.signal});
+        }
+        const images = Array.from(view.querySelectorAll("img.crop"), image => {
+          image.loading = "eager";
+          return image.decode();
+        });
+        await Promise.allSettled([document.fonts.ready, ...images]);
+        if (pending.signal.aborted) return;
+        pending.abort();
+        if (!target.isConnected || location.hash !== "#" + anchor) return;
+        target.style.scrollMarginTop = "18px";
+        target.focus({preventScroll: true});
+        target.scrollIntoView({block: "start"});
+      });
+    }
     refreshTally();
     if (!PUB) { try { localStorage.setItem(STORE_KEY, currentId); } catch (e) { /* convenience only */ } }
   }
