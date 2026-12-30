@@ -1,0 +1,1561 @@
+% Which Disks Carry a Physical Pole? A Contour on the Marks for the m = 4 Tree Form
+% Adam Guetz, https://doi.org/10.5281/zenodo.25782491
+% The LaTeX source of the posted version in one file. The PDF is the version to cite: https://learnedresponselabs.github.io/sources/papers/m4_marked_disks/m4_marked_disks.pdf
+% Status: proof candidate, external mathematical review pending.
+% Notes such as "% Theorem 1.1, PDF page 2" were added by matching this text with the PDF, so they can be cited.
+
+\documentclass[11pt,letterpaper]{article}
+\usepackage[margin=1in,top=.98in,bottom=.96in,headheight=23pt,headsep=15pt,footskip=25pt]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage[sc]{mathpazo}
+\usepackage[scaled=.93]{helvet}
+\usepackage{microtype,graphicx,booktabs,enumitem,xcolor,titlesec,fancyhdr,caption}
+\definecolor{ink}{HTML}{143A4C}
+\definecolor{wave}{HTML}{066662}
+\definecolor{rust}{HTML}{A34128}
+\definecolor{dim}{HTML}{4D616B}
+\usepackage[colorlinks=true,linkcolor=wave,citecolor=wave,urlcolor=wave,bookmarksnumbered=true]{hyperref}
+\setlength{\parindent}{1.3em}
+\setlength{\parskip}{2.3pt plus .5pt}
+\setlength{\emergencystretch}{1.1em}
+\linespread{1.035}
+\raggedbottom
+\widowpenalty=10000
+\clubpenalty=10000
+\setlist{itemsep=2pt,topsep=3pt,leftmargin=2.2em}
+\setlist[enumerate]{label=\textup{(\roman*)}}
+\titleformat{\section}{\Large\bfseries\color{ink}}{\textcolor{rust}{\thesection}}{.65em}{}
+\titlespacing*{\section}{0pt}{12pt plus 2pt}{5pt}
+\newtheoremstyle{tidy}{7pt}{7pt}{\itshape}{}{\bfseries\color{ink}}{.}{.45em}{}
+\theoremstyle{tidy}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\newcommand{\Gr}{\operatorname{Gr}}
+\newcommand{\R}{\mathbb R}
+\newcommand{\C}{\mathbb C}
+\newcommand{\T}{\mathsf T}
+\newcommand{\dd}{\mathrm{d}}
+\newcommand{\im}{\operatorname{Im}}
+\newcommand{\area}{\operatorname{area}}
+\newcommand{\norm}[1]{\lVert #1\rVert}
+\newcommand{\abs}[1]{\lvert #1\rvert}
+\newcommand{\arxiv}[1]{\href{https://arxiv.org/abs/#1}{arXiv:#1}}
+\newcommand{\lead}[1]{\par\noindent{\bfseries\color{ink}#1.}\enspace}
+\DeclareCaptionLabelSeparator{gap}{.\enspace}
+\captionsetup{hypcap=false,font=small,labelfont={bf,color=wave},labelsep=gap,format=plain}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\sffamily\small\color{ink}\shorttitle}
+\fancyhead[R]{\sffamily\small\color{dim}Adam Guetz\quad\textcolor{rust}{\thepage}}
+\renewcommand{\headrulewidth}{.35pt}
+\renewcommand{\headrule}{\hbox to\headwidth{\color{wave}\leaders\hrule height \headrulewidth\hfill}}
+\fancypagestyle{first}{\fancyhf{}\renewcommand{\headrulewidth}{0pt}\fancyfoot[R]{\small\color{dim}\thepage}}
+\newcommand{\front}[2]{
+\thispagestyle{first}
+\noindent{\sffamily\footnotesize\bfseries\color{wave}LEARNED RESPONSE LABS
+\hfill\textcolor{rust}{PROOF CANDIDATE}}\par
+\vspace{6pt}\noindent{\color{ink}\fontsize{23.2}{28}\selectfont\bfseries #1\par}
+\vspace{3pt}\noindent{\color{ink}\large #2\par}
+\vspace{6pt}\noindent{\large Adam Guetz}\hfill{\small\sffamily\color{dim}\today}\par
+\vspace{3pt}\noindent{\color{wave}\rule{\linewidth}{.65pt}}\par\vspace{4pt}}
+
+\pdfinfoomitdate=1
+\pdftrailerid{}
+\pdfsuppressptexinfo=15
+\newcommand{\shorttitle}{Which disks carry a physical pole?}
+\newcommand{\PP}{\mathbb P}
+\newcommand{\cA}{\mathcal A}
+\newcommand{\cB}{\mathcal B}
+\newcommand{\cH}{\mathcal H}
+\newcommand{\cT}{\mathcal T}
+\newcommand{\cE}{\mathcal E}
+\newcommand{\cN}{\mathcal N}
+\newcommand{\cV}{\mathcal V}
+\newcommand{\cS}{\mathcal S}
+\newcommand{\PT}{\mathcal P}
+\newcommand{\ee}{\mathbf e}
+\newcommand{\bT}{\mathsf T}
+\newcommand{\al}[2]{\langle #1,#2\rangle}
+\newcommand{\bino}[1]{\tbinom{#1}{2}}
+\newcommand{\jac}{\operatorname{Jac}}
+\newcommand{\ord}{\operatorname{ord}}
+\newcommand{\sgn}{\operatorname{sgn}}
+\newcommand{\Res}{\operatorname{Res}}
+\newcommand{\diag}{\operatorname{diag}}
+\newcommand{\wt}{\widetilde}
+\newcommand{\dl}{\dd\log}
+\newcommand{\topic}[1]{\par\medskip\noindent{\sffamily\small\bfseries\color{wave}#1}\par\nobreak\smallskip\noindent\ignorespaces}
+\newcommand{\fig}[2]{\par\smallskip\noindent\begin{minipage}{\linewidth}
+\includegraphics[width=\linewidth]{#1.pdf}
+\captionof{figure}{#2}\end{minipage}\par\medskip}
+\newcommand{\pstart}{\clearpage}
+\hypersetup{pdftitle={Which disks carry a physical pole?},pdfauthor={Adam Guetz},
+pdfsubject={Signed cuts and a contour for the m=4 tree form}}
+\title{\shorttitle}\author{Adam Guetz}\date{\today}
+\begin{document}
+\front{\shorttitle}{A contour on the marks for the \(m=4\) tree form}
+\noindent
+At eight points and \(k=2\), the scattering equations have 120 solutions.
+Sixty-six contribute to the tree form. Now take a cut with four labels
+on each side. \emph{Which of the sixty-six carry its pole?}
+
+\fig{nodes}{The two branches with nonzero polar coefficient on the generic
+\(4\mid4\) cut. The common point counts as a fifth mark on each component.
+Interchanging the degrees changes the solution. The diagram records
+incidence and cyclic labels, without a reality assumption.}
+
+\noindent
+There are just two. A five-point component allows one solution of degree
+one and one of degree two. The degrees must add to three. Each choice
+contributes the signed product of the two smaller terms and the same
+factor from the node. The count changes to four on a \(3\mid5\) cut and
+eleven on a \(2\mid6\) cut.
+
+\topic{Abstract}
+For every \(n\ge k+4\), we give a residue formula in the \(n-3\) free
+marks of a sphere. Two determinants select the degree \(k+1\) solutions
+and keep the lift of the external data. The contour encircles all the
+solutions, including complex ones. We identify the individual branches
+that carry a generic physical pole and determine their signs. A valuation
+argument excludes all other polar contributions. An infinitesimal change
+of the projection then gives invariance of the sum, and deletion of one
+label gives the momentum-twistor tree recursion. At multiple roots away
+from resonances the same prescription uses local residues.
+
+\topic{What the contour transports}
+A positive real solution can distinguish a disk. The contour carries
+a sum of ordinary oriented residue cycles. It supplies no choice of a
+complex phase for a twisted coefficient system.
+\pstart
+\section{The tree coefficient and its contour}\label{sec:formula}
+Use labels \(0,\ldots,N\), with \(N=n-1\), and write
+\[
+  Z=(\phi\mid\zeta),\quad Y=[I_k\mid X],\quad
+  z=\zeta-\phi X=(\lambda\mid\mu).
+\]
+Thus \(\phi\) has \(k\) columns and each of \(\lambda,\mu\) has two.
+We first regard the entries of \(z,\phi\) as free complex variables.
+In the chart of the amplituhedron they are evaluated at the indicated
+projection. Our normalization of the tree form is the momentum-twistor
+five-bracket recursion \cite{ABCCT,AT}, spelled out in
+Section~\ref{sec:rec}. Its coefficient multiplies
+\(\bigwedge_{a=1}^k\bigwedge_{j=1}^4\dd X_{aj}\) in that order.
+The degree-zero coefficient is \(1\). We use the same unit on a triangle.
+
+\lead{What is being compared}
+The connected prescription and its agreement with tree recursion have a
+long history \cite{RSV,Vergu,SV,Skinner,DG,Adamo}. The scattering equations
+put the integral on a marked sphere \cite{CHY,CHY2}. Degree selection in
+four dimensions is well established \cite{CMZ,Zhang}. When the total
+momentum of \(b+1\) labels goes on shell and \(c+1\) labels remain,
+\((b-1)!\,(c-1)!\) solutions degenerate in general dimension \cite{CHY1}.
+In a suitable gauge the marks on one side collapse at a common rate
+\cite{FHZ}. On the pinched worldsheet the degrees of the two parts add to
+the total \cite{Vergu,Skinner,Adamo}. Our question concerns which of these
+solutions contribute in each degree, the differential in the actual lift
+\(\phi\), its sign at a \emph{single} solution, and the completeness of
+this calculation at a generic divisor.
+We give a direct comparison of rational functions with a specified
+recursion. It does not assume a tessellation or the identification of its
+tiles with positive geometries. For a comparison by oriented regions see
+\cite{Ordered}. For the related maps to the momentum amplituhedron
+see \cite{HKZ}.
+
+\lead{The projected data}
+Write \(\lambda_i,\mu_i\) as columns when used individually, and
+\(\lambda,\mu\) as arrays with one row per label. Write \(\al uv\)
+for the two by two determinant of columns \(u,v\).
+Use ordinary cyclic indices and put
+\[
+ a_i=\al{\lambda_i}{\lambda_{i+1}},\qquad
+ \cE=\prod_{i=0}^N a_i,\qquad
+ (Qw)_i=\frac{w_{i-1}}{a_{i-1}}+\frac{w_{i+1}}{a_i}
+   +\frac{\al{\lambda_{i+1}}{\lambda_{i-1}}}{a_{i-1}a_i}w_i .
+\]
+In particular \(a_N=\al{\lambda_N}{\lambda_0}\), with no twist.
+The symmetric matrix \(Q\) kills \(\lambda\) by the relation on three
+two-vectors. Its kernel has dimension two by the recurrence. Set
+\[
+       B=Q\mu,\qquad s_{ij}=\al{\lambda_i}{\lambda_j}\al{B_i}{B_j}.
+\]
+Then \(\lambda^\bT B=0\) and \(\sum_j s_{ij}=0\). For fixed generic
+\(\lambda\), any \(B\) satisfying this closure equation is available.
+
+\lead{The marks}
+Set \(r=n-2,\ d=k+1,\ e=r-d\). Fix the three marks
+\(x_0=0,\ x_1=1,\ x_N=\infty\). On distinct marks define
+\begin{equation}\label{eq:scat}
+ E_i=\sum_{\substack{0\le j\le r\\j\ne i}}\frac{s_{ij}}{x_i-x_j},
+ \qquad
+ \PT(x)=\prod_{i=0}^{r-1}(x_{i+1}-x_i),
+ \qquad
+ \cH=\det\frac{\partial(E_2,\ldots,E_r)}{\partial(x_2,\ldots,x_r)} .
+\end{equation}
+We call a solution a disk when referring to its contribution. On a real
+ordered locus the marks can be placed on a disk boundary. All algebraic
+statements allow complex points of the marked sphere.
+
+\pstart
+\topic{Two determinants}
+For the two assignments \((a,b)=(\lambda,B),(B,\lambda)\), take
+linear functionals \(\alpha,\beta\) avoiding zeros in the denominators.
+For finite labels use
+\[
+  K_{ij}=\frac{\al{a_i}{a_j}}{x_j-x_i}\quad(i\ne j),\qquad
+  K_{ii}=-\sum_{\substack{j\le r\\j\ne i}}
+     K_{ij}\frac{\beta(b_j)}{\beta(b_i)} .
+\]
+Give \(K\) a zero row and column at infinity. Put
+\(L(a,b)=K+uu^\bT\) with \(u_i=\alpha(a_i)/\alpha(a_N)\).
+Let \(L=L(\lambda,B)\), \(\wt L=L(B,\lambda)\). Choose
+\[
+  \lambda^\bT U=I_2,\qquad V=(U,Q\phi),\qquad
+  V^\bT W=0,\qquad
+  \det W_{I^c}=\sgn(I,I^c)\det V_I .
+\]
+Here \(I\) runs through the increasing lists of \(d+1\) labels,
+\(I^c\) is increasing and the sign is that of their concatenation.
+For full rank \(V\) take a basis of its bilinear annihilator and normalize
+one nonzero minor. A common sign change of the minors of \(W\) cancels
+in the second determinant. For deficient \(V\) use Cauchy--Binet
+with the same complementary minors, which now all vanish.
+\begin{equation}\label{eq:num}
+            \cN_k(x)=\det(V^\bT L V)\det(W^\bT\wt L W).
+\end{equation}
+
+\begin{theorem}[Contour on the marks] % Theorem 1, PDF page 3
+\label{th:trace}
+For \(0\le k\le n-4\) and generic data, the tree coefficient is
+\begin{equation}\label{eq:contour}
+ \boxed{\displaystyle
+   \cA_{n,k}=-\frac{\cE}{(2\pi i)^{r-1}}
+    \int_{\Gamma}\frac{\cN_k(x)}{\PT(x)}
+            \frac{\dd x_2\wedge\cdots\wedge\dd x_r}{E_2\cdots E_r}.}
+\end{equation}
+Take the sum of the small tori \(|E_i|=\epsilon_i\) about
+\emph{all} roots, oriented by increasing arguments in label order.
+At a simple root the contribution is \(-\cE\cN_k/(\PT\cH)\).
+It vanishes outside degree \(d\), and in degree \(d\) is the signed
+term \eqref{eq:term}. Each simple residue is independent of \(U,W\) and the reference
+functionals. The sum is independent of the volume-preserving split of \(z\).
+The sum transports on the regular locus. At nonresonant data one may
+use local residues also at multiple roots.
+\end{theorem}
+
+\lead{Route through the proof}
+Section~\ref{sec:inc} identifies the solutions and the actual weights.
+Section~\ref{sec:node} computes one nodal branch.
+Section~\ref{sec:val} excludes uncounted poles, including ones in
+which the inverse is ramified. Section~\ref{sec:rec} uses only these
+polar coefficients and homogeneity to recover the tree recursion.
+Appendix~\ref{sec:jac} computes the Jacobian sign. A double root and
+a full eight-point evaluation are in Appendix~\ref{sec:checks}.
+
+\lead{Gauge}
+The factor in \eqref{eq:contour} uses \(x_1=1\). If \(0,\infty\)
+are kept and finite label \(j\) is fixed instead, use the free
+Jacobian omitting \(j\), divided by \(x_j^2\). Both the equation
+and coordinate slots change. The translation and dilation vectors in
+Appendix~\ref{sec:jac} give the square.
+\pstart
+
+\section{From the marks to a signed term}\label{sec:inc}
+Put \(f(X)=\prod_{i=0}^r(X-x_i)\), \(v_i=f'(x_i)\), and
+\(\cV=\prod_{0\le i<j\le r}(x_j-x_i)\). The polynomial matrix
+\begin{equation}\label{eq:M}
+  M(X)=\sum_{i=0}^r B_i\lambda_i^\bT\,\frac{f(X)}{X-x_i},
+  \qquad M_r=-B_N\lambda_N^\bT
+\end{equation}
+has degree \(r\), with leading coefficient as displayed. Expanding
+the determinant of a sum of rank-one matrices gives
+\[
+  \det M(X)=f(X)^2\sum_{i=0}^r\frac{E_i}{X-x_i}.
+\]
+Since \(\sum_{i\le r} E_i=\sum_{i\le r}x_i E_i=0\) by closure,
+the free equations are equivalent to \(\det M\equiv0\), including
+to first order. Factor \(M=RP^\bT\) as a matrix of homogeneous binary
+forms. A primitive row direction divides each row with polynomial
+quotient, by coprimality. Thus the two pairs \(P,R\) have degrees
+\(d',r-d'\), both positive whenever the two spinor lists span.
+If both pairs are primitive, the factorization is unique up to a scalar.
+
+\lead{The incidence of degree \(d\)}
+Normalize \(P(0)=\lambda_0\). In degree \(d'=d\) let \(P_j,R_j\)
+denote the coefficient columns in increasing powers. Evaluation at all
+marks takes the form
+\begin{equation}\label{eq:eval}
+  \lambda_i=t_iP(x_i),\quad B_i=\frac{R(x_i)}{v_i t_i}
+   \quad(i\le r),\qquad
+  \lambda_N=t_NP_d,\quad B_N=-R_e/t_N ,
+\end{equation}
+with \(t_0=1\), all \(t_i\ne0\). Define
+\[
+ C_i=t_i(1,x_i,\ldots,x_i^d)^\bT,\quad C_N=t_N\ee_d,\quad
+ H=(P_0,\ldots,P_d).
+\]
+Equivalently \(\lambda^\bT=HC,\ CB=0\). Indeed
+\(\sum_{i\le r}x_i^j/v_i\) vanishes for \(j<r\) and is one for
+\(j=r\). This gives \(e+1\) independent kernel vectors, the full nullity.
+
+Freely choosing marks, weights, \(P,R\) in \eqref{eq:eval} gives
+a smooth irreducible space of dimension
+\[
+  (n-3)+(n-1)+2(d+1)+2(e+1)=4n-4 ,
+\]
+the dimension of the pairs \((\lambda,B)\) with closure.
+A common projective zero in either pair is a proper closed condition
+and therefore misses generic data. Over \(z\) we add the four
+parameters for integrating the jumps \(B\). A second description over
+\(z\) chooses the marks, weights and \(H\) freely and solves
+\(CQ\mu=0\). These are \(2k\) independent linear constraints, since
+the two-dimensional kernel of \(Q\) lies in the row span of \(C\).
+In both descriptions we restrict to full spinor ranks and distinct marks.
+
+\pstart
+\subsection*{Counting the branches}
+Here is a direct argument for the familiar Eulerian numbers
+\cite{CMZ}. It also gives generic regularity and makes explicit the
+role of a soft label in counting solutions. Deleting an external
+\emph{row} in Section~\ref{sec:rec} will be a different operation.
+
+\begin{lemma} % Lemma 2, PDF page 5
+\label{lem:count}
+At generic data all roots are simple. The number in degree \(k+1\)
+is the number \(A(n-3,k)\) of permutations of \(n-3\) letters with
+\(k\) descents.
+\end{lemma}
+\begin{proof}
+First observe that a cluster \(S\) of coalescing marks, with at least
+two labels outside, forces
+\begin{equation}\label{eq:channel}
+ K_S:=\det\sum_{i\in S}\lambda_i B_i^\bT
+          =\sum_{\{i,j\}\subset S}s_{ij}=0
+\end{equation}
+in the limit. Move all limiting positions to a finite chart. The full
+equations transform covariantly by the row sums of \(s\), and the
+omitted equations follow by the three infinitesimal projective relations.
+Multiply the equations of the cluster by the respective displacements
+from its limiting point and sum. Every inner pair contributes exactly
+\(s_{ij}\) and the exterior terms tend to zero. At generic data
+\(K_S\ne0\), since the two independent directions on each side permit
+arbitrary opposite matrix sums. With three fixed marks any collision
+group has at least two labels outside.
+
+At four labels the one free equation has one simple root. Now give a
+free label \(s\) the jump \(B_s=\epsilon b\), keeping its spinor fixed.
+Use two other independent spinors to correct closure by \(O(\epsilon)\).
+Choose general hard data, \(\lambda_s\) and \(b\). Away from
+\(\epsilon=0\) this parametrization accesses general data. At zero the
+only possible collision separates \(s\) and one hard label together
+from the rest, by \eqref{eq:channel} for the hard configuration.
+Even this collision is impossible. Choose a chart separating the
+hard positions with the proposed collision finite. There
+\(E_s/\epsilon\) has a simple pole of nonzero residue.
+
+The hard roots therefore solve the smaller system. Multiplying
+\(E_s/\epsilon\) at zero by the product of the finite hard differences
+\(x_s-x_i\) gives
+\(\al{\lambda_s}{P(x_s)}\al b{R(x_s)}\) by \eqref{eq:M} for the hard
+root. Both factors have simple disjoint zeros away from the marks for
+general choices, since the primitive pairs define nonconstant maps
+of the projective line. At each zero the limiting derivative is block
+triangular and invertible. The implicit function theorem and compactness
+of the product of the mark lines exhaust the nearby roots.
+
+At the limit \(M=(X-x_s)R P^\bT\). Compactness of the projective
+coefficient spaces puts the extra factor on exactly one pair. At a
+zero of the first determinant only \(P\) can stay nonzero at \(x_s\),
+by the two evaluation directions. Thus the degree of \(P\) stays
+fixed. At a zero of the second determinant it increases by one.
+The recurrence is
+\[
+  A(n-3,k)=(k+1)A(n-4,k)+(n-3-k)A(n-4,k-1),
+\]
+as for inserting the largest letter. The generic statements follow
+by restricting the algebraic projections to their finite regular
+loci, or by taking a general one-parameter test as above.
+\end{proof}
+\pstart
+\subsection*{The two determinants at a root}
+Choose \(k\) selector rows \(g\) completing \(H\) to an invertible
+matrix \(G=\binom{H}{g}\), and set \(D_g=gCQ\). Denote by \(J\)
+the Jacobian of the paired equations
+\[
+ (\lambda_i-HC_i)_{i=0}^N=0,\qquad D_g\mu=0
+\]
+in \(x_2,\ldots,x_r\), then \(\log t_1,\ldots,\log t_N\), then
+the entries of \(H\) \emph{row by row}. Logarithmic columns mean
+\(t_i\partial_{t_i}\). Write \(b(P)\) for the determinant of the
+coefficient matrix \(D_P\) of
+\[
+     \cB_P(X,Y)=\frac{\al{P(X)}{P(Y)}}{Y-X}
+\]
+in increasing powers of \(X,Y\). Similarly define \(b(R)\).
+Appendix~\ref{sec:jac} establishes the signed change of variables
+\begin{equation}\label{eq:jac}
+  J b(P)b(R)=(-1)^{\bino{r-1}+\bino d}
+     (\det G)^2\Big(\prod_i t_i\Big)^2\cV^2\cH .
+\end{equation}
+
+At a solution of degree \(d'\) use the actual degrees in the
+evaluation matrices. By the divided differences,
+\[
+ L=C^\bT\big[\diag(D_P,0)+aa^\bT\big]C,\qquad
+ a_j=\alpha(P_j)/\alpha(\lambda_N).
+\]
+The first summand has zero row and column at infinity and kills
+\(B\), which determines its finite diagonal. The last component
+of \(a\) is \(1/t_N\). For \(\wt L\) interchange the pairs and use
+\(\wt C\) with weights \(1/(v_i t_i)\) and \(-1/t_N\) at infinity.
+The two ranks are \(d'+1,r-d'+1\) for primitive pairs. Unless
+\(d'=d\), one compression is singular.
+
+In the matching degree the two last-component squares cancel.
+Since \(C\wt C^\bT=0\), maximal minors of the two matrices are
+complementary up to sign and a common factor. Squaring gives
+\[
+    \left(\frac{\det\wt C_{I^c}}{\det C_I}\right)^2
+       =\frac{1}{(\prod_i t_i)^2\cV^2}.
+\]
+Indeed take \(I\) containing infinity. Each internal difference
+in its finite complement occurs twice in the \(v_i\)'s, each
+cross difference once. Cauchy--Binet and the normalization of \(W\)
+now give
+\[
+   \cN_k=\frac{b(P)b(R)\det(CV)^4}{(\prod_i t_i)^2\cV^2},
+   \qquad
+   \det(CV)=\frac{\det(D_g\phi)}{\det G}.
+\]
+The last identity follows from the triangular product \(GCV\).
+With \eqref{eq:jac} the local contribution in \eqref{eq:contour} is
+\begin{equation}\label{eq:term}
+ \boxed{\displaystyle \cT=
+  (-1)^{1+\bino{r-1}+\bino d}
+       \frac{\cE}{\PT(x)}
+       \frac{\det(D_g\phi)^4}{J(\det G)^2}.}
+\end{equation}
+This proves independence of the auxiliary choices at a simple root.
+
+\pstart
+\subsection*{Orientations and continuation}
+\lead{Selectors and gauges}
+A replacement \(g\mapsto Tg+WH\) multiplies \(J\) by
+\((\det T)^2\). Indeed \(HCB\) is a combination of the first
+equations, by closure. The squared determinant of \(G\) and the
+fourth power in the numerator transform with powers two and four.
+A change \(C\mapsto MC\) is accompanied by
+\((H,g)\mapsto(H,g)M^{-1}\). Both the volume of the \(H\) entries
+and \((\det G)^2\) gain \((\det M)^{-2}\). Derivatives of a moving
+basis disappear in the wedge with all configuration differentials.
+
+For a projective change of marks start with the full mark volume
+divided by the cyclic product of differences. The differential and
+denominator factors cancel at each label. Contract with the three
+infinitesimal motions \(1,x,x^2\), giving the gauge Vandermonde.
+Compensating rescalings of the weights only add mark differentials
+to the log-weight wedge. Its common scale is removed by contraction
+with the all-ones vector. Thus fixing \(x_j=1\) in place of \(x_1=1\)
+in \eqref{eq:term}, listing free marks in label order, adds the
+factor \((-1)^{j-1}\) from the dilation slot. The two full volume
+wedges acquire equal permutation signs under a cyclic rotation.
+The equations move by pairs. Hence a cyclic shift preserves the term.
+Rescaling one external row by \(u\ne0\) rescales its covering column
+by \(u\) up to the common gauge, and conjugates \(Q\) on both sides
+by the inverse diagonal rescaling. The gain \(u^2\) in \(\cE\) cancels
+that of the first equation pair.
+
+\lead{When solutions meet}
+Over a regular open set the roots form a finite covering. Continue
+small tori in inverse charts, decreasing their radii as necessary.
+The orientation is given by the same ordered equations everywhere.
+Loops permute these cycle classes and preserve their sum.
+
+Keep \(a_i=\al{\lambda_i}{\lambda_{i+1}}\ne0\) and choose the
+reference functionals in both determinants with all denominators
+nonzero. Assume \emph{nonresonance}, meaning \(K_S\ne0\) for every
+subset with \(2\le |S|\le n-2\), including nonconsecutive ones.
+By the cluster argument in Lemma~\ref{lem:count}
+the closure of the root scheme in the product of projective lines
+misses the mark boundary, also in families over this open set.
+The scheme is proper there and affine over the base, hence finite.
+The local zeros are isolated complete intersections.
+
+Use the local residue at each such zero. To see continuation, take
+disjoint neighborhoods with no common zeros on their boundaries.
+The vector of equations maps a neighborhood of each cluster finitely
+and properly onto a sufficiently small polydisk, after restricting
+to the component neighborhoods above it. Use a small regular torus
+of values avoiding the branch locus, with radii separated if necessary.
+Its inverse image continues under small perturbations. The integral
+is holomorphic and equals the sum of the enclosed simple residues at
+nearby regular data, by the local residue transformation law \cite{LR}.
+This also shows independence of choices by continuation.
+No individual value at a singular root is required.
+
+\lead{What the lift changes}
+The equations \(E_i=0\) involve only \(z\). At fixed \(z\), replacing
+\(\phi\) by \(\phi+zT\) leaves every term unchanged, since
+\(D_g z=0\). But changing \(\phi\) in the quotient by the columns
+of \(z\) changes the fourth powers in \eqref{eq:term}. This is why
+the marked positions alone cannot serve as weights.
+\pstart
+
+\section{The sign of a single cut}\label{sec:node}
+
+Take \(k\ge1\), \(n=b+c+2\), \(b,c\ge1\), and the consecutive
+split \((0,\ldots,b)\mid(b+1,\ldots,N)\). At the generic zero of
+the ordinary determinant \(D\), fix the dependence by
+\begin{equation}\label{eq:node}
+\begin{split}
+ D&=[N,0,b,b+1]=\det(z_N,z_0,z_b,z_{b+1}),\\
+ z_*&=z_0+t z_N=P_*z_b+R_*z_{b+1},\\
+ \phi_*&=\phi_0+t\phi_N,\qquad
+ \psi=P_*\phi_b+R_*\phi_{b+1}-\phi_* .
+\end{split}
+\end{equation}
+The determinant uses rows in the displayed order. The two smaller
+lists are \((0,\ldots,b,*)\) and \((*,b+1,\ldots,N)\). Their
+allowed covering degrees are \(1\le p\le b-1\) and
+\(1\le q\le c-1\), with degree one allowed on a triangle. Require
+\(p+q=d\). Put \(k_l=p-1,\ k_r=q-1\).
+
+Each smaller list retains all the lift columns. Replace
+\(\det(D_g\phi)^4\) in \eqref{eq:term} by the fourth tensor power
+of the row wedge. Multiply tensors by exterior multiplication in
+each of the four slots. Thus switching the order of factors carries
+no sign. At total degree \(k\) on a width-\(k\) lift use the ordinary
+coordinate volume in each slot.
+
+\begin{theorem}[Individual polar coefficients] % Theorem 3, PDF page 8
+\label{th:node}
+At the generic cut, each pair of regular solutions of the two
+smaller problems, in every allowed degree placement, gives one
+unramified branch with
+\begin{equation}\label{eq:split}
+ \boxed{\displaystyle
+   \lim_{D\to0}D\cT=
+     \frac{\psi^{\otimes4}}{tP_*R_*}\,\cT_l\,\cT_r .}
+\end{equation}
+These coefficients are nonzero for a generic lift. Every other
+branch has zero polar coefficient. This allows fractional divergence
+of individual terms of order less than one.
+\end{theorem}
+
+We compute the branches in this section and show completeness
+in Section~\ref{sec:val}. The normal in \eqref{eq:split} matters.
+Replacing \(D\) by \((-1)^{k+1}D\) multiplies the result by that sign.
+
+\lead{A two by two normal}
+Write \(U_0=\lambda_0,\ V_0=\lambda_N,\ A=\al{U_0}{V_0}\) and
+\(\epsilon=\al{\lambda_b}{\lambda_{b+1}}\).
+Let \(M_i\) send the spinors at \(i,i+1\) to the corresponding
+\(\mu\)'s. Substitution in the stencil gives
+\[
+ M_i-M_{i-1}=B_i(-\lambda_{i,2},\lambda_{i,1}),\qquad
+ L_*=M_b-M_N,\qquad D=-A\epsilon\det L_* .
+\]
+The last equality follows by subtracting \(M_N\lambda\) from
+\(\mu\) in the four rows. Thus \(D=-A\epsilon K_{\{0,\ldots,b\}}\)
+and \(h=U_0+tV_0\) spans the kernel of \(L_*\) on the cut.
+
+\pstart
+\subsection*{The two components in one matrix}
+Fix the first right interior mark at \(1\). Put the left interior marks
+at \(\rho x_i\) for \(1\le i\le b\), with \(x_1=1\), and the right
+ones at \(y_i\) for \(1\le i\le c\), with \(y_1=1\). Keep \(0,\infty\).
+Scale row \(j\) of \(C\) by \(\rho^{-\min(j,p)}\). Use the following
+weight coordinates, writing \(u_+=\max(u,0)\).
+\begin{equation}\label{eq:chart}
+ C_{ji}=\tau_i\rho^{(j-p)_+} x_i^j,\qquad
+ C_{j,b+i}=\tau_{b+i}\rho^{(p-j)_+}y_i^{j-p}.
+\end{equation}
+The first and last columns are \(\ee_0,\tau_N\ee_d\).
+The old right weights are \(\rho^p\tau_{b+i}y_i^{-p}\) and
+\(\rho^p\tau_N\). This change has log-weight determinant one.
+The free mark determinant is \(\rho^{b-1}\), while the forward
+product is
+\[
+ \rho^b \PT_l\PT_r(1-\rho x_b),\qquad
+ \PT_l=\prod_{i=1}^{b-1}(x_{i+1}-x_i),\quad
+ \PT_r=\prod_{i=1}^{c-1}(y_{i+1}-y_i).
+\]
+The quotient leaves a single \(1/\rho\).
+
+At \(\rho=0\) the spans meet in row \(p\). Eliminate the two end
+pairs to obtain \(H_0=U_0,\ H_d=\gamma V_0\), with
+\(\gamma=1/\tau_N\). Write \(H_p=\beta h\), initially taking \(t\)
+as a free variable. The two lists have the following data.
+\[
+\begin{array}{c|cc}
+ & \text{left} & \text{right}\\ \hline
+ \text{endpoint spinors}& U_0,h & h,V_0\\
+ \text{interior weights}&\tau_i &\beta\tau_{b+i}\\
+ \text{weight at infinity}&v_l=1/\beta&v_r=\beta/\gamma\\
+ \text{interior coefficients}& H_1,\ldots,H_{p-1}
+              & H_{p+1}/\beta,\ldots,H_{d-1}/\beta
+\end{array}
+\]
+These changes are invertible. In particular no radical is needed
+to glue two endpoint weights.
+
+Choose as first selector the row with entries zero for \(j\le p\)
+and \(\al h{H_j}\) otherwise. Its values on \(C\) on the first equations
+are \(w_i=0\) for \(i\le b\), \(w_i=\al h{\lambda_i}\) otherwise.
+Take the left interior rows and \(\beta\) times the right interior rows
+as remaining selectors. Expanding on the interior columns gives
+\[
+   (\det G)^2=(\beta^{k_r}\beta\gamma A_l A_r)^2,\qquad
+   A_l=\al{U_0}h=tA,\qquad A_r=\al h{V_0}=A.
+\]
+For any list \(u\), evaluating the four nonzero entries of \(wQ\) gives
+\[
+                  wQu=P_*u_b+R_*u_{b+1}-u_0-tu_N,
+\]
+where \(P_*,R_*\) express \(h\) in the adjacent spinors. This is
+\(L_*h\) for \(\mu\) and \(\psi\) for the lift.
+
+\pstart
+\subsection*{The normal and the two smaller determinants}
+
+The interior rows vanish at both ends of their own component. In
+their stencil one may use the interpolated node value
+\(P_*u_b+R_*u_{b+1}\), since this leaves the adjacent interpolating
+map unchanged. Replacing it by \(u_0+tu_N\) changes each row pairing
+by a multiple of \(wQu\). These triangular operations work both on
+the equations and on the inserted wedge. Identities modulo the
+first equations suffice, since one may subtract their differentials
+at a root. We obtain exactly the step pair and the two smaller
+systems, with insertion \(\psi\) followed by the two smaller insertions.
+
+\lead{A reduced determinant}
+On a component with \(s\) interior labels and degree \(a\), eliminate
+the two end equation pairs. In the determinant \(J'\) keep first
+the \(s-1\) free marks, the \(s\) interior logarithmic weights,
+\(\log v\) at infinity, then the \(a-1\) interior coefficient
+\emph{column pairs}. Write \(E'\) for the product of consecutive
+spinor brackets without the wrap, \(\alpha'\) for the bracket of
+first and last, and \(I'\) for the fourth tensor power of the
+insertion. Formula \eqref{eq:term} becomes
+\begin{equation}\label{eq:reduced}
+    \cT'=(-1)^{\bino{s-1}+a}
+         \frac{E'}{\alpha'}\frac{I'}{\PT' J'}.
+\end{equation}
+Indeed moving coefficient rows to column pairs costs
+\((-1)^{\bino{a+1}}\), elimination in the volume gives \(v^{-2}\),
+the squared selector determinant is \((\alpha'/v)^2\), and the
+wrap is \(-\alpha'\).
+
+In degree one the spinors have the unique expansion
+\(\lambda_i=t_i(U+x_i V/v)\) with \(x_1=1\), where \(U,V\)
+are the end spinors. There are no interior coefficients.
+Pair \((\log t_1,\log v)\) and then \((\log t_i,x_i)\) for \(i>1\).
+The first determinant is \(-t_1^2\alpha'/v\) and the others are
+\(t_i^2\alpha'/v\). The permutation costs \((-1)^{\bino{s-1}}\).
+Thus
+\[
+ J'=(-1)^{\bino{s-1}+1}(\prod t_i)^2(\alpha'/v)^s,\qquad
+ E'=\alpha'\PT'(\prod t_i)^2(\alpha'/v)^s.
+\]
+Here products over \(t_i\) run over the interior. This gives the unit,
+including for a triangle.
+
+\lead{Exchanging the normal}
+Replace the first variable \(\rho\) by the ambient coordinate \(D\)
+with \(\lambda\) fixed. Denote the two equation determinants by
+\(J_\rho,J_\perp\). Along a regular branch, differentiating the
+equations gives
+\[
+       \lim\frac{D/\rho}{J_\rho}=-\frac1{J_\perp}.
+\]
+In columns \(D,t\) the step block has determinant
+\[
+ \det((\partial_D L_*)h,L_*V_0)
+   =\al h{V_0}\,\partial_D\det L_*=-1/\epsilon.
+\]
+The other entries in these two rows vanish. The two remaining
+diagonal blocks are the reduced component determinants.
+
+\pstart
+\subsection*{Keeping the orientation}
+The coefficient volume gains \(\gamma^2\) at the endpoints,
+\(\beta^2 A\) from \(H_p=\beta(U_0+tV_0)\) in columns
+\((\log\beta,t)\), and \(\beta^{2k_r}\) from the right coefficients.
+Dividing by \((\det G)^2\) leaves \(A/(A_l A_r)^2\).
+
+For the sign, the following are exponents of \(-1\), before the
+wrap and the inverse step determinant.
+\[
+\renewcommand{\arraystretch}{1.36}
+\begin{array}{lr}
+ \text{Term \eqref{eq:term}, fixed mark move and normal exchange}
+     & 1+\bino{b+c-1}+\bino d+b+1\\
+ \text{Coefficient pairs and the two reduced column lists}
+     & \bino{d+1}+(b+1)(c-1)+c\\ \hline
+ \text{Sum modulo two} & \bino{b-1}+\bino{c-1}+d
+\end{array}
+\]
+For the second line, the last log weight gives \(-\dl\gamma\).
+Moving \(\dd t\) to follow the normal crosses \(2(b+c)\) columns.
+Exchanging \(\log\gamma,\log\beta\) cancels the minus and
+\((\log\beta,\log\gamma)\mapsto(\log v_l,\log v_r)\) has determinant
+one. Move the \(b\) left weights and \(\log v_l\) past the \(c-1\)
+right marks, and \(\log v_l\) past the \(c\) right weights. All
+remaining coefficient pairs and all equation pairs move evenly.
+
+The last line is exactly the sum of the two exponents in
+\eqref{eq:reduced}. The inverse step determinant supplies
+\(-\epsilon\) and the wrapping bracket is \(-A\). The crossing edge
+gives \(\epsilon\), whereas the two new edges have product
+\(\al{\lambda_b}h\al h{\lambda_{b+1}}=P_*R_*\epsilon^2\).
+After dividing out both component terms the remaining scalar is
+\[
+ \frac{A}{(A_l A_r)^2}\cdot
+ \frac{(-\epsilon)(-A)\epsilon}{P_*R_*\epsilon^2}
+ \cdot A_l A_r=\frac{1}{tP_*R_*}.
+\]
+This is the sign and magnitude in \eqref{eq:split}.
+
+\topic{An orientation check}
+In the slot order \(N,0,b,b+1\), the coefficients of the unique
+dependence are \((-t,-1,P_*,R_*)\). Their product is \(tP_*R_*\).
+Rescaling all four coefficients has no effect on the ratio in
+\eqref{eq:split}. One can use the opposite expression for the side
+at the node, changing its sign if necessary. Any difference in the
+lift is a multiple of the inserted row and hence drops out of the
+wedge. This observation will allow us to read off the five-bracket
+with precisely its usual list of arguments.
+
+\lead{Why the sign matters}
+When \(k=1\), both smaller terms are the unit. For real data,
+the sign of the polar coefficient in this bracket is the sign
+of \(tP_*R_*\) for a generic scalar lift. Changing the sign
+of a dependence vector leaves the answer unchanged. Reversing
+the normal changes it. Using absolute determinants would hide
+this distinction.
+\pstart
+
+\section{Why no polar branch is missing}\label{sec:val}
+\subsection*{Smoothing and the generic cut}
+The invertible normal block solves for \(D\) and the remaining
+unknowns in terms of \(\rho\) and the tangential data. To use
+\(D\) as the parameter we still need a nonzero slope.
+Put
+\[
+ W_j=\sum_{i=0}^b C_{ji} B_i,\quad
+ X_l=\sum_{i=1}^b\tau_i x_i^{p+1}B_i,\qquad
+ X_r=\sum_{i=1}^c\tau_{b+i}y_i^{-1}B_{b+i}.
+\]
+By \(CB=0\) one can equally take the negative right sum for \(W_j\).
+In \(\det L_*=\det\sum_j H_jW_j^\bT\) use that sum for \(j<p\)
+and the left sum for \(j>p\). At zero only the shared term remains.
+Its variation alone has zero determinant derivative. Formula
+\eqref{eq:chart} gives
+\begin{equation}\label{eq:slope}
+ \partial_\rho\det L_*
+ =\al{H_p}{H_{p+1}}\al{W_p}{X_l}
+  -\al{H_p}{H_{p-1}}\al{W_p}{X_r}.
+\end{equation}
+
+For fixed nodal \(C,H\) the two columns of \(B\) vary freely in
+\(\ker C\). When \(p<b,\ q<c\), the three linear functionals
+\(W_p,X_l,X_r\) on this kernel are independent. Indeed, suppose a
+combination of their coefficient lists is in the row space of \(C\).
+Its endpoint coefficients force the two endpoint rows to be absent.
+Divide on the left by \(\tau_i x_i\). Evaluation at the \(b\) distinct
+points of a polynomial of degree at most \(p\) kills the coefficient
+of \(X_l\) and fixes the shared coefficient. Multiply on the right by
+\(y_i/\tau_{b+i}\). The \(c\) points now kill the coefficient of \(X_r\)
+and the shared coefficient. On a triangular side its extra functional
+is proportional to \(W_p\). The other two remain independent.
+Two triangles cannot occur at \(k>0\). The adjacent \(H_j\)'s are
+general, so \eqref{eq:slope} is generically nonzero.
+
+For each placement, the nodal chart with \(H\) free and \(\mu\)
+solved linearly is irreducible of dimension \(4n-1\). It dominates
+the cut. Indeed choose \(z_*,z_N,z_b\), the interior rows and
+\(t,P_*,R_*\) freely, setting \(z_0=z_*-t z_N\) and
+\(z_{b+1}=(z_*-P_*z_b)/R_*\). This dominates each smaller list
+individually. Thus both have regular solutions generically, and
+every pair glues by the weight table. Any proper exceptional subset
+of the nodal chart has image of dimension at most \(4n-2\).
+In particular every pair over the generic cut smooths simply.
+The insertion is generically nonzero since \(gCQ\) has row rank \(k\)
+at that node.
+
+\pstart
+\subsection*{What a valuation sees}
+Fix a generic \(\lambda\). The marked sum is rational in the data by
+field trace, and polynomial in the lift. Follow any extension of the
+valuation of a prime divisor in \(\mu\) to the incidence field.
+Use the valuation ring at the corresponding prime of the finite
+normalization. Write a superscript \(0\) for reduction. The same
+argument can be made at any divisor in \(z\) dominating spinor space.
+
+\lead{A regular frame}
+Pivot \(C\) on a maximal minor of least valuation. The new matrix
+has identity columns and regular entries by ratios of minors.
+Its coefficient matrix \(H\) is regular by those columns.
+Choose a selector with unit \(\det G\), possible since \(\lambda\)
+still has rank two. Thus
+\[
+     \lambda^\bT=H^0 C^0,\qquad C^0B^0=0,\qquad
+     \operatorname{rank}(gC^0Q)=k.
+\]
+There is no zero column, because \(\lambda_i\ne0\). There is also
+no column required in every basis. Such a column would force
+\(B_i=0\) in the reduction, a condition of codimension two.
+
+\begin{lemma} % Lemma 4, PDF page 13
+\label{lem:split}
+If a set \(S\) of marks coalesces away from its complement \(R\)
+in a projective gauge, with both sets of size at least two, then
+the column spans \(V_S,V_R\) of the reductions meet in at most
+one dimension. At a generic divisor they meet in exactly one
+dimension, and for \(n\ge5\) the unordered split is unique.
+\end{lemma}
+\begin{proof}
+Use two labels \(i,i'\) on \(S\), two \(j,j'\) on \(R\), and
+a disjoint list \(I\) of \(d-1\) labels. The homogeneous mark
+brackets \([ij]_x\) give the Vandermonde identity
+\[
+ \Delta_{Iii'}\Delta_{Ijj'}
+  =\pm\frac{[ii']_x[jj']_x}{[ij]_x[i'j']_x}
+            \Delta_{Iij}\Delta_{Ii'j'} .
+\]
+It is unchanged by pivoting and the cross-ratio vanishes in the
+reduction. If the intersection had dimension at least two, first
+extend \(V_S\) to the whole space by columns of \(R\). Modulo these
+extra columns \(S\) spans and the remaining \(R\) has rank at least
+two. Choose \(j,j'\) independent there and complete by columns of
+\(S\). Take \(I\) to be the extra and completing columns. It too
+can be completed by two columns \(i,i'\) of \(S\).
+Both minors on the left would be units.
+
+The columns of \(C^0_S B^0_S=-C^0_R B^0_R\) belong to the
+intersection. Applying \(H^0\) gives rank at most one, so \(K_S=0\).
+The four entries of the matrix in \eqref{eq:channel} are independent
+linear coordinates, since any sum on two labels in \(S\) can be
+canceled using two in \(R\). Its determinant is irreducible and
+generically the matrix has rank one. This forces equality in the
+intersection bound.
+\smallskip
+Different splits give distinct divisors. Regard \(K_S\) as an
+alternating bilinear form on the two jump columns. Contraction
+recovers the span of its two defining linear functionals on
+\(\ker\lambda^\bT\). Lifting and adding back the spinor plane gives
+the four-space of functions separately linear in \(\lambda\) on
+the two sides. The dependent triples of its column configuration
+are exactly those lying on one side. For \(n\ge5\) these recover
+the partition, also when one side has only two labels.
+\end{proof}
+
+\pstart
+\subsection*{One scale and the weight valuations}
+With the three anchors fixed, every group of coincident reductions
+has at least two labels outside it. Regauge using one label of a
+group and two outside labels with distinct surviving positions.
+Divide the displacements in the group by a difference of least
+positive valuation. This reveals at least two distinct positions.
+Any remaining coincidence there, or another group on the other
+component, would impose a second split by Lemma~\ref{lem:split}.
+Therefore both component lists, including the node, have distinct
+marks. For a consecutive split we may take the first two marks of
+the collapsed side at \(0,\rho\) and two on the other side at
+\(1,\infty\), exactly as in \eqref{eq:chart}.
+
+\lead{The weights have no further freedom}
+Let \(a_i'\) denote weight valuations in this mark gauge and
+\(m=\ord(\rho)>0\). By the Vandermonde formula the bases of
+\(C^0\) are precisely the \((d+1)\)-sets minimizing
+\begin{equation}\label{eq:cost}
+             \sum_{i\in I}a_i'+m\bino{|I\cap S|}.
+\end{equation}
+Here we may reorder the labels for the rank calculation. With no
+collision only the first summand occurs. The absence of zero and
+required columns forces equal costs per label in that case.
+
+At a split, write \(p+1,q+1\) for the two ranks. The lemma gives
+\(p+q=d\), and each rank is at least two by the spinors.
+Extending a basis of each side shows that the two possible counts
+from \(S\) are \(p,p+1\), both attained. At fixed count take the
+cheapest labels of each side. A label strictly cheaper than the
+\((p+1)\)st on \(S\) would occur in every minimizing basis. A more
+expensive one would occur in none. Thus the costs agree within \(S\)
+and likewise within \(R\). Equating the two minima gives
+\(a'_R-a'_S=pm\). After common scaling the weights on \(S\) are units,
+and those on \(R\) are \(\rho^p\) times units. This forces the
+rescalings of \eqref{eq:chart}.
+
+If all columns of a side of size \(s\ge3\) were independent,
+its restricted jump matrix would have rank at most one by the
+transfer argument. Those \(s\) rows are freely specifiable, since
+two spinors on the other side suffice for closure. The condition
+has codimension \(s-1\ge2\). This gives the claimed degree bound
+on each side. For two columns the rank is two, as required.
+
+\topic{The eight-point example again}
+Take four marks on each side, \(d=3\), and the left degree \(p=1\).
+Normalize the four left valuations to zero. The right valuations
+are all \(m\). In units of \(m\) the costs for \(0,1,2,3,4\)
+left columns in a four-column minor are
+\[
+        4,\quad 3,\quad 3,\quad 4,\quad 6 .
+\]
+The minimizing counts are one and two, so the left and right
+spans have ranks two and three. For the other placement, \(p=2\),
+the costs become \(8,6,5,5,6\). The ranks switch. A weight limit
+strictly between these two ratios would give just one minimizing
+count, making the two spans disjoint. Such a limit cannot transmit
+the rank-one matrix at a generic cut.
+\pstart
+\subsection*{Ramification and the order of a form}
+
+A branch with distinct marks can ramify over a divisor. The inverse
+Jacobian in \eqref{eq:term} then has a singularity. To decide whether
+it contributes a pole, first put back the differential in the data.
+
+Let \(\Theta\) be the top form on the incidence equal to
+\(\cT\,\dd z\) on the regular locus, with the complete coordinate
+volume in the entries of \(z\). Equivalently, wedge the volume in
+the free marks, logarithmic weights and coefficient entries with
+\(\dd z\), divide out the ordered equation differentials first,
+and insert the factors of \eqref{eq:term} other than \(1/J\).
+This prescription works componentwise on tensor insertions.
+Instead of eliminating the marked coordinates we may eliminate
+all of \(\lambda\) and then \(2k\) entries of \(\mu\) using twice a
+unit maximal minor of \(gCQ\). The pivot frame above makes every
+remaining factor regular except possibly
+\begin{equation}\label{eq:vol}
+   \frac{\text{three-mark gauge factor}\ \bigwedge \dd x_i}
+        {\prod_{\rm cyclic}[i,i+1]_x}
+       \ \wedge\ \bigwedge \dl t_i .
+\end{equation}
+The wedges use only free variables. Other differentials are of
+regular functions. All changes of basis and gauge used here were
+rational identities before reduction, so a singular original
+choice of frame causes no extra factor.
+
+At a collision let \(j\) be the number of cyclic runs of labels
+in the collapsing set. The \(|S|-1\) moving marks in the cluster
+give a factor \(\rho^{|S|-2}\dd\rho\). Exactly \(|S|-j\) neighboring
+differences contain the scale. The logarithmic weight differentials
+add unit terms and multiples of \(\dd\rho/\rho\) that wedge to zero.
+Hence the remaining scale factor is
+\[
+                         \rho^{j-2}\dd\rho .
+\]
+Thus \(\Theta\) is regular at every nonconsecutive split, and at
+every unsplit limit. It has at worst a logarithmic pole elsewhere.
+
+Let \(a\) be a local base equation and \(e_0\) the ramification
+index above it. The pulled-back base volume has order \(e_0-1\),
+by writing \(a\) as a unit times a uniformizer to power \(e_0\)
+and using separability in the tangential directions.
+If \(\Theta\) is regular, then \(\ord(a\cT)\ge1\).
+This shows why even a divergent branch can have zero polar
+coefficient. A logarithmic pole gives \(\ord(a\cT)\ge0\).
+After summing in a splitting field the answer is rational, so
+there are at most simple poles and only along the consecutive cuts.
+
+For those cuts the two spans in \eqref{eq:chart} meet along the
+coordinate axis \(p\). The rank-one transfer forces \(H_p\ne0\)
+in the kernel direction \(h\). Thus the limit belongs to the
+nodal chart already analyzed. Its exceptional locus misses
+the generic cut by the dimension argument above. This finishes
+Theorem~\ref{th:node} and the pole bound over generic \(\lambda\).
+\pstart
+
+\section{Recovering the tree recursion}\label{sec:rec}
+
+We have controlled poles over a generic first spinor list.
+Two steps remain. The first removes the restriction on the possible
+polar divisors. The second determines the boundary term of a
+momentum-twistor shift. They use the summed version of
+\eqref{eq:split}, with all allowed placements. No recursion for an
+independently defined physical form will be assumed.
+
+\begin{proposition}[Independence of the split] % Proposition 5, PDF page 16
+\label{prop:shear}
+For any \(g_4\in\mathrm{GL}_4\),
+\[
+     \cA_{n,k}(zg_4,\phi)=\det(g_4)^{-k}\cA_{n,k}(z,\phi).
+\]
+Globally its only possible poles are simple poles on the ordinary
+planar brackets.
+\end{proposition}
+\begin{proof}
+The term \eqref{eq:term} uses \(\mu\) only through \(B=Q\mu\).
+Scaling \(\mu\mapsto a\mu\) scales the last \(2k\) rows of \(J\),
+giving weight \(-2k\). Adding \(\lambda T\) to \(\mu\) has no
+effect since \(Q\lambda=0\).
+For the opposite shear take the derivative
+\[
+   \delta_T=\sum_{i,j}(\mu T)_{ij}
+                          \frac{\partial}{\partial\lambda_{ij}} .
+\]
+Induct on \(k\), starting with the unit. The shear preserves every
+\(D\), so \(\delta_T\) is tangent to each cut and does not raise
+the pole order there. The dependence coefficients in \eqref{eq:node}
+are unchanged and the projected node transforms by the same shear.
+The inserted lift is unchanged. The induction hypothesis on the two
+smaller factors of \eqref{eq:split} therefore gives
+\[
+              (D\,\delta_T\cA_{n,k})\big|_{D=0}=0 .
+\]
+All statements apply to arbitrary lift width by exterior multiplication,
+or by testing all linear maps to width \(k\). The standard Hermitian
+form sends each decomposable wedge to a decomposable dual wedge.
+A linear combination of fourth powers of such wedges that pairs to
+zero with every dual power therefore has squared norm zero.
+
+Over the field of \(\lambda,\phi\) the derivative has no other
+possible pole in \(\mu\). It is a polynomial of weight \(1-2k<0\),
+hence zero. The additive shears consequently fix the rational sum.
+Together the two families generate \(\mathrm{SL}_4\), since their
+commutators give the elementary matrices within each block.
+The weight under \(\mu\mapsto a\mu\) gives the determinant character.
+
+Any remaining prime factor of the denominator becomes a unit over
+the field of \(\lambda,\phi\), hence depends only on \(\lambda\)
+since the lift enters polynomially. The connected group
+\(\mathrm{SL}_4\) preserves each of the finitely many polar components.
+Swapping the two spinor blocks is an even permutation in this group.
+It would make such a divisor depend only on \(\mu\) as well,
+which is impossible.
+\end{proof}
+This reasoning concerns the total. Changing the split generally
+changes both the marks and the individual terms.
+\pstart
+
+\subsection*{A deletion lemma}
+Use capital letters for full rows with their lifts. Let \(A,O\)
+be the old last and first rows, and insert a new last row
+\(v=A+\epsilon V\). A bracket containing row names uses only
+their projected entries. Set \(\cA_{n,k}=0\) above the allowed
+range and keep the triangular unit.
+
+\begin{lemma}[Soft row] % Lemma 6, PDF page 17
+\label{lem:soft}
+For general full rows and general \(V\), the sum with the inserted
+row is regular jointly in \(\epsilon\), the rows and \(V\) near
+\(\epsilon=0\). Its value there is
+\[
+           \left.\cA_{n,k}(O,\ldots,A,A+\epsilon V)\right|_{\epsilon=0}
+                     =\cA_{n-1,k}(O,\ldots,A).
+\]
+\end{lemma}
+\begin{proof}
+The unit is immediate. For \(n=5,\ k=1\) the sum is the five-bracket.
+Indeed on five rows let \(m_j\) be the four-row minors omitting
+position \(j\), with positions numbered \(1,\ldots,5\). Put
+\(c_j=(-1)^{j-1}m_j\). The expression
+\begin{equation}\label{eq:five}
+      [Z_1 Z_2 Z_3 Z_4 Z_5]_5
+        =\frac{\left(\sum_{j=1}^5 c_j\phi_j\right)^{\otimes4}}
+                    {\prod_{j=1}^5 m_j}
+\end{equation}
+has the same polar coefficients by \eqref{eq:split}. Check the
+channel of the first four rows and rotate. The difference is a
+polynomial of negative weight and vanishes. For \(v\to A\) the
+numerator is \(O(\epsilon^4)\) and just three minors vanish simply.
+This gives the required zero.
+
+\fig{soft}{The moving row \(v\) approaches \(A\). Highlighted edges
+give the two pairs of a bracket. The dashed line records the split.
+The first two brackets vanish with \(\epsilon\). The third tends to
+a channel of the smaller list.}
+
+Now take \(n\ge6\). Expand over the field of the old data. By
+Proposition~\ref{prop:shear} the only possible denominators in \(V\)
+of nonpositive Laurent coefficients come from channels that
+vanish identically at \(\epsilon=0\). They are
+\[
+            [A,v,i,i+1]\qquad\text{and}\qquad [v,O,B,A],
+\]
+where \(B\) immediately precedes \(A\). Each is \(\epsilon\)
+times a linear form in \(V\). These forms are distinct up to
+proportionality for general old rows, since their supporting triples
+are distinct. On each hyperplane we now bound the coefficient of
+its possible pole.
+\pstart
+
+\lead{Channels containing \(Av\)}
+On the first hyperplane write the projected part of \(V\) as
+\(a z_A+b z_i+c z_{i+1}\). The dependence coefficients are
+\((-(1+\epsilon a),1,-\epsilon b,-\epsilon c)\). The inserted
+row is \(O(\epsilon)\) in the lift. Its fourth power divided by
+the coefficient product has order at least two.
+Rescale the new side by \(1/\epsilon\), permitted by row invariance.
+Its full row becomes \(V-aA\). The two smaller lists each have
+a generic limit. Each sees just one of \(i,i+1\), so the other can
+vary freely to supply a general new side, and each sees just one of
+\(A,v\). In particular all their factors stay bounded.
+
+\lead{The channel containing \(v\) and \(A\) separately}
+On the second hyperplane write \(z_V=a z_A+b z_O+c z_B\).
+The relation
+\(z_v-\epsilon b z_O-\epsilon c z_B-(1+\epsilon a)z_A=0\)
+gives the same order two. One component is the triangle with \(A,v\)
+and the node, so its contribution is the unit even as it collapses.
+On the other component use the full node row \(v-\epsilon b O\)
+in place of \(A\). It tends to \(A\), so this list stays regular.
+
+In both cases \eqref{eq:split} computes the coefficient with respect
+to the full bracket. Dividing by \(\epsilon\) to use the linear
+normal in \(V\) still leaves order at least one. Because the other
+linear factors are units at its generic point, no Laurent coefficient
+of order at most zero has a pole there. These coefficients are
+polynomial in \(V\), including its lift. Since \(V\) enters through
+\(\epsilon V\), the coefficient of \(\epsilon^j\) has degree \(j\)
+under scaling of \(V\). All negative coefficients vanish identically
+and the constant \(C\) is independent of \(V\).
+
+To see joint regularity, write the fraction over the product of
+the possible channel brackets as \(F/(\epsilon^m U)\), where
+\(U|_{\epsilon=0}\ne0\) for general rows and direction. The first
+\(m\) coefficients of the polynomial \(F\) in \(\epsilon\) vanish
+as identities in those data. Cancelling \(\epsilon^m\) therefore
+leaves a denominator that stays nonzero in a neighborhood.
+
+\lead{Identifying the constant}
+The factors still available in the old data are the untouched
+channels and the specializations
+\([v,O,i,i+1]\to[A,O,i,i+1]\) with \(i,i+1\) disjoint from \(A,O\).
+They give each old channel once. The leading linear factors in \(V\)
+cannot vanish identically at the generic point of any old divisor,
+since rank loss of three free projected rows has codimension two.
+Thus \(C\) has at most simple poles, only on the old channels.
+
+At a generic point of an old channel, \(U\) itself can vanish.
+Multiply the sum by the unique persisting bracket over this channel
+before taking the limit. That removes its factor from \(U\). All
+other persisting brackets and the stripped linear factors are
+units there for general \(V\). The polynomial cancellation above
+still holds. Thus restriction to the channel and passage to
+\(\epsilon=0\) commute.
+
+On this channel the dependence and the step factor specialize to
+the old ones. The pair \(A,v\) stays adjacent on one smaller list.
+For example, cutting \([B,A,i,i+1]\) gives the list
+\((A,v,O,\ldots,i,*)\). By cyclic invariance of each term
+(Section~\ref{sec:inc}), we may rotate the pair to the last two slots.
+\pstart
+For a moving bracket take \(v\) as endpoint on the cut and write
+\(A=v-\epsilon V\), leaving \(V\) free. For an untouched bracket
+choose \(V\) freely after imposing the cut. In either case the cut
+parametrization makes each old component list individually generic.
+Apply the joint regularity in Lemma~\ref{lem:soft} by induction on
+\(n\) to the smaller list containing \(A,v\). Its node and other rows
+may move with \(\epsilon\), and its limit deletes \(v\). The other
+component specializes directly.
+The degree-zero four-point list deletes to the triangular unit.
+It follows from \eqref{eq:split} that \(C\) has exactly the old
+polar coefficients. The difference from \(\cA_{n-1,k}\) is a
+polynomial of weight \(-2k\) in the old \(\mu\)'s, so is zero.
+\end{proof}
+
+\subsection*{The finite poles of the shift}
+Use the shift \(v\mapsto v+wA\) on the full last row. At infinity
+projective row invariance and Lemma~\ref{lem:soft} give the smaller
+sum. At finite \(w\) only \([v+wA,O,i,i+1]\) can depend on \(w\),
+with \(1\le i\le N-3\). For the five rows
+\[
+                 (a,b,A,v,O)=(Z_i,Z_{i+1},Z_{N-1},Z_N,Z_0)
+\]
+take the \(c_j\) of \eqref{eq:five}, and put
+\[
+             U_i=c_1a+c_2b,\qquad V_i=c_3A+c_4v .
+\]
+The zero is at \(w=c_3/c_4\), and the bracket at \(w=0\)
+equals \(c_3\). At the zero the dependence has coefficients
+\(c_1,c_2,c_4,c_5\) on \(a,b,v+wA,O\). In partial fractions
+the contribution at zero is the polar coefficient divided by
+\(c_3\). Since \(\prod c_j=\prod m_j\), the node factor is
+precisely \eqref{eq:five}. The shifted row can be represented by
+\(V_i\) and the new side by \(U_i\). This gives
+\begin{equation}\label{eq:bcfw}
+\begin{split}
+ \cA_{n,k}(Z)
+ &=\cA_{n-1,k}(Z_0,\ldots,Z_{N-1})\\
+ &\quad+\sum_{i=1}^{N-3}[Z_i Z_{i+1} A v O]_5
+       \sum_{h=0}^{k-1}\cA_{i+2,h}(Z_0,\ldots,Z_i,U_i)\\[-2pt]
+ &\hspace{113pt}{}\cdot
+       \cA_{n-i,k-1-h}(U_i,Z_{i+1},\ldots,Z_{N-1},V_i).
+\end{split}
+\end{equation}
+This is the momentum-twistor BCFW tree recursion \cite{ABCCT}
+in four exterior slots. The unit and the vanishing sectors close
+the induction. This finishes Theorem~\ref{th:trace} subject only to
+the determinant calculation below.
+
+\lead{Comparison with oriented region forms}
+There is a second way to use the calculation. Suppose a family
+has unit in degree zero, the same simple pole bound and single-cut
+recursion as in \cite{Ordered}, and weight \(-2k\) in \(\mu\).
+By induction the difference from \(\cA\) has no poles over general
+\(\lambda\), and its negative weight forces it to vanish.
+The comparison with \eqref{eq:bcfw} above is independent of
+those inputs.
+
+The equality is a rational identity. The branch statement concerns
+a generic single cut. Neither asserts that individual branches have
+regular limits at intersections of cuts, or that continuation of this
+ordinary contour determines a twisted relative cycle.
+\pstart
+
+\appendix
+\section{The Jacobian, including its sign}\label{sec:jac}
+Here we establish \eqref{eq:jac}. The resultants and the remaining
+Jacobian factor have precedents in the rational-map description
+\cite[Appendix A]{CHY3}. The sign here is for logarithmic weight
+columns and row-ordered coefficients in the specified gauge.
+
+\subsection*{A unit on the primitive locus}
+The coefficient determinant \(b(P)\) vanishes precisely on the
+resultant divisor of the two binary forms. Indeed a common zero
+annihilates the B\'ezout matrix by evaluation. The common-zero
+incidence gives an irreducible hypersurface of bidegree \((d,d)\)
+by fixing one form with distinct roots. The determinant has this
+bidegree and at \(P=(1,X^d)^\bT\) equals \((-1)^{\bino d}\)
+by its antidiagonal. The same argument applies to \(R\).
+
+Use \((\lambda,B)\) as base coordinates with the four closure
+constraints. This base is smooth when \(\lambda\) has rank two,
+as variations of \(B\) solve all four constraints. At primitive
+pairs \eqref{eq:eval} gives nonzero spinors, each list spanning
+two dimensions. We need not assume nonzero consecutive brackets
+in this appendix, since the last equations read \(gCB=0\).
+
+The full equations have independent differentials over the
+configuration and base together. One varies \(\lambda\) freely
+and compensates by \(B\) for closure. Remaining variations of the
+jump columns in \(\ker\lambda^\bT\) map onto the selector outputs
+because \(GC\) has full row rank.
+
+A first-order variation \(L\) of \(M=RP^\bT\) preserving determinant
+zero has the form
+\[
+                 L=\dot R P^\bT+R\dot P^\bT.
+\]
+Indeed, with \(P^\perp=(-P^{(2)},P^{(1)})^\bT\), the determinant
+condition gives \(LP^\perp=aR\) by coprimality of the components
+of \(R\). Here \(a\) has degree \(2d\). The map
+\(\dot P\mapsto\dot P^\bT P^\perp\) is onto by dimension, since
+its kernel consists of constant multiples of \(P\). Subtract
+\(R\dot P^\bT\) and apply coprimality of \(P\) to both rows.
+The ambiguity is just reciprocal scaling.
+
+Apply this argument to \eqref{eq:M} with moving marks and data.
+Evaluating at the moving marks and at infinity recovers the variations
+of all weights from the nonzero outer products. The choice \(t_0=1\)
+fixes the reciprocal scaling. Thus projection from weighted to
+unweighted incidence identifies tangent spaces. The determinant
+identity after \eqref{eq:M} holds to first order, so the free
+scattering equations have independent differentials in the total
+space by dimension. Both incidences are smooth there, and projection
+between them is a local analytic isomorphism.
+
+\pstart
+\subsection*{The exponents}
+On each incidence divide the free-variable volume and a common
+local base volume by the ordered equation differentials.
+The two resulting top forms are nowhere vanishing. Multiplying
+them by \(J\) and \(\cH\), respectively, recovers the same pulled-back
+base volume up to fixed signs. Thus \(\cH(\det G)^2/J\) extends as
+a unit even where both determinants vanish. The selector changes
+cancel. This is a rational function on the freely parametrized
+space \eqref{eq:eval}, nonzero generically by Lemma~\ref{lem:count}.
+
+At fixed marks and weights the only possible irreducible factors
+in the coefficients of \(P,R\) are therefore the two resultants.
+Under \(P\mapsto sP\), \(J\) has weight \(2n-2(d+1)\) by the first
+equations and the inverse coefficient-column change.
+The weights of \((\det G)^2,\cH\) are \(4,2(r-1)\).
+Under \(R\mapsto sR\) the weights of \(J,(\det G)^2,\cH\) are
+\(2(d-1),0,2(r-1)\). The ratio has degrees \(2d,2e\), so
+each resultant occurs once. Changing \(t_i\) by a factor \(s\)
+rescales \(\lambda_i,B_i\) reciprocally and multiplies \(J\)
+by \(s^2\). We obtain
+\[
+               \frac{\cH(\det G)^2}{J}
+               =c(x)\frac{b(P)b(R)}{(\prod_i t_i)^2}.
+\]
+
+To find \(c\), allow arbitrary distinct finite marks, keeping
+infinity fixed. Use \(\cH/(x_1-x_0)^2\) and \(J/(x_1-x_0)\)
+as reduced determinants. The function \(c\) is a unit on this
+configuration space, hence a constant times powers of differences.
+The exponents agree by permutation. Indeed the full finite Hessian
+has kernel spanned generically by \(1,x\), giving the omitted
+minor squared. For the weighted problem with all finite marks and
+all weights restored, translation, dilation and common weight
+change give the three kernel vectors with their induced coefficient
+motions. Their minor on the omitted finite marks and one log weight
+is the difference of the two marks up to sign. Nonvanishing of the
+reduced determinants gives the asserted kernel dimensions.
+At unit weights, changing the omitted slots can therefore only
+change the sign of the reduced comparison. This proves \(c=c_0\cV^a\).
+
+Scale marks by \(s\), setting
+\(P'(X)=P(X/s),\ R'(X)=s^rR(X/s),\ t'_N=s^d t_N\)
+to preserve the spinors. The row-basis change is
+\(\diag(1,s,\ldots,s^d)\), with its inverse on the selector.
+The weights of the reduced Hessian, reduced \(J\), and \((\det G)^2\)
+are \(-2r,-r+d(d+1),-d(d+1)\), respectively.
+The two B\'ezout determinants have weights \(-d^2,2re-e^2\).
+Including the weight product gives \(c\) weight \(-r(r+1)\),
+so \(a=-2\).
+
+\pstart
+\subsection*{A signed evaluation}
+Take \(P=(1,X^d)^\bT,\ R=(1,X^e)^\bT\), unit weights, \(x_0=0\),
+and \(x_1,\ldots,x_r\) the \(r\)th roots of unity starting at one.
+Select interior coefficient rows, so \((\det G)^2=1\).
+The finite Hessian has entries
+\(\cB_P(x_i,x_j)\cB_R(x_i,x_j)/(v_i v_j)\) by substitution
+off the diagonal and interpolation on the diagonal.
+The product coefficient matrix is antidiagonal with entries
+\(L_j=\min(j+1,d,e,r-1-j)\), \(0\le j\le r-2\).
+The evaluation rows \((1,x_i,\ldots,x_i^{r-2})/v_i\),
+\(2\le i\le r\), have determinant squared \(1/\cV^2\) by cancellation
+of differences. Hence
+\[
+                 \cV^2\cH=(-1)^{\bino{r-1}}\prod_j L_j .
+\]
+
+For \(J\), change both signs in each spinor pair. Write the two
+coefficient variations as \(A_j,D_j\), and the log-weight variations
+as \(u_i\). Eliminate \(A_0,D_0,A_d,u_N\) at the endpoints, then
+\(u_1,\ldots,u_r\) by the first interior components. The second
+components give \(D_d,\delta x_2,\ldots,\delta x_r\), with pivots
+\(1,d x_i^{d-1}\). The product is
+\(d^{r-1}(-1)^{(r-1)(d-1)}\). The remaining variations satisfy
+\[
+ u_i=-\sum_{j=1}^{d-1} A_j x_i^j,\qquad
+ \frac{\delta x_i}{x_i}=\frac{1}{d}
+  \left(\sum_{j=1}^{d-1} A_jx_i^j-\sum_{j=1}^d D_j x_i^{j-d}\right).
+\]
+Here \(\delta x_1=0\) fixes \(D_d\). Set
+\(a_l=A_{d-l},\ b_l=D_{d-l}\) for \(1\le l<d\), zero otherwise.
+Since \(v_i=r\) for \(i>0\), the last pairs have derivative
+\[
+ \frac1r\sum_{i=1}^r(x_i^l,x_i^{l+e})(u_i+l\delta x_i/x_i)
+ =-\frac1d\big(l b_l+(d-l)a_{l-e},\ (d-l)a_l+l b_{l+e}\big).
+\]
+Group first and second components separately, with columns \(b_l\)
+then \(a_l\). Reversing both lists costs no net sign.
+For \(e<l<d\) the block on \(b_l,a_{l-e}\) has determinant \(e/d\).
+The unpaired entries give the remaining factors. With
+\(h=\min(e,d-1)\), the magnitude is
+\[
+         d^{r-1}(e/d)^{d-1-h}\prod_{j=1}^{h}(j/d)^2=\prod_j L_j .
+\]
+This follows by separating \(d\le e\) and \(d>e\).
+The row permutation costs \(\bino r+\bino{d-1}\) modulo two.
+The columns move from \((\delta x,u,A,D)\) to
+\[
+   (A_0,D_0,A_d,u_N,u_1,\ldots,u_r,D_d,\delta x,
+                  D_1,\ldots,D_{d-1},A_1,\ldots,A_{d-1}),
+\]
+of parity \(e\) by inversion count. Thus the total exponent is
+\(\bino r+\bino{d-1}+e+(r-1)(d-1)\equiv\bino e\pmod2\).
+The two antidiagonal resultant signs now give \eqref{eq:jac}.
+\pstart
+
+\section{Examples and checks}\label{sec:checks}
+\lead{A zero numerator with a nonzero residue}
+For \(n=5,k=1\), use the projected rows and lift below.
+\[
+   z=\begin{pmatrix}
+   1&0&0&0\\1&1&2/3&0\\1&2&-1/6&-3/2\\
+   1&3&0&-1\\0&1&0&0
+   \end{pmatrix},\qquad
+   \phi=(1,1,1,2,3)^\bT .
+\]
+The finite marks are \(0,1,2,3\). Put \(T=x_3\). After clearing
+unit denominators the local equations generate
+\[
+        g_1=x_2-T/6-3/2,\qquad g_2=(T-3)^2 .
+\]
+Indeed the jumps at the finite marks are
+\(B_i=(x_i-4)\lambda_i/v_i\), evaluated at the displayed root,
+and \(B_4=-\lambda_4\). The matrix polynomial has the scalar factor
+\(X-4\), which can be assigned to either pair. All channel sums
+are nonzero. For a direct computation set \(E=(E_2,E_3)^\bT=A(g_1,g_2)^\bT\).
+On \(g_1=0\), modulo \(g_2\), the columns of \(A\) are obtained by
+taking \(\partial_{x_2}E\) there and dividing the restricted \(E\)
+by \(g_2\), respectively. Substitution gives
+\[
+    \det A\equiv\frac{23T}{864}-\frac3{32},\qquad
+    \cN_1\equiv-\frac{2401}{32}(T-3)\pmod{g_2}.
+\]
+For the latter take both reference functionals to be
+\((u,v)\mapsto u+37v\) and use rows \(0,4\) for the right inverse.
+The determinant is \(-1/72\) at \(T=3\), so the change is invertible.
+The transformation law \cite{LR} gives the coefficient of \(T-3\)
+in \(-\cE\cN_1/(\PT\det A)\). Here \(\cE=-1\) and \(\PT(3)=1\).
+The answer is \(21609/4\), exactly \eqref{eq:five}. Taking only
+the reduced point would lose it.
+
+\lead{Counting the eight-point cuts}
+In degree three the two component degrees must be one and two.
+On \(s\ge5\) labels the latter has \(A(s-3,1)=2^{s-3}-s+2\)
+solutions. Indeed splitting a permutation into two increasing
+nonempty lists counts a one-descent permutation once, while the
+increasing permutation occurs \(s-4\) times. By
+Theorem~\ref{th:node} this gives the following counts.
+\begin{center}
+\begin{tabular}{@{}lccr@{}}
+\toprule
+Split & Sizes with node & Degrees, left first & Polar branches\\
+\midrule
+\(2\mid6\) & 3 and 7 & \((1,2)\) & 11\\
+\(3\mid5\) & 4 and 6 & \((1,2)\) & 4\\
+\(4\mid4\) & 5 and 5 & \((1,2),(2,1)\) & 2\\
+\bottomrule
+\end{tabular}
+\end{center}
+For these splits the same rule gives \(1+11+11+1\), \(1+4+1\) and
+\(1+2+1\) polar branches over all degrees \(k=1,2,\ldots\). The sums
+\(24\), \(6\) and \(4\) equal \((b-1)!\,(c-1)!\), the number of degenerating
+solutions in general dimension \cite{CHY1}.
+\pstart
+\subsection*{The full eight-point contour}
+For a reproducible comparison use the eight parameters
+\((0,1,2,4,7,11,16,23)\). Let \(L\) have rows \((1,t_i)\) and \(R\)
+have rows \((t_i^2,t_i^3,t_i^4,t_i^5)\) at these parameters.
+With \(w=(1,3,1,2,1,1,4,2)\), take \(C_*\) with columns
+\(w_i(1,i)^\bT\), indexed from zero. Set
+\[
+ z=R-L(C_*L)^{-1} C_* R .
+\]
+For \(k=2\) use \(\phi=L\). The original frame is a positive
+Vandermonde frame and \(C_*\) is strictly positive. For the other
+sectors reuse the same \(z\) with the first \(k\) columns of the
+array formed from \(L\) by appending the least nonnegative residues
+of \(13i^2+2i+3\) modulo 17 and \(7i^3-4i+18\) modulo 23.
+This is an algebraic comparison in all five sectors.
+
+The program \texttt{mark\_contour.py} computes the full algebra of
+the marks by polynomial elimination \cite{DGpoly,DGsolve}.
+For \(1\le j\le5\) use the sum over \(j\)-subsets \(I\) of
+\(\{1,\ldots,6\}\) of \(K_{I\cup\{7\}}\prod_{i\in I}x_i\).
+These polynomials vanish at the roots. In fact multiply
+\[
+ \sum_{1\le i<j\le6} s_{ij}
+   \frac{u x_i}{1+u x_i}\frac{u x_j}{1+u x_j}
+    +\sum_{i=1}^6 s_{i7}\frac{u x_i}{1+u x_i}
+ =-\sum_{i=0}^6 E_i\frac{u x_i^2}{1+u x_i}
+\]
+by \(\prod_{i=1}^6(1+u x_i)\) and extract coefficients.
+Use every monomial multiplier with exponent bounds \((3,2,1,0)\)
+on \(x_2,\ldots,x_5\). The resulting pencil in \(x_6\) is square of
+size 120. In both fields below its leading matrix is invertible
+and the monic eliminant \(f\) is squarefree. Each solution gives
+an eigenvector normalized by its constant entry. The reverse check
+recovers the coordinates in the quotient and verifies distinct marks,
+all scattering equations and the invertible Jacobian there.
+For a term \(h\), interpolation gives its trace as
+\([T^{119}](h f'\bmod f)\).
+\begin{center}
+\begin{tabular}{@{}crrrr@{}}
+\toprule
+& Nonzero & Five-bracket & \multicolumn{2}{c}{Both evaluations modulo}\\
+\(k\)& terms & products & \(1\,000\,003\)&\(1\,000\,033\)\\
+\midrule
+0&1&1&1&1\\
+1&26&10&99\,426&282\,953\\
+2&66&20&320\,985&578\,423\\
+3&26&10&517\,733&156\,778\\
+4&1&1&284\,261&520\,214\\
+\bottomrule
+\end{tabular}
+\end{center}
+The checks also compare the two reference components and verify
+that the five supports are disjoint and exhaustive. These are finite
+checks. The general comparison is in Sections~\ref{sec:inc}--\ref{sec:rec}.
+
+\topic{Using the examples}
+The accompanying programs compare logarithmic and reduced Jacobians
+on 120 rational solutions, evaluate 255 planted nodal systems, and
+test cyclic changes of gauge and the weight rule \eqref{eq:cost}.
+A separate check keeps a deletion parameter symbolic in a cyclically
+rotated five-bracket recursion and compares all moving poles and
+the deletion value for one list of each size from five to eight.
+These tests use exact arithmetic. None is a step in the general proof.
+
+\pstart
+\begingroup
+\small
+\begin{thebibliography}{99}
+\setlength\itemsep{2.2pt}
+\bibitem{Adamo} T. Adamo, \emph{Worldsheet factorization for twistor-strings}.
+\arxiv{1310.8602}.
+\bibitem{ABCCT} N. Arkani-Hamed, J. L. Bourjaily, F. Cachazo,
+S. Caron-Huot and J. Trnka, \emph{The all-loop integrand for
+scattering amplitudes in planar \(\mathcal N=4\) SYM}.
+\arxiv{1008.2958}.
+\bibitem{AT} N. Arkani-Hamed and J. Trnka, \emph{The amplituhedron}.
+\arxiv{1312.2007}.
+\bibitem{CHY3} F. Cachazo, S. He and E. Y. Yuan,
+\emph{Scattering in three dimensions from rational maps}.
+\arxiv{1306.2962}.
+\bibitem{CHY1} F. Cachazo, S. He and E. Y. Yuan,
+\emph{Scattering equations and KLT orthogonality}. \arxiv{1306.6575}.
+\bibitem{CHY} F. Cachazo, S. He and E. Y. Yuan,
+\emph{Scattering of massless particles in arbitrary dimension}.
+\arxiv{1307.2199}.
+\bibitem{CHY2} F. Cachazo, S. He and E. Y. Yuan,
+\emph{Scattering of massless particles: scalars, gluons and gravitons}.
+\arxiv{1309.0885}.
+\bibitem{CMZ} F. Cachazo, S. Mizera and G. Zhang,
+\emph{Scattering equations: real solutions and particles on a line}.
+\arxiv{1609.00008}.
+\bibitem{DG} L. Dolan and P. Goddard,
+\emph{Complete equivalence between gluon tree amplitudes in twistor
+string theory and in gauge theory}. \arxiv{1111.0950}.
+\bibitem{DGpoly} L. Dolan and P. Goddard,
+\emph{The polynomial form of the scattering equations}. \arxiv{1402.7374}.
+\bibitem{DGsolve} L. Dolan and P. Goddard,
+\emph{General solution of the scattering equations}. \arxiv{1511.09441}.
+\bibitem{FHZ} B. Feng, C. Hu and Y. Zhang,
+\emph{Note on solutions of scattering equations}. \arxiv{2105.03700}.
+\bibitem{Ordered} A. Guetz,
+\emph{Which amplituhedron residues survive?}
+\href{https://doi.org/10.5281/zenodo.25626320}{doi:10.5281/zenodo.25626320}.
+\bibitem{HKZ} S. He, C.-K. Kuo and Y.-Q. Zhang,
+\emph{The momentum amplituhedron of SYM and ABJM from twistor-string
+maps}. \arxiv{2111.02576}.
+\bibitem{LR} K. J. Larsen and R. Rietkerk,
+\emph{MultivariateResidues: a Mathematica package for computing
+multivariate residues}, Section 2. \arxiv{1701.01040}.
+\bibitem{RSV} R. Roiban, M. Spradlin and A. Volovich,
+\emph{On the tree-level S-matrix of Yang--Mills theory}.
+\arxiv{hep-th/0403190}.
+\bibitem{Skinner} D. Skinner, \emph{A direct proof of BCFW recursion
+for twistor-strings}. \arxiv{1007.0195}.
+\bibitem{SV} M. Spradlin and A. Volovich,
+\emph{From twistor string theory to recursion relations}.
+\arxiv{0909.0229}.
+\bibitem{Vergu} C. Vergu, \emph{On the factorisation of the connected
+prescription for Yang--Mills amplitudes}. \arxiv{hep-th/0612250}.
+\bibitem{Zhang} Y. Zhang, \emph{CHY formulae in 4d}. \arxiv{1610.05205}.
+\end{thebibliography}
+\endgroup
+
+\section*{A note on process}
+{\small\noindent
+Learned Response Labs is a research collaboration between the author and AI systems. The proofs, text, software and other artifacts of this program were primarily generated by AI coding harnesses (OpenAI Codex and Anthropic Claude Code) operating adversarially: results were reviewed in multi-model audits, each system checking work produced by the other. The author designed and directed the research program.
+
+The decision to circulate this paper, and the judgment that the process behind it makes the results worth a referee's time, are the author's. The results are offered as proof candidates pending external review. No priority claim is made.\par}
+
+\vfill
+\noindent\begin{minipage}{\linewidth}
+\footnotesize\color{dim}\textcopyright\ 2026 Adam Guetz. Text and figures are licensed under
+\href{https://creativecommons.org/licenses/by/4.0/}{CC BY 4.0}.
+The accompanying original code is licensed under
+\href{https://www.apache.org/licenses/LICENSE-2.0}{Apache 2.0}.\end{minipage}
+
+\end{document}

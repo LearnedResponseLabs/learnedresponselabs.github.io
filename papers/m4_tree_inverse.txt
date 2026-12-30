@@ -1,0 +1,1582 @@
+% What Does One Tree Amplitude Remember? Recovering the External Configuration from Unlabeled Poles
+% Adam Guetz, https://doi.org/10.5281/zenodo.25782460
+% The LaTeX source of the posted version in one file. The PDF is the version to cite: https://learnedresponselabs.github.io/sources/papers/m4_tree_inverse/m4_tree_inverse.pdf
+% Status: proof candidate, external mathematical review pending.
+% Notes such as "% Theorem 1.1, PDF page 2" were added by matching this text with the PDF, so they can be cited.
+
+\documentclass[12pt,letterpaper]{article}
+\usepackage[margin=1in,top=.98in,bottom=.96in,headheight=27pt,headsep=15pt,footskip=25pt]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage[sc]{mathpazo}
+\usepackage[scaled=.93]{helvet}
+\usepackage{microtype,graphicx,booktabs,enumitem,xcolor,titlesec,fancyhdr,caption}
+\definecolor{ink}{HTML}{143A4C}
+\definecolor{wave}{HTML}{066662}
+\definecolor{rust}{HTML}{A34128}
+\definecolor{dim}{HTML}{4D616B}
+\usepackage[colorlinks=true,linkcolor=wave,citecolor=wave,urlcolor=wave,bookmarksnumbered=true]{hyperref}
+\setlength{\parindent}{1.3em}
+\setlength{\parskip}{2.3pt plus .5pt}
+\setlength{\emergencystretch}{1.1em}
+\linespread{1.105}
+\raggedbottom
+\widowpenalty=10000
+\clubpenalty=10000
+\setlist{itemsep=2pt,topsep=3pt,leftmargin=2.2em}
+\setlist[enumerate]{label=\textup{(\roman*)}}
+\titleformat{\section}{\Large\bfseries\color{ink}}{\textcolor{rust}{\thesection}}{.65em}{}
+\titlespacing*{\section}{0pt}{12pt plus 2pt}{5pt}
+\newtheoremstyle{tidy}{7pt}{7pt}{\itshape}{}{\bfseries\color{ink}}{.}{.45em}{}
+\theoremstyle{tidy}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\newcommand{\Gr}{\operatorname{Gr}}
+\newcommand{\R}{\mathbb R}
+\newcommand{\C}{\mathbb C}
+\newcommand{\T}{\mathsf T}
+\newcommand{\dd}{\mathrm{d}}
+\newcommand{\im}{\operatorname{Im}}
+\newcommand{\area}{\operatorname{area}}
+\newcommand{\norm}[1]{\lVert #1\rVert}
+\newcommand{\abs}[1]{\lvert #1\rvert}
+\newcommand{\arxiv}[1]{\href{https://arxiv.org/abs/#1}{arXiv:#1}}
+\newcommand{\lead}[1]{\par\noindent{\bfseries\color{ink}#1.}\enspace}
+\DeclareCaptionLabelSeparator{gap}{.\enspace}
+\captionsetup{hypcap=false,font=small,labelfont={bf,color=wave},labelsep=gap,format=plain}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\sffamily\small\color{ink}\shorttitle}
+\fancyhead[R]{\sffamily\small\color{dim}Adam Guetz\quad\textcolor{rust}{\thepage}}
+\renewcommand{\headrulewidth}{.35pt}
+\renewcommand{\headrule}{\hbox to\headwidth{\color{wave}\leaders\hrule height \headrulewidth\hfill}}
+\fancypagestyle{first}{\fancyhf{}\renewcommand{\headrulewidth}{0pt}\fancyfoot[R]{\small\color{dim}\thepage}}
+\newcommand{\front}[2]{
+\thispagestyle{first}
+\noindent{\sffamily\footnotesize\bfseries\color{wave}LEARNED RESPONSE LABS
+\hfill\textcolor{rust}{PROOF CANDIDATE}}\par
+\vspace{6pt}\noindent{\color{ink}\fontsize{23.2}{28}\selectfont\bfseries #1\par}
+\vspace{3pt}\noindent{\color{ink}\large #2\par}
+\vspace{6pt}\noindent{\large Adam Guetz}\hfill{\small\sffamily\color{dim}\today}\par
+\vspace{3pt}\noindent{\color{wave}\rule{\linewidth}{.65pt}}\par\vspace{4pt}}
+
+\pdfinfoomitdate=1
+\pdftrailerid{}
+\pdfsuppressptexinfo=15
+\newcommand{\shorttitle}{What does one tree amplitude remember?}
+\newcommand{\one}{\mathbf 1}
+\newcommand{\ord}{\mathrm{ord}}
+\newcommand{\To}{T_{\ord}}
+\newcommand{\so}{s_{\ord}}
+\newcommand{\bP}{\mathbb P}
+\newcommand{\cC}{\mathcal C}
+\newcommand{\cT}{\mathcal T}
+\newcommand{\cD}{\mathcal D}
+\newcommand{\ang}[2]{\langle #1\,#2\rangle}
+\newcommand{\vol}{\operatorname{vol}}
+\newcommand{\diag}{\operatorname{diag}}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\conv}{\operatorname{conv}}
+\newcommand{\disc}{\operatorname{disc}}
+\newcommand{\Res}{\operatorname{Res}}
+\newcommand{\sgn}{\operatorname{sgn}}
+\newcommand{\data}[1]{{\small\ttfamily #1}}
+\newcommand{\topic}[1]{\par\medskip\noindent{\sffamily\small\bfseries\color{wave}#1}\par\nobreak\smallskip\noindent\ignorespaces}
+
+\hypersetup{pdftitle={What does one tree amplitude remember?},pdfauthor={Adam Guetz},
+pdfsubject={Recovering the external configuration from unlabeled poles}}
+\newcommand{\cB}{\mathcal B}
+\newcommand{\cJ}{\mathcal J}
+\newcommand{\cO}{\mathcal O}
+\newcommand{\cR}{\mathcal R}
+\newcommand{\cK}{\mathcal K}
+\newcommand{\cL}{\mathcal L}
+\newcommand{\bA}{\mathbb A}
+\newcommand{\bQ}{\mathbb Q}
+\newcommand{\bS}{\mathfrak S}
+\newcommand{\Sym}{\operatorname{Sym}}
+\newcommand{\codim}{\operatorname{codim}}
+\newcommand{\ram}{\operatorname{Ram}}
+\newcommand{\Span}{\operatorname{span}}
+\newcommand{\ddim}{\operatorname{dim}}
+\newcommand{\rank}{\operatorname{rank}}
+\newcommand{\divi}{\operatorname{div}}
+\newcommand{\fix}{\mathrm v}
+\newcommand{\secname}[2]{\hyperref[#1]{#2}}
+\renewcommand{\theequation}{\thesection.\arabic{equation}}
+\makeatletter\@addtoreset{equation}{section}\makeatother
+
+\newcommand{\cA}{\mathcal A}
+\newcommand{\cU}{\mathcal U}
+\newcommand{\Grann}{\operatorname{ann}}
+\newcommand{\imrow}{\operatorname{row}}
+\newcommand{\kerleft}{\ker}
+\newcommand{\up}[1]{\textup{#1}}
+\newcommand{\pic}[3]{\par\medskip\noindent\begin{minipage}{\linewidth}
+ \centering\includegraphics[width=\linewidth]{#1.pdf}
+ \captionof{figure}{#2}\label{#3}
+ \end{minipage}\par\medskip}
+\newcommand{\nextpage}{\clearpage}
+\newcommand{\fw}{\{i-1,i,i+1,i+2\}}
+\newcommand{\cP}{\mathcal P}
+
+\begin{document}
+\pdfbookmark[1]{What does one tree amplitude remember?}{paper.front}
+\front{What does one tree amplitude remember?}{Recovering the external configuration from unlabeled poles}
+
+\noindent
+Hold an external configuration fixed and move the point where its
+\(m=4\) tree form is measured. Suppose all we keep from each path are
+the positions of the poles. Nobody tells us which poles on different
+paths come from the same cut. Can we recover the original configuration?
+
+For \(n\ge7\) the answer is yes. In a general graph chart, \(4k\)
+rank-one lines through one point determine all \(n\) projective rows
+and their cyclic order up to rotation and reversal. Fewer lines through
+that point fail even with the complete scalar functions.
+The result applies to every strictly positive external frame. Measurements
+can be confined to a small open set in the interior.
+
+\pic{ratio}{One match at seven particles. A slope is the negative
+reciprocal of a pole location. In each list of fourteen slopes there is
+just one ordered triple with the indicated ratio. The proof explains
+why certain triples can be matched this way.}{fig:ratio}
+
+\lead{What is visible before the sum}
+For \(k\ge2\), half as many lines recover the coordinates entering
+the ordinary marked equations, up to their natural changes of basis.
+At eight particles and \(k=3\), 199 regular scalar values suffice for
+this smaller inverse. A rational example uses only interior points. With joint recovery,
+36 general values in a common scale already suffice.
+
+\lead{Where recovery fails}
+At \(k=1,n=6\) the poles recover two classes of three labels.
+Three different cycles give the same oriented tree on the entire
+chart. At one interior point their three quartic disk equations have
+pairwise disjoint roots in the same coordinate.
+
+\nextpage
+\section{The inverse problem}\label{sec:question}
+
+A tree amplitude in momentum twistors can be represented by a form
+on a Grassmannian \cite{AT,ABCCT}. The forward problem starts with a
+cyclic list of external rows and produces a rational function in a
+chart. Here the chart and some scalar measurements are known. The rows
+and all names of cuts have been erased. With one lift column this asks
+for the vertices of a polytope from projections that have lost their
+labels. Section~\ref{sec:end} compares our path counts with what is
+known about that problem.
+
+\topic{Setup}
+Let \(k\ge1,\ n\ge k+4\) and let \(Z\) have \(n\) rows in a space \(W\)
+of dimension \(k+4\), with all ordered maximal minors positive. A point
+of the amplituhedron is a \(k\)-plane represented by \(CZ\), with
+\(C\) of full row rank and nonnegative ordered maximal minors. We will
+use interior points obtained with all these minors strictly positive.
+In the real inverse problem the center lies in this strict image
+for every admitted realization.
+
+In a chosen coordinate system write \(Z=(z,\phi)\) with four projected
+columns and \(k\) lift columns. A graph chart and its projection are
+\[
+       Y(X)=\imrow(-X,I_k),\qquad Z\longmapsto z+\phi X,
+                   \qquad X\in\C^{k\times4}.
+\]
+Write \(F_Z(X)\) for the scalar coefficient of the ordinary oriented
+tree form in the coordinate volume \(\bigwedge_{j,\alpha}\dd X_{j\alpha}\)
+in row order. Thus moving along a line means evaluating this coefficient
+there. Pulling back the top form to a line would give zero.
+
+A path through the center has \(X=s u v^\T\), with column vectors
+\(u\in\C^k,\ v\in\C^4\). Both directions and the affine coordinate
+\(s\) are known. We are given the unordered set of finite poles of the
+rational function of \(s\) on each path. Equivalently for our design we
+can obtain those sets from finitely many regular values with one arbitrary
+nonzero constant multiplier per path.
+
+\begin{theorem}[The external rows] % Theorem 1, PDF page 2
+\label{thm:full}
+For every such \(Z\) with \(n\ge7\), and also for \(n=6,k=2\), the
+\(4k\) coordinate paths in a general chart recover the projective rows
+of \(Z\) in chart coordinates, with their cycle up to rotation and
+reversal. The center can be chosen in any specified nonempty open part
+of the strict image. With fewer than \(4k\) rank-one paths through the
+same center, even the complete scalar functions do not suffice in general.
+\end{theorem}
+
+The output is in a known coordinate system. The equivalences allowed
+are projective row units and the indicated dihedral action. A further
+change of the ambient coordinates generally changes the answer.
+
+\nextpage
+\subsection*{The smaller inverse}
+
+Split \(z=(\lambda,\mu)\) into two pairs of columns. Write
+\([i,j]=\det(\lambda_i,\lambda_j)\) for rows of \(\lambda\).
+Define the symmetric cyclic matrix \(Q_\lambda\) by
+\begin{equation}\label{eq:stencil}
+ (Q_\lambda)_{i,i+1}=\frac{1}{[i,i+1]},\qquad
+ (Q_\lambda)_{ii}=\frac{[i+1,i-1]}{[i-1,i][i,i+1]},
+\end{equation}
+with all remaining entries zero apart from symmetry. Its rows are
+relations on three consecutive first spinors. Its kernel is the column
+space of \(\lambda\), since two initial values determine a solution
+of the recurrence.
+
+The rows of \(J=Q_\lambda(\mu,\phi)\) are the \emph{jump rows}.
+For example, interpolate the entries of a column \(f\) as linear
+functions of the two first spinors, separately on each successive pair.
+The difference of the functions on the two pairs meeting at \(i\)
+vanishes at \(\lambda_i\). With the forward difference convention its
+value on a row \(x\) is \((Q_\lambda f)_i\det(\lambda_i,x)\).
+
+\begin{theorem}[Two projected columns] % Theorem 2, PDF page 3
+\label{thm:jump}
+With the hypotheses of Theorem~\ref{thm:full} and \(k\ge2\), the
+\(2k\) coordinate lines moving the two columns of \(\mu\) recover
+\((J,\lambda)\), up to cyclic rotation, reversal and
+\[
+                     (J,\lambda)\mapsto(DJ,D^{-1}\lambda G),
+\]
+where \(D\) is invertible diagonal and \(G\in\mathrm{GL}_2\). Fewer
+rank-one lines through the center fail in general, even if they may
+move all four projected columns.
+\end{theorem}
+
+\pic{paths}{Each colored cell corresponds to one scalar path. At
+\(n=8,k=3\) there are 20 poles on each path. The indicated sample
+counts use one shared center and 33 further values per path.}{fig:paths}
+
+\noindent
+This theorem concerns exactly the projected data in the displayed
+gauge. Section~\ref{sec:jump} explains how this determines configurations
+of ordinary marked disks. It leaves the physical choice of a complex
+transport rule open.
+
+\nextpage
+\section{How a pole records an entry}\label{sec:path}
+
+\lead{Input from the forward problem}
+A cut \(S\) consists of the endpoints of two disjoint edges of the
+cyclic list. Thus \(S=\{i,i+1,j,j+1\}\), with four distinct labels.
+Let \(L_S\) be the span of these four external rows. We use the pole
+theorem \cite[Corollary~25]{Ordered}. The polar divisors are simple,
+of the form \(Y\cap L_S\ne0\), with precisely the following supports.
+\[
+\begin{array}{ccl}
+\toprule
+\text{Range}&\text{Number }p&\text{Supports}\\
+\midrule
+ n\ge k+5& n(n-3)/2&\text{all cuts}\\
+ n=k+4& n&\text{four consecutive positions}\\
+\bottomrule
+\end{array}
+\]
+This statement is about the full algebraic polar divisor. The related
+real boundary description is in \cite[Corollary~8.8]{ELT}. The distinction
+matters at \(n=k+4\). The proof below can also be read as an inverse
+theorem for a rational top form with the indicated simple poles,
+with the scalar ambiguity and sharpness statements using the
+ordinary equivariance of the tree.
+
+\begin{lemma}[Slope lists] % Lemma 3, PDF page 4
+\label{lem:slope}
+For a general chart, the list of negative reciprocal poles on
+\(X=s e_j e_\alpha^\T\) is
+\[
+                \{(T_S)_{\alpha j}: S\text{ polar}\},
+                    \qquad T_S=z_S^{-1}\phi_S.
+\]
+Its entries are nonzero and distinct.
+\end{lemma}
+\begin{proof}
+At a general center each \(z_S\) is invertible. The polar equation
+divided by its value at the center is
+\begin{equation}\label{eq:polar}
+         \det(I_4+T_S X)=0,\qquad
+         \det(I_4+s T_S e_j e_\alpha^\T)=1+s(T_S)_{\alpha j}.
+\end{equation}
+The graph \(\imrow(I_4,T_S)\) is precisely \(L_S\). Distinctness of
+the four-spaces follows from independence of every five rows.
+General basis choices make each displayed entry and each difference
+nonzero. To see this directly, the two blocks of basis changes act
+on all \(T_S\) by common invertible left and right factors. Each
+nonzero matrix has nonzero prescribed entry generically after these
+changes. A zero matrix can be avoided by a general choice of complement.
+
+Finally a general such line misses the intersections of distinct poles
+and the zero sets of their residues on the respective divisors. These
+are subsets of codimension at least two. At any fixed parameter the
+variable chart maps smoothly onto the Grassmannian by the general
+linear group action. Varying the parameter costs only one dimension.
+Thus no listed pole disappears.
+\end{proof}
+
+\nextpage
+\subsection*{Working from ordinary interior values}
+
+\begin{proposition}[Interpolation] % Proposition 4, PDF page 5
+\label{prop:samples}
+On a general coordinate path the reduced numerator has degree
+at most \(p-k-4\) and the denominator has degree \(p\).
+Thus \(2p-k-4+1\) distinct regular scalar readings suffice on each path.
+\end{proposition}
+\begin{proof}
+The denominator was identified in Lemma~\ref{lem:slope}. To see the
+bound at infinity, exchange the projected and lift coordinates defining
+the moving entry. The scalar of the top form is regular at the general
+point at infinity in this new chart. The Jacobian of the chart change
+on the line is \(\pm s^{-(k+4)}\).
+
+Here are details. Permute rows and columns to write the variable
+near the line as
+\[
+             X=\begin{pmatrix}s&r\\ c&M\end{pmatrix}.
+\]
+The pivot replaces the four blocks by \(1/s,r/s,c/s,M-cr/s\)
+up to fixed signs. At \(r=c=M=0\), the first derivative contributes
+\(s^{-2}\), the three row entries and \(k-1\) column entries contribute
+\(s^{-(k+2)}\), and the remaining derivatives give the identity.
+The new scalar has no pole there since a general chart puts this point
+away from the finite set of polar divisors. This gives the degree
+bound. Cross multiplication now proves uniqueness of interpolation,
+since the difference numerator has degree at most \(2p-k-4\).
+\end{proof}
+
+\lead{Why this can be a local experiment}
+The image of the strictly positive source is open. Indeed one can lift
+small changes of a matrix representative \(CZ\) by a right inverse
+in the row-vector equation \(cZ=y\), preserving the strict inequalities.
+Choose a general center in the prescribed open set and a general basis
+there. The algebraic exclusions are proper in the space of charts
+for the fixed \(Z\). They cannot exhaust an open set of real charts.
+A sufficiently short interval on every one of the finitely many paths
+then stays inside the chosen region. Interpolation uses distinct regular
+parameters anywhere in these intervals.
+
+If each path uses the same scale, one may share the value at the center.
+The two sufficient observation counts in Theorems~\ref{thm:full}
+and~\ref{thm:jump} are therefore
+\[
+                   1+4k(2p-k-4),\qquad 1+2k(2p-k-4).
+\]
+They count evaluations in this interpolation procedure. The sharp
+bounds below concern the number of paths. The distinction is important
+since different rational functions on the paths can have related
+coefficients.
+
+\nextpage
+\section{A change that every measured line can miss}\label{sec:shear}
+
+The two lower bounds come from one symmetry. For a \(4\times k\)
+matrix \(B\) replace the external frame by
+\[
+                        Z_B=(z,\phi+zB).
+\]
+This is a determinant-one change in the ambient space. It preserves
+all ordered maximal minors, and has a particularly simple action on
+lines through the chosen center.
+
+\begin{lemma}[Invisible shears] % Lemma 5, PDF page 6
+\label{lem:shear}
+If \(v^\T B u=0\), the scalar functions of \(Z_B\) and \(Z\) agree on
+the whole path \(X=suv^\T\).
+\end{lemma}
+
+\begin{proof}
+The ambient change acts on the graph chart by
+\[
+                    X\longmapsto X'=X(I_4+BX)^{-1}.
+\]
+Indeed \(z+(\phi+zB)X=(z+\phi X')(I_4+BX)\). The differential on
+matrix increments \(H\) is
+\[
+                 H\longmapsto (I_k+XB)^{-1}H(I_4+BX)^{-1}.
+\]
+The two determinants in this derivative coincide before taking
+inverses, by the block determinant identity. Thus the Jacobian is
+\(\det(I_4+BX)^{-k-4}\). The ordinary tree transforms by pullback,
+since the ambient change carries each tile and its oriented form
+to the corresponding tile in the other coordinates. Equivalently this
+is the usual graph transition of its top form.
+
+On our path \(XBX=0\) and \(\det(I_4+BX)=1+s v^\T B u=1\).
+Hence \(X'=X\) and the Jacobian equals one all along the line.
+\end{proof}
+
+Each measured path now imposes one linear condition on \(B\). With
+fewer than \(4k\) paths take a nonzero solution, then vary its scalar
+multiple. The row set changes. A constant finite set along the variation
+would fix every projective row, since a continuous curve in a finite
+set is constant. Each fixed row of this unipotent shear kills its
+nilpotent part. The rows span the ambient space, ruling this out.
+
+For the jump inverse restrict \(B\) to its last two rows. A nonzero
+solution remains with fewer than \(2k\) paths. On
+\(J=Q_\lambda(\mu,\phi)\) it adds combinations of the first two columns
+to the others. This matrix has rank \(k+2\), since \(Z\) has full rank
+and \(\ker Q_\lambda=\im\lambda\). The same argument changes its
+projective rows. Both bounds hold for paths chosen successively from
+previous readings, by applying the shear to the resulting list.
+
+\nextpage
+\section{Which poles belong together?}\label{sec:match}
+
+Suppose \(k\ge2,\ n\ge k+5\). Fix a projected slot \(\alpha\).
+The available scalar lists are the \(k\) columns of the following
+array with a different unknown permutation in each column:
+\[
+                        p_S=e_\alpha^\T T_S\in\C^k .
+\]
+A row corresponds to a polar support. We will identify \(2n\) of
+these rows and recover their places in a cycle. No full ordering of
+all \(p\) entries on every line will be needed.
+
+\topic{A match one can do by hand}
+Take \(k=2,n=7\). At \(x=1,2,4,7,11,12,13\), in that order, let the
+projected row be \((1,x,x^2,x^3)\) and the lifts be
+\((x^5+x^4,x^5)\). Use the fourth projected slot. The two lists are
+\[
+\begin{array}{rrrrrrr}
+\toprule
+147&315&329&407&455&499&579\\
+592&678&714&777&873&939&1209\\
+\midrule
+133&295&308&383&430&473&551\\
+563&647&682&743&837&902&1166\\
+\bottomrule
+\end{array}
+\]
+For example the top two rows make up the first list. To compute an
+entry directly, interpolate the lift as a cubic on four abscissas.
+The coefficient of \(x^3\) is the entry by Lemma~\ref{lem:slope}.
+For \(x^4\) it is the sum of these abscissas. For \(x^5\) it is
+the square of their sum minus the second elementary symmetric
+polynomial. The supplied exact check obtains the same lists from
+the scalar recursion alone.
+
+The triples in Figure~\ref{fig:ratio} satisfy
+\[
+                    \frac{329-147}{407-147}
+                =   \frac{308-133}{383-133}=\frac7{10}.
+\]
+They match the supports \(1234,1245,2345\) in that order. One can
+check uniqueness for this value of the ratio by trying the two
+endpoints in each list. The figure illustrates one successful match.
+Our generic theorem will not require a special value of the ratio.
+
+\lead{Interpretation}
+The three recovered pairs \((147,133),(329,308),(407,383)\)
+are collinear. In fact they come from three four-spaces in one
+five-space. What matters is that a general observation can recognize
+precisely these coincidences.
+
+\nextpage
+\subsection*{A cut by three hyperplanes}
+
+View the four projected columns as linear functionals
+\(z_1,\ldots,z_4\) on \(W\). Here subscripts on columns refer to
+slots, and a set of labels on a matrix still denotes restriction to
+rows. For a fixed \(\alpha\) put
+\[
+                    K_\alpha=\bigcap_{\beta\ne\alpha}\ker z_\beta.
+\]
+Each \(L_S\) meets \(K_\alpha\) in a line for general choices. Let \(w_S\)
+span it, normalized by \(z_\alpha(w_S)=1\). In the chart the coordinates
+of \(w_S\) are exactly \((e_\alpha^\T,p_S)\).
+
+\begin{lemma}[Three four-spaces] % Lemma 6, PDF page 8
+\label{lem:triple}
+Let \(L_1,L_2,L_3\) be distinct four-spaces in dimension at least
+six. Their intersections with a general subspace of codimension
+three are collinear projective points if and only if
+\(\dim(L_1+L_2+L_3)=5\).
+\end{lemma}
+\begin{proof}
+A general subspace of codimension three cuts a five-space in
+dimension two. Conversely suppose the sum has dimension at least six.
+Pick one general vector \(w_i\in L_i\) for each \(i\). Modulo any one
+of the \(L_i\), the two other vectors have independent images.
+Indeed each of the two projected spaces is nonzero and together
+they have dimension at least two. So independent representatives
+exist, and the three open conditions can be imposed simultaneously.
+
+Now \(D=\Span(w_1,w_2,w_3)\) has dimension three and meets each
+\(L_i\) in just the selected line. In \(W/D\) the images of the
+\(L_i\) have dimension three. A general subspace of codimension
+three in this quotient misses them all away from zero. Its preimage
+witnesses the desired independence. The property is open, proving
+the converse.
+\end{proof}
+
+Because \(Z\) has every \(k+4\) rows independent, any six rows
+are independent. The lemma says exactly that three points \(p_S\)
+are collinear when the union of their supports has size five.
+
+\lead{No genericity of the rows beyond independence}
+The proof varied the three hyperplanes in a chart. It worked for
+each fixed arrangement satisfying the stated dimensions. In
+particular it applies when the original rows belong to a special
+family, such as points on a fixed rational normal curve with all
+ordered maximal minors positive.
+
+\nextpage
+\subsection*{Recognizing the triples in independently permuted lists}
+
+For each observed list form the ratios
+\begin{equation}\label{eq:ratio}
+                          \frac{y-x}{z-x}
+\end{equation}
+on ordered triples of distinct readings. Keep the values shared by
+all \(k\) lists in the group associated with the slot \(\alpha\).
+
+\begin{lemma} % Lemma 7, PDF page 9
+\label{lem:nolabel}
+In a general chart the shared ratios are exactly the ratios of
+collinear triples of the \(p_S\). Every such ratio identifies the
+ordered triple uniquely in every list.
+\end{lemma}
+\begin{proof}
+Fix the projected columns. The lift columns restrict to coordinates
+on the common kernel in \(W\) of the four functionals \(z_\beta\).
+On that kernel we can choose them independently subject only to the
+open condition of forming a basis. For two different lift
+columns, equality of ratios for any two candidate triples is an
+algebraic condition. As the columns can be chosen independently
+on an open set, this equality can hold generically only if both
+ratios are constant in the measuring functional. That means the
+differences in numerator and denominator are proportional. This
+is precisely collinearity. A collinear triple clearly gives the
+same ratio on every list.
+
+To distinguish ordered collinear triples, fix \(K_\alpha\), choose
+arbitrary representatives \(u_S\) of the lines, and vary
+\(l=z_\alpha\). For three collinear points \(X,Y,Z'\) the ratio
+takes the form
+\[
+                          c\,\frac{l(u_{Z'})}{l(u_Y)},\qquad c\ne0.
+\]
+Indeed write \(u_Y\) in the basis \(u_X,u_{Z'}\), then divide by
+\(l(u_Y)\). Its two nonzero coefficients before division are fixed.
+The zero and pole as functions of \(l\) distinguish the ordered
+pair \(Z',Y\). The ratio together with these two values in one
+separating list determines \(X\), since the ratio differs from one.
+Thus distinct ordered collinear triples have distinct ratios
+generically. There are only finitely many tests. We can exclude
+also accidental repetitions of any such value elsewhere in one list.
+\end{proof}
+
+The matched triples now consist of actual \(k\)-vectors given in
+a common coordinate system. The matching takes place within a single
+projected slot. A second step will identify positions across slots.
+
+\nextpage
+\section{Finding the cycle}\label{sec:frame}
+
+Forget order within each recovered triple, and identify repeated
+vertices by their now known entries. A five-element set in a cycle
+of length \(n\ge7\) induces a union of paths. The numbers of ways
+to choose two disjoint edges within it are
+\[
+\begin{array}{c|ccccc}
+\text{path sizes}&5&4+1&3+2&2+2+1&\text{others}\\ \hline
+\text{choices}&3&1&2&1&0 .
+\end{array}
+\]
+A choice is determined by its four endpoints. Thus the triples in
+Lemma~\ref{lem:nolabel} come precisely from windows of five consecutive
+positions. In the window \(12345\) they have the following form.
+\pic{windows}{A single window and the resulting pattern at eight
+particles. The edges in the right panel record membership in triples.
+The geometric points for \(A,B,C\) lie on one line.}{fig:windows}
+
+The supports \(A,C\) consisting of four consecutive positions occur
+in two windows each. The remaining support \(B\) occurs only once.
+Indeed its one missing middle position separates two pairs, while
+the outside gap contains at least two omitted positions. Thus the
+vertices in two triples are recognized. Two of them are neighbors
+when they occur in a common triple. The result is an \(n\)-cycle
+and one additional vertex per edge, giving \(2n\) identified entries
+per list.
+
+All these operations use only the lists of a single projected slot.
+To reconstruct the four-spaces \(L_S\), we must still decide which
+vertex of one cycle corresponds to which vertex of another. A useful
+invariant is already present in each cycle separately.
+
+\nextpage
+\subsection*{Aligning cycles by directions}
+
+\begin{lemma}[One direction per edge] % Lemma 8, PDF page 11
+\label{lem:edge}
+Let \(S,T\) be adjacent vertices of the cycle of four consecutive
+supports. For each projected slot \(\alpha\), the direction
+\[
+                       [e_\alpha^\T(T_S-T_T)]\in\bP^{k-1}
+\]
+is the same. In a general chart it distinguishes this edge from
+every other edge of the cycle.
+\end{lemma}
+
+\begin{proof}
+Write \(K=\ker(z:W\to\C^4)\). The difference of the two normalized
+points for a given slot belongs to
+\[
+                          (L_S+L_T)\cap K .
+\]
+The sum is the five-space spanned by the corresponding window.
+Its intersection with \(K\) is one-dimensional, and the difference
+is nonzero by the separation of entries. Its coordinates in \(K\)
+are precisely the displayed differences. Two different windows span
+different five-spaces since their union contains at least six rows.
+Their intersection has dimension at most four. A general \(K\) of
+codimension four meets none of these finitely many intersections
+away from zero.
+\end{proof}
+
+Match the edges by direction. Two adjacent edges meet at just one
+vertex, so all vertices match as well. The additional vertex in each
+triple follows its edge. In particular, we have \(T_S\) and its graph
+\(L_S\) for every four consecutive positions.
+
+\lead{From four-spaces to rows}
+Intersect successive four-spaces. Each intersection is the span of
+the three common external rows, since the union consists of five
+independent rows. Intersect successive three-spaces for the two
+common rows, then successive two-spaces for the single common row.
+This gives the projective external rows in cyclic order. The choice
+of a start and direction is exactly the stated freedom.
+
+\lead{Uniqueness}
+A competing positive frame giving the same lists of full length
+must realize every required pole with a separate entry. Its consecutive
+windows force all the ordered ratio matches above. There are already
+exactly \(n\) unordered matches in the data, identifiable without
+ambiguity on each list. The same directions therefore match the cycles
+for any competitor. This proves the upper bound in
+Theorem~\ref{thm:full} for \(k\ge2,\ n\ge k+5\).
+
+\nextpage
+\section{What two projected columns determine}\label{sec:jump}
+
+Keep \(\lambda\) fixed and measure only the slots of \(\mu\). Continue
+for now with \(k\ge2,\ n\ge k+5\). The preceding construction gives
+the two rows of \(T_S\) for each consecutive support and each additional
+vertex. Write \(U_S\) for the row plane of the \(2\times(k+2)\)
+matrix with those two rows appended to \(I_2\). In the coordinates
+\((\mu,\phi)\) it is
+\[
+                U_S=L_S\cap\ker(\lambda:W\to\C^2).
+\]
+Equivalently take all relations on the four first-spinor rows in
+\(S\) and apply them to the same four rows of \((\mu,\phi)\).
+
+\topic{The row at an intersection}
+Index the recovered cycle by \(S_i=\fw\), using indices modulo
+\(n\). Write \(U_i=U_{S_i}\) and let \(r_i\) be row \(i\) of the jump
+matrix \(J=Q_\lambda(\mu,\phi)\) in Theorem~\ref{thm:jump}. Then
+\begin{equation}\label{eq:jumps}
+                U_i=\Span(r_i,r_{i+1}),\qquad
+                U_{i-1}\cap U_i=\Span(r_i).
+\end{equation}
+Indeed the two stencil rows are independent by their endpoint
+supports. Three successive stencil rows are independent for the same
+reason. They are relations supported in a single five-set. On these
+relations restriction to \((\mu,\phi)\) is injective, since annihilating
+those columns as well as \(\lambda\) gives a relation on five independent
+external rows. Thus the independence persists in \(J\).
+
+\topic{The plane at the extra vertex}
+Choose arbitrary nonzero representatives \(\widehat r_i=D_i r_i\)
+of the recovered lines. The extra vertex between \(U_{i-1},U_i\)
+is the plane \(W_i\) on \(\{i-2,i-1,i+1,i+2\}\). It encodes exactly
+the row scales needed to reconstruct the first spinors in the same
+gauge.
+
+\begin{lemma} % Lemma 9, PDF page 12
+\label{lem:extra}
+The extra plane satisfies
+\[
+         W_i=\left\{\sum_{j=i-1}^{i+1}(\lambda_j c)r_j:
+                                      c\in\C^2\right\}.
+\]
+\end{lemma}
+\begin{proof}
+Form that combination of stencil rows before applying it to
+\((\mu,\phi)\). The middle coefficient at position \(i\) is zero by
+symmetry and \(Q_\lambda\lambda=0\). The result is supported on the
+required four positions. These combinations have dimension two by
+independence of three consecutive stencil rows and rank two of the
+spinors there. This proves equality after restriction.
+\end{proof}
+
+\nextpage
+\subsection*{Recovering the first spinors}
+
+Express \(W_i\) in the basis
+\((\widehat r_{i-1},\widehat r_i,\widehat r_{i+1})\).
+The coefficient plane has one annihilating relation up to scale.
+By Lemma~\ref{lem:extra} this is a relation on the corresponding
+three rows of \(D^{-1}\lambda\), with \(D=\diag(D_i)\).
+Extend it by zeros and take the common kernel of all \(n\) relations.
+Each has nonzero end coefficients, since a general choice of first
+spinors separates every pair of labels. Two consecutive values
+determine all the remaining ones by recurrence. The true columns of
+\(D^{-1}\lambda\) lie in the kernel and are independent. Hence it is
+precisely their span. This proves Theorem~\ref{thm:jump} in this range.
+
+\topic{An ambiguity the smaller experiment leaves}
+Return to the shear of Section~\ref{sec:shear} and take \(B\) with
+only its first two rows nonzero. This changes the lift columns by
+linear combinations of \(\lambda\). It leaves every jump row unchanged,
+and is invisible on all the measured paths in this section. The full
+row configuration can vary even when the smaller experiment is repeated
+with arbitrarily fine sampling.
+
+\topic{A flag in the space of labels}
+Here is the consequence for the unsummed equations. Use the same
+letter for a matrix of full column rank and its column space whenever
+no confusion can result. Put
+\[
+             B=Q_\lambda\mu,\qquad V=Q_\lambda\phi,\qquad
+             H=\im J,\qquad N=\ker\lambda^\T .
+\]
+Here \(B\) now denotes the first two columns of \(J\). We know
+\[
+             B\ \subset\ H\ \subset\ N\ \subset\ \C^n,\qquad
+             2,\quad k+2,\quad n-2,\quad n
+\]
+up to a common diagonal map and a simultaneous relabeling. The
+ordered columns \(B,V\) are known in the chosen representatives.
+On changing \(\mu\) to \(\mu+\phi R\), with a specified \(k\times2\)
+matrix \(R\), they become \(B+VR,V\). This describes a whole family
+of targets, including those away from the measured lines. In particular
+the inverse still knows where to apply a prescribed change of target.
+
+In these coordinates we can write the equations for individual marked
+solutions. This is an algebraic use of the data. Continuing a branch
+of those solutions around a loop would be a further operation.
+
+\nextpage
+\subsection*{Reading the marked equations}
+
+Let \(d=k+1,\ e=n-k-3\). A marked solution in the ordinary open
+set can be recorded as a weighted evaluation plane
+\begin{equation}\label{eq:ordinary}
+ B\subset M\subset N,\qquad
+ M=\im\big[\,w_i(1,x_i,\ldots,x_i^e)\,\big]_{i=1}^n .
+\end{equation}
+All weights are nonzero and the marks are distinct in \(\bP^1\).
+Choose their affine chart to avoid infinity. This is the usual
+rational curve description of the four-dimensional scattering equations
+\cite{Witten,RSV,CHY}. To relate conventions, write
+\(D_i'=\prod_{j\ne i}(x_i-x_j)\). The orthogonal complement of \(M\)
+is the degree \(d\) evaluation plane with weights \(1/(w_iD_i')\).
+Indeed its columns pair to zero with the displayed ones by Lagrange
+interpolation through degree \(n-2=d+e\), and the dimensions add to
+\(n\). Thus the two pairs \(B,\lambda\) are evaluations of two pairs
+of polynomials of degrees at most \(e,d\) with the indicated weights.
+
+\begin{corollary} % Corollary 10, PDF page 14
+\label{cor:marks}
+The smaller experiment determines the system \eqref{eq:ordinary}
+for every specified \(R\), with \(B\) replaced by \(B+VR\). It also
+determines the condition
+\begin{equation}\label{eq:contact}
+                           \dim(M\cap H)\ge3
+\end{equation}
+on the individual solutions and the marks of each ordinary solution
+up to projectivity and the common dihedral freedom.
+\end{corollary}
+\begin{proof}
+A diagonal change acts on the weights and on all three spaces in
+the flag, preserving the inclusions and \eqref{eq:contact}. To see
+the marks directly, let \(I\) consist of \(e-1\) positions disjoint
+from \(a,b,c,f\). With brackets denoting ordered maximal minors of
+\(M\), the Vandermonde formula gives
+\[
+ \frac{[Iab][Icf]}{[Iac][Ibf]}=
+ \frac{(x_b-x_a)(x_f-x_c)}{(x_c-x_a)(x_f-x_b)} .
+\]
+The weights cancel, as do all factors involving \(I\). These cross
+ratios determine the marked line.
+\end{proof}
+
+For \(n=8,k=3\) one has \(e=2\). The extra condition is simply
+\(M\subset H\). Thus one can test a conic through eight projected
+points inside a recovered five-space. No choice of a fourth root
+or of its continuation occurs in this test.
+
+\nextpage
+\section{When only consecutive supports occur}\label{sec:max}
+
+Now \(n=k+4,\ k\ge2\). Only the \(n\) consecutive four-sets
+\(S_i=\fw\) give poles. There are no extra vertices to detect by
+the triple rule. We can recognize a neighboring pair by its
+intersection instead.
+
+Choose two projected slots and call the other two \(\lambda'\).
+Inside the common kernel of the two functionals \(\lambda'\),
+of dimension \(k+2=n-2\), the planes \(U_i\) defined as in
+\eqref{eq:jumps} are spanned by consecutive jump rows. Every
+\(n-2\) of these rows are independent. Indeed the jump matrix has
+rank \(n-2\) and left kernel \(\im\lambda'\), in which no nonzero
+vector vanishes at two positions for a general choice of \(\lambda'\).
+Hence the planes meet in a line precisely for neighbors. This works
+also at \(n=6\), where \(n-2=4\).
+
+Use coordinates \((a,b,\phi)\) on this kernel, with \(a,b\) the two
+slots being measured. Let \(P_i,Q_i\) be the two row vectors of \(U_i\)
+normalized to \((1,0),(0,1)\) in their first two entries. Their entries
+on each lift coordinate \(\phi_j\) give two unordered lists. For
+each \(j\) form all ratios
+\begin{equation}\label{eq:diff}
+          \pm\frac{(P_i-P_l)(\phi_j)}{(Q_h-Q_f)(\phi_j)},
+              \qquad i\ne l,\ h\ne f ,
+\end{equation}
+where evaluation means taking the indicated coordinate. This requires
+only two unordered pairs of entries, one from each list. Retain the
+values up to sign that occur for all \(j\).
+
+\begin{lemma}[Edge signatures] % Lemma 11, PDF page 15
+\label{lem:sign}
+In a general chart the retained values correspond bijectively to
+neighboring pairs \(\{i,l\}=\{h,f\}\). Each value identifies that
+one pair in both lists for every \(j\).
+\end{lemma}
+
+\begin{proof}
+For a neighboring pair let \(r\) span the common line. Using both
+bases for it gives
+\[
+                 a(r)(P_i-P_l)+b(r)(Q_i-Q_l)=0.
+\]
+This contributes \(-b(r)/a(r)\) up to sign, independently of \(j\).
+These signatures are finite, nonzero and distinct up to sign for
+general \(a,b\), because the common lines are projectively distinct.
+
+\nextpage
+Conversely, the \(k\ge2\) lift coordinates can be chosen independently
+subject to basis completion, after fixing \(a,b\). As in
+Lemma~\ref{lem:nolabel}, a coincident ratio between two lists must
+generically be constant as the lift functional varies. For any
+candidate pairing this requires
+\[
+                        P_i-P_l\ \parallel\ Q_h-Q_f .
+\]
+Change the basis of \(a,b\) by an arbitrary invertible two-by-two
+matrix. Each ordered pair \(P_i,Q_i\) transforms by its inverse.
+Thus for a proportionality to survive generically, an arbitrary
+combination of \(P_i-P_l,Q_i-Q_l\) must be proportional to an
+independent choice of combination of \(P_h-P_f,Q_h-Q_f\). In fact
+the two rows of the inverse matrix range over a dense open set
+of choices. The two spans must therefore be the same line.
+
+The first span equals
+\[
+                  (U_i+U_l)\cap\ker a\cap\ker b ,
+\]
+by the normalization. It has dimension one precisely for neighbors,
+and likewise for the second span. Distinct neighbor sums are distinct
+three-spaces, by independence of every four jump rows. Their pairwise
+intersections have dimension at most two and are avoided away from zero
+by a general common kernel of \(a,b\). Thus the two pairs are the
+same. All accidental matches with a true signature on an individual
+pair of lists can again be excluded by finitely many proper conditions.
+\end{proof}
+
+\lead{Finishing both inverses}
+In each list the signatures mark the two endpoints of every edge.
+Two edges meet when their pairs share an entry. This recovers the
+same labeled cycle of supports on all \(2k\) lists and therefore
+the planes \(U_i\). Any competitor faces the same constraint. The
+two consecutive four-spaces share three rows, so even after the
+two imposed linear cuts they meet. Their normalized differences
+are nonzero in both slots, forcing a finite nonzero signature.
+The unique occurrences in the observed lists force the pairing.
+
+For the smaller inverse take the two measured slots to be \(\mu\).
+The intersections give the projective rows of \(J\) and its column
+space equals \(N\). The annihilator after the chosen row scalings
+gives the first spinors. For full recovery repeat with the other
+two slots. By Lemma~\ref{lem:edge} the cycles align by directions,
+since even with six positions different five-sets span different
+five-spaces. Intersect as before to get the external rows. This
+completes Theorem~\ref{thm:jump} and all of Theorem~\ref{thm:full}
+with \(k\ge2\).
+
+\nextpage
+\section{One lift column}\label{sec:polygon}
+
+For \(k=1\) there is only one list per projected slot. Write
+\(t_S=z_S^{-1}\phi_S\in\C^4\). These points have affine polar equations
+\[
+                            1+X t_S=0 .
+\]
+We know four independently permuted coordinate lists of the \(t_S\)'s.
+To recover their entries we use coplanar quadruples. First we need
+two facts about this configuration for every fixed strictly positive
+\(Z\).
+
+\begin{lemma}[The dual configuration] % Lemma 12, PDF page 17
+\label{lem:dual}
+For \(n\ge6\) no three polar points are collinear. Every polar point
+belongs to a coplanar four.
+\end{lemma}
+
+\begin{proof}
+Consider the positive cone on the external rows in real dimension
+five. It is pointed. For instance a functional vanishing on the
+first four and positive on the rest is nonnegative there, so any
+nonnegative relation would have to be supported on the first four
+independent rows. All rows generate extreme rays, as also follows
+from the facet description below.
+
+A hyperplane on four positions supports this cone precisely when
+the signs on all omitted rows agree. The signs alternate on passing
+each of the four chosen positions, by positivity of the ordered
+five-minors. Equivalently the chosen positions occur in even runs
+in the cyclic order, hence form two disjoint edges. These are all
+the facets since any four rows are independent and no five lie
+in a hyperplane. Each facet is simplicial and every row belongs
+to one.
+
+Normalize the inward normals at a strict interior vector \(Y_0\).
+In coordinates where \(Y_0=(0,0,0,0,1)\), the normals are
+\((-t_S,1)\). Each is an extreme point of this affine slice of the
+dual cone. Indeed a convex decomposition would require all its
+summands to vanish on the same four independent rows. Three collinear
+points would put one between two others. This argument also excludes
+projective collinearity in any other chart.
+
+Finally a fixed edge belongs to \(n-3\) supports as a whole edge
+and to one more via the two neighboring edges. Their normals
+vanish on both rows of the edge. Thus \(n-2\ge4\) polar points
+lie in a projective plane. Every support contains such an edge.
+\end{proof}
+
+The proof allows special coplanar quadruples beyond these mandatory
+ones. We will have no need to exclude them.
+
+\nextpage
+\subsection*{A determinant on three lists}
+
+Select an ordered tuple of four distinct entries from each of three
+lists. Put the three tuples next to a column of ones and test the
+resulting four-by-four determinant for zero.
+
+\begin{lemma}[Three projections] % Lemma 13, PDF page 18
+\label{lem:tuples}
+For a general choice of center and chart this test passes exactly
+on three projections of the same ordered coplanar quadruple.
+\end{lemma}
+
+\begin{proof}
+First fix a center so all polar points are finite. For each ordered
+tuple of underlying points, vary the direction of projection. Its
+four readings modulo constants fill a subspace of
+\(\C^4/\Span(\one)\) of dimension equal to the affine dimension of
+the tuple. By Lemma~\ref{lem:dual} this dimension is two or three.
+
+A determinant vanishes identically in the three directions exactly
+when the three subspaces are the same plane. Indeed if one is full,
+pick independent vectors in the other two, then complete them. If
+two planes differ, choose a vector in one outside the other, then
+an independent vector in the third space. The plane avoided still
+has a vector outside the span of those chosen. Independent directions
+can be required throughout, being an open condition.
+
+Equality of the three planes means equality of the affine dependence
+of the ordered tuples up to scalar. We show that varying the center
+distinguishes any two different ordered coplanar tuples. Fix homogeneous
+representatives \(u_i,v_i\) of the respective polar points,
+\(i=1,\ldots,4\), with relation coefficients \(c_i,d_i\), all
+nonzero. Normalizing at a center \(l\) changes the first coefficients
+to \(c_i u_i(l)\), and similarly for the second tuple. Proportionality
+for all \(l\) would give
+\[
+             c_i d_j u_i(l)v_j(l)=c_j d_i u_j(l)v_i(l)
+                             \quad(i\ne j).
+\]
+Since \(u_i,u_j\) are distinct linear factors, unique factorization
+forces \([u_i]=[v_i]\) for every \(i\). There are only finitely many
+tuples, giving the result for a general chart.
+\end{proof}
+
+Run the test on lists \(1,2,3\) and on lists \(1,2,4\). Every point
+occurs. Each projection separates points, so the first entry identifies
+the matches across both runs. Even a competing arrangement must
+supply a true coplanar tuple through each point, hence must use
+these matches. This recovers all four coordinates.
+
+\nextpage
+\subsection*{Returning from facets to vertices}
+
+For the real experiment at an interior center all orientations needed
+to undo polarity are already known. Evaluate every homogeneous polar
+normal as \(+1\) at the center. Intersect the half-spaces
+\[
+                        (-t_S,1)\cdot y\ \ge\ 0 .
+\]
+By the facet description in Lemma~\ref{lem:dual}, the resulting cone
+has precisely the external rows as its extreme rays. Thus the projective
+rows are known. To work in an affine space one may intersect with
+the hyperplane where the sum of the normalized normals is one.
+Their sum is strictly positive away from zero on the cone, since the
+cone is pointed. Vanishing of a normal on a row now gives us the
+supports themselves.
+
+\pic{exception}{Join two recovered rows when they occur together
+at least four times at six positions, or at least five times at
+seven. At six, pairs at distance three (in red) pass the same test
+as neighbors. At seven, precisely the cycle survives.}{fig:exception}
+
+A neighboring pair occurs \(n-2\) times. A nonneighboring pair
+occurs at most four times, since there are only two choices of an
+incident edge at each position. Hence for \(n\ge7\) joining pairs
+with count at least five recovers the cycle, completing
+Theorem~\ref{thm:full} for one lift column.
+
+At six positions the nine facets are precisely the complements of
+an odd and an even label. A pair in one class occurs three times,
+a pair in different classes four times. Thus incidence gives the
+complete bipartite graph on two triples. The six alternating cycles
+up to rotation and reversal can be written by fixing the three odd
+positions and permuting the even labels. We next ask whether regular
+values of the full scalar can separate those cycles.
+
+\nextpage
+\section{What the six-point scalar forgets}\label{sec:six}
+
+\begin{proposition} % Proposition 14, PDF page 20
+\label{prop:six}
+At \(n=6,k=1\), all six alternating cycles have the same tree
+coefficient up to sign on the entire chart. Three give either sign.
+Three preserve the original strict positivity with the given row
+representatives and give the same oriented coefficient.
+\end{proposition}
+\begin{proof}
+Write \(z'=z+\phi X\). On five ordered positions \(I\) use the
+simplex coefficient
+\[
+                 [I]=\frac{\det(\phi,z')_I^4}
+                    {\prod_{i\in I}\det z'_{I\setminus i}},
+\]
+where deletion preserves the order. The formula follows, for instance,
+from the logarithmic volume in simplex coordinates. It is alternating
+since an adjacent transposition changes three denominator signs.
+The six-point coefficient is the sum of the three \([\widehat j]\)
+omitting an even position \(j\). Indeed coning from the first row
+over the facets missing it gives these three simplices. This is
+also the corresponding tree recursion \cite{ABCCT}.
+
+Permuting the even positions permutes the three summands. Deletion
+from the permutation has sign equal to the full permutation sign,
+since the two omitted indices have the same parity. The same applies
+to all six ordered maximal minors, including deletion of an odd row.
+
+For clarity, odd and even omissions give equal sums. Take a basis
+\(c,d\) for the left kernel of \(z'\) and let
+\(\Delta_{ij}=c_i d_j-d_i c_j\). By complementary minors
+\[
+       \det z'_{\widehat{i,j}}
+            =K(-1)^{i+j}\sgn(j-i)\Delta_{ij}
+\]
+for one nonzero \(K\). The product over \(i\ne j\) of the signs
+is \((-1)^{j+1}\). Cofactor expansion in \(\phi\) gives the numerator
+as \(K^4(d_j c^\T\phi-c_j d^\T\phi)^4\). Therefore the alternating
+sum reduces, up to a common factor and with \(x_j=c_j/d_j\), to
+\[
+                 \sum_{j=1}^6
+           \frac{(c^\T\phi-x_j d^\T\phi)^4}{\prod_{i\ne j}(x_j-x_i)}
+                     =0
+\]
+by Lagrange interpolation. This calculation on a dense open gives
+a rational identity. Rotations and reversal preserve the coefficient
+since every induced five-cycle or five-entry reversal is even.
+\end{proof}
+
+\nextpage
+\subsection*{The ambiguity changes the disks}
+
+The tree is invariant under nonzero row rescalings. Thus the sign
+distinction in Proposition~\ref{prop:six} persists with absolute
+calibration even for projective data. Here is an example in which
+the three choices giving the same sign have completely disjoint
+sets of ordinary solutions in a common coordinate.
+
+Use a frame \(Z_0\) and target \(Y_0\) in affine coordinates
+\[
+ Z_0=(\one,U,V,L,R)=
+ \begin{pmatrix}
+ 1&2&0&2&0\\1&1&1&-1&1\\1&-1&1&-1&-1\\
+ 1&-2&0&2&0\\1&-1&-1&-1&1\\1&1&-1&-1&-1
+ \end{pmatrix},\qquad
+ Y_0=(1,u,v,\nu,r).
+\]
+All increasing five-minors equal \(48\). Choose the target and an
+auxiliary projection parameter by
+\[
+             (u,v,\nu,r,h)=(1/13,2/17,1/19,1/23,1/3).
+\]
+Center the chart with
+\[
+ \lambda_i=(U_i-hR_i-u+hr,V_i-v),\quad
+ \mu_i=(L_i-\nu,R_i-r),\qquad \phi_i=1.
+\]
+Define
+\[
+ w=2\one+uU+3vV+\nu L+3rR,\qquad
+ c_i(x)=w_i+(-1)^{i-1}x.
+\]
+Then \(Z_0^\T c(x)=12Y_0^\T\). All \(w_i>0\), so the target is
+strict. These identities persist under the even-position permutations.
+After undoing each permutation the same \(c(x)\) is used in the
+original label space. The parameter \(x\) is a common affine coordinate
+on \(\bP(\ker z^\T)\), since \(w\) and the alternating vector give
+two independent elements of this two-dimensional kernel.
+
+\lead{Where the order reappears}
+Here \(d=e=2\). The plane \(M^\perp\) must contain \(\lambda\)
+and be orthogonal to \(B=Q_\lambda\mu\). A third column \(g\)
+modulo \(\im\lambda\) therefore corresponds under \(Q_\lambda\)
+to a nonzero vector in \(\ker z^\T\), up to scale. Indeed
+\(Q_\lambda\) maps the quotient isomorphically onto
+\(\ker\lambda^\T\), and symmetry converts \(B^\T g=0\) to the
+remaining two equations. To find \(g\) for the vector \(12c(x)\),
+one has to use the cyclic order.
+
+\nextpage
+\subsection*{Four roots per order}
+
+Take \(g_i=\sum_{j<i}12[\lambda_j,\lambda_i]c_j(x)\), where the
+bracket here is the two-by-two determinant. The interpolation formula
+after \eqref{eq:stencil} gives \(Q_\lambda g=12c(x)\). Indeed
+crossing row \(i\) adds the linear function
+\(12c_i(x)\det(\lambda_i,\cdot)\), and the total change is zero
+by \(\lambda^\T c(x)=0\).
+
+The rows \((a_i,b_i,g_i)=(\lambda_i,g_i)\) must lie on a conic,
+so take
+\begin{equation}\label{eq:quartic}
+              f(x)=\det\big[ a_i^2,\ a_i b_i,\ b_i^2,\
+                                 a_i g_i,\ b_i g_i,\ g_i^2 \big]_{i=1}^6 .
+\end{equation}
+The column degrees bound the degree by four. In this example each
+of the six polynomials has degree four and is squarefree. Every
+three-row minor of \((\lambda,g)\) is coprime to \(f\). Thus at each
+root no three points are collinear, the conic is smooth, and the
+plane is a weighted quadratic evaluation plane. Its orthogonal
+complement is another one by the calculation of Section~\ref{sec:jump}.
+There is no root at infinity. This identifies all four solutions of
+\eqref{eq:ordinary} per order.
+
+\pic{different}{One root interval for each of the three positively
+oriented choices. The bounds in millionths follow by substitution
+at the two endpoints. Pairwise coprimality checks the other roots
+too.}{fig:different}
+
+The six monic quartics are pairwise coprime over \(\bQ\), as checked
+by \data{six.py}. Nonvanishing of their discriminants and resultants
+also gives generic separation. The hypothesis of hidden order matters.
+For instance, requiring all ordered three-minors of
+\((\one,U-hR,V)\) to be positive selects just the original cycle among
+the six representatives above. This extra planar information is
+absent from the scalar experiment.
+
+\nextpage
+\section{One simplex and the role of scale}\label{sec:simplex}
+
+For \(n=5,k=1\) the five polar points are affinely independent.
+Write \(t_i\) for the polar column omitting row \(i\), and \(T\)
+for the matrix of rows \((1,t_i^\T)\). The simplex formula gives
+\begin{equation}\label{eq:simplex}
+                    F_Z(X)=\frac{\det T}{\prod_i(1+X t_i)} .
+\end{equation}
+Indeed multiplying \((\phi,z)\) by the columns \((1,-t_i)^\T\),
+with \(t_i\) viewed as the lower block, gives a diagonal matrix
+with entries \((-1)^{i+1}\det(\phi,z)/\det z_{\widehat i}\).
+Taking determinants gives the numerator, and each deleted determinant
+changes by its displayed linear factor. Conversely any affinely
+independent five points give such a simplex by duality.
+
+\begin{proposition} % Proposition 15, PDF page 23
+\label{prop:simplex}
+For general data with scale erased, four independent lines give
+\((5!)^3\) possible unordered simplices, and five general lines suffice.
+With absolute calibration four general lines suffice. Both numbers
+are sharp for recovery of the unordered projective rows.
+\end{proposition}
+\begin{proof}
+Use the four directions as coordinates. Keep the first list in a
+fixed order and permute the other three independently. Every assembly
+is generically affinely independent, and each gives its own unordered
+set. The corresponding dual basis can always be signed to give
+a positive realization with the center in the interior, ordering
+the basis with positive determinant. A fifth general direction
+separates finitely many distinct sets, since it separates their
+finite union of distinct points. Dependent directions leave a shear
+as in Section~\ref{sec:shear}.
+
+With absolute calibration the value at the origin gives \(\det T\)
+in the original coordinates. After accounting for the known basis
+change, compare determinants of the possible assemblies up to sign.
+As polynomials in the list entries these determinants can agree up
+to sign only for identical row matches. Indeed each monomial chooses
+entries in four different rows. For any two columns an entry pair
+fails to occur together precisely when assigned to the same row.
+This recovers all matches. The excluded polynomial equalities are
+proper for a fixed simplex in a general chart as well, since a
+basis change carries any simplex to any other.
+\end{proof}
+
+A simplex has twelve cycles up to rotation and reversal. The scalar
+retains only the parity of its order if calibrated, leaving six
+cycles, since the dihedral group on five positions consists of even
+permutations. Erasing scale leaves all twelve.
+
+\nextpage
+\section{Two experiments with interior values}\label{sec:examples}
+
+In this section all measurements are regular. We use a fixed chart
+throughout each experiment and take a separate list of values on each
+path. The examples follow the explicit interpolation and matching
+procedure. We give smaller generic counts in Section~\ref{sec:short}.
+
+\topic{Eight particles and three lift columns}
+Number the rows \(i=0,\ldots,7\). Take
+\[
+ Z_{ij}=i^j\quad(0\le j\le6),\qquad H_{ji}=(1+i(i+3))^j\quad(0\le j\le2),
+\]
+where zeroth powers are one. Use the first seven rows \(Z_7\) and set
+\[
+ T=\begin{pmatrix}
+ 3&10&-2&0&-4&7&4\\
+ 11&1&-6&0&-12&-5&-7\\
+ 11&-6&-11&8&-8&-5&7\\
+ 4&5&12&8&12&-12&11
+ \end{pmatrix},\quad
+ D=(T Z_7^{-1},0),\qquad c=\frac{32}{4590729}.
+\]
+In the experiment the unknown configuration is
+\[
+               Z'=Z S^{-1},\qquad S=\begin{pmatrix} cT\\ HZ\end{pmatrix}.
+\]
+The determinant of \(S\) is positive. On any coordinate path
+the matrix \(H_X=H-cXD\) satisfies
+\(H_X Z'=(-X,I_3)\). All maximal minors of \(H_X\) at \(s=33\)
+are at least half their values at zero. There are \(12\binom83=672\)
+comparisons. Since changing one row makes the minors affine, all
+twelve segments stay strictly inside.
+
+Read the scalar at \(s=0,\ldots,33\) on each path. Each denominator
+has twenty roots and the numerator has degree at most thirteen.
+The checker uses the first two slots as \(\mu\), a swap of column
+pairs. From the six corresponding lists it obtains the jump rows,
+then the extra planes and the common kernel for the first spinors.
+All twelve lists together recover the eight actual projective rows
+of \(Z'\). Both comparisons include the recovery of order up to the
+dihedral action.
+
+The experiment uses \(1+6\cdot33=199\) values for the smaller
+inverse and \(1+12\cdot33=397\) for full recovery. The program
+\data{exact.py} performs all these operations over \(\bQ\), including
+the comparison of the reciprocal row scalings for the jump rows and
+the first spinors.
+
+\nextpage
+\subsection*{Seven particles and one lift column}
+
+Here is a design where one can certify every tuple test without
+searching through all possible triples of ordered quadruples.
+Use \(i=-3,\ldots,3\), put \(w=(6,1,1,4,5,8,5)\), \(m=\sum w_i\),
+and take
+\[
+       \phi_i=1,\qquad z_{ij}=m i^j-\sum_l w_l l^j,\quad 1\le j\le4 .
+\]
+The five-minors are positive by Vandermonde, and \(w/m\) represents
+the center. Among the fourteen polar points there are no collinear
+triples and exactly 42 coplanar quadruples. The \(42\cdot24=1008\)
+ordered dependences are projectively distinct. The last coordinates
+of the fourteen points are distinct as well. These finite tests are
+in \data{construction.py}.
+
+Clear denominators by a common factor and let \(H\) be the maximum
+absolute entry of the resulting integer vectors. Set
+\[
+    b=1+192H^3,\qquad
+    v(q)=\frac{(1,q,q^2,q^3)}{1000(b^{16}+1)^3},\qquad
+    q\in\{b,b^4,b^{16},b^{16}+1\}.
+\]
+For the first three directions the determinant of
+Lemma~\ref{lem:tuples}, after suppressing scales, is an integer
+polynomial evaluated at \(b\). Its exponents \(i+4j+16l\),
+\(0\le i,j,l\le3\), are distinct and each coefficient is a
+determinant bounded by \(24H^3\). Vanishing forces each coefficient
+to vanish by successive reduction modulo \(b\). Replacing the
+third direction by the fourth makes an invertible triangular binomial
+change to its coordinate columns. Their entries are bounded by \(6H\),
+so the same argument applies. Thus in both runs a zero is a
+polynomial identity in independent directions.
+
+The large integer also makes sorting sufficient in this particular
+case. Differences of the last integer coordinates have magnitude
+at least one, while \(2H(1+q+q^2)<q^3\). Hence the four lists have
+the same sorted order. The reader in \data{seven.py} inverts the
+direction matrix and recovers the cycle from the planes with five
+points, whose annihilators are the external edges for this example.
+There are \(1+4\cdot23=93\) distinct settings. To check positivity
+at time 23, add \((-23v(q),0)\) times the inverse of the first five
+external rows to the first five weights of \(w/m\). All seven remain
+positive, hence so do the weights on the entire segment. The large
+separation constant makes this an exact arithmetic design.
+
+\nextpage
+\section{Fewer values by fitting the paths together}\label{sec:short}
+
+For the eight-particle problem there is a much shorter experiment
+if one can solve simultaneous algebraic equations. The following
+counts are generic and concern data on one fixed configuration per
+experiment. The configuration and the sampling parameters are jointly
+general. Here we use a single scalar calibration on all paths.
+
+\begin{theorem} % Theorem 16, PDF page 26
+\label{thm:small}
+At \(n=8,k=3\), six general nonzero settings on each of the six
+paths of Theorem~\ref{thm:jump} suffice for that inverse. With
+absolute scalar calibration, four general nonzero settings on each
+of the twelve paths of Theorem~\ref{thm:full} and one further general
+setting on any one of them suffice for the full inverse. Thus the
+two counts are \(36\) and \(49\). They require no reading at the
+center.
+\end{theorem}
+
+\topic{The dimension of the observations}
+Regard the complete path functions as a point of an algebraic
+family, represented by their numerator and denominator coefficients
+with denominator constant one. This uses the rational dependence
+of the tree on the data, for example by the tree recursion. Work
+over \(\C\) on the general open of the experiment. Let \(r\) be
+the dimension of the image. For the twelve paths \(r=48\). Indeed
+eight projective rows in dimension seven have \(8\cdot6=48\)
+parameters, and the full inverse is finite. Row scalings have no
+effect on the tree, first by positive reparametrization of the source,
+then by rationality.
+
+For the six paths we have \(r\le35\), even with a free common
+multiplier. To see this, write \(z=(\lambda,\mu)\). The changes
+\[
+       \lambda\mapsto\lambda G,\qquad
+       (\mu,\phi)\mapsto(\mu,\phi)+\lambda L,\qquad
+       G\in\mathrm{GL}_2,\quad L\in\C^{2\times5}
+\]
+change all six functions by at most one common factor. Indeed they
+preserve the measured graph points under the ambient coordinate
+change. The diagonal blocks of its derivative on the graph
+coordinates give a constant determinant there, since only the
+first two projected coordinates enter the shear into the lift.
+Equivalently, a change of basis in \(\lambda\) multiplies the
+coefficient by \((\det G)^{-3}\), and the two additive changes
+have determinant one on the chart along these paths. The orbit
+has dimension \(4+10=14\). An ambient projectivity fixing these
+eight general rows is the identity, and the block on the last five
+coordinates is fixed. Thus \(r\le48-14+1=35\).
+
+The same dimension bound allows competitors whose reduced degrees
+drop. Indeed the product of all normalized polar factors clears the
+poles without reducing the fractions. Every cut bracket at a strict
+center is nonzero by Cauchy--Binet. Its nonzero summands have
+one sign since the four positions form two adjacent pairs. Here the
+eight rows form a projective frame, so changing them amounts to
+changing coordinates and row units. The cleared coefficients are
+regular near any such center by taking finitely many derivatives
+of the fixed tree in the new coordinates. Passing to reduced functions on
+any such stratum can only lower the dimension.
+
+\nextpage
+\subsection*{Counting the agreements of a competitor}
+
+Write \(d_0=6\) or \(12\) for the number of paths. For a subset \(A\)
+of \(a>0\) paths let \(r(A)\) be the dimension of the projection
+of the complete family to those paths. Its differential rank at
+a general point equals \(r(A)\) in characteristic zero. All paths
+share one nonconstant reading, their value at zero. For six paths
+one can simply vary the common multiplier. For twelve, rescaling
+the lift columns changes this reading by the corresponding volume
+factor. Hence
+\begin{equation}\label{eq:rank}
+                     r(A)\ \ge\ 1+(r-1)a/d_0 .
+\end{equation}
+Indeed quotient the spaces of coefficient differentials by the
+common line of the central differential. Their joint rank is \(r-1\).
+Choose a basis from their union, assigning each basis vector to
+one path. Permutations of lift coordinates and measured slots act
+transitively on paths and preserve ranks. A translate of \(A\)
+contains on average \((r-1)a/d_0\) assigned basis vectors. This
+proves \eqref{eq:rank}.
+
+\begin{proof}[Proof of Theorem~\ref{thm:small}]
+Fix a general true tuple of functions. Use the finite stratification
+by reduced degrees as necessary. Group competitors by
+the exact subset \(A\) of paths on which their functions agree
+identically. Those agreeing on \(A\) have dimension at most
+\(r-r(A)\) by the general fiber dimension theorem, with
+\(r(\varnothing)=0\). A stratum whose projection
+is of smaller dimension cannot contribute. On each remaining path
+a particular competitor
+agrees at only finitely many regular settings. Thus it suffices
+that the number of settings outside \(A\) exceed \(r-r(A)\) for
+each proper \(A\). In fact the incidence of competitors and such
+settings then projects to a lower-dimensional subset of the entire
+parameter space of settings.
+
+For \(A=\varnothing\) this follows from \(36>35\) and \(49>48\).
+For six paths put \(b=6-a>0\). By \eqref{eq:rank} we have
+\(r-r(A)\le34b/6<6b\). For twelve paths put \(b=12-a>0\).
+Then \(r-r(A)\le47b/12<4b\). All the inequalities are strict.
+Consequently a general choice forces agreement of all path functions.
+Apply Theorems~\ref{thm:full} and~\ref{thm:jump}.
+\end{proof}
+
+This is an identifiability argument. It uses neither extrapolation
+to a pole nor a numerical algorithm for solving the joint equations.
+The general settings may again be taken in short real intervals
+in the strict interior.
+
+\nextpage
+\section{Information and its limits}\label{sec:end}
+
+\lead{Why the path counts are possible}
+For a fixed finitely supported measure on \(\R^m\), independent
+random projections with total output dimension greater than \(m\)
+give almost sure recovery under the assumptions of
+\cite[Theorem~2]{Tanguy}. In particular five general scalar directions
+suffice for a fixed finite set in dimension four. At equality
+of dimensions an arbitrary collection of equally weighted points
+leaves the relative permutations undetermined. The five-particle
+example shows exactly this. These statements fix the set first, as in
+Theorem~\ref{thm:full}. A list of directions for all sets of \(p\)
+points must grow with \(p\) \cite{LS}.
+
+Here the support of a polar configuration carries special incidences.
+For \(k=1\), quadruples with a common affine dependence tie different
+lists together. In higher rank, designated triples and directions
+of differences do this job. The paths measure matrix entries, and
+we only need to identify some of the entries to read the original
+configuration. Section~\ref{sec:shear} explains why fewer paths
+through one center leave an actual continuous ambiguity.
+
+\lead{One lift column and polytopes}
+For \(k=1\) the tree is the volume of a polytope \cite{Hodges,ABCHT}.
+Take real coordinates with positive ordered maximal minors and the
+center vector \((0,0,0,0,1)\) in the positive cone on the rows. If
+\(P\subset\R^4\) has the vertices \(t_S\), then near the center
+\[
+     F_Z(s v^\T)=4!\int_P\frac{\dd^4 t}{(1+s\,v^\T t)^5}.
+\]
+So one path carries all moments of \(P\) in the direction \(v\).
+Five general directions determine a fixed polytope in dimension four
+from its moments \cite{GLPR}. The proof there also passes through
+projected vertices without labels. Here the poles on four paths
+suffice for \(n\ge6\), because each vertex belongs to a coplanar
+quadruple (Lemma~\ref{lem:dual}).
+
+\lead{What a reader can implement}
+The tests use finite arithmetic once the poles are available. A
+straight search over ordered triples per list is enough in the mixed
+case with \(k\ge2\). The ratio comparisons require exact coincidences.
+The one-column determinant test can be much larger. The seven-particle
+design deliberately uses widely separated integers. None of the
+bounds is a stability estimate for noisy observations.
+
+\lead{What is determined about disks}
+The recovery provides data for the individual equations, including
+the relative row scales needed for their incidence with a lift. One
+may change a target in the recovered chart, solve the equations there,
+and test \eqref{eq:contact} on the individual answers. Even when
+this procedure starts from scalar readings alone, the specified
+target change remains part of the experiment.
+
+The six-particle example shows what can fail on removing the order.
+Its three strictly positive cycles agree on every ordinary tree
+value while assigning different quartic equations to the same
+dependency line. In the range of the inverse theorem the order is
+recovered up to its dihedral ambiguity. Neither a first sheet nor
+a direction of analytic continuation is specified by this inverse.
+A rule for transporting a complex phase on marked disks would
+require a further argument.
+
+\nextpage
+\phantomsection\pdfbookmark[1]{Verification and references}{back}
+\section*{Verification}
+
+The accompanying exact programs take scalar values from a determinant
+recursion, and a separate reader recovers the hidden entries from the
+path data. The tests in \data{frame} include the rational example, ten
+finite-field cases from six to nine labels and two more eight-label
+examples. These two compare the conic incidence computation before and
+after reconstruction. In both the normalized polynomial of degree 23
+over the field of order \(2^{61}-1\) agrees with its reference in every
+coefficient. The programs in \data{polygon} check the five-point
+determinant, six-point quartics and seven-point directions. The opening
+lists and three root intervals come from \data{examples.py}. The guide
+explains how to run the checks and redraw the figures. They certify the
+examples and enter no general argument.
+
+\begingroup
+\small
+\begin{thebibliography}{99}
+\setlength\itemsep{.5pt}
+\bibitem{ABCCT} N. Arkani-Hamed, J. L. Bourjaily, F. Cachazo,
+S. Caron-Huot and J. Trnka, \emph{The all-loop integrand for
+scattering amplitudes in planar \(\mathcal N=4\) SYM}.
+\arxiv{1008.2958}.
+\bibitem{ABCHT} N. Arkani-Hamed, J. L. Bourjaily, F. Cachazo,
+A. Hodges and J. Trnka, \emph{A note on polytopes for scattering
+amplitudes}. \arxiv{1012.6030}.
+\bibitem{AT} N. Arkani-Hamed and J. Trnka,
+\emph{The amplituhedron}. \arxiv{1312.2007}.
+\bibitem{CHY} F. Cachazo, S. He and E. Y. Yuan,
+\emph{Scattering of massless particles in arbitrary dimension}.
+\arxiv{1307.2199}.
+\bibitem{ELT} C. Even-Zohar, T. Lakrec and R. J. Tessler,
+\emph{The amplituhedron BCFW triangulation}.
+\arxiv{2112.02703}.
+\bibitem{GLPR} N. Gravin, J. Lasserre, D. V. Pasechnik and S. Robins,
+\emph{The inverse moment problem for convex polytopes}.
+Discrete Comput. Geom. 48 (2012), 596--621. \arxiv{1106.5723}.
+\bibitem{Ordered} A. Guetz, \emph{Which amplituhedron residues survive?}
+\href{https://doi.org/10.5281/zenodo.25626320}{doi:10.5281/zenodo.25626320}.
+\bibitem{Hodges} A. Hodges, \emph{Eliminating spurious poles from
+gauge-theoretic amplitudes}. \arxiv{0905.1473}.
+\bibitem{LS} C. G. Lester and R. H. S{\o}rensen, \emph{How many sorted
+projections determine any \(n\) points in \(k\) dimensions?}
+\arxiv{2611.06470}.
+\bibitem{RSV} R. Roiban, M. Spradlin and A. Volovich,
+\emph{On the tree-level S-matrix of Yang--Mills theory}.
+\arxiv{hep-th/0403190}.
+\bibitem{Tanguy} E. Tanguy, R. Flamary and J. Delon,
+\emph{Reconstructing discrete measures from projections. Consequences
+on the empirical Sliced Wasserstein Distance}.
+C. R. Math. 362 (2024), 1121--1129. \arxiv{2304.12029}.
+\bibitem{Witten} E. Witten, \emph{Perturbative gauge theory as a
+string theory in twistor space}. \arxiv{hep-th/0312171}.
+\end{thebibliography}
+\endgroup
+
+\clearpage
+\section*{A note on process}
+{\small\noindent
+Learned Response Labs is a research collaboration between the author and AI systems. The proofs, text, software and other artifacts of this program were primarily generated by AI coding harnesses (OpenAI Codex and Anthropic Claude Code) operating adversarially: results were reviewed in multi-model audits, each system checking work produced by the other. The author designed and directed the research program.
+
+The decision to circulate this paper, and the judgment that the process behind it makes the results worth a referee's time, are the author's. The results are offered as proof candidates pending external review. No priority claim is made.\par}
+
+\vfill
+\noindent\begin{minipage}{\linewidth}
+\footnotesize\color{dim}\textcopyright\ 2026 Adam Guetz. Text and figures are licensed under
+\href{https://creativecommons.org/licenses/by/4.0/}{CC BY 4.0}.
+The accompanying original code is licensed under
+\href{https://www.apache.org/licenses/LICENSE-2.0}{Apache 2.0}.\end{minipage}
+
+\end{document}
