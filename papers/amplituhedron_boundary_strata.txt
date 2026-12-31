@@ -1,0 +1,882 @@
+% What is the boundary of the amplituhedron made of?
+% Adam Guetz, https://doi.org/10.5281/zenodo.25748741
+% The LaTeX source of the posted version in one file. The PDF is the version to cite: https://learnedresponselabs.github.io/sources/papers/amplituhedron_boundary_strata/amplituhedron_boundary_strata.pdf
+% Status: proof candidate, external mathematical review pending.
+% Notes such as "% Theorem 1.1, PDF page 2" were added by matching this text with the PDF, so they can be cited.
+
+\documentclass[11pt,letterpaper]{article}
+\usepackage[margin=1.04in,top=1.02in,bottom=1.02in,headheight=23pt,headsep=15pt,footskip=25pt]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage[sc]{mathpazo}
+\usepackage[scaled=.93]{helvet}
+\usepackage{microtype,graphicx,tikz,booktabs,enumitem,xcolor,titlesec,fancyhdr,caption}
+\definecolor{ink}{HTML}{143A4C}
+\definecolor{wave}{HTML}{066662}
+\definecolor{rust}{HTML}{A34128}
+\definecolor{dim}{HTML}{4D616B}
+\usepackage[colorlinks=true,linkcolor=wave,citecolor=wave,urlcolor=wave,bookmarksnumbered=true]{hyperref}
+\setlength{\parindent}{1.3em}
+\setlength{\parskip}{2.3pt plus .5pt}
+\setlength{\emergencystretch}{2em}
+\linespread{1.035}
+\raggedbottom
+\widowpenalty=10000
+\clubpenalty=10000
+\setlist{itemsep=2pt,topsep=3pt,leftmargin=2.2em}
+\setlist[enumerate]{label=\textup{(\roman*)}}
+\titleformat{\section}{\Large\bfseries\color{ink}}{\textcolor{rust}{\thesection}}{.65em}{}
+\titlespacing*{\section}{0pt}{12pt plus 2pt}{5pt}
+\newtheoremstyle{tidy}{7pt}{7pt}{\itshape}{}{\bfseries\color{ink}}{.}{.45em}{}
+\theoremstyle{tidy}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem*{consequence}{Corollary}
+\newtheorem*{paritylemma}{Lemma}
+\newcommand{\Gr}{\operatorname{Gr}}
+\newcommand{\GL}{\operatorname{GL}}
+\newcommand{\Hom}{\operatorname{Hom}}
+\newcommand{\rk}{\operatorname{rank}}
+\newcommand{\codim}{\operatorname{codim}}
+\newcommand{\var}{\operatorname{var}}
+\newcommand{\vb}{\overline{\operatorname{var}}}
+\newcommand{\R}{\mathbb R}
+\newcommand{\A}{\mathcal A}
+\newcommand{\NN}{\Gr_{\ge0}}
+\newcommand{\br}[1]{\langle #1\rangle}
+\newcommand{\gh}{\hat g}
+\newcommand{\fh}{\hat f}
+\newcommand{\rh}{\hat r}
+\newcommand{\lb}{\bar\ell}
+\newcommand{\pb}{\bar p}
+\newcommand{\arxiv}[1]{\href{https://arxiv.org/abs/#1}{arXiv:#1}}
+\newcommand{\lead}[1]{\par\addvspace{3pt plus 1pt}\noindent{\bfseries\color{ink}#1.}\enspace}
+\DeclareCaptionLabelSeparator{gap}{.\enspace}
+\captionsetup{hypcap=false,font=small,labelfont={bf,color=wave},labelsep=gap,format=plain}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\sffamily\small\color{ink}\shorttitle}
+\fancyhead[R]{\sffamily\small\color{dim}Adam Guetz\quad\textcolor{rust}{\thepage}}
+\renewcommand{\headrulewidth}{.35pt}
+\renewcommand{\headrule}{\hbox to\headwidth{\color{wave}\leaders\hrule height \headrulewidth\hfill}}
+\fancypagestyle{first}{\fancyhf{}\renewcommand{\headrulewidth}{0pt}\fancyfoot[R]{\small\color{dim}\thepage}}
+\newcommand{\front}[2]{
+\thispagestyle{first}
+\noindent{\sffamily\footnotesize\bfseries\color{wave}LEARNED RESPONSE LABS}\par
+\vspace{6pt}\noindent{\color{ink}\fontsize{23.2}{28}\selectfont\bfseries #1\par}
+\vspace{3pt}\noindent{\color{ink}\large #2\par}
+\vspace{6pt}\noindent{\large Adam Guetz}\footnote{ORCID \href{https://orcid.org/0000-0003-0105-4628}{0000-0003-0105-4628}; \href{mailto:learnedresponselabs@gmail.com}{learnedresponselabs@gmail.com}. See ``A note on process'' for authorship and review status.}\hfill{\small\sffamily\color{dim}December 29, 2026}\par
+\vspace{3pt}\noindent{\color{wave}\rule{\linewidth}{.65pt}}\par\vspace{4pt}}
+\newcommand{\shorttitle}{What is the boundary of the amplituhedron made of?}
+\hypersetup{pdftitle={What is the boundary of the amplituhedron made of?},pdfauthor={Adam Guetz}}
+\tikzset{lab/.style={font=\footnotesize,text=dim},gap/.style={font=\scriptsize,text=wave},
+  bv/.style={circle,draw=ink,fill=ink,inner sep=2.1pt},wv/.style={circle,draw=ink,fill=white,inner sep=2.1pt,line width=.8pt},
+  gv/.style={circle,draw=rust,fill=rust!25,inner sep=2.6pt,line width=.8pt},ed/.style={draw=ink,line width=.8pt}}
+
+\pdftrailerid{}
+\begin{document}
+\front{What is the boundary of\\the amplituhedron made of?}{Grassmannian forests and incidence loci for $m=4$}
+
+\noindent A point $Y$ of the $m=4$ amplituhedron gives a polygon in projective three-space. Which of its lines coincide? Which meet? When three meet in pairs, do they pass through one point or lie in one plane? Fix all the incidences in Definition~\ref{def:type}. We give a list of the \emph{connected components} of the resulting locus, for every size and every positive choice of the external data. We call these components strata.
+
+\lead{What the list records}
+The amplituhedron $\A$ is the image of the nonnegative Grassmannian $\NN(k,n)$ under a positive linear map \cite{AT}. A point $Y$ is a $k$-plane in $\R^{k+4}$. Modulo $Y$, the rows of the matrix $Z$ become vectors $z_1,\dots,z_n$ in $\R^4$. Record and remove zero vectors and keep one label in each run of parallel neighbors. The remaining vectors are the corners of the polygon, with lines $\ell_i=\br{z_i,z_{i+1}}$.
+
+The list consists of the \emph{Grassmannian forests} of Ferro, {\L}ukowski and Moerman for the momentum amplituhedron \cite{FLM,MW}, with one extra condition. Here they describe the ordinary amplituhedron. Incidences recover the trees and the colors of their vertices. A vertex can also carry an integer, its helicity. When the same incidences occur on different components, sign changes in the projected data tell us which helicities to use (Lemma~\ref{lem:read}). No choice of preimage is needed.
+
+\lead{Where the parts meet}
+Already at $n=7$, $k=2$, the locus $z_1=0$ is a four-dimensional cyclic polytope with vertices $2,\dots,7$. Approach it from the five-dimensional stratum in the middle of Figure~\ref{fig:forests}. Its closure reaches exactly the simplex on $3,\dots,7$. The two facets opposite $4$ and $6$ cut through the interior of the polytope (Figure~\ref{fig:ends}). Thus a closure can cover one open part of a stratum and miss another. This can happen only when the number of labels removed increases.
+
+\lead{Context}
+The case $m=4$ occurs in the tree amplitudes of planar $\mathcal N=4$ super Yang--Mills theory. For $k=1$ the space is a cyclic polytope. For $m=2$ {\L}ukowski described the boundary \cite{Luk}, and Lam showed that the faces form a stratification \cite{Lam2}. For $m=4$ Even-Zohar, Lakrec and Tessler identified the boundary by vanishing brackets and the interior as an open ball \cite{ELT}. Lam showed that the whole space is a closed ball \cite{LamB}. Which parts should count as faces remains a separate question \cite{FL,LamS}. We study one choice. Theorem~\ref{thm:main} gives the list and its dimensions, Theorem~\ref{thm:euler} the alternating sum, and Theorems~\ref{thm:ends} and~\ref{thm:frontier} the behavior of closures.
+
+\section{Definitions and results}\label{sec:results}
+
+\lead{Setting}
+Let $k\ge1$ and $n\ge k+4$. Let $Z$ be a real $n\times(k+4)$ matrix with rows $Z_1,\dots,Z_n$ whose maximal minors are all positive; we call such a $Z$ \emph{positive}. Let $\A=\A(n,k)$ be the set of all $Y=CZ$ with $C\in\NN(k,n)$, where $C$ is a $k$-dimensional space of row vectors with Pl\"ucker coordinates $p_J(C)\ge0$. Then $\dim CZ=k$. We write $z_i$ for the image of $Z_i$ in $\R^{k+4}/Y\cong\R^4$. Labels are taken modulo $n$. The rotation of the labels puts the label $1$ behind $n$ with the sign $(-1)^{k-1}$, for $C$ and for $Z$, and keeps all signs of minors. For a set $T$ of labels $\R^T$ is the space of row vectors supported on $T$, and $z_T$ the set of the $z_i$ with $i\in T$.
+
+A \emph{cell} of $\NN(k,n)$ is the set of all $C$ with a given set of nonzero $p_J$. It belongs to a \emph{bounded affine permutation} $f$ \cite{Pos,KLS}: $f(i)$ is the smallest $j\ge i$ such that the column $i$ of $C$ is in the span of the columns $i+1,\dots,j$, where $f(i)=i$ for a zero column. So $i\le f(i)\le i+n$ and $f(i+n)=f(i)+n$. The closure order of the cells is given by the ranks of the cyclic intervals of columns: a cell lies in the closure of another one if and only if all these ranks are at most as large.
+
+\begin{definition} % Definition 1, PDF page 2
+\label{def:type}
+The \emph{rank type} of $Y\in\A$ consists of
+\begin{enumerate}
+\item the labels with $z_i=0$;
+\item the classes of neighboring labels with parallel $z_i$, where labels with $z_i=0$ are left out;
+\item in the polygon with one label for each class: the ranks of $z_T$ for all $T=\{a,b\}$, $\{a,b,b+1\}$, $\{a,a+1,b,b+1\}$ and for all unions $T$ of three pairs of neighbors.
+\end{enumerate}
+\end{definition}
+
+Let $X_\tau$ be the locus of rank type $\tau$ in $\A$. By Lemma~\ref{lem:const} the type is constant on the image of each cell under $\pi_Z(C)=CZ$. Join cells of the same type when one lies in the closure of the other. The union of the images in a class generated by these joins is a \emph{stratum}. Below we identify these strata with the components of $X_\tau$. We assume neither smoothness nor a frontier property.
+
+A stratum has \emph{no zeros and no parallel neighbors} if each $z_i,z_{i+1}$ is an independent pair.
+
+\lead{Forests}
+A \emph{Grassmannian forest} $F$ of type $(K,n)$ \cite{FLM,MW} consists of plane trees in a disk that do not cross. Their ends are the labels $1,\dots,n$ on the circle. An inner vertex has degree $d\ge3$ and a \emph{helicity} $h$ with $0<h<d$. It is \emph{white} if $h=1$, \emph{black} if $h=d-1$, and \emph{generic} otherwise. Two neighboring vertices are not both white and not both black. A label can also be alone, with $h=0$ or $1$, and two labels can form a tree without inner vertices, with $h=1$. The helicity of a tree with inner vertices is $1+\sum(h-1)$, summed over them, and $K$ is the sum of the helicities of all trees. A forest has a bounded affine permutation $\fh_F$: walk into the forest from the label $i$, turn to the $h$-th next edge at every vertex, and $\fh_F(i)$ is the label where one arrives. (A label alone has $\fh_F(i)=i$ for $h=0$ and $i+n$ for $h=1$.) The \emph{codimension} of $F$ is
+\begin{equation}\label{eq:codim}
+\codim F=-4+\sum_{\text{trees}}w,\qquad w=4+E+\sum_{\text{black, white}}(d-3),
+\end{equation}
+where $E$ counts inner edges. For one label use $w=2$, for a two-label tree $w=3$.
+
+The shift $\fh(i)=f(i+1)+1$ is T-duality from momentum twistors to momentum space \cite{ABCGPT,LPW,Ga}. For a forest the bound $\fh_F(i)\ge i+2$ means that every isolated label has $h=1$, and that neighbors neither hang together at a white vertex nor form a two-label tree.
+
+\newpage\begin{theorem} % Theorem 2, PDF page 3
+\label{thm:main}
+Let $k\ge1$, $n\ge k+4$, and let $Z$ be positive.
+\begin{enumerate}
+\item The strata of $\A(n,k)$ without zeros and parallel neighbors correspond one to one to the Grassmannian forests $F$ of type $(k+2,n)$ with $\fh_F(i)\ge i+2$ for all $i$. The stratum of $F$ is the image of cells of which one, $f_F$, contains all others in its closure. It is given by $\fh_F(i)=f_F(i+1)+1$. The dimension of the stratum is $4k-\codim F$.
+\item For the other strata choose $s$ labels, $1\le s\le k$, and for each of them whether $z_i=0$ or $z_i$ is parallel to the next label that is not chosen. For each choice these strata correspond one to one to those of $\A(n-s,k-s)$ in \textup{(i)}. Each zero adds $4$ to the codimension, and each parallel label adds $3$. \textup{(}For $s=k$ there is one stratum of $\A(n-k,0)$, a point.\textup{)}
+\item $\A(n,k)$ is the disjoint union of the strata, and each stratum is connected. Ranks and sign changes of the projected data determine the forest, including its helicities.
+\end{enumerate}
+\end{theorem}
+
+\begin{consequence}[Components of a rank locus]
+The strata of rank type $\tau$ are precisely the connected components of $X_\tau$. Each is locally closed in $\A$.
+\end{consequence}
+\begin{proof}
+Let $S$ be one of the strata. If $Y\in\overline S\cap X_\tau$, take a sequence in $S$ tending to $Y$. There are finitely many cells, so a subsequence lifts to one cell $c$ of $S$. Compactness of $\NN(k,n)$ gives, after another subsequence, a limit $C\in\overline c$ with $CZ=Y$. The cell $b$ containing $C$ lies in $\overline c$ and has type $\tau$ by Lemma~\ref{lem:const}. Thus $b$ is joined to $c$ and $Y\in S$. Hence
+\[
+                 \overline S\cap X_\tau=S.
+\]
+Theorem~\ref{thm:main}(iii) thus writes $X_\tau$ as a finite disjoint union of closed connected sets. Each is also open in $X_\tau$. These sets are therefore its components.
+
+Once the zero labels and parallel runs are specified, choose the last label of each run. All the conditions, including those specifying the runs, are exact ranks on fixed label sets. Indeed $\rk z_T=\dim(Y+\br{Z_i:i\in T})-k$. An upper rank bound is closed and a lower bound is open. Thus $X_\tau$ is locally closed, as is its relatively closed subset $S$.
+\end{proof}
+
+\begin{consequence}[The interior]
+The stratum with a single generic vertex of degree $n$ and helicity $k+2$, with no labels removed, is the entire interior. It is the only stratum of dimension $4k$.
+\end{consequence}
+\begin{proof}
+By \cite[Corollary~8.8]{ELT}, $Y$ lies in the interior exactly when every bracket
+$\br{Y\,Z_i Z_{i+1} Z_j Z_{j+1}}$ with four distinct labels is nonzero. This forces each neighboring pair to be independent. In the quotient, lines of nonneighboring gaps then span dimension $4$. Lines of neighboring gaps cannot coincide either. If $\ell_i=\ell_{i+1}$, then $z_i,\dots,z_{i+3}$ have rank at most~$3$.
+
+By \eqref{eq:q} and Lemmas~\ref{lem:lines} and~\ref{lem:types}, neighboring gaps therefore have flow $1$ and all diagonals have flow at least $2$. Section~\ref{sec:forest} gives one block and one generic vertex, necessarily of helicity $k+2$. Conversely, for this vertex every diagonal has flow at least $2$, since both $k+2$ and $n-k-2$ are at least $2$. All the stated brackets are nonzero. Finally, \eqref{eq:codim} gives codimension zero only for this forest. With several trees the total weight exceeds $4$ for $n\ge5$, and removing a label adds positive codimension.
+\end{proof}
+
+\newpage\begin{theorem} % Theorem 3, PDF page 4
+\label{thm:euler}
+Let $f_d$ be the number of strata of $\A(n,k)$ of dimension $d$, including the interior. It does not depend on $Z$, and $\sum_d(-1)^df_d=1$.
+\end{theorem}
+
+The interior has the even dimension $4k$, so for the boundary alone the sum is $0$. These are the numbers that one would expect if the strata were open cells that divide the ball $\A$. But we do not know whether they are cells, and their closures need not be unions of strata.
+
+\begin{theorem} % Theorem 4, PDF page 4
+\label{thm:ends}
+Let $k\ge2$ and $n\ge k+5$. There are strata $S$ and $T$ of $\A(n,k)$, with $\dim S=4k-3$ and $\dim T=4k-4$, such that the closure of $S$ contains a nonempty open subset of $T$ and is disjoint from another one.
+\end{theorem}
+
+In $S$ the vectors $z_1$ and $z_3$ are parallel, and in $T$ the vector $z_1$ is $0$. So the number of chosen labels in Theorem~\ref{thm:main} increases by one from $S$ to $T$. Whenever the closure of a stratum meets another stratum without containing it, this number must increase:
+
+\begin{theorem} % Theorem 5, PDF page 4
+\label{thm:frontier}
+Let $S$ and $T$ be strata of $\A(n,k)$ with the same number $s$ of chosen labels in Theorem~\ref{thm:main}, where $s=0$ in \textup{(i)}. If $T$ meets the closure of $S$, then $T$ is contained in it.
+\end{theorem}
+
+In particular the strata without zeros and parallel neighbors fit together among themselves. Section~\ref{sec:frontier} also has a test for any two strata: whether $T$ meets the closure of $S$, and whether it lies in it.
+ For $k=1$ the amplituhedron is a polytope, and for $n=k+4$ it is $\NN(k,k+4)$, whose cells form a regular cell complex \cite{GKL}. For $m=2$ the closure of a face is a union of faces \cite{Lam2}, so nothing like Theorem~\ref{thm:ends} happens.
+
+\begin{figure}[t]
+\centering
+[drawing: see the PDF]
+\caption{Three forests for $n=7$ and $k=2$. The line $\ell_i$ belongs to the gap between the labels $i$ and $i+1$. In the first forest the helicities are $2$ (black vertex, filled) and $3$ (generic vertex, shaded). In the second they are $1$ (white vertex, open) and $3$, and the label $2$ is alone. In the third the helicity is $4$. The second stratum is the stratum $S$ of Theorem~\ref{thm:ends}.}
+\label{fig:forests}
+\end{figure}
+
+\lead{From a cell to a forest}
+For a cell with permutation $f$ and no zeros or parallel neighbors, take the dual permutation $g$, then shift it to $\gh(i)=g(i-1)-1$. Draw the strands from $i$ to $\gh(i)$ in a disk. The \emph{flow} between two gaps is the number of strands crossing the cut in one direction. Flow $0$ means equal lines, flow $1$ means lines meeting at a point, and higher flow means skew lines. Cuts of flow $0$ separate the trees. Within a tree of at least three labels the inner edges correspond to diagonals of flow $1$ crossed by no other diagonal of flow $1$. This is a cyclic version of a matroid decomposition \cite{CE}.
+
+\lead{How to read a forest}
+The faces of the forest contain the gaps. Two lines $\ell_i,\ell_j$ are equal exactly if their gaps are in the same face. Around a black vertex the lines lie in one plane, and no three different ones have a common point. Around a white vertex they pass through one point and do not lie in one plane. Around a generic vertex, lines of neighboring faces meet and other lines do not. Figure~\ref{fig:forests} has three examples.
+
+\lead{Numbers}
+Table~\ref{tab:numbers} has the strata by dimension in small cases. We found them in two ways: from Theorem~\ref{thm:main}, and directly from Definition~\ref{def:type} by computing the rank types of all cells and joining them. The second way does not use forests. The last number in each row is the interior. For $n=8$, $k=2$, there are $2{,}365$ rank types. Four have two components each, giving $2{,}369$ strata. Section~\ref{sec:point} works through one of them.
+
+The strata are finer than what one sees on the hypersurfaces $\br{Y\,Z_iZ_{i+1}Z_jZ_{j+1}}=0$. For $n=7$ and $k=2$ the $1{,}163$ strata give only $932$ different sets of vanishing brackets.
+
+\begin{table}[ht]
+\centering\footnotesize
+\begin{tabular}{@{}rrrrp{4.05in}@{}}
+\toprule
+$n$&$k$&cells&strata&strata of dimension $0,1,\dots,4k$\\
+\midrule
+6&1&63&49&6, 15, 18, 9, 1\\
+7&1&127&71&7, 21, 28, 14, 1\\
+8&1&255&97&8, 28, 40, 20, 1\\
+6&2&473&473&15, 60, 110, 120, 90, 50, 21, 6, 1\\
+7&2&1,611&1,163&21, 105, 231, 294, 259, 168, 70, 14, 1\\
+8&2&5,281&2,369&28, 168, 420, 600, 584, 392, 152, 24, 1\\
+9&2&16,867&4,291&36, 252, 696, 1089, 1134, 768, 279, 36, 1\\
+10&2&52,905&7,161&45, 360, 1080, 1820, 1990, 1350, 465, 50, 1\\
+7&3&5,111&5,111&35, 210, 560, 910, 1050, 938, 679, 406, 203, 84, 28, 7, 1\\
+8&3&26,799&18,577&56, 420, 1344, 2590, 3556, 3752, 3108, 2058, 1100, 448, 124, 20, 1\\
+9&3&131,275&51,811&84, 756, 2772, 6072, 9360, 10836, 9684, 6813, 3690, 1392, 315, 36, 1\\
+9&4&344,551&230,959&{\raggedright 126, 1260, 5292, 13482, 24528, 34608, 39564, 37758, 30648, 21240, 12540, 6264, 2583, 840, 198, 27, 1\par}\\
+\bottomrule
+\end{tabular}
+\caption{The strata of $\A(n,k)$. For $k=1$ these are the faces of a cyclic polytope, and for $n=k+4$ the cells of $\NN(k,k+4)$.}
+\label{tab:numbers}
+\end{table}
+
+\section{Rank types and sign changes}\label{sec:signs}
+
+For a real vector $w$ let $\var(w)$ be the number of sign changes when zeros are left out, and $\vb(w)$ the largest number of sign changes over all choices of signs for the zeros. We use a theorem of Gantmakher and Krein (see \cite[Theorem~1.1]{Kar}). Let $V$ be a $k$-dimensional space with $p_J(V)\ge0$ for all $J$. Then $\var(v)\le k-1$ for $v\in V\setminus0$, and $\vb(w)\ge k$ for all $w\ne0$ orthogonal to $V$. If all $p_J(V)>0$, then $\vb(v)\le k-1$ for $v\in V\setminus0$ and $\var(w)\ge k$ for all $w\ne0$ orthogonal to $V$. The columns of $Z$ span a space of the second kind, of dimension $k+4$. So
+\begin{equation}\label{eq:ker}
+wZ=0,\ w\ne0\quad\Longrightarrow\quad \var(w)\ge k+4.
+\end{equation}
+We call a set $T$ of labels \emph{good} for $C$ if all nonzero vectors in $C+\R^T$ have at most $k+3$ sign changes. Then $Z$ is injective on $C+\R^T$. So $CZ\cap\R^TZ=(C\cap\R^T)Z$ and
+\begin{equation}\label{eq:rank}
+\rk z_T=\dim(C+\R^T)-k=|T|-\dim(C\cap\R^T).
+\end{equation}
+
+\begin{paritylemma}[Splitting by basis parity]
+Let $D\subset\R^E$ be a row space, with $E$ partitioned into sets $G_j$. If for every $j$ the parity of $|J\cap G_j|$ is the same for all column bases $J$ of $D$, then
+\[
+ D=\bigoplus_j (D\cap\R^{G_j}).
+\]
+\end{paritylemma}
+\begin{proof}
+A single basis exchange changes each count by at most one. The basis exchange graph is connected, so every count is constant. A basis of the columns on $G_j$ extends to a basis of all columns. Hence the constant for $G_j$ is the dimension of the projection of $D$ to $\R^{G_j}$. Their sum is $\dim D$, so $D$ fills the direct sum of its projections.
+\end{proof}
+
+\begin{lemma} % Lemma 6, PDF page 6
+\label{lem:const}
+Let $C\in\NN(k,n)$. The rank type of $CZ$ depends only on the cell of $C$, and not on the point $C$ or on the positive matrix $Z$. If $CZ$ has no zeros and no parallel neighbors, then for every set $T$ in Definition~\ref{def:type}
+\begin{equation}\label{eq:min}
+\rk z_T=\min\bigl(4,\ |T|-\dim(C\cap\R^T)\bigr).
+\end{equation}
+\end{lemma}
+\begin{proof}
+After a rotation we may put any block of consecutive labels at the end. There a block of $q$ labels adds at most $q$ sign changes. One or two consecutive labels in another place add at most $2$.
+
+\emph{\textup{(a)} Small sets.} Let $T$ be $\{a\}$, $\{a,b\}$, $\{a,b,b+1\}$, $\{a,a+1,b,b+1\}$ or an interval with at most four labels. Outside $T$ a vector in $C+\R^T$ agrees with one in $C$, so it has at most $k-1$ sign changes there. So it has at most $k-1+2+2$ in all, and $T$ is good.
+
+\emph{Zeros and parallel neighbors.} Let $e_i$ be the unit vectors. By (a) $z_i=0$ means $e_i\in C$. Two nonzero neighbors $z_i,z_{i+1}$ are parallel if and only if $C$ contains a vector $v$ supported on exactly these two labels. Both depend only on the cell. Let $C'=\{x\in C:x_i=0\}$, without the label $i$. With $i$ as the first label $p_J(C')=p_{iJ}(C)\ge0$. The other $Z_j$, modulo $Z_i$ or $vZ$, have positive maximal minors; for $vZ$ this uses that the two entries of $v$ have the same sign, which is shown for all such $v$ in Section~\ref{sec:zeros}. The cell of $C'$ depends only on that of $C$, and $CZ$ modulo $Z_i$ or $vZ$ is the image of $C'$. So we can remove such labels one after the other and assume from now on that there are no zeros and no parallel neighbors.
+
+\emph{Signs outside $T$.} Let $U=C\cap\R^T$, $\delta=\dim U$, and let $D$ be the restriction of $C$ to the labels outside $T$. Its dimension is $k-\delta$. Let $B\subset T$ be a basis of $U$. For $J$ outside $T$ the number $p_{J\cup B}(C)\ge0$ is $p_B(U)p_J(D)$, up to a common sign and the sign $\prod_{b\in B}(-1)^{\#\{j\in J:\,j<b\}}$. So $D$ becomes nonnegative if we change the signs of all labels behind $b$, for every $b\in B$. After these changes a nonzero vector in $D$ has at most $k-\delta-1$ sign changes. Compared with this, a pair of neighbors that is not at the end adds at most $2$ sign changes if it contains an even number of elements of $B$, and at most $3$ if this number is odd. If there is no nonzero entry between some pairs, they count as one block: $t$ such pairs add at most $2t$, and at most $2t+1$ if they contain an odd number of elements of $B$ in all. So the bounds add up. (A vector that is $0$ outside $T$ has at most $|T|-1$ sign changes. This is at most $k+3$ if $|T|\le\delta+4$, as in all cases below, since $\delta\le k$.)
+
+\emph{\textup{(b)} Three disjoint pairs, $\delta\ge3$.} For $\delta=3$ some basis $B$ has two elements in one pair. Otherwise $U$ would be the sum of three lines supported on the pairs, and neighbors would be parallel. So at most one pair has an odd number of elements of $B$ if $\delta=3$, and at most two if $\delta=4$. Put one of them at the end. There are at most $(k-4)+2+2+2$ sign changes for $\delta=3$ and at most $(k-5)+2+2+3$ for $\delta=4$. For larger $\delta$ there are at most $(k-6)+2+3+3$. So $T$ is good.
+
+\emph{\textup{(c)} Three disjoint pairs, $\delta\le2$.} Suppose that $z_T$ has rank at most $3$. Then any two of the pairs have dependent $z$. By (a) $U$ contains nonzero vectors $c_{12},c_{13},c_{23}$, each supported on two pairs. No nonzero vector in $U$ is supported on one pair. So any two of the three are independent, $\delta=2$, and there is a relation between them in which no coefficient is $0$. After rescaling, $c_{ij}=x_i-x_j$, where $x_i\ne0$ is supported on the pair $i$. Choose $b_i$ in the support of $x_i$. Then $\{b_1,b_2\}$, $\{b_1,b_3\}$ and $\{b_2,b_3\}$ are bases of $U$. Compare the signs above for these three. For all bases $J$ of $D$ the number of $j\in J$ between the pairs $1$ and $2$ has the same parity, and the same holds for the other two gaps between pairs, because the three numbers add up to $k-2$. The basis parity lemma gives $D=D_1\oplus D_2\oplus D_3$, one summand supported on each gap. The minors of each $D_i$ have one sign, since the gap is an interval. So a vector has at most $\dim D_i-1$ sign changes in a gap where it is not $0$. Let there be $q$ such gaps, and begin with a pair. There are at most $3$ sign changes inside the pairs, at most $k-2-q$ inside the gaps, and at most $q+2$ between neighboring parts. This is at most $k+3$. So $T$ is good, and $\rk z_T=6-2=4$, a contradiction. So the rank is $4$.
+
+\emph{\textup{(d)} $T=\{a,a+1,a+2,b,b+1\}$.} For $\delta\ge2$ put the three labels at the end. There are at most $(k-3)+3+3$ sign changes, and $T$ is good. Let $\delta\le1$, and suppose that $z_T$ has rank at most $3$. By (a) $U$ contains nonzero vectors supported on $\{a,a+1,b,b+1\}$ and on $\{a+1,a+2,b,b+1\}$. So $\delta=1$, and $U$ is spanned by a vector supported on $\{a+1,b,b+1\}$. It is not $0$ at $a+1$ and at one of the other two. As in (c) this gives $D=D_1\oplus D_2$ for the two gaps. There are at most $3$ sign changes inside the two blocks, $k-1-q$ inside the gaps and $q+1$ between the parts. So $T$ is good and has rank $4$, a contradiction.
+
+The remaining unions of three pairs are intervals with at most four labels or occur in (a).
+\end{proof}
+
+So $\A$ is the union of the strata, and strata of different rank types are disjoint. Which cells are joined does not depend on $Z$.
+
+\section{Strands and lines}\label{sec:lines}
+
+In Sections~\ref{sec:lines} to \ref{sec:point} no $z_i$ is $0$ and no two neighbors are parallel. By Lemma~\ref{lem:const} this is a condition on the cell. Put $N=n-k$, and let $v_i$ be the image of $e_i$ in $\R^n/C\cong\R^N$. For a set $T$ of labels let $r(T)$ be the rank of the $v_i$ with $i\in T$. Then $r(T)=|T|-\dim(C\cap\R^T)$. Neighbors $v_i,v_{i+1}$ are independent. The \emph{gap} $i$ lies between the labels $i$ and $i+1$, and $\ell_i$ is the plane spanned by $v_i$ and $v_{i+1}$, a line in projective space. The equation $Y=CZ$ gives a linear map $q:\R^N\to\R^{k+4}/Y$ with $q(v_i)=z_i$. By Lemma~\ref{lem:const}
+\begin{equation}\label{eq:q}
+\rk z_T=\min(4,r(T))\quad\text{for all sets $T$ in Definition~\ref{def:type}.}
+\end{equation}
+
+\lead{The strands}
+Let $g(c)$ be the smallest $j\ge c$ such that $v_c$ is in the span of $v_{c+1},\dots,v_j$. This is $f^{-1}(c+n)$. Put
+\begin{equation}\label{eq:gh}
+\gh(c)=g(c-1)-1.
+\end{equation}
+Because $v_c$ is not $0$ and not parallel to $v_{c+1}$, we have $c\le\gh(c)\le c+n-2$. Every bijection $\gh$ of the integers with these bounds, with $\gh(c+n)=\gh(c)+n$ and with the average $N-2$ of $\gh(c)-c$, belongs to a cell without zeros and parallel neighbors. With $\fh(i)=f(i+1)+1$ one has $\gh(c)=\fh^{-1}(c+n)$. So $\gh$ belongs to the dual of the cell $\fh$, and the bounds say that $\fh(i)\ge i+2$ for all $i$. The dual matroid has rank $n-(k+2)=N-2$. We write $\rh$ for its rank function. For an interval, $\rh(\{x,\dots,y\})$ is the number of $c$ in it with $\gh(c)>y$. We think of $\gh$ as $n$ strands from $c$ to $\gh(c)$ in a disk.
+
+For gaps $a\le b<a+n-1$ the space $\ell_a+\ell_{a+1}+\dots+\ell_b$ is spanned by $v_a,\dots,v_{b+1}$. Its dimension is $b-a+2$ minus the number of $c\ge a$ with $g(c)\le b+1$. By \eqref{eq:gh}
+\begin{equation}\label{eq:R}
+\dim(\ell_a+\dots+\ell_b)=2+\rh(\{a+1,\dots,b\}).
+\end{equation}
+For $b=a+n-1$ both sides are $N$.
+
+\lead{The flow}
+For two gaps $a\ne b$ let $A=\{a+1,\dots,b\}$, and let $B=\{b+1,\dots,a+n\}$ be the other labels. The \emph{flow} $\lambda(a,b)$ is the number of strands that lead from $A$ to $B$. It is also the number that lead from $B$ to $A$. We have
+\begin{equation}\label{eq:flow}
+\rh(A)+\rh(B)=N-2+\lambda(a,b).
+\end{equation}
+Indeed, let $w_A$ be the number of strands that start in $A$, go once around $B$ and end in $A$, and $w_B$ the same for $B$. Then $\rh(A)=\lambda+w_A$ and $\rh(B)=\lambda+w_B$. The total rank is the number of strands over the place between $b$ and $b+1$. These are $\lambda$ strands from $A$ to $B$, $w_A$ and $w_B$.
+
+Let $S_A$ be the span of $\ell_a,\dots,\ell_b$ and $S_B$ that of $\ell_b,\dots,\ell_{a+n}$. Together they span $\R^N$. So \eqref{eq:R} and \eqref{eq:flow} give
+\begin{equation}\label{eq:SS}
+\dim(S_A\cap S_B)=2+\lambda(a,b),\qquad \ell_a+\ell_b\subset S_A\cap S_B.
+\end{equation}
+
+\begin{lemma} % Lemma 7, PDF page 8
+\label{lem:lines}
+Let $a,b,c$ be different gaps.
+\begin{enumerate}
+\item $\dim(\ell_a+\ell_b)=\min(4,2+\lambda(a,b))$.
+\item Let $a<b<c<a+n$, and let all three flows be $1$. Then one strand leaves each of the three arcs between these gaps, and either all three lead to the next arc or all three to the one before. In the first case \textup{(}\emph{increasing}\textup{)} $\ell_a,\ell_b,\ell_c$ lie in a space of dimension $3$. In the second case \textup{(}\emph{decreasing}\textup{)} they have a common vector and span a space of dimension $4$.
+\item Let $b\ne i-1,i$. Then $v_i\in\ell_b$ if and only if $\lambda(i-1,b)=0$, or $\lambda(i,b)=0$, or the three gaps $i-1,i,b$ have pairwise flow $1$ and are decreasing.
+\item Let $i$ and $j$ be different and not neighbors. If $\ell_{j-1}\ne\ell_j$, then $v_i\parallel v_j$ if and only if $v_i$ lies in $\ell_{j-1}$ and in $\ell_j$; the same holds with $i$ and $j$ exchanged. If $\ell_{i-1}=\ell_i$ and $\ell_{j-1}=\ell_j$, then $v_i$ and $v_j$ are not parallel.
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+(i) ``$\le$'' is \eqref{eq:SS}. If the gaps are neighbors, say $b=a+1$, then $\lambda\le1$, and $\lambda=0$ means $\gh(b)=b$, that is $g(a)=a+2$, that is $\ell_a=\ell_b$. Now let $T=\{a,a+1,b,b+1\}$ have four elements, $U=C\cap\R^T$ and $\delta=\dim U=4-r(T)$. We have $\delta\le2$, since $v_a$ and $v_{a+1}$ are independent. For $\delta=0$ the dimension is $4$, and $\lambda\ge2$ by \eqref{eq:SS}. Let $\delta$ be $1$ or $2$. Rotate the labels so that $a$ comes first. Let $G_1=\{a+2,\dots,b-1\}$ and $G_2=\{b+2,\dots,a+n-1\}$ be the labels between the pairs, and $D$ the restriction of $C$ to $G_1\cup G_2$. It has dimension $k-\delta$. For a basis $B\subset T$ of $U$ and $J\subset G_1\cup G_2$
+\begin{equation}\label{eq:pp}
+0\le p_{J\cup B}(C)=\pm p_B(U)\,p_J(D),
+\end{equation}
+where the sign is $\prod_{e\in B}(-1)^{\#\{j\in J:\,j<e\}}$ up to a factor that depends only on the order of rows. We need two bases $B$ whose signs differ by the factor $(-1)^{\#(J\cap G_1)}$. For $\delta=1$ the vector that spans $U$ is not supported on one of the two pairs. So its support has an element $e$ in the first pair and $e'$ in the second, and $\{e\}$, $\{e'\}$ are such bases. For $\delta=2$ take $\{a,a+1\}$, whose complement $\{b,b+1\}$ is independent, and a basis with one element in each pair. The latter exists because some two vectors from different pairs are independent. So the parity of $\#(J\cap G_1)$ is the same for all bases $J$ of $D$. The parity on $G_2$ follows from $|J|=k-\delta$. The basis parity lemma gives
+\begin{equation}\label{eq:split}
+D=D_1\oplus D_2\ \text{ with }\ D_i\subset\R^{G_i},\qquad k=\delta+k_1+k_2\ \text{ with }\ k_i=\dim D_i.
+\end{equation}
+The restriction to $G_1\cup G_2$ maps $C\cap\R^{\{a,\dots,b+1\}}$ onto $D_1$ with kernel $U$. So this space has dimension $\delta+k_1$, and by \eqref{eq:R}
+\begin{equation}\label{eq:k1}
+\rh(A)=|G_1|+2-\delta-k_1,\qquad\rh(B)=|G_2|+2-\delta-k_2.
+\end{equation}
+The sum is $n-4+4-2\delta-(k-\delta)=N-\delta$. By \eqref{eq:flow} $\lambda=2-\delta$, and $\dim(\ell_a+\ell_b)=4-\delta=2+\lambda$.
+
+(ii) Each arc has flow $1$, so one strand leaves it and one arrives. A permutation of three arcs without a fixed one is one of the two rotations. Let $S_1,S_2,S_3$ be the spans that belong to the three arcs, as in \eqref{eq:SS}. By \eqref{eq:R} $S_1+S_2$ has dimension $2+\rh$ of the first two arcs together. A strand that stays inside this union without going around stays in one arc or leads from the first to the second. So $\dim(S_1+S_2)=\dim S_1+\dim S_2-2-\varepsilon$, where $\varepsilon=1$ in the increasing case and $0$ otherwise. So $\dim(S_1\cap S_2)=2+\varepsilon$. By \eqref{eq:SS} and (i) $S_1\cap(S_2+S_3)=\ell_a+\ell_b$ and $S_2\cap(S_1+S_3)=\ell_b+\ell_c$, both of dimension $3$.
+
+If $\varepsilon=1$, then $S_1\cap S_2$ has dimension $3$ and lies in both, so $\ell_a+\ell_b=\ell_b+\ell_c$. If $\varepsilon=0$, then $S_1\cap S_2=\ell_b$. If the three lines were in a space of dimension $3$, then $\ell_a\subset\ell_b+\ell_c\subset S_2$. Also $\ell_a\subset S_1$. So $\ell_a=\ell_b$, a contradiction. So $\ell_c\cap(\ell_a+\ell_b)$ has dimension $1$. It contains $\ell_c\cap\ell_a$ and $\ell_c\cap\ell_b$, so these are equal.
+
+(iii) $v_i$ lies in $\ell_{i-1}$ and in $\ell_i$. If one of these is $\ell_b$, we are done. In the decreasing case the common vector of the three lines spans $\ell_{i-1}\cap\ell_i$, so it is $v_i$ up to a factor. Conversely let $v_i\in\ell_b$. Then $C$ contains a vector $u$ supported on $\{i,b,b+1\}$. It is not supported on two neighbors, so $u_i\ne0$ and one of the other two entries is not $0$. As in the proof of \eqref{eq:split} $C$ restricted to the other labels is $D_1\oplus D_2$, for the labels between $i$ and $b$ and those between $b+1$ and $i$, with $k_1+k_2=k-1$. (If $i$ is a neighbor of the pair, one of these sets is empty.) So $S'=\ell_i+\dots+\ell_b$ and $S''=\ell_b+\dots+\ell_{i-1}$ have dimensions with the sum $(n+3)-2-(k-1)=N+2$. They span $\R^N$, so $S'\cap S''=\ell_b$. If $\ell_{i-1}=\ell_i$, this line is in both, so it is $\ell_b$. If not, $\lambda(i-1,i)=1$, and $\ell_b$ meets both lines. If neither of them is $\ell_b$, all three flows are $1$ by (i). By the proof of (ii) $\dim(S'\cap S'')=2$ is the decreasing case.
+
+(iv) The first claim holds because $\ell_{j-1}\cap\ell_j$ is spanned by $v_j$. Let $\ell_{i-1}=\ell_i$, $\ell_{j-1}=\ell_j$ and $v_i\parallel v_j$. Then $v_i\in\ell_j$, and by (iii) $\ell_i=\ell_j$. So for $T=\{i-1,i,i+1,j\}$ the space $U=C\cap\R^T$ has dimension $2$. Rotate so that $i-1$ comes first. The numbers $p_B(U)$ are not $0$ exactly if the other two vectors are independent. So $p_{i-1,i+1}=0$, and $p_{i-1,i}$, $p_{i,i+1}$, $p_{i-1,j}$, $p_{i+1,j}$ are not $0$. The Pl\"ucker relation gives $p_{i-1,i}\,p_{i+1,j}=-p_{i-1,j}\,p_{i,i+1}$. Fix one basis $J$ of $D$ in \eqref{eq:pp}. No label of $J$ is between $i-1$ and $i+1$. So the signs of $p_{i-1,i}$ and $p_{i,i+1}$ are equal, and also those of $p_{i-1,j}$ and $p_{i+1,j}$. This is a contradiction.
+\end{proof}
+
+The \emph{line type} of a cell consists of the numbers $\min(2,\lambda(a,b))$ for all pairs of gaps, and of the direction (increasing or decreasing) for all triples with pairwise flow $1$.
+
+\begin{lemma} % Lemma 8, PDF page 9
+\label{lem:types}
+Two cells have the same rank type if and only if they have the same line type.
+\end{lemma}
+\begin{proof}
+By \eqref{eq:q} the rank type gives $\min(4,r(T))$ for all sets in its definition. The ranks of two pairs of neighbors give the flows, by Lemma~\ref{lem:lines}(i). The rank of three pairs gives the direction, by (ii). Conversely, (i), (iii) and (iv) give the ranks for two pairs, for a point and a pair and for two points. For three pairs: if two of the lines are equal, only two lines are left. If a flow is at least $2$, the rank is at least $4$. If all flows are $1$, the direction gives the rank.
+\end{proof}
+
+\section{The forest of a cell}\label{sec:forest}
+
+This section is about strands only. Here $\gh$ can be any bounded affine permutation. We write $\lambda(P)$ for the flow out of a set $P$ of labels.
+
+\lead{Crossing chords}
+Two chords that cross divide the labels into four arcs $P_1,P_2,P_3,P_4$, in cyclic order. Then
+\begin{equation}\label{eq:cross}
+\lambda(P_1)+\lambda(P_3)\le\lambda(P_1\cup P_2)+\lambda(P_2\cup P_3),
+\end{equation}
+and the same holds for $P_2,P_4$. To see this let $x_{ij}$ be the number of strands from $P_i$ to $P_j$. On the right count the strands out of $P_1\cup P_2$, that is $x_{13}+x_{14}+x_{23}+x_{24}$, and those into $P_2\cup P_3$, that is $x_{12}+x_{13}+x_{42}+x_{43}$. On the left count those out of $P_1$, that is $x_{12}+x_{13}+x_{14}$, and those into $P_3$, that is $x_{13}+x_{23}+x_{43}$.
+
+\lead{Trees}
+Consider the partitions of the labels into sets that do not cross and that no strand leaves. If two partitions have these properties, then so does the partition into the intersections of their sets. So there is a finest one. We call its sets the \emph{blocks}. For a block with $q$ labels draw a polygon with $q$ sides, the labels, and $q$ corners, the places between consecutive labels of the block. The other labels at such a place are a union of blocks, because the blocks do not cross. Every gap lies at one corner of the polygon of each block. The flow between two gaps is the sum, over all blocks, of the flows between the corners where they lie. In one block two different corners have positive flow, because otherwise the block could be divided. So two gaps have flow $0$ exactly if they lie at the same corner for every block. This is an equivalence relation, and its classes will be the faces of the forest. Two labels are in the same block exactly if no chord with flow $0$ separates them. For the corners of one block take the gaps directly behind the labels before these corners. Then each arc between such gaps consists of labels of the block and of complete other blocks. So the flows and the directions between these gaps are those in the block. The line type determines these flows capped at $2$, and the directions for triples in which all three flows are $1$.
+
+A block with one label is a strand with $\gh(c)=c$, helicity $1$ (or $\gh(c)=c+n$, helicity $0$, which the bounds in Section~\ref{sec:lines} exclude). A block with two labels consists of two strands that exchange them.
+
+\lead{Vertices}
+Now consider one block with at least three labels. All flows between corners are at least $1$. A side is one label, so it has flow $1$. Let $X$ be the set of diagonals with flow $1$.
+
+\begin{lemma} % Lemma 9, PDF page 10
+\label{lem:cross}
+If two diagonals in $X$ cross, then the four arcs $P_1,\dots,P_4$ have flow $1$, and the strands between them lead from each arc to the next one, or from each arc to the one before.
+\end{lemma}
+\begin{proof}
+By \eqref{eq:cross} $\lambda(P_1)+\lambda(P_3)\le2$, and the same holds for $P_2,P_4$, so all four flows are $1$. The strands between the arcs form a permutation of four things without a fixed one. $P_1\cup P_2$ and $P_2\cup P_3$ have flow $1$. The three double transpositions give flow $0$ for one of them or flow $2$. Of the six $4$-cycles the two rotations have flow $1$ for both. In the other four, two strands leave $P_1\cup P_2$ or two leave $P_2\cup P_3$.
+\end{proof}
+
+Let $X_0\subset X$ be the set of the diagonals in $X$ that are crossed by no other diagonal in $X$. It cuts the polygon into \emph{pieces}. Each side of a piece has flow $1$. So one strand leaves the arc behind each side, and one arrives.
+
+\newpage\begin{lemma} % Lemma 10, PDF page 11
+\label{lem:pieces}
+Let $P$ be a piece with $d$ sides. Either all diagonals of $P$ are in $X$ and the strands lead from the arc behind each side to the next one \textup{(}$P$ is \emph{black}\textup{)}, or the same holds with the one before \textup{(}$P$ is \emph{white}\textup{)}, or $d\ge4$ and all diagonals of $P$ have flow at least $2$ \textup{(}$P$ is \emph{generic}\textup{)}. Two pieces with a common side are not both black, and not both white.
+\end{lemma}
+\begin{proof}
+For $d=3$ the strands between the three arcs form a rotation. Let $d\ge4$, and let some diagonal $x$ of $P$ be in $X$. It is not in $X_0$, so some $y\in X$ crosses it. The diagonal $y$ crosses no element of $X_0$, so it is a diagonal of $P$. By Lemma~\ref{lem:cross} the four corners of $x$ and $y$ have the following property: the strands between the arcs behind the sides of their polygon form a rotation. Let $Q$ be a largest set of at least four corners of $P$ with this property. All chords between corners of $Q$ have flow $1$.
+
+Suppose that $Q$ misses a corner of $P$. It lies behind some side $x'$ of the polygon of $Q$. So $x'$ is a diagonal of $P$, it is in $X$ and not in $X_0$, and some $y'=\{s,t\}$ in $X$ crosses it, with $s$ behind $x'$. Both $s$ and $t$ are corners of $P$. The corner $s$ divides the arc behind $x'$ into two arcs $P'$ and $P''$, in cyclic order. By Lemma~\ref{lem:cross} both have flow $1$, and the strands between $P'$, $P''$ and the two parts of the rest form a rotation. We claim that it has the same direction as that of $Q$. Let $Q_+$ and $Q_-$ be the arcs of $Q$ next to $P''$ and next to $P'$. They are different, because $Q$ has at least four sides. Let the rotation of the four arcs be increasing and that of $Q$ decreasing. Then the strand out of $P'\cup P''$ ends in $Q_-$, and by the first rotation also in the part of the rest next to $P''$. So $t$ divides $Q_-$. The strand into $P'\cup P''$ comes from $Q_+$ and from the part next to $P'$. So $t$ divides $Q_+$. Both is not possible. The other case is the same. So, in the increasing case, the strands lead from $Q_-$ to $P'$, from $P'$ to $P''$, from $P''$ to $Q_+$ and otherwise as before. So the strands between the arcs of $Q\cup\{s\}$ form a rotation, and $Q$ was not the largest set. So $Q$ has all corners of $P$.
+
+Let $P$ and $P'$ have the common side $\{q,q'\}$, and let both be black. Choose another corner $p$ of $P$ and $p'$ of $P'$. The two rotations have the same direction, so together they give a rotation of the four arcs between $q,p,q',p'$. So $\{p,p'\}$ has flow $1$ and crosses $\{q,q'\}$, which is in $X_0$. This is not possible. The same holds for white.
+\end{proof}
+
+\lead{The forest $\Phi(\gh)$}
+Take a vertex for each piece, an inner edge for each element of $X_0$, and an outer edge for each label. This gives a plane tree for each block, and the trees do not cross. For a piece $P$ let $\sigma_P$ be the permutation of its sides given by the strands, and $\rho(P)$ the rank of the matroid that belongs to it. This is the number of sides $x$ for which $\sigma_P(x)$ comes before $x$, when one counts from any fixed corner. Black pieces have $\rho=1$, white ones $\rho=d-1$. A generic piece has $2\le\rho\le d-2$, because by \eqref{eq:flow} its rank and its corank are at least as large as any flow. Put $h(P)=d-\rho(P)$. By Lemma~\ref{lem:pieces} this is a Grassmannian forest.
+
+\begin{lemma} % Lemma 11, PDF page 11
+\label{lem:cut}
+Let $e=\{a,b\}$ be a chord with flow $1$ between two gaps, with the arcs $A$ and $B$. Let $\gh_1$ be the strands on $A\cup\{e\}$ in which the strand from $x_0\in A$ to $B$ ends at $e$ and the one from $B$ to $x_1\in A$ starts at $e$, and $\gh_2$ the same for $B\cup\{e\}$. Write $r_1$ and $r_2$ for their ranks. For intervals of labels
+\begin{enumerate}
+\item $\rh(I)=r_1(I)$ if $I\subset A$;
+\item $\rh(X\cup Y)=\min\bigl(r_1(X)+r_2(Y),\ r_1(X\cup e)+r_2(e\cup Y)-1\bigr)$ if $X$ is an end of $A$ and $Y$ the beginning of $B$ next to it;
+\item $\rh(X\cup B)=r_1(X\cup e)+\rh(B)-1$ if the interval contains $B$, and $\rh(B)=r_2(B)$;
+\end{enumerate}
+and the same with $A$ and $B$ exchanged. For a chord with flow $0$ the rank of an interval is the sum of the ranks of its parts in $A$ and in $B$.
+\end{lemma}
+\begin{proof}
+The rank of an interval is its length minus the number of strands that stay inside without going around. In (ii) let $n_X$ and $n_Y$ be the numbers of strands inside $X$ and inside $Y$, $\xi=1$ if $x_0\in X$, and $\eta=1$ if the end of the strand from $x_0$ is in $Y$; otherwise they are $0$. Then $\rh(X\cup Y)=|X|+|Y|-n_X-n_Y-\xi\eta$, $r_1(X)=|X|-n_X$, $r_1(X\cup e)=|X|+1-n_X-\xi$, and the same for $Y$ with $\eta$. The minimum of $0$ and $1-\xi-\eta$ is $-\xi\eta$. In (iii) the strand from $x_0$ into $B$ is inside $I=X\cup B$ exactly if the strand from $x_0$ to $e$ is inside $X\cup e$. The same holds for the strand from $B$ to $x_1$. The other strands inside $I$ are inside $X$ or inside $B$. So $\rh(I)=r_1(X\cup e)-1+r_2(B)$.
+\end{proof}
+
+If we first cut the labels into blocks and then each block along all elements of $X_0$, we see: the ranks of all intervals for $\gh$ come from the ranks of the intervals in the pieces by sums and minima. So they grow if the ranks in the pieces grow. For a tree $t$ with $q$ labels, rank $r_t$ and $E$ inner edges, part (iii) with all labels in the interval gives
+\begin{equation}\label{eq:rt}
+r_t=\sum\rho(P)-E.
+\end{equation}
+So $1+\sum(h(P)-1)=q-r_t$. So the helicity of the tree is the dimension $q-r_t$ that the cell $\fh$ has on this block, and $\Phi(\gh)$ has the type $(k+2,n)$.
+
+For a forest $F$ let $\gh_F$ be the strands that turn at each vertex with degree $d$ and helicity $h$ to the $(d-h)$-th next edge. Read backwards they turn to the $h$-th next edge. So $\gh_F(c)=\fh_F^{-1}(c+n)$. At each vertex $\gh_F$ has the uniform matroid of rank $d-h$.
+
+\begin{lemma} % Lemma 12, PDF page 12
+\label{lem:largest}
+Let $F=\Phi(\gh)$.
+\begin{enumerate}
+\item For all intervals the rank for $\gh$ is at most the rank for $\gh_F$.
+\item $\Phi(\gh_{F'})=F'$ for every Grassmannian forest $F'$.
+\item The line type is determined by $F$. In particular $\gh$ and $\gh_F$ have the same line type.
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+(i) A black or white piece is uniform. For a generic piece the uniform matroid has the largest possible rank $\min(|I|,\rho)$ on every interval, and the same total rank. So the claim follows from Lemma~\ref{lem:cut}.
+
+(ii) We write $F$ for $F'$. In $\gh_F$ exactly one strand runs along each inner edge in each direction. So an inner edge is a chord with flow $1$, and the cut in Lemma~\ref{lem:cut} gives the strands of the two parts of $F$. Let $y$ be a chord in the polygon of a tree.
+
+\emph{If $y$ lies in a piece of $F$, its flow is that of the uniform matroid.} For the arcs with $s$ and $d-s$ sides this is $\min(s,d-s,h,d-h)$. It is $1$ for the diagonals of black and white pieces, and at least $2$ for those of generic pieces.
+
+\emph{The flow of $y$ is at least $1$.} If not, take a $y$ with flow $0$ that crosses as few inner edges as possible. It crosses some inner edge $e$. By \eqref{eq:cross} $\lambda(P_1)+\lambda(P_3)\le1$ and $\lambda(P_2)+\lambda(P_4)\le1$. So one of $P_1,P_3$ and one of $P_2,P_4$ has no flow. An arc $P_i$ without flow belongs to a chord from an end of $e$ to an end of $y$. Every inner edge that it crosses also crosses $y$, because it does not cross $e$. So this chord crosses fewer inner edges than $y$, a contradiction.
+
+\emph{If $y$ crosses an inner edge $e=\{q,q'\}$, its flow is at least $2$.} Suppose it is $1$. Let $y=\{p,p'\}$, and let $P$ be the piece at $e$ on the side of $p$. By Lemma~\ref{lem:cross} $\{q,p\}$ and $\{p,q'\}$ have flow $1$. We show that $P$ is not generic. If $p$ is a corner of $P$, this holds because for $d\ge4$ one of the two chords is a diagonal of $P$. If not, $p$ lies behind a side $e'=\{x,x'\}$ of $P$, $e'\ne e$, and both $\{q,p\}$ and $\{p,q'\}$ cross $e'$ or have a common end with it. By Lemma~\ref{lem:cross} all chords between $q,q',x,x'$ have flow $1$. If these are four corners, or three and $d\ge4$, one of these chords is a diagonal of $P$. So $P$ is not generic. So $P$ is black or white. The strand that enters $P$ through $e$ leaves through a side next to $e$, and the one that leaves through $e$ comes from the side next to $e$ at the other end. These are two different sides, and $p$ is behind at most one of them. So the rotation of the arcs between $q,p,q'$ has the direction of $P$. The same holds for $p'$ and the piece $P'$ on the other side of $e$. By Lemma~\ref{lem:cross} the directions are equal. But neighbors in $F$ are not both black and not both white, a contradiction.
+
+So the diagonals with flow $1$ are the inner edges and the diagonals of black and white pieces. The latter are crossed by others of this kind for $d\ge4$, and for $d=3$ there are none. So $X_0$ is the set of inner edges, and the pieces, colors and helicities are those of $F$. Since all flows in a tree are positive, the blocks are the trees.
+
+(iii) Let first two gaps be corners of one tree. By Lemma~\ref{lem:pieces} and the definition of $X_0$ the flow is $1$ only on inner edges, on outer edges and inside black and white pieces. This is described by $F$. Three corners with pairwise flow $1$ are not separated by an element of $X_0$. So they are in one piece, and it is not generic, because a triangle in a polygon with at least four sides has a diagonal. The direction is the color. In general the flow between two gaps is the sum of the flows in all trees. If it is $1$, it comes from one tree. If three gaps have pairwise flow $1$, all three flows come from the same tree: if a tree has flow $1$ for $a,b$ and $0$ for $b,c$, it also has $1$ for $a,c$, and the tree that gives the flow for $b,c$ would give one more.
+\end{proof}
+
+\section{Strata and forests}\label{sec:strata}
+
+Now we can show Theorem~\ref{thm:main}(i) without the dimension. Consider the cells without zeros and parallel neighbors.
+
+\lead{Joined cells have the same forest}
+Let $f_1$ lie in the closure of $f_2$, with the same rank type. By Lemma~\ref{lem:types} the line types are equal. So the blocks, $X_0$, the pieces and the colors are equal. The interval ranks for $\gh_1$ are at most those for $\gh_2$, because closure means smaller interval ranks, for $C$, for the dual, and by \eqref{eq:R} for $\rh$. For a chord with flow at most $1$ the right side of \eqref{eq:flow} is the same for the two cells. So $\rh(A)$ and $\rh(B)$ are equal. By Lemma~\ref{lem:cut} these numbers determine the ranks of all blocks and pieces: $r_1(A)=\rh(A)$, the arcs of the later cuts are arcs in $A$ or complements of such arcs, and for those one uses \eqref{eq:flow}. So the helicities are equal.
+
+\lead{One largest cell}
+Let $F=\Phi(\gh)$. By Lemma~\ref{lem:largest} the interval ranks for $\gh$ are at most those for $\gh_F$. For $\gh$ the bounds $c\le\gh(c)\le c+n-2$ hold, that is, neighboring columns of the cell $\fh$ are independent. They remain so for larger ranks. So $\gh_F$ satisfies the bounds and belongs to a cell $f_F$ without zeros and parallel neighbors. The cell $f$ lies in the closure of $f_F$ and has the same rank type. So all cells with the forest $F$ are joined to $f_F$, and $f_F$ is the largest one.
+
+\lead{All forests}
+Let $F$ be of type $(k+2,n)$ with $\fh_F(i)\ge i+2$. Then $f_F$ is a cell without zeros and parallel neighbors, and $\Phi(\gh_F)=F$.\hfill$\square$
+
+\clearpage\section{The dimension}\label{sec:dim}
+
+\begin{consequence}[Fibers on the largest cell]
+Let $F$ be as in Theorem~\ref{thm:main}(i). For each $Y\in\pi_Z(f_F)$, the set
+$\{C\in f_F:CZ=Y\}$ is a smooth manifold of dimension
+\[
+                \boxed{\displaystyle\sum_{P\ \mathrm{generic}}
+                   (h_P-2)(d_P-h_P-2)} .
+\]
+Here $d_P$ and $h_P$ are the degree and helicity at $P$.
+\end{consequence}
+
+This statement concerns the part of a fiber in $f_F$. Other cells can also map into the stratum. We first describe a neighborhood of a point in $f_F$ by incidences, then impose $CZ=Y$. Formula~\eqref{eq:fibre} will follow by gluing the local choices at the vertices and removing the freedom to change coordinates.
+
+Let $C$ be in the cell $f_F$. For a face $\varphi$ of the forest let $\ell_\varphi$ be the common line of its gaps. For an inner edge $e$ between the faces $\varphi$ and $\psi$ let $p_e=\ell_\varphi\cap\ell_\psi$, of dimension $1$, and for the outer edge $i$ let $p_i=\R v_i$. For a vertex $P$ let $S_P$ be the span of the lines of the faces around $P$.
+
+\begin{lemma} % Lemma 13, PDF page 14
+\label{lem:span}
+$\dim S_P=\rho(P)+2=:r_P$. More generally the lines of $j+1$ consecutive faces around $P$ span a space of dimension $2+\min(j,\rho(P))$. The lines around a white vertex have a common nonzero vector. Three different lines around a black vertex have no common nonzero vector.
+\end{lemma}
+\begin{proof}
+Let $e=\{a,b\}$ be a chord with flow $1$, and let $W$ be the span of the lines of consecutive gaps $x,\dots,b,a,\dots,y$ on the side of $A$. With $S_B$ it spans the space for an interval that contains $B$. By \eqref{eq:R} and Lemma~\ref{lem:cut} this has dimension $2+r_1(X\cup e)+\rh(B)-1$, where $X$ contains the labels of $A$ in this interval. $W\cap S_B$ lies in $S_A\cap S_B=\ell_a+\ell_b$ and contains it. So $\dim W=2+r_1(X\cup e)$. So \eqref{eq:R} holds for the smaller polygon $A\cup\{e\}$ with $\gh_1$, and also \eqref{eq:SS}, which gives again that the intersection for a further cut is the sum of its two lines. For a chord with flow $0$ the same works with $S_A\cap S_B=\ell_a$. After all cuts the polygon is $P$, with the uniform matroid of rank $\rho(P)$. The claim on white vertices is Lemma~\ref{lem:lines}(ii).
+
+Now let $\ell_a,\ell_b,\ell_c$ be three different lines around a black vertex, and let $H$ be their span, of dimension $3$. Let $T=\{a,a+1,b,b+1,c,c+1\}$; some of these labels can be equal. Since $C$ is nonnegative, the vectors $(-1)^iv_i$ have ordered $N\times N$ minors of one weak sign. Choose a set $J$ of $N-3$ labels such that the $v_j$ with $j\in J$ are a basis of a complement of $H$. No $j\in J$ is in $T$. For $i,i',i''\in T$ the determinant of $v_i,v_{i'},v_{i''}$ in $H$ is, up to a common factor, that of the same vectors followed by the $v_j$. To sort the labels one needs the sign $\prod(-1)^{\#\{j\in J:\,j<i\}}$ over the three labels, up to a common factor. So there are vectors $u_i=\pm v_i$, $i\in T$, for which all determinants of three in their order are $\ge0$. Each of the three pairs $\{i,i+1\}$ is consecutive in the cyclic order of $T$, and a cyclic exchange of three vectors does not change a determinant. So the linear function $\phi=\det(u_i,u_{i+1},\,\cdot\,)$ on $H$ is $\ge0$ on all $u_t$, or for the pair at the end $\det(u_{i+1},\,\cdot\,,u_i)$. Its kernel is the line of the pair. If the three lines had a common nonzero vector, the three functions would be dependent. Any two are independent, so in the relation no coefficient is $0$. The coefficients do not all have the same sign, because the $u_t$ span $H$. So one function is a positive combination of the other two. On the two vectors $u_t$ that span its kernel the other two functions are $\ge0$ and have the sum $0$ with positive weights, so both vanish there. So the three lines are equal, a contradiction.
+\end{proof}
+
+\lead{The incidences}
+Consider maps $v':\R^n\to\R^N$ near $v$, and the lines $\ell'_i$ spanned by $v'_i,v'_{i+1}$. We say that $v'$ satisfies the incidences of $F$ if
+\begin{itemize}
+\item[($\alpha$)] the lines of the gaps in one face are equal;
+\item[($\beta$)] the lines $\ell'_\varphi$, $\ell'_\psi$ on the two sides of an inner edge have a common nonzero vector;
+\item[($\gamma$)] the lines around a black or generic vertex $P$ span a space of dimension at most $r_P$, and those around a white vertex have a common nonzero vector.
+\end{itemize}
+
+\begin{lemma} % Lemma 14, PDF page 15
+\label{lem:incidence}
+For $v'$ near $v$ the kernel of $v'$ is in the cell $f_F$ if and only if $v'$ satisfies the incidences of $F$.
+\end{lemma}
+\begin{proof}
+
+\emph{Necessity} follows from Lemmas~\ref{lem:lines} and~\ref{lem:span}. For sufficiency we bound the interval ranks from above, starting at the vertices and reversing the cuts of Section~\ref{sec:forest}.
+
+For an interval $I$ of sides of a polygon, let $U(I)$ be the span of the lines $\ell'$ at its successive corners, including both endpoints. For the whole polygon take all corners. The induction assertion is
+\[
+                 \dim U(I)\le 2+\rh(I),
+\]
+where $\rh$ is the strand rank in the current polygon. At a vertex, consecutive lines meet by ($\beta$) or at an outer label. Thus $j+1$ consecutive lines span at most $j+2$ dimensions. For black and generic vertices ($\gamma$) also bounds the dimension by $r_P$. For white vertices all $d$ lines contain a common vector and span at most $d+1=r_P$ dimensions. This gives the assertion by uniformity. In a one-label block the two end lines agree by ($\alpha$). In a two-label block the two lines meet at the outer label, giving the bound $3$.
+
+\emph{Reversing a cut of flow $1$.} Write $U_1,U_2$ for the spans on the polygons $A\cup e,B\cup e$ of Lemma~\ref{lem:cut}. Both polygons contain the lines at the ends of $e$. Their sum $L=\ell'_a+\ell'_b$ has dimension exactly $3$. Condition ($\beta$) gives the upper bound, and at $v$ the dimension is $3$, so it cannot drop nearby. For an interval in one arc use the bound on that side and Lemma~\ref{lem:cut}(i).
+
+For case (ii) let $I=X\cup Y$, with $X$ a suffix of $A$ and $Y$ a prefix of $B$ meeting at $b$. First $U(I)=U_1(X)+U_2(Y)$, with the two spaces sharing $\ell'_b$. Next enlarge both intervals across the new side $e$. The enlarged spaces share $L$ and their sum contains $U(I)$. Thus
+\begin{align*}
+\dim U(I)&\le(2+r_1(X))+(2+r_2(Y))-2,\\
+\dim U(I)&\le(2+r_1(X\cup e))+(2+r_2(e\cup Y))-3.
+\end{align*}
+Taking the smaller bound gives exactly $2+\rh(I)$ by Lemma~\ref{lem:cut}(ii). The crossing at $a$ is the same with the arcs exchanged. For (iii), if $I=X\cup B$, use $U_1(X\cup e)+U_2(B)$ and subtract $3$ for $L$. This gives $2+r_1(X\cup e)+\rh(B)-1$, as required.
+
+\emph{Reversing a cut of flow $0$.} Here $\ell'_a=\ell'_b$ by ($\alpha$). If the interval meets both arcs, its intersections with them are cyclic intervals in the two smaller polygons. Their spans share this two-dimensional space. Subtracting $2$ gives the bound for the sum of the two ranks. Intervals in one arc need no gluing.
+
+Back in the full polygon, \eqref{eq:R} gives the corresponding upper bounds for the span of each cyclic interval of the $v'_i$ of length at least two. Singletons have rank one. All ranks at $v$ persist as lower bounds in a common neighborhood, by finitely many nonzero minors. Thus the interval ranks agree. The same holds for the dual interval ranks, hence for the kernel $C'$. The cyclic rank conditions force the vanishing of every Pl\"ucker coordinate that vanishes on $f_F$ \cite{KLS}. In a local choice of orientation the remaining coordinates stay positive. Thus $C'\in f_F$.
+\end{proof}
+
+\lead{The fibers}
+Let $Q$ be the kernel of $q:\R^N\to\R^{k+4}/Y\cong\R^4$, and let $\mu=N-4=\dim Q$. A space $C'$ near $C$ with $C'Z=Y$ is the kernel of a map $v'$ near $v$ with $q\circ v'=z$. Two such lifts of the same $C'$ differ by a unique element of $G_q=\{\gamma\in\GL_N:q\circ\gamma=q\}$, since each induces an isomorphism $\R^n/C'\to\R^N$. We give a local choice of lift below.
+
+By \eqref{eq:q} $q$ is injective on each $\ell_\varphi$, on $\ell_\varphi+\ell_\psi$ if this has dimension $3$, and on $S_P$ for black $P$. Lines with flow at least $2$ have images that span $\R^4$. Write $\lb_\varphi$, $\pb_e$ for the images. A line $\ell'_\varphi$ near $\ell_\varphi$ with the image $\lb_\varphi$ is the same as a linear map $s_\varphi:\lb_\varphi\to\R^N$ with $q\circ s_\varphi=\mathrm{id}$. If $v'$ satisfies ($\alpha$), then $v'_i=s_\varphi(z_i)$ for both faces $\varphi$ at the label $i$. Conversely the $s_\varphi$ determine $v'$. Each face contains a gap. The two vectors $z_i,z_{i+1}$ of that gap are a basis of $\lb_\varphi$, so the reconstruction works both ways by smooth maps. Condition ($\beta$) means that $s_\varphi$ and $s_\psi$ agree on $\pb_e$. For an outer edge this is the same condition. We count the families $(s_\varphi)$.
+
+\emph{One vertex $P$ of degree $d$.} We claim that the families for the faces around $P$ form a manifold of dimension
+\begin{equation}\label{eq:vertex}
+\mu r_P+(h-2)(d-h-2)\ \text{ for a generic vertex},\qquad \mu r_P\ \text{ for a black or white one.}
+\end{equation}
+\begin{itemize}
+\item \emph{Black.} The lines are in a space of dimension $3$, and $q$ is injective on it. So the $s_\varphi$ are the restrictions of one linear map on the image of $S_P$. This gives $3\mu$, and $r_P=3$.
+\item \emph{White.} All $\pb_e$ are equal. The $s_\varphi$ have one common value there, with $\mu$ parameters. Each of the $d$ maps then has $\mu$ more. And $r_P=d+1$.
+\item \emph{Generic.} Choose vectors $\bar x_e\in\pb_e$, not $0$, and let $x_e$ be the common value of the two maps at $\bar x_e$. Two consecutive $\pb_e$ are different. Otherwise two faces that are not neighbors around $P$ would have lines that meet, but their flow is at least $2$. So the $x_e$ determine the $s_\varphi$. The $\bar x_e$ span $\R^4$. Let $R_P\subset\R^d$ be the space of relations between them, of dimension $d-4$. The $x_e$ are a linear map $x:\R^d\to\R^N$ with $q\circ x=\bar x$. It maps $R_P$ to $Q$, and its rank is $4$ plus the rank of its restriction to $R_P$. Condition ($\gamma$) says that this restriction has rank $\tau=r_P-4=d-h-2$, since the rank is not smaller near $v$. Near the given restriction choose an invertible $\tau$-rowed minor $A$ and put it first. In the resulting block matrix $\left(\begin{smallmatrix}A&B\\ C&D\end{smallmatrix}\right)$, rank $\tau$ is equivalent to $D=CA^{-1}B$. The free blocks give a smooth chart of dimension $\tau(d-4+\mu-\tau)=\tau\mu+\tau(h-2)$. When $\tau=0$ the restriction is zero. Lifting the images of a basis of a complement of $R_P$ adds $4\mu$ free parameters. The sum is $(4+\tau)\mu+(h-2)(d-h-2)$.
+\end{itemize}
+
+\emph{Gluing along an edge.} The data shared by the two sides of an inner edge are precisely the two maps on its incident faces. They agree on $\pb_e$, so together they give a section of $q$ on $\lb_\varphi+\lb_\psi$, of dimension $3$. Such sections form an affine space of dimension $3\mu$. For one shared face the dimension is $2\mu$.
+
+For $L\in\Hom(\R^4,Q)$ apply $\mathrm{id}+Lq$ to every lift on one side. This is invertible, with inverse $\mathrm{id}-Lq$, and sends each $s_\varphi$ to $s_\varphi+L|_{\lb_\varphi}$. It preserves all incidences. Every change of the shared section by a map to $Q$ extends linearly to such an $L$. Using $tL$ and differentiating at $t=0$ shows that restriction is a submersion, also on an already assembled part. Gluing is the smooth fiber product of these restriction maps. In local submersion coordinates it equates their common coordinates, so the dimensions add and the dimension of the shared data is subtracted once.
+
+An inner edge separates a tree into two parts sharing exactly its two incident faces. With $E$ inner edges we obtain a manifold of dimension
+\[
+ \mu\Bigl(\sum_P r_P-3E\Bigr)+\sum_{P\ \mathrm{generic}}(h_P-2)(d_P-h_P-2).
+\]
+By \eqref{eq:rt} the coefficient of $\mu$ is $r_t+2$. A label alone gives a single section, of dimension $2\mu$, with $r_t=0$. A tree with two labels gives a pair of sections, of dimension $3\mu$, with $r_t=1$.
+
+\emph{Gluing the trees.} The bipartite graph of trees and incident faces is a tree. Indeed, insert the trees one at a time. Each new tree lies in one face and replaces its node by a star with the new tree at its center and the resulting faces around it. Each old incidence attaches to just one of these faces, since the new tree ends on the circle away from the old trees. For $\nu$ trees this gives $\sum_\varphi(\deg(\varphi)-1)=\nu-1$ identifications of face sections. Since $\sum r_t=N-2$, the total dimension of the lifted families is
+\[
+ \mu(N-2+2\nu)-2\mu(\nu-1)+\sum_{P\ \mathrm{generic}}(h_P-2)(d_P-h_P-2)
+ =\mu N+\sum_{P\ \mathrm{generic}}(h_P-2)(d_P-h_P-2).
+\]
+
+\emph{Choosing a lift.} Fix a complement $H$ of $C$ in $\R^n$. Every nearby $C'$ is complementary to $H$. Write $\operatorname{pr}_{C'}$ for projection onto $H$ along $C'$. The unique lift normalized by $v'|_H=v|_H$ is
+\[
+              v_{C'}=(v|_H)\operatorname{pr}_{C'} .
+\]
+It depends smoothly on $C'$ and satisfies $qv_{C'}=z$ because $z$ vanishes on $C'$. For any lift $v'$ the map $\gamma=(v'|_H)(v|_H)^{-1}$ belongs to $G_q$ and $v'=\gamma v_{C'}$. The map $v'\mapsto\gamma$ is a submersion, since acting by $G_q$ gives all variations of $\gamma$. Its identity level is the normalized slice, identified smoothly with the fiber by taking kernels and using the displayed section. Finally $G_q$ is open in $\mathrm{id}+\Hom(\R^N,Q)$, of dimension $N\mu$. Subtracting this dimension gives
+\begin{equation}\label{eq:fibre}
+ \dim\{C'\in f_F:C'Z=Y\}=\sum_{P\ \mathrm{generic}}(h_P-2)(d_P-h_P-2).
+\end{equation}
+This proves the fiber corollary. Each summand is the dimension difference for the top cell of the smaller problem $\A(d_P,h_P-2)$. Whether the corresponding positive fibers themselves factor is a further question.
+
+\lead{The cell}
+We count in the same way all $v'$ that satisfy the incidences, without $q$. The same normalization on $H$, now for $\GL_N$, subtracts $N^2$ parameters. Now a black or generic vertex gives $d$ points $p_e$ of projective space that span a space of vector dimension $r_P$. Consecutive points are different, for a black vertex by Lemma~\ref{lem:span}, so they determine the lines. A white vertex gives $d$ lines through one point. The dimensions are $r_P(N+d-r_P)-d$ and $(N-1)+d(N-2)$. For a white vertex $r_P=d+1$, and the two formulas agree. $\GL_N$ acts transitively on pairs of different lines that meet, dimension $3N-5$, and on lines, dimension $2N-4$. The restrictions are equivariant, so the tangent directions of these transitive actions again give submersions. The same fiber product count applies. Each label gives one parameter more for the length of $v'_i$. With $d-r_P=h-2$ a tree with $q$ labels has the dimension
+\[
+\sum_P\bigl(r_P(N+h-2)-d\bigr)-(3N-5)E+q=N(r_t+2)+\sum_P\bigl(r_P(h-2)-d\bigr)+5E+q.
+\]
+Subtract \eqref{eq:fibre}. For a generic vertex $r_P(h-2)-(h-2)(d-h-2)=4(h-2)$. For a black one $r_P(h-2)=3(d-3)=4(h-2)-(d-3)$. For a white one $r_P(h-2)=-(d+1)=4(h-2)-(d-3)$. Further $\sum d=q+2E$, and $\sum(h-2)=K_t-2-E$, where $K_t$ is the helicity of the tree, because it has $E+1$ vertices. So the difference is
+\[
+N(r_t+2)+4K_t-4-w_t,
+\]
+with $w_t$ from \eqref{eq:codim}. The formula also holds for a label alone, $2N-2$ with $K_t=1$, $w_t=2$, and for a tree with two labels, $3N-3$ with $K_t=1$, $w_t=3$. For the whole forest we subtract $(2N-4)(\nu-1)$ for the common faces and $N^2$. With $\sum(r_t+2)=N-2+2\nu$ and $\sum K_t=k+2$ we get
+\[
+4(k+2)-4\nu-\sum w_t+4(\nu-1)=4k-\Bigl(\sum w_t-4\Bigr)=4k-\codim F.
+\]
+All fibers of the map from the cell $f_F$ to its image have the dimension \eqref{eq:fibre} at every point. The cell and its image are semialgebraic, so the dimension of the image is this difference, $4k-\codim F$. The images of the other cells of the stratum lie in the closure of this image, which has the same dimension. This completes the proof of Theorem~\ref{thm:main}(i).\hfill$\square$
+
+\section{A point knows its forest}\label{sec:point}
+
+A rank type determines the pieces and their colors, but can leave a choice of helicities at generic vertices. The first ambiguity already occurs on an octagon.
+
+\lead{Two components with the same incidences}
+Let $n=8$, $k=2$. Start with the cell whose bounded affine permutation has window
+\[
+ f=(5,2,3,6,8,7,9,12).
+\]
+First shift the window by $\fh(i)=f(i+1)+1$, then take the dual strands $\gh(c)=\fh^{-1}(c+8)$. This gives
+\[
+ \fh=(3,4,7,9,8,10,13,14),\qquad
+ \gh=(4,6,9,10,7,8,11,13).
+\]
+Only $2\to6$ leaves $A=\{1,2,3,4\}$, and only $7\to3$ returns, reading the ends modulo $8$. Counting in the window gives flow at least $2$ on every other diagonal. The cut between gaps $8$ and $4$ divides the octagon into two generic pentagons. On $A$ three entries of $\gh$ exceed $4$, so $\rh(A)=3$. The other arc has rank $2$ by \eqref{eq:flow}. These are the ranks of the pieces by Lemma~\ref{lem:cut}. Their helicities are $5-3=2$ and $5-2=3$. One inner edge gives codimension $1$ by \eqref{eq:codim}, hence dimension $7$.
+
+\begin{center}
+[drawing: see the PDF]
+\end{center}
+
+A half-turn swaps the helicities. The same diagonal has flow $1$ and there is no triple of gaps with all three flows $1$. By Lemma~\ref{lem:types} the rank type is unchanged. With labels fixed the two forests differ. There are no other choices since $h_1+h_2=5$.
+
+A change of helicities at fixed rank type needs at least two generic vertices of degree at least $5$, since the sum is fixed. A tree has $2+\sum_P(d_P-2)$ leaves. Thus at least eight labels must remain. At equality there is one tree with two pentagons, and the cut joins opposite gaps. The four choices give four different rank types, each with two connected components.
+
+For $n=10$, $k=3$, two hexagons similarly give $(2,4)$, $(3,3)$ and $(4,2)$. To recover the helicities we count sign changes on one side of a chord. Arkani-Hamed, Thomas and Trnka \cite{AHTT} used sign changes to find $k$ for the whole polygon.
+
+\begin{lemma} % Lemma 15, PDF page 19
+\label{lem:read}
+Let $\lambda(a,b)\le1$. Then $\rh(A)$ is determined by $Y$ and $Z$.
+\end{lemma}
+\begin{proof}
+If $A$ or $B$ has only one label, $\rh$ of this label is $\lambda(a,b)$, and \eqref{eq:flow} gives the rest. Otherwise we use the notation of the proof of Lemma~\ref{lem:lines}(i), with $\delta=2-\lambda(a,b)$. By \eqref{eq:k1} it is enough to find $k_1$ or $k_2$. A linear function $\omega$ on $\R^{k+4}/Y$ gives the vector $w=(\omega(z_1),\dots,\omega(z_n))$. It is orthogonal to $C$, and it lies in the column space of $Z$. The $z_i$ span $\R^{k+4}/Y$, so $w\ne0$ if $\omega\ne0$, and then
+\begin{equation}\label{eq:upper}
+\vb(w)\le k+3.
+\end{equation}
+Let $\omega$ vanish on $\lb_a$ and $\lb_b$. Then $w$ is $0$ on $T$, and its part $w_i$ on $G_i$ is orthogonal to $D_i$. All maximal minors of $D$ have the same sign: take in \eqref{eq:pp} a basis $B$ in the first pair, so that no $j$ comes before it (for $\delta=1$ an element of the support, for $\delta=2$ the pair itself). So this also holds for $D_1$ and $D_2$, and $\vb(w_i)\ge k_i$ if $w_i\ne0$. The rotation brings the same sign for $C$ and for $Z$. After it $w$ has the form $(0,0,w_1,0,0,w_2)$. The two zeros at the beginning add $2$ sign changes. The two between $w_1$ and $w_2$ add at least $2$.
+
+\emph{Flow $1$.} Here $k=1+k_1+k_2$, and $\omega$ is unique up to a factor. If $w_1$ and $w_2$ are not $0$, then
+\[
+k_1+k_2+4\le\vb(w_1)+\vb(w_2)+4\le\vb(w)\le k+3=k_1+k_2+4.
+\]
+So $k_i=\vb(w_i)$. If $w_1=0$, then $w$ begins with $|G_1|+4$ zeros, and $|G_1|+4+k_2\le\vb(w)\le k_1+k_2+4$. So $k_1=|G_1|$. If $w_2=0$, then in the same way $k_2=|G_2|$. In each case $w$ gives $k_1$ or $k_2$.
+
+\emph{Flow $0$.} Here $\ell_a=\ell_b$, $k=2+k_1+k_2$, and there is a space of dimension $2$ of functions $\omega$. Not all $z_j$ lie on $\lb_a$. Say one with $j\in G_1$ does not (otherwise exchange the two sides), and let $c$ be the first such label in $G_1$. Choose $\omega\ne0$ with $\omega(z_c)=0$. It is unique up to a factor. Let $G_0=\{a+2,\dots,c\}$ and $t=|G_0|$. Then $w=0$ on $G_0$. By \eqref{eq:q} $v_j\in\ell_a$ for $j\in G_0$, $j\ne c$, and $v_c\notin\ell_a$. So $r(T\cup G_0)=3$, and $C\cap\R^{T\cup G_0}$ has dimension $t+1$. So $D_1\cap\R^{G_0}$ has dimension $t-1$. Let $D_1'$ be the restriction of $D_1$ to the rest $G_1'$ of $G_1$. It has dimension $k_1-t+1$, its maximal minors have one sign, because $G_0$ comes before $G_1'$, and the part $w_1'$ of $w$ is orthogonal to it.
+\begin{itemize}
+\item If $w_1'$ and $w_2$ are not $0$, then $\vb(w)\ge2+t+\vb(w_1')+2+\vb(w_2)\ge t+4+(k_1-t+1)+k_2=k+3$. So all are equalities, and $k_2=\vb(w_2)$.
+\item If $w_1'=0$, then $w_2\ne0$ and $\vb(w)\ge|G_1|+4+\vb(w_2)$. Because $k_1-t+1\le|G_1|-t$, this is at least $k_1+5+k_2=k+3$. Again $k_2=\vb(w_2)$.
+\item If $w_2=0$, then $w_1'\ne0$ and $\vb(w)\ge2+t+\vb(w_1')+2+|G_2|\ge k_1+5+|G_2|$. So $k_2=|G_2|$.\qedhere
+\end{itemize}
+\end{proof}
+
+\lead{Disjointness and connectedness}
+
+If $Y=CZ=C'Z$, the two cells have the same line type by Lemma~\ref{lem:types} and the same $\rh(A)$ at every cut of flow at most $1$ by Lemma~\ref{lem:read}. This determines the forest as in Section~\ref{sec:strata}. Each stratum contains the connected image of its largest cell and lies in its closure. This proves Theorem~\ref{thm:main}(iii) before label removals.\hfill$\square$
+
+\section{Zeros and parallel neighbors}\label{sec:zeros}
+
+Let $z_i=0$. By Lemma~\ref{lem:const}, part (a), $e_i\in C$, and $C=\R e_i\oplus C'$ with $C'=\{x\in C:x_i=0\}$. With $i$ as the first label $C'$ is nonnegative, and conversely every nonnegative $C'$ without the label $i$ gives a nonnegative $C$. $Y/Z_i$ is the image of $C'$ for the vectors $Z_j$ modulo $Z_i$, which have positive maximal minors.
+
+Let $z_i$ be parallel to $z_{i+1}$, both not $0$. By the same part (a) $C\cap\R^{\{i,i+1\}}$ is a line, spanned by $u=e_i+\beta e_{i+1}$ with $\beta\ne0$. Let $i$ be the first label. Then $C=\R u\oplus C'$ with $C'=\{x\in C:x_i=0\}$, and $p_J(C')=p_{iJ}(C)\ge0$. The restriction of $C'$ to the labels other than $i,i+1$ has rank $k-1$, since $e_{i+1}\notin C$. For a basis $J$ of it $0\le p_{i+1,J}(C)=\beta\,p_J(C')$. So $\beta>0$. Conversely, every $\beta>0$ and every nonnegative $C'$ without the label $i$ and with $e_{i+1}\notin C'$ give such a $C$. The point $Y$ determines $\beta$, and $Y/uZ$ is the image of $C'$ for the vectors $Z_j$ modulo $uZ$. Their maximal minors are positive combinations of minors of $Z$ that begin with $Z_i$ or $Z_{i+1}$; the ones that contain $Z_{i+1}$ again have only the first term. So they are positive.
+
+So the cells with a given choice of zeros and parallel labels correspond to the cells of $\NN(k-s,n-s)$ without zeros and parallel neighbors. In a class of parallel neighbors the last label is the one that is left. (Not all labels are in one class, because the $z_i$ span $\R^4$.) The rank type is that of $C'$ together with the choice. Limits of such $C$ with the same choice are limits of $\beta$ and of $C'$. So cells are joined exactly if the smaller ones are. The dimension of the image is that of the smaller image, for a parallel label one more, for $\beta$. In the smaller amplituhedron $4k$ becomes $4(k-1)$. So the codimension grows by $4$ or by $3$. Repeat this $s$ times. The inequality $n-s\ge(k-s)+4$ remains true. The strata for different choices have different rank types. For the same choice they are disjoint because the smaller ones are, for each $\beta$. They are connected as before: the image of the largest cell is dense. For $k-s=0$ there is only $C'=0$, and the only forest of type $(2,n')$ with $\fh(i)\ge i+2$ is one generic vertex with $h=2$, of codimension $0$. This proves the rest of Theorem~\ref{thm:main}.\hfill$\square$
+
+\section{A stratum that ends inside another one}\label{sec:ends}
+
+For $k\ge2$ and $n\ge k+5$, put $\mathcal D=\{Y:Z_1\in Y\}\cong\Gr(k-1,k+3)$ and, for $i=2,3$,
+\[
+\A_i=\{\R Z_1\oplus UZ:\ U\in\NN(k-1,\{i,\dots,n\})\}\subset\mathcal D.
+\]
+Modulo $Z_1$ the remaining rows are positive. Thus $\A_2,\A_3$ are amplituhedra of rank $k-1$ with $n-1,n-2$ labels. Both have dimension $4k-4$, since $n-2\ge k-1+4$. Section~\ref{sec:zeros} gives
+\begin{equation}\label{eq:D}
+\A\cap\mathcal D=\A_2.
+\end{equation}
+
+\begin{proposition} % Proposition 16, PDF page 20
+\label{prop:ends}
+Let $\mathcal E$ be the set of all $Y\in\A$ such that $z_1$ and $z_3$ are parallel and not $0$, and $z_2$ is not a multiple of them.
+\begin{enumerate}
+\item $Y=CZ\in\mathcal E$ implies $C=\R(e_1+\beta e_3)\oplus C'$ with $\beta>0$ and $C'\in\NN(k-1,\{3,\dots,n\})$. The dimension of $\mathcal E$ is $4k-3$.
+\item The closure of $\mathcal E$ meets $\mathcal D$ exactly in $\A_3$.
+\item $\A_3\ne\A_2$.
+\end{enumerate}
+\end{proposition}
+\newpage\begin{proof}
+(i) The vectors $z_1,z_2,z_3$ have rank $2$, so by part (a) of Lemma~\ref{lem:const} $C\cap\R^{\{1,2,3\}}$ is a line, and it is spanned by a vector $u=e_1+\beta e_3$ with $\beta\ne0$. Let $C'=\{x\in C:x_1=0\}$. Then $C=\R u\oplus C'$ and $p_J(C')=p_{1J}(C)\ge0$ for $J\subset\{2,\dots,n\}$. The restriction of $C'$ to the labels $4,\dots,n$ has rank $k-1$. Otherwise $C'$ would contain a nonzero vector in $\R^{\{2,3\}}$, and $C\cap\R^{\{1,2,3\}}$ would be larger than a line. So $p_J(C')>0$ for some $J\subset\{4,\dots,n\}$. Expand along $u$: for $J$ without $1$ and $3$
+\[
+p_{J\cup3}(C)=\beta\,p_J(C')\ \text{ if }2\notin J,\qquad p_{J\cup3}(C)=-\beta\,p_J(C')\ \text{ if }2\in J.
+\]
+The first formula gives $\beta>0$. The second one then gives $p_J(C')=0$ for all $J$ with $2\in J$ and $3\notin J$. If the column $2$ of $C'$ were not $0$, a basis in $\{4,\dots,n\}$ could be changed by one exchange into such a $J$ with $p_J(C')\ne0$. So this column is $0$.
+
+Conversely, for $\beta>0$ and $C'\in\NN(k-1,\{3,\dots,n\})$ the same formulas show that $\R u\oplus C'$ is nonnegative. Modulo $uZ$ the vectors $Z_3,\dots,Z_n$ have positive maximal minors $\br{Z_1Z_J}+\beta\br{Z_3Z_J}$. So for fixed $\beta$ the images of these $C'$ fill an amplituhedron of dimension $4(k-1)$. Those with all $p_J(C')>0$ are in $\mathcal E$: such a $C'$ has no nonzero vector in $\R^{\{2,3\}}$, because it has rank $k-1$ on $\{4,\dots,n\}$. As $Y$ determines $\beta$, the dimension of $\mathcal E$ is $4k-3$.
+
+(ii) Let $Y\in\mathcal D$ be a limit of points $C_jZ\in\mathcal E$. After passing to a subsequence $C_j\to C$ in the compact space $\NN(k,n)$, and $Y=CZ$. By (i) the column $2$ of every $C_j$ is $0$, so it is $0$ for $C$. By \eqref{eq:D} and part (a) of Lemma~\ref{lem:const} $e_1\in C$. So $C=\R e_1\oplus U$ with $U\in\NN(k-1,\{3,\dots,n\})$, and $Y\in\A_3$. Conversely let $U$ have positive minors, with the labels $3,\dots,n$. Then $\R(Z_1+\beta Z_3)\oplus UZ$ is in $\mathcal E$ for all $\beta>0$. It tends to $\R Z_1\oplus UZ$ for $\beta\to0$. These limits are dense in $\A_3$.
+
+(iii) Let $U$ be spanned by $e_2$ and $k-2$ other unit vectors, and $Y=\R Z_1\oplus UZ\in\A_2$. Then $z_2=0$. So by part (a) of Lemma~\ref{lem:const} $e_2\in C$ for every $C\in\NN(k,n)$ with $CZ=Y$. But a point of $\A_3$ has such a $C$ in which the column $2$ is $0$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:ends}]
+Let $S$ be the stratum that contains the images of all $C=\R u\oplus C'$ as in Proposition~\ref{prop:ends}(i) with all $p_J(C')>0$. These $C$ form one cell. The points of $S$ have its rank type. The rank type says whether there are zeros or parallel neighbors, and here there are none: the kernel of $z$ on $\R^{\{i,i+1\}}$ is $C\cap\R^{\{i,i+1\}}$, and this is $0$ because $C$ has rank $k$ without the columns $i,i+1$. To see this, note that $C'$ keeps its rank $k-1$ without them. If the label $1$ remains, $u$ has the entry $1$ there and $C'$ has zeros. If not, the label $3$ remains, and $C'$, restricted to the at least $k+2$ remaining labels of $\{3,\dots,n\}$, does not contain $e_3$, because its minors are positive. So the rank of $\{z_1,z_3\}$ is part of the rank type, and $S\subset\mathcal E$. The images of the $C$ are dense in $\mathcal E$. So $S$ and $\mathcal E$ have the same closure and the same dimension $4k-3$.
+
+Let $T$ be the stratum with $z_1=0$ that belongs to the interior of $\A_2$, that is, to the forest with one generic vertex in Theorem~\ref{thm:main}(ii). It has dimension $4k-4$, lies in $\A_2$, and contains the images $O$ of all $U$ with positive minors and the labels $2,\dots,n$. The set $O$ is dense in $\A_2$, and it is open in $\mathcal D$, because $U\mapsto\R Z_1\oplus UZ$ is a submersion there. The interior of $\A_3$ in $\mathcal D$ is not empty and lies in $\A_2$. So it meets $O$ in a nonempty set that is open in $T$, and by Proposition~\ref{prop:ends}(ii) this set lies in the closure of $S$. The set $O\setminus\A_3$ is also open in $T$, because $\A_3$ is compact. It is not empty: otherwise $\A_2=\overline O\subset\A_3$. By Proposition~\ref{prop:ends}(ii) it is disjoint from the closure of $S$.
+\end{proof}
+
+\newpage\begin{figure}[ht]
+\centering
+[drawing: see the PDF]
+\caption{An exact section of Theorem~\ref{thm:ends} for $n=7$, $k=2$. Modulo $Z_1$ the six homogeneous vertices have a unique relation with alternating signs by positivity. Scale them so $x_2+x_4+x_6=x_3+x_5+x_7=3Q$. Sending every $x_i$ to $1$ respects the relation and gives an affine chart. The average $Q$ of all six vertices is interior. In the plane of $2,4,6$ the simplex coordinates at $3,5,7$ in $\A_3$ are equal, giving the triangle $Q46$. Adjoining $2$ gives the full section of $\A_2$. By the relation, the hyperplane of the facet omitting $j$ separates $2$ from $j$ exactly for $j=4,6$.}
+\label{fig:ends}
+\end{figure}
+
+\lead{Two limits in one variety}
+With $z_2$ in place of $z_3$ one gets another answer. The points for which $z_1$ and $z_2$ are parallel and not $0$ have $C=\R(e_1+\beta e_2)\oplus C'$ with $\beta>0$ and $C'\in\NN(k-1,\{2,\dots,n\})$, by Section~\ref{sec:zeros}, and all $C'$ with positive minors occur. For $\beta\to0$ their images tend to $\R Z_1\oplus C'Z$. These limits are dense in $\A_2$, so the closure contains all of $\A_2$. So the way to $z_1=0$ matters. Coming from $z_1\parallel z_2$ one sees $\A_2$. Coming from the set $\mathcal E$ of Proposition~\ref{prop:ends}, where $z_1\parallel z_3$ and $z_2$ is not a multiple of them, one sees only $\A_3$. These are different sets with the same Zariski closure $\mathcal D$. So a definition of faces step by step, by parts of the boundary of parts of the boundary, has to say more than in which variety a face lies. Dian, Heslop and Stewart describe a similar dependence on the way for the loop amplituhedron \cite{DHS}.
+
+\section{When a closure contains a stratum}\label{sec:frontier}
+
+For two cells of $\NN(k,n)$ write $c\le d$ if $c$ lies in the closure of $d$. This holds exactly if every $J$ with $p_J\ne0$ on $c$ has $p_J\ne0$ on $d$. One direction is continuity. For the other one, the rank of an interval of columns is the largest number of its labels in such a $J$, so all these ranks for $c$ are at most those for $d$. We call the sets $J$ with $p_J\ne0$ the \emph{bases} of the cell. Each stratum $S$ is the union of the images of certain cells, the \emph{cells of $S$}. Let $h_S$ be the largest one. It exists by Theorem~\ref{thm:main}(i) and Section~\ref{sec:zeros}.
+
+\begin{lemma} % Lemma 17, PDF page 22
+\label{lem:tests}
+Let $S$ and $T$ be strata of $\A(n,k)$.
+\begin{enumerate}
+\item $T$ meets the closure of $S$ if and only if $c\le h_S$ for some cell $c$ of $T$.
+\item $T$ lies in the closure of $S$ if and only if $h_T\le h_S$.
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+The closure of $h_S$ is compact, its image contains $S$, and the image of $h_S$ lies in $S$. So the closure of $S$ is the image of the closure of $h_S$. This gives ``if'' in both parts. For ``only if'' in (i) let $Y\in T$ be the image of a point $C$ of the closure of $h_S$. The cell of $C$ belongs to a stratum that contains $Y$. This is $T$, because the strata are disjoint.
+
+(ii) Let $T$ lie in the closure of $S$, and let $J$ be a basis of $h_T$. The coordinate plane $E_J$ spanned by the $e_i$ with $i\in J$ lies in the closure of $h_T$: multiply the columns in $J$ of a point of $h_T$ by $t\to\infty$. So $E_JZ$ lies in the closure of $T$ and in that of $S$, and it is the image of some $C$ in the closure of $h_S$. At $E_JZ$ all $z_i$ with $i\in J$ are $0$. So by part (a) of Lemma~\ref{lem:const} $e_i\in C$ for all $i\in J$, and $C=E_J$. So $p_J\ne0$ at a point of the closure of $h_S$, and $J$ is a basis of $h_S$.
+\end{proof}
+
+In Theorem~\ref{thm:ends} all sets of $k$ labels that contain $1$ are bases of $h_T$. But in $h_S$ the column $2$ is $0$. So each such set that contains $2$ shows again that $T$ does not lie in the closure of $S$.
+
+\lead{Few bounds are enough}
+The next lemma is about the strands $\gh_F$ of any Grassmannian forest $F$, as in Section~\ref{sec:forest}. Let $E$ be the set of its labels and $R$ the rank of $E$ for $\gh_F$. For $x\in[0,1]^E$ and a set $I$ of labels put $x(I)=\sum_{i\in I}x_i$. The flow of an interval is the flow of the chord that cuts it off.
+
+\begin{lemma} % Lemma 18, PDF page 23
+\label{lem:few}
+Let $x\in[0,1]^E$ with $x(E)=R$. If $x(I)\le\rh(I)$ for all cyclic intervals $I$ with flow at most $1$, then $x(I)\le\rh(I)$ for all cyclic intervals $I$.
+\end{lemma}
+\begin{proof}
+We use induction on the number of labels. If $F$ is one label, one tree with two labels or one vertex, the matroid is uniform, and $x(I)\le\min(|I|,R)$ is enough.
+
+\emph{Several trees.} The trees do not cross. So for at least one of them the labels are an interval $A$. The chord that cuts off $A$ has flow $0$. Let $B$ be the other labels. Then $\rh(A)+\rh(B)=R$, and so $x(A)=\rh(A)$ and $x(B)=\rh(B)$. A cyclic interval $I$ of the smaller circle $A$ is an interval of $E$, or $I\cup B$ is one. In the second case $\rh$ and $x$ of the interval both grow by $\rh(B)$. The complement of $I$ in $A$ belongs to the complement in $E$, so the flow is the same. So $A$ with its strands satisfies the assumption, and in the same way $B$. By induction the bounds hold for both. An interval of $E$ consists of an interval of $A$ and one of $B$, and the ranks add up.
+
+\emph{One tree with an inner edge $e$.} It is a chord with flow $1$. Cut as in Lemma~\ref{lem:cut}, into the arcs $A$ and $B$ with the ranks $\rh(A)+\rh(B)=R+1$. By (iii) of this lemma the total ranks of $A\cup e$ and $B\cup e$ are $\rh(A)$ and $\rh(B)$. Both have fewer labels than $E$. Give the new label in $A\cup e$ the value $\rh(A)-x(A)$ and the one in $B\cup e$ the value $\rh(B)-x(B)$. Both are $\ge0$, and their sum is $1$. So we have a vector $x_1$ on $A\cup e$ and a vector $x_2$ on $B\cup e$ with entries in $[0,1]$ and the right sums. In an interval of $A\cup e$ that contains $e$ replace $e$ by $B$. Then the rank grows by $\rh(B)-1$, and the sum grows by
+\[
+x(B)-(\rh(A)-x(A))=R-\rh(A)=\rh(B)-1.
+\]
+For an interval of $A$ nothing changes. Complements go to complements, so the flow is the same. So $x_1$ satisfies the assumption, and also $x_2$. By induction the bounds hold for both. This gives the bounds for all intervals of $E$ that lie in $A$ or in $B$ or contain $A$ or $B$. The others are $X\cup Y$ as in Lemma~\ref{lem:cut}(ii), or the same with $A$ and $B$ exchanged. For them
+\begin{align*}
+x(X)+x(Y)&\le r_1(X)+r_2(Y),\\
+x(X)+x(Y)+1=x_1(X\cup e)+x_2(e\cup Y)&\le r_1(X\cup e)+r_2(e\cup Y),
+\end{align*}
+and by Lemma~\ref{lem:cut}(ii) this is $x(X\cup Y)\le\rh(X\cup Y)$.
+\end{proof}
+
+\begin{lemma} % Lemma 19, PDF page 23
+\label{lem:up}
+Let $c$ and $d$ be cells without zeros and parallel neighbors, let $d$ be the largest cell of its stratum, and let $h$ be the largest cell of the stratum of $c$. If $c\le d$, then $h\le d$.
+\end{lemma}
+\begin{proof}
+Write $\rh_c$ and $\lambda_c$ for the rank and the flow of the strands of $c$. For an interval $I$ with $|I|\le n-2$ let $I^+$ be $I$ with one more label at each end. By \eqref{eq:R}
+\[
+2+\rh_c(I)=r(I^+)=|I|+2-\dim(C\cap\R^{I^+})=|I|+2-k+\rk(\text{columns of $C$ outside $I^+$}).
+\]
+Every interval with at most $n-3$ labels is the complement of an $I^+$, and the larger ones have rank $k$, because $C\cap\R^{\{i,i+1\}}=0$. The set $I$ with $|I|=n-1$ has $\rh_c(I)=N-2$. So $c\le d$ is equivalent to $\rh_c(I)\le\rh_d(I)$ for all cyclic intervals $I$.
+
+The cells $c$ and $h$ have the same line type. So their flows are equal wherever one of them is at most $1$. There the sum in \eqref{eq:flow} is the same for $c$ and for $h$. Since $c\le h$, neither term can become smaller, so both are equal. Now let $c\le d$ and $\lambda_d(I)\le1$. By \eqref{eq:flow} $\lambda_c(I)\le\lambda_d(I)\le1$, and so
+\[
+\rh_h(I)=\rh_c(I)\le\rh_d(I).
+\]
+By Section~\ref{sec:strata} the strands of $d$ are those of a forest. Let $x$ be the indicator vector of a basis of the matroid of $\rh_h$. Then $x(I)\le\rh_h(I)\le\rh_d(I)$ if $\lambda_d(I)\le1$. By Lemma~\ref{lem:few} $x(I)\le\rh_d(I)$ for all cyclic intervals $I$. The largest $x(I)$ over all bases is $\rh_h(I)$. So $\rh_h\le\rh_d$ on all cyclic intervals, and $h\le d$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:frontier}]
+Let $T$ meet the closure of $S$. By Lemma~\ref{lem:tests}(i) there is a cell $c$ of $T$ with $c\le h_S$. By Lemma~\ref{lem:tests}(ii) we have to show $h_T\le h_S$. For $s=0$ this is Lemma~\ref{lem:up}.
+
+In general consider the vectors $v_i\in\R^n/C$ for $c$ and for $h_S$. The sets $J'$ for which they are a basis are the complements of the bases $J$. So if some $v_i$ are independent for $c$, they are independent for $h_S$. By part (a) of Lemma~\ref{lem:const} $v_i=0$ exactly if $z_i=0$, and $v_i,v_j$ are parallel exactly if $z_i,z_j$ are. Leave out the zeros. A \emph{run} is a class of parallel neighbors, also if it has only one label. A stratum with $s$ chosen labels has $n-s$ runs, and $n-s\ge n-k\ge4$. A label with $v_i=0$ for $h_S$ has $v_i=0$ for $c$. The labels of a run of $h_S$ that are not zero for $c$ are still neighbors, and they are parallel for $c$. So they lie in one run of $c$. So $T$ has at most as many runs as $S$, that is, at least as many chosen labels.
+
+Now let the numbers be equal. Then each run of $c$ is a nonempty subset of one run of $h_S$. Choose one label in each run of $c$, and leave out all others. By Section~\ref{sec:zeros} this gives cells $c'$ and $d'$ of $\NN(k-s,n-s)$ without zeros and parallel neighbors, and $d'$ is the largest cell of its stratum. (Which label of a run is left makes no difference for the bases.) The bases for the $v_i$ that remain are those that avoid the labels left out. So $c'\le d'$. Let $h'$ be the largest cell of the stratum of $c'$. By Lemma~\ref{lem:up}, or for $k=s$ because there is only one cell, $h'\le d'$. The bases for the $v_i$ of $h_T$ arise from those of $h'$ if one replaces each label by any label of its run for $T$. These labels are in the same run for $S$. So all these sets are bases for the $v_i$ of $h_S$, and $h_T\le h_S$.
+\end{proof}
+
+\begin{consequence}[A closure operator at fixed $s$]
+Write $[c]$ for the stratum of $c$. On the poset of cells with a fixed number $s$ of removed labels, ordered by closure, $M(c)=h_{[c]}$ is a closure operator. Its fixed points, ordered by cell closure, give the strata ordered by containment in closures.
+\end{consequence}
+\begin{proof}
+We have $c\le M(c)$ and $M(M(c))=M(c)$. If $c\le d$, then $c\le h_{[d]}$, so $[c]$ meets $\overline{[d]}$ by Lemma~\ref{lem:tests}(i). At fixed $s$, Theorem~\ref{thm:frontier} gives containment and Lemma~\ref{lem:tests}(ii) gives $M(c)\le M(d)$. The same test identifies the order on the fixed points. For $s=0$ these points are precisely the cells $f_F$ of Theorem~\ref{thm:main}(i).
+\end{proof}
+
+Across different values of $s$, a partial meeting is exactly an obstruction to monotonicity. Indeed, if $T$ meets $\overline S$ only partly, some $c$ of $T$ satisfies $c\le h_S$ but $M(c)=h_T\not\le h_S=M(h_S)$. Conversely, if $c\le d$ but $M(c)\not\le M(d)$, then $[c]$ meets $\overline{[d]}$ only partly.
+
+For $n=7$ and $k=2$ there are $56{,}168$ pairs of different strata $S$ and $T$ such that $T$ meets the closure of $S$. In $455$ of them $T$ does not lie in this closure.
+
+\newpage\section{The alternating sum}\label{sec:euler}
+
+\begin{proof}[Proof of Theorem~\ref{thm:euler}]
+The numbers do not depend on $Z$ by Theorem~\ref{thm:main}. Since $4k$ is even, we can count with $(-1)^{\codim}$. A chosen label in Theorem~\ref{thm:main}(ii) adds $4$ or $3$ to the codimension. These two choices cancel. So only strata without zeros and parallel neighbors are left, and we count forests.
+
+Let $z$ mark the labels, $x$ the codimension, and $y$ the numbers $g=d-h$ in place of $h$. For a tree $1+\sum(g-1)$ is the number of labels minus the helicity. So a forest of type $(k+2,n)$ has the weight $y^{n-k-2}$. The helicity $h=0$ of a single label does not occur. Let $M$ be the series for all forests that can stand in a gap between two consecutive labels of a tree. Let $B$, $O$ and $W$ be the series for subtrees that hang at an edge, with a black, generic or white vertex at the top. A label with the gap behind it has the series $l=zM$, and $l'=z(M-1)$ if this gap is not empty. For $x=-1$ an inner edge has the weight $x/y=-1/y$, a black vertex $y\,x^{d-3}$, a white one $y^{d-1}x^{d-3}$, and a generic one $y^g$. So
+\begin{align*}
+B&=-\frac{G^2}{1+G}\ \text{ with }G=l+O+W,\\
+O&=-\frac{yG^3}{(1-G)(1-yG)}\ \text{ with }G=l+B+O+W,\\
+W&=-\frac1y\sum_{s\ge2}(-y)^s\,w_s,
+\end{align*}
+where $w_s$ counts words of $s$ branches of the kinds $l,B,O$, in which each label that follows a label brings the factor $l'/l$ on the gap between them. Finally
+\[
+M=1+l\Bigl(1+\frac{yG_1^2}{1+G_1}+\frac{y^2G_2^3}{(1-G_2)(1-yG_2)}\Bigr)-y\,l\,l'+W_1,
+\]
+with $G_1=l+O+W$ and $G_2=l+B+O+W$. The terms in the last equation stand for the tree of the first label: a label alone ($x^2=1$), a black or a generic vertex next to the first label, a tree with two labels ($x^3y=-y$), and a white vertex next to the first label. Here $W_1=\sum_{s\ge2}(-y)^sw_s'$, where $w_s'$ counts the words of a first label and $s$ more branches of the kinds $l,B,O$, with the same factor. The gap behind the last label goes around the tree. In a gap of another tree it is never empty from the outside, so it brings no condition.
+
+These equations determine the four series, degree by degree in $z$, because at $z^n$ every right side contains only lower coefficients. They have the solution
+\begin{equation}\label{eq:solution}
+M=\frac1{1-z},\qquad B=-\frac{z^2}{1-z},\qquad O=-\frac{yz^3}{(1-z)(1-yz)},\qquad W=-O.
+\end{equation}
+One checks this by inserting. For $B$ and $O$ this is direct. For the sums over words put $I=B+O$ and
+\[
+R=y^2(1+yP)^{-1}P,\qquad P=\begin{pmatrix}l'&l\\I&I\end{pmatrix},
+\]
+where the two states say whether the last branch is a label. Then
+\[
+W=-\frac1y\,(1,1)\,R\begin{pmatrix}l\\I\end{pmatrix},\qquad W_1=(1,1)\,R\begin{pmatrix}l\,l'\\l\,I\end{pmatrix},
+\]
+and with \eqref{eq:solution} both equations hold. The program \texttt{count.py} also does this symbolically. For the whole circle the last gap can be empty. Then the last and the first label of the tree are neighbors. So they must not hang at the same white vertex, and they must not form a tree with two labels. This puts $(l'/l,1)$ in place of $(1,1)$ in $W_1$ and brings a factor $l'/l$ to the term $-y\,l\,l'$. With this change the series for all forests becomes
+\[
+z+\frac{z^2}{(1-z)(1-yz)}=z+\sum_{n\ge2}z^n(1+y+\dots+y^{n-2}).
+\]
+The coefficient of $z^ny^{n-k-2}$ is $1$.
+\end{proof}
+
+Moerman and Williams have the same kind of proof for all forests, without the condition on neighbors \cite{MW}. There the alternating sum is also $1$.
+
+\section{Earlier work and open questions}\label{sec:open}
+
+\lead{Earlier work}
+For $m=2$ see \cite{Luk,Lam2}. There the faces are given by the zeros and the parallel neighbors alone, and their open strata are open balls \cite{HJ}. For $m=4$ it is shown there that the amplituhedron is contractible and that its boundary has the homotopy type of a sphere. This also follows from \cite{LamB}. For $m=4$ Lam \cite[Remark~22]{Lam2} suggests to study the stratification by the hypersurfaces $\br{Y\,Z_iZ_{i+1}Z_jZ_{j+1}}=0$. {\L}ukowski and Moerman \cite{LM} have a program that finds boundaries of amplituhedra by the dimensions of images of cells; for $m=4$ they call their results preliminary. The forests, their codimension and their meaning for amplitudes are due to Ferro, {\L}ukowski and Moerman \cite{FLM}, and the form used here to Moerman and Williams \cite{MW}. It is a conjecture there that the forests list the boundaries of the momentum amplituhedron. Theorem~\ref{thm:main} is about the ordinary amplituhedron and does not decide it. The chords with flow $1$ with at least two labels on each side are the $2$-separations of a connected matroid in which one side is an interval. A connected matroid is in exactly one way a tree of circuits, cocircuits and $3$-connected pieces in which no two circuits and no two cocircuits are neighbors \cite{CE}. The connected components of a positroid do not cross \cite{ARW}. We need only intervals and give a direct proof with strands. The facets, as in Figure~\ref{fig:forests} on the left, and intersections of facets are the places where repeated residues of the canonical form are taken in \cite{Res}. We looked for an earlier list of the strata for $m=4$ in the literature up to December 2026 and found none.
+
+\lead{What is open}
+Is every stratum an open ball? We know that the strata are connected and locally closed. A finer division of the boundary in which the closure of each part is a union of parts exists for each $Z$, because compact semialgebraic sets have triangulations that respect finitely many semialgebraic subsets \cite[Theorem~9.2.1]{BCR}. Can one describe such a division explicitly by the forests, with conditions on incidences and signs? By Theorem~\ref{thm:ends} one has to cut the place $z_1=0$ at least along the boundary of $\A_3$, and similarly for the other labels. So the way in which its parts fit together may depend on $Z$. By Theorem~\ref{thm:frontier} strata with the same number of chosen labels need no such cuts among themselves. If $T$ lies only partly in the closure of $S$, Lemma~\ref{lem:tests} says so, but it does not describe this part of $T$ by the forests. Do the same forests list the boundaries of the momentum amplituhedron? The strands are the same there, but the map is another one.
+
+\newpage\lead{Checks}
+The programs beside this paper test finite consequences in the twelve cases of Table~\ref{tab:numbers}. They compute all strata from Definition~\ref{def:type}, with one random point modulo a prime for each cell, and compare their numbers with Theorem~\ref{thm:main}. For all cells without zeros and parallel neighbors they test the steps in Sections~\ref{sec:lines} to \ref{sec:strata} and compare the forests one by one with the list of all forests. For $n\ge9$ they test the statements about vectors only for about one cell in ten, and they do not test Lemma~\ref{lem:types}. In six cases they test the dimensions of the largest cells, also modulo a prime. In these cases they test the sign rule of Lemma~\ref{lem:read} with exact fractions, at one point in every cell without zeros and parallel neighbors. In ten cases, all but the two with the most cells, they compare all pairs of strata with Lemma~\ref{lem:tests} and find no exception to Theorem~\ref{thm:frontier}. The identities in Section~\ref{sec:euler} are checked symbolically.
+
+\lead{A second count in rank two}
+Choose the nonzero columns and cut their cyclic order into at least two nonempty intervals. Take the columns in each interval to be parallel and those in different intervals to be independent in pairs. This lists the cells once each. Indeed, up to a change of basis, the nonzero columns have weakly increasing directions in a half-turn, with the two endpoints possibly parallel. Conversely such directions realize every choice of cuts.
+
+Let $\mathcal B$ consist of the pairs from different intervals. The rank in $\R^n/C$ of the images of the coordinate vectors with labels in $T$ is
+\[
+ |T|-2+\rk C_{T^c}=|T|-\min_{J\in\mathcal B}|J\cap T|.
+\]
+Read off the zeros and the runs of parallel neighbors, then truncate these ranks at $4$ on the sets in Definition~\ref{def:type}, using one label per run. Lemma~\ref{lem:const} and Section~\ref{sec:zeros} give the rank type. The order on the cells is inclusion of the sets $\mathcal B$. Indeed, inclusion implies the interval rank bounds, and a nonzero minor on a limit is nonzero nearby.
+
+\begin{center}
+\small
+\begin{tabular}{@{}rrrrrrr@{}}
+\toprule
+$n$ & Cells & Rank types & Strata & Meetings & Partial & Patterns\\
+\midrule
+6 & 473 & 473 & 473 & 17,744 & 0 & 235\\
+7 & 1,611 & 1,163 & 1,163 & 56,168 & 455 & 932\\
+8 & 5,281 & 2,365 & 2,369 & 128,768 & 1,200 & 2,021\\
+9 & 16,867 & 4,273 & 4,291 & 250,320 & 2,322 & 3,805\\
+\bottomrule
+\end{tabular}
+\captionof{table}{Rank two. Meetings count ordered pairs of distinct strata $S,T$ with $T\cap\overline S\ne\varnothing$. The next column counts those with $T\not\subseteq\overline S$. The last counts distinct sets of vanishing physical brackets.}\label{tab:ranktwo}
+\end{center}
+
+For each type, every cell lies below just one maximal cell of that type in these four cases. Grouping by that cell and applying both tests in Lemma~\ref{lem:tests} gives Table~\ref{tab:ranktwo}. In every partial meeting more labels are removed in $T$ than in $S$. These are exact counts using the rank and closure rules.
+
+For a separate check of the dimensions take $Z_i=(1,i,\dots,i^5)$ and write the nonzero columns as $a_i(1,t_j)^{\mathsf T}$ in class $j$, with signs chosen for the cyclic order. Vary the scales and slopes and compute the rank of the differential of $C\mapsto CZ$ modulo changes of row basis. At one sample per maximal cell, modulo $2^{31}-1$, this gives the distributions in Table~\ref{tab:numbers}. The samples alone give lower bounds on the image dimensions.
+
+The program is \texttt{rank\_two.py}. The file \texttt{REPLAY.md} gives the commands for all the checks.
+
+\clearpage\begingroup\setlength{\parskip}{1pt}\begin{thebibliography}{99}\footnotesize
+\setlength{\itemsep}{1.6pt plus .5pt minus .3pt}
+
+\bibitem{ARW} F. Ardila, F. Rinc\'on and L. Williams, \emph{Positroids and non-crossing partitions}, \arxiv{1308.2698}.
+\bibitem{ABCGPT} N. Arkani-Hamed, J. L. Bourjaily, F. Cachazo, A. B. Goncharov, A. Postnikov and J. Trnka, \emph{Scattering amplitudes and the positive Grassmannian}, \arxiv{1212.5605}.
+\bibitem{AHTT} N. Arkani-Hamed, H. Thomas and J. Trnka, \emph{Unwinding the amplituhedron in binary}, \arxiv{1704.05069}.
+\bibitem{AT} N. Arkani-Hamed and J. Trnka, \emph{The amplituhedron}, JHEP 10 (2014) 030, \arxiv{1312.2007}.
+\bibitem{BCR} J. Bochnak, M. Coste and M.-F. Roy, \emph{Real algebraic geometry}, Springer, 1998.
+\bibitem{CE} W. H. Cunningham and J. Edmonds, \emph{A combinatorial decomposition theory}, Canad. J. Math. 32 (1980) 734--765.
+\bibitem{DHS} G. Dian, P. Heslop and A. Stewart, \emph{Internal boundaries of the loop amplituhedron}, \arxiv{2207.12464}.
+\bibitem{ELT} C. Even-Zohar, T. Lakrec and R. J. Tessler, \emph{The amplituhedron BCFW triangulation}, Invent. Math. 239 (2025) 1009--1138, \arxiv{2112.02703}.
+\bibitem{FL} L. Ferro and T. {\L}ukowski, \emph{Amplituhedra, and beyond}, \arxiv{2007.04342}.
+\bibitem{FLM} L. Ferro, T. {\L}ukowski and R. Moerman, \emph{From momentum amplituhedron boundaries to amplitude singularities and back}, \arxiv{2003.13704}.
+\bibitem{Ga} P. Galashin, \emph{Amplituhedra and origami, I: tree level}, \arxiv{2410.09574}.
+\bibitem{GKL} P. Galashin, S. N. Karp and T. Lam, \emph{Regularity theorem for totally nonnegative flag varieties}, J. Amer. Math. Soc. 35 (2022) 513--579, \arxiv{1904.00527}.
+\bibitem{Res} A. Guetz, \emph{Which amplituhedron residues survive?} (2026), \href{https://doi.org/10.5281/zenodo.25626320}{doi:10.5281/zenodo.25626320}.
+\bibitem{HJ} Hernandez Juan, \emph{Topology of amplituhedra}, preprint, 2026, hexagon:2611.01219.
+\bibitem{Kar} S. N. Karp, \emph{Sign variation, the Grassmannian, and total positivity}, \arxiv{1503.05622}.
+\bibitem{KLS} A. Knutson, T. Lam and D. E. Speyer, \emph{Positroid varieties: juggling and geometry}, \arxiv{1111.3660}.
+\bibitem{Lam2} T. Lam, \emph{On the face stratification of the $m=2$ amplituhedron}, \href{https://arxiv.org/abs/2403.06948v3}{arXiv:2403.06948v3}.
+\bibitem{LamS} T. Lam, \emph{The combinatorial geometry of particle physics}, \arxiv{2509.25372}.
+\bibitem{LamB} T. Lam, \emph{The amplituhedron is a ball}, \arxiv{2612.04015}.
+\bibitem{Luk} T. {\L}ukowski, \emph{On the boundaries of the $m=2$ amplituhedron}, \arxiv{1908.00386}.
+\bibitem{LM} T. {\L}ukowski and R. Moerman, \emph{Boundaries of the amplituhedron with \texttt{amplituhedronBoundaries}}, \arxiv{2002.07146}.
+\bibitem{LPW} T. {\L}ukowski, M. Parisi and L. K. Williams, \emph{The positive tropical Grassmannian, the hypersimplex, and the $m=2$ amplituhedron}, \arxiv{2002.06164}.
+\bibitem{MW} R. Moerman and L. K. Williams, \emph{Grass trees and forests: enumeration of Grassmannian trees and forests, with applications to the momentum amplituhedron}, \arxiv{2112.02061}.
+\bibitem{Pos} A. Postnikov, \emph{Total positivity, Grassmannians, and networks}, \arxiv{math/0609764}.
+\end{thebibliography}\endgroup
+
+\begin{samepage}\section*{A note on process}
+{\small\noindent
+At Learned Response Labs the author chose the questions and directed the work. OpenAI Codex and Anthropic Claude Code developed the arguments, software and text. Separate sessions of both reviewed the previous version and its corrections. A separate AI review supplied by the author suggested the component description, the octagon example and the closure operator. OpenAI Codex prepared this revision, including the expanded fiber proof and the second rank-two check.
+
+The arguments are proof candidates pending external mathematical review. The author decides on circulation. No priority claim is made.\par}\end{samepage}
+
+\vfill
+\noindent\begin{minipage}{\linewidth}
+\footnotesize\color{dim}\textcopyright\ 2026 Adam Guetz. Text and figures are licensed under
+\href{https://creativecommons.org/licenses/by/4.0/}{CC BY 4.0}.
+The accompanying original code is licensed under the
+\href{https://www.apache.org/licenses/LICENSE-2.0}{Apache License 2.0}.\end{minipage}
+\end{document}
