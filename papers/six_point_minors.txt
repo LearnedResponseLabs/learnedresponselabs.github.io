@@ -1,0 +1,593 @@
+% Six Points at a Time: Equations for Configurations on Rational Normal Curves
+% Adam Guetz, https://doi.org/10.5281/zenodo.25783309
+% The LaTeX source of the posted version in one file. The PDF is the version to cite: https://learnedresponselabs.github.io/sources/papers/six_point_minors/six_point_minors.pdf
+% Status: proof candidate, external mathematical review pending.
+% Notes such as "% Theorem 1.1, PDF page 2" were added by matching this text with the PDF, so they can be cited.
+
+\documentclass[11pt,letterpaper]{article}
+\usepackage[margin=1in,top=.98in,bottom=.96in,headheight=23pt,headsep=15pt,footskip=25pt]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage[sc]{mathpazo}
+\usepackage[scaled=.93]{helvet}
+\usepackage{microtype,graphicx,booktabs,enumitem,xcolor,titlesec,fancyhdr,caption}
+\definecolor{ink}{HTML}{143A4C}
+\definecolor{wave}{HTML}{066662}
+\definecolor{rust}{HTML}{A34128}
+\definecolor{dim}{HTML}{4D616B}
+\usepackage[colorlinks=true,linkcolor=wave,citecolor=wave,urlcolor=wave,bookmarksnumbered=true]{hyperref}
+\setlength{\parindent}{1.3em}
+\setlength{\parskip}{2.3pt plus .5pt}
+\setlength{\emergencystretch}{1.1em}
+\linespread{1.091}
+\raggedbottom
+\widowpenalty=10000
+\clubpenalty=10000
+\setlist{itemsep=2pt,topsep=3pt,leftmargin=2.2em}
+\setlist[enumerate]{label=\textup{(\roman*)}}
+\titleformat{\section}{\Large\bfseries\color{ink}}{\textcolor{rust}{\thesection}}{.65em}{}
+\titlespacing*{\section}{0pt}{12pt plus 2pt}{5pt}
+\newtheoremstyle{tidy}{7pt}{7pt}{\itshape}{}{\bfseries\color{ink}}{.}{.45em}{}
+\theoremstyle{tidy}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\newcommand{\Gr}{\operatorname{Gr}}
+\newcommand{\R}{\mathbb R}
+\newcommand{\C}{\mathbb C}
+\newcommand{\T}{\mathsf T}
+\newcommand{\dd}{\mathrm{d}}
+\newcommand{\im}{\operatorname{Im}}
+\newcommand{\area}{\operatorname{area}}
+\newcommand{\norm}[1]{\lVert #1\rVert}
+\newcommand{\abs}[1]{\lvert #1\rvert}
+\newcommand{\arxiv}[1]{\href{https://arxiv.org/abs/#1}{arXiv:#1}}
+\newcommand{\lead}[1]{\par\noindent{\bfseries\color{ink}#1.}\enspace}
+\DeclareCaptionLabelSeparator{gap}{.\enspace}
+\captionsetup{hypcap=false,font=small,labelfont={bf,color=wave},labelsep=gap,format=plain}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\sffamily\small\color{ink}\shorttitle}
+\fancyhead[R]{\sffamily\small\color{dim}Adam Guetz\quad\textcolor{rust}{\thepage}}
+\renewcommand{\headrulewidth}{.35pt}
+\renewcommand{\headrule}{\hbox to\headwidth{\color{wave}\leaders\hrule height \headrulewidth\hfill}}
+\fancypagestyle{first}{\fancyhf{}\renewcommand{\headrulewidth}{0pt}\fancyfoot[R]{\small\color{dim}\thepage}}
+\newcommand{\front}[2]{
+\thispagestyle{first}
+\noindent{\sffamily\footnotesize\bfseries\color{wave}LEARNED RESPONSE LABS
+\hfill\textcolor{rust}{PROOF CANDIDATE}}\par
+\vspace{6pt}\noindent{\color{ink}\fontsize{23.2}{28}\selectfont\bfseries #1\par}
+\vspace{3pt}\noindent{\color{ink}\large #2\par}
+\vspace{6pt}\noindent{\large Adam Guetz}\hfill{\small\sffamily\color{dim}\today}\par
+\vspace{3pt}\noindent{\color{wave}\rule{\linewidth}{.65pt}}\par\vspace{4pt}}
+
+\pdfinfoomitdate=1
+\pdftrailerid{}
+\pdfsuppressptexinfo=15
+\newcommand{\shorttitle}{Six points at a time}
+\newcommand{\one}{\mathbf 1}
+\newcommand{\ord}{\mathrm{ord}}
+\newcommand{\To}{T_{\ord}}
+\newcommand{\so}{s_{\ord}}
+\newcommand{\bP}{\mathbb P}
+\newcommand{\cC}{\mathcal C}
+\newcommand{\cT}{\mathcal T}
+\newcommand{\cD}{\mathcal D}
+\newcommand{\ang}[2]{\langle #1\,#2\rangle}
+\newcommand{\vol}{\operatorname{vol}}
+\newcommand{\diag}{\operatorname{diag}}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\conv}{\operatorname{conv}}
+\newcommand{\disc}{\operatorname{disc}}
+\newcommand{\Res}{\operatorname{Res}}
+\newcommand{\sgn}{\operatorname{sgn}}
+\newcommand{\data}[1]{{\small\ttfamily #1}}
+\newcommand{\topic}[1]{\par\medskip\noindent{\sffamily\small\bfseries\color{wave}#1}\par\nobreak\smallskip\noindent\ignorespaces}
+
+\hypersetup{pdftitle={Six points at a time},pdfauthor={Adam Guetz},
+pdfsubject={Equations for configurations on rational normal curves}}
+\newcommand{\cB}{\mathcal B}
+\newcommand{\cJ}{\mathcal J}
+\newcommand{\cO}{\mathcal O}
+\newcommand{\cR}{\mathcal R}
+\newcommand{\cK}{\mathcal K}
+\newcommand{\cL}{\mathcal L}
+\newcommand{\bA}{\mathbb A}
+\newcommand{\bQ}{\mathbb Q}
+\newcommand{\bS}{\mathfrak S}
+\newcommand{\Sym}{\operatorname{Sym}}
+\newcommand{\codim}{\operatorname{codim}}
+\newcommand{\ram}{\operatorname{Ram}}
+\newcommand{\Span}{\operatorname{span}}
+\newcommand{\ddim}{\operatorname{dim}}
+\newcommand{\rank}{\operatorname{rank}}
+\newcommand{\divi}{\operatorname{div}}
+\newcommand{\fix}{\mathrm v}
+\newcommand{\secname}[2]{\hyperref[#1]{#2}}
+\renewcommand{\theequation}{\thesection.\arabic{equation}}
+\makeatletter\@addtoreset{equation}{section}\makeatother
+
+\newcommand{\CC}{\mathcal{C}}
+\newcommand{\cV}{\mathcal{V}}
+\newcommand{\cM}{\mathcal{M}}
+\newcommand{\Gm}{\mathbb{G}_{\rm m}}
+\newcommand{\ff}{\mathbb F}
+\newcommand{\xx}{\mathbf{x}}
+\newcommand{\cg}{\cite{cgms}}
+\newcommand{\proj}{\mathbb P}
+\newcommand{\figclip}[2]{\par\smallskip\noindent\begin{minipage}{\linewidth}
+\centering\includegraphics[width=.965\linewidth]{#1}\par
+\captionof{figure}{#2}\end{minipage}\par\smallskip}
+\begin{document}
+\pdfbookmark[1]{Six points at a time}{paper.front}
+\front{Six points at a time}{Equations for configurations on rational normal curves}
+
+\noindent
+Can equations on six points in a plane recognize a limit of point configurations
+on rational normal curves in any dimension? The problem is what to do when some
+maximal minors vanish. A split in the configuration supplies a point through
+which the curves on the two sides must pass. One can recover that point by
+projection, even if it carries no label.
+
+\medskip
+Over an algebraically closed field of arbitrary characteristic, let \(V_{d,n}\)
+be the closure in \((\proj^d)^n\) of the configurations of \(n\) distinct
+ordered points on a common rational normal curve of degree \(d\).
+Let \(Y_{d,n}\) be the locus of configurations failing to span \(\proj^d\).
+Caminata, Giansiracusa, Moon and Schaffler \cg{} give equations for a locus
+\(W_{d,n}\) containing both. They establish equality of sets for \(d\le3\)
+and for \(n=d+4\). Here is a proposed answer to their Conjecture~4.23.
+
+\begin{theorem} % Theorem 1, PDF page 1
+\label{th:main}
+For \(d\ge 2\), \(n\ge d+4\), the set-theoretic equality is
+\[
+                     W_{d,n}=V_{d,n}\cup Y_{d,n}.
+\]
+Equivalently a spanning configuration lies in \(V_{d,n}\) if and only if
+every choice of six labels projects to a conic after quotienting by any
+\(d-2\) independent other labels. The conic may be reducible. A label that
+projects to the zero vector imposes no condition.
+\end{theorem}
+
+\figclip{conic}{The local obstruction. A conic through three distinct collinear
+points contains their line. Three points off it must then lie on a second line.
+The condition makes sense in characteristic two as well.}
+
+\lead{Why six can suffice}
+A theorem of Chaourar and Oxley singles out four six-element minors. Each
+fails the test in Figure~1. Excluding them forces every 3-connected piece to
+be uniform. There one recovers a curve by taking entrywise reciprocals in a
+matrix chart. The smaller configurations at every separation inherit the
+same test, including the new joining label. This gives induction on the
+number of columns, with no case analysis in \(d\).
+
+\clearpage
+\section{Which minors do the equations see?}\label{sec:test}
+Use a matrix of columns in a vector space of dimension \(r=d+1\).
+For disjoint ordered lists \(J,I\) of lengths \(r-3,6\), temporarily denote
+the members of \(I\) by \(1,\ldots,6\). Put
+\([ijk]=\det(X_J,x_i,x_j,x_k)\). Consider the equation
+\begin{equation}\label{eq:conic}
+ [123][145][246][356]-[124][135][236][456]=0.
+\end{equation}
+If \(J\) is dependent this is automatic. Otherwise take the quotient by
+\(\Span X_J\). Each bracket is the corresponding three-column determinant in
+the quotient, up to the same nonzero factor. On the six images the left side,
+up to sign and a unit, is the determinant with columns
+\[
+             (x^2,y^2,z^2,xy,xz,yz)^\T .
+\]
+This classical bracket identity is given in \cite[Remark~3.3]{cgms}.
+It can also be checked at the matrix \([I_3\mid A]\) by expanding in the
+first three columns, then extended by change of basis and polynomial identity.
+It uses ordinary quadratic monomials over the integers. Permuting the six
+labels therefore affects only sign.
+
+\lead{Comparison with the proposed equations}
+For \(d\ge3\) the equations in \cite[Definitions 4.13 and 4.16]{cgms}
+apply complementary brackets on \(I\cup J\). Complementation within \(I\)
+exchanges the two products in \eqref{eq:conic}. Each label in \(I\) occurs
+twice in either product, so the index signs from complementary brackets and
+the reorderings past \(J\) give the same factor on both sides. This yields
+\eqref{eq:conic} up to sign, even when the columns on the chosen subset lose
+rank. See also \cite[\S5.2]{trees}. For \(d=2\) the equation is the original
+six-point determinant. We call the family of all these equations the conic
+test, vacuous if \(r<3\) or \(n-r<3\).
+
+\begin{lemma} % Lemma 2, PDF page 2
+\label{lem:minor}
+On a spanning vector configuration the conic test is equivalent to the
+quadratic determinant vanishing on every rank-three minor on six labels.
+In particular the test passes to all minors, taken in their own spans.
+\end{lemma}
+\begin{proof}
+Here deletion discards columns and contraction quotients by their span
+and discards them. A rank-three minor on six retained labels is obtained
+by quotienting by some independent columns \(D\) and keeping the six images
+in their span. We may take a basis of the contracted columns, deleting the
+others. If that three-space is proper in the quotient, choose among the
+discarded columns a basis modulo the three-space. Contract these too.
+The operation is injective on the three-space and brings the number of
+contracted columns to \(r-3\). This is one of our tests. Conversely any
+projection in the test either has rank three on its six labels or passes
+automatically. Minors of minors are minors.
+\end{proof}
+
+The lemma permits zero columns in intermediate configurations. They disappear
+on deletion. Parallel nonzero columns describe repeated projective points.
+
+\clearpage
+\section{The case with no separation}\label{sec:uniform}
+
+Write \(r(S)\) for the rank of the columns on \(S\). At a partition into
+nonempty parts \(S,T\), the dimension of the intersection of the two vector
+spans is
+\[
+                    \lambda(S)=r(S)+r(T)-r .
+\]
+A 1-separation has \(\lambda(S)=0\). In its absence a 2-separation
+has \(\lambda(S)=1\) with both sides of size at least two. A matroid on
+at least four elements is 3-connected when neither separation occurs.
+A uniform matroid of rank \(r\) has every \(r\)-subset independent.
+
+\begin{lemma} % Lemma 3, PDF page 3
+\label{lem:uniform}
+A 3-connected configuration passing the conic test is uniform.
+\end{lemma}
+\begin{proof}
+By Chaourar and Oxley \cite[Lemma~2.3]{co}, a 3-connected matroid
+with no minor isomorphic to \(M(K_4),\mathcal W^3,Q_6,P_6\) is uniform.
+These four are simple, nonuniform, 3-connected matroids of rank three on
+six elements. In particular each has three distinct points on a line.
+A conic through the six would contain this line. The other points would
+then be covered by a second line. If at least two points are off the
+first line this gives a partition with both ranks at most two and both
+parts of size at least two. A single point off the first line gives a
+1-separation. Either is impossible. Apply Lemma~\ref{lem:minor}.
+\end{proof}
+
+\begin{lemma} % Lemma 4, PDF page 3
+\label{lem:cauchy}
+A uniform configuration of rank \(r\ge2\) passing the conic test lies on
+a smooth rational normal curve in its span.
+\end{lemma}
+\begin{proof}
+The line case is immediate. For \(r\ge3\) use a basis to write the matrix
+as \([I_r\mid X]\). All square minors of \(X\) are nonzero. Select three
+rows and three columns of \(X\), and contract the basis columns outside the
+three rows. In the resulting matrix \([I_3\mid A]\) a conic on the coordinate
+points has equation \(a yz+b xz+c xy=0\). Dividing by \(xyz\) on each
+remaining column shows exactly that \(\det(1/A_{ij})=0\), with entrywise
+reciprocals. Thus \((1/X_{ij})\) has rank at most two. This remains true
+with fewer than three extra columns.
+
+With at least two extra columns, nonvanishing two-row minors give rank
+two. Factor this matrix as pairings of two lists of two-vectors by the
+alternating form. Within each list the directions are distinct by those
+same minors. Across the lists they are distinct by the entries. Choose a
+finite coordinate on their union. After row and column rescaling,
+\[
+               X_{ij}=1/(t_j-s_i).
+\]
+Row scaling is allowed by compensating on the basis columns. The degree
+\(r-1\) polynomials \(\prod_{h\ne i}(t-s_h)\) form a basis by evaluation at
+the \(s_i\). Their curve takes the prescribed values at the \(s_i,t_j\).
+With at most one extra point choose any distinct parameters, then rescale
+the coordinates to match that point.
+\end{proof}
+
+\clearpage
+\section{A point that need not be marked}\label{sec:join}
+
+\begin{lemma} % Lemma 5, PDF page 4
+\label{lem:seam}
+Let \(U,W\) be the vector spans on the two sides \(S,T\) of a
+2-separation. Adjoin the common projective point \(p=\proj(U\cap W)\)
+to the columns in \(S\). The augmented configuration is projectively
+equivalent to a minor of the given one. The same holds on the other side.
+\end{lemma}
+\begin{proof}
+Express a representative of \(p\) in a basis chosen among the \(T\)-columns.
+Omit one basis vector whose coefficient is nonzero and contract the others.
+Their span misses \(U\), since it misses the intersection line. The quotient
+thus preserves \(U\) and sends the omitted column to \(p\) up to scale.
+Delete the remaining \(T\)-labels. This works also when \(W\) has rank one.
+\end{proof}
+
+\figclip{join}{The two operations in the induction, drawn schematically.
+The gold points may be unmarked. A rank-one side contributes a single point
+and consumes no degree.}
+
+\begin{proof}[Proof of Theorem~\ref{th:main}]
+The inclusions \(V_{d,n},Y_{d,n}\subset W_{d,n}\) follow from
+\cite[Lemmas 4.17 and 4.18]{cgms} or directly. All maximal minors vanish
+on the second locus. On a smooth rational normal curve, forms vanishing
+at \(d-2\) distinct parameters share the product of their linear factors,
+leaving all quadratics. Projection therefore puts the six other points on
+a conic, and the equations persist in the closure.
+
+Conversely let the configuration span. By \cite[Definition~2.5 and
+Proposition~2.7]{cgms} it suffices to place it on a complete connected
+nondegenerate curve of degree \(r-1\) in its span. We construct such a curve
+by induction on the number of nonzero columns, using a point of degree cost
+zero in rank one. Ranks one and two are immediate. With no separation use
+Lemmas~\ref{lem:uniform} and~\ref{lem:cauchy}. Lists of at most three
+columns spanning in rank three are already uniform.
+
+At a 1-separation apply induction to the two restrictions by
+Lemma~\ref{lem:minor}. Join one point on each resulting curve or point by
+a line. The spans are disjoint projectively, so the union is connected,
+spans, and has degree \((\dim U-1)+(\dim W-1)+1=r-1\).
+
+At a 2-separation use the two augmented configurations of
+Lemma~\ref{lem:seam}. Each is strictly shorter and inherits the test.
+The two resulting curves meet at the common point and have no common
+curve component. A point side is already included. The union has degree
+\((\dim U-1)+(\dim W-1)=r-1\) and spans. This completes the induction.
+\end{proof}
+
+\clearpage
+\section{What happens on a fixed matroid stratum?}\label{sec:stratum}
+
+Let \(X_{r,n}\subset\Gr(r,n)\) be the scheme given by
+\eqref{eq:conic} in Plücker coordinates. Its reduction is the closure of
+the weighted rational normal curve evaluations, also called the Veronese
+Grassmannian or ABCT variety \cite{ars}. Indeed Theorem~\ref{th:main} applies
+to full rank matrices with nonzero columns. One may lift projective
+specializations to vectors by normalizing one nonzero coordinate per label
+and rescaling. Zero columns can be restored by sending their weights to
+zero, choosing extra parameters freely before specialization.
+
+A matroid stratum fixes exactly which Plücker coordinates are units and
+sets the others to zero. Call a matroid \emph{2-level} if the vertices of
+its base polytope lie on at most two parallel hyperplanes for every facet
+direction. By Grande and Sanyal \cite[Theorem~3.9]{gs} these matroids
+are exactly the ones avoiding the four minors in Lemma~\ref{lem:uniform},
+or equivalently the direct sums and 2-sums built from uniform matroids.
+We include the trivial pieces. For an abstract 2-separation one can form
+the augmented matroid by adjoining one label to each side with the rank
+rule below. These are the usual two summands. For a possibly
+unrepresented matroid one may instead start from any construction by
+direct sums and 2-sums supplied by that theorem.
+
+\begin{theorem} % Theorem 6, PDF page 5
+\label{th:strata}
+The matroid strata meeting \(X_{r,n}\) are precisely the 2-level ones.
+For such a matroid with \(c\) connected components, choose a recursive
+splitting into uniform pieces, keeping both copies of each joining label.
+If piece \(a\) has size \(n_a\) and rank \(r_a\), the intersection scheme
+with its original matroid stratum is noncanonically isomorphic to
+\begin{equation}\label{eq:strata}
+             (\Gm)^{n-c}\ \times\
+               \prod_{a:\,2\le r_a\le n_a-2} M_{0,n_a}.
+\end{equation}
+In particular it is smooth and irreducible. Here \(M_{0,j}\) parametrizes
+\(j\) distinct labeled points of a projective line up to projectivity.
+\end{theorem}
+
+The scheme assertion concerns restriction to each locally closed stratum.
+It does not imply that \(X_{r,n}\) itself is reduced along its boundary.
+For \(r=3\), Shen and Ventura \cite{sv} prove that the ABCT variety is a
+positive geometry. They note that its scheme intersection with a \emph{closed}
+positroid variety is often not reduced.
+
+\topic{Removing column scalings}
+Fix a matroid and one of its bases. On its stratum write the representative
+as \([I\mid X]\), with \(X\) rectangular. Its nonzero entries are units.
+Use the bipartite graph of these entries, with the basis labels on one
+side and all other labels on the other. Its components are exactly the
+matroid components. An edge exchanges its endpoints in the basis, so
+they belong to a common circuit. Conversely the matrix splits across
+graph components. Isolated vertices include loops and coloops.
+
+Rescaling the columns and restoring the basis multiplies each edge entry
+by a ratio of the two endpoint scalars. Choose a spanning forest and set
+its entries to one. The original forest values are \(n-c\) free units.
+The scaling is unique modulo one scalar per component, which acts trivially.
+All operations use units, so this splits off the torus as schemes. The
+equations are multihomogeneous. We call the remaining configuration
+\emph{normalized}.
+
+\clearpage
+\topic{Splitting the normalized space}
+The following details verify the construction also with nilpotent
+coefficients. Work locally over a commutative algebra over the ground
+field. Every sublist of matroid rank \(b\) spans a summand of rank \(b\).
+Indeed choose a basis extending a basis of the sublist. In that chart
+the entries outside its first \(b\) rows on the sublist vanish by the
+specified nonbasis minors. Thus rank statements here include the vanishing
+of the larger minors, even over this algebra.
+
+Direct sums plainly give products after normalization. At a 2-separation,
+\(U+W\) is the whole space and \(U\cap W\) is a line summand. The augmented
+lists have fixed matroids. For \(R\subseteq S\) the rank after adjoining
+the point is
+\[
+             r(R\cup\{p\})=r(R\cup T)-r(T)+1 .
+\]
+One can take a local generator of the line, choose a unit coefficient in
+a \(T\)-basis and proceed as in Lemma~\ref{lem:seam}. The resulting minor
+has the specified basis units and nonbasis zeros, by adjoining the contracted
+columns to its determinants. Thus these operations are regular. In
+particular the conic equations are inherited scheme-theoretically. The
+proof of Lemma~\ref{lem:minor} uses a basis completion, so each smaller
+test differs from a larger one by a unit when the six images have rank
+three. At lower rank all its brackets are zero.
+
+Conversely identify the two distinguished lines in two such augmented
+lists, taking the direct sum modulo the difference of their chosen
+generators, and forget the added labels. The two sides span their
+respective spaces after forgetting, since they did so before augmentation.
+A maximal determinant can be nonzero only with \(\dim U\) columns from
+one side and \(\dim W-1\) from the other, or the reversed allocation of the
+deficit. It is then, up to a unit, the product of one basis determinant
+and one determinant completed by the common generator. This is seen by
+using bases beginning with that generator. It gives exactly the original
+matroid conditions. In abstract terms these are the bases of the
+2-sum, obtained from a basis on each side with precisely one using the
+joining label, and then removing that label. This also realizes an
+abstract 2-sum given representations of the two summands.
+Changing the identification only rescales one side.
+The constructions are inverse after normalization, and local choices glue
+by uniqueness of the forest normalization. This is the represented
+version of the matroid 2-sum.
+
+\topic{Uniform pieces}
+We may split off loops and coloops first. Every remaining 3-connected
+piece is uniform by the excluded-minor theorem, since both augmented
+matroids are minors. End the splitting at uniform lists. Ranks or coranks
+at most one have a unique normalized realization. Otherwise all entries
+of \(X\) are units. On taking reciprocals our tests include all three-row,
+three-column minors by the proof of Lemma~\ref{lem:cauchy}. The two-row
+minors on two columns of the reciprocal matrix are units as well.
+
+\clearpage
+The rank-two reciprocal matrix factors regularly in a fixed invertible
+two-by-two chart. This gives two lists of directions on one projective line
+as in Lemma~\ref{lem:cauchy}. The factorization is unique up to simultaneous
+change of basis, using the dual change on the other list, and entry
+rescalings amount to the separate vector scalings. In the identification
+of the dual projective line by the alternating form these are exactly
+\(n_a\) labeled points up to simultaneous projectivity. All pairs are
+distinct by the unit conditions. Conversely, choose representatives of
+the directions and take reciprocal pairings. Every square minor is a
+unit by the Cauchy determinant identity, or by the Lagrange basis in
+Lemma~\ref{lem:cauchy} on each square submatrix. Normalizing the forest
+removes all representative choices. Fixing three directions at \(0,1,\infty\)
+gives regular inverse maps. This also treats a two-row or two-column
+rectangle where there are no three-row minors.
+
+We have embedded the normalized test scheme as a closed subscheme of
+the product of these smooth configuration spaces. Every geometric point
+of the product satisfies all tests after assembly. Indeed the curves
+on the uniform pieces join by the two constructions of
+Section~\ref{sec:join}. Reattach any zero columns last. The product is
+reduced, so the residual ideal is zero. Necessity of the excluded-minor
+condition was shown in the proof of Lemma~\ref{lem:uniform}. This proves
+Theorem~\ref{th:strata}. \hfill\(\square\)
+
+\lead{The open stratum}
+For a uniform stratum with \(2\le r\le n-2\) we obtain a single
+\(M_{0,n}\) and \(n-1\) free scalings. The dimension is \(2n-4\).
+Here the conic test gives the scheme directly in the open Grassmannian
+chart. In particular the assertion recovers the torus statement of
+\cite[Proposition~5.6]{trees} on points, and describes the induced
+equations on the smaller strata as well.
+In the torus where no Pl\"ucker coordinate vanishes, the equations of
+\cite[Definition~5.5]{trees} define the cone over this stratum, a smooth and
+hence reduced scheme. So \cite[Proposition~5.6]{trees} holds as an equality
+of subschemes, which its authors expect in \cite[Remark~5.7]{trees} and which
+for \(r=3\), and by complementary Pl\"ucker coordinates for \(r=n-3\),
+follows from \cite[Theorem~3.6]{cgms}.
+
+\section{A join in four-space}\label{sec:example}
+Take the five columns \(a_t=(t,t^2,1,0,0)^\T\), \(1\le t\le5\), and
+four columns \(b_t=(0,0,1,t,t^2)^\T\), \(1\le t\le4\), over the rationals.
+They lie on two conics meeting at the unmarked point \(p=[0:0:1:0:0]\).
+The augmented lists are uniform of ranks three and sizes six and five.
+The stratum of Theorem~\ref{th:strata} is
+\((\Gm)^8\times M_{0,6}\times M_{0,5}\). The three parameters on the
+first conic and two on the second can vary independently.
+
+\lead{What breaks if the joining point is forgotten}
+Change \(a_5\) to \((5,26,1,0,0)^\T\). The five points on the first
+side still lie on a conic. No such conic contains \(p\), since \(p\)
+and the first four points already determine the original smooth conic.
+Contract two of the \(b_t\)'s. The remaining two project to \(p\).
+Taking the five \(a_t\)'s and either remaining \(b_t\) gives a failure.
+There are \(\binom42\cdot2=12\) such tests out of \(252\).
+If a projection contracts one point on each side, the images lie on
+two lines. Contracting two points of the first side leaves at most
+four points and the image of the intersection on the other side.
+In the first contraction case, using both remaining \(b_t\)'s gives a
+repetition. Thus these twelve are all the failures.
+
+\clearpage
+\section{Checks and scope}
+
+The accompanying programs use integer and finite field arithmetic. None
+of their finite counts enters the proofs.
+
+\lead{Six points over small fields}
+For every six-element subset of the projective plane over each field,
+\data{six.py} enumerates conics independently of the collinearity counts.
+It first sets aside the configurations covered by two lines. The remaining
+counts are grouped by the number of collinear triples.
+\begin{center}
+\begin{tabular}{rrrrrrrr}
+\toprule
+ Field size & Total & Two lines & 0 & 1 & 2 & 3 & 4\\
+\midrule
+2 & 7 & 0 & 0 & 0 & 0 & 0 & 7\\
+3 & 1,716 & 546 & 0 & 0 & 0 & 936 & 234\\
+5 & 736,281 & 190,681 & 3,100 & 62,000 & 279,000 & 186,000 & 15,500\\
+\bottomrule
+\end{tabular}
+\end{center}
+Among the remaining sets only the column with zero collinear triples
+passes in these examples. Over larger fields a uniform six-set can itself
+fail the conic test. For example five points in general position in the
+plane determine their conic and a sixth may miss it while avoiding every
+line through a pair.
+
+\lead{Signs and projection}
+The program \data{joins.py} compares the complementary-bracket equation
+with \eqref{eq:conic} and the quadratic determinant under all 720 permutations
+of an example. It also checks interleaved contraction centers, dependent
+centers, the example of Section~\ref{sec:example}, repeated labels and a
+direct sum. Run \data{python3 -B build.py -{}-checks-only} to replay the
+transcripts and five rejection tests.
+
+\lead{Boundary}
+For nonspanning configurations \eqref{eq:conic} vanishes automatically.
+The theorem keeps this component in the statement. It gives no generators
+of the ideal of \(V_{d,n}\) alone in the product of projective spaces.
+Nor does smoothness after imposing a matroid stratum settle the scheme
+structure across different strata.
+
+\begingroup\small
+\begin{thebibliography}{9}
+\setlength{\itemsep}{1pt}
+\bibitem{cgms}
+A.~Caminata, N.~Giansiracusa, H.-B.~Moon and L.~Schaffler,
+\emph{Equations for point configurations to lie on a rational normal curve},
+\arxiv{1711.06286}, v4. See especially
+\href{https://arxiv.org/pdf/1711.06286\#page=7}{Proposition~2.7} and
+\href{https://arxiv.org/pdf/1711.06286\#page=22}{Conjecture~4.23}.
+\bibitem{trees}
+A.~Caminata, N.~Giansiracusa, H.-B.~Moon and L.~Schaffler,
+\emph{Point configurations, phylogenetic trees, and dissimilarity vectors},
+\arxiv{2005.02629}, \S5.2 and Proposition~5.6 on the open torus.
+\bibitem{co}
+B.~Chaourar and J.~Oxley,
+\href{https://www.math.lsu.edu/~oxley/bcjo.pdf\#page=2}{\emph{On series-parallel
+extensions of uniform matroids}}, European J. Combin. \textbf{24} (2003),
+877--879, Lemma~2.3.
+\bibitem{gs}
+F.~Grande and R.~Sanyal, \emph{Theta rank, levelness, and matroid minors},
+\arxiv{1408.1262}, \href{https://arxiv.org/pdf/1408.1262\#page=10}{Theorem~3.9}.
+\bibitem{ars}
+D.~Agostini, L.~Ramesh and D.~Shen, \emph{Points on rational normal curves
+and the ABCT variety}, \arxiv{2412.12514}.
+\bibitem{sv}
+D.~Shen and E.~Ventura, \emph{The ABCT variety \(V(3,n)\) is a positive
+geometry}, \arxiv{2603.09365}.
+\end{thebibliography}
+\endgroup
+
+\clearpage
+\section*{A note on process}
+{\small\noindent
+Learned Response Labs is a research collaboration between the author and AI systems. The proofs, text, software and other artifacts of this program were primarily generated by AI coding harnesses (OpenAI Codex and Anthropic Claude Code) operating adversarially: results were reviewed in multi-model audits, each system checking work produced by the other. The author designed and directed the research program.
+
+The decision to circulate this paper, and the judgment that the process behind it makes the results worth a referee's time, are the author's. The results are offered as proof candidates pending external review. No priority claim is made.\par}
+
+\vfill
+\noindent\begin{minipage}{\linewidth}
+\footnotesize\color{dim}\textcopyright\ 2026 Adam Guetz. Text and figures are licensed under
+\href{https://creativecommons.org/licenses/by/4.0/}{CC BY 4.0}.
+The accompanying original code is licensed under
+\href{https://www.apache.org/licenses/LICENSE-2.0}{Apache 2.0}.\end{minipage}
+
+\end{document}
