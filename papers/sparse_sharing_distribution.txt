@@ -1,0 +1,1121 @@
+% How Much Does Sharing Vary in a Growing Graph?
+% Adam Guetz, https://doi.org/10.5281/zenodo.25849642
+% The LaTeX source of the posted version in one file. The PDF is the version to cite: https://learnedresponselabs.github.io/sources/papers/sparse_sharing_distribution/sparse_sharing_distribution.pdf
+% Status: proof candidate, external mathematical review pending.
+% Notes such as "% Theorem 1.1, PDF page 2" were added by matching this text with the PDF, so they can be cited.
+
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,microtype,amsmath,amssymb,amsthm,booktabs}
+\usepackage[letterpaper,hmargin=1in,vmargin=0.93in]{geometry}
+\usepackage{xcolor}
+\usepackage{tikz}
+\definecolor{ink}{HTML}{15586A}
+\definecolor{clay}{HTML}{B5562B}
+\usepackage[colorlinks,allcolors=ink,pdfauthor={Adam Guetz},pdftitle={How Much Does Sharing Vary in a Growing Graph?}]{hyperref}
+\newcommand{\E}{\mathbb E}
+\newcommand{\Prob}{\mathbb P}
+\newcommand{\N}{\mathbb N}
+\newcommand{\R}{\mathbb R}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\TV}{\mathrm{TV}}
+\newcommand{\Poi}{\operatorname{Poi}}
+\newcommand{\Bin}{\operatorname{Bin}}
+\newcommand{\Var}{\operatorname{Var}}
+\newcommand{\Rea}{\operatorname{Re}}
+\newcommand{\Ima}{\operatorname{Im}}
+\newcommand{\dist}{\operatorname{dist}}
+\newcommand{\one}{\mathbf 1}
+\newcommand{\dd}{\,d}
+\newcommand{\abs}[1]{\lvert#1\rvert}
+\newcommand{\norm}[1]{\lVert#1\rVert}
+\newcommand{\cA}{\mathcal A}
+\newcommand{\cB}{\mathcal B}
+\newcommand{\cG}{\mathcal G}
+\newcommand{\cI}{\mathcal I}
+\newcommand{\cL}{\mathcal L}
+\newcommand{\cT}{\mathcal T}
+\newcommand{\wt}{\widetilde}
+\newcommand{\wh}{\widehat}
+\newcommand{\dir}{\mathrm{dir}}
+\setlength{\parskip}{2.5pt}
+\pdftrailerid{}
+\newtheoremstyle{plainer}{6pt}{4pt}{\normalfont}{}{\bfseries}{.}{.45em}{}
+\theoremstyle{plainer}
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\numberwithin{equation}{section}
+\title{How Much Does Sharing Vary in a Growing Graph?}
+\author{Adam Guetz\thanks{Learned Response Labs. ORCID \href{https://orcid.org/0000-0003-0105-4628}{0000-0003-0105-4628}. Email \href{mailto:learnedresponselabs@gmail.com}{\nolinkurl{learnedresponselabs@gmail.com}}. See ``A note on process'' for authorship and review status.}}
+\date{December 31, 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+\noindent A newcomer in a growing graph copies links of old vertices.
+With propensity $\tau$ it takes a copied link from one common guide,
+and otherwise from a fresh one. Every newcomer draws its own $\tau$
+from an unknown distribution $\Lambda$ on $[0,1]$. What does a sample
+from the final graph reveal about $\Lambda$? We study a sparse model,
+in which the expected mean degree stays bounded. Averaged over the
+guide, the mean of $\Lambda$ cancels from the probability of every
+arrival. Even so, the limiting degree distribution determines the
+rate of chance links, the copying rate and all of $\Lambda$. But a
+sample of degrees reveals $\Lambda$ only slowly. From $m$ degrees, or
+from $m$ neighborhoods of radius one in a much larger graph, the best
+worst-case error is of order $1/\log m$ for $\Lambda$ in transport
+distance and of order $1/(\log m)^4$ for its mean and for its
+variance. For the second moment and both rates it is at most a
+negative power of $m$. Neighborhoods of radius two give a power bound
+for all of $\Lambda$. For graphs grown from a single link to $n\ge4$
+vertices, two models give the same law of the whole dated graph
+exactly when they have the same rates and the same moments of the
+propensity of orders two to $n-1$. We give explicit pairs of
+distributions that even a dated graph on $1.8$ million vertices
+hardly separates. A simulation at this size reports how one estimator
+based on neighborhoods of radius two performs. The arguments are proof
+candidates pending external review.
+\end{abstract}
+
+\section{How much did the newcomers differ?}\label{intro}
+
+A stranger arrives in a town and makes a few friends. Some are met by chance. Others come through old residents, who introduce the stranger to friends of their own. One stranger relies on a single resident for every introduction. Another asks a different resident each time. Most are somewhere in between. Years later we see the network of friendships, without dates and without any record of who introduced whom. How much did the strangers differ in this habit?
+
+We study the question in a simple model of a sparse graph that grows one vertex at a time. When the graph has $k$ vertices, a newcomer arrives. It picks a uniformly random old vertex, its \emph{common guide}, and draws a number $\tau$ between zero and one, its \emph{propensity} to share. Then it considers every old vertex as a possible \emph{target}. With probability $\lambda/k$ it links to the target by chance. With probability $r$, as a disjoint alternative, it consults a guide and links to the target if that guide is linked to it. The guide consulted is the common one with probability $\tau$, and a fresh uniformly random old vertex otherwise. We call $r$ the copying rate. For $r<\frac12$ the mean degree stays bounded while the graph grows.
+
+The propensities of the newcomers are independent draws from one distribution $\Lambda$ on $[0,1]$, which describes the habits of the whole population. If $\Lambda$ sits at a single point, all newcomers are alike. If it lives on the two points $0$ and $1$, a newcomer either has one guide for everything or never uses the same guide on purpose (Figure~\ref{mechanism}). An earlier paper~\cite{detect} asks whether one can tell apart two given distributions with the same second moment when copying is rare. Here the rates $\lambda$ and $r$ stay fixed. They are unknown, and so is $\Lambda$, which can be any distribution on $[0,1]$. We ask how precisely a sample from the final graph determines $\Lambda$, its mean and its variance.
+
+\begin{figure}[t]\centering
+[drawing: see the PDF]
+\caption{Left: with $\tau=1$ all copied links of a newcomer come from one guide. Middle: with $\tau=0$ every copied link has a guide of its own. Right: three distributions of the propensity with mean $\frac12$ and different variances $V$. All newcomers are alike in the first one, and they are of two opposite kinds in the second one. In the third one all propensities are equally likely.}\label{mechanism}
+\end{figure}
+
+\paragraph{A mean that cancels.} Look at the next arrival in a given graph. Given the guide and $\tau$, the newcomer decides about all targets independently, and the probability of a link to a particular old vertex is an affine function of $\tau$. So the probability of any particular set of links is a polynomial in $\tau$. When we average over the guide, the linear term of this polynomial vanishes (Lemma~\ref{cancel}). The mean of $\Lambda$ therefore never enters on its own. For example, a graph on four vertices, grown from a single link, depends on $\Lambda$ only through $\E\tau^2$ and $\E\tau^3$. Let the propensity be $\frac14$ with probability $\frac89$ and $1$ with probability $\frac19$. Or let it be $0$ with probability $\frac{19}{27}$ and $\frac34$ with probability $\frac8{27}$. In both cases $\E\tau^2=\frac16$ and $\E\tau^3=\frac18$. The means are $\frac13$ and $\frac29$. No observation of such small graphs can tell the two apart, even if we see the order of the arrivals and may repeat the experiment as often as we like. On five vertices the fourth moment enters, and some graphs have different probabilities.
+
+In large graphs the moments of all orders $2,3,4,\dots$ play a part. They determine $\Lambda$ on $(0,1]$, and the mass that is missing must sit at zero. So the mean can be recovered after all, but only through all higher moments together. How well does this work with a finite sample?
+
+\paragraph{What degrees reveal.} Let $\nu$ be the limiting distribution of the degree of a uniformly random vertex. Theorem~\ref{identify} says that $\nu$ determines $\lambda$, $r$ and $\Lambda$. Theorem~\ref{gaps} says how sensitive this is. If the degree distributions of two models are at distance $\eps$, then their propensity distributions can be at a distance of order $1/\log(1/\eps)$, but no farther apart. The means and the variances of the propensity can differ by an amount of order $1/(\log(1/\eps))^4$, but no more. The rates and the second moments differ by at most a power of $\eps$. Theorem~\ref{samples} draws the consequences for samples, which Table~\ref{overview} summarizes. An error of order $1/\log m$ is halved only when the sample size is squared. An error of order $1/(\log m)^4$ is halved when the sample size is raised to the power $2^{1/4}\approx1.19$. All this concerns orders of magnitude. The constants can be large.
+
+\begin{table}[t]\centering\small\setlength{\tabcolsep}{7pt}
+\begin{tabular}{@{}lll@{}}\toprule
+ & degrees, or neighborhoods & neighborhoods\\
+unknown & of radius one & of radius two\\\midrule
+$\Lambda$ in transport distance & of order $1/\log m$ & at most $Cm^{-\xi}$\\
+mean of $\Lambda$ & of order $1/(\log m)^4$ & at most $Cm^{-\xi}$\\
+variance of $\Lambda$ & of order $1/(\log m)^4$ & at most $Cm^{-\xi}$\\
+second moment of $\Lambda$ & at most $Cm^{-\eta}$ & at most $Cm^{-\xi}$\\
+rates $\lambda$ and $r$ & at most $Cm^{-\eta}$ & at most $Cm^{-\xi}$\\\bottomrule
+\end{tabular}
+\caption{The best worst-case error with $m$ sampled vertices of a large graph. The exponents $\eta$ and $\xi$ are positive. ``Of order'' means matching upper and lower bounds up to constant factors. These hold when $m$ grows more slowly than a certain power of the size of the graph. See Theorems~\ref{samples} and~\ref{two}.}\label{overview}
+\end{table}
+
+\paragraph{Where the logarithms come from.} The function $\sum_d\nu(d)(1-x)^d$ is singular at $x=0$. Follow it once around this point. The change has the form $Kx^\kappa F(x)$ with a power series $F$, and the exponent $\kappa>1$ solves $r\kappa+r^\kappa\,\E\tau^\kappa=1$. The growth rule links the coefficients of these expansions to moments of the propensity. There are two lists. One contains moments of integer orders, and the other one those of orders $\kappa+j$ with integers $j$. An error $\eps$ in the degree distribution can grow to $C^{j+1}\eps^\eta$ at order $j$, with some $\eta>0$. So about $\log(1/\eps)$ moments of each list are within reach. The first $N$ moments of a distribution on the unit interval locate its mass only up to distances of order $1/N$. This explains the order $1/\log(1/\eps)$ for all of $\Lambda$. The mean is easier to find. By a classical property of the Chebyshev polynomials, the moments of orders $2,\dots,N$ determine the mean up to an error of order $1/N^2$. The second list gains the same factor once more, and the error is of order $1/N^4$. Figure~\ref{pairs} in Section~\ref{lower} shows this for explicit pairs of distributions.
+
+\paragraph{One step further.} In a neighborhood of radius two we see all neighbors of the neighbors of a sampled vertex. Suppose that a newcomer has copied many links from a guide with a large degree. For a while nearly all its neighbors are neighbors of the guide as well, and the ratio of the two degrees is close to $r\tau$. The agreement fades as both vertices gain further links. So the near inclusion of one set of neighbors in another one points to a recent copy, and each recent copy shows the propensity of one newcomer almost directly (Figure~\ref{fading}). Theorem~\ref{two} turns this into an estimator that needs neither dates nor names nor the rates. Its error for $\Lambda$ is at most a negative power of the sample size. The exponent that we obtain is very small, and we make no claim that it is the best one.
+
+\paragraph{One graph of a given size.} For graphs of one fixed size $n\ge4$, grown from a single link, there is an exact statement. Two models give the same law of the whole dated graph if and only if their rates agree and their propensities have the same moments of orders $2,\dots,n-1$ (Theorem~\ref{onesize}). The means can then differ by $1/(n-1)^2$, but no more. At a realistic size only a few moments matter. Proposition~\ref{million} gives two explicit pairs of distributions for graphs with $1.8$ million vertices. In the first pair the propensity is a multiple of $\frac18$, even multiples in one case and odd ones in the other. Suppose that an observer sees all links, the order of all arrivals and the common guide of every newcomer, and that both cases are equally likely beforehand. At $\lambda=1$ and $r=\frac1{18}$ any decision between the two is wrong with probability at least $0.48$. Coarser features of $\Lambda$ are within reach at this size. Section~\ref{survey} reports a simulation. An estimator used about $52{,}000$ neighborhoods of radius two from one graph, and in $95$ percent of the trials it found both the mean and the variance of the propensity up to $0.1$.
+
+\paragraph{Outline.} Section~\ref{results} states the model and the results. Sections~\ref{limit} and~\ref{identification} treat the limiting degree distribution and show that it determines all parameters. Sections~\ref{around} to~\ref{fourth} contain the upper bounds for degrees, and Section~\ref{lower} contains the lower bounds and the transfer to samples. Section~\ref{twosteps} is about neighborhoods of radius two, and Section~\ref{fixedsize} about graphs of one fixed size. After the simulation in Section~\ref{survey} we discuss earlier work in Section~\ref{earlier}.
+
+\section{The model and the results}\label{results}
+
+\paragraph{Growth.} Fix $\lambda>0$, $0<r<\frac12$, a probability distribution $\Lambda$ on $[0,1]$ and a simple graph $G_{k_0}$ on the vertices $1,\dots,k_0$, which we call the \emph{start}. We assume $k_0\ge2$ and $\lambda/k_0+r<1$. Suppose that $G_k$ has been grown. Let $A$ be its adjacency matrix, with $A_{ii}=0$, and let $D_i=\sum_hA_{ih}$ be its degrees. The newcomer is the vertex $k+1$. Draw a guide $h$ uniformly from $\{1,\dots,k\}$ and, independently, a propensity $\tau$ from $\Lambda$. Given $G_k$, $h$ and $\tau$, the newcomer links to the old vertices independently of each other, and to $i$ with probability
+\begin{equation}\label{kernel}
+p_i(\tau,h)=\frac\lambda k+r\Bigl(\tau A_{ih}+(1-\tau)\frac{D_i}k\Bigr).
+\end{equation}
+This is the growth described in the introduction, because a fresh guide is linked to $i$ with probability $D_i/k$. The draws of $h$ and $\tau$ are independent of the past at every arrival. Averaging \eqref{kernel} over $h$ gives
+\begin{equation}\label{single}
+\Prob(k+1\text{ links to }i\mid G_k)=\frac{\lambda+rD_i}k .
+\end{equation}
+
+\begin{lemma} % Lemma 1, PDF page 4
+\label{cancel}
+Fix $G_k$ and a set $S$ of old vertices. The probability that $S$ is exactly the set of links of the newcomer equals $a_0+\sum_{s=2}^ka_s\,\E\tau^s$ with coefficients that depend on $G_k$, $S$, $\lambda$ and $r$ only. There is no term with the mean $\E\tau$.
+\end{lemma}
+\begin{proof}
+Given $h$ and $\tau$ the probability is a product of $k$ factors, $p_i$ for $i\in S$ and $1-p_i$ for the other $i$. By \eqref{kernel} we have $p_i=(\lambda+rD_i)/k+r\tau(A_{ih}-D_i/k)$. At $\tau=0$ no factor depends on $h$. The coefficient of $\tau$ in the product is therefore a sum over $i$ of terms $\pm r(A_{ih}-D_i/k)$ times a number that does not depend on $h$. The average of $A_{ih}-D_i/k$ over $h$ is zero.
+\end{proof}
+
+\paragraph{Classes of parameters.} We write $\theta=(\lambda,r,\Lambda)$. For uniform statements we fix numbers $0<\lambda_-\le\lambda_+$ and $0<r_-\le r_+<\frac12$ with $\lambda_+/k_0+r_+<1$, and let $\Theta$ be the set of all $\theta$ with $\lambda\in[\lambda_-,\lambda_+]$, $r\in[r_-,r_+]$ and an arbitrary distribution $\Lambda$ on $[0,1]$. Intervals of length zero are allowed, so the rates may be known. Constants $C$ and small positive constants such as $\eta$ depend only on $\Theta$ and on the start unless we say otherwise. They can change from line to line. We also fix
+\begin{equation}\label{exponents}
+1<p\le2\quad\text{with}\quad2pr_+<1,\qquad\beta=1-\frac1p,\qquad\alpha=\beta^2 .
+\end{equation}
+If $r_+<\frac14$ we can take $p=2$ and $\alpha=\frac14$. The degrees need not have a bounded variance for larger $r$, and this is why $p$ appears.
+
+\paragraph{Observations.} We draw $m$ vertices uniformly and independently, with replacement, from the graph $G_n$. We see their degrees, or we see the neighborhood of radius $R=1$ or $R=2$ around each of them. This is the graph induced by the vertices within distance $R$ of the drawn vertex, with this vertex marked. There are no dates and no names. For $R=1$ we also allow that vertices are recognized if they occur in several neighborhoods, by names that are otherwise meaningless. The number $n$ is known.
+
+The \emph{transport distance} $W_1(\mu,\mu')$ of two distributions on the line is the smallest possible value of $\E\abs{X-X'}$ for random variables $X$ and $X'$ with these distributions. It equals the integral of the absolute difference of the distribution functions, and it is also the largest difference of the integrals of a function with Lipschitz constant one. Let $\nu_n$ be the degree distribution of $G_n$, so $\nu_n(d)$ is the share of vertices of degree $d$. Let $\wh\nu$ be the distribution of the degrees in the sample.
+
+\begin{theorem}[Degrees determine the parameters] % Theorem 2, PDF page 5
+\label{identify}
+\begin{enumerate}\setlength{\itemsep}{1pt}
+\item[(a)] For all $\theta$ as above there is a distribution $\nu=\nu_\theta$ on $\{0,1,2,\dots\}$ with mean $c=2\lambda/(1-2r)$ that does not depend on the start and satisfies, uniformly over $\Theta$,
+\[
+\E W_1(\nu_n,\nu)\le Cn^{-\alpha},\qquad\E W_1(\wh\nu,\nu)\le C\bigl(n^{-\alpha}+m^{-\beta/2}\bigr).
+\]
+\item[(b)] The distribution $\nu$ determines $\lambda$, $r$ and $\Lambda$. If $W_1(\nu_{\theta_k},\nu_\theta)\to0$, then $\theta_k\to\theta$, with weak convergence of the distributions of the propensity.
+\item[(c)] There is one estimator based on the list of the $m$ degrees alone that is consistent for $\theta$ as $n$ and $m$ tend to infinity, uniformly over every class $\Theta$. It needs no bounds on the parameters.
+\end{enumerate}
+\end{theorem}
+
+Two moments of $\nu$ would give no information on $\Lambda$ beyond $\E\tau^2$. The proof of~(b) uses vertices of small degree instead. Our next result measures the loss of precision. For a function $f$ on $\Theta$ let $\omega_f(\eps)$ be the supremum of $\abs{f(\theta)-f(\wt\theta)}$ over all pairs in $\Theta$ with $W_1(\nu_\theta,\nu_{\wt\theta})\le\eps$. For $\Lambda$ itself we take the supremum of $W_1(\Lambda,\wt\Lambda)$ and write $\omega_\Lambda(\eps)$. We write $f\asymp g$ if $f/g$ stays between two positive constants.
+
+\begin{theorem}[How different can two models be?] % Theorem 3, PDF page 5
+\label{gaps}
+Let $\eps\to0$ and $H=\log(1/\eps)$. Then
+\begin{enumerate}\setlength{\itemsep}{1pt}
+\item[(a)] $\omega_\Lambda(\eps)\asymp H^{-1}$,
+\item[(b)] $\omega_f(\eps)\asymp H^{-4}$ for the mean $f=\E\tau$ and for the variance $f=\Var\tau$,
+\item[(c)] $\omega_f(\eps)\asymp H^{-4s}$ for the moment $f=\E\tau^s$ of any fixed order $s>0$ that is not an integer,
+\item[(d)] $\omega_f(\eps)=O(\eps^\eta)$ for some $\eta>0$ if $f$ is one of $\lambda$, $r$ and $\E\tau^2$.
+\end{enumerate}
+The lower bounds in (a) to (c) hold even when $\lambda$ and $r$ are known.
+\end{theorem}
+
+The constants in~(c) depend on $s$, so nothing can be concluded for $s\to2$. For integers $s$ above a certain bound the proof also gives the estimate in~(d).
+
+\begin{theorem}[Samples] % Theorem 4, PDF page 5
+\label{samples}
+Let $m\to\infty$ and $m=o(n^\alpha)$. Consider estimators based on $m$ sampled degrees of $G_n$, or on $m$ sampled neighborhoods of radius one, with or without recognition of vertices. The smallest possible value of the largest expected error over $\Theta$ is of order
+\[
+\frac1{\log m}\ \text{ for }\Lambda\text{ in transport distance},\quad
+\frac1{(\log m)^4}\ \text{ for }\E\tau\text{ and for }\Var\tau,\quad
+\frac1{(\log m)^{4s}}\ \text{ for }\E\tau^s
+\]
+with $s$ as in Theorem~\ref{gaps}(c). For $\lambda$, $r$ and $\E\tau^2$ it is at most $Cm^{-\eta}$ for some $\eta>0$. The same holds for $m$ independent draws from $\nu$. From the degrees of all $n$ vertices one can reach the same upper bounds with $n$ in place of $m$.
+\end{theorem}
+
+We have no matching lower bound for the list of all $n$ degrees.
+
+\begin{theorem}[Neighborhoods of radius two] % Theorem 5, PDF page 5
+\label{two}
+There is an explicit estimator $(\wh\lambda,\wh r,\wh\Lambda)$ based on $m$ sampled neighborhoods of radius two, without recognition of vertices, such that for all $n$ and $m$
+\[
+\sup_\Theta\,\E\bigl[\abs{\wh\lambda-\lambda}+\abs{\wh r-r}+W_1(\wh\Lambda,\Lambda)\bigr]\le C\min(n,m)^{-\xi},\qquad\xi=\frac{\alpha\,r_-}{8(1+r_-)} .
+\]
+\end{theorem}
+
+The next two results are about graphs of one size. We call $G_n$ together with the order of its arrivals the \emph{dated graph}. In other words, we know which vertex is which number.
+
+\begin{theorem}[One size] % Theorem 6, PDF page 6
+\label{onesize}
+Let the start be a single link, let $n\ge4$, and let $\lambda,\wt\lambda>0$ and $0<r,\wt r<\frac12$ with $\lambda/2+r<1$ and $\wt\lambda/2+\wt r<1$. The dated graphs on $n$ vertices have the same law under $(\lambda,r,\Lambda)$ and under $(\wt\lambda,\wt r,\wt\Lambda)$ if and only if
+\[
+\lambda=\wt\lambda,\qquad r=\wt r,\qquad\int t^s\dd\Lambda(t)=\int t^s\dd\wt\Lambda(t)\quad\text{for }2\le s\le n-1 .
+\]
+The largest difference of the means of two such distributions $\Lambda$ and $\wt\Lambda$ is $1/(n-1)^2$. There are also two such distributions with equal means at transport distance $1/n$.
+\end{theorem}
+
+\begin{proposition}[$1.8$ million vertices] % Proposition 7, PDF page 6
+\label{million}
+Let the start be a single link, let $\lambda=1$ and $r=\frac1{18}$, and let $n=1{,}800{,}000$.
+\begin{enumerate}\setlength{\itemsep}{1pt}
+\item[(a)] Let $I$ be binomial with $8$ trials and success probability $\frac12$. Let $\Lambda$ be the distribution of $I/8$ given that $I$ is even, and $\wt\Lambda$ the one given that $I$ is odd. Both have mean $\frac12$, and $W_1(\Lambda,\wt\Lambda)=\frac18$. The laws of the dated graph together with the common guides of all newcomers have total variation distance at most $0.0347$.
+\item[(b)] There are two distributions whose means differ by $\frac1{64}$ and whose moments of orders $2$ to $8$ agree, such that the two laws of the dated graph have total variation distance at most $0.0092$.
+\end{enumerate}
+\end{proposition}
+
+In case~(a) every test with a false alarm probability of at most $5$ percent detects the alternative with probability at most $8.5$ percent. Every estimator of $\Lambda$ has an expected transport error of at least $0.0603$ for one of the two distributions. In case~(b) the power is at most $6$ percent, and every estimator of the mean has an expected error of at least $0.0077$ for one of the two. All these bounds hold for every observation that is a function of the data named in the proposition, such as a sample of neighborhoods of any radius.
+
+\section{The limiting degree distribution}\label{limit}
+
+In this section we construct $\nu$ and bound its distance from the degree distribution of a graph and of a sample. For the two rules in~\cite{detect} the same method was used. Here it has to work uniformly for all $\Lambda$. We abbreviate
+\[
+q=r\tau,\qquad M_s=\E q^s\quad(s\ge0),\qquad c=\frac{2\lambda}{1-2r},\qquad b=\lambda+rc=\frac c2 .
+\]
+
+\paragraph{Birth and age.} For a distribution $\sigma$ on $\N_0=\{0,1,2,\dots\}$ with a finite mean let $\sigma Q$ be the distribution of
+\[
+\Poi\bigl(\lambda+(1-\tau)rc\bigr)+\Bin(d,r\tau),
+\]
+where $d$ has distribution $\sigma$, $\tau$ has distribution $\Lambda$, both are independent, and the two summands are independent when $d$ and $\tau$ are given. This describes a newcomer whose guide has degree $d$, in a large graph with mean degree $c$. Let $\sigma\mathsf A$ be the distribution at time $T$ of a birth process that starts from $\sigma$ and jumps from $d$ to $d+1$ at rate $\lambda+rd$, where $T$ is an independent exponential time with mean one. This describes the later growth. A uniformly random vertex of $G_n$ was born when the graph had about $k=nu$ vertices with a uniform $u\in(0,1)$, and $\log(1/u)$ is exponential. By \eqref{single} the degree grows at rate $\lambda+rd$ in the time scale $\log k$. For a function $f$ on $\N_0$ let $\cL f(d)=(\lambda+rd)(f(d+1)-f(d))$. We say that $f$ has \emph{increments at most $\rho$} if $\abs{f(d+1)-f(d)}\le\rho$ for all $d$.
+
+\begin{lemma} % Lemma 8, PDF page 7
+\label{fixedpoint}
+The map $\sigma\mapsto\sigma Q\mathsf A$ is a contraction in $W_1$ with factor at most $r/(1-r)<1$. It has exactly one fixed point $\nu$ with a finite mean, and this mean is $c$. For functions $f$ with bounded increments
+\begin{equation}\label{balance}
+\nu f=\nu\cL f+\nu Qf .
+\end{equation}
+\end{lemma}
+\begin{proof}
+On $\N_0$ we have $W_1(\sigma,\sigma')=\sum_{i\ge1}\abs{\sigma[i,\infty)-\sigma'[i,\infty)}$, and the distributions with a finite mean form a complete space. Couple two guide degrees $d$ and $d'$ optimally. Use the same $\tau$, the same Poisson variable and common binomial trials. This gives $W_1(\sigma Q,\sigma'Q)\le r\,\E\tau\,W_1(\sigma,\sigma')$. Two birth processes started from $d<d'$ can be coupled so that they jump together at the smaller rate. The gap then grows at rate $r$ times its size, and its mean at time $t$ is $e^{rt}(d'-d)$. Averaging over $T$ gives a factor $1/(1-r)$. So the map contracts with factor $r\,\E\tau/(1-r)$. A start with mean $z$ has mean $(z+\lambda)/(1-r)$ after aging, because the mean at time $t$ solves $z'=\lambda+rz$. If $\nu$ has mean $x$, then $(1-r)x=2\lambda+(1-\E\tau)rc+r\,\E\tau\,x$. This holds for $x=c$ and for no other $x$. For \eqref{balance} let $P_t$ be the transition operator of the birth process and $\sigma=\nu Q$. Integration by parts gives
+\[
+\nu f=\int_0^\infty e^{-t}\sigma P_tf\dd t=\sigma f+\int_0^\infty e^{-t}\sigma P_t\cL f\dd t=\nu Qf+\nu\cL f .
+\]
+The integrals converge because first moments grow at most like $e^{rt}$.
+\end{proof}
+
+Taking $f=\one\{d=j\}$ in \eqref{balance} gives the probabilities of the newborn degree,
+\begin{equation}\label{newborn}
+\nu Q(j)=(1+\lambda+rj)\nu(j)-(\lambda+r(j-1))\nu(j-1)\qquad(j\ge0,\ \nu(-1)=0).
+\end{equation}
+
+\paragraph{Moments of order $p$.} Let $N$ be the number of links of the newcomer at size $j$, let $\E_j$ be the conditional expectation given $G_j$, and let $\bar D_j$ be the mean degree of $G_j$.
+
+\begin{lemma} % Lemma 9, PDF page 7
+\label{moments}
+For all $j\ge k_0$ we have $\E\nu_j(d^p)\le C$, $\E N^p\le C$ and $\nu(d^p)\le C$.
+\end{lemma}
+\begin{proof}
+A sum $X$ of independent indicators, or of such indicators and an independent Poisson variable, has $\E X^2\le y^2+y$ with $y=\E X$. Hence $\E X^p\le(y^2+y)^{p/2}\le y^p+y^{p/2}$. Given $h$ and $\tau$, the mean of $N$ is $y=\tau(\lambda+rD_h)+(1-\tau)(\lambda+r\bar D_j)$. We average over $h$ and use convexity. For every $\delta>0$ this gives $\E_jN^p\le(r^p+\delta)\nu_j(d^p)+C_\delta$. An old vertex of degree $d$ gains a link with probability $(\lambda+rd)/j$, and $(d+1)^p-d^p\le pd^{p-1}+p$. Together,
+\[
+(j+1)\,\E_j\nu_{j+1}(d^p)\le\bigl(j+pr+r^p+2\delta\bigr)\nu_j(d^p)+C_\delta .
+\]
+Since $r^p\le r\le pr$, we have $pr+r^p\le2pr_+<1$. For small $\delta$ induction on $j$ gives the first two bounds. For the third one iterate $\sigma\mapsto\sigma Q\mathsf A$ from the point mass at zero. By the same estimates one step multiplies the moment of order $p$ by at most $(r^p+\delta)/(1-pr-\delta)<1$ and adds a constant, and the bound passes to the limit.
+\end{proof}
+
+We often use the inequality of von Bahr and Esseen~\cite{BE}. If $X_1,X_2,\dots$ are martingale differences, then
+\begin{equation}\label{vbe}
+\E\Bigl|\sum X_i\Bigr|^p\le2\sum\E\abs{X_i}^p .
+\end{equation}
+
+\begin{lemma} % Lemma 10, PDF page 7
+\label{onestep}
+We have $\E\abs{\bar D_j-c}\le Cj^{-\beta}$. The conditional law of $N$ given $G_j$ has transport distance at most $e_j$ from $\nu_jQ$, where $\E e_j\le Cj^{-\beta}$.
+\end{lemma}
+\begin{proof}
+Every link adds two to the sum of the degrees, and $\E_jN=\lambda+r\bar D_j$. So $U_j=j(\bar D_j-c)$ satisfies $U_{j+1}=(1+2r/j)U_j+2(N-\E_jN)$. The products of the factors $1+2r/i$ over $j<i<n$ are at most $(n/j)^{2r}$. Because $2pr<1$, the sum of $(n/j)^{2pr}$ over $j<n$ is at most $Cn$. So \eqref{vbe} gives $\E\abs{U_n}\le C(n^{2r}+n^{1/p})\le Cn^{1-\beta}$.
+
+For the second claim fix $h$ and $\tau$. The newcomer links to $i$ with probability $s_i+a_i$, where $s_i=r\tau A_{ih}$ and $a_i=(\lambda+(1-\tau)rD_i)/j$. Replace this indicator by a sum of independent indicators with probabilities $s_i$ and $a_i$, which costs $2s_ia_i$ in $W_1$. Then replace the second one by a Poisson variable with mean $a_i$, which costs $2(a_i-1+e^{-a_i})\le a_i^2$. Finally change the total Poisson mean from $\lambda+(1-\tau)r\bar D_j$ to $\lambda+(1-\tau)rc$. The average of $s_i$ over $h$ is $r\tau D_i/j$. So the total cost is at most $e_j=Cj^{-2}\sum_i(1+D_i)^2+r\abs{\bar D_j-c}$. As $1+D_i\le j$, the first term is at most $Cj^{1-p}\nu_j((1+d)^p)$, and $p-1=p\beta\ge\beta$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{identify}(a)]
+Let $\omega_j=\E W_1(\nu_j,\nu)$. Fix $n$ and a function $f$ with increments at most one. Put $f_n=f$, and for $j=n-1,\dots,k_0$
+\[
+f_j(d)=f_{j+1}(d)+\min\Bigl\{1,\frac{\lambda+rd}j\Bigr\}\bigl(f_{j+1}(d+1)-f_{j+1}(d)\bigr).
+\]
+This is the expectation of $f_{j+1}$ after one possible jump. Decide about the jumps from $d$ and from $d+1$ with one common uniform variable. Then only the larger one jumps alone, with probability at most $r/j$. So $f_j$ has increments at most $\Gamma_j=\prod_{i=j}^{n-1}(1+r/i)$, and $\Gamma_{j+1}\le(n/j)^r$.
+
+Let $X_j=j(\nu_jf_j-\nu f_j)$. Given $G_j$, an old vertex of degree $d$ gains a link with probability $(\lambda+rd)/j$. So $\E_j$ of the sum of $f_{j+1}$ over the new degrees of the old vertices is $j\nu_jf_j$. The newcomer adds $\nu_jQf_{j+1}$, up to an error of at most $\Gamma_{j+1}e_j$. For $\nu$ we use \eqref{balance},
+\[
+(j+1)\nu f_{j+1}-j\nu f_j=\nu f_{j+1}-\nu\cL f_{j+1}+R_j=\nu Qf_{j+1}+R_j ,
+\]
+where $R_j$ comes from the minimum in the definition of $f_j$ and is at most $\Gamma_{j+1}\nu((\lambda+rd-j)_+)\le C\Gamma_{j+1}j^{1-p}$. By the coupling in Lemma~\ref{fixedpoint} the difference $(\nu_j-\nu)Qf_{j+1}$ is at most $\Gamma_{j+1}rW_1(\nu_j,\nu)$. Hence
+\[
+\bigl|\E_jX_{j+1}-X_j\bigr|\le\Gamma_{j+1}\bigl(rW_1(\nu_j,\nu)+e_j+Cj^{1-p}\bigr).
+\]
+The differences $X_{j+1}-\E_jX_{j+1}$ have $p$-th moments at most $C\Gamma_{j+1}^p$, because the sum of $f_{j+1}$ over all degrees changes by at most $2N\Gamma_{j+1}$ when we compare it with an isolated newcomer. By \eqref{vbe} their sum $Z(f)$ satisfies $\E\abs{Z(f)}\le C(\sum_j\Gamma_{j+1}^p)^{1/p}\le Cn^{1/p}$.
+
+Now take the supremum over $f$. We may assume $f(0)=0$. If $f$ is constant above $J$, it is a combination of the $J$ functions $\one\{d\ge i\}$, $1\le i\le J$, with coefficients in $[-1,1]$. Since $Z$ is linear in $f$, the supremum of $\abs{Z(f)}$ over these $f$ has expectation at most $CJn^{1/p}$. Cutting a general $f$ at $J$ costs at most $\nu_n((d-J)_+)+\nu((d-J)_+)$, which is at most $CJ^{1-p}$ in expectation. The first term $X_{k_0}$ is at most $Cn^r$. Therefore
+\[
+\omega_n\le C\bigl(n^{r-1}+Jn^{-\beta}+J^{1-p}\bigr)+\frac1n\sum_{j=k_0}^{n-1}\Bigl(\frac nj\Bigr)^r\bigl(r\omega_j+Cj^{-\beta}\bigr).
+\]
+Choose $J=\lceil n^{\beta/p}\rceil$. All terms without $\omega_j$ are $O(n^{-\alpha})$, because $r+\beta<1$. Suppose that $\omega_j\le Kj^{-\alpha}$ for all $j<n$. The sum then contributes at most
+\[
+\frac{rK}n\sum_{j<n}\Bigl(\frac nj\Bigr)^{r+\alpha}n^{-\alpha}\le\frac r{1-r-\alpha}\,Kn^{-\alpha}.
+\]
+Here $r/(1-r-\alpha)<1$, since $\alpha\le\beta<1-2r_+$. So the induction closes when $K$ is large.
+
+Given the graph, each of the shares $\wh\nu[i,\infty)$ has a mean absolute error of at most $1/(2\sqrt m)$. We sum over $i\le J$ and bound the rest by the moment of order $p$. This gives $\E W_1(\wh\nu,\nu_n)\le C(Jm^{-1/2}+J^{1-p})$, and $J=\lceil m^{1/(2p)}\rceil$ gives the second estimate.
+\end{proof}
+
+\section{Why the degrees determine everything}\label{identification}
+
+\paragraph{A mixture of Poisson distributions.} The limiting degree is a Poisson variable with a random intensity. To see this, start the iteration $\sigma\mapsto\sigma Q\mathsf A$ at the point mass at zero. Suppose that the guide degree $d$ is Poisson with a random intensity $V$. Thinning keeps the Poisson property. So the newborn degree is Poisson with random intensity
+\begin{equation}\label{birthint}
+B=\lambda+(1-\tau)rc+r\tau V=b+r\tau(V-c)\ \ge\ \lambda ,
+\end{equation}
+where $\tau$ and $V$ are independent. Now let the degree grow for a time $t$, and put $u=e^{rt}-1$. In a birth process with rate $rd$ one individual has descendants with generating function $z/(1+u(1-z))$. New families arrive at rate $\lambda$. With $x=1-z$ the generating function of the degree at time $t$ is therefore
+\begin{equation}\label{agetransform}
+(1+ux)^{-a}\exp\Bigl(-B\,\frac{(1+u)x}{1+ux}\Bigr),\qquad a=\frac\lambda r .
+\end{equation}
+As a function of $x\ge0$ this is the Laplace transform of a gamma variable with shape $a$ and scale $u$ plus an independent sum of a Poisson number, with mean $B(1+u)/u$, of independent exponential variables with mean $u$. So the degree at time $t$ is again a mixture of Poisson distributions. All iterates have this form. Their intensities have bounded means, and a limit along a subsequence shows that $\nu$ is a mixture as well. We denote its random intensity by $V$ from now on, so $\E V=c$, and we put
+\[
+L(x)=\E e^{-xV}=\sum_{d\ge0}\nu(d)(1-x)^d ,
+\]
+where the second expression holds for $\abs{1-x}\le1$. The Laplace transform $L$ is analytic for $\Rea x>0$. So $\nu$ determines $L$ and the distribution of $V$. By stationarity
+\begin{equation}\label{stationary}
+L(x)=\E\Bigl[(1+ux)^{-a}\exp\Bigl(-B\,\frac{(1+u)x}{1+ux}\Bigr)\Bigr],\qquad u=e^{rT}-1 ,
+\end{equation}
+where $T$ is exponential with mean one and independent of $B$, and $B$ is as in \eqref{birthint}.
+
+\begin{proof}[Proof of Theorem~\ref{identify}(b), identification]
+Let $x\to\infty$ in \eqref{stationary}. With $y=x/(1+ux)$, the function $x^a$ times the expression in the bracket is $y^ae^{-B(1+u)y}\le y^ae^{-\lambda y}$, and this is bounded. As $y\to1/u$, dominated convergence gives
+\begin{equation}\label{largex}
+\lim_{x\to\infty}x^aL(x)=\E\bigl[u^{-a}e^{-B(1+u)/u}\bigr]\in(0,\infty).
+\end{equation}
+So $\nu$ determines $a=\lambda/r$. It also determines its mean $c$, hence $r=c/(2(a+c))$ and $\lambda=ar$. By \eqref{largex} we have $V>0$ almost surely, and $\Prob(V<y)>0$ for every $y>0$, since otherwise $L$ would decay exponentially.
+
+Now \eqref{newborn} gives the distribution $\nu Q$ of the newborn degree, which is a mixture of Poisson distributions with intensity $B$. So $\nu$ determines the distribution of $B$. By \eqref{birthint} we have $(b-B)_+=r\tau(c-V)_+$ with independent factors. For all integers $k\ge1$
+\begin{equation}\label{lowmoments}
+\E\tau^k=\frac{\E(b-B)_+^k}{r^k\,\E(c-V)_+^k}.
+\end{equation}
+The denominator is positive. The moments of all orders determine $\Lambda$.
+\end{proof}
+
+Formula \eqref{lowmoments} reads the propensity from vertices with a small intensity. Large degrees do no harm, even if they have no second moment.
+
+\begin{proof}[Proof of Theorem~\ref{identify}(b), continuity]
+First we show that $\nu_\theta$ depends continuously on $\theta$. Let $\theta_k\to\theta$, and write $\Phi_\theta$ for the map $\sigma\mapsto\sigma Q\mathsf A$ with parameters $\theta$. For the fixed input $\nu_\theta$ couple the propensities optimally, use the same guide degree and common uniform variables in the binomial trials, and let the birth processes jump together at the smaller of the two rates. As the means are finite, $W_1(\Phi_{\theta_k}\nu_\theta,\nu_\theta)\to0$. The contraction property gives $W_1(\nu_{\theta_k},\nu_\theta)\le W_1(\Phi_{\theta_k}\nu_\theta,\nu_\theta)(1-r_k)/(1-2r_k)\to0$.
+
+Conversely let $W_1(\nu_{\theta_k},\nu_\theta)\to0$. Then $c_k\to c$. Pass to a subsequence along which $r_k\to r_*\in[0,\frac12]$ and $\Lambda_k\to\Lambda_*$ weakly. Then $\lambda_k=c_k(1-2r_k)/2$ converges as well. The intensities $V_k$ converge in distribution to $V$, by tightness and uniqueness. So the birth intensities converge in distribution to $B_*=b+r_*\tau_*(V-c)$ with independent $\tau_*$ and $V$. We pass to the limit in \eqref{stationary} for fixed $x>0$, where the bracket is bounded by one.
+
+If $r_*=0$, then $(1+u_kx)^{-a_k}\to e^{-(c/2)Tx}$, and the second factor tends to $e^{-(c/2)x}$. Then $V$ would have the distribution of $c(1+T)/2\ge c/2$. If $r_*=\frac12$, then $\lambda_k\to0$, and the first factor tends to one. With $u_*=e^{T/2}-1$ we would have $L(x)\to\E\exp(-B_*(1+u_*)/u_*)>0$ as $x\to\infty$, so $V$ would vanish with positive probability. Both contradict what we know about $V$. So $0<r_*<\frac12$. By the first part $\nu_\theta=\nu_{\theta_*}$, and by identification $\theta_*=\theta$.
+\end{proof}
+
+On a class $\Theta$, which is compact, the inverse is therefore uniformly continuous. We will use this.
+
+\begin{proof}[Proof of Theorem~\ref{identify}(c)]
+Fix a sequence of parameters that is dense in the set of all $\theta$. Among its first $m$ members choose the first one whose limiting degree distribution comes closest to $\wh\nu$ in transport distance. The distance of the chosen distribution from $\nu_\theta$ is at most $2W_1(\wh\nu,\nu_\theta)$ plus the smallest distance of one of the $m$ candidates from $\nu_\theta$. The first term tends to zero in mean by part~(a), and the second one by density and continuity, both uniformly over $\Theta$. Now use the continuity of the inverse. By compactness it is uniform for $\theta\in\Theta$, even though the candidates are not restricted to $\Theta$.
+\end{proof}
+
+\section{Following the degrees around zero}\label{around}
+
+From now on we work in a class $\Theta$. The generating function identity behind \eqref{newborn} reads
+\begin{equation}\label{transform}
+\cB L(x)=\E\bigl[e^{-(b-cq)x}L(qx)\bigr],\qquad\cB f(x)=(1+\lambda x)f(x)-rx(1-x)f'(x).
+\end{equation}
+To see this, multiply \eqref{newborn} by $(1-x)^j$ and sum over $j$. The left side becomes $\E e^{-xB}$, and $B=b-cq+qV$ by \eqref{birthint}. Note that $b-cq\ge\lambda$. The identity holds for $\Rea x>0$. For $q=0$ we use $L(0)=1$.
+
+In this section we continue $L$ around the point $x=0$. We write $x=e^z$ with $\Rea z<0$, so that $x$ runs through all branches of the logarithm over the punctured disc $0<\abs x<1$. Multiplication of $x$ by $q>0$ is a shift of $z$ by $\log q$.
+
+\paragraph{The exponent.} Let
+\[
+\psi(s)=rs+M_s-1 .
+\]
+This function is convex on $[1,\infty)$ with $\psi(1)\le2r-1<0$ and $\psi(1/r)\ge0$. So it has exactly one zero $\kappa$ in $(1,1/r]$, and $\psi'(\kappa)\ge(1-2r)/(\kappa-1)>0$. In words, $r\kappa+r^\kappa\,\E\tau^\kappa=1$. As $M_s$ does not increase with $s$, we have $\psi(s)\le\psi(1)+r(s-1)$ for $s\ge1$, and therefore
+\begin{equation}\label{kapparange}
+\frac1r-1\ \le\ \kappa\ \le\ \frac1r .
+\end{equation}
+The right end belongs to the propensity zero. By compactness $\kappa$ is a continuous function on $\Theta$.
+
+\begin{lemma} % Lemma 11, PDF page 11
+\label{powersolution}
+There is a unique power series $F$ with $F(0)=1$ such that $\varphi(x)=x^\kappa F(x)$ satisfies \eqref{transform} in place of $L$, with the value $0$ for $q=0$. It converges for $\abs x<1$ and depends continuously on $\theta$, uniformly on smaller discs. On $(0,1)$ the function $\varphi$ is positive and increasing, and $\varphi(x)\to\infty$ as $x\to1$.
+\end{lemma}
+\begin{proof}
+For $F=\sum_nF_nx^n$ and $s=\kappa$ a comparison of the coefficients of $x^{s+n}$ in \eqref{transform} gives
+\begin{equation}\label{recursion}
+\psi(s+n)F_n=\bigl(\lambda+r(s+n-1)\bigr)F_{n-1}-\sum_{i=1}^n\frac{\E\bigl[q^{s+n-i}(cq-b)^i\bigr]}{i!}F_{n-i}\qquad(n\ge1).
+\end{equation}
+By convexity $\psi(\kappa+n)\ge n\psi'(\kappa)>0$, so the coefficients exist and are continuous in $\theta$. Let $t>1$ and suppose that $\abs{F_i}\le C_tt^i$ for $i<n$. Because $\psi(s+n)=rn+O(1)$, the right side of \eqref{recursion} divided by $\psi(s+n)$ is at most
+\[
+C_tt^n\Bigl(\frac1t\bigl(1+O(\tfrac1n)\bigr)+O(\tfrac1n)\sum_{i\ge1}\frac{b^i}{i!\,t^i}\Bigr)\le C_tt^n
+\]
+for all $n$ beyond some number that depends on $t$ and $\Theta$ only. This gives convergence in the unit disc and the uniformity.
+
+Near zero $\varphi$ is positive and increasing. Suppose that $x_1<1$ is the first zero of $\varphi'$. For $x\le x_1$ we have $\varphi(qx)\le\varphi(x)$, and \eqref{transform} gives $rx(1-x)\varphi'(x)\ge\lambda x\varphi(x)>0$, which is a contradiction at $x_1$. So $\varphi'/\varphi\ge\lambda/(r(1-x))$ on $(0,1)$, and $\varphi$ tends to infinity.
+\end{proof}
+
+\begin{lemma} % Lemma 12, PDF page 11
+\label{representation}
+If $\kappa$ is not an integer, there are a power series $E$ that converges for $\abs x<1$ with $E(0)=1$ and $E'(0)=-c$, and a number $t$, such that $L=E+t\varphi$. If $\kappa$ is an integer, then $L=E+t\varphi+t'\varphi\log x$ with such an $E$ and numbers $t$ and $t'$.
+\end{lemma}
+\begin{proof}
+If $\kappa$ is not an integer, use \eqref{recursion} with $s=0$, $q^0=1$ and $E(0)=1$. All $\psi(n)$ with $n\ge1$ are different from zero, and the series converges as before. For $n=1$ the right side is $\lambda+b-c\,\E q=c(1-r-\E q)=-c\psi(1)$, so $E'(0)=-c$. If $\kappa$ is an integer, the recursion can fail at $n=\kappa$ only. Write $\cT f(x)=\E[e^{-(b-cq)x}f(qx)]-\cB f(x)$. Since $\cT\varphi=0$, the terms with $\log x$ cancel in
+\[
+\cT(\varphi\log x)=r(1-x)\varphi(x)+\E\bigl[e^{-(b-cq)x}\varphi(qx)\log q\bigr].
+\]
+For $q=0$ the product $\varphi(qx)\log q$ stands for its limit zero. This is a power series that starts with $\psi'(\kappa)x^\kappa$, and $\psi'(\kappa)>0$. So a multiple $t'\varphi\log x$ removes the obstruction at $n=\kappa$, and the recursion can be continued with this additional term.
+
+It remains to identify $L$. Fix $x_0\in(0,1)$ and choose $t$ such that the function on the right side agrees with $L$ at $x_0$. Let $f$ be the difference. Then $\cT f=0$ on $(0,x_0]$. As $V$ has mean $c$, we have $L(x)=1-cx+o(x)$, and so $f(x)=o(x)$. For $g=f/x$ this means $g(x)\to0$ as $x\to0$ and
+\[
+rx(1-x)g'(x)=\bigl(1-r+(\lambda+r)x\bigr)g(x)-\E\bigl[q\,e^{-(b-cq)x}g(qx)\bigr].
+\]
+If $g\ne0$, then $\abs g$ has a positive maximum at an interior point $x_1$ of $[0,x_0]$. There the left side is zero. But the first term on the right has absolute value at least $(1-r)\abs{g(x_1)}$, and the second one at most $r\abs{g(x_1)}$, and $r<1-r$. So $f=0$.
+\end{proof}
+
+The lemma continues $L$ to all $x=e^z$ with $\Rea z<0$. Let
+\[
+J(x)=L(e^{2\pi i}x)-L(x)
+\]
+be the change after one turn around zero. By the lemma
+\begin{equation}\label{change}
+J(x)=Kx^\kappa F(x),\qquad K\ne0 .
+\end{equation}
+Indeed $K=t(e^{2\pi i\kappa}-1)$ or $K=2\pi it'$. If $K$ were zero, then $L$ would be analytic at zero, and $V$ would have finite moments of all orders. But by \eqref{agetransform} the variable $V$ is at least a gamma variable with scale $u=e^{rT}-1$, and $\E u^s=\infty$ for $s\ge1/r$.
+
+\begin{lemma} % Lemma 13, PDF page 12
+\label{uniform}
+For all $0<d<1$ and $Y>0$ the continuation of $L$ is bounded on $\{\Rea z\le\log d,\ \abs{\Ima z}\le Y\}$ by a constant that depends on $d$, $Y$ and $\Theta$ only. It depends continuously on $\theta$, uniformly on compact subsets of $\{\Rea z<0\}$. The number $\abs K$ lies between two positive constants on $\Theta$.
+\end{lemma}
+\begin{proof}
+Let $S(y)$ be the supremum of $\abs{L(e^{v+iy})}$ over $v\le\log d$. It is finite by Lemma~\ref{representation}, at least one because $L\to1$ as $v\to-\infty$, and $S(0)=1$. By \eqref{transform}
+\[
+\Bigl|\frac{\partial}{\partial y}L(e^{v+iy})\Bigr|=\abs{xL'(x)}\le\frac{(1+\lambda_+)S(y)+e^bS(y)}{r_-(1-d)} .
+\]
+So $S(y)\le1+C\int_0^{\abs y}S$, and $S(y)\le e^{C\abs y}$ by Gronwall's inequality. Now let $\theta_k\to\theta$. The functions $L_{\theta_k}$ converge on $(0,1)$ to $L_\theta$ by Theorem~\ref{identify}. As the continuations are locally bounded, every subsequence has a further one that converges uniformly on compact sets, and all limits agree with $L_\theta$ on $(0,1)$, hence everywhere. Finally $K=J(\frac12)2^\kappa/F(\frac12)$ is a continuous function without zeros on the compact set $\Theta$.
+\end{proof}
+
+The lemma also covers the integers $\kappa$. There the terms $E$ and $t\varphi$ taken separately become large nearby, but their sum does not.
+
+\begin{figure}[t]\centering
+[drawing: see the PDF]
+\caption{The two paths in the $x$-plane that we use for the rates. The starting point is $x=\frac12$. One turn around zero changes $L$ by $J(x)=Kx^\kappa F(x)$, and a second turn shows the exponent $\kappa$. The function $J$ itself becomes infinite at $x=1$, while $L$ is regular there. This gives the two rates.}\label{paths}
+\end{figure}
+
+\section{The rates are found with a power of the error}\label{rates}
+
+In this section and the next two we compare two elements $\theta$ and $\wt\theta$ of $\Theta$ with $W_1(\nu,\wt\nu)\le\eps$. A tilde marks everything that belongs to $\wt\theta$. We write $O(\eps^\eta)$ for a bound with some fixed $\eta>0$ and a constant, both uniform on $\Theta$. The exponent may decrease a finite number of times.
+
+\paragraph{How closeness travels.} For $\abs{1-x}\le1$ we have $\abs{L(x)-\wt L(x)}\le2\eps$, since two integers that differ do so by at least one. Also $\abs{c-\wt c}\le\eps$. Suppose that a function $f$ is analytic and bounded by a constant on discs of radius $4h$ around the points of a path. If $\abs f\le C\eps^\eta$ on the disc of radius $h$ around one of these points, then by Hadamard's three circles theorem $\abs f\le C'\eps^{\eta/2}$ on the disc with the same center and radius $2h$. This disc contains the disc of radius $h$ around every point at distance at most $h$. After finitely many steps we reach the end of the path. By Cauchy's estimate the same holds for the derivative. The number of steps depends on the path and on $h$, but not on $\eps$.
+
+We apply this to $f=L-\wt L$ in the variable $z=\log x$. Lemma~\ref{uniform} provides the bounds. So $L-\wt L$ and its derivative are $O(\eps^\eta)$ on every fixed path in $\Rea z<0$ that starts at a point $x\in(0,1)$. The same is true for $J-\wt J$.
+
+\paragraph{The exponent.} A turn around zero multiplies $J$ by $e^{2\pi i\kappa}$. At $x=\frac12$ the function $J$ is bounded away from zero by Lemma~\ref{uniform}. It follows that $\abs{e^{2\pi i\kappa}-e^{2\pi i\wt\kappa}}=O(\eps^\eta)$. If $\eps$ is small, then $\abs{\kappa-\wt\kappa}<\frac14$, because the inverse map in Theorem~\ref{identify}(b) is uniformly continuous on the compact set of the $\nu_\theta$ with $\theta\in\Theta$. In this range the difference of the two phases is at least $4\abs{\kappa-\wt\kappa}$. Therefore
+\begin{equation}\label{kappaclose}
+\abs{\kappa-\wt\kappa}=O(\eps^\eta).
+\end{equation}
+
+\paragraph{The rates.} The change $J$ satisfies $\cB J=R$ with
+\[
+R(x)=\E\bigl[e^{-(b-cq)x}J(qx)\bigr]=Kx^\kappa\,\E\bigl[q^\kappa e^{-(b-cq)x}F(qx)\bigr].
+\]
+The function $R$ is analytic and uniformly bounded for $\abs{x-1}<\frac14$, because $qx$ stays in a disc of radius less than $\frac58$. Continue $J$ from $x=\frac78$ along the circle $x(\vartheta)=1-\frac18e^{i\vartheta}$, $0\le\vartheta\le2\pi$, by means of the linear differential equation $\cB J=R$. Its coefficients are bounded in a neighborhood of the circle, so the continuation is uniformly bounded there, and it depends continuously on $\theta$.
+
+Let $\cA$ be the space of all functions $\vartheta\mapsto f(x(\vartheta))$ on $[0,2\pi]$, where $f$ is continuous on the closed disc $\abs{x-1}\le\frac18$ and analytic inside. It is closed in the supremum norm. Let $D_\theta$ be the function $\vartheta\mapsto(1+bx)J(x)$ at $x=x(\vartheta)$.
+
+\begin{lemma} % Lemma 14, PDF page 13
+\label{away}
+There is a constant $c_*>0$ such that the distance of $D_\theta$ from $\cA$ in the supremum norm is at least $c_*$ for all $\theta\in\Theta$.
+\end{lemma}
+\begin{proof}
+Suppose that $D_\theta$ belongs to a function $f$ as above. Then $f$ and $(1+bx)J(x)$ agree on an arc of the circle near $x=\frac78$. The difference is continuous up to this arc and vanishes on it, and so it is zero inside the disc near the arc. Hence $f(x)=(1+bx)J(x)$ for $\frac78\le x<1$. But $J=K\varphi$ is unbounded there by Lemma~\ref{powersolution}, and $f$ is bounded. So $D_\theta$ is not in $\cA$. The functions $D_\theta$ form a compact set, and $\cA$ is closed.
+\end{proof}
+
+Now we compare. Put $h=1-r/\wt r$. The definitions of $\cB$ and $\wt\cB$ and $\lambda=b(1-2r)$ give
+\begin{equation}\label{swap}
+\cB\wt J=\frac r{\wt r}\wt R+\bigl\{h(1+\wt bx)+(b-\wt b)(1-2r)x\bigr\}\wt J .
+\end{equation}
+To check this, use $\wt\cB\wt J=\wt R$ to replace $rx(1-x)\wt J'$ by $(r/\wt r)((1+\wt\lambda x)\wt J-\wt R)$, and note that $\lambda-(r/\wt r)\wt\lambda=(b-\wt b)(1-2r)+h\wt b$. On the other hand $\cB\wt J=R-\cB(J-\wt J)$. Hence
+\[
+h(1+\wt bx)\wt J=\Bigl(R-\frac r{\wt r}\wt R\Bigr)-\cB(J-\wt J)-(b-\wt b)(1-2r)x\wt J .
+\]
+On the circle the first bracket belongs to $\cA$. The other two terms are $O(\eps^\eta)$, by propagation along the path from $\frac12$ to $\frac78$ and around the circle. By Lemma~\ref{away} the distance of the left side from $\cA$ is at least $c_*\abs h$. So $\abs h=O(\eps^\eta)$. Together with $\abs{b-\wt b}\le\eps$ and $\lambda=b(1-2r)$ we obtain
+\begin{equation}\label{ratesclose}
+\abs{r-\wt r}+\abs{\lambda-\wt\lambda}=O(\eps^\eta).
+\end{equation}
+This is Theorem~\ref{gaps}(d) for the rates.
+
+\section{The whole distribution}\label{whole}
+
+\paragraph{Large coefficients.} We need to divide by the coefficients of $F$, so they must not be small. Put
+\[
+\gamma=\frac{1+\lambda}r>2 .
+\]
+
+\begin{lemma} % Lemma 15, PDF page 14
+\label{coefficients}
+There are positive constants with $F_j\ge C^{-1}j^{\gamma-1}$ for all $j\ge j_0$ and $\abs{F_j}\le Cj^{\gamma-1}$ for all $j\ge1$. The first bound also holds for the coefficients of $e^{cx}F(x)$, with other constants.
+\end{lemma}
+\begin{proof}
+By \eqref{transform} the coefficients $g_j$ of $G(x)=\E[q^\kappa e^{-(b-cq)x}F(qx)]$ satisfy
+\[
+\bigl(r(\kappa+j)-1\bigr)F_j=\bigl(\lambda+r(\kappa+j-1)\bigr)F_{j-1}-g_j\qquad(j\ge1).
+\]
+As $q\le r_+<\frac12$, the function $G$ is bounded on $\abs x\le\frac32$, and $\abs{g_j}\le C(\frac23)^j$. By definition of $\kappa$ we have $r(\kappa+j)-1=rj-M_\kappa$ with $M_\kappa\le r^\kappa<r$, and this is positive for $j\ge1$. Let
+\[
+\Pi_j=\prod_{i=1}^j\frac{\lambda+r(\kappa+i-1)}{r(\kappa+i)-1}=\prod_{i=1}^j\Bigl(1+\frac{\gamma-1}{i-M_\kappa/r}\Bigr).
+\]
+Then $\Pi_j$ lies between two constant multiples of $j^{\gamma-1}$, and
+\[
+\frac{F_j}{\Pi_j}=1-\sum_{i=1}^j\frac{g_i}{(ri-M_\kappa)\Pi_i} .
+\]
+The right side converges uniformly on $\Theta$ to a continuous function $\ell_\infty(\theta)$. If $\ell_\infty$ were zero, then $F_j/\Pi_j$ would be equal to the rest of the series, and $F_j$ would decay exponentially. If it were negative, then $F(x)$ would tend to $-\infty$ as $x\to1$. Both contradict $\varphi(x)\to\infty$ in Lemma~\ref{powersolution}. So $\ell_\infty>0$, and by compactness it is bounded away from zero. This gives both bounds. The coefficient of order $j$ of $e^{cx}F$ is $\sum_ic^iF_{j-i}/i!$. The term $i=0$ has the required size. Only a bounded number of coefficients of $F$ can be negative, and their contributions decay faster than exponentially in $j$.
+\end{proof}
+
+\paragraph{A list of moments.} Consider
+\begin{equation}\label{PandY}
+P(x)=e^{cx}L(x),\qquad Y(x)=e^{bx}\cB L(x)=\E P(qx).
+\end{equation}
+The last equation is \eqref{transform}. We write $\Delta P$ and $\Delta Y$ for the changes after a turn around zero. By \eqref{change} we have $x^{-\kappa}\Delta P=Ke^{cx}F(x)=\sum_jp_jx^j$. As $\Delta Y(x)=\E\,\Delta P(qx)$,
+\begin{equation}\label{shifted}
+x^{-\kappa}\Delta Y=\sum_{j\ge0}M_{\kappa+j}\,p_jx^j .
+\end{equation}
+So the ratios of the coefficients are the moments of $q$ of orders $\kappa,\kappa+1,\dots$ For the second model we have the same with tildes. By Section~\ref{rates} the functions $\Delta P$ and $\Delta Y$ differ from $\Delta\wt P$ and $\Delta\wt Y$ by $O(\eps^\eta)$ on the circle $\abs x=\frac12$, with arguments from $0$ to $2\pi$. The same is true after multiplication by $x^{-\kappa}$ and $x^{-\wt\kappa}$, by \eqref{kappaclose}. Cauchy's estimate bounds the differences of the coefficients of order $j$ by $C2^j\eps^\eta$. By Lemma~\ref{coefficients} and Lemma~\ref{uniform} we have $\abs{p_j}\ge C^{-1}$ for $j\ge j_0$. Together with $0\le M_s\le1$ we get
+\[
+\abs{M_{\kappa+j}-\wt M_{\wt\kappa+j}}\le C2^j\eps^\eta\qquad(j\ge j_0).
+\]
+The derivative of $M_s$ in $s$ is bounded for $s\ge1$, so we may replace $\wt M_{\wt\kappa+j}$ by $\wt M_{\kappa+j}$. Finally $M_s=r^s\,\E\tau^s$ and \eqref{ratesclose} lead from $q$ to $\tau$. With $s_0=\kappa+j_0$ the result is
+\begin{equation}\label{manymoments}
+\Bigl|\int t^{s_0+i}\dd(\Lambda-\wt\Lambda)(t)\Bigr|\le C_0C_1^i\eps^\eta\qquad(i=0,1,2,\dots).
+\end{equation}
+
+\paragraph{From moments to the distribution.} The orders below $s_0$ are missing in \eqref{manymoments}, and $s_0$ need not be an integer. This costs only a constant factor.
+
+\begin{proof}[Proof of the upper bound in Theorem~\ref{gaps}(a)]
+Let $f$ be a function on $[0,1]$ with Lipschitz constant one and $f(0)=0$, so $\abs{f(t)}\le t$. By Jackson's theorem there is a polynomial $U$ of degree at most $N$ with $\abs{f-U}\le C/N$ on $[0,1]$. A polynomial $U$ of degree $N$ with $\abs U\le2$ on $[0,1]$ is a combination of the polynomials $T_i(2t-1)$, $i\le N$, with coefficients of size at most $4$. Here $T_i(\cos w)=\cos(iw)$. The absolute values of the coefficients of $T_i(2t-1)$ add up to $\abs{T_i(-3)}\le6^i$. So those of $U$ add up to at most $C^N$.
+
+To avoid the missing orders we multiply $U$ by a truncated binomial series. Let
+\[
+W(t)=t^{s_0}\sum_{i=0}^N\frac{s_0(s_0+1)\cdots(s_0+i-1)}{i!}(1-t)^i .
+\]
+The full series is $t^{-s_0}$, so $0\le W\le1$. In the terms with $i>N$ we write $(1-t)^i\le(1-\frac t2)^Ny^i$ with $y=(1-t)/(1-\frac t2)$. Summing over all $i$ gives
+\[
+0\le1-W(t)\le t^{s_0}\Bigl(1-\frac t2\Bigr)^N(1-y)^{-s_0}\le2^{s_0}e^{-Nt/2} .
+\]
+Hence $\abs{f-WU}\le\abs f(1-W)+\abs{f-U}\le C/N$ on $[0,1]$. The function $WU$ is $t^{s_0}$ times a polynomial of degree at most $2N$, and the absolute values of its coefficients add up to at most $C^N$. By \eqref{manymoments}
+\[
+\Bigl|\int f\dd(\Lambda-\wt\Lambda)\Bigr|\le\frac CN+C^N\eps^\eta .
+\]
+We choose for $N$ a small multiple of $\log(1/\eps)$ and take the supremum over $f$.
+\end{proof}
+
+\section{The mean and the variance}\label{fourth}
+
+The change after a turn gives the moments of orders $\kappa+j$. The function $P$ itself also has an expansion in integer powers, and this expansion gives the moments of integer orders. Together the two lists are worth more than one. The difficulty is that they approach each other when $\kappa$ is close to an integer. The two parts of the expansion then become large and nearly cancel. We avoid this with divided differences. For a function $f$ let $f[u,v]=(f(v)-f(u))/(v-u)$, and $f[u,u]=f'(u)$.
+
+\paragraph{An expansion that is uniform near integers.} Let $\ell$ be an integer nearest to $\kappa$, and use the same $\ell$ for both models. Put $\delta=\kappa-\ell$ and $\wt\delta=\wt\kappa-\ell$. Then $\abs\delta\le\frac12$, and $\abs{\wt\delta}\le\frac34$ if $\eps$ is small. Define
+\[
+w_\delta(x)=\frac{x^\delta-1}\delta,\quad w_0(x)=\log x,\qquad k_\delta=\frac\delta{e^{2\pi i\delta}-1},\quad k_0=\frac1{2\pi i} .
+\]
+Both are smooth in $\delta$ for $\abs\delta\le\frac34$, also at zero. Now let
+\begin{equation}\label{fourseries}
+U=k_\delta x^{-\kappa}\Delta P,\quad A=P-x^\ell w_\delta U,\qquad U^*=k_\delta x^{-\kappa}\Delta Y,\quad A^*=Y-x^\ell w_\delta U^* .
+\end{equation}
+These four functions are ordinary power series for $\abs x<1$. For $U$ and $U^*$ this is \eqref{shifted}. For $A$ let first $\delta\ne0$. By Lemma~\ref{representation} $P$ is the sum of a power series and $\Delta P/(e^{2\pi i\kappa}-1)$, and
+\[
+x^\ell w_\delta U=\bigl(1-x^{-\delta}\bigr)\frac{\Delta P}{e^{2\pi i\delta}-1} .
+\]
+So $A$ is a power series plus $x^{-\delta}\Delta P/(e^{2\pi i\delta}-1)=x^\ell U/\delta$. For $\delta=0$ the terms with $\log x$ cancel. For $A^*$ we insert $P=A+x^\ell w_\delta U$ into $Y=\E P(qx)$ and use
+\[
+w_\delta(qx)=w_\delta(q)+q^\delta w_\delta(x) .
+\]
+For $q=0$ the products of $q^\ell$ with $w_\delta(q)$ and with $q^\delta$ stand for their limit zero. This also gives the coefficients. Let $a_n,u_n,a^*_n,u^*_n$ be the coefficients of $A,U,A^*,U^*$, and let $n=\ell+j$ with $j\ge0$. Because $\E[q^nw_\delta(q)]=M[n,n+\delta]$,
+\begin{equation}\label{threeequations}
+u^*_j=u_jM_{n+\delta},\qquad a^*_n-a_nM_{n+\delta}=(u_j-\delta a_n)\,M[n,n+\delta].
+\end{equation}
+For the second equation note that $a^*_n=a_nM_n+u_jM[n,n+\delta]$. If $\kappa$ is an integer, the two equations give the value and the derivative of $s\mapsto M_s$ at $n$.
+
+On the circle $\abs x=\frac12$ the functions in \eqref{fourseries} are bounded, and those of the two models differ by $O(\eps^\eta)$. So their coefficients of order $n$ are at most $C2^n$ and differ by at most $C2^n\eps^\eta$.
+
+\paragraph{The divisors.} By Lemma~\ref{coefficients} we have $\abs{u_j}\ge C^{-1}j^{\gamma-1}$ for large $j$. The coefficients of $A$ are smaller.
+
+\begin{lemma} % Lemma 16, PDF page 16
+\label{smaller}
+We have $\abs{a_n}\le Cn^{\gamma-2}$ for all $n\ge1$.
+\end{lemma}
+\begin{proof}
+We bound $A$ in the disc $\abs x<1$, using the branch with $\abs{\arg x}\le\pi$. Let first $\abs{x-1}<\frac18$. There $P$ is bounded, because $\abs L\le1$. The equation $\cB J=R$ has the homogeneous solution $f_0(x)=x^{1/r}(1-x)^{-\gamma}$. The derivative of $J/f_0$ is $-R/(rx(1-x)f_0)$, which is at most $C\abs{1-x}^{\gamma-1}$. So $J/f_0$ is bounded, and $\abs J+\abs U\le C\abs{1-x}^{-\gamma}$. As $\abs{w_\delta(x)}\le C\abs{1-x}$ near $1$, we get $\abs A\le C\abs{1-x}^{1-\gamma}$.
+
+Let now $\frac12\le\abs x<1$ and $\abs{x-1}\ge\frac18$. The segment from $x$ in the direction of zero to the circle $\abs x=\frac12$ stays away from $1$. Along it $L$ and $J$ solve linear differential equations with bounded coefficients and bounded right sides, since $\abs{qx}\le\frac12$. The initial values are bounded by Lemma~\ref{uniform}. So $A$ is bounded there.
+
+Cauchy's integral over $\abs x=1-1/n$ now gives
+\[
+\abs{a_n}\le C+C\int_{-\pi}^\pi\Bigl(\frac1n+\abs w\Bigr)^{1-\gamma}\dd w\le Cn^{\gamma-2}.
+\]
+Here we used that $\gamma>2$, uniformly on $\Theta$.
+\end{proof}
+
+So $\abs{u_j-\delta a_n}\ge C^{-1}j^{\gamma-1}$ for all large $j$, and we can solve \eqref{threeequations} for $M_{n+\delta}$, for $M[n,n+\delta]$ and then for $M_n=M_{n+\delta}-\delta M[n,n+\delta]$. Let
+\begin{equation}\label{defg}
+g(z)=\int_{(0,1]}t^z\dd(\Lambda-\wt\Lambda)(t)\qquad(\Rea z\ge0).
+\end{equation}
+
+\begin{lemma} % Lemma 17, PDF page 17
+\label{twolists}
+There are constants $n_0$, $C_0$ and $C_1$ with
+\[
+\abs{g(n)}+\bigl|g[n,n+\delta]\bigr|\le C_0C_1^n\eps^\eta\qquad\text{for all integers }n\ge n_0 .
+\]
+\end{lemma}
+\begin{proof}
+The three quantities just named differ between the models by at most $C^n\eps^\eta$, if we use $\delta$ in the first model and $\wt\delta$ in the second one. We have $M[n,n+\delta]=\int_0^1M'_{n+t\delta}\dd t$, and the second derivative of $s\mapsto M_s$ is bounded for $s\ge1$. So we can replace $\wt\delta$ by $\delta$. To pass from $q$ to $\tau$ we multiply $M_z$ by $r^{-z}$, and $\wt M_z$ by $\wt r^{\,-z}$, and use \eqref{ratesclose} and the product rule $(fg)[u,v]=f(u)g[u,v]+f[u,v]g(v)$. This costs factors that are at most exponential in $n$.
+\end{proof}
+
+\paragraph{Interpolation.} We know that $g$ is nearly zero at the points $n$ and $n+\delta$. We conclude that it is small at other points.
+
+\begin{proposition} % Proposition 18, PDF page 17
+\label{interpolation}
+For every $s>0$ we have $\abs{g(s)}\le C_s(\log(1/\eps))^{-4s}$.
+\end{proposition}
+\begin{proof}
+The function $g$ is analytic for $\Rea z>0$, continuous for $\Rea z\ge0$ and bounded by $2$. Fix an integer $n_1>\max(n_0,s+2)$, let $N\ge n_1$, and put
+\[
+B(z)=\prod_{k=n_1}^N\frac{(z-k)(z-k-\delta)}{(z+k)(z+k+\delta)} .
+\]
+On the imaginary axis $\abs B=1$. The logarithm of $\abs{(s-a)/(s+a)}$ is $-2s/a+O(a^{-3})$. The sums of $1/k$ and of $1/(k+\delta)$ over $n_1\le k\le N$ are both $\log N+O(1)$. So $\abs{B(s)}$ lies between two constant multiples of $N^{-4s}$.
+
+We integrate $2s\,g(z)/((z^2-s^2)B(z))$ over the boundary of the right half-plane. The integral over a large half circle tends to zero. The integral over the imaginary axis, divided by $2\pi$, is at most $2\cdot\frac1{2\pi}\int2s/(s^2+y^2)\dd y=2$. The residue at $z=s$ is $g(s)/B(s)$. We take the other residues in pairs. For the pair $k,k+\delta$ let
+\[
+G_k(z)=\frac{2s(z+k)(z+k+\delta)}{z^2-s^2}\prod_{j\ne k}\frac{(z+j)(z+j+\delta)}{(z-j)(z-j-\delta)} .
+\]
+The two residues add up to
+\[
+(G_kg)[k,k+\delta]=G_k(k+\delta)\,g[k,k+\delta]+G_k[k,k+\delta]\,g(k),
+\]
+and this also holds for a double pole at $\delta=0$. No small number $\delta$ appears in a denominator. In the complex $\frac18$-neighborhood of the segment between $k$ and $k+\delta$ all distances $\abs{z-j}$ and $\abs{z-j-\delta}$ with $j\ne k$ are at least $\frac38\abs{j-k}$. Hence
+\[
+\abs{G_k(z)}\le C\Bigl(\frac{(CN)^{N-n_1}}{(k-n_1)!\,(N-k)!}\Bigr)^2\le C^N
+\]
+there, since binomial coefficients are at most $2^N$ and $(N-n_1)!\ge((N-n_1)/e)^{N-n_1}$. By Cauchy's estimate $G_k$ has a derivative of at most $C^N$ on the segment. With Lemma~\ref{twolists} the sum over all pairs is at most $C^N\eps^\eta$. Altogether
+\[
+\abs{g(s)}\le\abs{B(s)}\bigl(2+C^N\eps^\eta\bigr)\le C_sN^{-4s}\bigl(2+C^N\eps^\eta\bigr).
+\]
+We choose for $N$ a small multiple of $\log(1/\eps)$.
+\end{proof}
+
+One list alone would give the exponent $2s$ by this argument. The case $s=1$ is the upper bound for the mean in Theorem~\ref{gaps}(b), and the other $s$ give the one in~(c).
+
+\paragraph{The second moment.} The order $n=2$ is special. We do not need large $n$ here, because there is an explicit formula. Let
+\begin{equation}\label{dzero}
+d_0=rc+\frac{b^2}2>0 .
+\end{equation}
+
+\begin{lemma} % Lemma 19, PDF page 18
+\label{secondmoment}
+If $\kappa\ne2$, let $a_2'$ be the coefficient of $x^2$ in the power series $P-\Delta P/(e^{2\pi i\kappa}-1)$, or in the corresponding series of Lemma~\ref{representation} if $\kappa$ is an integer. Then $(1-2r-M_2)\,a_2'=d_0$.
+\end{lemma}
+\begin{proof}
+The powers $x^{\kappa+j}$, and the terms with a logarithm for integers $\kappa\ge3$, do not contribute to the terms of order $x^2$ in $Y(x)=\E P(qx)$. So we can compute with $P=1+a_2'x^2+\cdots$. There is no linear term, since $L'(0)=-c$. The coefficient of $x^2$ in $\E P(qx)$ is $M_2a_2'$. On the other side $L=e^{-cx}(1+a_2'x^2+\cdots)$, and with $\lambda+rc=b$ and $c=2b$
+\[
+\cB L=1-bx+\bigl((1-2r)a_2'-rc\bigr)x^2+\cdots
+\]
+We multiply by $e^{bx}$. The coefficient of $x^2$ becomes $(1-2r)a_2'-rc-\frac{b^2}2$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{gaps}(d) for the second moment and of the upper bound for the variance]
+If $\ell>2$, then $a_2'=a_2$, and $\abs{a_2}\ge d_0$ because $\abs{1-2r-M_2}\le1$. So $M_2=1-2r-d_0/a_2$, and this changes by $O(\eps^\eta)$ between the models. If $\ell\le2$ and $\kappa\ne2$, then $a_2=a_2'+u_{2-\ell}/\delta$, as we saw after \eqref{fourseries}. With $E=\delta a_2-u_{2-\ell}=\delta a_2'$ we get
+\[
+M_2=1-2r-\frac{d_0\,\delta}E .
+\]
+This also holds for $\kappa=2$, when $\delta=0$, $E=-u_0\ne0$ and $M_2=1-2r$. It remains to see that $\abs E$ is bounded away from zero. We have $1-2r-M_2=-\psi(2)$ and $\abs{\psi(2)}\le C\abs{\kappa-2}$. For $\ell=2$ this gives $\abs E=\abs\delta d_0/\abs{\psi(2)}\ge d_0/C$. For $\ell=1$ we have $\delta=\kappa-1\ge1/r-2$ by \eqref{kapparange}, and $\abs{a_2'}\ge d_0$. All this holds for $\wt\theta$ with the same $\ell$ as well. So $M_2$ changes by $O(\eps^\eta)$, and $\E\tau^2=M_2/r^2$ too. For the variance we use $\Var\tau=\E\tau^2-(\E\tau)^2$ and Proposition~\ref{interpolation} with $s=1$.
+\end{proof}
+
+For every fixed integer $n\ge n_0$ Lemma~\ref{twolists} gives $\abs{g(n)}=O(\eps^\eta)$. This is the remark after Theorem~\ref{gaps} on integer orders.
+
+\section{Pairs that are hard to tell apart}\label{lower}
+
+Fix $\lambda$ and $r$. We look for two distributions $\Lambda$ and $\wt\Lambda$ that differ clearly while their limiting degree distributions almost agree. By the next lemma it is enough to compare the two newborn degrees for one common guide.
+
+\begin{lemma} % Lemma 20, PDF page 18
+\label{feedback}
+Let $\sigma$ and $\wt\sigma$ be the distributions $\nu_\theta Q$ under $\Lambda$ and under $\wt\Lambda$, with the same distribution $\nu_\theta$ of the guide degree. Then $W_1(\nu_\theta,\nu_{\wt\theta})\le W_1(\sigma,\wt\sigma)/(1-2r)$. If the generating functions of $\sigma$ and $\wt\sigma$ differ by at most $\rho\le1$ in the open unit disc, then $W_1(\sigma,\wt\sigma)\le C\rho^{(p-1)/4}$.
+\end{lemma}
+\begin{proof}
+Both models have the same $c$. By the proof of Lemma~\ref{fixedpoint} aging multiplies distances by at most $1/(1-r)$, and the map $\Phi_{\wt\theta}$ contracts by $r/(1-r)$. So
+\[
+W_1(\nu_\theta,\nu_{\wt\theta})\le W_1(\Phi_\theta\nu_\theta,\Phi_{\wt\theta}\nu_\theta)+W_1(\Phi_{\wt\theta}\nu_\theta,\Phi_{\wt\theta}\nu_{\wt\theta})\le\frac{W_1(\sigma,\wt\sigma)+r\,W_1(\nu_\theta,\nu_{\wt\theta})}{1-r},
+\]
+and we solve for $W_1(\nu_\theta,\nu_{\wt\theta})$. For the second claim, Cauchy's estimate gives $\abs{\sigma(j)-\wt\sigma(j)}\le\rho$ for all $j$. Moving the excess mass to zero and back shows $W_1(\sigma,\wt\sigma)\le\sum_jj\abs{\sigma(j)-\wt\sigma(j)}$. The part with $j\le J$ is at most $J^2\rho$. The moments of order $p$ are bounded by Lemma~\ref{moments}, so the rest is at most $CJ^{1-p}$. Take $J=\lceil\rho^{-1/4}\rceil$.
+\end{proof}
+
+For $\abs z<1$ put $x=1-z$, so $\Rea x>0$ and $\abs x<2$. For a newborn whose propensity is $t$ the generating function is
+\begin{equation}\label{gx}
+g_x(t)=e^{-(b-crt)x}L(rtx)=e^{-bx}P(rtx).
+\end{equation}
+
+\begin{proof}[Proof of the lower bound in Theorem~\ref{gaps}(a)]
+Let $s\ge2$ and let $I$ be binomial with $s$ trials and success probability $\frac12$. Let $\Lambda$ and $\wt\Lambda$ be the distributions of $\frac14+I/(16s)$ given that $I$ is even and odd. The difference of the weights is $(-1)^i\binom si2^{1-s}$, which is an $s$-th finite difference, so the moments of all orders below $s$ agree. The distribution functions differ by $\binom{s-1}i2^{1-s}$ on the $i$-th of the $s$ intervals between the points. Hence $W_1(\Lambda,\wt\Lambda)=1/(16s)$.
+
+Let $t_0\in[\frac14,\frac5{16}]$ and let $t$ be complex with $\abs{t-t_0}\le\frac18$. Then $\abs{rtx}\le\frac7{16}$, and the argument of $tx$ is between $-\frac23\pi$ and $\frac23\pi$. Lemma~\ref{uniform} gives $\abs{g_x(t)}\le C$. So the $i$-th derivative of $g_x$ at $t_0$ is at most $C8^ii!$. We expand $g_x$ at $\frac14$ up to the order $s-1$. The polynomial has the same integral under both distributions, and the remainder is at most $C8^s16^{-s}=C2^{-s}$ on their support. By Lemma~\ref{feedback} the limiting degree distributions are at distance at most $C\rho_0^s$ with some $\rho_0<1$. For given $\eps$ choose $s$ as the smallest integer for which this is at most $\eps$.
+\end{proof}
+
+\paragraph{Pairs with different means.} For the mean we follow the proof of Proposition~\ref{interpolation} backwards and prescribe the zeros of the function $g$ in \eqref{defg}. The exponent $\kappa$ depends on $\Lambda$, and it must have the intended value for both distributions.
+
+\begin{proof}[Proof of the lower bounds in Theorem~\ref{gaps}(b) and (c)]
+Let $s=1$ or let $s>0$ be a number that is not an integer. Choose a number $\kappa$ slightly below $1/r$ such that
+\[
+\alpha_0=\frac{1-r\kappa}{r^\kappa}\in(0,1),
+\]
+neither $\kappa$ nor $\kappa-s$ is an integer, and $\kappa>1$. This is possible since $\alpha_0\to0$ as $\kappa\to1/r$. If $\int t^\kappa\dd\Lambda=\alpha_0$, then $r\kappa+M_\kappa=1$, so $\kappa$ is the exponent of the model. For $N\ge2$ let
+\[
+\{2,3,\dots,N\}\cup\{\kappa,\kappa+1,\dots,\kappa+N\}
+\]
+be the set of \emph{nodes}, and
+\begin{equation}\label{Gfunction}
+G(z)=\frac z{(1+z)^3}\prod_{a\text{ node}}\frac{z-a}{z+a}.
+\end{equation}
+As in the proof of Proposition~\ref{interpolation}, $\abs{G(s)}$ lies between two constant multiples of $N^{-4s}$. For $s=1$ the product telescopes, and
+\begin{equation}\label{Gone}
+G(1)=\frac14\cdot\frac{\kappa(\kappa-1)}{N(N+1)(\kappa+N)(\kappa+N+1)} .
+\end{equation}
+
+\emph{A measure with these moments.} By partial fractions $G$ is the Laplace transform of a real function $\gamma_N$ on $(0,\infty)$, a combination of $e^{-ay}$ for the nodes $a$ and of $e^{-y}$, $ye^{-y}$ and $y^2e^{-y}$. The coefficients are large, but the integral of $\abs{\gamma_N}$ is not. To see this let $T=\sum2/a$ and $S(w)=\sum2a/(a^2+w^2)$, both over all nodes $a$. On the imaginary axis the product in \eqref{Gfunction} has absolute value one, and its derivative with respect to $w$ at $z=iw$ is $-iS(w)$ times the product. We have
+\[
+0\le T-S(w)=\sum_a\frac{2w^2}{a(a^2+w^2)}\le\abs w\sum_a\frac1{a^2}\le3\abs w .
+\]
+With $\abs{iw/(1+iw)^3}\le(1+w^2)^{-1}$ and $\abs{\frac{d}{dz}z(1+z)^{-3}}\le2(1+w^2)^{-3/2}$ at $z=iw$ it follows that
+\[
+\abs{G(iw)}\le\frac1{1+w^2},\qquad\Bigl|\frac{d}{dw}\bigl(e^{iwT}G(iw)\bigr)\Bigr|\le\frac5{(1+w^2)^{1/2}} .
+\]
+By Parseval's identity
+\[
+\int_0^\infty\bigl(1+(y-T)^2\bigr)\gamma_N(y)^2\dd y=\frac1{2\pi}\int_\R\Bigl(\abs{G(iw)}^2+\Bigl|\frac d{dw}\bigl(e^{iwT}G(iw)\bigr)\Bigr|^2\Bigr)\dd w\le13 .
+\]
+The Cauchy--Schwarz inequality gives $\int\abs{\gamma_N}\le\sqrt{13\pi}<6.4$ for all $N$.
+
+Let $\sigma$ be the image of the signed measure $\gamma_N(y)\dd y$ under $t=e^{-y}$. It lives on $(0,1]$ and satisfies $\int t^z\dd\sigma(t)=G(z)$ for $z\ge0$. As $G(0)=0$ and $G(\kappa)=0$, its positive part $\sigma^+$ and its negative part $\sigma^-$ have the same mass $m_0\le3.2$ and the same integral $v\le m_0$ of $t^\kappa$. Fix $\zeta>0$ with $3.2\,\zeta\le\frac12\min(\alpha_0,1-\alpha_0)$ and let
+\[
+\Lambda=\zeta\sigma^++(\alpha_0-\zeta v)\delta_1+(1-\alpha_0-\zeta(m_0-v))\delta_0,
+\]
+and let $\wt\Lambda$ be the same with $\sigma^-$ in place of $\sigma^+$. Here $\delta_0$ and $\delta_1$ are point masses. Both are probability distributions, and both have $\int t^\kappa=\alpha_0$. Their moments of order $s$ differ by $\zeta G(s)$. Their second moments agree. For $s=1$ both means are at least $\frac12\alpha_0$, so the variances differ by at least $\zeta\alpha_0G(1)$.
+
+\emph{The degree distributions are close.} We use Lemma~\ref{feedback}. By \eqref{gx} the two generating functions of the newborn degree differ by $\zeta e^{-bx}\int P(rtx)\dd\sigma(t)$. As $\kappa$ is not an integer, Lemma~\ref{representation} gives $P(y)=E_1(y)+y^\kappa E_2(y)$ with power series $E_1$ and $E_2$. Lemma~\ref{uniform} bounds them on every disc $\abs y\le d<1$, uniformly in $N$, because $\kappa$ is fixed. We choose $2r<d<1$, so the coefficients of order $j$ are at most $Cd^{-j}$. We integrate term by term. In $E_1$ the constant term vanishes since $\sigma$ has total mass zero. The linear term of $E_1$ is zero, and the orders $2$ to $N$ are nodes. In the second series the orders $\kappa$ to $\kappa+N$ are nodes. As $\abs{rtx}\le2r$, the remaining terms add up to at most $C(2r/d)^N$. So the limiting degree distributions are at distance at most $C\rho_0^N$ with some $\rho_0<1$. For given $\eps$ choose $N$ as the smallest integer for which this is at most $\eps$.
+\end{proof}
+
+Together with the upper bounds this completes the proof of Theorem~\ref{gaps}.
+
+\def\pairpoints{\pairdot{3.608}{-1.596}{1}\pairdot{6.499}{-2.476}{2}\pairdot{9.819}{-3.183}{3}\pairdot{14.063}{-3.888}{4}\pairdot{18.200}{-4.395}{5}}
+
+\begin{figure}[t]\centering
+[drawing: see the PDF]
+\caption{Pairs of propensity distributions for $\lambda=1$, $r=0.3$ and $\kappa=3.3$ whose moments agree at the $2N$ orders $2,\dots,N+1$ and $\kappa,\dots,\kappa+N-1$. The means differ by an amount that decreases slowly, while the degree distributions become close very quickly. The curve shows the order of Theorem~\ref{gaps}(b), with a constant chosen by eye. Both scales are logarithmic.}\label{pairs}
+\end{figure}
+
+\paragraph{Numbers for explicit pairs.} The construction above is convenient for proofs, but its constants are poor. Among all pairs whose moments agree at given orders there is one with the largest difference of the means. It comes from the best uniform approximation of the function $t$ by combinations of the corresponding powers and a constant. For Figure~\ref{pairs} we computed such pairs numerically for $\lambda=1$, $r=0.3$ and $\kappa=3.3$, with the $2N$ common orders $2,\dots,N+1$ and $\kappa,\dots,\kappa+N-1$. Then we mixed the same point mass at $0$ or at $1$ into both distributions, so that $\kappa$ is the exponent of both models. This makes the difference of the means smaller, and we do not claim that the pairs in the figure are the best ones. For $N=1$ the means are $0.5835$ and $0.5582$, and the limiting degree distributions are at distance $0.00025$. For $N=2$ the means still differ by $0.0033$, but the degree distributions by $3.2\cdot10^{-7}$ only. We approximated the distances by adding up the absolute differences of the distribution functions up to degree $260$. For this we used truncated series and arithmetic with $50$ digits, without a certified bound for the error. The numbers illustrate the theorem and are not part of the proof.
+
+\subsection*{From limiting distributions to samples}
+
+\begin{proof}[Proof of Theorem~\ref{samples}, upper bounds]
+Put $\rho=n^{-\alpha}+m^{-\beta/2}$. Fix a dense sequence in $\Theta$, and let $\wh\theta$ be its first element for which $W_1(\wh\nu,\nu_{\wh\theta})$ exceeds the infimum over $\Theta$ by at most $\rho$. Then $W_1(\nu_{\wh\theta},\nu_\theta)\le2W_1(\wh\nu,\nu_\theta)+\rho$, and the expectation of this is at most $C\rho$ by Theorem~\ref{identify}(a). With probability at least $1-C\sqrt\rho$ the distance is at most $\sqrt\rho$. In this case the error of $f(\wh\theta)$ is at most $\omega_f(\sqrt\rho)$. Otherwise it is bounded. For $m=o(n^\alpha)$ we have $\rho\le Cm^{-\beta/2}$, and Theorem~\ref{gaps} gives the upper bounds. For independent draws from $\nu$ the term $n^{-\alpha}$ is absent, and for the list of all degrees the term $m^{-\beta/2}$. A neighborhood of radius one shows the degree of its center.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{samples}, lower bounds]
+Take the pair of models from the proof of Theorem~\ref{gaps} for $\eps=m^{-2}$. The total variation distance of two distributions on the integers is at most their transport distance. So $m$ independent draws from $\nu_\theta$ and from $\nu_{\wt\theta}$ have laws at total variation distance at most $1/m$. For $m$ degrees sampled from $G_n$ we condition on the graph and get another error of at most $m\,\E W_1(\nu_n,\nu)\le Cmn^{-\alpha}=o(1)$ in each of the two models. So the two samples of degrees have laws at distance $o(1)$. On the common part of the two laws one of the two errors of an estimator is at least half of the difference of the targets. This gives the lower bounds for degrees.
+
+For neighborhoods of radius one we show that they are disjoint stars with probability $1-o(1)$. Then they contain the same information as the list of degrees. Let $S_j=\sum_iD_i^3$ and let $Z_j$ be the number of triangles in $G_j$. As in the proof of Lemma~\ref{moments}, now with $\E N^3\le y^3+3y^2+y$ for a sum $N$ of independent indicators with mean $y$,
+\[
+\E_jS_{j+1}\le\Bigl(1+\frac{3r+r^3+\delta}j\Bigr)S_j+C_\delta .
+\]
+Since $3r+r^3<\frac{13}8$, we get $\E S_j\le Cj^{7/4}$. A newcomer creates a triangle for every old link whose two ends it hits. By \eqref{kernel} the probability of hitting both $i$ and $l$ is
+\begin{equation}\label{pairhit}
+\frac{(\lambda+rD_i)(\lambda+rD_l)}{j^2}+r^2\,\E\tau^2\Bigl(\frac{C_{il}}j-\frac{D_iD_l}{j^2}\Bigr),
+\end{equation}
+where $C_{il}$ is the number of common neighbors. The sum of $C_{il}$ over all links is $3Z_j$. So $\E Z_{j+1}\le(1+3r^2/j)\E Z_j+Cj^{-2}(j+\E S_j)$. As $3r^2<\frac34$, this gives $\E Z_j\le Cj^{3/4}$. One of the $m$ sampled vertices lies in a triangle with probability at most $3m\,\E Z_n/n\le Cmn^{-1/4}=o(1)$, because $\alpha\le\frac14$. The number of ordered pairs of vertices whose neighborhoods intersect is at most $\sum_i(1+D_i)^2$, with expectation at most $Cn^{3-p}$. So two of the sampled neighborhoods intersect with probability at most $Cm^2n^{1-p}$. This tends to zero, because $2\alpha=2(p-1)^2/p^2<p-1$.
+\end{proof}
+
+\section{Neighborhoods of radius two}\label{twosteps}
+
+\paragraph{The idea.} Let $v$ be a newcomer with guide $h$ and propensity $\tau$, and put $q=r\tau$ as before. If the degree of $h$ is large, then $v$ copies about $q$ times this number of links from $h$. All other links of $v$ are few. So at the birth of $v$ nearly all its neighbors are neighbors of $h$, and the ratio of the two degrees is close to $q$. Later both vertices gain further links. The degree of $v$ at size $j$ grows in proportion to $j^r$. The number of common neighbors of $v$ and $h$ grows more slowly, in proportion to $j^{M_2}$, where $M_2=r^2\,\E\tau^2$. This follows from \eqref{pairhit}. So the share of common neighbors in the neighborhood of $v$ falls like $(v/j)^\delta$ with
+\begin{equation}\label{deltadef}
+\delta=r-M_2,\qquad\frac r2\le\delta\le r .
+\end{equation}
+If this share is at least $1-\eps$ in $G_n$, then $v$ is one of the last $(\eps/\delta)n$ arrivals, roughly speaking. The ratio of the degrees, however, stays close to $q$. Figure~\ref{fading} shows both effects in a simulated graph.
+
+\def\sharepoints{\sharedot{0.251}{0.561}\sharedot{0.253}{0.574}\sharedot{0.253}{0.622}\sharedot{0.254}{0.556}\sharedot{0.254}{0.420}\sharedot{0.254}{0.646}\sharedot{0.256}{0.576}\sharedot{0.259}{0.556}\sharedot{0.259}{0.681}\sharedot{0.259}{0.525}\sharedot{0.260}{0.438}\sharedot{0.263}{0.610}\sharedot{0.263}{0.595}\sharedot{0.264}{0.673}\sharedot{0.266}{0.634}\sharedot{0.267}{0.684}\sharedot{0.267}{0.650}\sharedot{0.267}{0.478}\sharedot{0.268}{0.472}\sharedot{0.268}{0.515}\sharedot{0.268}{0.698}\sharedot{0.269}{0.512}\sharedot{0.270}{0.464}\sharedot{0.271}{0.500}\sharedot{0.272}{0.484}\sharedot{0.272}{0.457}\sharedot{0.273}{0.600}\sharedot{0.276}{0.667}\sharedot{0.276}{0.490}\sharedot{0.278}{0.585}\sharedot{0.278}{0.500}\sharedot{0.278}{0.619}\sharedot{0.279}{0.581}\sharedot{0.280}{0.619}\sharedot{0.281}{0.659}\sharedot{0.282}{0.585}\sharedot{0.285}{0.630}\sharedot{0.286}{0.566}\sharedot{0.290}{0.500}\sharedot{0.293}{0.553}\sharedot{0.294}{0.463}\sharedot{0.294}{0.673}\sharedot{0.296}{0.375}\sharedot{0.299}{0.500}\sharedot{0.301}{0.564}\sharedot{0.301}{0.425}\sharedot{0.302}{0.509}\sharedot{0.302}{0.705}\sharedot{0.303}{0.600}\sharedot{0.304}{0.617}\sharedot{0.305}{0.357}\sharedot{0.306}{0.631}\sharedot{0.309}{0.621}\sharedot{0.314}{0.669}\sharedot{0.314}{0.607}\sharedot{0.315}{0.536}\sharedot{0.316}{0.617}\sharedot{0.318}{0.591}\sharedot{0.320}{0.660}\sharedot{0.320}{0.545}\sharedot{0.321}{0.615}\sharedot{0.321}{0.649}\sharedot{0.321}{0.603}\sharedot{0.322}{0.652}\sharedot{0.323}{0.587}\sharedot{0.323}{0.619}\sharedot{0.323}{0.705}\sharedot{0.324}{0.672}\sharedot{0.326}{0.623}\sharedot{0.328}{0.582}\sharedot{0.329}{0.386}\sharedot{0.329}{0.571}\sharedot{0.330}{0.707}\sharedot{0.331}{0.551}\sharedot{0.333}{0.567}\sharedot{0.333}{0.630}\sharedot{0.333}{0.386}\sharedot{0.335}{0.625}\sharedot{0.338}{0.621}\sharedot{0.342}{0.603}\sharedot{0.344}{0.701}\sharedot{0.344}{0.620}\sharedot{0.344}{0.591}\sharedot{0.345}{0.620}\sharedot{0.348}{0.683}\sharedot{0.349}{0.593}\sharedot{0.349}{0.500}\sharedot{0.350}{0.600}\sharedot{0.350}{0.600}\sharedot{0.352}{0.697}\sharedot{0.355}{0.729}\sharedot{0.355}{0.679}\sharedot{0.355}{0.679}\sharedot{0.357}{0.635}\sharedot{0.360}{0.711}\sharedot{0.362}{0.707}\sharedot{0.362}{0.650}\sharedot{0.362}{0.661}\sharedot{0.364}{0.542}\sharedot{0.365}{0.682}\sharedot{0.368}{0.667}\sharedot{0.368}{0.729}\sharedot{0.369}{0.649}\sharedot{0.370}{0.755}\sharedot{0.372}{0.556}\sharedot{0.373}{0.545}\sharedot{0.375}{0.689}\sharedot{0.376}{0.643}\sharedot{0.377}{0.605}\sharedot{0.378}{0.593}\sharedot{0.379}{0.686}\sharedot{0.380}{0.837}\sharedot{0.383}{0.638}\sharedot{0.383}{0.620}\sharedot{0.385}{0.569}\sharedot{0.386}{0.707}\sharedot{0.387}{0.682}\sharedot{0.387}{0.703}\sharedot{0.387}{0.522}\sharedot{0.388}{0.691}\sharedot{0.389}{0.531}\sharedot{0.389}{0.683}\sharedot{0.391}{0.593}\sharedot{0.394}{0.812}\sharedot{0.395}{0.615}\sharedot{0.397}{0.750}\sharedot{0.398}{0.524}\sharedot{0.400}{0.824}\sharedot{0.401}{0.568}\sharedot{0.402}{0.711}\sharedot{0.403}{0.724}\sharedot{0.403}{0.716}\sharedot{0.406}{0.625}\sharedot{0.408}{0.796}\sharedot{0.412}{0.723}\sharedot{0.413}{0.621}\sharedot{0.414}{0.667}\sharedot{0.415}{0.600}\sharedot{0.415}{0.642}\sharedot{0.416}{0.667}\sharedot{0.417}{0.754}\sharedot{0.419}{0.714}\sharedot{0.420}{0.779}\sharedot{0.420}{0.571}\sharedot{0.422}{0.750}\sharedot{0.424}{0.685}\sharedot{0.426}{0.689}\sharedot{0.426}{0.547}\sharedot{0.428}{0.548}\sharedot{0.431}{0.717}\sharedot{0.434}{0.721}\sharedot{0.439}{0.676}\sharedot{0.439}{0.622}\sharedot{0.444}{0.647}\sharedot{0.445}{0.747}\sharedot{0.445}{0.748}\sharedot{0.445}{0.686}\sharedot{0.446}{0.851}\sharedot{0.446}{0.754}\sharedot{0.447}{0.683}\sharedot{0.449}{0.635}\sharedot{0.457}{0.627}\sharedot{0.460}{0.710}\sharedot{0.462}{0.707}\sharedot{0.462}{0.581}\sharedot{0.467}{0.632}\sharedot{0.468}{0.644}\sharedot{0.469}{0.709}\sharedot{0.471}{0.701}\sharedot{0.471}{0.512}\sharedot{0.472}{0.698}\sharedot{0.474}{0.643}\sharedot{0.476}{0.702}\sharedot{0.477}{0.621}\sharedot{0.480}{0.726}\sharedot{0.480}{0.824}\sharedot{0.489}{0.682}\sharedot{0.489}{0.696}\sharedot{0.493}{0.640}\sharedot{0.496}{0.769}\sharedot{0.496}{0.791}\sharedot{0.498}{0.683}\sharedot{0.498}{0.691}\sharedot{0.500}{0.685}\sharedot{0.501}{0.667}\sharedot{0.503}{0.842}\sharedot{0.504}{0.524}\sharedot{0.511}{0.685}\sharedot{0.513}{0.628}\sharedot{0.514}{0.723}\sharedot{0.514}{0.717}\sharedot{0.514}{0.755}\sharedot{0.515}{0.651}\sharedot{0.519}{0.651}\sharedot{0.529}{0.636}\sharedot{0.532}{0.850}\sharedot{0.538}{0.727}\sharedot{0.539}{0.773}\sharedot{0.540}{0.739}\sharedot{0.543}{0.772}\sharedot{0.544}{0.851}\sharedot{0.545}{0.786}\sharedot{0.545}{0.755}\sharedot{0.547}{0.836}\sharedot{0.548}{0.650}\sharedot{0.549}{0.814}\sharedot{0.550}{0.833}\sharedot{0.551}{0.837}\sharedot{0.552}{0.754}\sharedot{0.552}{0.746}\sharedot{0.561}{0.741}\sharedot{0.563}{0.660}\sharedot{0.565}{0.753}\sharedot{0.566}{0.796}\sharedot{0.569}{0.783}\sharedot{0.570}{0.766}\sharedot{0.583}{0.839}\sharedot{0.586}{0.732}\sharedot{0.588}{0.800}\sharedot{0.589}{0.714}\sharedot{0.597}{0.737}\sharedot{0.600}{0.700}\sharedot{0.601}{0.680}\sharedot{0.601}{0.721}\sharedot{0.604}{0.792}\sharedot{0.608}{0.745}\sharedot{0.610}{0.836}\sharedot{0.614}{0.754}\sharedot{0.615}{0.849}\sharedot{0.621}{0.815}\sharedot{0.623}{0.775}\sharedot{0.624}{0.802}\sharedot{0.625}{0.786}\sharedot{0.628}{0.855}\sharedot{0.633}{0.829}\sharedot{0.634}{0.815}\sharedot{0.635}{0.796}\sharedot{0.643}{0.795}\sharedot{0.644}{0.714}\sharedot{0.644}{0.780}\sharedot{0.647}{0.854}\sharedot{0.648}{0.909}\sharedot{0.656}{0.756}\sharedot{0.660}{0.764}\sharedot{0.662}{0.932}\sharedot{0.663}{0.812}\sharedot{0.670}{0.860}\sharedot{0.684}{0.837}\sharedot{0.685}{0.857}\sharedot{0.686}{0.864}\sharedot{0.692}{0.865}\sharedot{0.694}{0.719}\sharedot{0.696}{0.870}\sharedot{0.699}{0.744}\sharedot{0.700}{0.865}\sharedot{0.705}{0.886}\sharedot{0.709}{0.875}\sharedot{0.711}{0.792}\sharedot{0.717}{0.881}\sharedot{0.717}{0.857}\sharedot{0.717}{0.837}\sharedot{0.718}{0.787}\sharedot{0.719}{0.776}\sharedot{0.722}{0.932}\sharedot{0.723}{0.843}\sharedot{0.726}{0.830}\sharedot{0.726}{0.870}\sharedot{0.728}{0.902}\sharedot{0.737}{0.891}\sharedot{0.740}{0.909}\sharedot{0.741}{0.949}\sharedot{0.746}{0.900}\sharedot{0.746}{0.873}\sharedot{0.755}{0.902}\sharedot{0.759}{0.857}\sharedot{0.761}{0.767}\sharedot{0.764}{0.873}\sharedot{0.765}{0.876}\sharedot{0.766}{0.922}\sharedot{0.768}{0.892}\sharedot{0.769}{0.878}\sharedot{0.775}{0.938}\sharedot{0.780}{0.823}\sharedot{0.782}{0.809}\sharedot{0.786}{0.872}\sharedot{0.788}{0.932}\sharedot{0.792}{0.939}\sharedot{0.795}{0.854}\sharedot{0.798}{0.903}\sharedot{0.798}{0.900}\sharedot{0.798}{0.867}\sharedot{0.798}{0.936}\sharedot{0.801}{0.897}\sharedot{0.803}{0.923}\sharedot{0.804}{0.849}\sharedot{0.806}{0.816}\sharedot{0.806}{0.922}\sharedot{0.809}{0.841}\sharedot{0.819}{0.854}\sharedot{0.820}{0.903}\sharedot{0.820}{0.927}\sharedot{0.823}{0.725}\sharedot{0.828}{0.917}\sharedot{0.832}{0.917}\sharedot{0.835}{0.903}\sharedot{0.837}{0.900}\sharedot{0.839}{0.926}\sharedot{0.846}{0.851}\sharedot{0.854}{0.881}\sharedot{0.864}{0.872}\sharedot{0.865}{0.936}\sharedot{0.865}{0.953}\sharedot{0.878}{0.938}\sharedot{0.879}{0.902}\sharedot{0.879}{0.924}\sharedot{0.883}{0.957}\sharedot{0.886}{0.900}\sharedot{0.890}{0.933}\sharedot{0.894}{0.925}\sharedot{0.897}{0.939}\sharedot{0.898}{0.951}\sharedot{0.900}{0.927}\sharedot{0.904}{0.978}\sharedot{0.909}{0.907}\sharedot{0.914}{0.927}\sharedot{0.915}{0.940}\sharedot{0.926}{0.930}\sharedot{0.938}{0.923}\sharedot{0.940}{1.000}\sharedot{0.946}{0.942}\sharedot{0.948}{0.966}\sharedot{0.959}{0.981}\sharedot{0.964}{0.986}\sharedot{0.967}{0.966}\sharedot{0.969}{0.983}\sharedot{0.971}{0.945}\sharedot{0.978}{0.927}\sharedot{0.981}{1.000}\sharedot{0.989}{0.967}\sharedot{0.992}{0.952}\sharedot{0.996}{0.963}}
+\def\ratiopoints{\ratiodot{0.342}{0.348}\ratiodot{0.394}{0.367}\ratiodot{0.375}{0.361}\ratiodot{0.362}{0.360}\ratiodot{0.351}{0.356}\ratiodot{0.339}{0.384}\ratiodot{0.271}{0.289}\ratiodot{0.301}{0.333}\ratiodot{0.263}{0.279}\ratiodot{0.366}{0.430}\ratiodot{0.348}{0.383}\ratiodot{0.275}{0.228}\ratiodot{0.381}{0.409}\ratiodot{0.312}{0.320}\ratiodot{0.382}{0.461}\ratiodot{0.306}{0.291}\ratiodot{0.193}{0.178}\ratiodot{0.362}{0.373}\ratiodot{0.378}{0.402}\ratiodot{0.299}{0.327}\ratiodot{0.270}{0.268}\ratiodot{0.384}{0.371}\ratiodot{0.320}{0.357}\ratiodot{0.393}{0.458}\ratiodot{0.293}{0.320}\ratiodot{0.337}{0.341}\ratiodot{0.391}{0.378}\ratiodot{0.280}{0.410}\ratiodot{0.375}{0.392}\ratiodot{0.289}{0.348}\ratiodot{0.273}{0.351}\ratiodot{0.392}{0.345}\ratiodot{0.334}{0.405}\ratiodot{0.373}{0.322}\ratiodot{0.398}{0.380}\ratiodot{0.390}{0.376}\ratiodot{0.319}{0.341}\ratiodot{0.382}{0.307}\ratiodot{0.398}{0.470}\ratiodot{0.393}{0.419}\ratiodot{0.325}{0.328}\ratiodot{0.357}{0.369}\ratiodot{0.337}{0.357}\ratiodot{0.289}{0.287}\ratiodot{0.390}{0.411}\ratiodot{0.276}{0.214}\ratiodot{0.333}{0.350}\ratiodot{0.399}{0.509}\ratiodot{0.333}{0.369}\ratiodot{0.370}{0.478}\ratiodot{0.375}{0.350}\ratiodot{0.372}{0.500}\ratiodot{0.219}{0.233}\ratiodot{0.320}{0.356}\ratiodot{0.287}{0.283}}
+
+\begin{figure}[t]\centering
+[drawing: see the PDF]
+\caption{One simulated graph with $400{,}000$ vertices, $\lambda=1$, $r=0.4$ and uniform propensities. Left: each dot is a newcomer $v$ of degree at least $40$ with a guide of degree at least $100$. The share of its neighbors that are neighbors of the guide falls with the age of $v$ roughly like $(v/n)^\delta$. Most dots lie a little lower, because $v$ also has links that did not come from the guide. Right: the newcomers with a share of at least $0.9$. The ratio of the two degrees scatters around $q=r\tau$.}\label{fading}
+\end{figure}
+
+So we look for pairs of neighbors $v$ and $u$ of a sampled vertex such that nearly all neighbors of $v$ are neighbors of $u$, and we record the ratio of their degrees. Two points need care. The vertex $u$ need not be the guide of $v$. It can be the guide of the guide, for example. And we have to give weights to the pairs, because vertices with a large degree appear in more of the sampled neighborhoods.
+
+\paragraph{The estimator.} Put $s=\min(n,m)$ and
+\begin{equation}\label{scales}
+A=\frac8{r_-},\quad k=\lceil A+6\rceil,\quad X=s^{\alpha/(A+8)},\quad\eps=\frac1X,\quad w(d)=\min\Bigl\{1,\Bigl(\frac{1+d}{X^8}\Bigr)^k\Bigr\}.
+\end{equation}
+The neighborhood of radius two around a vertex $i$ shows all links of all neighbors of $i$. Consider a neighbor $v$ of $i$ with degree $d_v\ge X^6$, and look for other neighbors $u$ of $i$ such that $v$ and $u$ have at least $(1-\eps)d_v$ common neighbors. If there are such \emph{candidates}, choose one with the smallest degree. Ties make no difference below. Let
+\begin{equation}\label{rootstatistic}
+L_i(y)=\sum_v\frac{w(d_u)}{d_v}\,\one\Bigl\{\min\Bigl(1,\frac{d_v}{d_u}\Bigr)>y\Bigr\}\qquad(0\le y\le1),
+\end{equation}
+where the sum runs over all $v$ for which there is a candidate, and $u$ is the chosen one. Let $\wh L(y)$ and $\wh S$ be the averages of $L_i(y)$ and of $w(d_i)$ over the $m$ sampled vertices $i$. Let $\wh\lambda$ and $\wh r$ be the estimates of the rates from Lemma~\ref{threeaverages} below. Then compute
+\begin{equation}\label{estimator}
+\wh V(y)=\min\Bigl\{\frac2{r_-},\frac{\wh L(y)}{\eps\wh S}\Bigr\},\quad\wh H=\int_0^12y\wh V(y)\dd y,\quad\wh\delta=\frac{\wh r}{1+\wh H},\quad\wh Q(y)=\min\{1,\wh\delta\,\wh V(y)\},
+\end{equation}
+with $\wh V=0$ if $\wh S=0$. The function $\wh Q$ does not increase, it is continuous from the right, and $\wh Q(1)=0$. So there is a random variable $\wh q$ in $[0,1]$ with $\Prob(\wh q>y)=\wh Q(y)$. The mass $1-\wh Q(0)$ that is missing sits at zero. Our estimate $\wh\Lambda$ is the distribution of $\min(1,\wh q/\wh r)$.
+
+Let $Q(y)=\Prob(q>y)$, and write $\norm f_1$ for the integral of $\abs f$ over $[0,1]$. The next proposition says that $\wh V$ estimates $Q/\delta$. Because $\int_0^12yQ(y)\dd y=M_2$, the number $\wh H$ then estimates $H=M_2/\delta$, and $\delta=r-M_2$ gives $\delta=r/(1+H)$. This is how the estimator finds the unknown length of the time window.
+
+\begin{proposition} % Proposition 21, PDF page 23
+\label{aggregate}
+Let $\bar w=\nu(w)$ and $L=\sum_{i\le n}L_i$, the sum over all vertices of $G_n$. Then
+\[
+\E\Bigl\|\frac L{\eps n}-\frac{\bar w}\delta\,Q\Bigr\|_1\le C\eps\bar w,\qquad\bar w\ge\frac1CX^{-A}.
+\]
+\end{proposition}
+
+\begin{lemma} % Lemma 22, PDF page 23
+\label{threeaverages}
+There are estimators based on $m$ neighborhoods of radius two with
+\[
+\E\bigl[\abs{\wh\lambda-\lambda}+\abs{\wh r-r}\bigr]\le C\bigl(n^{-\alpha}+m^{-\beta}\bigr).
+\]
+\end{lemma}
+
+\begin{proof}[Proof of Theorem~\ref{two} from these two statements]
+A neighbor $v$ of $i$ contributes at most one to $L_i(y)$, so $0\le L_i(y)\le d_i$. By \eqref{vbe} and Lemma~\ref{moments} the average over the sample satisfies $\E\norm{\wh L-L/n}_1\le Cm^{-\beta}$. Since $\alpha\le\frac12\beta$, we have $m^{-\beta}\le s^{-2\alpha}=X^{-2(A+8)}$, which is at most $C\eps^2\bar w$. In the same way, and with \eqref{weightlaw} below, $\E\abs{\wh S-\bar w}\le C\eps\bar w$. If $\wh S\ge\frac12\bar w$, then
+\[
+\Bigl|\frac{\wh L}{\eps\wh S}-\frac Q\delta\Bigr|\le\frac2{\bar w}\Bigl(\Bigl|\frac{\wh L}\eps-\frac{\bar w}\delta Q\Bigr|+\abs{\wh S-\bar w}\frac Q\delta\Bigr).
+\]
+Otherwise the error of $\wh V$ is at most $2/r_-$, because $Q/\delta\le2/r_-$, and this has probability at most $C\eps$. So $\E\norm{\wh V-Q/\delta}_1\le C\eps$. Then also $\E\abs{\wh H-H}\le C\eps$, and by Lemma~\ref{threeaverages} $\E\norm{\wh Q-Q}_1\le C\eps$. This norm is the transport distance between the distributions of $\wh q$ and $q$. The map $a\mapsto\min(1,a/\wh r)$ has Lipschitz constant at most $1/r_-$ and differs from $a\mapsto\min(1,a/r)$ by at most $C\abs{\wh r-r}$. Hence $\E W_1(\wh\Lambda,\Lambda)\le C\eps=Cs^{-\alpha/(A+8)}$, and $\alpha/(A+8)=\xi$.
+\end{proof}
+
+\paragraph{The rates from three averages.} We now prove Lemma~\ref{threeaverages}. In $G_j$ let $i_j$ be the number of isolated vertices divided by $j$, and $e_j$ the number of components that consist of a single link, also divided by $j$. Let $p_j$ be the conditional probability that the newcomer has no link. An isolated vertex is hit with probability $\lambda/j$, whatever $h$ and $\tau$ are. So the numbers $I_j=ji_j$ and $E_j=je_j$ change by
+\begin{equation}\label{isolated}
+\begin{aligned}
+\E_j[I_{j+1}-I_j]&=p_j-\lambda i_j,\\
+\E_j[E_{j+1}-E_j]&=\frac{\lambda i_jp_j}{1-\lambda/j}-2(\lambda+r)e_j+\frac{(\lambda+r)^2-M_2}j\,e_j .
+\end{aligned}
+\end{equation}
+In the second line the first term counts newcomers that link to one isolated vertex and to nothing else. The other two terms count the loss when at least one of the two ends is hit, and we used \eqref{pairhit}. The probability $p_j$ depends on all of $\Lambda$, but it drops out. Let $Z_j=e_j-\frac\lambda2i_j^2$ and $K_0=1+2(\lambda+r)$. A short computation gives
+\[
+(j+1)\,\E_j[Z_{j+1}-Z_j]=-K_0Z_j+\lambda\bigl(\tfrac12-r\bigr)i_j^2+R_j,
+\]
+where
+\[
+R_j=\frac{\lambda^2i_jp_j}{j-\lambda}+\frac{(\lambda+r)^2-M_2}je_j-\frac{\lambda(j+1)}2\,\E_j(i_{j+1}-i_j)^2 .
+\]
+Because $(j+1)\abs{i_{j+1}-i_j}\le N+2$ and $N\le j$, we have $\E\abs{R_j}\le Cj^{1-p}$. The limit of $i_j$ is $i_*=\nu(0)$, with $\E\abs{i_j-i_*}\le Cj^{-\alpha}$ by Theorem~\ref{identify}(a). Since $K_0>1$, the influence of an error at size $j$ on $Z_n$ has a factor of at most $Cj/n$. So with \eqref{vbe} we obtain $\E\abs{Z_n-Z_*}\le Cn^{-\alpha}$ with $Z_*=\lambda(\frac12-r)i_*^2/K_0$, and therefore
+\begin{equation}\label{estar}
+\E\abs{e_n-e_*}\le Cn^{-\alpha},\qquad e_*=\frac{\lambda(1+\lambda)}{1+2(\lambda+r)}\,i_*^2 .
+\end{equation}
+
+\begin{proof}[Proof of Lemma~\ref{threeaverages}]
+Let $\wh c$ be the mean degree in the sample, $\wh i$ the share of isolated vertices, and $\wh e$ half the share of vertices whose component is a single link. A neighborhood of radius two shows whether this is the case. By Lemma~\ref{onestep}, Theorem~\ref{identify}(a), \eqref{estar} and \eqref{vbe} the sum of $\abs{\wh c-c}$, $\abs{\wh i-i_*}$ and $\abs{\wh e-e_*}$ has expectation at most $C(n^{-\alpha}+m^{-\beta})$. In terms of $c$ we have $r=\frac12-\lambda/c$, and
+\[
+\frac{e_*}{i_*^2}=f_c(\lambda)=\frac{\lambda(1+\lambda)}{2(1+\lambda-\lambda/c)},\qquad f_c'(\lambda)=\frac{(1+\lambda)^2-\lambda^2/c}{2(1+\lambda-\lambda/c)^2}>0 ,
+\]
+because $c>2\lambda$. So $c$ and $f_c(\lambda)$ determine $\lambda$ and $r$, with a Lipschitz constant that is uniform over the class. Let $\wh\lambda$ and $\wh r$ be rates in the given intervals for which $\abs{\wh c-c}+\abs{\wh e-f_c(\lambda)\,\wh i^{\,2}}$ is smallest. The number $i_*$ is bounded away from zero on $\Theta$. If $\wh i\ge\frac12i_*$, the error of the rates is at most a constant times the sum above. Otherwise this sum is at least $\frac12i_*$, and the error is bounded.
+\end{proof}
+
+\subsection*{Proof of Proposition~\ref{aggregate}}
+
+For bounded $X$ there is nothing to show. So let $X$ be large. Note that $n^{-\alpha}\le X^{-A-8}$, and that $n^{-1/2}$, $n^{-\beta}$ and $X^{2p}n^{1-p}$ are at most $CX^{-2A}$. We write $d_v(j)$ for the degree of $v$ in $G_j$, $C_{vu}(j)$ for the number of common neighbors of $v$ and $u$ in $G_j$, $H_v$ for the guide of $v$, and $q_v=r\tau_v$.
+
+\paragraph{Weights.} Let $S_j=\sum_{v\le j}w(d_v(j))$. The function $w$ has increments at most $CX^{-8}$. On the other hand $\bar w\ge\nu([X^8,\infty))$. By \eqref{agetransform} the intensity $V$ is at least a gamma variable with shape $a$ and scale $u=e^{rT}-1$, and $\Prob(u\ge y)=(1+y)^{-1/r}$. A Poisson variable with mean at least $2X^8$ is at least $X^8$ with probability at least $\frac12$. So $\bar w\ge c_1X^{-8/r}\ge c_1X^{-A}$ with a constant $c_1>0$, and Theorem~\ref{identify}(a) gives
+\begin{equation}\label{weightlaw}
+\E\Bigl|\frac{S_j}j-\bar w\Bigr|\le CX^{-8}n^{-\alpha}\le CX^{-16}\bar w\qquad\Bigl(\frac n4\le j\le n\Bigr).
+\end{equation}
+
+\paragraph{Regular vertices.} For most vertices the degrees and the numbers of common neighbors follow their expected paths. Let $\Delta(d)=X^4+X^{-2}d$. For $d\ge X^6$ this is at most $2X^{-2}d$.
+
+\begin{lemma} % Lemma 23, PDF page 25
+\label{regular}
+For every size $j$ between $n/2$ and $n$ there is a random set of vertices of $G_j$, called \emph{irregular at size $j$}, that depends on the history up to size $j$ only and has expected cardinality at most $CnX^{-A-6}$. For all other vertices $v$ and all sizes $a\le l$ between $n/2$ and $j$ the following holds.
+\begin{enumerate}\setlength{\itemsep}{1pt}
+\item[(i)] If $v\le a$, then $d_v(l)=(l/a)^rd_v(a)+O(\Delta(d_v(a)))$. If $v>n/2$ and $a\ge v$, the same is true for the guide $H_v$ in place of $v$.
+\item[(ii)] If $v,u\le a$ and $u\ne v$, then $C_{vu}(l)=(l/a)^{M_2}C_{vu}(a)+O(\Delta(d_v(a)))$.
+\item[(iii)] Let $v>n/2$, $h=H_v$ and $d=d_h(v-1)$. Then $d_v(v)$ and $C_{vh}(v)$ are $q_vd+O(\Delta(q_vd))$, and $C_{vu}(v)=q_vC_{hu}(v-1)+O(\Delta(q_vd))$ for all $u<v$ with $C_{vu}(v)>0$.
+\item[(iv)] If $u>n/2$ and $v<u\le j$, then $C_{vu}(u)\le r\,d_v(u-1)+O(\Delta(d_v(u-1)))$.
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+We use Freedman's inequality~\cite{Freedman} in the following form. Let a martingale have increments bounded by a constant, and let the sum of its conditional variances be at most $CH$ with $H\ge X^6$. Then the probability that it ever exceeds $X^{-2}H$ in absolute value is at most $2\exp(-c_2X^{-4}H)\le2\exp(-c_2X^2)$. This is smaller than every power of $1/X$. There are four reasons to call a vertex irregular.
+
+\emph{Large degrees.} All vertices are irregular at size $j$ if the mean degree exceeded a constant $M_0$, or the maximum degree exceeded $X^{-2}n$, at some size between $n/2$ and $j$. The sums of degrees grow with the size. So for a suitable $M_0$ the first event has probability at most $Cn^{-\beta}$ by Lemma~\ref{onestep}, and the second one at most $CX^{2p}n^{1-p}$ by Lemma~\ref{moments}. Further $v$ is irregular if it has a neighbor of degree more than $T_0=X^{(A+6)/(p-1)}$. The expected number of these $v$ is at most $\E\sum_id_i(j)\one\{d_i(j)>T_0\}\le CnT_0^{1-p}=CnX^{-A-6}$. If $v$ is not irregular for this reason, then all its neighbors had degree at most $T_0$ at all earlier sizes as well.
+
+\emph{Degrees.} Start at the first size $a_0\ge n/2$ at which $v$ is present, and let $H=X^6+d_v(a_0)$. The degree increases with probability $(\lambda+rd_v(j))/j$. We stop when it exceeds $4H$ or when one of the first two events above occurs. We divide the centered increments by the products of the factors $1+r/i$, which are bounded, and apply the martingale bound. The terms $\lambda/j$ add up to a bounded number. So $d_v(l)=(l/a_0)^rd_v(a_0)+O(X^{-2}H)$, except with the small probability above. As $2^r<4$, the degree does not reach $4H$. The difference of two such formulas gives (i) for all $a\le l$, because $d_v(a_0)\le d_v(a)$. A vertex for which this fails is irregular. For every newcomer $v>n/2$ we also follow its guide from size $v$ on. If this fails, then $v$ is irregular. These are at most $2n$ tests.
+
+\emph{Common neighbors.} If all degrees are at most $X^{-2}n$, then by \eqref{pairhit} the number $C_{vu}$ increases at size $j$ with probability $M_2C_{vu}(j)/j+O(X^{-2}(1+d_v(j))/j)$. We start the test for the ordered pair $(v,u)$ at the first size $a_0\ge n/2$ at which both vertices are present and have a common neighbor. With $H=X^6+d_v(a_0)$ the same argument gives (ii) for $a\ge a_0$. If both were present before $a_0>n/2$, then $C_{vu}$ was zero before and is one at $a_0$, and (ii) also holds for earlier $a$ by (i). We need the test only if one of the common neighbors at size $a_0$ has degree at most $T_0$, since $v$ is irregular otherwise. We charge the test to this vertex and to two of its neighbors. So there are at most $nT_0^2$ tests. If one fails, $v$ is irregular.
+
+\emph{Births.} Let $b>n/2$ be a newcomer. Given the past, $h=H_b$ and $q_b$, its links are independent, and by \eqref{kernel} the expected number of links outside the copies from $h$ is at most $\lambda+rM_0$. So $d_b(b)$ and $C_{bh}(b)$ have means $q_bd_h+O(1)$, and $C_{bu}(b)$ has mean $q_bC_{hu}(b-1)+O(1)$ for $u<b$, which is at most $rd_u(b-1)+O(1)$. By the martingale bound each estimate in (iii) and (iv) fails with probability at most $2\exp(-c_2X^2)$. For $u\ne h$ we need them only if $b$ and $u$ have a common neighbor $i$ of degree at most $T_0$. Given that $b$ links to $i$, the other links are still independent, and the means change by at most one. The expected number of links of $b$ is bounded, and $i$ has at most $T_0$ neighbors $u$. So the expected number of failures at $b$ is at most $CT_0\exp(-c_2X^2)$. If an estimate in (iii) fails, then $b$ is irregular. If (iv) fails for an old vertex, this vertex is irregular.
+
+In total the expected number of failed tests is at most $CnT_0^2\exp(-c_2X^2)$, which is at most $CnX^{-A-6}$.
+\end{proof}
+
+\paragraph{What a near inclusion means.} Let $1\le b\le k$. Suppose that $v$ is not irregular at a size $j\ge(1-C\eps)n$, and that $d_v(j)\ge X^6$ and $C_{vu}(j)\ge(1-b\eps)d_v(j)$ for some $u\ne v$. Let $l$ be the first size at least $n/2$ at which $v$ and $u$ are both present. We divide (ii) by (i) and get
+\begin{equation}\label{fade}
+\frac{C_{vu}(j)}{d_v(j)}=\Bigl(\frac lj\Bigr)^\delta\frac{C_{vu}(l)}{d_v(l)}+O(X^{-2}).
+\end{equation}
+If $l$ is the first size after $n/2$, then the right side is at most $2^{-r/2}+O(\eps)$. If $l=u>v$, then by (iv) it is at most $r+O(X^{-2})$. Both are too small. So $v>u$ and $l=v>n/2$. Since the last fraction in \eqref{fade} is at most one, $v\ge j-C\eps n$, and since the first factor is at most one, $C_{vu}(v)\ge(1-b\eps-CX^{-2})d_v(v)$. Let $h=H_v$. By (iii) $q_vd_h(v-1)=(1+O(X^{-2}))d_v(v)$, and as $q_v\le r_+<\frac12$, this gives $d_h(v-1)\ge2d_v(j)$. If $u\ne h$, then (iii) shows
+\begin{equation}\label{back}
+C_{hu}(v-1)\ge\bigl(1-(b+1)\eps\bigr)d_h(v-1).
+\end{equation}
+So nearly all neighbors of the guide of $v$ are neighbors of $u$, just before the birth of $v$. If $h$ is not irregular at that size, we can repeat the argument with $h$ in place of $v$.
+
+\paragraph{Wrong candidates.} Let $L^\dir$ be the sum that we get if only the guide $H_v$ is admitted as a candidate for $v$. A fixed $v$ contributes at most one to $L(y)$ and to $L^\dir(y)$, since it has $d_v$ neighbors $i$. Suppose that $v$ is not irregular at size $n$, and that a candidate $u\ne H_v$ was chosen for $v$ at some $i$. Let $v_1=v$, $v_2=H_{v_1}$, $v_3=H_{v_2}$ and so on. By the last paragraph we can go back along this chain, and it ends in one of three ways.
+\begin{enumerate}\setlength{\itemsep}{1pt}
+\item[(A)] For some $l\le k$ the vertex $H_{v_l}$ is irregular at size $v_l-1$.
+\item[(B)] The chain reaches $v_k$.
+\item[(C)] For some $l$ with $2\le l\le k$ we have $u=H_{v_l}$.
+\end{enumerate}
+In all cases $v_1>\dots>v_l$ are among the last $C_*\eps n$ arrivals, with a constant $C_*$. Guides are uniform and independent of the past. So $l$ fixed numbers form such a chain with probability at most $(2/n)^{l-1}$. The expected number of $v$ in case~(B) is at most $Cn\eps^k$. In case~(A) the guide of $v_l$ is irregular with probability at most $CX^{-A-6}$, by Lemma~\ref{regular} at the fixed size $v_l-1$, and the later guides are independent of this. So the expected number of $v$ is at most $CnX^{-A-6}$.
+
+In case~(C) we need the weights. The contributions of $v$ with the candidate $u$ add up to at most $w(d_u(n))$. The contribution of $v$ to $L^\dir$ is at most $w(d_h(n))$ with $h=H_v$. By \eqref{back} and (i) we have $d_h(n)\le Cd_u(v-1)$, so this is at most $Cw(d_u(n))$.
+
+\begin{lemma} % Lemma 24, PDF page 26
+\label{chains}
+Let $1\le l\le k$ and let $n/2<v_l<\dots<v_1\le n$ be fixed numbers. Then
+\[
+\E\bigl[w(d_{H_{v_l}}(n));\ H_{v_i}=v_{i+1}\text{ for }1\le i<l\bigr]\le Cn^{-(l-1)}\bar w .
+\]
+\end{lemma}
+\begin{proof}
+We have $w(d+1)-w(d)\le Cw(d)/(1+d)$, and the degree of a vertex $u$ increases with probability $(\lambda+rd_u)/j$. So the conditional expectation of $w(d_u(j+1))$ given $G_j$ is at most $(1+C/j)w(d_u(j))$. In any case $w(d+1)\le2^kw(d)$. We go back from size $n$ and use the second bound for the arrivals $v_1,\dots,v_l$ and the first one for all others. The condition on the guide of $v_i$ has probability $1/(v_i-1)$, independently of the past. At the end $H_{v_l}$ is uniform, and $\E S_{v_l-1}/(v_l-1)\le C\bar w$ by \eqref{weightlaw}.
+\end{proof}
+
+There are at most $(C\eps n)^l$ possible sequences of length $l$. So the total cost in case~(C) is at most $C\sum_{l\ge2}(\eps n)^ln^{1-l}\bar w$, and this is at most $C\eps^2n\bar w$. As $X^{-A-6}\le C\eps^2\bar w$, all other costs are at most this size, and
+\begin{equation}\label{wrong}
+\E\norm{L-L^\dir}_1\le C\eps^2n\bar w .
+\end{equation}
+
+\paragraph{The direct part.} Let $v$ not be irregular at size $n$, let $d_v(n)\ge X^6$ and $h=H_v$. We already know that $v$ can pass the test with $u=h$ only if it is recent. For $v\ge(1-C_*\eps)n$ the statements (i) to (iii) give
+\begin{equation}\label{directpair}
+\frac{C_{vh}(n)}{d_v(n)}=\Bigl(\frac vn\Bigr)^\delta+O(X^{-2}),\qquad\frac{d_v(n)}{d_h(n)}=q_v+O(X^{-2}).
+\end{equation}
+So $v$ passes the test if it belongs to the window $\cI=\{v\le n:(v/n)^\delta\ge1-\eps\}$, and it fails otherwise, with at most $C(X^{-2}n+1)$ exceptional numbers $v$ near the lower end of $\cI$. The window has $(\eps/\delta)n+O(\eps^2n)$ elements. If $v$ passes, then it contributes $C_{vh}(n)w(d_h(n))/d_v(n)$ to $L^\dir$ in total, because $C_{vh}(n)$ vertices $i$ are linked to both. We compare $L^\dir$ with
+\[
+U(y)=\sum_{v\in\cI}w\bigl(d_{H_v}(v-1)\bigr)\one\{q_v>y\}.
+\]
+For $v\in\cI$ that is not exceptional, not irregular and has $d_v(n)\ge X^6$, the two weights differ by a factor $1+O(\eps)$ and the two locations by $O(X^{-2})$. So the difference costs at most $C\eps w(d_h(v-1))$. An exceptional $v$ costs at most $Cw(d_h(n))$. If $v\in\cI$ is not irregular but $d_v(n)<X^6$, then it does not contribute to $L^\dir$, and by (iii) $q_vd_h(v-1)\le CX^6$. Either $d_h(v-1)\ge X^7$ and then $q_v\le C\eps$, so that the term in $U$ has norm at most $C\eps w(d_h(v-1))$. Or $w(d_h(v-1))\le(2/X)^k\le CX^{-A-6}$. An irregular $v$ costs at most two. By Lemma~\ref{chains} with $l=1$ the total is
+\[
+\E\norm{L^\dir-U}_1\le C\bigl(\eps\cdot\eps n+X^{-2}n+1\bigr)\bar w+CnX^{-A-6}\le C\eps^2n\bar w .
+\]
+
+Finally, the guide and the propensity of $v$ are independent of each other and of the past. Given the past the term of $v$ in $U(y)$ has mean $Q(y)S_{v-1}/(v-1)$. For each $y$ the differences are martingale differences bounded by one. Their sum has expected absolute value at most $\sqrt n$, and this is at most $C\eps^2n\bar w$. By \eqref{weightlaw} we may replace $S_{v-1}/(v-1)$ by $\bar w$. Hence $\E\norm{U-(\eps/\delta)n\bar wQ}_1\le C\eps^2n\bar w$. Together with \eqref{wrong} this proves the proposition. \hfill$\square$
+
+\section{Graphs of one fixed size}\label{fixedsize}
+
+\begin{proof}[Proof of Theorem~\ref{onesize}]
+By Lemma~\ref{cancel} the law of the links of the newcomer at size $j$ depends on $\Lambda$ through the moments of orders $2$ to $j$ only. The law of the dated graph is a product of such conditional laws for $j=2,\dots,n-1$. So the stated conditions are sufficient.
+
+For the converse note that the law of $G_n$ with dates determines that of $G_4$, for example. By \eqref{kernel} all link probabilities lie strictly between $0$ and $1$, so every dated graph that contains the start has a positive probability. Suppose that vertex $3$ has no link. By \eqref{single} vertex $4$ links to vertex $3$ with probability $\lambda/3$ and to vertex $1$ with probability $(\lambda+r)/3$. This gives the rates. Now let $2\le j\le n-1$ and let $G_j$ be the complete graph. The next arrival links to all vertices with conditional probability
+\begin{equation}\label{complete}
+P_j(t)=\Bigl(u-\frac{r(j-1)}j\,t\Bigr)\Bigl(u+\frac rj\,t\Bigr)^{j-1},\qquad u=\frac{\lambda+r(j-1)}j ,
+\end{equation}
+if $\tau=t$. The first factor belongs to the guide, which is not linked to itself. The coefficient of $t^j$ is $-(j-1)(r/j)^j\ne0$, and there is no linear term. So the averages of $P_2,P_3,\dots,P_{n-1}$ determine $\E\tau^2,\E\tau^3,\dots,\E\tau^{n-1}$ one after the other.
+
+For the means let $s=n-1$ and let $T_s$ be the Chebyshev polynomial with $T_s(\cos w)=\cos(sw)$. If $\Lambda$ and $\wt\Lambda$ have the same moments of orders $2$ to $s$, then $\int f\dd(\Lambda-\wt\Lambda)=f'(0)\int t\dd(\Lambda-\wt\Lambda)$ for every polynomial $f$ of degree at most $s$. For $f(t)=T_s(1-2t)$ we have $f'(0)=-2s^2$ and $\abs f\le1$ on $[0,1]$. So the means differ by at most $2/(2s^2)$. For equality let
+\begin{equation}\label{nodes}
+x_i=\tfrac12\bigl(1-\cos(i\pi/s)\bigr)\qquad(0\le i\le s),
+\end{equation}
+so that $f(x_i)=(-1)^i$. By interpolation there are weights $a_i$ with $f'(0)=\sum_ia_if(x_i)$ for all polynomials of degree at most $s$, namely $a_0=-\sum_{i\ge1}1/x_i$ and
+\[
+a_i=\frac1{x_i}\prod_{l\ne0,i}\frac{x_l}{x_l-x_i}\qquad(i\ge1).
+\]
+The sign of $a_i$ is $(-1)^{i+1}$. For $f(t)=T_s(1-2t)$ this gives $\sum_i\abs{a_i}=2s^2$, and for $f=1$ we get $\sum_ia_i=0$. So the positive parts $a_i^+/s^2$ and the negative parts $a_i^-/s^2$ are two probability distributions on the points $x_i$. Their moments of orders $2$ to $s$ agree, and their means differ by $1/s^2$.
+
+Finally let $I$ be binomial with $n$ trials and success probability $\frac12$, and consider $I/n$ given that $I$ is even and given that $I$ is odd. As in the proof of Theorem~\ref{gaps}(a) all moments of orders below $n$ agree, and the transport distance is $1/n$.
+\end{proof}
+
+For $n=4$ the points are $0,\frac14,\frac34,1$, and the construction gives the example in the introduction.
+
+\begin{proof}[Proof of Proposition~\ref{million}]
+Let $s$ be $8$ in case~(a) and $9$ in case~(b). In case~(b) take the pair just constructed with $s-1=8$ in place of $s$. In both cases the moments of orders $2$ to $s-1$ agree, and in case~(a) the means agree as well. So the two conditional laws of the next arrival are the same at all sizes below $s$. For the larger sizes we add up the expected distances of these conditional laws, computed along the first model.
+
+\emph{One arrival.} Fix a size $j\ge s$, a graph $G_j$ and the guide $h$. For a set $S$ of old vertices let $f_S(t)$ be the probability that $S$ is the set of links if $\tau=t$. By \eqref{kernel} this is a product of $j$ affine functions of $t$ with slopes $\pm r(A_{ih}-D_i/j)$. We differentiate $s$ times and sum over all $S$. The factors that are not differentiated add up to one, and each of the others occurs with both signs. Hence
+\begin{equation}\label{rowderivative}
+\sum_S\abs{f_S^{(s)}(t)}\le(2r)^s\sum\prod_{l=1}^s\Bigl|A_{i_lh}-\frac{D_{i_l}}j\Bigr| ,
+\end{equation}
+where the sum on the right runs over all ordered $s$-tuples of different vertices $i_1,\dots,i_s$. We replace the absolute value by $A_{ih}+D_i/j$, multiply out and average over $h$. With falling factorials $(x)_l=x(x-1)\cdots(x-l+1)$ the average is at most
+\[
+\sum_{l=0}^s\binom sl\,\overline{(D)_l}\;\bar D^{\,s-l}\le\overline{P_s(D)},\qquad P_s(x)=\sum_{l=0}^s\binom sl(x)_l\,x^{s-l} .
+\]
+Here a bar is the average over the vertices of $G_j$. The inequality holds because $(x)_l$ and $x^{s-l}$ are both nondecreasing on the nonnegative integers.
+
+\emph{Case~(a).} The difference of the two averages of $f_S$ is $2^{1-s}$ times an $s$-th finite difference of $f_S$ with step $1/s$, up to a sign. This is at most $2^{1-s}s^{-s}$ times an average of $\abs{f_S^{(s)}}$. So the total variation distance of the two conditional laws, given the guide, is at most $(r/s)^s\,\overline{P_s(D)}$ after averaging over the guide.
+
+\emph{Case~(b).} We do not see the guide, so we average $f_S$ over $h$ first. Let $g_S$ be the result. It has no linear term by Lemma~\ref{cancel}. With $d=s-1=8$ the difference of the two averages of $g_S$ is $d^{-2}$ times the derivative at zero of the polynomial of degree $d$ that interpolates $g_S$ at the points $x_0,\dots,x_d$ in \eqref{nodes}. As $g_S'(0)=0$, the remainder formula for interpolation gives that this is $\pm d^{-2}x_1\cdots x_d/s!$ times a weighted average of $g_S^{(s)}$. The points $x_1,\dots,x_{d-1}$ are the zeros of the derivative of $T_d(1-2t)$, so $x_1\cdots x_d=d/4^{d-1}$. The distance of the two conditional laws is therefore at most
+\[
+\frac{2^{s-1}r^s}{d\,4^{d-1}\,s!}\;\overline{P_s(D)} .
+\]
+
+\emph{Moments of the degrees.} Let $m_k$ be a bound for $\E\,\overline{(D)_k}$ at all sizes. An old vertex of degree $x$ gains a link with probability $(\lambda+rx)/j$, and then $(x)_k$ increases by $k(x)_{k-1}$. For the newcomer the $k$-th factorial moment of the number of links is at most the average of $(\lambda+rD)^k$, by convexity. Write $(\lambda+rx)^k=\sum_{l\le k}c_{kl}(x)_l$. All $c_{kl}$ are nonnegative, and $c_{kk}=r^k$. So we can take $m_0=1$ and
+\[
+m_k=\max\Bigl\{m_k^0,\ \frac{k(\lambda+r(k-1))m_{k-1}+\sum_{l<k}c_{kl}m_l}{1-kr-r^k}\Bigr\},
+\]
+where $m^0_1=1$ and $m_k^0=0$ for $k\ge2$ are the values for a single link. For $r=\frac1{18}$ and $k\le9$ the denominator is positive. We expand $P_s$ in falling factorials and add up over $n-s$ sizes. In exact arithmetic the sums are less than $0.03467$ in case~(a) and less than $0.00912$ in case~(b).
+\end{proof}
+
+The consequences that we stated after the proposition follow from general facts. If two laws have total variation distance $\Delta$, then a test with level $0.05$ has power at most $0.05+\Delta$. A decision between two equally likely cases is wrong with probability at least $(1-\Delta)/2$. And an estimator has an expected error of at least $(1-\Delta)/2$ times the distance of the two targets in one of the two cases.
+
+\section{A simulation with 1.8 million vertices}\label{survey}
+
+The theorems are about orders of magnitude. The estimator of Theorem~\ref{two} is made for its proof and is of no use at realistic sizes. For $r_-=\frac1{18}$ and $\alpha=\frac14$ its exponent is $\xi=\frac1{608}$. So we also tried an estimator that is designed for one size and for a limited range of parameters. This section reports what it achieved in a simulation. Nothing here is a theorem.
+
+\paragraph{The graphs.} Every graph grows from a single link to $n=1{,}800{,}000$ vertices. The rates $(\lambda,r)$ are $(1.00625,\frac{19}{360})$, $(1,\frac1{18})$ or $(0.99375,\frac7{120})$, and the mean degree tends to $\frac94$ in all three cases. The distribution $\Lambda$ is itself drawn at random for every graph. Its mean $u$ is drawn uniformly from a fine grid in the lower or in the upper half of $[0,1]$. Its variance is $gu(1-u)$, where $g$ is one of $0,\frac14,\frac12,\frac34,1$ or is drawn uniformly from a fine grid in $[0,1]$. For given $u$ and $g$ there are three shapes. The first has mass on $0$, $u$ and $1$, the second one on $0$ and $u+g(1-u)$, and the third one on $u(1-g)$ and $1$. For random $g$ the three shapes are mixed with random weights. Altogether there are $72$ groups of parameters with $192$ graphs each, that is, $13{,}824$ graphs. From every graph we drew up to four lists of $17{,}496$ vertices and recorded their neighborhoods of radius two, without recognition of vertices.
+
+\paragraph{The estimator.} It reduces a sample to twenty sums over the sampled vertices. Three of them count the vertices that belong to a cycle of length four, or to two vertices with at least three or at least four common neighbors on either side. Five sums contain the degrees of the sampled vertices and of their neighbors, and twelve more are of a similar kind. A weighted score on a grid of means and variances, for the three shapes and the three pairs of rates, gives first estimates. The estimator knows the three pairs of rates, but not which of them was used. Then linear corrections follow, which were fitted beforehand to other simulated graphs from the same $72$ groups. For two, three and four lists they start from the medians of the score. Each number of lists has corrections of its own, fitted to all choices of that many lists from $9{,}216$ graphs. The corrections for one list are older. They start from the averages of the score and were fitted to $27{,}648$ earlier samples. No correction changes a value by more than $\frac1{16}$. Finally both values are rounded, and the variance is cut off at $u(1-u)$ for the estimated mean $u$.
+
+\begin{table}[ht]\centering\small\setlength{\tabcolsep}{9pt}
+\begin{tabular}{@{}rrrrr@{}}\toprule
+ & neighborhoods & \multicolumn{2}{c}{mean absolute error} & both errors\\
+lists & of radius two & mean of $\tau$ & variance of $\tau$ & below $0.1$\\\midrule
+\multicolumn{2}{@{}l}{no data, best constant guess} & $0.250$ & $0.052$ & $20\,\%$\\
+$1$ & $17{,}496$ & $0.043$ & $0.034$ & $91\,\%$\\
+$2$ & $34{,}992$ & $0.038$ & $0.031$ & $94\,\%$\\
+$3$ & $52{,}488$ & $0.035$ & $0.029$ & $95\,\%$\\
+$4$ & $69{,}984$ & $0.033$ & $0.028$ & $96\,\%$\\\bottomrule
+\end{tabular}
+\caption{Results of the simulation, averaged over the $72$ groups and over all choices of the lists from the four that were drawn. The variance lies between $0$ and $\frac14$, so its errors are on a smaller scale. In the first row each column has its own best constant.}\label{benchmark}
+\end{table}
+
+\paragraph{The results.} Table~\ref{benchmark} shows the average errors. A graph with four lists gives four choices of three lists, and we count each choice as one trial. With three lists the errors of the mean and of the variance were both below $0.1$ in $95$ percent of the trials. The mean is found with useful precision. The variance remains difficult, since even a constant guess has an average error of only $0.052$. More neighborhoods from the same graph help slowly. Four times the data reduced the first error by about $22$ percent and the second one by $17$ percent. This is consistent with the theorems, but the simulation cannot tell how much is due to this estimator.
+
+The errors depend on the distribution. With three lists the average error of the variance was $0.021$ in the groups with $g=\frac12$, and $0.056$ in the groups with $g=1$, where the propensity is $0$ or $1$. We also grew graphs with $200{,}000$ vertices and fitted the correction again to graphs of this size. With three lists the two average errors were $0.041$ and $0.033$, and both were below $0.1$ in $92$ percent of the trials.
+
+All these numbers are averages over the $72$ groups. They say nothing about other distributions. Proposition~\ref{million}(b) gives a limit that holds for every estimator at this size. For some pair of distributions the expected error for the mean is at least $0.0077$ in one of the two cases, even for an observer who sees the whole graph and all dates.
+
+\section{Earlier work}\label{earlier}
+
+\paragraph{Growth by copying.} Kumar and coauthors~\cite{KRRSTU} study copying in the growth of the web, and Chung and coauthors~\cite{CLDG} study duplication models for biological networks. In the model of Jackson and Rogers~\cite{JR} newcomers find part of their links among the neighbors of vertices that they already know. Several authors infer the mechanism of growth, its parameters or its history from one final network. Middendorf, Ziv and Wiggins~\cite{MZW} classify networks by counts of small subgraphs, and Wiuf and coauthors~\cite{WBHS} compute likelihoods for growth models. Navlakha and Kingsford~\cite{NK} reconstruct earlier stages of a network, including which vertex was copied from which. Turowski and Szpankowski~\cite{TS} study the degrees in a duplication model with divergence, and Dey and coauthors~\cite{DMMT} determine limits of degrees and neighborhoods in such a model. Hoffmann and Onnela~\cite{HO} ask how local the information about the parameters is. We do not know an earlier study of the distribution of a propensity to share guides.
+
+\paragraph{Distributions of hidden parameters.} To find the distribution of a hidden parameter from observations with noise is a classical problem. For discrete observations the rates are often logarithmic, because only a few moments are within reach. Zhang~\cite{Zhang} studies mixtures in discrete exponential families, and Miao and coauthors~\cite{MKVSH} mixtures of Poisson distributions. If $N$ coins are thrown $t$ times each and $t$ is at most a small multiple of $\log N$, then the distribution of their biases can be found up to an error of order $1/t$ in transport distance~\cite{TKV,VKVK}. In our problem the degree is also a mixture of Poisson variables, but the unknown distribution enters through the fixed point in Lemma~\ref{fixedpoint}. The logarithms arise in a similar way. The fourth power of the logarithm for the mean seems to be special to this model, since it uses two lists of moments at once.
+
+\paragraph{Approximation by powers.} By duality the largest difference of two means with given common moments is twice the error of the best uniform approximation of $t$ by the corresponding powers and a constant. Results of this kind for general exponents go back to Müntz. Newman~\cite{Newman} and Bak and Newman~\cite{BN} prove quantitative theorems for this problem. We need a version in which the given moments have errors and the two lists may collide.
+
+\paragraph{Sampled neighborhoods.} Goldreich and Ron~\cite{GR} study how to test a property of a graph of bounded degree with few questions about neighbors. Benjamini and Schramm~\cite{BS} study limits of planar graphs of bounded degree around uniformly chosen vertices.
+
+\paragraph{Companion papers.} The model with a common guide comes from a paper on dense graphs~\cite{motifs}. For sparse graphs, \cite{detect} determines how many sampled vertices are needed to tell apart two given distributions with the same second moment when $r\to0$ and the graph is much larger than the sample. The papers \cite{overlaps} and~\cite{views} treat the case in which the sampled neighborhoods overlap, and the information in neighborhoods of different radii. The construction in Section~\ref{limit} follows~\cite{detect}. No other result is taken from these papers.
+
+\section*{A note on process}\addcontentsline{toc}{section}{A note on process}
+{\small
+Learned Response Labs is a research collaboration between the author and AI systems. Adam Guetz directed the research. The arguments, the text and the computations were mainly generated with OpenAI Codex and Anthropic Claude Code. Both systems were also used to check arguments. The results are proof candidates. The paper has had no external review and makes no claim of priority. The proof of Proposition~\ref{million} uses exact sums that were computed by a program. The other computations illustrate the statements or check identities in small cases, and they enter no argument.\par}
+
+\begin{thebibliography}{99}
+\small\raggedright
+\setlength{\itemsep}{2.5pt}\setlength{\parskip}{0pt}
+\bibitem{BE} B.~von Bahr and C.-G.~Esseen, Inequalities for the $r$th absolute moment of a sum of random variables, $1\le r\le2$, \emph{Ann. Math. Statist.} 36 (1965), 299--303.
+\href{https://doi.org/10.1214/aoms/1177700291}{doi:10.1214/aoms/1177700291}.
+
+\bibitem{BN} J.~Bak and D.~J.~Newman, Müntz--Jackson theorems in $L^p[0,1]$ and $C[0,1]$, \emph{Amer. J. Math.} 94 (1972), 437--457.
+\href{https://doi.org/10.2307/2374631}{doi:10.2307/2374631}.
+
+\bibitem{BS} I.~Benjamini and O.~Schramm, Recurrence of distributional limits of finite planar graphs, \emph{Electron. J. Probab.} 6 (2001), no.~23.
+\href{https://doi.org/10.1214/EJP.v6-96}{doi:10.1214/EJP.v6-96}.
+
+\bibitem{CLDG} F.~Chung, L.~Lu, T.~G.~Dewey and D.~J.~Galas, Duplication models for biological networks, \emph{J. Comput. Biol.} 10 (2003), 677--687.
+\href{https://doi.org/10.1089/106652703322539024}{doi:10.1089/106652703322539024}.
+
+\bibitem{DMMT} P.~S.~Dey, N.~Maitra, J.~M.~Manthripragada and G.~Terlov, Uniform duplication-divergence random graphs I: Degrees and Local Limits, 2026.
+\href{https://arxiv.org/abs/2611.00123}{arXiv:2611.00123}.
+
+\bibitem{Freedman} D.~A.~Freedman, On tail probabilities for martingales, \emph{Ann. Probab.} 3 (1975), 100--118.
+\href{https://doi.org/10.1214/aop/1176996452}{doi:10.1214/aop/1176996452}.
+
+\bibitem{GR} O.~Goldreich and D.~Ron, Property testing in bounded degree graphs, \emph{Algorithmica} 32 (2002), 302--343.
+\href{https://doi.org/10.1007/s00453-001-0078-7}{doi:10.1007/s00453-001-0078-7}.
+
+\bibitem{motifs} A.~Guetz, \emph{A Gaussian Motif Hierarchy for Distinguishing Network Growth Mechanisms}, Learned Response Labs, 2026.
+\href{https://doi.org/10.5281/zenodo.25506614}{doi:10.5281/zenodo.25506614}.
+
+\bibitem{detect} A.~Guetz, \emph{Detecting Shared Copying in Sparse Growing Graphs}, preprint, 2026.
+\href{https://doi.org/10.5281/zenodo.25849629}{doi:10.5281/zenodo.25849629}.
+
+\bibitem{overlaps} A.~Guetz, \emph{Testing for Shared Copying with Overlapping Neighborhoods}, preprint, 2026.
+\href{https://doi.org/10.5281/zenodo.25849633}{doi:10.5281/zenodo.25849633}.
+
+\bibitem{views} A.~Guetz, \emph{Five Views of a Copied Triple}, preprint, 2026.
+\href{https://doi.org/10.5281/zenodo.25849637}{doi:10.5281/zenodo.25849637}.
+
+\bibitem{HO} T.~Hoffmann and J.-P.~Onnela, Information is localized in growing network models, 2025.
+\href{https://arxiv.org/abs/2512.23622}{arXiv:2512.23622}.
+
+\bibitem{JR} M.~O.~Jackson and B.~W.~Rogers, Meeting strangers and friends of friends: How random are social networks?, \emph{Amer. Econ. Rev.} 97 (2007), 890--915.
+\href{https://doi.org/10.1257/aer.97.3.890}{doi:10.1257/aer.97.3.890}.
+
+\bibitem{KRRSTU} R.~Kumar, P.~Raghavan, S.~Rajagopalan, D.~Sivakumar, A.~Tomkins and E.~Upfal, Stochastic models for the Web graph, in \emph{Proc. 41st IEEE Symposium on Foundations of Computer Science}, 2000, 57--65.
+\href{https://doi.org/10.1109/SFCS.2000.892065}{doi:10.1109/SFCS.2000.892065}.
+
+\bibitem{MKVSH} Z.~Miao, W.~Kong, R.~K.~Vinayak, W.~Sun and F.~Han, Fisher--Pitman permutation tests based on nonparametric Poisson mixtures with application to single cell genomics, \emph{J. Amer. Statist. Assoc.} 119 (2024), 394--406.
+\href{https://doi.org/10.1080/01621459.2022.2120401}{doi:10.1080/01621459.2022.2120401}.
+
+\bibitem{MZW} M.~Middendorf, E.~Ziv and C.~H.~Wiggins, Inferring network mechanisms: The \emph{Drosophila melanogaster} protein interaction network, \emph{Proc. Natl. Acad. Sci. USA} 102 (2005), 3192--3197.
+\href{https://doi.org/10.1073/pnas.0409515102}{doi:10.1073/pnas.0409515102}.
+
+\bibitem{NK} S.~Navlakha and C.~Kingsford, Network archaeology: Uncovering ancient networks from present-day interactions, \emph{PLoS Comput. Biol.} 7(4) (2011), e1001119.
+\href{https://doi.org/10.1371/journal.pcbi.1001119}{doi:10.1371/journal.pcbi.1001119}.
+
+\bibitem{Newman} D.~J.~Newman, A Müntz--Jackson theorem, \emph{Amer. J. Math.} 87 (1965), 940--944.
+\href{https://doi.org/10.2307/2373254}{doi:10.2307/2373254}.
+
+\bibitem{TKV} K.~Tian, W.~Kong and G.~Valiant, Learning populations of parameters, in \emph{Advances in Neural Information Processing Systems} 30 (2017), 5778--5787.
+\href{https://arxiv.org/abs/1709.02707}{arXiv:1709.02707}.
+
+\bibitem{TS} K.~Turowski and W.~Szpankowski, Towards degree distribution of a duplication-divergence graph model, \emph{Electron. J. Combin.} 28(1) (2021), P1.18.
+\href{https://doi.org/10.37236/9251}{doi:10.37236/9251}.
+
+\bibitem{VKVK} R.~K.~Vinayak, W.~Kong, G.~Valiant and S.~M.~Kakade, Maximum likelihood estimation for learning populations of parameters, in \emph{Proc. 36th International Conference on Machine Learning}, PMLR 97 (2019), 6448--6457.
+\href{https://arxiv.org/abs/1902.04553}{arXiv:1902.04553}.
+
+\bibitem{WBHS} C.~Wiuf, M.~Brameier, O.~Hagberg and M.~P.~H.~Stumpf, A likelihood approach to analysis of network data, \emph{Proc. Natl. Acad. Sci. USA} 103 (2006), 7566--7570.
+\href{https://doi.org/10.1073/pnas.0600061103}{doi:10.1073/pnas.0600061103}.
+
+\bibitem{Zhang} C.-H.~Zhang, On estimating mixing densities in discrete exponential family models, \emph{Ann. Statist.} 23 (1995), 929--945.
+\href{https://doi.org/10.1214/aos/1176324629}{doi:10.1214/aos/1176324629}.
+\end{thebibliography}
+
+\end{document}

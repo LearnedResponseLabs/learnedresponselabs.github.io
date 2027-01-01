@@ -1,0 +1,2630 @@
+% Testing for Shared Copying with Overlapping Neighborhoods
+% Adam Guetz, https://doi.org/10.5281/zenodo.25849633
+% The LaTeX source of the posted version in one file. The PDF is the version to cite: https://learnedresponselabs.github.io/sources/papers/sparse_sharing_overlaps/sparse_sharing_overlaps.pdf
+% Status: proof candidate, external mathematical review pending.
+% The numbers and pages of its results are not marked here, so take them from the PDF.
+
+\documentclass[11pt,letterpaper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,mathtools,microtype}
+\usepackage[letterpaper,hmargin=1.04in,top=.99in,bottom=1.02in,headheight=23pt,headsep=.22in,footskip=.45in]{geometry}
+\usepackage{booktabs,enumitem,tikz,graphicx,fancyhdr,titlesec}
+\usetikzlibrary{calc,arrows.meta,positioning}
+\definecolor{ink}{HTML}{114E62}
+\definecolor{pop}{HTML}{A14024}
+\definecolor{slate}{HTML}{435761}
+\definecolor{rulecolor}{HTML}{ADC1C5}
+\definecolor{wash}{HTML}{EDF5F5}
+\usepackage[colorlinks=true,allcolors=ink,pdfauthor={Adam Guetz},pdftitle={Testing for Shared Copying with Overlapping Neighborhoods}]{hyperref}
+\pdftrailerid{}
+\input{glyphtounicode}
+\pdfgentounicode=1
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{4.5pt plus 1pt minus .6pt}
+\setlist{itemsep=2.5pt,topsep=2.5pt,parsep=2pt,leftmargin=1.55em}
+\setlist[itemize]{label=\textcolor{ink}{\small\textbullet}}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\sffamily\small\color{ink}Shared copying and overlapping neighborhoods}
+\fancyhead[R]{\sffamily\footnotesize\color{slate}MANUSCRIPT}
+\fancyfoot[L]{\sffamily\footnotesize\color{slate}Learned Response Labs\quad\textcolor{rulecolor}{/}\quad Adam Guetz}
+\fancyfoot[R]{\sffamily\small\color{ink}\thepage}
+\renewcommand{\headrule}{\hbox to\headwidth{\color{rulecolor}\leaders\hrule height .45pt\hfill}}
+\fancypagestyle{first}{\fancyhf{}\renewcommand{\headrulewidth}{0pt}
+\renewcommand{\headrule}{}\fancyfoot[L]{\sffamily\footnotesize\color{slate}Learned Response Labs\quad\textcolor{rulecolor}{/}\quad Manuscript}
+\fancyfoot[R]{\sffamily\small\color{ink}\thepage}}
+\titleformat{\section}{\sffamily\bfseries\Large\color{ink}}{\thesection}{.72em}{}
+\titleformat{\subsection}{\sffamily\bfseries\large\color{ink}}{\thesubsection}{.6em}{}
+\titlespacing*{\section}{0pt}{14pt plus 2pt minus 2pt}{5pt}
+\titlespacing*{\subsection}{0pt}{10pt plus 1pt minus 1pt}{2pt}
+\newcommand{\lead}[1]{\textbf{\textcolor{ink}{#1}}\quad}
+\newcommand{\sketch}[2]{\par\smallskip{\small\textcolor{ink}{\textsf{\textbf{#1}}}\quad #2\par}\smallskip}
+\makeatletter
+\newcommand{\heading}[1]{\thispagestyle{first}
+{\sffamily\footnotesize\bfseries\color{pop} SPARSE GRAPHS \enspace / \enspace STATISTICAL TESTING\par}
+\vspace{-4pt}{\color{ink}\rule{\textwidth}{1pt}\par}\vspace{6pt}
+{\sffamily\bfseries\color{ink}\fontsize{23}{26}\selectfont\raggedright #1\par}
+\vspace{3pt}{\sffamily\color{slate}\begin{tabular}[t]{@{}l@{}}\@author\end{tabular}\hfill\@date\par}\@thanks
+\vspace{7pt}}
+\makeatother
+\title{Testing for Shared Copying with Overlapping Neighborhoods}
+\author{Adam Guetz\thanks{Learned Response Labs. ORCID \href{https://orcid.org/0000-0003-0105-4628}{0000-0003-0105-4628}. Email \href{mailto:learnedresponselabs@gmail.com}{\nolinkurl{learnedresponselabs@gmail.com}}. See ``A note on process'' for authorship and review status.}}
+\date{December 31, 2026}
+\newcommand{\R}{\mathbb R}
+\newcommand{\one}{\mathbf1}
+\newcommand{\norm}[1]{\lVert#1\rVert}
+\newcommand{\abs}[1]{\lvert#1\rvert}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\T}{^{\mathsf T}}
+\newcommand{\orient}{\mathsf{T}}
+\newcommand{\dotp}[2]{\langle #1,#2\rangle}
+\newcommand{\aaa}{\mathcal A}
+\newcommand{\bin}{\operatorname{Bin}}
+\newcommand{\Poi}{\operatorname{Pois}}
+\newcommand{\TV}{\operatorname{TV}}
+\newcommand{\E}{\mathbb E}
+\newcommand{\PP}{\mathbb P}
+\newcommand{\given}{\mid}
+\newcommand{\op}{\mathrm{op}}
+\setlength{\emergencystretch}{1.3em}
+\raggedbottom
+\widowpenalty=10000
+\clubpenalty=10000
+\allowdisplaybreaks[1]
+\newcommand{\blocktitle}[2]{
+\setcounter{section}{0}\setcounter{subsection}{0}
+\renewcommand{\theHsection}{#1.\arabic{section}}
+\renewcommand{\theHsubsection}{#1.\arabic{section}.\arabic{subsection}}
+\phantomsection\pdfbookmark[0]{#2}{block#1}
+{\sffamily\color{pop}\bfseries\small PART #1\par}
+{\sffamily\color{ink}\bfseries\LARGE #2\par}
+\vspace{-4pt}{\color{rulecolor}\rule{\textwidth}{.6pt}\par}}
+\newcommand{\aside}[1]{\par\smallskip\begingroup\setlength{\fboxsep}{8pt}\noindent\colorbox{wash}{\parbox{\dimexpr\linewidth-2\fboxsep}{#1}}\endgroup\par\smallskip}
+\newcommand{\openpage}[2]{\clearpage\phantomsection\pdfbookmark[0]{#1}{#2}\label{#2}
+{\sffamily\bfseries\color{ink}\LARGE #1\par}
+\vspace{-4pt}{\color{rulecolor}\rule{\textwidth}{.6pt}\par}\vspace{4pt}}
+\begin{document}
+\heading{Testing for Shared Copying\\with Overlapping Neighborhoods}
+
+{\small\textbf{\color{ink}Abstract.}
+Two rules for growing a graph agree on the probabilities of making any
+one link or any two links at the next arrival. An observer samples
+vertices with replacement from one graph, inspecting the induced
+neighborhood of each vertex out to distance one. Names are shared
+across observations and carry no age information. Which features of
+the overlaps help distinguish the rules?
+
+As the copying rate tends to zero, with known parameters and a sample
+of size $m=o(n)$ from $n$ vertices, two statistics suffice. A degree score detects
+a small change across the whole sample. A count detects pairs with at
+least three common neighbors. When both signals survive, the report
+is asymptotically equivalent in total variation, by randomizations
+in both directions, to an independent Gaussian observation and Poisson
+count. We give the limiting optimal error, a test for all sampling rates
+in the stated regime, and a separate analysis of the weaker signal
+from pairs with exactly two common neighbors.\par}
+
+\begin{center}
+[drawing: see the PDF]
+\end{center}
+\sketch{Figure 1.}{Blue vertices are sampled roots. On the right, both roots can name the same three vertices. The same two degrees, five and four, could occur without any shared vertices.}
+
+\lead{Why a count might miss something.}
+A rare pair comes with two degrees, two lists of neighbors and all
+the edges within the reported neighborhoods. It may overlap other
+observations. Even a triangle can be visible at one root and invisible
+at another. To justify discarding these details, we need a way to put
+them back without knowing which rule was used.
+
+The earlier paper~\cite{first} gives the sampling thresholds and the
+optimal error from degrees alone. Here we ask how much a common naming
+adds, including the case in which each signal alone gives a nontrivial
+chance of error. The main conclusions and a worked decision follow
+before the proofs.
+
+\openpage{The question and the answer}{survey}
+
+\lead{One growing graph.}
+Fix a common starting graph of size $k_0\ge\max(2,2\lambda)$ and
+known parameters $\lambda>0,\ 0<\varphi<1$. The rate $r\in(0,1/2)$
+is known and stays fixed during growth to size $n$.
+At size $k$ the newcomer draws a uniform old guide. For each old
+vertex it may link by chance with probability $\lambda/k$, consult
+a guide with probability $r$, or do neither. These choices are
+exclusive. Consultation makes a link if the consulted guide is
+adjacent to the target.
+
+\begin{itemize}
+\item \textbf{Arrival sharing ($H$).} With probability $\varphi^2$
+all consultations use the common guide. Otherwise each uses a fresh
+independent uniform guide.
+\item \textbf{Link sharing ($E$).} Each consultation independently
+uses the common guide with probability $\varphi$, otherwise a fresh one.
+\end{itemize}
+
+Two given consultations both use the common guide with probability
+$\varphi^2$ in either case. For three consultations the probabilities
+are $\varphi^2$ and $\varphi^3$. Three successful copies leave
+the guide and newcomer with three common neighbors.
+
+\lead{What the observer sees.}
+After growth draw $1\le m=o(n)$ uniform roots independently with
+replacement. Record the $m$ rooted induced balls of radius one in
+order, under one uniform renaming of all vertices. No cross edges are
+added. Let $Y$ count unordered pairs of positions with \emph{distinct}
+roots and at least three common neighbors. Write
+\[
+ a_n=\frac{m(m-1)r^3}{n},\qquad b_n=mr^6,\qquad
+ (c_H,c_E)=\tfrac83\lambda^3(\varphi^2,\varphi^3).
+\]
+There are order $nr^3$ pairs of interest when that quantity grows.
+Sampling both ends costs a factor of order $(m/n)^2$. The degree
+probabilities have differences of order $r^3$ against
+sampling fluctuations of order $m^{-1/2}$.
+
+\aside{\textbf{\color{ink}Optimal error.}
+As $n\to\infty$ and $r\to0$, form two product laws, one for each rule $g$,
+with independent coordinates
+\[
+ N(\pm\sqrt{b_n I}/2,1)\qquad\text{and}\qquad \Poi(a_n c_g).
+\]
+Here $+$ is for $H$ and $I>0$ is given on page~\pageref{modelI}.
+The least sum of the two error probabilities in the full report equals
+one minus the total variation distance between these product laws,
+up to $o(1)$. No convergence of $a_n,b_n$ is required.}
+
+Total variation is the largest absolute difference in probability
+assigned to the same event. Using that event to decide between the rules
+explains the error formula. If both scales vanish the error sum tends to one. If either diverges
+it tends to zero. At finite positive limits of both scales the joint
+test strictly improves on each signal alone. This occurs for rates
+of order $n^{-1/9}$ and samples of order $n^{2/3}$.
+
+\openpage{How the count changes the cutoff}{numerical}
+
+Take $\lambda=1$, $\varphi=1/2$, $a=3$ and $b=1000$. The Poisson means are 2 for arrival and 1 for link. Write $Y_\infty$ for the limiting count and $X$ for the standardized
+Gaussian observation on page~\pageref{survey}. The log likelihood
+from the latter is $Z=\sqrt{V}X$, where $V=1000I\simeq1.039013$.
+Its mean is $V/2$ under $H$ and $-V/2$ under $E$ and its variance
+is $V$. The count alone favors arrival for $Y_\infty\ge2$. In the joint
+test it moves the cutoff on the degree evidence. At $Y_\infty=y$,
+choose arrival when
+\[
+ Z>1-y\log 2 .
+\]
+
+\begin{center}
+[drawing: see the PDF]
+\end{center}
+\sketch{Figure 2.}{Each additional rare pair reduces the degree evidence needed for arrival by $\log 2$. At a count of two, even a slightly negative degree score can favor arrival after the two observations are combined. Rows continue in the same way above four.}
+
+\begin{center}\small
+\begin{tabular}{lrr}
+\toprule
+Observation & Lower bound & Upper bound\\
+\midrule
+Rare pairs alone & 0.670246967366 & 0.670246967367\\
+Degrees alone & 0.610289761309 & 0.610289761310\\
+Full report & 0.512421642437 & 0.512421642438\\
+\bottomrule
+\end{tabular}
+\end{center}
+\sketch{Table 1.}{Rational bounds on the limiting sum of errors. With equal prior probabilities the average error is half of this sum. These values describe the limit. They do not specify the sample size needed for a particular finite-graph accuracy.}
+
+For example, a degree log likelihood of $-0.2$ favors link sharing
+on its own. With two rare pairs the joint value is
+$-0.2+2\log 2-1>0$. Conversely, a degree log likelihood of $1.2$
+is enough to favor arrival sharing even with no rare pairs.
+
+Sequences realizing these constants include
+$r=(b^2/(an))^{1/9}$, $m=\lfloor b/r^6\rfloor$ for all sufficiently
+large $n$. Part~III gives the error calculation and the rational
+bounds in Table~1. The next page describes the statistic on an actual
+report.
+
+\openpage{A test on the reported neighborhoods}{recipe}
+
+For small $r$ an explicit degree table $f_r$ and a single midpoint
+$d_r$ depend on the known parameters. Part~IV, \S\S~1--2 gives them
+by a finite recursion. Use the observed degree $D_i$ at each
+\emph{draw position}, including all repetitions. Choose $H$ precisely when
+\[
+ \underbrace{r^3\sum_{i=1}^m(f_r(D_i)-d_r)}_{\text{degree evidence}}
+ +\underbrace{Y\log(1/\varphi)-a_n(c_H-c_E)}_{\text{overlap evidence}}>0 .
+\]
+Otherwise choose $E$. The score discards edges between neighbors.
+The optimality comparison includes those edges in the full report.
+
+\lead{Two samples with the same degrees}
+Take $n=12$, $\lambda=1$, $\varphi=1/2$, $r=1/16$ and three draws. The names in the following table are arbitrary. Draw the first root twice, then the second once.
+\begin{center}
+\small
+\begin{tabular}{ccrcr}
+\toprule
+Neighbors of 1 & Neighbors of 2 & $Y$ & Decision & Total score \\
+\midrule
+$\{3,4,5,6\}$ & $\{3,4,5,6\}$ & 2 & $H$ & $\phantom{-}1.386206787$\\
+$\{3,4,5,6\}$ & $\{3,4,7,8\}$ & 0 & $E$ & $-0.000062727$\\
+\bottomrule
+\end{tabular}
+\end{center}
+\sketch{Table 2.}{Both reports have degrees $(4,4,4)$. The two occurrences of root 1 never form an eligible pair with one another. The scores use the rational approximations in Part~IV, \S~2.
+Before display rounding their difference is twice the implemented log increment, slightly less than $2\log 2$. These are sample decisions, with no guarantee about their finite error rates.}
+
+\aside{\textbf{\color{ink}A calibration warning.}
+A midpoint error $\delta$ moves the statistic by $mr^3\delta$ in
+magnitude. At $r=1/64$ the independent experiment on page~\pageref{cal}
+gives a shift of about $4.57$ from the cubic approximation, rising to
+$5.25$ with its rational approximation to $e^{-1}$. Page~\pageref{six}
+gives a six-moment alternative. No finite-graph error bound follows.}
+
+\medskip
+\lead{Where to find the proofs.}
+The first two parts give both directions of comparison. Even though
+rare pairs are easy to count, simulating the full list from a few
+numbers requires control of all other visible overlaps.
+\begin{center}\small
+\begin{tabular}{@{}llr@{}}
+\toprule
+Part & Question & Page\\
+\midrule
+I & When both signals survive, what else can a report reveal? & \pageref{modelI}\\
+II & Can very large overlapping groups carry extra information? & \pageref{boundaryII}\\
+III & How do the errors combine across sampling regimes? & \pageref{errorIII}\\
+IV & Does this one score retain all the limiting information? & \pageref{ruleIV}\\
+V & What remains in pairs with exactly two common neighbors? & \pageref{twoV}\\
+Appendix & How much can the numerical midpoint matter? & \pageref{cal}\\
+Earlier work & How does this fit with other sampling and testing problems? & \pageref{earlier}\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\clearpage
+\blocktitle{I}{When both signals matter}\label{modelI}
+\section{The model and the two observations}
+
+We write the growth law of \cite[\S~2]{first} in conditional form. Fix a common simple starting graph of size
+$k_0\ge\max(2,2\lambda)$, $\lambda>0$, $0<\varphi<1$ and a known rate $0<r=r_n<1/2$ tending to zero. Given a uniform guide $h$ among the $k$ old
+vertices and independent $\tau$, a newcomer at size $k+1$ links independently to targets $i$ with probabilities
+\[
+ \lambda/k+r\tau A_{ih}+r(1-\tau)D_i/k .
+\]
+
+Here $A$ and $D$ denote the current adjacency matrix and degrees. Under $H$ (arrival) $\tau$ is Bernoulli with mean $\varphi^2$.
+Under $E$ (link) it is the constant $\varphi$. Write $t_{j,g}=\E_g\tau^j$.
+We receive $m=o(n)$ independent uniform draws with replacement from one
+graph, each reporting its root and its induced radius-one ball, in order,
+under one common uniform permutation of all names. There are no other
+cross edges in the report. In particular, we can identify repetitions
+and common neighbors, and do not know ages.
+
+Assume
+\[
+ a_n=m(m-1)r^3/n\to a,\qquad b_n=mr^6\to b,\qquad 0<a,b<\infty.
+\]
+Thus $r\asymp n^{-1/9}$ and $m\asymp n^{2/3}$. Let $q$ be the mass
+function of a Poisson variable of mean $\lambda$. Put
+\[
+ \sum_{d\ge0} p_d z^d=\frac{\exp(\lambda(z-1))}{1+\lambda(1-z)},\qquad I=\sum_{d\ge0}\Delta_d^2/p_d .
+\]
+\[
+ \Delta_d=\frac{(\varphi^2-\varphi^3)\lambda^3}{3}
+ (p_{d-3}-3p_{d-2}+3p_{d-1}-p_d).
+\]
+Negative indices give zero. Put
+\[
+ V=bI,\qquad c_g=\tfrac83\lambda^3 t_{3,g},\qquad
+ \eta_g=ac_g,\qquad \ell(y)=y\log(\eta_H/\eta_E)-(\eta_H-\eta_E).
+\]
+
+\lead{Theorem A.} The binary experiment of the full report is
+asymptotically equivalent in both directions, by randomizations independent
+of the true hypothesis with vanishing maximum total variation (TV) error, to
+observing independent $Z,Y_\infty$ with laws
+\[
+ Z\sim N(\pm V/2,V),\qquad Y_\infty\sim\Poi(\eta_g),
+\]
+where the plus sign is for $H$. For testing, the optimal
+sum of errors has limit
+\[
+ \boxed{\sum_{y\ge0}
+  \left[
+    \Poi_{\eta_H}(y)\Phi\left(\frac{-V/2-\ell(y)}{\sqrt V}\right)
+   +\Poi_{\eta_E}(y)\Phi\left(\frac{-V/2+\ell(y)}{\sqrt V}\right)
+  \right]} .
+\]
+Here $\Phi$ is the standard normal distribution function and $\Poi_\eta(y)$ the Poisson mass of mean $\eta$ at $y$. The joint log likelihood ratio is $Z+\ell(Y_\infty)$. Choose $H$ if it is positive. Its two error tails give the formula. Section 7 uses the degree score and $Y$, the number of unordered pairs of draw positions whose distinct roots share at least three neighbors.
+
+\newpage
+\lead{Plan of the argument} Keep counts of \textbf{all connected subsets} of up to three
+distinct selected vertices, including subsets of larger components.
+These have simple inclusion probabilities. Very frequent counts absorb
+small changes in their intensities. For the informative rare pairs, one
+must also show that the degrees attached to them have the same limiting
+conditional distribution under the two hypotheses.
+
+\section{Estimates for two graph histories}
+
+We use the following results from Guetz~\cite{first}. In this section
+the numbered lemmas and theorems refer to that article. Bounds on
+the coupled histories come from the proofs as well as the statements.
+
+\begin{itemize}
+\item \cite[\S\S~3--4]{first} give bounded fixed moments averaged over vertices, expected
+  $O(k)$ for any fixed connected pattern counted by homomorphisms, and
+  Proposition 11 gives $L^2$ error $O_d(k^{-1/2})$ between a fixed empirical
+  degree frequency and the limiting degree probability $\pi_d^g(r)$. The
+  mean degree has $L^2$ distance $O(k^{-1/2})$ from $2\lambda/(1-2r)$.
+  \cite[\S~9]{first} gives $\pi_d^g(r)\to p_d$ and
+  $(\pi_d^H(r)-\pi_d^E(r))/r^3\to\Delta_d$, including a fixed pooled tail,
+  and $0<I<\infty$.
+\item By \cite[\S~6]{first} and the proof of \cite[Theorem~24(c)]{first}, with $P_n$ the number of
+  unordered vertex pairs sharing at least three neighbors and
+  $\mathcal K_n$ the number of copies of $K_{2,3}$,
+  $P_n/(nr^3),\mathcal K_n/(nr^3)\to c_g$ in probability. Also
+  $\E\mathcal K_n=O(nr^3)$ here. The four-cycle bound is
+  $O(1+\log n+nr^2)$ in mean. The triangle bound in \cite[\S~10]{first} is
+  $O(n^{3r^2}(1+\log n))=O(1+\log n)$ in mean.
+\item Use the joint graph histories of \cite[\S~8]{first}, valid here since $m>n^{1/3}$
+  and $r\le n^{-1/24}$ eventually. Denote their empirical degree laws by
+  $u,v$, their maximum-degree event through size $k$ by $\mathcal G_k$
+  (bound $L=O(\log n)$), and the set of vertices with different neighbor
+  sets by $U_k$. The event $\mathcal G_n$ has probability $1-O(n^{-3})$.
+  The large-sample part of the proof of \cite[Theorem~23]{first} gives
+  \[
+    \lim_{J\to\infty}\limsup_n \E\min\left(1,
+      \sqrt{m\sum_{d>J}(\sqrt{u_d}-\sqrt{v_d})^2}\right)=0. \tag{1}
+  \]
+  \cite[Lemma~25]{first} and its proof control the discrepancy locations and the
+  costs of new discrepancies. Section 5 below extends that estimate.
+
+\end{itemize}
+All orders in this paper are for fixed model parameters and start. Bounds
+for individual degree bins may depend on their fixed indices.
+We use $\E_k,\Pr_k$ conditionally on the past through size $k$.
+The notation $O_P(1)$ means bounded in probability. A cost in
+conditional TV that vanishes in probability vanishes also in mean
+after capping at one.
+
+For clarity, the coupling uses a maximal coupling of a new row $X$
+under $H$ and a new row $X^*$ under $E$ on the first graph.
+It also couples $X^*$ to $X'$ under $E$ on the second graph by the
+same guide and target uniforms. Glue through their shared $X^*$
+marginal. With $M_k$ twice the number of edges in the symmetric
+difference, \cite[Lemma~25]{first} gives $\E M_k\le Ckr^3$ and
+$\Pr_k(X^*\ne X')\le r M_k/k$. Write $N=|X|$ for the new degree, $\bar D$ for the old mean degree and $T_k$ for the triangle count at size $k$.
+
+\section{Sampling and reconstruction}
+
+Initially take a Poisson number of draws of mean $m_*=m(1+o(1))$.
+Counts at different vertices are independent Poisson of mean $m_*/n$.
+Thus each vertex is retained independently with probability
+$\rho=1-e^{-m_*/n}\asymp n^{-1/3}$. After keeping one occurrence per root
+we may forget the order. The missing multiplicities are independent
+zero-truncated Poisson of that same parameter, with uniformly random
+ordering conditional on them. A uniform injection of the visible vertices
+into $[n]$ recovers the common naming from a simultaneous isomorphism
+class, preserving every equality. These randomizations use neither rule.
+We have $n\rho^2r^3\to a$ and $n\rho r^6\to b$.
+
+In the underlying graph $G$, form $J(G)$ by joining distinct vertices
+at graph distance one or two. For every connected subset $A$ in $J(G)$
+of size $s=1,2,3$, give it the color of the simultaneous \textbf{stars} on
+its roots. Retain the root set, root-to-root adjacencies and the counts
+of nonroot vertices of each nonempty incidence pattern on the roots, up
+to permutations of the roots. Ignore all leaf-to-leaf edges within
+individual balls. When restricting to fewer roots, drop the unwanted
+stars and reclassify any former roots still present as leaves. In particular
+a two-root color consists of sorted degrees, the adjacency bit and the
+common-neighbor count. With maximum degree $L$ there are only
+$(1+L)^{O(1)}$ colors, since there are at most seven nonempty patterns.
+
+Let $N_i$ be the number of subsets of color $i$, $s_i$ their size and
+$W_i$ the number entirely retained. All $W_i$ can be read from the
+report, even when balls have extra edges. With probability $1-o(1)$ no
+retained root touches a triangle by the expectation bound and the union
+bound $3\rho \E T_n$. Conditional on $\mathcal G_n$, the degree of $J(G)$
+is at most $L^2$. The expected number of retained connected four-sets
+is at most $Cn(1+L)^6\rho^4=o(1)$ by growing a connected set one vertex
+at a time. Every component of size at least four contains such a set.
+
+When both exceptions are absent, triples are whole components. Subtract
+their connected pairs from the pair counts, then subtract all roots in
+triple and recovered pair components from the single counts. This gives
+a disjoint union of simultaneous star components. Distinct components
+have disjoint vertex sets in their reported stars. All induced balls
+are now correct since a missing boundary edge would make a triangle at
+a retained root. The simultaneous report follows by naming and restoring
+multiplicities as above. Use any fixed fallback on inconsistent counts
+or on overflow of the available names. Hence the count vector and the
+Poissonized experiment simulate each other with error $o(1)$.
+
+\section{An independent Poisson comparison in total variation}
+
+For each graph of maximum degree at most $L$, the conditional law of
+the raw vector $W$ differs by $o(1)$ in total variation, uniformly in
+the graph, from independent Poisson counts of means
+$\nu_i=N_i\rho^{s_i}$. Omit colors with zero population. This assertion
+concerns the raw counts, before subtraction. It allows diverging means.
+
+Here is a proof. For an event indicator $f$ let $P_t f(w)$ be the
+expectation after independently retaining each unit of $w$ with
+probability $e^{-t}$ and adding independent Poisson variables of means
+$(1-e^{-t})\nu_i$. The process has stationary product law $Q$ and
+generator
+\[
+ \mathcal A h(w)=\sum_i\{\nu_i\nabla_i h(w)-w_i\nabla_i h(w-e_i)\},
+ \qquad \nabla_i h(w)=h(w+e_i)-h(w),
+\]
+with zero death terms omitted. For
+$h=-\int_0^\infty(P_t f-Qf)\,dt$, one has $\mathcal A h=f-Qf$.
+Indeed the semigroup follows by two thinnings, the first-order transition
+at zero gives the displayed generator, and integration of
+$\partial_t P_t f=\mathcal A P_t f$ proves the identity. Convergence
+follows by coupling the initial state with a stationary one, leaving at
+most $e^{-t}(\sum_iw_i+\sum_i\nu_i)$ expected initial survivors in both.
+
+For all $i,j$, including $i=j$,
+\[
+ \|\nabla_i\nabla_j h\|_\infty
+ \le C(1+\log n)/\sqrt{\nu_i\nu_j}. \tag{2}
+\]
+Both extra particles must survive, giving $e^{-2t}$. A first difference
+of the Poisson mass function of mean $z$ has $\ell^1$ norm
+$\E|\Poi(z)/z-1|\le 1/\sqrt z$. Move the differences to the
+immigration law. For two differences in one coordinate, split its
+immigration into two Poisson halves, one for each difference. Convolution
+therefore gives a bound
+$e^{-2t}\min(4,2/((1-e^{-t})\sqrt{\nu_i\nu_j}))$ on the integrand.
+Use the constant up to $n^{-4}$ and integrate the second bound thereafter,
+using $\nu_i\le n^3$.
+
+Force every vertex of a given subset $A$ to be retained, keeping all
+other indicators unchanged. The resulting counts $W^A$ have the conditional
+law given inclusion of $A$. The generator identity yields
+\[
+ \E f(W)-Qf=\sum_{A}\rho^{|A|}\E[
+   \nabla_{i(A)} h(W)-\nabla_{i(A)}h(W^A-e_{i(A)})].
+\]
+Telescope with (2). For $B=A$ the expected change times $\rho^{|A|}$
+is $\rho^{2|A|}$ because the forced copy was removed. For $B\ne A$
+only intersecting sets matter, with cost at most $\rho^{|A\cup B|}$
+before the difference bound. There are at most
+$(1+L)^{O(1)}\min(N_i,N_j)$ intersecting ordered pairs of colors $i,j$,
+by counting connected sets of size at most three through any vertex
+of the smaller class's sets. Divide by $\sqrt{\nu_i\nu_j}$.
+The population ratio is at most one. For distinct sets the power left
+is $(|A|+|B|)/2-|A\cap B|\ge1/2$ and for self terms it is $|A|$.
+Summing the polylogarithmically many color pairs costs at most
+$(1+\log n)^{O(1)}\sqrt\rho=o(1)$. Taking the supremum proves the
+comparison. In particular it is unnecessary to posit independent
+occurrences of overlapping configurations.
+
+\section{Pair and triple counts that can be shared}
+
+Use the coupled graphs of \S~2. Write $D_i$ for a current degree and
+$S_i=\sum_h A_{ih}D_h$, $F_i=1+D_i+S_i$. Primes refer to the other
+graph. The colors or connectivity of a \emph{fixed} root subset can change
+only if some root belongs to $U_n$. Every changed count costs at most
+one deletion and one insertion, counting each side in its own graph.
+Thus, by \cite[Lemma~25]{first},
+\[
+ \rho^2\sum_{s_i=2}|N_i-N_i'|
+ \le \rho^2\sum_{v\in U_n}(F_v+F_v')=O_P(1). \tag{3}
+\]
+Here and below sums of absolute count differences use the common color
+space. For triples the analogous bound is
+$O_P(\rho^3 n r^3 (1+L)^{O(1)})=o_P(1)$, since there are at most
+$C(1+L)^4$ connected triples through one affected vertex in either
+graph on $\mathcal G_n$. For triples one may therefore use the first
+graph's whole intensity vector under both rules. The TV cost for products
+of Poisson variables is at most the sum of absolute differences of
+means, by adding independent increments, and is always capped at one.
+
+\subsection*{A tail estimate for changed pairs}
+
+For a cutoff $K$ in the larger endpoint degree, we need
+\[
+ \lim_{K\to\infty}\limsup_n \E\min\left(1,
+ \rho^2\sum_{s_i=2,\ d_{\max}(i)>K}|N_i-N_i'|\right)=0. \tag{4}
+\]
+The ordinary unweighted count bound (3) alone would not imply this.
+Define
+\[
+ R_i=1+D_i^3+\sum_{h\sim i}(D_h^2+S_h).
+\]
+For every $i$,
+\[
+ \sum_{j\sim_{J(G)} i}(1+D_i+D_j)\le C R_i .
+\]
+Indeed the partners have total degree at most $S_i+\sum_{h\sim i}S_h$,
+and $D_i S_i\le (D_i^3+\sum_{h\sim i}D_h^2)/2$ by applying the square
+inequality at each neighbor. Also $\E\sum_i(R_i^2+(R_i')^2)\le Ck$
+by the fixed connected pattern bound, multiplying rooted tree counts
+at their common root.
+
+Let $\mathcal B_k$ be $\mathcal G_k$ with the additional restriction
+that in each graph the mean degree has stayed below $B$ through size
+$k$. We can make $\limsup_n\Pr(\mathcal B_n^c)$ arbitrarily small by
+taking $B$ large. On each dyadic size interval starting at $k_0$, the
+mean degree is at most twice the mean degree at its right endpoint,
+ending the last interval at $n$. Use monotonicity of total degree,
+the mean-degree $L^2$ estimate of \S~2 and sum the geometric bounds.
+For fixed large $B$ we claim
+\[
+ \E\left[\one_{\mathcal B_k}\sum_{i\in U_k}(R_i+R_i')\right]
+ \le C_B k r^3 . \tag{5}
+\]
+
+Here are details of the induction by summing increments. Let $X$ be
+the new row in the first graph, $N=|X|$, and condition on the joint
+history at size $k$. On $\mathcal B_k$ we have
+$\E_k[(1+N)^2X_i]\le C/k$ by \cite[\S~8]{first}. For an old vertex
+$\delta S_h=N X_h+\sum_l A_{hl}X_l$ denotes its increment.
+With $S_{\rm new}=\sum_l (D_l+1)X_l$, the increment in $R_i$ is
+\[
+ (3D_i^2+3D_i+1)X_i+
+ \sum_{h\sim i}((2D_h+1)X_h+\delta S_h)+
+ X_i(N^2+S_{\rm new}).
+\]
+The conditional expectation is at most $C_B(1+D_i^2+S_i)/k$.
+For the only longer term, the diagonal of $\E_k X_i S_{\rm new}$
+costs $C(1+D_i)/k$. For $l\ne i$ use the two-target identity of \cite[\S~2]{first},
+giving
+$\E_k X_i X_l\le C/k^2+r^2 c_{il}/k$
+on $\mathcal B_k$, where $c_{il}$ is the codegree. The constant term
+costs $C(1+B)/k$ after summation. Also
+$\sum_{l\ne i}(D_l+1)c_{il}\le (L+1)L^2$ and $r^2(L+1)^3=o(1)$.
+The same holds in the primed graph. For vertices already affected the
+total expected increment on the good histories is therefore $O_B(r^3)$
+by the exponential and walk terms of \cite[Lemma~25]{first}.
+
+For new entries use exactly the three rows $X,X^*,X'$ of \cite{first} and write
+$E_1=\{X\ne X^*\}$, $E_2=\{X^*\ne X'\}$. The second event has conditional
+probability at most $rM_k/k$ with $\E M_k\le Ckr^3$, by \cite[Lemma~25]{first}.
+On $\mathcal B_{k+1}$ there are at most $2L+1$ new entries, each of cost
+$O((1+L)^3)$. Thus $E_2$ contributes at most $C(1+L)^4r^4=O(r^3)$.
+Off $E_2$ we have $X'=X^*$. A new discrepancy requires $E_1$ and
+every newly affected old vertex is hit in one of these rows. The
+total cost of new entries, including the newcomer, is bounded by
+\[
+ C\one_{E_1}
+ \left((1+N+|X^*|)^3+
+ \sum_i (R_i+R_i')(X_i+X_i^*)\right).
+\]
+Indeed for old $i$ the neighbor sum in the increment is at most
+$C(S_i+D_i)+N^2$, since $\sum_{h\sim i}X_h\le N$.
+Summing $X_i S_{\rm new}$ over new entries costs at most
+$N\sum_l (D_l+1)X_l\le C(N^3+\sum_l (1+D_l^2)X_l)$.
+The newcomer's own $R$ uses $D_i+1$ and
+$S_i+\delta S_i\le S_i+N+D_i$ on hit vertices. These bounds give
+the displayed estimate in both graphs.
+
+Under the maximal row coupling on the first graph,
+$\E[\one_{\mathcal G_k}\one_{E_1}(1+N+|X^*|)^3]\le Cr^3$
+by the exponential row bound in \cite[\S~8]{first} for a change of rule.
+For $\delta_i=\E_k[\one_{E_1}(X_i+X_i^*)]$, the proof of Lemma~25 in \cite{first}
+gives $\E\sum_i\delta_i^2\le Cr^6/k$. Cauchy--Schwarz with the
+bound for $R_i^2$ controls the remaining mean by $Cr^3$, without
+independence. Since the good events decrease with $k$, we may discard
+exits in this nonnegative recursion. Summing from the common start
+proves (5). Each high-degree changed pair in its own graph can now be
+charged to its affected endpoint at cost at most $C R_i/K$ after
+summing over partners. Thus the limit superior in (4) is at most
+$\limsup_n\Pr(\mathcal B_n^c)+C_B/K$. Take $K$ large and then $B$
+arbitrarily large.
+
+\section{Frequencies of marked endpoints}
+
+We require strictly positive diverging intensities for the common
+two-root colors in each fixed bin, and a common mark law on the rare
+ones. The actual guide and orientation of a pair are used only in
+this proof.
+
+Use the disjoint selectors in \cite[\S~2]{first}. For $j=1,2,3$ mark the ordered
+pair (guide, newcomer) once if at least $j$ of the links were copied
+successfully via the common-guide option at that birth. There is no
+other opportunity to mark that unordered pair for this $j$. For
+$j=0$ instead mark each actual new edge, older endpoint first.
+Let $A^j_{de}(k)$ count such marks with \textbf{current} ordered endpoint
+degrees $d,e$, ignoring the fixed initial graph's own edges.
+Put $t_{0,g}=1$. Then for fixed $d,e$,
+\[
+  \frac{A^j_{de}(n)}{nr^j}\longrightarrow t_{j,g}z^j_{de}
+      \quad\text{in probability}, \tag{6}
+\]
+where, with zero values outside the nonnegative quadrant,
+\[
+ (1+2\lambda)z^j_{de}
+  =\lambda(z^j_{d-1,e}+z^j_{d,e-1})+h^j_{de},\qquad
+ h^j_{de}=
+ \begin{cases}
+ \lambda p_{d-1}q_{e-1},&j=0,\\
+ p_d\binom dj q_{e-j},&j\ge1.
+ \end{cases} \tag{7}
+\]
+In particular the positive entries include every $d,e\ge\max(j,1)$.
+
+\subsection*{Proof of the frequency calculation}
+
+Condition on the full history including selectors to date. The expected
+number of all marks by size $k$ is $O(kr^j)$, by the degree moment bound
+applied to the conditional binomial factorial moment for $j\ge1$ and
+the mean degree for $j=0$. For old marks in the few bins that can
+affect $(d,e)$, the gain probability of each endpoint is
+$\lambda/k+O_{d,e}(r/k)$ and simultaneous gains cost
+$O_{d,e}(k^{-2}+r^2/k)$ by the two-target identity. Hence the mean
+increment from old marks is
+\[
+ \frac\lambda k(A^j_{d-1,e}+A^j_{d,e-1}-2A^j_{de})
+       +\epsilon_k,\qquad \E|\epsilon_k|\le C_{d,e}r^j(r+1/k).
+\]
+
+For $j\ge1$, given a guide of degree $d$, the probability of exactly
+$j$ successful common hits given $\tau$ is
+$\binom dj(r\tau)^j(1-r\tau)^{d-j}$. Higher counts have probability
+$O_d(r^{j+1})$. The guide itself is hit with probability
+$(\lambda+r(1-\tau)d)/k$, independently of these hits conditional
+on the guide and $\tau$, since $A_{hh}=0$. A guide of prior degree
+$d-1$ can contribute only with this extra hit. Conditional on the
+exact $j$ targets and absence of further common hits, all remaining
+indicators are independent with probabilities
+\[
+ \frac{\lambda/k+r(1-\tau)D_i/k}{1-r\tau A_{ih}} .
+\]
+Omit the guide, whose hit probability is already charged. The sum of
+absolute differences from independent chance probabilities $\lambda/k$
+is $O_d(r(1+\bar D))$. Restoring the omitted $j+1$ chance trials costs
+$O_d(1/k)$. Comparing the sum of the $k$ chance trials to Poisson
+of mean $\lambda$ costs $O(1/k)$ by coupling each Bernoulli with a
+Poisson of the same mean at cost $O(k^{-2})$. The conditional expected
+immigration, averaged over the guide and $\tau$, thus differs from
+$r^jt_{j,g}h^j_{de}$ in $L^1$ by
+\[
+ O_{d,e}\left(r^j(r+1/k+\E|\mu_k(d)-p_d|)\right),
+\]
+where $\mu_k$ is the empirical degree law. For $j=0$, replacing the
+whole row by just its chance links changes the count in a fixed
+birth bin by $O_e(1)$ on the event that there is a copy (the count
+with newcomer degree $e$ is at most $e$). The expected number of copies
+is $O(r)$ by the mean degree bound. Each chance target has probability
+$\lambda/k$ and the other chance links have the binomial law on $k-1$
+trials. This proves the same bound using $\mu_k(d-1)$ instead.
+The empirical errors are bounded by $C_d k^{-1/2}+|\pi^g_d(r)-p_d|$
+with the appropriate index. In particular all the error bounds sum
+to $o(nr^j)$.
+
+For the fluctuations, every old marked pair is at distance at most two.
+The number of old marks changing bin is bounded by $\sum_i F_i X_i$
+and its square by $N\sum_i F_i^2 X_i$. On the predictable event
+that all degrees through $k$ are at most $L$, the newcomer bound of \cite{first} gives
+$\E_k[NX_i]\le C/k$, while $\E\sum_i F_i^2\le Ck$. New marks number at
+most $1+N$ with bounded second moment on this event. The martingale
+differences of each increment, multiplied by these predictable indicators,
+therefore have unconditional second moments $O(1)$. They equal the
+unstopped differences simultaneously with probability $1-o(1)$.
+
+For clarity, iterate the recursion with multiplier $1-2\lambda/k$
+on the current bin. The weight of an increment at $k$ is
+$\prod_{l=k+1}^{n-1}(1-2\lambda/l)\in[0,1]$, and the weight sum is
+$n/(1+2\lambda)+O(1)$ by the scalar recursion. The weighted martingale
+is $O_P(\sqrt n)=o_P(nr^j)$ for each $j\le3$ here. For induction on
+$d+e$, subtract $k r^j t_{j,g} z^j_{de}$ at size $k$, which solves
+the deterministic recursion exactly. For the lower bins
+we need the sum of absolute errors divided termwise by $k$, on the
+scale $nr^j$, to vanish in probability. Use the same iteration at
+every terminal size up to $n$. The weighted martingale sum is
+bounded by twice the maximum partial sum of the stopped differences by
+summation by parts, hence is $O_P(\sqrt n)$ uniformly. The forcing
+errors have sum $o_P(nr^j)$. The initial segment $k<\delta n$
+contributes $O(\delta n r^j)$ in expected absolute lower-bin forcing
+by the total mark bound. On $[\delta n,n]$ use the previous bin's
+uniform convergence in probability after normalization by $n r^j$,
+then let $\delta$ decrease to zero. This proves the uniform convergence
+in probability by induction, which by itself suffices for (6).
+
+\subsection*{Consequences for pair colors}
+
+\begin{itemize}
+\item Adjacent pairs sharing any neighbor number at most $3T_n$, so their
+  total retained intensity tends to zero. For every fixed $d,e\ge1$,
+  adjacent pairs with no common neighbor have a diverging retained
+  intensity by (6) with $j=0$ and $\rho^2n\to\infty$.
+\item Nonadjacent pairs with exactly one or two common neighbors and fixed
+  $d,e\ge j$ for $j=1,2$ have diverging retained intensities. For $j=1$
+  use the marks above, subtract the triangle exception and at most twice
+  the number of four-cycles for codegree at least two, which is
+  $o_P(nr)$. For $j=2$ subtract the triangle exception and $P_n=O_P(nr^3)$.
+  In both cases $\rho^2nr^j\to\infty$. These lower bounds suffice even
+  though other configurations can contribute in these bins.
+\item For $j=3$ the marked pairs are a subset of the $P_n$ pairs, and the
+  masses agree asymptotically. Indeed, iterating (7) in the nonnegative
+  quadrant gives a sum of shifts with total coefficient
+  $(1+2\lambda)^{-1}\sum_{l\ge0}(2\lambda/(1+2\lambda))^l=1$.
+  Thus $\sum_{d,e}z^3_{de}=\sum_d p_d\binom d3=8\lambda^3/3$
+  by expanding the generating function at one. Finite boxes in (6)
+  therefore exhaust $P_n/(nr^3)$ in the iterated limit in probability.
+  Pairs with at least four common neighbors are bounded by
+  $\mathcal K_n-P_n=o_P(nr^3)$. Discard those and the triangle
+  exception. For nonadjacent pairs of codegree exactly three, sorted
+  by $d\le e$, the whole vector of retained intensities converges in
+  $\ell^1$ in probability to
+  \[
+     \eta_g \,\omega_{de},\qquad
+     \omega_{de}=
+     \frac{z^3_{de}+\one_{d<e}z^3_{ed}}{8\lambda^3/3}. \tag{8}
+  \]
+  In detail, the mass not covered by a fixed marked box is bounded by
+  the total minus the marked mass in it. Those two quantities converge
+  on the same scale, and the difference of their limits decreases to
+  zero as the box grows. This controls unmarked pairs and all tails.
+  Diagonal marks are included just once.
+
+\end{itemize}
+For any two vectors of nonnegative intensities, TV between their Poisson
+products is at most the Euclidean distance of the square-root vectors,
+by the affinity $\exp(-\sum_i(\sqrt{\nu_i}-\sqrt{\nu_i'})^2/2)$ and
+Cauchy--Schwarz. For each fixed common bin with diverging intensities,
+(3) gives a tight difference and thus a vanishing square-root difference.
+There are finitely many such bins up to $K$. Beyond $K$ use (4) and the
+increment bound. The resulting common pair products have vanishing
+expected TV between the coupled graphs. This includes all pair colors
+except the rare ones in (8) and the discarded colors of vanishing total
+intensity. By (8) the rare product can be replaced at vanishing cost by
+a Poisson total of mean $\eta_g$ with independent marks of law $\omega$.
+
+\section{Two simulations and a test}
+
+Pool degrees above a fixed $J$ into one extra category. Use $p_i,\Delta_i$
+also for the corresponding sums in that category. For this section set
+$M=n\rho$, and write $\pi^g_i=\pi^g_i(r)$ for the rate-dependent
+probabilities including the pooled one. Consider the smaller experiment
+\[
+   C_i\ {\buildrel{\rm ind}\over\sim}\ \Poi(M\pi^g_i),
+   \qquad Y_0\sim\Poi(\eta_g)
+   \quad\text{independent of the }C_i . \tag{9}
+\]
+Here the $C_i$ are indexed only by the pooled degree categories. Given
+the Poissonized report, count distinct retained roots in these bins
+and unordered distinct retained vertex pairs of codegree at least three.
+The conditional comparison in \S~4, followed by pooling and summation,
+gives (9) in TV up to $o(1)$. Indeed the conditional means of the degrees
+are $M$ times the empirical probabilities. Their replacement costs
+$O_J(\sqrt{M/n})$ in expected TV by Proposition 11 of \cite{first} and the
+square-root inequality, since every limiting bin is positive. The
+rare total intensity converges in probability to $\eta_g$.
+
+For the reverse direction draw a \emph{fresh pair of graphs under the fixed coupling} of \S~2, independently of the input. This randomization uses
+both specified models, never the unknown true index. Do the following.
+
+\begin{enumerate}
+\item Split the pooled tail of the input degrees independently with the
+   conditional tail law of $u$ (the first graph) under both hypotheses.
+   If empty use the tail of $v$, then a fixed fallback. For the
+   error estimate alone compare the means in (9) to the empirical
+   means in the graph for the hypothesis being evaluated, at the
+   cost above. The simulation does not make that choice.
+   For $H$ splitting then gives the correct conditional degree product.
+   For $E$ the TV loss is at most
+   $\min(1,2\sqrt{M}\|(\sqrt u-\sqrt v)_{>J}\|_2)$.
+   Indeed the vector of tail square roots is replaced by the vector for
+   the first graph rescaled to the norm for the second. The triangle and
+   reverse triangle inequalities give the factor two. Equation (1) makes
+   this loss vanish in the iterated limit.
+\item Assign the marks (8) independently to $Y_0$. Generate the common
+   pair and triple Poisson products using the first graph's intensities.
+   Discarded colors have zero counts. Conditional on the graph pair use
+   independent randomizations for all these blocks. Sections 5--6 show
+   that the total replacement cost tends to zero, including under $E$.
+\item Apply the reconstruction in \S~3. Section 4, the triangle and four-set
+   bounds, and convexity under mixing prove the required approximation.
+   In particular the graph pair is averaged out. Neither graph is
+   revealed to the observer.
+
+\end{enumerate}
+All estimates are for both rules. They give a two-way approximation
+with error tending to zero first in limit superior over $n$, then as
+$J\to\infty$. This construction avoids any assumption of independence
+of empirical degree frequencies and empirical overlap counts.
+
+For fixed $J$, add independent uniform $(-1/2,1/2)$ jitter to each
+$C_i$, subtract $M(\pi_i^H+\pi_i^E)/2$ and divide by $\sqrt{M p_i}$.
+This is reversible by rounding. The densities converge in $L^1$ to
+independent unit normals with means
+$\pm\sqrt b\,\Delta_i/(2\sqrt{p_i})$. For each fixed argument the
+associated integer $k$ is within $O(\sqrt{\mu})$ of its Poisson mean
+$\mu=M\pi^g_i\to\infty$. Stirling's formula gives mass
+$(2\pi\mu)^{-1/2}\exp(-(k-\mu)^2/(2\mu))(1+o(1))$ there. Multiplication
+by $\sqrt{M p_i}$ gives pointwise density convergence, and integration
+of the pointwise minimum with the normal density gives $L^1$ convergence.
+The finitely many coordinates and independent rare count preserve it.
+
+Projection along $(\sqrt b\,\Delta_i/\sqrt{p_i})_i$ by dot product
+gives the log likelihood coordinate $Z_J$ of variance
+$V_J=b\sum_i\Delta_i^2/p_i$ and means $\pm V_J/2$. The orthogonal
+normals can be regenerated independently. Since $0<V_J\uparrow V$
+by \cite[\S~9]{first}, the normal laws converge in TV. Composing the simulations
+and choosing successively larger fixed cutoffs suffices. This establishes
+the claimed experiment for Poisson sampling.
+
+For exactly $m$ draws, simulate Poisson sampling of mean
+$m_-=m(1-m^{-1/4})$ by taking a random prefix. From Poisson sampling
+of mean $m_+=m(1+m^{-1/4})$ simulate exactly $m$ by taking the first
+$m$ draws. Failure events have probabilities $o(1)$ by Chebyshev, so
+any fallback there suffices. Both Poisson experiments have the same
+limit above. This gives both directions for fixed $m$.
+
+\subsection*{Using the original ordered sample}
+
+For fixed $J$ let $s_i=\Delta_i/p_i$ on the bins including the pooled
+one and $c_J(r)=\sum_i s_i(\pi_i^H(r)+\pi_i^E(r))/2$. An observable
+degree coordinate on the actual ordered sample is
+\[
+ Z_{n,J}= r^3 \sum_{l=1}^m(s_{[D(v_l)]}-c_J(r)),
+\]
+where brackets mean the bin. Centering only at the zero-copy law is
+not justified. In the Poissonized distinct-root version use the same sum
+over retained vertices. Under (9) one may center at the deterministic
+mean count $M$ times $c_J(r)$ instead of the observed number times
+$c_J(r)$, since $c_J(r)\to\sum_i\Delta_i=0$ and $r^3\sqrt M=O(1)$.
+The projection just proved, or the Poisson central limit theorem, gives
+the independent limits $Z_J,Y_\infty$.
+
+For the transfer take Poisson mean exactly $m$, vertex multiplicities
+$B_v$ and $f_v=s_{[D(v)]}-c_J(r)$. Conditional on the graph, restoring
+multiplicities adds an unscaled sum $\sum_v (B_v-1)_+ f_v$. Its mean
+is $(m-M)n^{-1}\sum_v f_v$ and variance $O_J(m^2/n)$ by independence
+and $\E[(B_v-1)_+^2]\le \E[B_v(B_v-1)]$. The empirical average of $f_v$
+is $O_P(r^3+n^{-1/2})$ by \cite[\S\S~4,9]{first}. Both the mean and fluctuations
+vanish after multiplication by $r^3$. For rare pairs the expected
+conditional extra count is
+$P_n((m/n)^2-\rho^2)=o_P(1)$. Thus counting pairs of positions with
+distinct roots, as in \cite{first}, gives the same limit.
+
+Finally couple a Poisson number $T$ of draws with the first $m$ on
+the same infinite sequence of independent uniform draws. Given $T,G$, the excess $|T-m|=O_P(\sqrt m)$
+terms have the same empirical mean as above and bounded individual
+variance, independently. Their scaled contribution vanishes.
+The conditional expected pair difference in absolute value is
+$|T(T-1)-m(m-1)|P_n/n^2=o_P(1)$. Conditional probability bounds capped
+at one give the unconditional conclusion. Thus $Z_{n,J},Y$ have the
+claimed independent limits for each fixed $J$. Choosing $H$ for
+$Z_{n,J}+\ell(Y)>0$ has limiting error given by the boxed formula
+with $V_J$ instead of $V$. Taking $J$ to infinity sufficiently slowly
+attains the full limit. Part~IV gives a different score with an explicit cutoff.
+\newpage
+\blocktitle{II}{When only the overlap signal remains}\label{boundaryII}
+\lead{Theorem B.} Suppose
+\[
+ a_n=m(m-1)r^3/n\to a\in(0,\infty),\qquad b_n=mr^6\to0,\qquad m=o(n).
+\]
+Then the full simultaneous radius-one experiment with hidden ages is
+asymptotically equivalent in both directions in total variation to
+$\operatorname{Pois}(\eta_g)$, $\eta_g=(8/3)a\lambda^3t_{3,g}$.
+The limit of the minimum sum of errors is
+\[
+ \sum_{y\ge0}\min\{e^{-\eta_H}\eta_H^y/y!,e^{-\eta_E}\eta_E^y/y!\}.
+\]
+The count of pairs of distinct roots with at least three common neighbors,
+using pairs of positions in the actual sample, suffices in this limit.
+Test by the two Poisson masses, with any fixed tie convention.
+
+Poissonize as in Part~I, \S~3, keeping each distinct vertex with probability
+$\rho=1-e^{-m_*/n}$ where $m_*/m\to1$. Then
+\[
+ n r^3\to\infty,\quad \rho\to0,\quad n\rho^2r^3\to a,\quad
+ n\rho r^6\to0,\quad r=o(n^{-1/9}).
+\]
+The last fact follows from $nr^9\sim b_n^2/a$. All small-rate
+hypotheses on the estimates of \cite[\S\S~8--10]{first} apply. Here $\rho$ can tend to
+zero arbitrarily slowly. We first extend the marked-frequency calculation.
+For $\rho\le n^{-1/100}$ it will suffice to count a fixed larger number
+of kinds of connected sets. When $\rho>n^{-1/100}$ the number of roots
+in a component cannot be bounded this way. We will instead compare
+only the components that change under the coupling in \cite{first}, using spare
+unaffected vertices and pairs to absorb changes in common counts.
+
+As in Part~I, distinct selected roots are first treated as an unordered set.
+We view the report up to a simultaneous renaming. It is the multiset
+of connected components of the selected-root intersection graph, each
+decorated by the full simultaneous report of the balls in it. Distinct
+components share no visible vertices. When there are triangles we
+retain every induced boundary edge.
+
+\section{Frequencies when marks accumulate slowly}
+
+For brevity use $P_n,\mathcal K_n,W_n$ for the counts of rare pairs,
+copies of $K_{2,3}$ and witness vertices in \cite{first}. Then
+\[
+ P_n/(nr^3),\ \mathcal K_n/(nr^3),\ W_n/(2nr^3)\ \longrightarrow\ c_g
+\]
+in probability by \cite[\S~6 and Theorem~24(c)]{first}. The conclusions (6)--(7)
+of Part~I hold throughout the present regime. Their conditional mean
+calculation and lower-bin induction are unchanged. Here are the needed
+changes in the martingale bound.
+
+For threshold $j=0,1,2$ let $m_i$ be the number of existing marks at
+vertex $i$ at size $k$. We have $m_i\le F_i$ and
+$\E\sum_i m_i\le C k r^j$ by Part~I, \S~6. Hence
+\[
+ \E\sum_i m_i^2\le
+ \left(\E\sum_i F_i^4\right)^{1/2}
+ \left(\E\sum_i\one_{m_i>0}\right)^{1/2}\le C k r^{j/2}.
+\]
+The old-mark increment is bounded by $\sum_i m_i X_i$, with square
+at most $N\sum_i m_i^2 X_i$. Thus the stopped martingale variance
+through $n$ is $O(nr^{j/2})$, using the newcomer bound of \cite{first} and the
+birth second moment $O(r^j)$ (for edges use $\E N^2=O(1)$).
+Since $nr^{3j/2}\to\infty$ this is $o((nr^j)^2)$.
+
+For $j=3$ keep marks greedily at birth only if disjoint from all marks
+kept so far. The number dropped by size $n$ is at most
+$2(2P_n-W_n)=o_P(nr^3)$ by the matching deletion in \cite[\S~10]{first}.
+Use the increment of the kept marks with \textbf{all} proposed immigrations
+before rejection. Center this increment conditionally, and subtract
+the realized rejections separately in the recursion. Thus the same
+immigration expectation is used. For the old increments
+$\sum m_i^2=\sum m_i$ now, giving total stopped variance $O(nr^3)$.
+The accumulated rejection error even without discounting is
+$o_P(nr^3)$, and the kept counts and the original counts differ
+uniformly up to size $n$ by at most this error. The weighted
+partial-sum argument of Part~I applies. In particular the degree marks on
+the proposed three-hit pairs exhaust all rare pairs at the scale
+$nr^3$, with the limiting conditional law $\omega$ of equation (8) in Part~I
+after sorting. This statement counts degrees regardless of adjacency.
+We treat triangle exceptions explicitly below.
+
+For later use, for every $j=0,1,2,3$ the sum of $F_i$ over \textbf{all endpoints of the proposed marks}, with multiplicities, is $O_P(nr^j)$.
+For $j=0$ this follows from the connected-pattern bound. For $j\ge1$
+on $\mathcal G_k$ the conditional expected increase of an old endpoint's
+degree is at most $C/k$ and of its $F_i$ at most $C(1+D_i)/k$,
+using $X_i(1+N)+\sum_{l\sim i}X_l$ for the latter increment.
+At a new mark the expected sum of both new endpoint weights, on good
+histories, is $O(r^j)$ uniformly. Indeed, sum over a guide $h$ and
+$j$ forced common successes on its neighbors at cost at most
+$r^j\binom{D_h}j/k$ per guide. The remaining independent targets
+have total mean bounded on $\mathcal G_k$ and
+\[
+ \E_k\Big[\sum_i D_i X_i\ \Big|\ h,\tau,\text{forced hits}\Big]
+ \le C\left(1+S_h+k^{-1}\sum_i D_i^2\right).
+\]
+The forced terms cost at most $S_h$. The others follow from the
+kernel. This controls $F_{\rm new}=1+2N+\sum_i D_i X_i$ and the old
+guide's updated $F_h$, with bounded averaged products by the moment and pattern estimates
+in \cite[\S~3]{first} and Cauchy--Schwarz. First summing the
+increments for endpoint counts and degrees, then for $F_i$, discarding
+exits from $\mathcal G_k$, gives the assertion.
+
+\section{The range with a fixed power bound on sampling}
+
+Suppose $\rho\le n^{-1/100}$. The argument of Part~I, \S\S~3--4 works for all
+connected subsets up to size 100. Indeed
+$n(1+L)^{200}\rho^{101}=o(1)$ with $L$ the logarithmic degree bound.
+The number of incidence patterns is a fixed constant, however large,
+so the color count and the number of connected subsets through a
+specified vertex are still polylogarithmic. Subtract connected subsets
+from larger recovered components in decreasing order of size. The
+Stein estimate uses the same exponent $|A\triangle B|/2$ for distinct
+intersecting sets. Replace the integration cutoff by $n^{-101}$,
+since each intensity is at most $n^{100}$. Also
+$\rho \E T_n=o(1)$ for the triangle count.
+
+Every changed connected subset of size at least three has an affected
+root. The sum of absolute intensity changes at these sizes is
+$O_P(\rho^3 nr^3(1+L)^{O(1)})=o_P(1)$. For pairs, Part~I, \S\S~5--6 apply with
+\S~1 above. In particular $\log n=o(nr^j)$ for $j\le3$ in this range,
+and $\rho^2 nr^j\to\infty$ for $j=0,1,2$. All discards, including
+adjacent pairs with a common neighbor, cost $o_P(1)$ in retained
+intensity. For the singletons the entire coupled degree products
+may use the first graph under both rules by the proof of \cite[Proposition~21]{first} (long lists), specifically
+$m\sum_d(\sqrt{u_d}-\sqrt{v_d})^2=o_P(1)$ when $b_n\to0$.
+The randomization of Part~I, \S~7 now needs only the Poisson count, assigning
+independent marks and all other counts from the first graph of a fresh
+coupling. Conversely count the rare pairs. This proves both
+simulations in this range.
+
+\section{Slowly decreasing sampling probabilities}
+
+In the rest assume $\rho>n^{-1/100}$. In particular
+$nr^3=O(n^{.02})$ and $nr^4(\log n)^C=o(1)$ for every fixed $C$.
+Let $J(G)$ denote the graph joining distinct roots within graph distance
+two. We use the coupling, rows $X,X^*,X'$, events
+$E_1=\{X\ne X^*\}, E_2=\{X^*\ne X'\}$ and affected sets $U_k$ of
+Part~I, \S~5. After drawing the coupled rows, complete each row
+with its guide and selectors drawn from their conditional law given that
+row and its past. Draw the two completions independently given the rows
+and histories. Each marginal law given the joint past is unchanged.
+This permits using the birth marks in the coupling. Let $U=U_n$. We establish two location bounds.
+
+\subsection{Components with three retained roots around a discrepancy}
+
+The number of connected three-sets of $J(G)$ meeting $U$, in either
+graph, is $O_P(nr^3)$. Thus the probability of seeing one tends to zero
+after multiplication by $\rho^3$. We give details to avoid a factor
+$\rho(\log n)^C$, which need not be small.
+
+Write $W_s(i)=(A^s\mathbf1)_i$ for the count of length-$s$ walks from
+$i$ in the current graph (unrelated to the witness count $W_n$).
+Thus $W_1=D,W_2=S$ in the notation of Part~I. The bound (5) of Part~I for
+$R_i=1+D_i^3+\sum_{h\sim i}(D_h^2+S_h)$ controls the first three
+walk lengths. We need in addition
+\[
+ \sum_{i\in U} W_4(i)=O_P(nr^3). \tag{10}
+\]
+Impose the good histories of (5) in Part~I, also stopping if
+$k^{-1}\sum_iD_i^2>B(n/k)^{1/2}$ in either graph at any time.
+The probability of the additional stop is at most $C/B$ by the
+mean second moment bound, monotonicity of $\sum_iD_i^2$ and a dyadic
+sum toward earlier times.
+
+Classify the increment of $W_4(i)$ for an old vertex by the first
+step $d=1,\ldots,4$ reaching the newcomer. Each old prefix ending at
+$v$ contributes $X_v W_{4-d}({\rm new})$ in the updated graph.
+For suffix lengths 0 and 1 the conditional expectation is at most
+$C/k$. For length 2 it is at most $C_B(1+D_v)/k$ as in Part~I, \S~5.
+For length 3 use
+\[
+ W_3({\rm new})=\sum_l X_l(S_l+N X_l+\sum_h A_{lh}X_h)
+          \le\sum_l X_l S_l+2N^2 .
+\]
+The diagonal term in $\E_k[X_i\sum_l X_l S_l]$ costs $C S_i/k$.
+The others cost at most $C\sum_l S_l/k^2+Cr^2 L^4/k$ by the two-target
+formula and $\sum_{l\ne i} c_{il}\le L^2$. Since
+$\sum_l S_l=\sum_lD_l^2$, the total conditional increment is at most
+\[
+ C_B\{R_i+(n/k)^{1/2}\}/k .
+\]
+Summed over already affected vertices in expectation this costs
+$O_B(r^3(1+(n/k)^{1/2}))$ by equation (5) in Part~I and \cite[Lemma~25]{first}.
+
+For new entries, on $E_2$ use the cap $C(1+L)^5$ for the total
+cost at that step and $\E\Pr_k(E_2)\le Cr^4$. Otherwise any new
+entry requires $E_1$. For clarity, let $A_0=1+|X|+|X^*|$ and $B_0$
+be one plus the maximum of the old walk counts through length four,
+in either graph, over vertices hit in either row (empty maximum zero).
+The total new cost is bounded by a fixed polynomial in $A_0,B_0$.
+For an old hit vertex this follows by the first-visit decomposition,
+since every suffix at the newcomer of length at most three is bounded
+by that polynomial by the preceding display and the formula for
+$S_{\rm new}$. For the newcomer itself, sum the updated old counts of
+length three over its hit vertices and use the same decomposition.
+There are at most $A_0$ entries. Consequently for some fixed $p$ the
+cost on this event is bounded by
+\[
+ C\one_{E_1}\left(A_0^p+
+  \sum_i (X_i+X_i^*)\sum_{s=0}^4
+       (W_s(i)^p+W_s'(i)^p)\right).
+\]
+Here a product of powers is bounded by a sum of higher powers.
+Its mean on good histories is $O(r^3)$ by the exponential row bound,
+$\E\sum_i\delta_i^2\le Cr^6/k$ from \cite[Lemma~25]{first} and the connected-pattern
+estimate for squared weights, as in Part~I, \S~5. Summing increments gives
+(10), taking $B$ sufficiently large. The same proof holds with primes.
+
+For a connected triple containing $i$, the number of choices is at
+most $F_i^2+\sum_{j\sim_{J(G)}i}F_j$. The second term is bounded by
+a constant times the sum of walk counts through length four. For the
+first, add $F_i^2$ to (10). Indeed the increment of $F_i$ is
+$X_i(1+N)+\sum_{l\sim i}X_l$. Its conditional second moment is at
+most $C(1+D_i^2)/k$ by Cauchy--Schwarz on the neighbor sum and the
+newcomer bound. Its conditional mean times $F_i$ is at most
+$C F_i(1+D_i)/k\le C R_i/k$ by Part~I, \S~5. The new-entry polynomial bound
+just used covers $F_i^2$ as well. This proves the connected triple
+bound.
+
+\subsection{Triangle exceptions}
+
+With probability tending to one, no triangle lies within graph
+distance two of $U$ in either graph, or of a three-hit birth endpoint
+in its own graph. We include details because $\rho \E T_n$ need not
+vanish here. Write $B_k$ for either the old affected set or the
+endpoints of the proposed three-hit marks in the graph in question.
+Both have $\E|B_k|\le Ckr^3$. Ignore exits from $\mathcal G_k$,
+triangle totals exceeding $(1+\log n)^3$ (negligible by \cite{first} and
+monotonicity), and the occurrence of any $E_2$ through size $n$
+(probability $O(nr^4)$). In the following estimates $P$ denotes a
+fixed polynomial in $1+\log n$, allowed to increase from line to line.
+All conditional upper bounds may drop restrictions on the new row.
+
+Consider a first failure at an arrival.
+
+\begin{itemize}
+\item An old triangle and an old member of $B_k$ could become close by
+  a path through the newcomer. This requires a hit in each set.
+  There are at most $P|B_k|$ such pairs, each costing at most
+  $P(k^{-2}+r^2/k)$ by the two-target identity.
+\item For a new triangle near an old member, let $i,j$ be its two old
+  endpoints. If either was within distance two of $B_k$ in the old
+  graph there are at most $P|B_k|$ possible old edges, with the
+  same two-hit bound. Otherwise the newcomer must hit a vertex $l$
+  at old distance at most one from $B_k$. Indeed any shorter new
+  path to an old triangle endpoint goes through the newcomer, itself
+  in that triangle. If $T(X)=\sum_{i<j} A_{ij}X_iX_j$, then
+  \[
+    \E_k[T(X)X_l]\le P(k^{-2}+r/k).
+  \]
+  To check it, terms with endpoint $l$ are bounded by summing the
+  two-target estimate over its neighbors. For the other terms,
+  condition on $h,\tau$ and use $p_l\le C/k+rA_{lh}$.
+  The first part uses $\E_k T(X)\le P/k$ by the triangle recursion
+  with the current triangle cap. The second uses bounded conditional
+  $\E[N^2\mid h,\tau,\text{past}]$ and $D_l/k$ for the guide chance.
+  Use the same argument in the other marginal.
+\item For a new member near an old triangle, one of the targets in the
+  new rows or the newly marked guide must be within old distance two
+  of an old triangle. For an old member added at this step, a path
+  shortened by the newcomer also requires such a hit. For the
+  rule-change event the bound per target is
+  $\delta_i\le Pr^3/k$ by \cite[Lemma~25]{first}. For a three-hit mark the same
+  bound holds for the joint event of a mark and a given target being
+  hit, or a mark with a given guide. Indeed sum over the guide and
+  three forced common successes. A fixed forced target restricts the
+  guide to at most $L$ choices. For an unforced target use $p_i$
+  and its average $O(1/k)$. Only $P$ vertices are at issue.
+\item For a new member and a new triangle in the same step it suffices
+  to bound simultaneous occurrence, regardless of distance. In the
+  rule-change case $E_1$, for old edges common to the two graphs the
+  estimate for $\E_k[\one_{E_1}(T(X)+T(X^*))]$ in \cite[Lemma~26]{first} is
+  at most $P r^3/k$. Here $T$ uses the first graph, and off $E_2$
+  we have $X'=X^*$. Any edge exclusive to either graph has an
+  already affected endpoint and was covered by the second bullet.
+  For a mark, given a guide $h$, sum over three forced common hits.
+  Conditional on the past, the chance of a mark and both endpoints
+  of a given old edge $ij$ being hit is at most
+  \[
+    \frac{Pr^3}{k}\sum_h (A_{ih}+1/k)(A_{jh}+1/k).
+  \]
+  For a forced endpoint the adjacency factor is mandatory and for
+  an unforced endpoint its hit probability is bounded by
+  $P(A_{ih}+1/k)$ or the corresponding $j$ bound. The remaining
+  choices number at most $L^3$ per guide. Summed over old edges the
+  inner sum is bounded by $P$ since codegrees there sum to three
+  times the triangle count.
+
+\end{itemize}
+After summing over steps and taking expectations the total cost above
+is at most $P(r^3+nr^4)=o(1)$. This proves the assertion.
+
+\section{Extracting an independent rare count in the slow range}
+
+For each graph separately choose a matching $\mathcal M$ of good
+rare pairs. Start with marked three-hit pairs. Drop all pairs touching
+another rare pair, all pairs with at least four common neighbors and
+all with a triangle endpoint. By \S~1, the matching deletion of \cite{first},
+$\mathcal K_n-P_n=o_P(nr^3)$ and \S~3.2, this drops or omits only
+$o_P(nr^3)$ of the $P_n$ pairs. Its endpoints have total $F_i$ of
+order $O_P(nr^3)$ by \S~1. Its pairs are nonadjacent with exactly three
+common neighbors. They have the retained mark intensity limit (8) of Part~I.
+
+Given the graph and these choices, take the independent Bernoulli
+vertex sample. Define its \textbf{base report} by deleting every isolated
+two-root component with a rare pair, retaining everything else in the
+common-isomorphism representation. There is an approximation in TV
+by the following product followed by disjoint union, with conditional
+error tending to zero in probability.
+
+\begin{enumerate}
+\item Draw an independent base report with the above law.
+\item Add an independent Poisson number of rare pair components of mean
+   $\eta_g$, each with an independent degree mark of law $\omega$ from (8) in Part~I.
+   These are two stars with three common leaves. Use the same fallback
+   for any invalid size as in Part~I.
+
+\end{enumerate}
+To prove this, represent the two occupation indicators on each
+matching edge as follows, independently over edges. Draw a Bernoulli
+flag of mean $\rho^2$, and independently draw a pair of indicators
+conditioned on not both being one. For a flagged edge replace the
+pair by two ones. Leave other vertices unchanged. The sample
+\textbf{before} replacements is independent of the flags. With probability
+$1-o(1)$ the following conditions all hold.
+
+\begin{itemize}
+\item There is no occupied rare pair outside the matching in the final
+  sample, by the omitted intensity estimate and conditional Markov.
+\item On a flagged edge there was no occupied endpoint before replacement.
+  The failure cost is at most $2|\mathcal M|\rho^3$ because the
+  conditional probability of exactly one is $2\rho/(1+\rho)$.
+\item No flagged edge has another selected root meeting its balls in
+  the final sample, at cost at most
+  $\rho^3\sum_{i\text{ endpoint of }\mathcal M} F_i=o_P(1)$ by
+  independence of the actual Bernoulli indicators at distinct
+  vertices. Conditional costs here and below are capped at one
+  when taking expectations.
+
+\end{itemize}
+On this event the pre-replacement report is exactly the base report
+after deletion, and each flag inserts one separate component.
+Thus we may replace the pre-replacement marginal in a product by
+the base marginal at vanishing TV cost. The independent flags differ
+from independent Poisson counts of mean $\rho^2$ per edge at cost
+$O(|\mathcal M|\rho^4)=o_P(1)$. Now sum by mark and use the
+$\ell^1$ convergence of the intensities from \S~1. This proves the
+product assertion, including independence from the entire base report.
+This comparison first conditions on a matching which can use latent
+birth marks. The base rule removes \emph{every} isolated rare pair,
+so its marginal law given the graph does not depend on the choice
+of matching. Averaging gives the same conclusion without the latent
+marks. It remains to compare those base reports.
+
+\section{Comparing the base reports without truncating components}
+
+Couple the histories as above. We will show that the expected conditional
+TV of the two base report laws tends to zero. Fix a degree cutoff $K$
+for the ordinary pairs, to be sent to infinity only after a limit
+superior in $n$. Take
+\[
+ \alpha=\gamma/4\quad\text{as in \cite[Lemma~25]{first}},\qquad
+ J_\rho=\lceil 2\log(1/\rho)/\alpha\rceil,\qquad
+ N_0=\lfloor n^{1/8}\rfloor.
+\]
+For large $n$, $K\le J_\rho$. For each degree through $J_\rho$ reserve
+$N_0$ single vertices. For each of the following ordinary pair colors
+with sorted degrees at most $K$ reserve $N_0$ pairs.
+
+\begin{itemize}
+\item Adjacent roots of degrees at least one with no common neighbor.
+\item Nonadjacent roots with exactly $j=1,2$ common neighbors and both
+  degrees at least $j$.
+
+\end{itemize}
+\subsection{Supply of reserves}
+
+All units (single vertices or pairs) are chosen before sampling.
+We can, with probability tending to one, require all their vertices
+to be farther than four in \textbf{both graphs} from $U$, from triangle
+vertices, from endpoints of rare pairs in either graph, and from
+vertices in any other reserved unit. Require also $F_i\le\rho^{-1/2}$ at all such
+vertices in both graphs. Then the two graphs have identical relevant
+neighborhoods at the reserved vertices. In particular all their
+balls are stars. Here is a verification.
+
+For singles, the lower count estimate in \cite[\S~8]{first} holds simultaneously
+up to $J_\rho$, since $\gamma J_\rho\le .08\log n+O(1)$.
+Each bin has at least $c n\rho^8$ vertices with high probability.
+Those failing the $F_i$ condition in either graph have total number
+$O_P(n\rho^{16})$ by $\E\sum_i F_i^{32}\le Cn$ and its primed version.
+These moment bounds apply for sufficiently small $r$.
+
+For pairs use the proposed marks with $j=0,1,2$ from \S~1 in just the
+first graph. Each required fixed degree bin has at least a positive
+constant times $nr^j$ marks with high probability. Remove adjacent
+pairs in triangles, and for $j=1,2$ those with too many common
+neighbors, as in Part~I, \S~6. The number lost is $o_P(nr^j)$ by the same
+bounds, since $nr^2\gg\log n$. Marks failing the $F_i$ condition
+in this graph cost $O_P(\sqrt\rho\,nr^j)$ by \S~1. If away from $U$
+as required then $F_i'=F_i$ there. In particular each such bin
+supplies at least order $nr^2$, which is at least order $n^{1/3}$
+since $nr^3\to\infty$.
+
+On the degree cap, a forbidden vertex removes at most
+$(1+L)^{O(1)}$ potential units, since any possible pair is an edge of
+$J(G)$. The initial forbidden sets have size
+$O_P(nr^3+(1+\log n)^3)=O_P(n^{.02}+(1+\log n)^3)$.
+Sequentially choosing $O_K((1+J_\rho)N_0)$ units adds at most that
+many times two vertices to the exclusions. Even with all the
+polylogarithmic factors these losses are negligible compared to both
+$n\rho^8$ and $nr^2$. This gives the simultaneous selection, using
+any deterministic ordering given the graph pair.
+
+\subsection{Expose everything except unblocked reserves}
+
+Use identical Bernoulli indicators for all vertices outside the units.
+Call a unit blocked if a selected outside vertex is at distance at most
+two from some vertex of the unit. This test agrees in the two graphs.
+Each unit is blocked with probability at most $2\sqrt\rho$ by its
+walk bound. Markov's inequality and a union bound over
+$O_K(1+\log(1/\rho))$ types show that with probability $1-o(1)$
+there are at least $N_0/2$ unblocked units of each type. Reveal
+the blocked units identically too. Conditional on this exposure, the
+indicators of unblocked units still have their independent Bernoulli
+laws. No two units can interact in the report, and an unblocked
+unit can only supply isolated single stars or its specified ordinary
+pair component. Their multiplicities alone determine their parts
+of the report.
+
+We compare the \textbf{exposed} base reports. Within that part the selected
+vertices are the same in both graphs. No connected selected triple
+meets $U$ in either graph with probability $1-o(1)$ by \S~3.1.
+This assertion can be applied to the exposure because it is a subset
+of a common full Bernoulli sample. No root in a component touching
+$U$ has a triangle in either relevant ball by \S~3.2. In particular a
+root outside $U$ whose own neighbors agree cannot have different
+induced edges unless a triangle touches an affected vertex. A triangle
+present on just one side uses an exclusive edge, hence touches $U$.
+All intersections and reports among selected roots outside $U$ agree
+when considered on their own.
+
+It follows that components of size at least three are identical.
+Indeed their roots must all be outside $U$, their internal connections
+agree, and they cannot gain an affected root in the other graph.
+The same reasoning holds for a two-root component with neither
+vertex affected. An affected root and a partner outside $U$ can
+separate, but the latter's only other possibility is a singleton
+or a pair with an affected root, since nonaffected adjacencies in
+$J(G)$ are fixed. Delete isolated rare components on both sides,
+as required for base reports. The only differences left consist of
+single stars and ordinary two-root components. The following bounds
+are for the sums of absolute count differences.
+
+\begin{itemize}
+\item The total number of occupied pairs meeting $U$ in either graph
+  is $O_P(1)$ by $\rho^2\sum_{i\in U}(F_i+F_i')=O_P(1)$ and
+  conditional Markov. The chance of even one such pair with an
+  endpoint degree above $K$ \textbf{in the graph where the pair occurs}
+  vanishes in the iterated limit by (5) of Part~I and its partner-degree
+  charge. This uses the bound on all pairs incident to $U$ before
+  any cancellation of colors. Thus the pair changes have size
+  $O_P(1)$ and can be confined to the reserved bins with arbitrarily
+  small error.
+\item The number of selected affected roots is $O_P(\rho nr^3)=O_P(1/\rho)$.
+  The chance that any has degree above $J_\rho$ on either side is
+  at most $o(1)+C\rho nr^3 e^{-\alpha J_\rho}=o(1)$ by \cite[Lemma~25]{first}.
+  The only further changes to singleton counts arise from partners
+  in the preceding bullet, who if unaffected have the same degree
+  on the two sides. This confines changes to the reserved bins,
+  with total size $O_P(1/\rho)$.
+
+\end{itemize}
+The claims about identical components use only their simultaneous
+isomorphism classes. No cross-component labels need be retained.
+
+\subsection{Absorbing the count differences}
+
+For a binomial random variable of parameters $s,p$, the TV distance
+to its translate by an integer $h$ is at most
+$\min(1,C|h|/\sqrt{sp(1-p)})$. Indeed the one-step distance is
+the largest mass by unimodality. Fourier inversion bounds that mass
+by the integral average of $|1-p+pe^{it}|^s$ on $[-\pi,\pi]$,
+which has the stated order by $\sin(|t|/2)\ge |t|/\pi$.
+
+In each reserved pair color the number of doubly occupied unblocked
+units has binomial law with parameters the available count and
+$\rho^2$. Couple the two binomials after the shift needed to cancel
+the exposed pair difference. The sum of failure probabilities is
+bounded by one capped against
+$O_P(1)/(\sqrt{N_0}\rho)=o_P(1)$. Conditional on each double count,
+the remaining units are independent with their two Bernoulli
+indicators conditioned on not both one, after assigning the double
+locations uniformly. Couple as many remaining units as possible by
+identical outcomes, matching the lower and higher degree endpoints
+respectively. The unmatched units number only the sum of the
+absolute double-count differences, $O_P(1)$ on success. Thus the
+cost in extra singleton discrepancies is at most $O_P(1)$.
+
+Finally couple the single reserve counts of each degree by the
+required shifts, now with binomial parameter $\rho$. The total
+failure bound is one capped against
+$O_P(1/\rho)/\sqrt{N_0\rho}=o_P(1)$ since $\rho>n^{-1/100}$.
+All couplings have the correct conditional marginals, even if a
+previous match failed (use any coupling thereafter). These draws
+use all the independent occupations in each unblocked type without
+conditioning that side on success. On success the two base reports
+coincide up to a common renaming. Averaging the capped errors, first
+taking a limit superior and then increasing $K$, proves the required
+expected conditional TV bound.
+
+\section{Conclusion}
+
+In the slow range, for the reverse simulation draw a fresh graph
+coupling, generate a base report from the first graph, and independently
+assign marks $\omega$ to the input Poisson total. Unite the components.
+Sections 4--5 give vanishing TV error under either rule. Conversely
+the count of rare pairs in the distinct-root report converges in TV
+to the target Poisson law by \S~4 and the matching estimates. The
+only omitted rare pairs have vanishing retained intensity. The
+two ranges of $\rho$ cover arbitrary sequences. In both directions
+restore or remove multiplicities, order and names as in Part~I, and use
+the two Poisson sample sizes of Part~I, \S~7 to transfer to fixed $m$. Finally
+\cite[Theorem~24(c)]{first} gives the Poisson limit for the original statistic
+on pairs of positions. Convergence to a probability law on the
+nonnegative integers here implies TV convergence, by truncating
+to a fixed large finite set. The indicated test attains the optimal
+limit even if some masses tie.
+\newpage
+\blocktitle{III}{Putting the error regimes together}\label{errorIII}
+
+\section{An error formula along arbitrary sequences}
+
+Let $\mathcal E(a,b)$ be one minus the total variation between two product laws. The first factor is $N(\pm\sqrt{bI}/2,1)$ and the second is $\Poi(ac_g)$, with the conventions of Part~I. The positive sign goes with $H$. At $b>0$ the first observation multiplied by $\sqrt{bI}$ has the log likelihood scale of Theorem A. At $b=0$ it has the same distribution under both rules. At $a=0$ the second coordinate is identically zero.
+
+\lead{Corollary.}
+For fixed known $\lambda,\varphi$, common start, $r\to0$ and $1\le m=o(n)$, the optimal sum of errors for the full report satisfies
+\[
+ \boxed{\quad \inf_{\text{tests}}\big\{\PP_H(\text{choose }E)+\PP_E(\text{choose }H)\big\}
+       =\mathcal E(a_n,b_n)+o(1).\quad}
+\]
+No convergence of the two scales is required. Indeed from every subsequence extract a further one on which $a_n,b_n$ have limits in $[0,\infty]$. If either diverges the left side tends to zero by \cite[Theorem~24(b)]{first}. So does $\mathcal E$ by using just the diverging signal. For the Gaussian this follows by thresholding at zero, for the Poisson by thresholding midway between the means, whose separation then dominates both standard deviations.
+
+For finite limits, $\mathcal E$ is continuous by continuity of the component laws in total variation, including the point mass at Poisson mean zero. With $a>0$ use Theorem A or B. With $a=0$ use \cite[Theorem~24(a)]{first} and \cite[Theorems~2 and 23]{first}. These give $2\Phi(-\sqrt{bI}/2)$, also valid at $b=0$. Thus every subsequence has a further subsequence on which the difference tends to zero.
+
+The comparisons above apply along subsequences. Equivalently one
+can fill omitted indices before using a full-sequence statement.
+For the desired extended limits choose $A,B$ equal to the respective
+positive finite limits, replacing zero by $1/\log n$ and infinity by
+$\log n$. Set $r=(B^2/(An))^{1/9}$ and $m=\lfloor B/r^6\rfloor$ there.
+Then $r\to0$, $m\to\infty$, $m/n\to0$, $a_n/A\to1$ and $b_n/B\to1$
+on the filled indices. Restrict the conclusion back to the original
+subsequence.
+
+\section{A strict gain from combining the signals}
+
+For $a,b>0$ the combined test has strictly smaller limiting sum of errors than either coordinate alone. Under the link hypothesis write $U=\exp Z$, $W=\exp\ell(Y_\infty)$ for the independent likelihood ratios, each of mean one. The joint sum of errors is $\E_E\min(1,UW)$. Conditioning on $U$ or on $W$ and using concavity gives each separate upper bound. The inequality is strict if the product falls on both sides of one with positive conditional probabilities for a positive set of values of the conditioning factor.
+
+For every Poisson count the Gaussian gives both sides since it has positive variance. Conversely there is an interval of Gaussian values where count zero gives a negative joint log likelihood while count one gives a positive one. Indeed $\ell(1)-\ell(0)=\log(1/\varphi)>0$. This interval and both counts have positive probability.
+
+\newpage
+\section{Arithmetic for the opening example and finite checks}
+
+\lead{The limiting example}
+For the parameters of Table~1, the mass function $p_j$ is $e^{-1}$ times the convolution coefficient
+\[
+ w_j=\sum_{i=0}^j\frac{1}{i!\,2^{j-i+1}},\qquad
+ \frac{\Delta_j}{p_j}=
+ \frac{w_{j-3}-3w_{j-2}+3w_{j-1}-w_j}{24w_j},
+\]
+where negative indices are zero. Since $w_{j-1}\le 2w_j$, the absolute ratio is at most $27/24$. Sum the information through degree 71 and bound the remaining series by $(27/24)^2$ times the remaining probability. The resulting variance satisfies
+\[
+ 1.039012794632 < 1000 I < 1.039012794633 .
+\]
+For the joint error use counts through 30 and bound the omitted masses by geometric series. The calculation brackets normal integrals by integrating Taylor polynomials of the density through consecutive odd and even orders in $x^2/2$ for $|x|\le8$, then uses symmetry and monotonicity outside the interval. Rational endpoints and outward rounding are used throughout, including for the series for $\exp(-1)$ and $\operatorname{atanh}(1/3)$ and for Machin's identity for $\pi$.
+
+\lead{The guide at birth}
+For all 64 labeled simple graphs on four old vertices with $\lambda=1$, enumerate every guide and every target outcome for $\tau=0,1/2,1$. A target can yield no link, a chance or fresh link, or a successful common copy. Keeping $r$ symbolic gives a polynomial for each row. The two rules agree through degree two for every graph and differ at degree three for 42 of them. The leading coefficients for marked immigration agree with the direct counts of forced targets and remaining chance trials. In particular the event that the guide also receives a link changes both endpoint degrees.
+
+\lead{Walks and rare components}
+Over all 1,024 combinations of four old vertices' graphs and one more row, the explicit walk counts agree with the first-visit decomposition in Part~II and the increments of $R_i$ in Part~I. In a separate twelve-vertex graph with two rare pairs, a bridge and a triangle, retention at rate $1/13$ gives 4,096 possible selected sets. The flag construction in Part~II has 9,216 elementary outcomes. Overwriting the flagged occupations gives the exact original law. Direct superposition without overwriting differs from that law by TV $5778764479/965009442943$ with identities retained, equal here to the coupling failure probability. This finite discrepancy explains why the independent product needs an error estimate.
+
+\lead{From error to a test}
+These calculations use the limiting laws. To make a decision on
+observations at rate $r$, we also need a degree midpoint accurate
+on the scale of the sample. Part~IV constructs it. The Appendix
+measures its effect at five rates in a separate experiment. At
+$r=1/256$ the implemented degree score there has positive mean under
+\emph{both} rules before adding the count evidence (Table~5).
+
+\newpage
+\blocktitle{IV}{One test for all sampling rates}\label{ruleIV}
+
+\section{The decision rule}
+
+One test attains the error formula without knowing which signal will dominate or how quickly the two scales will approach their limits. It uses only the roots and their neighbor lists with shared identities. In particular, edges between neighbors need not be used.
+
+\lead{Theorem C.}
+Under the assumptions of the corollary in Part~III, the following test has sum of errors $\mathcal E(a_n,b_n)+o(1)$ along every sequence. For fixed $\lambda,\varphi$ and start, this is uniform over $r,m/n\le\delta_n$ for any $\delta_n\downarrow0$, since otherwise one could select a violating subsequence. The theorem gives no guarantee at fixed $r$.
+
+Use $r\le 1/8$, which holds eventually. For larger $r$ any choice suffices for the theorem. With $p,\Delta,c_g$ from Part~I put
+\[
+ s_j=\Delta_j/p_j,\qquad s_\infty=(\varphi^2-\varphi^3)/3,\qquad
+ J=3+4\left\lceil\log_2(1/r)\right\rceil .
+\]
+Use $f_r(j)=s_j$ up to and including $J$ and $s_\infty$ above $J$. Count $Y$ on unordered pairs of \emph{draw positions} with distinct roots and at least three common neighbors. Use the midpoint $d_r$ from the next section. Choose arrival sharing $H$ precisely when
+\[
+ \boxed{\quad Z_n+Y\log(1/\varphi)-a_n(c_H-c_E)>0,\quad
+ Z_n=r^3\sum_{i=1}^m \big(f_r(D(v_i))-d_r\big).\quad}
+\]
+Each occurrence of a repeated root has its own degree term. A pair with four common neighbors is counted only once per eligible pair of positions, even though it shares four triples. This is the distinction between
+the two reports in Table~2 on page~\pageref{recipe}.
+
+\lead{What it costs.}
+Group repeated roots and index the distinct roots by all triples
+of neighbors. Take the union of the unordered root pairs found in
+the lists. Sum products of their draw multiplicities. Section~7
+shows why these operations count $Y$ and bounds the expected
+number of records. No triangles or larger components have to be
+identified for this decision.
+
+\aside{\textbf{\color{ink}Which midpoint?}
+Theorem~C allows both the expansion in \S~2 and its rational
+implementation. Approximating $e^{-\lambda}$ can shift the score at
+the same order as truncating the expansion. In the independent
+experiment on page~\pageref{cal}, this changes which test beats the
+count alone at $r=1/256$. For an alternative using six moments,
+see page~\pageref{six}.}
+
+\newpage
+\section{Computing the midpoint}
+
+Set $t_2=\varphi^2$, $\bar t_3=(\varphi^2+\varphi^3)/2$ and $c=2\lambda/(1-2r)$. Define
+\begin{align*}
+ B_2&=\frac{(\lambda+r)c+\lambda^2/2+\lambda rc+(1-t_2)r^2c^2/2}
+                  {1-2r-t_2r^2},\\
+ h_1&=rc,\quad h_2=r^2\big((1-t_2)c^2/2+t_2B_2\big),\quad
+ h_3=r^3\lambda^3(4+3t_2+\bar t_3)/3 .
+\end{align*}
+Take $q_j$ to be the coefficient of $z^j$ in
+\[
+ e^{\lambda(z-1)}\left(1+\sum_{l=1}^3 h_l(z-1)^l\right).
+\]
+From $v_{-1}=0$ compute $v_j$ successively through $J$ by
+\[
+ (1+\lambda+rj)v_j=(\lambda+r(j-1))v_{j-1}+q_j .
+\]
+The midpoint to use is
+\[
+ \boxed{\qquad d_r=s_\infty+\sum_{j=0}^J(s_j-s_\infty)v_j .\qquad}
+\]
+Only finitely many numbers are needed. The $v_j$ are an approximation and are not required to be probabilities.
+
+\lead{Rational implementation}
+For rational inputs we can approximate the two constants $e^{-\lambda}$ and $\log(1/\varphi)$ by rationals to absolute error at most $r^4$. The algorithm uses the same approximation to $e^{-\lambda}$ in each $q_j$. In $s_j$ the exponential cancels. For the exponential retain the Taylor series through the term just before the first omitted term of magnitude at most $r^4$, always retaining the constant. Taylor's remainder on $[0,\lambda]$ gives the error bound. For the logarithm put $w=(1-\varphi)/(1+\varphi)$ and sum $2w^{2i+1}/(2i+1)$ from $i=0$ until the first omitted term is at most $(1-w^2)r^4$. A geometric tail bound applies.
+
+\lead{Cost}
+For fixed $\lambda,\varphi$ this takes $O(\log(1/r))$ arithmetic operations for the calibration, counting each rational operation as one. Indeed each series eventually decreases at least geometrically, the Poisson coefficients use a first-order recursion, and the polynomial has degree three. The arithmetic cost statement does not bound the bit lengths.
+
+\lead{Why use a rate-dependent midpoint?}
+At the crossover, a centering error $\delta$ shifts the total score by $mr^3\delta$, of order $\delta/r^3$. Even an error of order $r^3$ can survive in the limit. Retaining the cubic term gives an error of order $r^4$, as we now check.
+
+\newpage
+\section{Why this accuracy suffices}
+
+Let $\pi^g$ be the limiting degree law at rate $r$ under rule $g$. We use $\ell^1$ norm on signed masses. We first show
+\begin{equation*}
+ \norm{\pi^H-\pi^E-r^3\Delta}_1=O(r^4),\qquad
+ d_r=\tfrac12(\pi^H+\pi^E)(f_r)+O(r^4).
+\end{equation*}
+
+In the birth law of \cite[\S~4]{first} let $K$ be the number of copied links, independent of the Poisson chance count. Write $\alpha_l=\E\binom Kl$. The law of $K$ differs in $\ell^1$ by $O(r^4)$ from the coefficients of $1+\sum_{l=1}^3\alpha_l(z-1)^l$. Indeed, the expansion of $z^K$ is exact through that order for $K\le3$. On $K\ge4$ the norm of the difference is bounded by $1+\sum_{l=0}^3 2^l\binom Kl\le C\binom K4$, and \cite{first} gives $\alpha_4=O(r^4)$.
+
+The first two coefficients are $h_1,h_2$ above, using the formula in \cite{first} for the second binomial moment $B_2$. With $t_{3,g}$ in place of $\bar t_3$, the third coefficient equals the displayed $h_3$ up to $O(r^4)$. In fact the three terms inside the factor $r^3$ of the formula in \cite{first} have leading values $4\lambda^3/3$, $t_2\lambda^3$ and $t_{3,g}\lambda^3/3$. Thus $q$ approximates the mean of the two birth laws in $\ell^1$ to $O(r^4)$. The difference of the birth laws, $H$ minus $E$, has generating function
+\[
+ r^3\lambda^3s_\infty(z-1)^3 e^{\lambda(z-1)}
+\]
+up to coefficient error $O(r^4)$ in that norm.
+
+Pass through the common degree transition to an independent exponential age in \cite{first}. This Markov kernel is a contraction in $\ell^1$ and has exactly the recursion for $v$. At rate zero it adds an independent geometric count of mean $\lambda$. Starting at degree $i$, couple it to the positive-rate process using common rate-$\lambda$ jumps plus extra jumps in the latter. The probability of different outputs is at most the difference of means $(i+\lambda)r/(1-r)$. For the leading signed birth difference the absolute first moment after division by $r^3$ is bounded. Replacing this transition by its rate-zero version on that term therefore costs $O(r^4)$. The geometric convolution gives the generating function
+\[
+  \lambda^3s_\infty(z-1)^3 \frac{e^{\lambda(z-1)}}{1+\lambda(1-z)}
+   =\sum_{j\ge0}\Delta_j z^j
+\]
+for the coefficient of $r^3$.
+
+Since $s_j$ is bounded, the midpoint estimate follows, also with rational rounding. Indeed, changing the exponential in $q$ scales the entire signed vector by $1+O_\lambda(r^4)$. Its norm before scaling is bounded. The logarithm correction changes the test score by at most $Yr^4$.
+
+\newpage
+\section{The degree statistic and the joint limit}
+
+By the generating function of $p$, with $u=\lambda/(1+\lambda)$,
+\[
+ p_j=\frac{e^{-\lambda}}{1+\lambda}u^j
+       \sum_{i=0}^j(1+\lambda)^i/i! .
+\]
+The omitted tail of this last sum is at most $2^{-j}e^{2(1+\lambda)}$. Inserting the ratios $p_{j-l}/p_j$ for $0\le l\le3$ gives $s_j=s_\infty+O_\lambda(2^{-j})$ for $j\ge3$, since $\lambda^3(u^{-1}-1)^3=1$. In particular $\norm{f_r-s}_\infty=O_\lambda(r^4)$. We have $p(s)=0$ and $\Delta(s)=p(s^2)=I>0$. With sign $+$ under $H$ and $-$ under $E$, the estimates in \S~3 give
+\[
+ \pi^g(f_r)-d_r=\pm r^3 I/2+O(r^4).
+\]
+The empirical degree average of $f_r$ differs from $\pi^g(f_r)$ by $O_P(n^{-1/2})$ by Proposition 11 of \cite{first}, which applies uniformly to deterministic functions with bounded increments. The conditional variance of the sum over the draws is $O(m)$. Hence
+\[
+ Z_n=\pm b_n I/2+O(b_n r)+O_P\big(\sqrt{b_n}\big)
+\]
+since $m=o(n)$. For $b_n\to b\in(0,\infty)$ the conditional variance per draw before scaling tends to $I$ in probability by the same proposition applied to $f_r^2$, fixed-bin convergence and boundedness. Conditional independent sampling and the bounded triangular-array central limit theorem now give $Z_n\Rightarrow N(\pm bI/2,bI)$. The random graph mean contributes $O_P(\sqrt{b_nm/n})=o_P(1)$.
+
+\aside{\textbf{\color{ink}Two sources of noise.}
+Let $u_n$ denote the empirical degree law of the single graph, and
+$\widehat u_m$ the empirical law of the reported degrees. Then
+\[
+ Z_n=mr^3(\widehat u_m-u_n)(f_r)
+       +mr^3(u_n-\pi^g)(f_r)+mr^3(\pi^g(f_r)-d_r).
+\]
+The first term fluctuates on the $\sqrt{b_n}$ scale. The second
+fluctuates on the smaller $\sqrt{b_n m/n}$ scale. The third gives
+the signed displacement. The condition $m=o(n)$ separates the
+first two scales without a restriction on the number of repetitions.}
+
+\lead{Joint convergence}
+For $a_n\to a\in(0,\infty)$ as well, Part~I, \S~7 gives joint convergence with $Y$ for any fixed pooled cutoff $M$. To remove it write $s^{(M)}$ for that score and $h=f_r-s^{(M)}$. Then $\lim_{M\to\infty}\limsup_n\pi^g(h^2)=0$ by boundedness and agreement up to $M$. The conditional sampling noise from $h$ therefore vanishes in this double limit by the variance bound. The random graph mean still contributes $o_P(1)$. The difference of the deterministic centered means after scaling is $\pm b_n\Delta(h)/2+O(b_n r)$ by \S~3, which vanishes in the same double limit since $\Delta$ is absolutely summable. This proves joint convergence to the independent observations of Theorem A.
+
+\newpage
+\section{All regimes, including ties}
+
+Take a subsequence on which $a_n,b_n$ both have limits in $[0,\infty]$. The expected number of copies of $K_{2,3}$ is $O(1+nr^3)$ by \cite[\S~6]{first}. Indeed, the bound there before dividing by $nr^3$ adds $nr^4+r\log n+r^2\log^2 n+r^2n^{1/8}$, all $O(1+nr^3)$ by putting $x=rn^{1/3}$. Thus $\E Y=O((m/n)^2+a_n)$. In particular $Y\to0$ in probability when $a_n\to0$.
+
+If either scale diverges, divide the score by $a_n+b_n$. The degree part equals $\pm b_n I/2$ before division up to $o_P(a_n+b_n)$. By \cite[Theorem~24(c)]{first} the other part equals
+\[
+ a_n\big[c_g\log(c_H/c_E)-(c_H-c_E)\big]+o_P(a_n+b_n),
+\]
+also for bounded $a_n$ by tightness. The bracket is strictly positive for $H$ and strictly negative for $E$ by the strict logarithm inequality. The two contributions give the correct sign with probability tending to one, including with the rational approximations.
+
+\lead{Bounded scales}
+For finite limits with $b>0$, \S~4 and continuity at the decision threshold give the claimed error, including the case $a=0$. For $a=b=0$ every test has error sum tending to one. It remains to consider $a>0$, $b=0$. Now $Z_n\to0$ in probability. At every fixed count $y$ where the limiting Poisson masses differ, the test makes the Poisson likelihood decision except on a set of vanishing probability under both laws.
+
+\lead{Why a tie is harmless}
+Let $P,Q$ be the two report laws. For each count $y$ write $D_y$ for half the sum of the absolute mass differences on the fiber $Y=y$, and $d_y$ for half the absolute difference of the two count probabilities there. Then
+\[
+ D_y\ge d_y,\qquad
+ \sum_y(D_y-d_y)=\TV(P,Q)-\TV(P_Y,Q_Y)=o(1)
+\]
+by Part~II and the count limit in total variation. At a limiting tie $d_y\to0$, hence $D_y\to0$. Any decision within that fiber changes the error sum by at most $2D_y$ compared with a constant decision there. Truncate to a fixed finite range of counts and use tightness to remove the truncation. This proves optimality even at a tie, without assuming how the vanishing degree term splits it. The subsequence argument of Part~III completes the proof.
+
+\aside{\textbf{\color{ink}A count at the boundary.}
+For $\lambda=1$, $\varphi=1/2$, $a=3\log2$ and $b=0$, the two
+Poisson means are $2\log2$ and $\log2$. Their probabilities at one
+are equal. The small degree term can decide that case either way
+without affecting the limiting risk. Part~V considers a different
+question at $b>0$. There a near tie in the count alone can amplify
+the effect of an additional count on a smaller scale.}
+
+\newpage
+\section{How much of the report does the score retain?}
+
+\lead{Theorem D.}
+Let $T_n$ be the total score in Theorem C, with either choice of arithmetic, and let $P,Q$ be the full laws as in \S~5. Give the two rules equal prior probability and put $M=(P+Q)/2$. Write $U=P/(P+Q)$ for the posterior probability of $H$ at a report of positive mass. Then
+\[
+ \E_M\left(U-\frac1{1+\exp(-T_n)}\right)^2\longrightarrow 0 .
+\]
+In particular a single real score suffices asymptotically for the binary experiment. Given $T_n$, draw a report from $M$ conditional on that value. This same randomization under both rules restores their respective full laws up to vanishing total variation. This reconstruction need not be efficient. We can even round $T_n$ to a grid of vanishing mesh. The logistic function has derivative at most $1/4$, so the same mean square bound holds and we can condition on the rounded value in the argument below.
+
+The reason is that the score permits prediction as accurate as the best prediction from the entire report. Under squared loss the gap is the mean squared difference between the two predictions. This gives direct control of what we lose by using a common conditional law within each score value.
+
+\lead{A comparison when $a=0$}
+We need a little more than the equal-prior error in Part~III. Suppose $a_n\to0$ and $b_n\to b\in(0,\infty)$. We show that an observation $X\sim N(\pm\sqrt{bI}/2,1)$ can simulate the full report up to vanishing TV. All steps of the simulation are independent of the true hypothesis.
+
+Fix a degree cutoff $M_0$, pooling higher degrees as one bin. Denote the pooled masses by $p_i,\pi_i^g$ and the pooled differences by $\Delta_i$. Put $w_i=\Delta_i/\sqrt{p_i I}$. By Cauchy--Schwarz, $\|w\|^2\le1$. With independent standard normal noise $G$ of the bin dimension, form
+\[
+ wX+(\mathrm{Id}-ww^\top)^{1/2}G .
+\]
+The covariance is the identity and the means are $\pm\sqrt b\,\Delta_i/(2\sqrt{p_i})$. Let $m_+=m(1+m^{-1/4})$. In bin $i$, the standardized shifts from the common midpoint are
+\[
+ \frac{\pm m_+(\pi_i^H-\pi_i^E)}{2\sqrt{m_+p_i}}
+ \longrightarrow \frac{\pm\sqrt b\,\Delta_i}{2\sqrt{p_i}} .
+\]
+As in Part~I, \S~7, invert the jittered normal approximation for mean sample size $m_+$. More explicitly, multiply each coordinate by $\sqrt{m_+p_i}$, add $m_+(\pi_i^H+\pi_i^E)/2$, and round. By the fixed-bin expansion and the local Poisson argument there, the joint law differs by $o(1)$ in TV from independent Poisson counts of means $m_+\pi_i^g$. Randomly order the observations and keep the first $m$. Use any fallback for impossible counts or a shortage. This simulates the ordered pooled product under either rule.
+
+\newpage
+\subsection*{Restoring the rest of the report}
+
+In this paragraph $u,v$ denote the two unpooled degree distributions used to complete the sample. When $m\le n^{1/3}$ use the two deterministic laws of \cite[\S~9]{first}, obtained by truncating the newborn copying count above six before Poisson smoothing and aging. Their products cost $O(mn^{-5/12}+mr^7)=o(1)$ in TV relative to the actual degree lists, by \cite[\S~7]{first}. Their pooled products also approximate the simulated ones, at cost $O(mr^7)$. Restore each pooled tail draw independently using the conditional tail of $u$ under both rules. By the tail estimate in \cite[\S~9]{first} the cost under the second rule is at most $2\sqrt m\,\mathrm{hel}_{>M_0}(u,v)=O((M_0+1)^{-1/2})$. Disjoint stars with a common renaming fail only with probability $o(1)$ by \cite[\S~10]{first}.
+
+For $m>n^{1/3}$ draw the coupled histories of \cite{first} independently and take $u,v$ to be their empirical degree laws. By Proposition 11 of \cite{first} the pooled products approximate the simulated ones at expected TV cost $O_{M_0}(\sqrt{m/n})$. Restore the tail using $u$ as above. By \cite[\S~9]{first} the expected cost capped at one vanishes as $n$ and then $M_0$ tend to infinity. Split the bins into stars and individual triangle vertices by the conditional probabilities of the \emph{first} graph as in \cite[\S~10]{first}. This is exact for $u$ and approximates the correct split for $v$ at vanishing product TV cost.
+
+Now draw independent uniform roots in the specified bins of the \emph{second} graph and apply a common uniform renaming. This gives the correct experiment for the second bin law. With the first bin law, the common-bin coupling in \cite{first} makes this same output agree with a first-graph report except with conditional probability at most $\binom m2 q=o_P(1)$, where $q$ is the two-draw conflict probability there. Empty supports or failed good events have vanishing cost and permit any fallback. This proves the simulation by a diagonal choice of $M_0$.
+
+\begin{center}\small
+\begin{tabular}{lll}
+\toprule
+Large-sample transition & Source & Error control\\
+\midrule
+Complete tail degrees & First graph & Tail square roots\\
+Identify triangle vertices & First graph & Splitting the bins\\
+Choose actual roots & Second graph & Pair conflicts\\
+Rename the whole report & Fresh permutation & Exact\\
+\bottomrule
+\end{tabular}
+\end{center}
+\sketch{Table 3.}{The first graph is always the arrival graph of the simulated coupling. The two graphs are generated before applying the displayed transitions, whichever rule supplied the input.}
+
+\lead{The posterior}
+For finite limits with $a>0$ use the reverse simulation in Part~I or II. For $a=0<b$ use the preceding one. At $a=b=0$ simply use $M$ since $\TV(P,Q)\to0$. In every case the limit product experiment can therefore simulate the report. Its minimum mean squared error for predicting the hypothesis indicator cannot exceed the report's by more than $o(1)$, because the loss on $[0,1]$ is bounded.
+
+\newpage
+\subsection*{Prediction and reconstruction}
+
+Conversely $\widehat U=1/(1+\exp(-T_n))$ converges in distribution under each rule to the posterior in that product experiment. This follows from \S\S~4--5, including the case of a vanishing degree contribution on a Poisson tie. The squared prediction loss of $\widehat U$ thus converges to the limiting minimum. If a scale diverges the score diverges with the correct sign in probability and this prediction loss goes to zero. Subtracting the optimal prediction loss for the report gives exactly $\E_M(U-\widehat U)^2$. Taking subsequences proves the assertion.
+
+Write $\bar U=\E_M[U\mid T_n]$. The laws obtained by applying the stated conditional randomization to the two score laws have densities $2\bar U$ and $2(1-\bar U)$ relative to $M$, whereas the true densities are $2U$ and $2(1-U)$. In either case the TV error is
+\[
+ \E_M|U-\bar U|\le \left(\E_M(U-\widehat U)^2\right)^{1/2}=o(1).
+\]
+In particular, when both scales are bounded the full log likelihood ratio differs from $T_n$ by $o_P(1)$ under either rule. Indeed the score is tight under $M$, so one can invert the logistic function away from its endpoints, losing arbitrarily little probability. The two laws have the same support because all the growth probabilities are strictly between zero and one.
+
+\section{Checking the calculation}
+
+\lead{Counting the pairs}
+Keep one copy of each distinct root with its draw multiplicity. For each unordered triple of its neighbors, list the root under that triple. Form the distinct unordered root pairs within the lists, take their union, then add the products of the two multiplicities over this union. This gives exactly $Y$ even for repeated draws or additional common neighbors.
+
+The expected number of triple records is $O(m)$ by the degree moments in \cite{first}. Each unordered pair occurrence before taking the union corresponds to one copy of $K_{2,3}$ with those centers. The probability that both centers were drawn is at most $m(m-1)/n^2$. Thus the expected number of such occurrences is $O((m/n)^2+a_n)$ by \S~5. These bounds refer to the records, independently of how they are sorted or stored.
+
+\lead{Finite checks}
+The pair counter agrees with direct intersection on all 1,024 labeled five-vertex graphs for all three draws up to order. Of the 35,840 cases, 760 have $Y>0$. Table~2 tests the additional issue of sharing more than one triple. For 27 choices of $(\lambda,\varphi,r)$ the score tables and midpoints agree exactly with a second expansion that sums the probabilities of stopping at each degree from each possible starting degree. The two series approximations were also compared numerically at higher precision.
+
+\newpage
+\blocktitle{V}{The smaller signal from two common neighbors}\label{twoV}
+
+\section{A difference that vanishes after rescaling}
+
+Use the positive crossover of Part~I, with known parameters. Let $Y_2$ count unordered pairs of draw positions with distinct roots sharing \emph{exactly two} neighbors. Keep $Y$ for the count with at least three. A copy of three links from a guide creates a pair counted by $Y$ if we sample both centers. It can also affect $Y_2$. Here we quantify the latter effect.
+
+\lead{Theorem E.}
+Let $g=H,E$ denote the rule. Let $\beta_2(r)$ be the common limiting mean of $\binom D2$ for that rate under the two rules, as in \cite[\S~4]{first}. Put
+\[
+ \eta_{g,n}=a_n c_g,\qquad
+ M_{g,n}=\frac{2\varphi^2\beta_2(r)a_n}{r}-3\eta_{g,n},
+ \qquad C=5\lambda^2\varphi^2 a .
+\]
+Write $P_z$ for the Poisson law of mean $z$, also using $P_z(j)$ for its mass. With $\nu_{g,n}=\E_gY$, we have
+\[
+ \begin{aligned}
+  \nu_{g,n}&=\eta_{g,n}+O(r), &
+  \E_gY_2&=M_{g,n}+O(r), &
+  \operatorname{Var}_g Y_2&\sim C/r.
+ \end{aligned}
+\]
+\[
+ \boxed{\quad
+ \TV\big(\mathcal L_g(Y,Y_2),P_{\nu_{g,n}}\otimes P_{M_{g,n}}\big)=O(r^{3/2}).
+ \quad}
+\]
+In particular $Y_2$ has a smaller mean under arrival sharing, by $3(\eta_H-\eta_E)+o(1)$. Its fluctuations are much larger. The actual mean of $Y$ in the product matters for the stated precision.
+
+\lead{Consequences}
+Define $\kappa=3(\eta_H-\eta_E)/\sqrt C$. For a fair choice $G$ of the rule, with information in nats, the two laws of $Y_2$ satisfy
+\[
+ \TV\big(\mathcal L_H(Y_2),\mathcal L_E(Y_2)\big)
+ \sim \frac{\kappa\sqrt r}{\sqrt{2\pi}},
+ \qquad
+ \operatorname{I}(G;Y_2)\sim\frac{\kappa^2r}{8}.
+\]
+Even after seeing $Y$, the extra information from $Y_2$ is of order $r$. Its effect on the best binary decision based on these two counts depends on a possible tie at one integer value of $Y$. The exact statements are in \S\S~5--6. They do not give a rate for the full report or for its approximation by the score in Part~IV.
+
+\lead{Why the factor three?}
+Two opposite pairs belong to each four-cycle. Three choices of two neighbors disappear from the tally of exact doubles when a pair has three neighbors. It takes a bound on all further configurations, together with a common centering of the four-cycle count, to make this explanation accurate at order one.
+
+\lead{Scale}
+Since $r\asymp n^{-1/9}$ here, the distance from the second count alone decays only as $n^{-1/18}$. Its squared standardized mean shift is
+\[
+ \kappa^2 r+o(r)=\tfrac{64}{5}\lambda^4\varphi^2(1-\varphi)^2 a\, r+o(r).
+\]
+The leading common term $C/r$ by itself is too crude a centering. In particular $a_n-a$ need not be small compared with $r$.
+
+\newpage
+\section{From four-cycles to pairs of vertices}
+
+Work at size $k$ of the growth, before drawing any roots. Write $c_{uv}$ for codegrees. Let $S_k$ count simple four-cycles, $K_k$ copies of $K_{2,3}$ and $B_k$ unordered pairs with codegree at least three. These are ordinary subgraph counts, allowing extra edges. Let $A_k$ count pairs with codegree exactly two. Counting opposite pairs gives
+\[
+ 2S_k=\sum_{u<v}\binom{c_{uv}}2,\quad K_k=\sum_{u<v}\binom{c_{uv}}3,\quad
+ 0\le A_k-2S_k+3K_k\le3(K_k-B_k).
+\]
+Indeed the remainder sums $3\binom c3-\binom c2$ over $c\ge4$ only. For each such pair this lies between zero and $3(\binom c3-1)$.
+
+\begin{center}
+[drawing: see the PDF]
+\end{center}
+\sketch{Figure 3. Counting pairs.}{Blue vertices share two, three or four neighbors. In each example every pair of orange vertices shares exactly two neighbors. For four orange vertices the positive remainder is six.}
+
+For $j=2,3$ write $F_j(k)=k^{-1}\sum_v\binom{D_v}j$ and $\beta_j(r)$ for its fixed-rate limit under the chosen rule. We use
+\[
+ \|F_j(k)-\beta_j(r)\|_2=O(k^{-1/3}),\qquad
+ \beta_2(r)=\tfrac52\lambda^2+O(r),\quad
+ \beta_3(r)=\tfrac83\lambda^3+O(r).
+\]
+The expansions and the common value of $\beta_2$ are from \cite{first}. More explicitly, with $\bar c=2\lambda/(1-2r)$, the degree equation gives
+\[
+ (1-2r-\varphi^2r^2)\beta_2=(\lambda+r)\bar c+\lambda^2/2+
+ \lambda r\bar c+(1-\varphi^2)r^2\bar c^2/2 .
+\]
+Only the first two link probabilities enter the recursion.
+
+For the fluctuation estimate truncate the degree at $\lceil k^{1/12}\rceil$ and use \cite[Proposition~11]{first} with Lipschitz bound $O(k^{1/6})$. The remaining tails cost $O(k^{-1/3})$ in $L^2$ by bounding the integrand by $k^{-1/3}D^{j+4}$ and using the fixed moments of \cite{first}. All moments needed here are fixed before taking $r\to0$.
+
+A sum of a fixed connected pattern over old vertices, with any fixed polynomial degree weights, has $L^2$ norm $O(k)$. Expand the weights into extra leaves and take two copies in the pattern bound of \cite{first}. With one root distinguished, the sum of any fixed power of its rooted count over all roots has expectation $O(k)$, by gluing at the root.
+
+\newpage
+\section{Keeping the error below the triple count}
+
+Use $\E_k$ for conditioning on the growth history at $k$. Increments $\Delta S_k,\Delta K_k$ have bounded second moments. Indeed, deleting the newcomer from each new copy leaves a connected pattern. Upper bound both increments by $\sum_i X_i w_i$ with $X_i$ the indicator of a link to $i$ and $w_i$ a fixed sum of rooted counts of such remaining patterns at $i$, including all possible roles. With $N=\sum_i X_i$, the square is at most
+\[
+ N\sum_i X_i w_i^2\le (N^3+\textstyle\sum_i X_i w_i^4)/2 .
+\]
+Use $\E_k X_i=(\lambda+rD_i)/k$, the rooted bound and the newborn moments of \cite{first}. Thus sums of increments centered at their conditional means cost $O(\sqrt n)$ in $L^2$. The same argument applies to any subcount of an increment.
+
+\lead{Four-cycles}
+The two-target formula in \cite{first} gives
+\[
+ \E_k\Delta S_k
+ =\sum_{u<v} c_{uv}\E_k[X_u X_v]
+ =\varphi^2 r^2\big(F_2(k)+4S_k/k\big)+O_{L^2}(1/k).
+\]
+Here $\sum c_{uv}^2=kF_2(k)+4S_k$ and the remaining terms are bounded by a constant times $k^{-2}\sum c_{uv}(1+D_u)(1+D_v)$. First insert $\|S_k\|_2=O(k)$ to obtain $\|S_k\|_2=O(kr^2+\sqrt k)$ by summation. Inserting the improved estimate and replacing $F_2(k)$ by $\beta_2(r)$ gives
+\[
+ S_n=n\varphi^2r^2\beta_2(r)+O_{L^2}(\sqrt n+r^2 n^{2/3}+nr^4).
+\]
+
+\lead{Triples}
+Write $J_k$ for the number of links actually copied from the common guide, and $Z_k=\binom{J_k}3$. The rest of $\Delta K_k$ is $O_k\ge0$. As in the split by roles in \cite[\S~6]{first},
+\[
+ \E_k Z_k=t_{3,g}r^3 F_3(k),\qquad
+ 0\le\E_k O_k\le C_1 r^2(K_k+S_k)/k+R_k,\qquad \|R_k\|_2\le C_1/k.
+\]
+For a new leaf use the two-target formula with weight $\binom{c_{uv}}2$, so the shared term involves $3K_k+4S_k$. For a new center with all three links copied, the off-guide term is $2t_{3,g}r^3K_k/k$. For two, one or zero copied links the bounds are respectively $O(r^2/k^2), O(r/k^3), O(1/k^3)$ times connected sums. They consist of the old center and its three leaves, a guide joined to the copied leaves when present, and factors $1+D_i$ on the others. With zero copies the guide was summed out. This proves the $L^2$ remainder bound including the leaf case. For example, a contribution with two copied links has a factor $r^2/k^2$ and a sum bounded by a constant times
+\[
+ \sum_{u,h,i,j,\ell} A_{ui}A_{uj}A_{u\ell}A_{hi}A_{hj}(1+D_\ell).
+\]
+Allowing coincident indices in this upper bound only enlarges the sum.
+
+\newpage
+First use $\|K_k\|_2=O(k)$ to get $\|K_k\|_2=O(kr^2+\sqrt k)$ as above. Insert this and the corresponding bound for $S_k$. Then
+\[
+ \left\|\sum_{k<n}O_k\right\|_2=O(nr^4+\sqrt n),\qquad
+ K_n=nr^3 c_g+O_{L^2}(nr^4+r^3 n^{2/3}+\sqrt n).
+\]
+Every time $J_k\ge3$ the newcomer and its guide form a fresh unordered pair, distinct from all previous such pairs. Hence
+\[
+ 0\le K_n-B_n\le K_{k_0}+\sum_{k<n}\left(O_k+4\binom{J_k}4\right).
+\]
+The extra sum costs $O(nr^4+\sqrt n)$ in $L^2$ by the conditional binomial factorial moment and the bounded eighth newborn moment. This completes the estimates needed for $A_n$ and $B_n$.
+
+\section{From vertices to positions}
+
+Set $d_n=m(m-1)/n^2=a_n/(nr^3)$. Conditional on the graph, $Y,Y_2$ have means $U=d_nB_n$ and $V_2=d_n A_n$. The estimates above, with $n\asymp r^{-9}$, imply
+\[
+ \|U-\eta_{g,n}\|_2+\|V_2-M_{g,n}\|_2=O(r).
+\]
+For instance, $d_n$ times the three errors $\sqrt n$, $r^2n^{2/3}$ and $nr^4$ is respectively $O(r^{3/2})$, $O(r^2)$ and $O(r)$. This accuracy also controls the additional variance from the random choice of a single graph for the entire sample.
+
+The use of draw positions preserves this identity even in the presence of repetitions. A position pair whose two roots coincide contributes to neither count.
+
+Join distinct vertices with at least two common neighbors. Write $H_i$ for degrees in this auxiliary graph and $H_*$ for the degree of a uniform vertex. Its eighth moment is bounded by the rooted pattern bound on two-step walks. Since $\E H_*=O(r^2)$ from $A_n+B_n\le2S_n$, H\"older's inequality gives
+\[
+ \E H_*^2\le(\E H_*^8)^{1/4}\PP(H_*>0)^{3/4}=O(r^{3/2}).
+\]
+Given the growth graph, let $p$ be the probability of a counted pair of either type and $q$ the probability that two pairs with just one position in common are both counted. Then $p^2\le q=n^{-3}\sum_i H_i^2$, so $\E q=n^{-2}\E H_*^2$. For each pair of positions the two indicators are mutually exclusive. Indicators on disjoint sets of positions are independent conditional on the graph.
+
+Consequently the conditional total variation to $P_U\otimes P_{V_2}$ and the absolute difference between the conditional variance of $Y_2$ and $V_2$ are each at most
+\[
+ C_2\big(m^2p^2+m^3(q+p^2)\big).
+\]
+The variance bound follows by expanding the square. The expectation of this display is $O(r^{3/2})$ since $m^3/n^2=O(1)$. Adding $\operatorname{Var}V_2=O(r^2)$ proves the variance claim.
+
+\newpage
+For the total variation bound use the Poisson generator of Part~I, \S~4. The mixed second differences of its solution are bounded by an absolute constant by integrating $4e^{-2t}$. For an indicator $I_\alpha$ of type $i$, delete from the count vector $W$ all summands sharing a position with $\alpha$, including itself, to give $W_0$ independent of $I_\alpha$ conditional on the graph. In the generator compare $\nabla_i h(W)$ and $\nabla_i h(W-e_i)$ on the birth and death sides respectively with $\nabla_i h(W_0)$. The latter terms cancel in expectation. Telescoping leaves at most a constant times
+\[
+ \sum_{\alpha}\sum_{\beta\sim\alpha}
+ \big(\E I_\alpha\,\E I_\beta+\one_{\alpha\ne\beta}\E(I_\alpha I_\beta)\big),
+\]
+with expectations here conditional and $\sim$ meaning intersecting position sets. Counting pairs gives the claimed estimate.
+
+\lead{Mixing}
+In $\ell^1$ the derivative of $P_z$ is its unit translate minus itself. The first and second derivatives have norms at most $2$ and $4$. Taylor expansion in the two means and centering eliminate the linear terms. Thus replacing the mixture by $P_{\E U}\otimes P_{\E V_2}$ costs $O(\operatorname{Var} U+\operatorname{Var} V_2)=O(r^2)$. For the large second mean use the sharper first derivative bound $1/\sqrt z$ from Part~I. Shifting by $O(r)$ at scale $1/r$ costs $O(r^{3/2})$. This proves Theorem E.
+
+\section{The information that remains}
+
+Compare the product laws first. For $z=M_{E,n}$ and $D=M_{E,n}-M_{H,n}=3(\eta_{H,n}-\eta_{E,n})$, the likelihood ratio for the second coordinate at $X\sim P_z$ is
+\[
+ L=\exp(D)(1-D/z)^X,\qquad
+ \E L^j=\exp\{z[(1-D/z)^j-1+jD/z]\}.
+\]
+Here $z\sim C/r$ and $D\to\kappa\sqrt C$. The Poisson central limit theorem and a Taylor expansion of $\log L$ give $(L-1)/\sqrt r\Rightarrow N(0,\kappa^2)$. From the moment formula
+\[
+ \E(L-1)^2=e^{D^2/z}-1\sim \kappa^2r,\qquad \E(L-1)^4=O(r^2).
+\]
+Indeed the terms of orders one and $1/z$ in the fourth centered moment cancel by the fourth difference of polynomials of degree at most two. In particular the rescaled likelihood fluctuations have uniformly bounded second moments. For a standard normal $Z$,
+\[
+ \frac{\E|L-1|}{\sqrt r}\longrightarrow\kappa\,\E|Z|=\kappa\sqrt{2/\pi}.
+\]
+Taking the mean absolute difference and dividing by two gives the asserted total variation equivalent. Theorem E transfers it with error $o(\sqrt r)$.
+
+\newpage
+With prior probability $u$ of arrival sharing, information in the second Poisson count is the expectation under $P_z$ of
+\[
+ f_u(L)=u L\log L-(1+u(L-1))\log(1+u(L-1)).
+\]
+Near one this is $u(1-u)(L-1)^2/2+O(|L-1|^3)$ uniformly in $0\le u\le1$. Elsewhere $0\le f_u(L)\le u(L\log L-L+1)\le (L-1)^2$. The moment bounds therefore give $u(1-u)\kappa^2r/2+o(r)$ uniformly. For the fair prior this gives the asserted marginal coefficient.
+
+Now let $Y_\infty$ have the equal mixture of the two laws $P_{\eta_g}$ and put
+\[
+ u_j=\frac{P_{\eta_H}(j)}{P_{\eta_H}(j)+P_{\eta_E}(j)} .
+\]
+Conditional on the first count in the product experiment, use the corresponding posterior as prior for the second. The posteriors converge at each integer and the first counts are tight. Consequently
+\[
+ \boxed{\quad
+ \operatorname{I}(G;Y_2\mid Y)=
+ \tfrac12\kappa^2r\,\E[u_{Y_\infty}(1-u_{Y_\infty})]+o(r).
+ \quad}
+\]
+This transfers to the true laws, as does the marginal information claim. Indeed two joint laws of the binary rule and observations at distance $\delta$ have a common part of weight $1-\delta$. Revealing the mixture flag changes conditional entropy by at most its binary entropy $h(\delta)$. On the residual part entropy lies between zero and $\log 2$. Thus conditional entropies differ by at most $2h(\delta)+\delta\log 2=o(r)$ for $\delta=O(r^{3/2})$. Apply this to the two entropies in the information difference.
+
+\section{When the second count changes a decision}
+
+Let $D_n^{\rm gain}$ be the decrease in optimal sum of testing errors from seeing $(Y,Y_2)$ instead of $Y$ alone. This is the increase in total variation. Put
+\[
+ j_*=\frac{\eta_H-\eta_E}{\log(1/\varphi)} .
+\]
+If $j_*$ is not an integer then $D_n^{\rm gain}=O(r^{3/2})$. If $j_*=j$ is an integer and
+\[
+ \big[j\log(1/\varphi)-a_n(c_H-c_E)\big]/\sqrt r\longrightarrow h\in\mathbb R,
+\]
+then, with $Z$ standard normal and $w_j=P_{\eta_E}(j)=P_{\eta_H}(j)$,
+\[
+ \frac{D_n^{\rm gain}}{\sqrt r}\longrightarrow
+ w_j\big(\E(h+\kappa Z)_+-h_+\big).
+\]
+
+\begin{center}
+[drawing: see the PDF]
+\end{center}
+\sketch{Figure 4. The effect of a near tie.}{The limit divided by $w_j\kappa$ as a function of $x=h/\kappa$ is the normal density at $x$ minus $|x|\Phi(-|x|)$. The gain is largest at a tie and decays on either side.}
+
+\newpage
+\lead{Proof}
+For the product laws the gain from a stratum of $Y$ with masses $p$ under $H$ and $q$ under $E$ is $\E(pL-q)_+-(p-q)_+$. If the log ratio is bounded away from zero this is at most
+$p\,\E[|L-1|\one_{\{|L-1|>\delta\}}]$ for a fixed $\delta>0$. Indeed the gain is the expected loss from keeping the old decision, so a sign change is necessary. The fourth moment bound makes this $O(pr^2)$. The log ratios form an arithmetic progression with positive limiting slope and a converging intercept. Outside a possible single tied stratum the bound applies uniformly, and $p$ sums to at most one.
+
+At the tied stratum, $\log(p/q)/\sqrt r\to h$ because $\nu_{g,n}-\eta_{g,n}=O(r)$. The limit for $L$ gives the formula by uniform integrability. If the displayed scaled offset diverges in absolute value, the gain there is $o(\sqrt r)$ by the same sign-change argument and uniform integrability of $|L-1|/\sqrt r$. In all cases transfer from Theorem E costs $O(r^{3/2})$.
+
+\lead{Example}
+Take $\lambda=1$ and $\varphi=1/2$. For $a=3$ we have $C=3.75$, $\eta_H=2$, $\eta_E=1$ and $\kappa^2=2.4$. So the scaled distance tends to $0.61804$ to five decimal places, and the scaled information to $0.3$. Yet $j_*=1/\log2$ is not an integer. At $a=3\log2$ there is a tie at one. For $a_n-a=o(\sqrt r)$ the error reduction from adding $Y_2$ to $Y$ is then about $0.17833\sqrt r$ to leading order.
+
+\begin{center}
+\begin{tabular}{@{}lrr@{}}
+\toprule
+$r$ & Distance divided by $\sqrt r$ & Information divided by $r$\\
+\midrule
+$10^{-2}$ & 0.618728 & 0.300302\\
+$10^{-3}$ & 0.618107 & 0.300030\\
+$10^{-4}$ & 0.618046 & 0.300003\\
+Limit & 0.618039 & 0.300000\\
+\bottomrule
+\end{tabular}
+\end{center}
+\sketch{Table 4.}{A numerical illustration using Poisson means $3.75/r$ and $3.75/r-3$. These simplify the common centering and illustrate the limits only. They are not predictions for finite growing graphs.}
+
+\lead{Exact checks}
+Across all 32,768 extensions of a labeled five-vertex graph by one row, the four-cycle identity held and 1,536 extensions had positive remainder. At $\lambda=1$, $\varphi=1/2$, $r=1/8$, exact averaging over guides, copying choices and rows gave the same conditional four-cycle drift under both rules for all 1,024 old graphs. Their conditional means of $A_6$ differed in 771 cases.
+
+\medskip
+\lead{What this comparison measures.}
+The pair counted by $Y_2$ is far more common than one counted by
+$Y$. Its mean changes by order one against fluctuations of order
+$r^{-1/2}$. The signal left in that count can still change a decision
+that was near a tie. This refines the calculation for the two counts
+alone. It gives no rate for the gain from all other features of the
+neighborhoods, or for recovery from the single score in Part~IV.
+
+\clearpage
+\openpage{Appendix. A finite check on the midpoint}{cal}
+
+\lead{A separate experiment.}
+Can the centering in Part~IV move a test from one side of the
+count-only benchmark to the other? Use $\lambda=1$, $\varphi=1/2$,
+$a=3$ and $b=1000$. Take $r=1/q$ and $m=1000q^6$.
+Independently sample $m$ degrees from the stationary law
+$\pi^g(r)$ of \cite[\S~4]{first}. Independently of all of them draw
+$Y$ from a Poisson law of mean two for $H$ and one for $E$. Here
+$a$ specifies an intensity. There is no graph size $n$ in the experiment.
+
+Use the table $f=f_r$, midpoint $d$ and log increment $l$ from the
+\emph{rational implementation} in Part~IV, \S~2. In particular $d$
+uses its rational approximation to $e^{-1}$. Choose $H$ precisely when
+\[
+ Z+Yl-1>0,\qquad Z=r^3\sum_{i=1}^m(f(D_i)-d).
+\]
+In the second test change only $d$, using the center of the interval
+computed on the next page for
+$d_*=(\pi^H(f)+\pi^E(f))/2$. Both laws are specified, so the choice
+does not use the true hypothesis.
+
+\begin{center}\small
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+$r$ & $mr^3(d_*-d)$ & $\E_H Z$ & $\E_E Z$ & Recentered means\\
+\midrule
+$1/16$   & 22.81589 & 23.94679 & 21.68500 & $\pm1.13090$\\
+$1/64$   &  5.25060 &  5.91049 &  4.59072 & $\pm0.65989$\\
+$1/256$  &  1.38077 &  1.93396 &  0.82757 & $\pm0.55320$\\
+$1/4096$ &  0.08839 &  0.60997 & $-0.43319$ & $\pm0.52158$\\
+\bottomrule
+\end{tabular}
+\end{center}
+\sketch{Table 5.}{Means to within $10^{-5}$. The first column of
+numbers gives the shift in $Z$ from using $d$ in place of $d_*$.
+It includes the rounding of $e^{-1}$. The upper sign belongs to $H$.}
+
+\begin{center}\small
+\begin{tabular}{@{}llll@{}}
+\toprule
+$r$ & Error sum with $d$ & After recentering & Width $w$\\
+\midrule
+$1/64$ & $[0.9941955,1.0056821]$ & $[0.3803405,0.5126186]$ & $3/25$\\
+$1/256$ & $[0.6783520,0.7185323]$ & $[0.4716998,0.5200687]$ & $1/25$\\
+$1/4096$ & $[0.5092632,0.5154235]$ & $[0.5083218,0.5144481]$ & $1/200$\\
+\bottomrule
+\end{tabular}
+\end{center}
+\sketch{Table 6.}{The proxy with the implemented center $d$ and the
+stationary midpoint. The last column gives the smoothing width. A
+sum of two error probabilities can have an upper bound above one.}
+
+Using only $Y$, the best test chooses $H$ at $Y\ge2$ and has error
+sum $3e^{-2}+1-2e^{-1}\simeq0.670247$. At the first two rates in
+Table~6, replacing the implemented center reverses the comparison
+with this benchmark. At $1/256$ the reversal depends on rounding
+$e^{-1}$ (Table~8). In the last row the intervals overlap.
+Table~7 resolves that case.
+
+\aside{\textbf{\color{ink}Scope.}
+The comparison assumes independent stationary degrees and an
+independent Poisson count. It neither bounds the risk in a finite
+growing graph nor establishes general optimality for the revised
+midpoint. The asymptotic rule in Theorem~C is unchanged.}
+
+\clearpage
+\subsection*{Enclosing the stationary means}
+The birth operator sends a distribution of guide degrees to the law
+of a new degree after an independent exponential age of mean one.
+When the guide has degree $j$ and the sharing variable is $\tau$,
+the birth degree is the sum of two independent variables,
+\[
+ \Poi\left(1+(1-\tau)\frac{2}{q-2}\right)
+ \quad\text{and}\quad \bin(j,\tau/q).
+\]
+For $H$ mix $\tau=1,0$ with weights $1/4,3/4$. For $E$ set
+$\tau=1/2$. Adding a binomial trial constructs the next guide row
+by nonnegative operations.
+
+If $u_i$ is the birth mass at $i$ and $v_i$ the mass after aging,
+the resolvent gives
+\[
+ v_{-1}=0,\qquad (2q+i)v_i=q u_i+(q+i-1)v_{i-1}.
+\]
+Indeed, at degree $i$ the stopping rate is one and the jump rate
+$1+i/q$. By the contraction in \cite[\S~4]{first}, the first
+Wasserstein distance from the $t$-th iterate starting at zero to the
+fixed point is at most
+\[
+ c\kappa^t,\qquad c=\frac{2}{1-2r},\qquad
+ \kappa=\frac{r\E_g\tau}{1-r}.
+\]
+Here $c$ is the stationary mean, hence the initial distance. On the
+integers this also bounds total variation, since two unequal outputs
+are at least one unit apart.
+
+\lead{A lower vector.}
+The calculation retains degrees zero through 320 and rounds
+probabilities down on the grid $2^{-176}$. The degree-61 Taylor
+polynomial for $e^{-\mu}$ at $\mu=0$ gives a positive lower bound
+for the required Poisson factor at $1\le\mu\le2$, by the sign of
+the remainder and direct evaluation at these rational arguments.
+Successive multiplication gives the other Poisson masses.
+All remaining operations on masses preserve coordinatewise order.
+Dropping larger degrees and rounding down therefore gives a vector
+$w_0$ dominated by the exact $t$-th iterate. It has zero entries
+above 320. No discarded mass is redistributed during iteration.
+
+For $h=f$ and $h=f^2$ use the interval
+\[
+ w_0(h)+(1-\|w_0\|_1)[\min h,\max h]
+   +[-1,1]c\kappa^t(\max h-\min h).
+\]
+The first interval accounts for missing mass. The second uses total
+variation times the range of $h$. Include the constant tail in the extrema. Taking $t=24$ and rounding
+the endpoints outward on a grid of step $10^{-44}$ gives an interval
+for $d_*$ whose half-width times $mr^3$ is less than $10^{-10}$
+at each rate in Tables~5 and~7. Use the average of its endpoints
+as the replacement center in Tables~6 and~7.
+
+\lead{From moments to a displacement.}
+For either midpoint $d'$ the mean is $1000q^3(\pi^g(f)-d')$
+and the variance is $\sigma^2=1000(\pi^g(f^2)-\pi^g(f)^2)$.
+The interval calculation allows zero as the minimum of a square
+when the original interval contains zero. It checks a positive
+variance lower bound before taking square roots.
+
+\clearpage
+\subsection*{Enclosing the two error probabilities}
+For either law let $S=Z-\E_g Z$, a sum of $m$ independent centered
+terms. Each term has magnitude at most
+$A=r^3(\max f-\min f)$. Replace the terms one by one by independent
+centered normals with the same individual variance.
+For a threshold $x$ use a decreasing function that is one up to $x$,
+zero from $x+w$ onward and in between equals
+\[
+  1-10u^3+15u^4-6u^5,\qquad u=(s-x)/w.
+\]
+The first two derivatives match at the ends. The second derivative
+is globally Lipschitz with constant $60/w^3$ by differentiating the
+polynomial once more. Taylor expansion about the sum of the other
+terms cancels the contributions through second order in expectation.
+Each remainder costs at most $10/w^3$ times the third absolute moment
+of the increment.
+
+The original third absolute moments sum to at most $A\sigma^2$.
+The normal terms give at most $2\sigma^3/\sqrt m\le2A\sigma^2$ since
+the standard normal third absolute moment is below two and
+$\sigma/\sqrt m\le A$. A second comparison using $[x-w,x]$ for
+the transition gives the other side. With $p=30A\sigma^2/w^3$,
+\[
+ \Phi((x-w)/\sigma)-p\le\PP(S<x)
+ \le\PP(S\le x)\le\Phi((x+w)/\sigma)+p .
+\]
+The same bound holds for $-S$. Conditional on the count $y$, under
+$H$ use $S\le1-\E_H Z-yl$. Under $E$ use $-S<\E_E Z+yl-1$.
+Thus any mass at a tie is assigned consistently with the test.
+Sum over $y=0,\ldots,30$ with the Poisson weights. For mean
+$\mu\le2$ the omitted mass is at most $(16/15)\mu^{31}/31!$ by
+a geometric comparison. The penalty $p$ is paid once per law.
+Part~III describes the bounds for normal integrals and exponentials.
+The accompanying calculation in \texttt{midpoint\_check.py} uses
+only rational and integer arithmetic for the enclosures.
+
+\lead{A second calculation.}
+The program \texttt{residual.py} constructs a finite trial law $\nu$
+and bounds its distance to stationarity by
+$W_1(\nu,\nu K)/(1-\kappa)$, where $K$ is the birth and aging
+transition and $W_1$ denotes first Wasserstein distance. This follows
+from the triangle inequality and contraction. For a trial law
+supported on $0,\ldots,N$, the part of the tail sum for $W_1$ beyond
+the last site is $\E_{\nu K}(D-N)_+$. Bound it by the known mean
+of $\nu K$ minus the lower sum of $j(\nu K)_j$ through $N$.
+This calculation uses binomial substitution in the generating
+function, separate probabilities of reaching each degree and a
+positive series for the normal integral. It gives the same displayed
+intervals. Both calculations use the smoothing argument above.
+
+\medskip
+\lead{What the wider intervals leave open.}
+At $q=4096$ smoothing leaves an uncertainty larger than the difference
+between the tests. A direct bound on each distribution function
+settles the comparison. Figure~5 shows how far the two decisions
+can diverge at the five tabulated rates.
+
+\begin{center}
+[drawing: see the PDF]
+\end{center}
+\vspace{-8pt}
+\sketch{Figure 5.}{Error sums in the independent proxy, at five separate
+copying rates. Each point is the midpoint of an interval in Table~7,
+rounded to five decimal places. The last two points at $1/4096$ are
+too close to distinguish vertically at this scale.}
+
+\clearpage
+\subsection*{A direct bound for the distribution function}\label{stein}
+Let $X_i$ be finitely many independent centered variables with
+$|X_i|\le\delta$ and $\sum_i\E X_i^2=1$. For $W=\sum_i X_i$ we have
+\[
+ \max\big\{|\PP(W\le z)-\Phi(z)|,\,|\PP(W<z)-\Phi(z)|\big\}
+ \le8\delta \qquad(z\in\mathbb R).
+\]
+Here is a proof using Stein's equation.
+
+\lead{An auxiliary variable.}
+Independently choose $I$ with $\PP(I=i)=\E X_i^2$, skipping zero
+weights. Given $I=i$, draw $V$ independently of the summands with law
+$x^2\PP(X_i\in dx)/\E X_i^2$. Take $U$ uniform on $[0,1]$ independently
+of everything else. Set
+\[
+ W^*=W-X_I+UV .
+\]
+Then $|W^*-W|\le2\delta$ and $W^*$ has a density since $V\ne0$
+almost surely. For a bounded Lipschitz function~$g$ this gives
+\begin{align*}
+ \E[Wg(W)]
+ &=\sum_i\E[X_i(g(W)-g(W-X_i))]\\
+ &=\sum_i\E\!\left[X_i^2\int_0^1g'(W-X_i+tX_i)\,dt\right]
+ =\E[g'(W^*)].
+\end{align*}
+Use independence and centering for the first equality and independence
+of $X_i$ and $W-X_i$ for the last. This identity bounds the probability
+of $W^*$ falling in any interval of length $b$ by $b/2$. Take $g$
+with slope one inside that interval, constant outside and with extreme
+values $\pm b/2$. Use $\E|W|\le1$.
+
+\lead{The normal equation.}
+For the standard normal density $\phi$ and fixed $z$ put
+\[
+ F(w)=\frac{\Phi(\min(w,z))-\Phi(w)\Phi(z)}{\phi(w)},\qquad
+ D(w)=wF(w)+\one_{\{w\le z\}}-\Phi(z).
+\]
+Then $F'=D$ off $z$, and $D(z)$ is the left derivative. We have
+$0\le F\le2$ and $|D|\le1$. Indeed
+$F(w)\le\Phi(w)(1-\Phi(w))/\phi(w)$. For $u>0$,
+\[
+ \frac{1-\Phi(u)}{\phi(u)}
+ =\int_0^\infty e^{-ut-t^2/2}\,dt\le\min\{\sqrt{\pi/2},1/u\}.
+\]
+The lower tail at $-u$ obeys the same bounds. When $w\le z$,
+use $F(w)=(1-\Phi(z))\Phi(w)/\phi(w)$. For $w<0$ this gives
+$wF(w)\ge-(1-\Phi(z))$. For $0<w\le z$ we have
+$wF(w)\le\Phi(w)\le\Phi(z)$. Thus $0\le D\le1$ for $w\le z$.
+Reflection of $w,z$ gives $-1\le D\le0$ for $w>z$. Continuity
+makes $F$ globally 1-Lipschitz.
+
+The identity with $g=F$ gives
+$\PP(W\le z)-\Phi(z)=\E[D(W)-D(W^*)]$.
+The difference from $wF(w)$ costs at most
+$2\delta(\E|W|+2)\le6\delta$. The indicators can disagree only for
+$W^*\in[z-2\delta,z+2\delta]$, which costs at most $2\delta$ by the
+interval bound. This proves the estimate. Take limits from below
+for the strict version. The same argument applies to $-W$.
+
+\aside{\textbf{\color{ink}Why this helps.}
+The error bound is linear in the largest possible size of one
+standardized summand. In this example that size falls as $q^{-3}$
+up to a bounded factor. At $q=4096$ the probability penalty for
+either rule is less than $10^{-10}$.}
+
+\clearpage
+\subsection*{Resolving the comparison}\label{refined}
+In each rule use $W=(Z-\E Z)/\sigma$ with
+$\delta=(\max f-\min f)/(q^3\sigma)$. The expectation of the score
+lies in its range, so each centered summand after scaling is bounded
+by $\delta$. Given $Y=y$ the two error events are
+\[
+ H:\quad W\le(1-yl-\E_H Z)/\sigma_H,\qquad
+ E:\quad -W<(\E_E Z+yl-1)/\sigma_E .
+\]
+Use the appropriate normal distribution function, enlarge its
+enclosure by $8\delta$ on both sides and intersect with $[0,1]$.
+Average over $y=0,\ldots,30$. The remaining probability is at most
+$16/15$ times the mass at 31. Subsequent ratios are at most $1/16$.
+
+\begin{center}\small
+\begin{tabular}{@{}rll@{}}
+\toprule
+$r$ & Error sum with $d$ & After recentering \\
+\midrule
+$1/16$   & $[0.9998373036,1.0001626965]$ & $[0.2558475775,0.2564957561]$\\
+$1/64$   & $[0.9999190369,0.9999260731]$ & $[0.4445558663,0.4445658895]$\\
+$1/256$  & $[0.6984351688,0.6984353248]$ & $[0.4956828225,0.4956829788]$\\
+$1/512$  & $[0.5219550216,0.5219550412]$ & $[0.5040786619,0.5040786816]$\\
+$1/4096$ & $[0.5123402245,0.5123402246]$ & $[0.5113818617,0.5113818619]$\\
+\bottomrule
+\end{tabular}
+\end{center}
+\sketch{Table 7.}{The same proxy and decisions with a sharper
+probability bound. The comparison now includes $r=1/16$ and $r=1/512$.}
+
+At $1/4096$ the decrease lies between $0.0009583626$ and
+$0.0009583629$. The implemented rule loses to the count alone at the
+first three rates and wins at the last two. Recentering beats the
+count alone at all five. This does not establish monotonicity,
+optimality of the second rule or accuracy on a finite growing graph.
+The limiting error in Table~1 is no lower bound on a proxy at a
+fixed positive rate.
+
+The program \texttt{sharper.py} takes the outer envelope of the two
+calculations for each moment and each normal probability. In the
+residual calculation the degree cutoffs are $448,154,128,144,144$ in
+table order. Both methods use the same score, implemented center and log
+increment. Enlarge the stationary midpoint interval on each side by
+$10^{-10}/(1000q^3)$, covering the numerical center on page~\pageref{cal}
+and the exact midpoint. Use the lower bound on each standard deviation
+in the penalty.
+
+\medskip
+\lead{A comparison that changes sign.}
+In the third row, even the approximation to $e^{-1}$ alone can
+change which test beats the count. Keep the rational log increment
+fixed and change just this one constant in the midpoint of Part~IV.
+
+\begin{center}
+[drawing: see the PDF]
+\end{center}
+\vspace{-7pt}
+\sketch{Figure 6.}{Error sums at $r=1/256$, rounded to five decimal
+places. Smaller is better. Table~8 gives the intervals for the middle
+row. All three decisions use the same degrees and count.}
+
+\clearpage
+\subsection*{How much of the shift comes from rounding?}\label{rounding}
+In Part~IV, \S~2, write $d_r$ for the displayed midpoint with the
+exact exponential. The implemented midpoint $d$ uses the partial sum
+$u=\sum_{i=0}^{k-1}(-1)^i/i!$, where $k$ is the first index with
+$k!\ge q^4$. With the $v_j$ of Part~IV, \S~2, set $\widehat v_j=e\,v_j$
+and $A=\sum_{j=0}^J(s_j-s_\infty)\widehat v_j$. Since $\lambda=1$
+and the recurrence is linear,
+\[
+ d_r=s_\infty+e^{-1}A,\qquad d=s_\infty+uA .
+\]
+For the stationary midpoint $d_*$ the total displacement decomposes as
+\[
+ 1000q^3(d_*-d)=
+ \underbrace{1000q^3(d_*-d_r)}_{\text{cubic approximation}}
+ +\underbrace{1000q^3(e^{-1}-u)A}_{\text{rounding the exponential}} .
+\]
+An error of at most $r^4$ in the exponential still permits a shift of
+order $r$ in the score, the same order allowed by the expansion.
+The sign of the second term can change with the parity of $k$.
+
+\begin{center}\small
+\begin{tabular}{@{}rrrcl@{}}
+\toprule
+$r$ & Cubic & Rounding & $k$ & Error sum with $d_r$\\
+\midrule
+$1/16$   & $21.66367$ & $+1.15222$ & 9  & $[0.9998373036,1.0001626965]$\\
+$1/64$   & $4.56541$  & $+0.68520$ & 11 & $[0.9991548089,0.9991626675]$\\
+$1/256$  & $1.09615$  & $+0.28462$ & 13 & $[0.6329424697,0.6329426258]$\\
+$1/512$  & $0.54444$  & $-0.16341$ & 14 & $[0.5404202256,0.5404202452]$\\
+$1/4096$ & $0.06766$  & $+0.02073$ & 17 & $[0.5119413896,0.5119413897]$\\
+\bottomrule
+\end{tabular}
+\end{center}
+\sketch{Table 8.}{The two displacements are rounded separately to five
+decimal places. Only the exponential is restored to its exact value in
+the last column. The logarithm stays at its implemented value.}
+
+At $1/256$ the implemented test loses to the count alone, while the
+test with $d_r$ wins. At $1/512$ rounding lowers the error sum.
+The limiting guarantee in Theorem~C permits both behaviors.
+The program \texttt{rounding.py} recomputes $A$ by expanding the
+three powers of $z-1$ in the birth series. It checks the equality for
+$d$, bounds $e^{-1}$ by its alternating series and the reciprocal of
+a positive series, and uses the proof of Table~7 with the resulting
+interval for $d_r$.
+
+\medskip
+\lead{Would more digits suffice?}
+At $1/64$ even the exact exponential leaves the error sum above
+$0.999$. The cubic approximation itself still moves the score
+by $4.57$. The next two pages give the coefficient that explains
+this large shift and a way to reduce it without computing a
+stationary distribution.
+
+\aside{\textbf{\color{ink}A practical alternative.}
+Keep every observed degree, the count $Y$ and the log increment.
+Change only the midpoint. Six moments give the rule on
+page~\pageref{six}. Its error sum falls below $0.445$ at $1/64$
+in this separate experiment. The original rule and its checks
+remain those of Part~IV.}
+
+\clearpage
+\subsection*{Where the fourth-order shift comes from}\label{drift}
+Return to general fixed $\lambda>0$ and $0<\varphi<1$.
+Write $d_*=\frac12(\pi^H+\pi^E)(f_r)$ for the stationary midpoint
+and $d_r$ for the cubic midpoint with the exact exponential.
+Use $c=2\lambda/(1-2r)$ as in Part~IV. A bar averages the two rules.
+
+\lead{Moments.}
+For rule $g$ put $\beta_j^g=\E_{\pi^g}\binom Dj$ and
+$\alpha_j^g=\E_g\binom Kj$ for the number $K$ of copied links at birth.
+With $\alpha_0=\beta_0=1$, suppressing $g$,
+\begin{align*}
+ \alpha_j&=r^j\sum_{i=0}^j
+ \E[(1-\tau)^{j-i}\tau^i]\frac{c^{j-i}}{(j-i)!}\beta_i,\\
+ (1-jr)\beta_j&=(\lambda+(j-1)r)\beta_{j-1}
+             +\sum_{i=0}^j\frac{\lambda^{j-i}}{(j-i)!}\alpha_i .
+\end{align*}
+These are the thinning and stationarity identities of
+\cite[\S~4]{first}, valid through $j=7$ for $r\le1/8$.
+Eliminating $\alpha_j$ leaves the divisor $1-jr-r^j\E\tau^j>0$.
+Thus the moments are analytic near zero, with
+$\beta_j(0)=\lambda^j\sum_{i=0}^j1/i!$.
+Differentiating at zero gives
+\[
+ \beta'_1=4\lambda,\qquad \beta'_2=11\lambda^2+2\lambda,\qquad
+ \beta'_3=20\lambda^3+7\lambda^2 .
+\]
+Indeed, among the $\alpha_i$ only $\alpha'_1(0)=2\lambda$ contributes.
+
+\lead{The first two missing terms.}
+In Part~IV the coefficients $h_1,h_2$ are exact.
+We have $\bar\alpha_3-h_3=A_3r^4+O(r^5)$ and
+$\bar\alpha_4=A_4r^4+O(r^5)$, where
+\begin{align*}
+ A_3&=8\lambda^3+\varphi^2(8\lambda^3+4\lambda^2)
+                   +\bar t_3(4\lambda^3+3\lambda^2),\\
+ A_4&=\frac12\sum_{g=H,E}\sum_{i=0}^4
+ \E_g[(1-\tau)^{4-i}\tau^i]\frac{(2\lambda)^{4-i}}{(4-i)!}\beta_i(0).
+\end{align*}
+For $A_3$ differentiate
+$c^3/6+\varphi^2(c\beta_2-c^3/2)
++\bar t_3 c^3/3-\bar t_3 c\beta_2+
+\overline{t_3\beta_3}$, the average of $\alpha_3/r^3$.
+For $A_4$ simply set $r=0$ after removing $r^4$.
+
+\lead{The shift.}
+The remainder in the birth law is $O(r^5)$ in $\ell^1$ by the
+argument of Part~IV, \S~3 with $\alpha_5=O(r^5)$.
+In the order-four terms replace aging by its rate-zero kernel and
+$f_r$ by $s$. The coefficients of the signed Poisson differences
+have a bounded absolute first moment, so the same coupling costs
+$O(r^5)$, and $\norm{f_r-s}_\infty=O(r^4)$.
+The resulting generating functions are $(z-1)^j\sum_i p_i z^i$,
+$j=3,4$. The first has coefficient vector $\Delta/(\lambda^3s_\infty)$,
+and multiplying by $z-1$ takes one more difference. Hence
+\[
+ d_*-d_r=C_4r^4+O(r^5),\qquad
+ C_4=\frac{A_3 I+A_4\big(\sum_{j\ge0}\Delta_j s_{j+1}-I\big)}
+              {\lambda^3s_\infty}.
+\]
+
+\clearpage
+\subsection*{A midpoint from six moments}\label{six}
+The absolute shift divided by half the stationary mean separation
+is $2|C_4|r/I+O(r^2)$. The sample size cancels. For
+$\lambda=1,\varphi=1/2$ we get $C_4\simeq0.27691655$ and
+$2C_4/I\simeq533.04$. At $b=1000$ and $r=1/64$ the leading shift in $Z$ is
+$1000C_4/64\simeq4.33$ before any rounding, close to the $4.57$
+in Table~8. This calculation suggests keeping more moments.
+
+\lead{An alternative to the cubic rule.}
+Compute the averaged coefficients $\bar\alpha_j$ through order six
+from the two recursions on page~\pageref{drift}. Use these actual
+moments, including the full third moment. In Part~IV, \S~2 replace
+the birth series by
+\[
+   e^{\lambda(z-1)}\sum_{j=0}^6\bar\alpha_j(z-1)^j .
+\]
+Use the same linear recursion through $J$. With the exponential
+factor $e^{-\lambda}$ removed, let the resulting entries be $w_i$.
+For a rational $u$ approximating $e^{-\lambda}$ to within $r^7$,
+put
+\[
+ A_6=\sum_{i=0}^J(f_r(i)-s_\infty)w_i,\qquad
+ \boxed{\quad d_6=s_\infty+uA_6 .\quad}
+\]
+The log increment retains the precision of Part~IV.
+This takes $O(\log(1/r))$ arithmetic operations for fixed parameters,
+using the same series stopping rule with tolerance $r^7$ for the
+exponential. The seventh moment is needed only to bound the error.
+
+\lead{A bound at each rate.}
+For $0<r\le1/8$, with $R=\max f_r-\min f_r$,
+\[
+ \abs{d_*-d_6}\le 64R\,\bar\alpha_7+|A_6|r^7=O(r^7).
+\]
+To see this, expand $z^K$ at $z=1$ through degree six. For $K\ge7$
+the integral remainder is
+\[
+ 7\binom K7(z-1)^7\int_0^1 (1-t)^6(1-t+tz)^{K-7}\,dt .
+\]
+For smaller $K$ the error is zero. The last power has nonnegative
+coefficients summing to one. Hence the remainder has coefficient
+norm at most $2^7\binom K7$ in $\ell^1$ and total mass zero.
+Average over births, convolve with the chance law and age.
+Neither operation increases the norm. Subtract the middle of the
+range of $f_r$ before pairing with this zero-mass error, giving
+the factor $R/2$. Rounding adds at most $|A_6|r^7$.
+The same norm estimate bounds the signed approximation uniformly
+for fixed parameters, so $A_6=O_{\lambda,\varphi}(1)$.
+
+\aside{\textbf{\color{ink}What changes in Theorem C?}
+The original choice remains valid. With $d_6$ the common
+stationary shift in $Z_n$ is $O(b_n r^4)$.
+Relative to the old score the change is $O(b_n r)$.
+It vanishes for bounded scales and is $o(a_n+b_n)$ if either scale
+diverges. The tie argument of Part~IV, \S~5 still applies. This
+gives the same limiting error with no assertion about the risk
+in a particular growing graph.}
+
+\clearpage
+\subsection*{How well does this work in the independent sample?}\label{sixresults}
+Use the same independent degrees and Poisson count as in Table~7.
+For each $q=1/r$ change only the center to $d_6$. The sum of the
+two errors is smaller than with the cubic rule at all five rates. In each row the intervals
+for the six-moment and stationary choices overlap. This comparison
+does not order those two choices.
+
+\begin{center}\small
+\begin{tabular}{@{}rrrr@{}}
+\toprule
+& \multicolumn{2}{c}{Upper bounds on $1000q^3|d_*-d_6|$} & \\
+\cmidrule(lr){2-3}
+$q$ & From moments & From $d_*$ & Error sum with $d_6$ \\
+\midrule
+$16$   & $0.862$ & $9.00\cdot10^{-4}$ & $[0.2558642690,0.2565124682]$\\
+$64$   & $2.90\cdot10^{-4}$ & $1.46\cdot10^{-6}$ & $[0.4445558755,0.4445658986]$\\
+$256$  & $6.62\cdot10^{-7}$ & $1.46\cdot10^{-8}$ & $[0.4956828225,0.4956829787]$\\
+$512$  & $3.79\cdot10^{-8}$ & $3.00\cdot10^{-10}$ & $[0.5040786620,0.5040786816]$\\
+$4096$ & $1.00\cdot10^{-10}$ & $1.00\cdot10^{-10}$ & $[0.5113818617,0.5113818619]$\\
+\bottomrule
+\end{tabular}
+\end{center}
+\sketch{Table 9.}{The bound on page~\pageref{six} uses only moments.
+The next column checks the displacement by enclosing the stationary
+midpoint separately. Both columns are rounded up, on a grid of $10^{-10}$ or
+coarser. The error column uses the probability bound of
+Table~7 with the rational $d_6$ itself.}
+
+\begin{center}
+[drawing: see the PDF]
+\end{center}
+\sketch{Figure 7.}{Circles for six moments and squares for the cubic rule show interval midpoints,
+slightly offset vertically. At $1/4096$ the difference is under
+$0.001$. No interpolation between rates is intended.}
+
+The program \texttt{checks/moments.py} checks the recursions in
+54 cases and reproduces Table~9. It also encloses $C_4$ at
+$\lambda=1,\varphi=1/2$. Here $p_{j-i}\le2^i p_j$ for $0\le i\le j$,
+so $|s_j|\le27/24$. Since $p_j\le e\,2^{-j-1}$, the tail above
+63 costs at most $(27/24)^2\,3\cdot2^{-64}$ in either expectation
+$p(s_j^2)$ or $p(s_j s_{j+1})$. The exponential is enclosed as
+in Table~8.
+
+\openpage{Earlier work}{earlier}
+
+\lead{Growth by copying.}
+Section~12 of~\cite{first} describes the copying models closest to ours.
+Jackson and Rogers~\cite{jr} study newcomers who meet some vertices
+uniformly at random and others among the neighbors of vertices already
+met. They fit the ratio of the two kinds of meetings to six observed
+networks. Middendorf, Ziv and Wiggins~\cite{mzw} simulate seven models
+of networks, train a classifier on the counts of small subgraphs and
+use it to choose a model for one protein network. Given the earlier
+graph, our two rules agree on every single link and every pair of links
+of a newcomer. We ask which features of a sample still tell them apart,
+and how small the error can be made.
+
+\lead{One final graph without dates.}
+Bubeck, Mossel and R\'acz~\cite{bmr} ask which of two starting trees
+grew into a large tree by preferential attachment when only the final
+tree is seen. Neighborhoods of random vertices lose all information
+about the start in the limit. For starting trees with at least three
+vertices and different lists of degrees, the largest degree retains
+some of it. There the rule is known and the start is in question. Here
+the start is known and the rule is in question.
+
+\lead{Graphs seen through sampled vertices.}
+Frank~\cite{frank} estimates the number of vertices of each degree from
+a sample of a graph. Zhang, Kolaczyk and Spencer~\cite{zks} treat this
+as an inverse problem for several ways of sampling. Klusowski and
+Wu~\cite{kw} ask how large a sample must be to estimate the number of
+copies of a small pattern. In one of their two schemes a sampled vertex
+shows all its links. They point out that two sampled vertices at
+opposite corners then already show a four-cycle. Rare pairs use the same
+effect, since the two sampled centers show their common neighbors. In
+those papers the graph is fixed and only the sample is random. Here the
+graph is random too, and the unknown is the rule behind it.
+
+\lead{Coincidences and rare patterns.}
+The count $Y$ needs two draws that meet in the same rare pattern. This
+explains the factor $m(m-1)/n$ in $a_n$. Paninski~\cite{pan} uses
+coincidences in a sample to test whether a distribution is uniform.
+Against alternatives at a fixed distance the sample size needed is of the
+order of the square root of the number of possible values. Mossel, Neeman and Sly~\cite{mns} compare a sparse graph
+with two hidden groups to a graph with independent links and the same
+mean degree. For each fixed length the number of cycles has a Poisson
+limit under both models. Above a threshold the number of cycles of a
+slowly growing length separates the models with vanishing error. Below
+the threshold no test has vanishing error.
+
+\lead{Limits with a Gaussian and a Poisson part.}
+Suppose that a test combines many independent observations, each with
+little information. The possible limits of such tests are known from the
+theory of infinitely divisible experiments~\cite{jms}. If the limiting
+log likelihood ratio is finite under both hypotheses, it has a drift and
+can have a Gaussian part and a part made of jumps. Ditzhaus
+and Janssen~\cite{dj} describe such limits for the detection of rare
+signals. The limit in Theorem~A has this form with a single size of
+jump. Our observations are not independent, because they share one
+graph and its names. Parts~I and~II deal with this dependence.
+
+\lead{A second step of radius.}
+If each draw shows its neighborhood out to distance two, a single draw
+can contain the whole rare pattern. The companion~\cite{views} treats
+such reports when no names are shared between draws.
+
+\newpage
+\begin{thebibliography}{99}
+\small\raggedright
+\bibitem{first} A.~Guetz, \emph{Detecting Shared Copying in Sparse Growing Graphs},
+preprint, 2026, Sections 2--4, 6--10 and~12. \href{https://doi.org/10.5281/zenodo.25849629}{doi:10.5281/zenodo.25849629}.
+\bibitem{jr} M.~O.~Jackson and B.~W.~Rogers, Meeting strangers and friends of friends: how random are
+social networks?, \emph{Amer. Econ. Rev.} 97 (2007), 890--915. \href{https://doi.org/10.1257/aer.97.3.890}{doi:10.1257/aer.97.3.890}.
+\bibitem{mzw} M.~Middendorf, E.~Ziv and C.~H.~Wiggins, Inferring network mechanisms: the \emph{Drosophila
+melanogaster} protein interaction network, \emph{Proc. Natl. Acad. Sci. USA} 102 (2005), 3192--3197.
+\href{https://doi.org/10.1073/pnas.0409515102}{doi:10.1073/pnas.0409515102}.
+\bibitem{bmr} S.~Bubeck, E.~Mossel and M.~Z.~R\'acz, On the influence of the seed graph in the preferential
+attachment model, \emph{IEEE Trans. Network Sci. Eng.} 2 (2015), 30--39. \href{https://doi.org/10.1109/TNSE.2015.2397592}{doi:10.1109/TNSE.2015.2397592}.
+\bibitem{frank} O.~Frank, Estimation of the number of vertices of different degrees in a graph,
+\emph{J. Statist. Plann. Inference} 4 (1980), 45--50. \href{https://doi.org/10.1016/0378-3758(80)90032-4}{doi:10.1016/0378-3758(80)90032-4}.
+\bibitem{zks} Y.~Zhang, E.~D.~Kolaczyk and B.~D.~Spencer, Estimating network degree distributions under
+sampling: an inverse problem, with applications to monitoring social media networks,
+\emph{Ann. Appl. Stat.} 9 (2015), 166--199. \href{https://doi.org/10.1214/14-AOAS800}{doi:10.1214/14-AOAS800}.
+\bibitem{kw} J.~M.~Klusowski and Y.~Wu, Counting motifs with graph sampling,
+in \emph{Proc. 31st Conference on Learning Theory}, PMLR 75 (2018), 1966--2011.
+\href{https://arxiv.org/abs/1802.07773}{arXiv:1802.07773}.
+\bibitem{pan} L.~Paninski, A coincidence-based test for uniformity given very sparsely sampled discrete data,
+\emph{IEEE Trans. Inform. Theory} 54 (2008), 4750--4755. \href{https://doi.org/10.1109/TIT.2008.928987}{doi:10.1109/TIT.2008.928987}.
+\bibitem{mns} E.~Mossel, J.~Neeman and A.~Sly, Reconstruction and estimation in the planted partition model,
+\emph{Probab. Theory Related Fields} 162 (2015), 431--461. \href{https://doi.org/10.1007/s00440-014-0576-6}{doi:10.1007/s00440-014-0576-6}.
+\bibitem{jms} A.~Janssen, H.~Milbrodt and H.~Strasser, \emph{Infinitely Divisible Statistical Experiments},
+Lecture Notes in Statistics 27, Springer, 1985. \href{https://doi.org/10.1007/978-1-4615-7261-9}{doi:10.1007/978-1-4615-7261-9}.
+\bibitem{dj} M.~Ditzhaus and A.~Janssen, Detectability of nonparametric signals: higher criticism versus
+likelihood ratio, \emph{Electron. J. Stat.} 12 (2018), 4094--4137. \href{https://doi.org/10.1214/18-EJS1502}{doi:10.1214/18-EJS1502}.
+\bibitem{views} A.~Guetz, \emph{Five Views of a Copied Triple},
+preprint, 2026. \href{https://doi.org/10.5281/zenodo.25849637}{doi:10.5281/zenodo.25849637}.
+\end{thebibliography}
+
+\subsection*{A note on process}
+{\small Learned Response Labs is a research collaboration between the author
+and AI systems. Adam Guetz directed the research. The arguments, text and
+computations were mainly generated with OpenAI Codex and Anthropic
+Claude Code. Both systems helped check arguments.
+The second system derived the leading shift and wrote the page on earlier
+work. The first prepared the six-moment test and the numerical comparisons.
+The results are proof candidates. The finite calibration comparisons all use the same
+independent proxy. The paper has had no external
+review and makes no claim of priority. The enclosures in Tables~1,
+5, 6, 7, 8 and~9 concern the stated examples.\par}
+
+\end{document}

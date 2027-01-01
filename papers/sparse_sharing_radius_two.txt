@@ -1,0 +1,1149 @@
+% Five Views of a Copied Triple: Optimal Testing from Anonymous Radius-Two Neighborhoods
+% Adam Guetz, https://doi.org/10.5281/zenodo.25849637
+% The LaTeX source of the posted version in one file. The PDF is the version to cite: https://learnedresponselabs.github.io/sources/papers/sparse_sharing_radius_two/sparse_sharing_radius_two.pdf
+% Status: proof candidate, external mathematical review pending.
+% Notes such as "% Theorem 1.1, PDF page 2" were added by matching this text with the PDF, so they can be cited.
+
+\documentclass[11pt,letterpaper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,mathtools,microtype}
+\usepackage[letterpaper,hmargin=1.12in,top=.99in,bottom=1.02in,headheight=23pt,headsep=.22in,footskip=.45in]{geometry}
+\usepackage{booktabs,enumitem,tikz,graphicx,fancyhdr,titlesec}
+\usetikzlibrary{calc,arrows.meta,positioning}
+\definecolor{ink}{HTML}{114E62}
+\definecolor{pop}{HTML}{A14024}
+\definecolor{slate}{HTML}{435761}
+\definecolor{rulecolor}{HTML}{ADC1C5}
+\definecolor{wash}{HTML}{EDF5F5}
+\usepackage[colorlinks=true,allcolors=ink,pdfauthor={Adam Guetz},pdftitle={Five Views of a Copied Triple}]{hyperref}
+\pdftrailerid{}
+\input{glyphtounicode}
+\pdfgentounicode=1
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{4.5pt plus 1pt minus .6pt}
+\setlist{itemsep=2.5pt,topsep=2.5pt,parsep=2pt,leftmargin=1.55em}
+\setlist[itemize]{label=\textcolor{ink}{\small\textbullet}}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\sffamily\small\color{ink}Five views of a copied triple}
+\fancyhead[R]{\sffamily\footnotesize\color{slate}MANUSCRIPT}
+\fancyfoot[L]{\sffamily\footnotesize\color{slate}Learned Response Labs\quad\textcolor{rulecolor}{/}\quad Adam Guetz}
+\fancyfoot[R]{\sffamily\small\color{ink}\thepage}
+\renewcommand{\headrule}{\hbox to\headwidth{\color{rulecolor}\leaders\hrule height .45pt\hfill}}
+\fancypagestyle{first}{\fancyhf{}\renewcommand{\headrulewidth}{0pt}
+\renewcommand{\headrule}{}\fancyfoot[L]{\sffamily\footnotesize\color{slate}Learned Response Labs\quad\textcolor{rulecolor}{/}\quad Manuscript}
+\fancyfoot[R]{\sffamily\small\color{ink}\thepage}}
+\titleformat{\section}{\sffamily\bfseries\Large\color{ink}}{\thesection}{.72em}{}
+\titleformat{\subsection}{\sffamily\bfseries\large\color{ink}}{\thesubsection}{.6em}{}
+\titlespacing*{\section}{0pt}{14pt plus 2pt minus 2pt}{5pt}
+\titlespacing*{\subsection}{0pt}{10pt plus 1pt minus 1pt}{2pt}
+\newcommand{\lead}[1]{\textbf{\textcolor{ink}{#1}}\quad}
+\newcommand{\sketch}[2]{\par\smallskip{\small\textcolor{ink}{\textsf{\textbf{#1}}}\quad #2\par}\smallskip}
+\makeatletter
+\newcommand{\heading}[1]{\thispagestyle{first}
+{\sffamily\footnotesize\bfseries\color{pop} SPARSE GRAPHS \enspace / \enspace STATISTICAL TESTING\par}
+\vspace{-4pt}{\color{ink}\rule{\textwidth}{1pt}\par}\vspace{6pt}
+{\sffamily\bfseries\color{ink}\fontsize{23}{26}\selectfont\raggedright #1\par}
+\vspace{1pt}{\sffamily\large\color{ink}Optimal testing from anonymous radius-two neighborhoods\par}
+\vspace{5pt}{\sffamily\color{slate}\begin{tabular}[t]{@{}l@{}}\@author\end{tabular}\hfill\@date\par}\@thanks
+\vspace{7pt}}
+\makeatother
+\title{Five Views of a Copied Triple}
+\author{Adam Guetz\thanks{Learned Response Labs. ORCID \href{https://orcid.org/0000-0003-0105-4628}{0000-0003-0105-4628}. Email \href{mailto:learnedresponselabs@gmail.com}{\nolinkurl{learnedresponselabs@gmail.com}}. See ``A note on process'' for authorship and review status.}}
+\date{December 31, 2026}
+\newcommand{\R}{\mathbb R}
+\newcommand{\one}{\mathbf1}
+\newcommand{\norm}[1]{\lVert#1\rVert}
+\newcommand{\abs}[1]{\lvert#1\rvert}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\T}{^{\mathsf T}}
+\newcommand{\orient}{\mathsf{T}}
+\newcommand{\dotp}[2]{\langle #1,#2\rangle}
+\newcommand{\aaa}{\mathcal A}
+\newcommand{\bin}{\operatorname{Bin}}
+\newcommand{\Poi}{\operatorname{Pois}}
+\newcommand{\TV}{\operatorname{TV}}
+\newcommand{\E}{\mathbb E}
+\newcommand{\PP}{\mathbb P}
+\newcommand{\given}{\mid}
+\newcommand{\op}{\mathrm{op}}
+\setlength{\emergencystretch}{1.3em}
+\raggedbottom
+\widowpenalty=10000
+\clubpenalty=10000
+\allowdisplaybreaks[1]
+\newcommand{\HH}{\mathrm H}
+\newcommand{\EE}{\mathrm E}
+\newcommand{\K}{K_{2,3}}
+\newcommand{\cN}{\mathcal N}
+\newcommand{\Pois}{\operatorname{Pois}}
+\newcommand{\Var}{\operatorname{Var}}
+\newcommand{\hits}{\mathcal R}
+\newcommand{\Good}{\mathcal F}
+\newcommand{\ind}{\mathbf{1}}
+\newcommand{\refA}{\cite{growth}}
+\newtheoremstyle{plainbody}{5pt}{4pt}{\normalfont}{}{\sffamily\bfseries\color{ink}}{.}{.4em}{}
+\theoremstyle{plainbody}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newcommand{\partpage}[1]{\clearpage\section{#1}}
+\newcommand{\accentbox}[1]{\par\smallskip\begingroup\setlength{\fboxsep}{8pt}\noindent\colorbox{wash}{\parbox{\dimexpr\linewidth-2\fboxsep}{#1}}\endgroup\par\smallskip}
+\tikzset{vtx/.style={circle,inner sep=0pt,minimum size=4.5mm,draw=ink,line width=1pt,fill=white,font=\small},add/.style={line width=1.75pt,draw=pop},base/.style={line width=1pt,draw=ink}}
+\newcommand{\bodyspacing}{\linespread{1.075}\selectfont}
+
+\definecolor{shared}{HTML}{A5CDCB}
+\newcommand{\masspanel}[3]{
+[drawing: see the PDF]\par}
+\begin{document}
+\heading{Five Views of a Copied Triple}
+\medskip
+\lead{Abstract.}
+Does a newcomer decide once whether to share a guide for its copied
+links, or decide separately for each target? In a sparse growth model
+these rules agree on every single link and every pair of links given
+the past. We study $m$ uniform draws with replacement from one graph on
+$n$ vertices. Each draw reveals a separately anonymized induced ball of
+radius two. As the copying rate $r$ vanishes, with $m=o(n)$ and
+$mr^3\to a\in(0,\infty)$, count the draws whose root lies on a $\K$.
+For known chance parameter $\lambda$ and sharing parameter $\varphi$,
+the limiting Poisson means are $(40/3)a\lambda^3\varphi^2$ and
+$(40/3)a\lambda^3\varphi^3$, respectively. We give a proof candidate
+that a single randomized procedure recovers the full report from
+this Poisson count with vanishing total variation error under both rules.
+
+\lead{Where to look.}
+Suppose the newcomer $y$ copies three links from a guide $h$. Both
+are now linked to $u,v,w$. Which roots can reveal the six edges?
+\begin{center}
+[drawing: see the PDF]
+\end{center}
+\vspace{-6pt}
+{\small\color{slate}Orange marks the root. Letters explain the picture. Names and times are hidden. Extra edges are allowed.\par}
+
+\accentbox{\textbf{\color{ink}Five chances to see one copy.}
+Every pair of vertices in this pattern is at distance at most two.
+The same six edges are visible from each of the five roots.
+Using all five roles matches the limiting error of the center count
+with two fifths as many draws.}
+
+The center count in \refA\ gives the sample size scale. Can any other
+feature improve the limiting test once all five roles count? To rule
+this out, we reconstruct the rare views and the much larger collection
+of ordinary views. The same reduction can fail on
+four vertices, as shown on page~\pageref{finite}.
+
+\partpage{The full report and the limiting experiment}
+\label{model}\bodyspacing
+Fix $\lambda>0$, $0<\varphi<1$ and a simple starting graph on
+$k_0\ge\max(2,2\lambda)$ vertices. As in \refA, at each size $j$ choose
+an old vertex $h$ uniformly as a guide and independently draw $\tau$.
+Under arrival sharing ($\HH$), $\tau$ is Bernoulli with mean $\varphi^2$.
+Under link sharing ($\EE$), $\tau=\varphi$. Given these choices and the past,
+the newcomer $y=j+1$ links independently to old vertices $i$ with probabilities
+\[
+ p_i=\lambda/j+r\{\tau A_{ih}+(1-\tau)D_i/j\}.
+\]
+Here $A$ is the current adjacency matrix and $D_i$ the degree.
+A target gets a chance link with probability $\lambda/j$. As disjoint
+alternatives it copies the adjacency bit of $h$ with probability $r\tau$
+or of a fresh uniform guide with probability $r(1-\tau)$. Otherwise it
+receives no link. The rate $0<r<1/2$ is fixed during each history.
+The start and parameters are known. Write $t_{b,g}=\E_g\tau^b$.
+Averaging over $h$ gives the same single-link law. The two-link laws
+agree since $t_{2,\HH}=t_{2,\EE}=\varphi^2$. For three targets
+$t_{3,\HH}=\varphi^2$ and $t_{3,\EE}=\varphi^3$.
+
+After growth to $n$, draw $m$ independent uniform roots with replacement,
+independently of the graph. For each draw report the rooted isomorphism type of
+the graph \emph{induced} on all vertices within distance two. Retain the order of
+the draws. Hide all identities across draws, even for repeated roots. Take
+\[
+ n\to\infty,\qquad r\to0,\qquad m=o(n),\qquad mr^3\to a\in(0,\infty).
+ \tag{1}\label{scale}
+\]
+In particular $m\to\infty$ and $nr^3\to\infty$, with no further rate
+condition. Let $\hits$ be the types whose root belongs to a $\K$
+subgraph. Only the six edges between the two parts are required. Count a draw just once even if it has
+several copies or roles. Denote the number of hits by $X$.
+
+\begin{theorem} % Theorem 1, PDF page 2
+\label{main}
+Under \eqref{scale}, with $\mu_g=(40/3)\lambda^3t_{3,g}a$, the law of
+$X$ under rule $g$ converges in total variation to $\Pois(\mu_g)$.
+There is a single randomized map from a count to an ordered list of $m$
+types which, applied to $\Pois(\mu_g)$, recovers the report law up to
+$o(1)$ in total variation under either rule. The map may depend on $n$
+and the known parameters. It uses no knowledge of $g$.
+\end{theorem}
+
+Consequently the optimal sum of errors converges to
+\[
+ \sum_{l=0}^\infty\min\big\{e^{-\mu_\HH}\mu_\HH^l/l!,\,
+                              e^{-\mu_\EE}\mu_\EE^l/l!\big\}.
+\]
+Choose $\HH$ when $X\log(1/\varphi)>\mu_\HH-\mu_\EE$. Either decision at
+a limiting tie attains the same limit. Replacing $a$ by $mr^3$ changes the
+decision eventually only at a possible tie, where the limiting masses agree.
+
+\sketch{Error convention.}{For a decision set $A$ favoring $\HH$, the error sum
+is $1-(\PP_\HH(A)-\PP_\EE(A))$. Its minimum is one minus the total variation
+distance. With equal prior probabilities the average probability of a mistake
+is half the reported error sum. Shared labels, ages, larger radii and a graph
+census are outside the statement.}
+
+\partpage{Counting all five roles}\label{ex}
+A root in a copy sees every required edge since the diameter of $\K$ is two.
+Test the root as a center by seeking a second vertex with at least three common
+neighbors. Test it as a common neighbor by seeking two of its neighbors
+with at least two further common neighbors. Both tests use only the reported ball.
+
+\lead{From copies to distinct vertices.}
+Let $\mathcal K_n$ be the number of copies in the graph, with two unordered
+centers and three unordered leaves. Write $c_g=(8/3)\lambda^3t_{3,g}$.
+We use equation (6.3) and Lemma 19 of \refA.
+Let $J_j$ count successful uses of the common option at step $j$.
+Accidental matches of a fresh guide with $h$ are excluded.
+Conditionally on the past, $h$ and $\tau$, we have $J_j\sim\bin(D_h,r\tau)$.
+Put $Z_n=\sum_{k_0\le j<n}\binom{J_j}3$.
+Then $Z_n/(nr^3)$ and $\mathcal K_n/(nr^3)$ tend to $c_g$ in $L^1$.
+The number $A_n$ of steps with $J_j\ge3$ has the same limit after scaling,
+since $0\le Z_n-A_n\le4\sum_j\binom{J_j}4$ with expectation $O(nr^4)$.
+
+At each such step collect the guide, newcomer and the first three copied
+neighbors in index order.
+Let $S$ be the vertices collected before step $j$. By the third degree moment,
+$\E\binom{J_k}3\le Cr^3$ at each step $k$, so $\E|S|\le Cjr^3$.
+The newcomer is fresh. By a union bound over guides and triples, the
+conditional probability that a qualifying step touches $S$ is at most
+\[
+ \frac{r^3}j\sum_{v\in S} B_v,\qquad
+ B_v=D_v^3+\sum_{h\sim v}D_h^2.
+\]
+Indeed $v$ can be the guide or one of the copied neighbors. Also
+\[
+ \sum_v\bigg(\sum_{h\sim v}D_h^2\bigg)^2
+ \le\sum_v\sum_{h\sim v}D_vD_h^4
+ \le\sum_v\sum_{h\sim v}(D_v^5+4D_h^5)/5=\sum_vD_v^6.
+\]
+Thus $\E\sum_v B_v^2=O(j)$ by the sixth moment bound in \refA.
+Cauchy--Schwarz bounds $\E\sum_{v\in S}B_v$ by
+$(\E|S|\,\E\sum_v B_v^2)^{1/2}=O(jr^{3/2})$. The probability of touching
+$S$ is $O(r^{9/2})$ per step. If $L_n$ counts touches and $U_n$ counts
+distinct vertices on copies, $5A_n-4L_n\le U_n\le5\mathcal K_n$.
+A touch still adds the newcomer. Therefore $U_n/(nr^3)\to5c_g$ in $L^1$.
+
+\lead{From vertices to draws.}
+Given the graph, $X$ has law $\bin(m,u_g)$ with $u_g=U_n/n$.
+Its total variation distance to $\Pois(\mu_g)$ is at most
+\[
+ \min\{1,\;m u_g^2+|m u_g-\mu_g|\}.
+\]
+Couple each trial to a Poisson variable of the same mean at cost
+$u_g(1-e^{-u_g})\le u_g^2$, then add an independent Poisson increment
+to the smaller mean. Since $u_g\to0$ and $m u_g\to\mu_g$ in probability,
+the displayed bound tends to zero in mean. This conditional estimate
+will also enter the reverse comparison.
+
+\partpage{How the three extra roles reduce error}\label{example}
+The center count from Proposition~18 and Section~6 of \refA\ has
+limiting mean $2ac_g$. The five-role mean is $5ac_g$. Retaining each
+Poisson point independently with probability $2/5$ converts the second
+experiment to the first. This strictly decreases total variation between
+the laws. Even the zero output receives contributions of both signs in
+the difference of the input masses, so cancellation is strict.
+Replacing $m$ by $\lfloor 2m/5\rfloor$ in the five-role
+test matches both center means in the limit.
+
+\lead{A numerical example.}
+Take $\lambda=1$, $\varphi=1/2$ and $a=3$. The likelihood ratio at count
+$l$ is $2^l e^{-(\mu_\HH-\mu_\EE)}$ for the indicated pair of means.
+In each row let $L$ be the corresponding Poisson count and $k$ the first
+count favoring $\HH$.
+\begin{center}\small
+\begin{tabular}{@{}lrrrrr@{}}
+\toprule
+Roots & Means $(\HH,\EE)$ & $k$ & $\PP_\HH(L<k)$ & $\PP_\EE(L\ge k)$ & Error sum\\
+\midrule
+Centers & $(4,2)$ & 3 & 0.23810 & 0.32332 & 0.5614268894\\
+All five roles & $(10,5)$ & 8 & 0.22022 & 0.13337 & 0.3535923207\\
+\bottomrule
+\end{tabular}
+\end{center}
+\vspace{-4pt}
+\begin{center}
+{\sffamily\footnotesize\color{slate}
+\tikz[baseline=-.55ex]\fill[ink](0,0) circle[radius=2pt];\enspace Arrival sharing
+\hspace{1.6em}\tikz[baseline=-.55ex]\draw[pop,line width=.9pt](-1.65pt,-1.65pt)rectangle(1.65pt,1.65pt);\enspace Link sharing
+\hspace{1.6em}\tikz[baseline=-.55ex]\fill[shared](-5pt,-3pt)rectangle(5pt,3pt);\enspace Smaller mass\par}
+\masspanel{Centers}{3}{
+  0/0.01831564/0.13533528,
+  1/0.07326256/0.27067057,
+  2/0.14652511/0.27067057,
+  3/0.19536681/0.18044704,
+  4/0.19536681/0.09022352,
+  5/0.15629345/0.03608941,
+  6/0.10419563/0.01202980,
+  7/0.05954036/0.00343709,
+  8/0.02977018/0.00085927,
+  9/0.01323119/0.00019095,
+  10/0.00529248/0.00003819,
+  11/0.00192454/0.00000694,
+  12/0.00064151/0.00000116,
+  13/0.00019739/0.00000018,
+  14/0.00005640/0.00000003,
+  15/0.00001504/0.00000000,
+  16/0.00000376/0.00000000,
+  17/0.00000088/0.00000000,
+  18/0.00000020/0.00000000,
+  19/0.00000004/0.00000000,
+  20/0.00000001/0.00000000}
+\masspanel{All five roles}{8}{
+  0/0.00004540/0.00673795,
+  1/0.00045400/0.03368973,
+  2/0.00227000/0.08422434,
+  3/0.00756665/0.14037390,
+  4/0.01891664/0.17546737,
+  5/0.03783327/0.17546737,
+  6/0.06305546/0.14622281,
+  7/0.09007923/0.10444486,
+  8/0.11259903/0.06527804,
+  9/0.12511004/0.03626558,
+  10/0.12511004/0.01813279,
+  11/0.11373640/0.00824218,
+  12/0.09478033/0.00343424,
+  13/0.07290795/0.00132086,
+  14/0.05207710/0.00047174,
+  15/0.03471807/0.00015725,
+  16/0.02169879/0.00004914,
+  17/0.01276400/0.00001445,
+  18/0.00709111/0.00000401,
+  19/0.00373216/0.00000106,
+  20/0.00186608/0.00000026}
+
+{\sffamily\footnotesize\color{slate}Number of qualifying draws\par}
+\end{center}
+\vspace{-5pt}
+\sketch{Reading the figure.}{Each bar reaches the smaller of the two
+probabilities at that count. Left of the dashed line, its height is an
+error under $\HH$. Right of the line it is an error under $\EE$.
+The sum of all heights is the limiting error sum. Each tail above 20 has
+mass below $0.0016$. The table includes the tails and rounds each entry
+separately.}
+
+\partpage{Reconstructing the report from a count}
+Let $\mathcal B$ be the countable space of finite radius-two types.
+For graph $G$, write $p_G$ for the proportions of all rooted types.
+The report has conditional law $p_G^{\otimes m}$. This identity is exact
+even with replacement and intersecting balls. It relies on the separate
+anonymization.
+
+Let $G_\HH,G_\EE$ be graphs with the specified marginal laws. We will
+couple them. Write $p_g=p_{G_g}$, $u_g=p_g(\hits)$ and let $q_g$ and $s_g$ be
+the normalized restrictions to $\hits$ and its complement, respectively.
+On an empty part choose any fixed probability on that part. For probabilities
+on the same countable set put
+$H^2(p,p')=\sum_x(\sqrt{p(x)}-\sqrt{p'(x)})^2$.
+The following two comparisons suffice, with convergence in probability.
+\begin{align}
+ \TV(q_\HH,q_\EE)&\longrightarrow0, \tag{2}\label{hitcond}\\
+ m H^2(s_\HH,s_\EE)&\longrightarrow0. \tag{3}\label{othercond}
+\end{align}
+\lead{One procedure for both rules.}
+Given only a count $l$, do the following.
+\begin{enumerate}
+\item If $l>m$, return a fixed list. Otherwise select $l$ positions uniformly
+from all subsets of that size.
+\item Grow one fresh graph using arrival sharing. Form $q_\HH$ and $s_\HH$
+from this same graph.
+\item Draw the types at the selected positions independently from $q_\HH$.
+Fill every other position independently from $s_\HH$.
+\end{enumerate}
+Conditional on the original graph of rule $g$, a count of law
+$\bin(m,u_g)$ and uniform positions followed by draws from $q_g,s_g$
+recover the report exactly. Replacing the count by an independent
+$\Pois(\mu_g)$ draw costs $o(1)$ on average by Section~\ref{ex},
+including the fallback for overflow. Under $\EE$ the further cost of
+using the coupled $\HH$ graph, at count $l\le m$, is at most
+\[
+ \min\{1,\ l\TV(q_\HH,q_\EE)+\sqrt{m H^2(s_\HH,s_\EE)}\}.
+\]
+The count is independent of the graphs. Couple hits one at a time.
+For the rest use $\TV\le H$ and the product bound for squared Hellinger
+distance. For fixed $l$ this
+bounded cost tends to zero in mean by \eqref{hitcond}--\eqref{othercond}.
+Truncate the Poisson tail and then let the truncation grow. This yields one
+inverse for both rules. Total variation contracts under the count map and
+under its approximate inverse, giving the claimed optimal error. The test itself uses only the root checks on
+page~\pageref{ex}.
+
+\accentbox{\textbf{\color{ink}Why two comparisons?}
+A bounded number of hits lets us compare their conditional laws directly.
+Among the many other draws, a change to $O(nr^3)$ balls could still have a
+nonvanishing cost. We isolate the shapes whose frequencies are high enough
+to absorb those changes in squared Hellinger distance.}
+
+\sketch{Finite check.}{The six-vertex graphs give 156 distinct pairs of
+lists of hit and non-hit types, retaining multiplicities. For each pair and
+one, two or three draws, \texttt{checks/inverse.py} combines the exact binomial
+count with uniform positions and the two conditional laws. All 468 results
+match direct enumeration. The Poisson replacement needs the limit argument.}
+
+\partpage{The graph of chance links}
+For a graph $G$, let $N_G(v)$ be the neighbor set of $v$ and $B_d(v;G)$
+the ball induced by vertices at distance at most $d$. Write $G_j$ for the
+graph at size $j$ and $C_j$ for the subgraph consisting of the start and the
+chance links through size $j$. At each target choose chance
+independently with probability $\lambda/j$. On a miss consult a guide with
+probability $r/(1-\lambda/j)$, and if consulted use the common guide with
+probability $\tau$, otherwise an independent uniform guide for that target.
+A consultation copies the old adjacency bit. Thus the edges of $C_n$ outside
+the start are independent. The copying decisions are fresh at each arrival.
+
+We use \emph{anchors}, a bounded number of vertices sampled independently
+of the underlying graph construction. For fixed $\eta>0$ their joint law
+will have density bounded by a constant depending on $\eta$ relative to
+independent uniform indices. For example choose $j$ uniformly among
+$\eta n\le j<n$, take $y=j+1$ and choose finitely many guides independently
+from $1,\ldots,j$. Each marginal position may have nonuniform age.
+
+\begin{lemma} % Lemma 2, PDF page 6
+\label{forest}
+At any fixed radius the balls of these anchors in the chance graph are,
+with probability tending to one, disjoint trees, with sizes bounded in
+probability. The same balls are unchanged upon adding the ordinary copying
+links. This also holds for a deterministic choice of the growth rule at
+each step, even one that depends on the sampled index $j$.
+\end{lemma}
+\begin{proof}
+Use an upper graph $G^+$ with the same chance links. On a consultation
+accept a link if either the common or the fresh guide is adjacent to the
+target in $G^+$. This graph dominates all choices of rule, including a
+chance-only arrival at $y$. Its distribution need not depend on the anchors.
+Given the upper past and the common guide, the target bits are independent
+with probabilities at most
+$\lambda/j+r(A_{ih}^++D_i^+/j)$. By monotonicity this is dominated by the
+model at rate $2r$ with $\tau=1/2$, valid eventually. Lemmas~5 and~6 of \refA\ therefore give bounded moments of every fixed
+order for a uniform vertex's ball size. Indeed each such power is bounded
+by a sum of counts of bounded walks joined at the root. The expected number
+of extra edges beyond $C_n$ is $O(nr)$ by the first moment bound.
+
+For any set $V$ of vertices, the fraction of roots within distance $d$ of it
+is at most $n^{-1}\sum_{v\in V}|B_d(v)|$. By Cauchy--Schwarz its expectation
+is $O_d(\sqrt{\E|V|/n})$, with no independence assumption on $V$.
+Apply this to the endpoints of the extra edges. For the chance graph,
+discard vertices of index at most $\delta n$ at cost $O_d(\sqrt\delta)$
+for a uniform ball. On the remaining vertices every edge probability is
+at most $\lambda/(\delta n)$, so the expected number of cycles of length
+at most $2d+1$ is $O_{d,\delta}(1)$. A cycle in a radius-$d$ ball produces
+such a cycle by a breadth-first tree. Apply the same set bound and then
+send $\delta$ to zero. Two uniform balls meet with probability $O_d(1/n)$
+by the radius-$2d$ moment bound. Bounded density transfers all assertions.
+\end{proof}
+
+\partpage{Adding two or three prescribed edges}\label{add}
+Fix $0<\eta<1$ and $b=2$ or $3$. For $\eta n\le j<n$, $y=j+1$, old vertex $h$ and
+$b$-element subset $T\subset N_{C_j}(h)$, put $V=\{y,h\}\cup T$.
+Given the chance graph, add all $b$ links from $y$ to $T$.
+Denote by $F_x(C_n,j,h,T)$ the number of vertices of $V$ with rooted type
+$x$ after this addition. Write $F_*$ for the total $b+2$.
+
+Let $I_{j,h,T}$ be the event that the actual common guide is $h$ and
+each target in $T$ consults it, with no restriction on other targets.
+Since the old chance edges are present, these consultations succeed.
+Define two random quantities, with the sums below over $j,h,T$ as above.
+\begin{align*}
+ Y_{b,x} &=\sum_{j,h,T}\ind_{I_{j,h,T}} F_x(C_n,j,h,T),\\
+ V_{b,x}(C_n)&=\frac1n\sum_{j,h,T}
+ \frac{\ind_{\{N_{C_n}(y)\cap T=\varnothing\}}}
+ {j(1-\lambda/j)^b}\,F_x(C_n,j,h,T).
+\end{align*}
+The condition in the second line excludes chance selection at a prescribed
+target. It is needed for the exact identity
+\[
+  \E_g[Y_{b,x}\mid C_n]=nr^b t_{b,g} V_{b,x}(C_n).
+  \tag{4}\label{chancecond}
+\]
+Indeed, given all the chance bits, the probability of consulting the common
+guide at a remaining site is $r\tau/(1-\lambda/j)$. We must first multiply
+the $b$ probabilities at fixed $\tau$, then average over $\tau$.
+Conditional on $C_n$ the terms grouped by arrival are independent, since
+$T$ and $F_x$ are then fixed and the consultation variables come from
+independent rows. For
+a fixed guide the square of the contribution is at most $(b+2)^2$
+times the number of ordered pairs of subsets that both succeed. Each pair
+needs at least $b$ consultations, with probability at most $(2r)^b$.
+Averaging the bound $D_h^{2b}$ on their number over uniform guides and the
+graph gives $\E\Var(Y_{b,x}\mid C_n)=O(nr^b)$.
+
+\begin{lemma} % Lemma 3, PDF page 7
+\label{addlem}
+For each fixed $\eta\in(0,1)$ and type $x$ (or $*$), under either rule,
+\[
+ \frac{Y_{b,x}}{nr^b}- t_{b,g}\E V_{b,x}(C_n)\longrightarrow0
+ \quad\text{in }L^1.
+\]
+The numbers $\E V_{b,x}(C_n)$ are common to both rules.
+\end{lemma}
+
+Only concentration of $V_{b,x}$ remains, since $nr^b\to\infty$.
+The next argument shows why we do not need to compute a limiting
+distribution of types for the chance graph.
+
+\accentbox{\textbf{\color{ink}An example of the weight.}
+Take $j=4,\lambda=1,r=1/5,\varphi=1/2$ and $b=2$. Given two zero chance bits,
+the probability of drawing a specified guide and consulting it at both sites is
+$\tfrac14(4/15)^2\tfrac14=1/225$ under either rule. With either chance
+bit one it is zero. Before observing these bits it is $1/400$.}
+
+\partpage{Concentration and the effect of other links}\label{resample}
+\begin{proof}[Proof of Lemma~\ref{addlem}]
+Resample one entire chance row independently. With probability at least
+$1-O(n^{-A})$ both maximum degrees are at most $L=C_A\log n$.
+This follows by applying the exponential moment at argument one to each sum
+of independent indicators of mean $O(1+\log n)$, then taking a union bound.
+Only $O(L)$ edges change. A summand can change only if $h$ or $y$ is
+within bounded distance of a changed endpoint in the union of the two
+graphs. Indeed $T$ consists of neighbors of $h$. The radius-two views
+after inserting the edges use only the old radius-three views of $y,h$
+and edges among the involved vertices. Even detecting a changed boundary
+edge requires a nearby endpoint.
+
+The number of such pairs $(y,h)$ is at most $n$ times a fixed power of $L$,
+up to a constant. Each has at most $2L^b$ choices from the two graphs combined,
+and each contribution costs $O_\eta(n^{-2})$. The change in $V_{b,x}$
+is therefore $O_\eta((1+\log n)^c/n)$ for a fixed $c$. Off the degree event
+$V_{b,x}=O_\eta(n^b)$ deterministically. Taking $A>2b+3$ and summing the
+expected squared changes over the $n$ independent rows gives $o(1)$.
+The variance bound by resampling independent coordinates gives the result.
+\end{proof}
+
+\lead{The replacement at a specified arrival.}
+For $j\ge\eta n$ compare a row with a bounded number of prescribed
+entries to a chance-only row. The remaining entries have probabilities
+$\lambda/j+r(s A_{ih}+(1-s)D_i/j)$ for a fixed $s\in[0,1]$, conditionally
+independent. They can be coupled to agree with all remaining chance bits
+except with probability at most $r(D_h+\bar D_j)$, where $\bar D_j$ is the
+old mean degree. If needed, the chance bits at the prescribed sites in
+an unconditioned reference row are all zero except with probability
+$O_\eta(1/n)$. This coupling also compares a row conditioned on consultation
+at the specified targets to a fresh chance row. In that case $s$ has
+its law tilted by $s^b$, and the displayed bound is uniform in $s$.
+
+After changing $d$ edges at $y$, use the same consultation choices in the two
+continuations. Before the first new discrepancy the chance of a different
+link at size $k$ is at most $2rd/k$ by the union bound over the two ends of
+every differing edge. Through size $n$ the cost is $O_\eta(rd)$.
+Thus prescribed links can be added \emph{after} ordinary growth for the
+local comparisons, apart from a small error. We specify the weights in
+that error next.
+
+\accentbox{\textbf{\color{ink}Cost for a late insertion.}
+For $j\ge\eta n$ and at most three forced sites, the three error probabilities
+above sum to at most
+\[
+ r(D_h+\bar D_j)+3\lambda/j+6r\sum_{k=j+1}^{n-1}1/k.
+\]
+The degrees here refer to the common past. The last term is $O_\eta(r)$.
+A uniform global estimate down to the first arrival would lose this bound.}
+
+\partpage{Which copies give reliable marks?}
+\label{reliable}
+Call a successful choice in $Y_{b,*}$ reliable when each of its $b+2$
+rooted types agrees with the corresponding type in the actual graph and
+the only cycles seen are those of the single $\mathrm K_{2,b}$ with
+trees attached to individual vertices. There is exactly one $\mathrm K_{2,b}$
+in each such view. Denote the restriction of $Y_{b,x}$ to these choices
+by $Y_{b,x}^{\,o}$.
+
+\begin{lemma} % Lemma 4, PDF page 9
+\label{reliablelemma}
+For fixed $\eta$ the expected loss $Y_{b,*}-Y_{b,*}^{\,o}$ is $o(nr^b)$.
+For $b=3$, the mass on types with more than $M$ vertices after division
+by $nr^3$ tends to zero in mean as $n\to\infty$ and then $M\to\infty$.
+\end{lemma}
+\begin{proof}
+For an individual $j,h,T$ expose the past, and force the event $I_{j,h,T}$
+at cost $r^b t_{b,g}/j$. This is before exposing the chance bits at $y$.
+The forced chance bits are zero. The conditional distribution of $\tau$
+is tilted by $\tau^b/t_{b,g}$. Given this variable, choices at unforced sites
+retain the usual independent laws. Make a reference continuation of that past with
+a fresh chance-only row at $y$, sharing the chance bits away from $T$
+and sharing all later choices. It is independent of the forced guide and
+subset given the past, in the sense that its conditional law is the same
+for every choice. It is dominated by $G^+$ as in Lemma~\ref{forest}.
+
+Outside the errors of Section~\ref{resample} the reference chance bits at $T$ are zero
+and the two growths differ just by the $b$ prescribed links. The chance
+graph used to evaluate $F_x$ then also agrees with the reference chance
+graph. If the radius-six balls of $y,h$ in the reference graph are
+disjoint trees equal to their chance balls, adding the links joins
+the two trees by edges to $b$ distinct neighbors of $h$. On all the
+required views this gives exactly the stated core and its trees.
+The radius bound leaves room for seeing all edges within the smaller views.
+
+For clarity, sum the errors after dividing by $nr^b$. This averages over
+$j$ with weight $1/n$, over a uniform $h\le j$, and sums over at most
+$(D_h^+)^b$ subsets, where $D_h^+$ denotes the degree of $h$ in $G^+$. This weight has
+bounded second moment by Lemma~\ref{forest} and the degree bound. The
+row and continuation errors are $o(1)$ after weighting by the same moment
+bounds. Cauchy--Schwarz makes the exceptional forest event negligible by
+Lemma~\ref{forest}, without independence of the weight and the event.
+The same reasoning gives the size tail since the two reference balls
+are tight and contain all the necessary vertices after insertion.
+
+In detail, let $W=(D_h^+)^b$ and let $A$ be the event that the two
+reference balls together have more than $M$ vertices or fail the forest
+condition. The averaged loss from these choices, scaled as above, is at most
+$(b+2)(\E W^2)^{1/2}\PP(A)^{1/2}$ with $j,h$ drawn as in Lemma~\ref{forest}.
+The factor $t_{b,g}$ and the fraction of late arrivals are both at most one.
+This bound also explains why one can let $M$ grow \emph{after} taking the
+upper limit in $n$.
+\end{proof}
+
+\partpage{The rare shapes and the ordinary ones}
+\label{freq}
+Each reliable contribution uses distinct root vertices across copies for
+a given $b$. A root on two different cores would see both in its radius-two
+ball. A core counted in two ways with the same edges would have the same
+latest vertex $y$, the same opposite guide and the same chosen neighbors.
+This holds for a square too, since opposite vertices on the square are
+specified by the latest vertex.
+
+\lead{The rare shapes.}
+Let $N_{g,x}=n p_g(x)$. For $x\in\hits$ these counts dominate
+$Y_{3,x}^{\,o}$. The total excess on $\hits$ is bounded by
+$5\mathcal K_n-Y_{3,*}^{\,o}$. Its expectation is $O(\eta nr^3)+o_\eta(nr^3)$.
+To see this, use the other-copy bound in Section~\ref{ex}, and charge
+omitted early copied triples by their expected number $O(\eta nr^3)$.
+At later steps the successful copies missing from the chance-based list
+have expected number at most
+\[
+ r^3 \sum_{j=\lceil\eta n\rceil}^{n-1}\E\left[\frac1j\sum_{h\le j}
+ \left\{\binom{D_h(G_j)}3-\binom{D_h(C_j)}3\right\}\right]=o(nr^3).
+\]
+An extra edge touches a uniform vertex with probability $O(r)$, and
+Cauchy--Schwarz and the sixth moment bound control the difference.
+Lemma~\ref{reliablelemma} accounts for the rest.
+
+Thus for either $g$ the vector $(N_{g,x}/(nr^3 t_{3,g}))_{x\in\hits}$
+is within $O(\eta)+o_\eta(1)$ in expected $\ell^1$ distance of the
+\emph{same deterministic vector} $(\E V_{3,x})_{x\in\hits}$. Indeed, first
+take finitely many coordinates in Lemma~\ref{addlem}, then use the size tail
+for $Y$ and its expectation. The vectors of actual counts have total
+mass tending to $(40/3)\lambda^3>0$ in this normalization. Letting $\eta$
+decrease gives \eqref{hitcond} under \emph{any} coupling of the two graphs.
+
+\lead{Ordinary shapes.}
+For every fixed tree type $x$, the
+proportion $p_g(x)$ exceeds a positive constant with probability tending
+to one. For each fixed type consisting of a single square with trees
+attached, $p_g(x)$ exceeds a positive constant times $r^2$ with probability
+tending to one. Constants can depend on $x$. The next page gives the details.
+
+\begin{center}
+\begin{tabular}{@{}lll@{}}
+\toprule
+A fixed shape & Mass used in the proof & Comparison\\
+\midrule
+Tree & At least $c_x$ & Square roots\\
+One square and trees & At least $c_xr^2$ & Square roots\\
+A hit & $O_{\PP}(r^3)$ & Conditional law\\
+\bottomrule
+\end{tabular}
+\end{center}
+\sketch{The remaining types.}{These include triangles and views with more
+than one core. We do not need their frequencies. The coupling in
+Section~\ref{tail} estimates how much they change between the rules.}
+
+\partpage{Putting mass under a given shape}\label{lower}
+A finite rooted radius-two type is itself a possible whole component.
+First consider a tree of size $v$. Give its vertices distinct indices
+strictly above $\lceil n/2\rceil$. The chance that its prescribed edges
+are present is at least $(\lambda/n)^{v-1}$. All other edges incident to
+those vertices can be excluded at cost bounded below by a positive constant
+depending on $v,\lambda$. Indeed at most $vn$ choices are excluded, each
+with probability of inclusion at most $2\lambda/n$. Dividing by automorphisms
+costs at most $v!$. Thus the expected number of roots of this type in $C_n$
+is at least a constant times $n$. Their fraction concentrates by the row
+resampling proof in Section~\ref{resample}, now with only a single anchor and no subsets.
+By Lemma~\ref{forest} the expected fraction of changed balls on adding the
+copying links is $o(1)$. This proves the tree assertion.
+
+For a square with trees attached the root must be on the square. Otherwise
+the opposite corner is at least three steps away. Name one square vertex $y$,
+its opposite $h$ and the others $T$. Remove the two edges of the square
+incident to $y$. There remain two trees, possibly including an isolated
+vertex. Take $\eta=1/2$ and give the $v$ vertices distinct indices in the
+same range, with $y$ latest among the four corners. There are at least
+a constant times $n^v$ choices. Require these two isolated tree components
+in $C_n$. The probability is at least a constant times $n^{-(v-2)}$, with
+the same exclusion argument. The summand of $V_{2,x}$ at these $y,h,T$
+is then at least $n^{-2}$ since adding the two missing links restores
+the chosen type at a core vertex. Multiplicity of this counting is bounded
+by $v!$ since the two components are specified by $y$ and $h$.
+
+\begin{center}
+[drawing: see the PDF]
+\end{center}
+
+It follows that $\E V_{2,x}$ is bounded below by a positive constant.
+Lemmas~\ref{addlem} and \ref{reliablelemma}, and the absence of multiple
+counting of reliable roots, give the $r^2$ assertion, using $nr^2\to\infty$
+and $t_{2,g}>0$.
+
+\accentbox{\textbf{\color{ink}Why squares need attention.}
+If two empirical probabilities differ by $O_{\PP}(r^3)$, and each exceeds
+$c_x r^2$ with high probability, their squared root difference is
+$O_{\PP}(r^4)$. Multiplication by $m=O(r^{-3})$ still gives a vanishing
+error. This step would fail for a shape of frequency only $r^3$. We use
+it on a fixed finite list of ordinary shapes, never uniformly over $x$.}
+
+\partpage{Bounding changes outside a finite list}\label{tail}
+Let $\Good_M$ be the types of size at most $M$ whose graph is a tree, a
+square with trees attached, or a $\K$ with trees attached. Each attached
+tree meets the core in just one vertex. These three graph forms are closed
+under connected subgraphs. Indeed any cycle in the last core uses both centers
+and two of the common neighbors. A second distinct cycle requires the
+whole core. A radius-two type with that whole core has its root on the
+core, by the distance to a farthest corner. Thus the non-hit types
+in $\Good_M$ are exactly the ordinary shapes of Section~\ref{lower}.
+
+\begin{lemma} % Lemma 5, PDF page 12
+\label{changes}
+There is a coupling, independent of both cutoffs $M$ and $\eta$, for which
+\[
+ \E\sum_x|N_{\HH,x}-N_{\EE,x}|=O(nr^3),\qquad
+ \lim_{M\to\infty}\limsup_n
+ \frac{\E\sum_{x\notin\Good_M}|N_{\HH,x}-N_{\EE,x}|}{nr^3}=0.
+\]
+\end{lemma}
+
+\lead{A single changed arrival.}
+Use the coupling in Section~5 of \refA. Interpolate between the rules
+by changing the rule at one arrival $y=j+1$ at a time. Use arrival sharing before that arrival and link sharing after it.
+The past is shared.
+Maximally couple the two new rows $R,R'$. Let $D$ be their disagreement
+event. On $D$ compare each graph $J$ to a lower graph with the new row
+empty. All continuations use the same guides, choices and chance bits.
+The lower graph stays a subgraph of both. Mark the edges of $J$ missing
+in the lower graph. On $D^c$ set the lower graph equal to the common graph.
+
+Compare histograms through the lower graph. A changed ball contributes
+at most two to the $\ell^1$ difference. For the tail it contributes only
+if the larger ball is outside $\Good_M$, by the closure of the three
+graph forms. Gluing consecutive comparisons using their common intermediate
+graph laws allows us to add these bounds.
+
+\lead{Marked walk bounds used below.}
+For either larger graph, each fixed tree with a specified edge required
+to be marked has at most
+\[
+ C r^3 (n/j)^{1/2} \tag{5}\label{markedtree}
+\]
+expected homomorphisms into the final graph. At the changing arrival the
+bound is $C r^3$ without the growth factor. These are the marked forest
+bounds of Lemmas~16 and~17 of \refA\ for trees of at most five edges.
+In particular the number of changed balls is bounded by walks of length
+at most two followed by a marked edge, including an edge at the boundary.
+Summing \eqref{markedtree} gives the first assertion. For the second, indices $j<\eta n$
+cost at most $C\sqrt{\eta}\,nr^3$ in total.
+
+\sketch{Why the boundary matters.}{In a five-cycle rooted at any vertex,
+the edge opposite the root joins two vertices at distance two. Deleting
+that edge changes the reported graph even though the set of vertices stays
+the same. This accounts for walks with two steps \emph{before} a marked
+edge.}
+
+\partpage{The shape seen from a changed arrival}\label{shape}
+We now work at $j\ge\eta n$. For either larger graph $J$, the probability of
+\[
+ D\quad\text{and}\quad
+ B_5(y;J)\ \text{outside the three graph forms of size at most }M
+ \tag{6}\label{bad}
+\]
+is small after averaging $j$. Here we test the underlying graph forms in
+Section~\ref{tail}, without imposing radius two. More precisely the sum
+of \eqref{bad} divided by $nr^3$ tends to zero when first $n$ and then $M$
+tend to infinity, for each fixed $\eta$.
+
+\lead{The positive expansion.}
+Given the past, let $w(x)$ be the conditional probability of the bad shape
+after continuing from row $x$. The marginal mass of $R=x$ on disagreement
+is at most the absolute difference of the two row masses at $x$. The same
+applies to $R'$. Lemma~4 of \refA\ therefore bounds
+\eqref{bad} conditionally by
+\[
+ \frac{r^3}{j}\sum_{h=1}^j\int_0^1\chi(s)
+ \sum_{i_1,i_2,i_3}^{\ne}\prod_{\ell=1}^3(A_{i_\ell h}+D_{i_\ell}/j)
+ \sum_{z\in\{0,1\}^3}\E_{h,s}\big[w(R^{\mathbf i,z})\big]\,ds .
+\]
+The sum runs over ordered triples of distinct targets. Their bits are
+overwritten by $z$, and
+the remaining row is independent over targets at the probabilities on
+page~\pageref{model} with $\tau=s$ and guide $h$.
+The bounded weight $\chi(s)=(\varphi^2(1-s)^2-(\varphi-s)_+^2)/2$ is
+nonnegative. This estimate retains the factor $r^3$ before any rare
+configuration is discarded.
+
+Expand each $D_i/j$ as the average of $A_{ig}$ over a \emph{separate}
+uniform old guide $g$. Thus, after removing $r^3$, there are only finitely
+many sums. The common guide supplies up to three distinct neighbors.
+Every other guide supplies just one. Dropping the distinctness condition
+for an upper bound on the number of choices gives a product of at most
+three degrees. Its second moment is uniformly bounded on average,
+even with repetitions, by H\"older and the sixth moment.
+
+\lead{Local form.}
+Use Section~\ref{resample} with the three prescribed bits and a chance-only
+reference row at $y$. The anchors are $y,h$ and the separate guides.
+Given the past and guides, the reference row and its continuation have
+the same law for every choice of targets. The probability of a bad
+reference forest is thus common to those choices. Summing the coupling
+errors of Section~\ref{resample} over the choices as in
+Section~\ref{reliable} costs $o_\eta(1)$ on average after removing $r^3$.
+
+\begin{center}
+[drawing: see the PDF]
+\end{center}
+
+\partpage{Why a rare bad arrival has a small total cost}
+By Lemma~\ref{forest}, the radius-seven reference balls of the anchors
+are disjoint trees of tight sizes, apart from a cost tending to zero in
+the stated order of limits. This remains true with the degree weight of
+Section~\ref{shape} by Cauchy--Schwarz. Inserting one edge to a neighbor
+of a separate guide joins two trees. Inserting $l$ edges to distinct
+neighbors of $h$ makes a tree for $l=1$, a square for $l=2$ and a $\K$
+for $l=3$. For $l=0$ that tree stays separate. Extra branches are trees.
+Every inserted edge meets $y$. A shortest path from $y$ of length at
+most five either stays in the reference graph or uses one added edge
+first, leaving at most four steps from a neighbor of an anchor.
+The radius-seven neighborhoods cover the required induced edges and
+exclude extra links between the smaller trees. This proves the claim
+about \eqref{bad}.
+
+\lead{Converting probability to an expected number of roots.}
+A large changed row could affect many roots. The following estimate
+keeps that size bias. Write $M_0$ for the initial number of marked edges
+and $M_1$ for the number added later on this side of the comparison.
+By \eqref{markedtree} at birth,
+$\E M_0^2\le C r^3$, using the two-edge star since all marks then meet $y$.
+Conditional on the current marks, the expected increment at size $k$
+is $2r(M_0+M_1(k))/k$, by summing the probabilities of copying each
+marked adjacency. For $j\ge\eta n$ this gives
+\[
+ \E M_1=\E M_0\bigg\{\prod_{k=j+1}^{n-1}(1+2r/k)-1\bigg\}
+ \le \E M_0^2\,(\eta^{-2r}-1)=O_\eta(r^4).
+\]
+
+Let $F_j$ be the union of \eqref{bad} and $\{M_1>0\}$. Off $F_j$, if a ball differs
+from the lower graph then it contains an endpoint of an initial marked
+edge within two steps. Thus it is contained in $B_5(y;J)$, so contributes
+nothing to the tail. On $F_j$ we have
+\[
+ \E[\ind_{F_j}(M_0+M_1)]\le
+ (C r^3\PP(F_j))^{1/2}+O_\eta(r^4).
+\]
+For an oriented mark $e$, let $W_e$ be the number of walks of lengths
+zero through two ending at its first endpoint. Joining two walk branches to that endpoint of one distinguished edge
+gives $\E\sum_e W_e^2=O_\eta(r^3)$ by \eqref{markedtree}. Homomorphisms allow all coincidences.
+Cauchy--Schwarz over oriented marks and probability bounds the expected
+tail cost by
+\[
+ 2\Big(2\,\E[\ind_{F_j}(M_0+M_1)]\ \E\sum_e W_e^2\Big)^{1/2}.
+\]
+In particular, set $f_j=\PP(F_j)/r^3$. The last display is at most
+$C_\eta r^3(f_j^{1/4}+\sqrt r)$. Averaging over late $j$ replaces
+$f_j^{1/4}$ by at most the fourth root of the average of $f_j$.
+By \eqref{bad} and the bound on $M_1$ this average tends to zero in the two
+limits. Finally let $\eta\downarrow0$ for the early terms. This proves
+Lemma~\ref{changes}.
+
+\partpage{Finishing the comparison}\label{finish}
+Use the coupling of Lemma~\ref{changes}. Throughout we take $n\to\infty$,
+then $M\to\infty$, then $\eta\downarrow0$. For $x\notin\hits$, the
+conditional probability of type $x$ is $s_g(x)=p_g(x)/(1-u_g)$ on
+the event $u_g<1$. Since $u_g=O_{\PP}(r^3)$, replacing square roots
+of $p_g$ on these coordinates by square roots of $s_g$ costs
+$(1-\sqrt{1-u_g})^2=O_{\PP}(r^6)$ in squared norm. After multiplication
+by $m$ this tends to zero.
+
+For every fixed $M$, the non-hit coordinates in $\Good_M$ form a finite
+list. The change in each $p_g(x)$ is $O_{\PP}(r^3)$ by Lemma~\ref{changes}.
+Section~\ref{lower} gives a lower bound of order at least $r^2$ with high
+probability for each entry. Therefore
+\[
+ m\sum_{x\in\Good_M\setminus\hits}
+ \big(\sqrt{p_\HH(x)}-\sqrt{p_\EE(x)}\big)^2
+ \le m\sum_{x\in\Good_M\setminus\hits}
+ \frac{(p_\HH(x)-p_\EE(x))^2}{p_\HH(x)+p_\EE(x)}
+ =O_{\PP,M}(mr^4)=o_{\PP}(1),
+\]
+with zero over zero read as zero. On the remaining coordinates the
+squared difference is at most the absolute difference. The expected
+cost after multiplication by $m$ is bounded by
+\[
+ \frac mn\,\E\sum_{x\notin\Good_M}|N_{\HH,x}-N_{\EE,x}|.
+\]
+Its upper limit tends to zero with $M$ by Lemma~\ref{changes}. Markov's
+inequality and the triangle inequality in square-root coordinates now give
+\eqref{othercond}. Together with Section~\ref{freq} and the construction
+on page~\pageref{hitcond}, this completes the proof of Theorem~\ref{main}.
+\hfill$\square$
+
+\lead{What the argument avoids.}
+The rare-count limit on its own gives an achievable error. The reconstruction
+also rules out improvement from all the remaining data. One cannot simply
+discard all neighborhoods with an unusual cycle, since the critical sample
+may be almost linear in the graph size. The comparison discards only the
+\emph{difference} on those neighborhoods. Similarly there is no assertion
+that all the roots are distinct. Conditional on a single graph the sampled
+anonymous types have a product law regardless of the number of collisions.
+
+\accentbox{\textbf{\color{ink}Why use one graph?}
+For a simple illustration, toss a fair coin to choose the graph on
+page~\pageref{check} or the same graph with $x$ isolated. Both have five
+eligible roots among six. A pair of independent uniform draws from the
+chosen graph reports two isolates with probability
+$\tfrac12(1/6)^2=1/72$. Choosing a new graph for each draw gives
+$(1/12)^2=1/144$. In general the difference between $\E[p_G(z)^2]$
+and $(\E p_G(z))^2$ is precisely $\Var(p_G(z))$.}
+
+\lead{Limitations.}
+The inverse may require generating a whole graph. The proof gives no useful sample size
+at which the limiting risk is accurate. Nor does it estimate nuisance
+parameters. Knowing the times, retaining a common naming, increasing the
+radius or deleting the induced edges at the boundary changes the experiment.
+Page~\pageref{finite} gives a finite counterexample to exact sufficiency.
+
+\partpage{At a fixed size, other features can help}\label{finite}
+
+The equivalence in Theorem~\ref{main} is asymptotic. Start from a single
+edge and take $\lambda=1,\ \varphi=1/2,\ r=1/4$. At $n=4$ no root
+can belong to $\K$, but one radius-two view already distinguishes the
+two laws with positive advantage.
+
+\lead{A four-clique.}
+The chance that the first three vertices form a triangle is the
+same under both rules. Given the guide and $\tau$, the two link
+probabilities are $(1+r)/2\pm r\tau/2$. Their product has mean
+$((1+r)^2-r^2\varphi^2)/4=99/256$. Given the triangle, the three
+next probabilities have common part $(1+2r)/3$ and deviations
+$r\tau(-2/3,1/3,1/3)$, up to permutation. In the product the
+linear term cancels and the quadratic terms agree in mean. Thus
+\[
+ \PP_\HH(K_4)-\PP_\EE(K_4)=
+ \frac{99}{256}\,\frac{-2r^3}{27}(\varphi^2-\varphi^3)
+ =-\frac{11}{196608}.
+\]
+The event is visible from every root. In particular a statistic that
+is always zero loses information here.
+
+\lead{The full laws for two draws.}
+We also computed the entire distribution for several small graphs.
+Entries give total variation distances for two draws in units of $10^{-8}$,
+rounded to the nearest integer. A larger distance means a smaller
+optimal sum of errors.
+
+\begin{center}
+\begin{tabular}{@{}rrrrr@{}}
+\toprule
+$n$ & Centers & All five roles & Full report & Two fresh graphs\\
+\midrule
+4 & 0 & 0 & 27,551 & 37,673\\
+5 & 6,093 & 8,447 & 43,597 & 58,833\\
+6 & 10,651 & 15,119 & 62,846 & 88,257\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+The last column changes the experiment by generating a new graph
+for each draw. It uses $(\E p_G)^{\otimes2}$ instead of
+$\E[p_G^{\otimes2}]$. In all three examples it overstates the
+information in two observations from one graph.
+
+\lead{How to reproduce the comparison.}
+At each size $j$, average the product of link and nonlink probabilities
+over $h$ and $\tau$ for every row. With $q=1/r$, a common denominator
+is $4j(2qj)^j$. Enumerate the graph laws recursively. Encode each
+induced ball by its size and the least adjacency string among orders
+fixing the root first and grouping the other vertices by distance
+and induced degree. These classes are invariant, and equal strings
+give an isomorphism. Average the ordered conditional products with
+the graph weights. The code also verifies that forgetting draw order
+preserves total variation here, as the order given the multiplicities
+is uniform under either rule.
+
+At $n=5$ a single copy uses the whole graph, so either all roots
+qualify or none do. This explains why additional draws cannot
+increase the information in the five-role count at that size.
+
+\partpage{Testing membership in the reported ball}\label{check}
+A ball can contain all six edges of a copy that misses the root.
+In the example below the extra vertex $x$ is at distance at most two
+from every vertex. Its only neighbors, $h$ and $u$, have just $x$ in
+common. It cannot be a common neighbor in a copy. With only two links,
+it cannot be a center either.
+
+\begin{center}
+[drawing: see the PDF]
+\end{center}
+\sketch{What the observer gets.}{The names here are for explaining the example.
+Each root comes with its own report, and the two draws of $v$ carry no
+shared identifier. The count requires no matching between reports.}
+
+\lead{Visibility.}
+For each simple graph on at most six labeled vertices, form every induced
+ball and apply the two root tests on page~\pageref{ex}. Independently
+enumerate the six required edges for every choice of centers and leaves
+in the entire graph. The answers for each possible root agree.
+\begin{center}
+\begin{tabular}{@{}rrrrr@{}}
+\toprule
+Vertices & Graphs & Rooted observations & Hit & Leaf only\\
+\midrule
+5 & 1,024 & 5,120 & 530 & 255\\
+6 & 32,768 & 196,608 & 59,136 & 22,920\\
+\bottomrule
+\end{tabular}
+\end{center}
+There were 5,872 graphs on six vertices with multiple copies. Summing five
+times the copy count in place of the number of distinct eligible roots over
+all six-vertex graphs would add 94,464 spurious incidences. This is why
+the distinct-vertex comparison in Section~\ref{ex} is needed.
+
+On six vertices, accepting a copy anywhere in a ball would add 3,300
+false positives. The program \texttt{checks/observe.py} takes local neighbor
+sets and one distinguished root per draw. It also tests the example above
+under all $720$ permutations of its vertex names for each of the three
+roles represented by $h,v,x$.
+
+\lead{Conditional checks.}
+At $\lambda=1,\ \varphi=1/2,\ r=1/5$ we enumerated all 64 old graphs on
+four vertices and all 16 potential new rows. Direct probabilities agreed
+with the signed expansion on all 1,024 atoms. Its absolute bound held as
+well. The conditional calculation in \eqref{chancecond} agreed with direct
+enumeration in 7,168 cases. Omitting the chance exclusion failed in 5,504,
+omitting the denominator adjustment in 1,664, and replacing the shared
+variable by its mean before taking powers in 832. The code also checks
+9,216 views after edge deletions and 625 sequences of ordered draws.
+
+\partpage{Scope and supporting results}\label{scope}
+\lead{Which observation?}
+Theorem~\ref{main} answers the critical-sample question in Section~10.6
+of \refA\ for radius two with separate names. One draw can reveal a
+whole copy. In the radius-one experiment of \cite{overlaps}, common names
+let an observer reconstruct a pattern across draws. Its comparison uses a
+pair count and a degree score. The data here carry no identities across
+observations, even when their vertex sets overlap.
+
+\lead{Results used from \refA.}
+The arguments above invoke the following estimates for the model on
+page~\pageref{model}. All orders are fixed. The bounds hold for sufficiently
+small rates, including the comparison at rate $2r$ in Lemma~\ref{forest}.
+\begin{itemize}
+\item Lemma~4 bounds the weighted absolute difference between arrival
+rows by the nonnegative third-order expression on page~\pageref{shape}.
+Lemmas~5 and~6 give the uniform degree moments and connected pattern
+bounds for bounded walks, also under a deterministic schedule of guide laws.
+\item Section~5 supplies the coupling that changes one arrival. Lemma~17
+bounds the initial marks at $r\le 1/10$. Lemma~16 propagates the bound at
+$r\le r_0(5)$. The largest marked tree used here has five edges.
+\item Section~6, equation (6.3), gives the $L^1$ limit for copied triples.
+It uses the degree estimates in Section~4. Lemma~19 bounds all other new
+copies in expectation. Proposition~18 and the argument following it
+give the center count and its Poisson limit.
+\end{itemize}
+
+\lead{Checking the numbers.}
+The numerical error sums on page~\pageref{example} use rational enclosures.
+For each integer mean $x$ there, sum $x^i/i!$ through $i=120$. The residual
+is at most the next term divided by $1-x/122$. Invert the two bounds
+to enclose $e^{-x}$. The likelihood crossing can then be checked at the two
+adjacent integers and both lower tails summed exactly up to these bounds.
+The same bounds give the plotted masses. The finite graph calculations
+use integers and rational numbers throughout. These checks illustrate the
+statements and test the formulas at small sizes.
+
+\partpage{Earlier work}\label{earlier}
+
+\lead{Balls around random vertices.}
+The law of the ball around a uniformly random vertex is a standard local
+description of a sparse graph. Benjamini and Schramm~\cite{bs} use it to
+define limits of graphs. Such balls also help to decide what can be tested
+with few questions. In the model of Goldreich and Ron~\cite{gr} the degrees
+are bounded, and an algorithm asks for neighbors of vertices to tell graphs
+with a property from graphs that are far from having it. For this model
+Benjamini, Schramm and Shapira~\cite{bss} show that a bounded number of
+sampled balls separates two families of graphs if the laws of their balls at
+some radius stay a fixed distance apart. In our problem the two laws approach one another as
+$r\to0$, and the degrees have no fixed bound. The question is then how many
+draws are needed at each rate, and how small the error can be at the
+critical number.
+
+\lead{The position of the root in the pattern.}
+Two vertices of a pattern have the same role if a symmetry of the pattern
+takes one to the other. In $\K$ there are two roles, with two centers and
+three common neighbors. Pr\v{z}ulj~\cite{prz} counts, for each connected
+pattern on two to five vertices and each role, how often every vertex of a
+network plays that role. Networks are then compared through the
+distributions of these counts. The patterns there are induced subgraphs,
+while a copy here may have further edges among its vertices. The roles are
+also merged here. A ball of radius two shows the whole copy from each of the
+five positions, and Theorem~\ref{main} says that in the stated limit the
+rest of the report does not improve the test.
+
+\lead{Patterns seen from sampled vertices.}
+Klusowski and Wu~\cite{kw} ask how many vertices of a fixed graph one must
+sample to estimate the number of copies of a small pattern. In one of their
+two schemes a sampled vertex shows all its links. They point out that with a
+second step a single sampled vertex can show a whole triangle, and they leave
+larger radii open. The five views of $\K$ are an instance of the same
+effect. The problem here is a different one. The graph is random, and the
+test decides between two rules for its growth.
+
+\lead{Recovering a report from a statistic.}
+Le Cam~\cite{lecam} compares experiments by asking how well a randomized
+procedure can turn one into the other. Theorem~\ref{main} is a comparison
+of this kind. One direction counts hits, and it is classical that rare hits
+among many draws are nearly Poisson. The other direction has to restore all
+the remaining details of the report without knowing the rule. Most of this
+paper is about that step.
+
+\lead{Rules for growth.}
+Section~12 of \refA\ describes earlier models of growth by copying. The
+part on earlier work in~\cite{overlaps} describes tests between growth rules,
+tests based on rare patterns and limits with a Gaussian and a Poisson part.
+
+\begingroup\small
+\begin{thebibliography}{9}
+\raggedright
+\bibitem{growth} A.~Guetz, \emph{Detecting Shared Copying in Sparse Growing
+Graphs}, preprint, 2026. \href{https://doi.org/10.5281/zenodo.25849629}{doi:10.5281/zenodo.25849629}.
+\bibitem{overlaps} A.~Guetz, \emph{Testing for Shared Copying with Overlapping
+Neighborhoods}, preprint, 2026. \href{https://doi.org/10.5281/zenodo.25849633}{doi:10.5281/zenodo.25849633}.
+\bibitem{bs} I.~Benjamini and O.~Schramm, Recurrence of distributional limits of finite planar graphs,
+\emph{Electron. J. Probab.} 6 (2001), no.~23, 1--13. \href{https://doi.org/10.1214/EJP.v6-96}{doi:10.1214/EJP.v6-96}.
+\bibitem{gr} O.~Goldreich and D.~Ron, Property testing in bounded degree graphs,
+\emph{Algorithmica} 32 (2002), 302--343. \href{https://doi.org/10.1007/s00453-001-0078-7}{doi:10.1007/s00453-001-0078-7}.
+\bibitem{bss} I.~Benjamini, O.~Schramm and A.~Shapira, Every minor-closed property of sparse graphs is testable,
+\emph{Adv. Math.} 223 (2010), 2200--2218. \href{https://doi.org/10.1016/j.aim.2009.10.018}{doi:10.1016/j.aim.2009.10.018}.
+\bibitem{prz} N.~Pr\v{z}ulj, Biological network comparison using graphlet degree distribution,
+\emph{Bioinformatics} 23 (2007), e177--e183. \href{https://doi.org/10.1093/bioinformatics/btl301}{doi:10.1093/bioinformatics/btl301}.
+\bibitem{kw} J.~M.~Klusowski and Y.~Wu, Counting motifs with graph sampling,
+in \emph{Proc. 31st Conference on Learning Theory}, PMLR 75 (2018), 1966--2011.
+\href{https://arxiv.org/abs/1802.07773}{arXiv:1802.07773}.
+\bibitem{lecam} L.~Le Cam, Sufficiency and approximate sufficiency,
+\emph{Ann. Math. Statist.} 35 (1964), 1419--1455. \href{https://doi.org/10.1214/aoms/1177700372}{doi:10.1214/aoms/1177700372}.
+\end{thebibliography}
+\endgroup
+
+\section*{A note on process}
+{\small Learned Response Labs is a research collaboration between the author
+and AI systems. Adam Guetz directed the research. OpenAI Codex and Anthropic
+Claude Code contributed to the mathematics and checked earlier arguments.
+Codex prepared this manuscript and the finite calculations. Claude Code
+developed a separate argument for the converse and wrote Section~\ref{earlier}. The results here and the
+inputs from \refA\ are proof candidates. This manuscript has had no external
+review and makes no claim of priority.\par}
+\end{document}

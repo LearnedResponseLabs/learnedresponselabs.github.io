@@ -1,0 +1,278 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="referrer" content="no-referrer">
+<title>Detecting Shared Copying in Sparse Growing Graphs · Learned Response Labs</title>
+<link rel="canonical" href="https://learnedresponselabs.github.io/papers/sparse_sharing.html">
+<meta name="description" content="Newcomers in a growing network copy links in one of two ways. How many vertices of the finished network must you inspect to tell which? In a much larger network with a small copying rate r, the paper argues, you need many times 1/r³ vertices if each shows all within two steps, and many times 1/r⁶ if each shows only its number of links.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="../assets/v2/site.css">
+<link rel="stylesheet" href="../assets/v2/paper-resources.css">
+<link rel="icon" href="../assets/v2/favicon.svg">
+<meta name="citation_title" content="Detecting Shared Copying in Sparse Growing Graphs">
+<meta name="citation_author" content="Guetz, Adam">
+<meta name="citation_doi" content="10.5281/zenodo.25849629">
+<meta name="citation_date" content="2026/12/31">
+<meta name="citation_publication_date" content="2026/12/31">
+<meta name="citation_pdf_url" content="https://learnedresponselabs.github.io/sources/papers/sparse_sharing/sparse_sharing.pdf">
+<link rel="alternate" href="../sources/papers/sparse_sharing/citation.bib" type="application/x-bibtex">
+<link rel="alternate" href="../sources/papers/sparse_sharing/citation.csl.json" type="application/vnd.citationstyles.csl+json">
+<link rel="alternate" href="../sources/papers/sparse_sharing/metadata.json" type="application/json">
+<link rel="stylesheet" href="../assets/v2/paper-page.css">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "ScholarlyArticle", "headline": "Detecting Shared Copying in Sparse Growing Graphs", "url": "https://learnedresponselabs.github.io/papers/sparse_sharing.html", "abstract": "Newcomers in a growing network copy links in one of two ways. How many vertices of the finished network must you inspect to tell which? In a much larger network with a small copying rate r, the paper argues, you need many times 1/r³ vertices if each shows all within two steps, and many times 1/r⁶ if each shows only its number of links. In the first case it is enough to count vertices that share three neighbors with another one. At any fixed rate below one half, the numbers of links alone give the rule away in the limit.", "keywords": ["growing networks", "copying models", "duplication graphs", "network sampling", "common neighbors", "degree distribution", "hypothesis testing", "sample size", "total variation distance", "local neighborhoods"], "author": {"@type": "Person", "name": "Adam Guetz", "affiliation": {"@type": "Organization", "name": "Learned Response Labs"}}, "datePublished": "2026-12-31", "license": "https://creativecommons.org/licenses/by/4.0/", "identifier": {"@type": "PropertyValue", "propertyID": "DOI", "value": "10.5281/zenodo.25849629"}, "sameAs": "https://doi.org/10.5281/zenodo.25849629", "encoding": {"@type": "MediaObject", "encodingFormat": "application/pdf", "contentUrl": "https://learnedresponselabs.github.io/sources/papers/sparse_sharing/sparse_sharing.pdf"}, "isPartOf": {"@type": "CreativeWorkSeries", "name": "Network growth", "url": "https://learnedresponselabs.github.io/series/network-growth.html"}}</script>
+<meta property="og:site_name" content="Learned Response Labs">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Detecting Shared Copying in Sparse Growing Graphs">
+<meta property="og:description" content="Newcomers in a growing network copy links in one of two ways. How many vertices of the finished network must you inspect to tell which? In a much larger network with a small copying rate r, the paper argues, you need many times 1/r³ vertices if each shows all within two steps, and many times 1/r⁶ if each shows only its number of links.">
+<meta property="og:url" content="https://learnedresponselabs.github.io/papers/sparse_sharing.html">
+<meta property="og:image" content="https://learnedresponselabs.github.io/assets/v2/share/paper-sparse_sharing.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="The question of this page beside a picture">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="alternate" type="text/markdown" href="sparse_sharing.md" title="Question, answer and exact statement as text">
+<link rel="alternate" type="text/plain" href="sparse_sharing.txt" title="Full paper as LaTeX text">
+<link rel="stylesheet" href="../assets/v2/goal.css"><link rel="stylesheet" href="../assets/v2/tour.css"><script>{const t=/[?&]tour=([\w-]+)/.exec(location.search);t&&document.documentElement.classList.add("touring",/^(start|same|bias|cut|moment|best)$/.test(t[1])?"tour":"walk")}</script><script src="../assets/v2/goal.js" defer></script><script src="../assets/v2/tour.js" defer onerror="document.documentElement.classList.remove('touring','tour','walk')"></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site"><div class="wrap bar">
+<a class="brand" aria-label="Learned Response Labs home" href="../index.html"><svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true"><circle cx="13" cy="13" r="10" fill="none" stroke="currentColor" stroke-opacity=".45" stroke-width="1"/><polygon points="11.3,3.2 22.4,9.6 20.7,19.4 6.6,20.6 3.6,9.6" fill="none" stroke="currentColor" stroke-width="1.3"/><circle cx="11.3" cy="3.2" r="2" fill="var(--dot1)"/><circle cx="22.4" cy="9.6" r="2" fill="var(--dot2)"/><circle cx="20.7" cy="19.4" r="2" fill="var(--dot3)"/><circle cx="6.6" cy="20.6" r="2" fill="var(--dot4)"/><circle cx="3.6" cy="9.6" r="2" fill="var(--dot5)"/></svg> Learned Response Labs</a>
+<nav class="tabs" aria-label="Sections"><a href="../index.html">Home</a><a href="../play.html">Play</a><a href="../series.html">Series</a><a href="../papers.html" aria-current="page">Papers</a><a href="../software.html">Software</a><a href="../about.html">About</a></nav>
+</div></header>
+<main class="wrap" id="main">
+<div class="paper-head">
+<p class="label"><a href="../series/network-growth.html">Network growth</a> · Paper</p>
+<h1>Detecting Shared Copying in Sparse Growing Graphs</h1>
+<p class="byline">Adam Guetz · <time datetime="2026-12-31">December 31, 2026</time> · 42 pages</p>
+<div class="opening">
+<div class="ask"><h2>What tells two towns apart that look the same?</h2><p class="gist">You move to a new town. Some friends you meet by chance, others through a guide. Do you decide once whether to keep the same guide, or anew each time? Years later only the friendships are left. If introductions are rare, the paper argues, numbers of friends say little, but two people with three friends in common say a lot.</p>
+<details class="terms"><summary>In the paper’s terms</summary><p class="question">Newcomers in a growing network copy links in one of two ways. How many vertices of the finished network must you inspect to tell which?</p><p class="local-label">Proposed answer</p><p class="answer">In a much larger network with a small copying rate r, the paper argues, you need many times 1/r³ vertices if each shows all within two steps, and many times 1/r⁶ if each shows only its number of links. In the first case it is enough to count vertices that share three neighbors with another one. At any fixed rate below one half, the numbers of links alone give the rule away in the limit.</p></details>
+<p class="standing"><span class="pip inverse"></span> Proof candidate · External review pending <a href="#checks">Checks</a></p>
+<div class="actions"><a class="btn primary" href="../sources/papers/sparse_sharing/sparse_sharing.pdf" target="_blank" rel="noopener">PDF · v1</a><a class="btn" href="#files">Files &amp; versions</a></div></div>
+<figure class="shot-live" data-do="Let two towns grow side by side" data-fig="towns"><p class="goal" data-hit="The left leads by" data-won="The bars looked almost the same, but the gold dots told the towns apart: pairs of people with three friends in common."><b>Try this</b> <span>Pull the edge outward until the left town is at least 25 gold dots ahead.</span> <span class="how">Drag the blue dot at the edge. Tap a gold dot to see its five people.</span></p><svg viewBox="0 0 360 310" role="application" tabindex="0" aria-label="The two halves of a disk are two towns. Small blue dots stand for the people, and each gold dot stands for two people with three friends in common. Bars below show how many friends people have. The arrow keys make both towns larger or smaller, and Enter shows the five people behind a gold dot, left and right in turn."></svg><noscript><img src="../assets/v2/papers/live-towns.webp" width="832" height="718" alt="The two halves of a disk with blue and gold dots. The left half has about twice as many gold dots as the right one. The bars below the two halves look almost the same."></noscript><div class="say"><output aria-live="polite"></output><span class="acts"><button type="button" class="btn">Grow</button><button type="button" class="btn">Show a pair</button><button type="button" class="btn">Other towns</button></span></div><p class="won" role="status"></p><figcaption><p><b>What you see</b> Each half of the disk is a town. Newcomers settle at the edge, and there is one small blue dot for every 500 people. A gold dot marks two people with at least three friends in common. Where dots cover each other, the numbers above still count them all. In the left town a newcomer decides once: with probability 1/9 one guide makes all introductions, and otherwise there is a new guide each time. In the right town this is decided anew each time, and the one guide is asked with probability 1/3. Everything else is the same (λ = 1, φ = 1/3 and r = 1/10 in the paper). The bars show what share of the people has no friend, one friend and so on, up to seven or more, counted at every 20,000 people. The six pairs of towns are the first six that a program grew. The arrow keys change the size, and Enter shows a group of five.</p><p><b>What it shows</b> In the same town both rules give a newcomer the same chance for every single friendship, and for every pair. But when a newcomer asks about three residents, all three questions go to the one guide with probability 1/9 on the left, and only 1/27 on the right. This is how a newcomer and a guide come to have three friends in common. So the left town gets ahead, although chance still decides while the towns are small. In the end it has about twice as many gold dots. If introductions were much rarer and the towns much larger, the paper argues, it would be about three times as many.</p><p class="more"><a href="growth_motif_hierarchy.html">How large a pattern must you count?</a> compares two such rules in dense networks</p></figcaption><a class="next-pic" href="../papers/sparse_sharing_overlaps.html"><img src="../assets/v2/thumbs/clues.webp" width="320" height="265" alt="" loading="lazy"><span><small>Next picture</small>Which of two clues should you trust?</span><i aria-hidden="true">→</i></a></figure>
+</div>
+</div>
+<div class="paper-body">
+<div class="paper-grid">
+<section class="guide"><h2>Reader guide</h2><p>Somebody moves to a town and makes friends. Some friends are met by chance, others through old residents who introduce the newcomer to friends of their own. Does a newcomer decide once whether one guide makes all introductions, or is this decided anew each time? The paper compares two rules of this kind in a growing network. They are matched so well that every single link of a newcomer, and every pair of links, has the same probability under both.</p><p>Three links that are copied from one guide leave a trace: the newcomer and the guide have three neighbors in common. If you see everything within two steps of a vertex, you can check whether it belongs to such a pair. When links are copied at a small rate r, the share of these vertices is about a constant times r³, and the constant depends on the rule. The paper argues that a number of inspections that grows faster than 1/r³ is enough, and that one that grows more slowly tells nothing in the limit.</p><p>If you learn only the number of links of each vertex, the trace is blurred, because many other histories give the same number. Now 1/r³ becomes 1/r⁶, and this makes a big difference. In an example of the paper, with λ = 2, φ = 1/2 and r = 0.02, the leading terms of the formulas give 43 vertices with the trace among half a million under one rule, and 21 under the other. If one counts only the vertices without links, it takes about 48 trillion answers until the two predictions are four standard errors apart.</p><p>What if copying is not rare? At any fixed rate below one half, the numbers of links have different limiting distributions under the two rules, so a long enough list gives the rule away. But one has to look at the right number. The share of vertices without links is smaller under the first rule at small rates and larger at rates close to one half. At some rate in between it is the same.</p></section>
+<section class="landmarks" id="results"><h2>In the PDF</h2><a href="../sources/papers/sparse_sharing/sparse_sharing.pdf#page=1" target="_blank" rel="noopener"><span>The two rules</span><span>p. 1</span></a><a href="../sources/papers/sparse_sharing/sparse_sharing.pdf#page=2" target="_blank" rel="noopener"><span>Three kinds of report</span><span>p. 2</span></a><a href="../sources/papers/sparse_sharing/sparse_sharing.pdf#page=3" target="_blank" rel="noopener"><span>Overview</span><span>p. 3</span></a><a href="../sources/papers/sparse_sharing/sparse_sharing.pdf#page=5" target="_blank" rel="noopener"><span>Two steps around each vertex</span><span>p. 5</span></a><a href="../sources/papers/sparse_sharing/sparse_sharing.pdf#page=5" target="_blank" rel="noopener"><span>Only the numbers of links</span><span>p. 5</span></a><a href="../sources/papers/sparse_sharing/sparse_sharing.pdf#page=6" target="_blank" rel="noopener"><span>Which reports are enough</span><span>p. 6</span></a><a href="../sources/papers/sparse_sharing/sparse_sharing.pdf#page=15" target="_blank" rel="noopener"><span>Where isolated vertices say nothing</span><span>p. 15</span></a><a href="../sources/papers/sparse_sharing/sparse_sharing.pdf#page=30" target="_blank" rel="noopener"><span>The smallest error</span><span>p. 30</span></a><a href="../sources/papers/sparse_sharing/sparse_sharing.pdf#page=32" target="_blank" rel="noopener"><span>Neighbors with names</span><span>p. 32</span></a><a href="../sources/papers/sparse_sharing/sparse_sharing.pdf#page=39" target="_blank" rel="noopener"><span>Two finite examples</span><span>p. 39</span></a><a href="../sources/papers/sparse_sharing/sparse_sharing.pdf#page=40" target="_blank" rel="noopener"><span>Related work</span><span>p. 40</span></a><a href="../sources/papers/sparse_sharing/sparse_sharing.pdf#page=42" target="_blank" rel="noopener"><span>A note on process</span><span>p. 42</span></a></section>
+</div>
+<section class="prose"><h2>Abstract</h2><p>A newcomer in a growing graph copies some of its links from older vertices. It may decide once whether all its copied links come from one common guide, or decide this separately for each possible link. Can one tell from the finished graph which of the two it was? The paper compares two rules that are matched closely: given the past, every single link and every pair of links of the next newcomer has the same probability under both. The mean degree of the graph stays bounded.</p><p>The answer depends on what one sees. Let r be the rate of copying, which tends to zero, and let m be the number of sampled vertices, much smaller than the number n of all vertices. If each sampled vertex shows its neighborhood out to distance two or more, the rules can be told apart with vanishing error exactly when m r<sup>3</sup> grows without bound. It is enough to count the sampled vertices that share at least three neighbors with another vertex. A mere list of degrees needs many more vertices: now m r<sup>6</sup> has to grow without bound. For this case the paper also gives the smallest possible sum of the two error probabilities at the threshold. Separate neighborhoods of radius one do no better than degrees. If one can recognize the same vertex in several of them, but sees no arrival times, the condition becomes m r<sup>6</sup> + m(m − 1) r<sup>3</sup>/n → ∞. At any fixed rate below one half the two limiting distributions of the degree differ.</p></section>
+<details class="exact"><summary>Exact statement, hypotheses and limits</summary><div><p>Fix λ &gt; 0 and 0 &lt; φ &lt; 1, and a simple graph on k<sub>0</sub> ≥ max(2, 2λ) vertices, the start. When the graph has k vertices, a newcomer draws a uniformly random old vertex h as its guide and, independently, a number τ in [0, 1]. Then it links to each old vertex i independently with probability λ/k + r(τ A<sub>ih</sub> + (1 − τ) D<sub>i</sub>/k). Here 0 &lt; r &lt; 1/2 is the copying rate, A is the adjacency matrix of the old graph, and D<sub>i</sub> is the degree of i. Under arrival sharing τ is 1 with probability φ² and 0 otherwise. Under link sharing τ = φ. Let the graph grow to n vertices, and draw m of them uniformly and independently, with replacement. The ball of radius R around a vertex is the graph induced by all vertices within distance R, with this vertex marked. A witness is a vertex that has at least three neighbors in common with some other vertex. Write TV for the total variation distance between the laws of a report under the two rules. A test is consistent if both of its error probabilities tend to zero.</p><p>Theorem 1: let the report show the balls of a fixed radius R ≥ 2, and let n → ∞, r → 0 and 1 ≤ m = o(n). If m r³ → 0, then TV → 0. If m r³ → ∞, then TV → 1, and it is a consistent test to choose arrival sharing if more than (8/3) λ³ (φ² + φ³) m r³ of the draws are witnesses. If m r³ stays between two positive constants, TV stays between two constants in (0, 1) for all large n. All this holds with and without the names of the vertices, their arrival order and the overlaps of the balls.</p><p>Theorem 2: for the list of the m degrees alone the same holds with m r⁶ in place of m r³. The consistent test compares the share of zeros in the list with the midpoint of the two limiting shares of isolated vertices. For small r the one under arrival sharing is smaller.</p><p>Theorem 3: fix r. Under each rule the degree distribution converges to a limit with mean 2λ/(1 − 2r), and the two limits are different. For a suitable j the share of degrees that are at least j gives a consistent test when n and m tend to infinity in any way.</p><p>Theorem 23: let r → 0, m = o(n) and m r⁶ → b with 0 &lt; b &lt; ∞. For the list of the m degrees the smallest sum of the two error probabilities tends to 2Φ(−√(bI)/2). Here Φ is the standard normal distribution function. Let p<sub>d</sub> be the probability that the sum of a Poisson variable with mean λ and an independent geometric variable with mean λ equals d, with p<sub>d</sub> = 0 for d &lt; 0. Put Δ<sub>d</sub> = (φ² − φ³)(λ³/3)(p<sub>d−3</sub> − 3p<sub>d−2</sub> + 3p<sub>d−1</sub> − p<sub>d</sub>), and let I be the sum of Δ<sub>d</sub>²/p<sub>d</sub> over all d ≥ 0.</p><p>Theorem 24: let r → 0 and 1 ≤ m = o(n), and let the report show the balls of radius one without arrival order. If every ball is shown separately, TV differs by o(1) from its value for the list of degrees. If vertices can be recognized in several balls, put s<sub>n</sub> = m r⁶ + m(m − 1) r³/n. Then TV → 0 exactly when s<sub>n</sub> → 0, and TV → 1 exactly when s<sub>n</sub> → ∞.</p><p>Proposition 27: let r → 0. For the whole graph with its arrival order TV is at most C n r³. If n r³ → ∞, the number of witnesses gives a consistent test.</p><h3>Hypotheses</h3><ul><li>the observer knows λ, φ, r, n and the start, and they are the same under both rules</li><li>the vertices are drawn in advance, uniformly, independently and with replacement</li><li>r → 0 and m = o(n), except in Theorem 3, where 0 &lt; r &lt; 1/2 is fixed, and in Proposition 27, where the whole graph is seen</li></ul><h3>Limits</h3><p>The theorems are about limits. They give no numerical error bound for a network of a given size, because the constants in the bounds are not computed. If φ is unknown, the leading frequency of witnesses alone cannot identify the rule. The paper leaves open the exact scale for radius one with arrival times, the scale for the list of all n degrees, the smallest error for balls of radius two or more when m r³ has a finite positive limit, and plans that choose the next vertex after seeing earlier reports. No priority claim is made.</p><p class="note">In the PDF: <a href="../sources/papers/sparse_sharing/sparse_sharing.pdf#page=5" target="_blank" rel="noopener">Theorem 1, p. 5</a>, <a href="../sources/papers/sparse_sharing/sparse_sharing.pdf#page=5" target="_blank" rel="noopener">Theorem 2, p. 5</a>, <a href="../sources/papers/sparse_sharing/sparse_sharing.pdf#page=5" target="_blank" rel="noopener">Theorem 3, p. 5</a>, <a href="../sources/papers/sparse_sharing/sparse_sharing.pdf#page=30" target="_blank" rel="noopener">Theorem 23, p. 30</a>, <a href="../sources/papers/sparse_sharing/sparse_sharing.pdf#page=32" target="_blank" rel="noopener">Theorem 24, p. 32</a>, <a href="../sources/papers/sparse_sharing/sparse_sharing.pdf#page=39" target="_blank" rel="noopener">Proposition 27, p. 39</a>. As text: <a href="sparse_sharing.md" target="_blank" rel="noopener">this summary</a>, <a href="sparse_sharing.txt" target="_blank" rel="noopener">the full paper in LaTeX</a>.</p></div></details>
+<div class="paper-grid pair"><section id="checks"><h2>What has been checked</h2><dl class="checks"><div><dt><span class="pip inverse"></span>Proof candidate</dt><dd>The results rest on the written argument. As examples, programs go through all graphs with four, five and six vertices and check single steps on them, and they recompute the numbers in the text. External mathematical review is pending. <a href="../sources/papers/sparse_sharing/sparse_sharing.pdf#page=42" target="_blank" rel="noopener">A note on process</a></dd></div></dl></section>
+<section id="files"><h2>Files and versions</h2><ul class="files-list"><li><a href="../sources/papers/sparse_sharing/sparse_sharing.pdf" target="_blank" rel="noopener">Paper (PDF)</a></li><li><a href="https://doi.org/10.5281/zenodo.25849629" target="_blank" rel="noopener">Zenodo record</a></li><li><a href="../sources/papers/sparse_sharing/sparse_sharing-source-and-checks.zip">Source and checks (ZIP)</a></li></ul></section></div>
+<section id="claims"><h2>Results and source locations</h2>
+<p class="note">Each title links to a result on this page. Page numbers open the manuscript. The LaTeX statements use definitions and macros from the accompanying source. All results here are proof candidates.</p>
+<ol class="statement-list"><li id="claim-balls" data-claim="sparse_sharing/balls"><div class="statement">
+<span class="claim-kind">theorem 1</span><a class="perma" href="#claim-balls">Neighborhoods</a>
+<span class="source">main.tex · lines 201–209</span><a class="ref" href="../sources/papers/sparse_sharing/sparse_sharing.pdf#page=5" aria-label="Neighborhoods in the PDF, page 5 (opens in a new tab)" target="_blank" rel="noopener">p. 5</a></div>
+<details><summary>Statement in LaTeX</summary><pre>Fix a radius $R\ge2$. Let $n\to\infty$, $r\to0$ and $1\le m=o(n)$. Let $\TV_n$ be the total variation distance between the laws of the reports on $m$ named balls of radius $R$ under the two rules.
+\begin{enumerate}\setlength{\itemsep}{1pt}
+\item[(a)] If $mr^3\to0$, then $\TV_n\to0$.
+\item[(b)] If $mr^3\to\infty$, then $\TV_n\to1$. A consistent test chooses arrival sharing if more than $\frac83\lambda^3(\varphi^2+\varphi^3)\,mr^3$ of the $m$ draws are witnesses.
+\item[(c)] If $mr^3$ stays between two positive constants, then $\TV_n$ stays between two constants in $(0,1)$ for all large $n$.
+\end{enumerate}
+Statements (a)--(c) also hold for anonymous balls and for the version retaining overlaps. Indeed, the witness test needs only separate rooted isomorphism classes, while the most informative report gives all the upper bounds. Moreover, for named balls of any fixed radius $R\ge1$ there are positive constants $r_R$ and $C_R$ such that the distance is at most $1-(1-C_Rr^3)^m$ for all $r\le r_R$, $n\ge k_0$ and $m\ge1$.</pre></details></li>
+<li id="claim-lists" data-claim="sparse_sharing/lists"><div class="statement">
+<span class="claim-kind">theorem 2</span><a class="perma" href="#claim-lists">Lists of degrees</a>
+<span class="source">main.tex · lines 211–218</span><a class="ref" href="../sources/papers/sparse_sharing/sparse_sharing.pdf#page=5" aria-label="Lists of degrees in the PDF, page 5 (opens in a new tab)" target="_blank" rel="noopener">p. 5</a></div>
+<details><summary>Statement in LaTeX</summary><pre>Let $n\to\infty$, $r\to0$ and $1\le m=o(n)$. Let $\TV_n$ be the total variation distance between the laws of the lists of $m$ degrees under the two rules.
+\begin{enumerate}\setlength{\itemsep}{1pt}
+\item[(a)] If $mr^6\to0$, then $\TV_n\to0$.
+\item[(b)] If $mr^6\to\infty$, then $\TV_n\to1$. A consistent test chooses arrival sharing if the share of zeros in the list is below the midpoint of two numbers $\pi_0^\arr$ and $\pi_0^\lnk$. They depend only on $\lambda$, $\varphi$ and $r$, are described in Section~\ref{degrees}, and satisfy $\pi_0^\arr&lt;\pi_0^\lnk$ for all small $r$.
+\item[(c)] If $mr^6$ stays between two positive constants, then $\TV_n$ stays between two constants in $(0,1)$ for all large $n$.
+\end{enumerate}</pre></details></li>
+<li id="claim-fixed" data-claim="sparse_sharing/fixed"><div class="statement">
+<span class="claim-kind">theorem 3</span><a class="perma" href="#claim-fixed">A fixed rate</a>
+<span class="source">main.tex · lines 220–222</span><a class="ref" href="../sources/papers/sparse_sharing/sparse_sharing.pdf#page=5" aria-label="A fixed rate in the PDF, page 5 (opens in a new tab)" target="_blank" rel="noopener">p. 5</a></div>
+<details><summary>Statement in LaTeX</summary><pre>Fix $0&lt;r&lt;\frac12$. For each rule there is a probability law $\pi$ on $\{0,1,2,\dots\}$ with mean $2\lambda/(1-2r)$ such that, for every $j$, the share of vertices of degree at least $j$ in $G_n$ converges in probability to $\pi[j,\infty)$. The laws $\pi^\arr$ and $\pi^\lnk$ are different. Choose $j$ with $\pi^\arr[j,\infty)\ne\pi^\lnk[j,\infty)$, and compare the share of entries at least $j$ in a list of $m$ degrees with the midpoint of these two numbers. This test is consistent when $n$ and $m$ tend to infinity in any way.</pre></details></li>
+<li id="claim-row" data-claim="sparse_sharing/row"><div class="statement">
+<span class="claim-kind">lemma 4</span><a class="perma" href="#claim-row">How far one arrival differs under the two rules</a>
+<span class="source">main.tex · lines 279–289</span><a class="ref" href="../sources/papers/sparse_sharing/sparse_sharing.pdf#page=7" aria-label="How far one arrival differs under the two rules in the PDF, page 7 (opens in a new tab)" target="_blank" rel="noopener">p. 7</a></div>
+<details><summary>Statement in LaTeX</summary><pre>Let $G$ be a graph on $\{1,\dots,k\}$ with $k\ge k_0$. Let $\mu^\arr$ and $\mu^\lnk$ be the laws of the newcomer&#x27;s row $X=(X_1,\dots,X_k)\in\{0,1\}^k$, where $X_i=1$ if the newcomer links to $i$. Put $v_i(h)=A_{ih}+D_i/k$ and $v_{\mathbf i}(h)=v_{i_1}(h)v_{i_2}(h)v_{i_3}(h)$ for an ordered triple $\mathbf i=(i_1,i_2,i_3)$ of distinct targets. For $0\le s\le1$ let $\rho_{h,s}$ be the law of a row with independent entries and $\Prob(X_i=1)=p_i(s,h)$. Then for every function $w\ge0$ on $\{0,1\}^k$
+\begin{equation}\label{rowbound}
+\sum_xw(x)\,\abs{\mu^\arr(x)-\mu^\lnk(x)}\le\frac{r^3}k\sum_{h=1}^k\int_0^1\chi(s)\sum_{\mathbf i}v_{\mathbf i}(h)\sum_{b\in\{0,1\}^3}\rho_{h,s}\bigl[w(X^{\mathbf i,b})\bigr]\,ds .
+\end{equation}
+Here $X^{\mathbf i,b}$ is the row $X$ with the entries at $i_1,i_2,i_3$ replaced by the bits $b$, and
+\[
+\chi(s)=\tfrac12\bigl(\varphi^2(1-s)^2-(\varphi-s)_+^2\bigr)\ge0,\qquad\int_0^1\chi(s)\,ds=\frac{\varphi^2-\varphi^3}6 .
+\]
+In particular $\TV(\mu^\arr,\mu^\lnk)\le\frac23(\varphi^2-\varphi^3)\,r^3\,\frac1k\sum_h(D_h+\bar D)^3$.</pre></details></li>
+<li id="claim-moments" data-claim="sparse_sharing/moments"><div class="statement">
+<span class="claim-kind">lemma 5</span><a class="perma" href="#claim-moments">Averages of powers of the degrees stay bounded</a>
+<span class="source">main.tex · lines 313–319</span><a class="ref" href="../sources/papers/sparse_sharing/sparse_sharing.pdf#page=8" aria-label="Averages of powers of the degrees stay bounded in the PDF, page 8 (opens in a new tab)" target="_blank" rel="noopener">p. 8</a></div>
+<details><summary>Statement in LaTeX</summary><pre>Let $1&lt;p\le2$, or let $p\ge2$ be an integer. Let $0&lt;r_1&lt;\frac12$ satisfy $pr_1+r_1^p&lt;1$. Then
+\[
+\E\,\frac1k\sum_{i\le k}D_i(k)^p\le C\qquad\text{for all }k\ge k_0\text{ and }r\le r_1 .
+\]
+This holds for all laws of $\tau$, also if they change from one arrival to the next. For every $r_1&lt;\frac12$ some $p&gt;1$ satisfies the condition. For an integer $p\ge2$ the value $r_1=1/(p+1)$ does.</pre></details></li>
+<li id="claim-patterns" data-claim="sparse_sharing/patterns"><div class="statement">
+<span class="claim-kind">lemma 6</span><a class="perma" href="#claim-patterns">How often small patterns occur</a>
+<span class="source">main.tex · lines 337–342</span><a class="ref" href="../sources/papers/sparse_sharing/sparse_sharing.pdf#page=8" aria-label="How often small patterns occur in the PDF, page 8 (opens in a new tab)" target="_blank" rel="noopener">p. 8</a></div>
+<details><summary>Statement in LaTeX</summary><pre>\begin{enumerate}\setlength{\itemsep}{1pt}
+\item[(a)] If $F$ is a tree with $e\ge1$ edges and $G$ is a finite graph with degrees $D_v$, then $\hm(F,G)\le\sum_vD_v^e$.
+\item[(b)] Let $F$ be a graph and let $e$ be the number of its vertices minus $\kappa(F)$. If $r\le1/(e+2)$, then $\E\hm(F,G_k)\le Ck^{\kappa(F)}$ for all $k\ge k_0$. This holds for all laws of $\tau$, also if they change from one arrival to the next.
+\end{enumerate}</pre></details></li>
+<li id="claim-limitlaw" data-claim="sparse_sharing/limitlaw"><div class="statement">
+<span class="claim-kind">lemma 7</span><a class="perma" href="#claim-limitlaw">The limiting law of the degrees</a>
+<span class="source">main.tex · lines 374–379</span><a class="ref" href="../sources/papers/sparse_sharing/sparse_sharing.pdf#page=9" aria-label="The limiting law of the degrees in the PDF, page 9 (opens in a new tab)" target="_blank" rel="noopener">p. 9</a></div>
+<details><summary>Statement in LaTeX</summary><pre>Let $0&lt;r&lt;\frac12$. There is exactly one probability law $\pi$ on $\{0,1,\dots\}$ with finite mean and the following property. Let $Y_0$ have the law $\pi Q$, let $Y$ then jump up by one at rate $\lambda+rY$, and let $T$ be an independent exponential time with mean one. Then $Y_T$ has the law $\pi$. The mean of $\pi$ is $c$. For every $g$ with bounded increments, and for every nondecreasing $g\ge0$ with $\pi(g)&lt;\infty$,
+\begin{equation}\label{stat}
+\pi(g)=\pi(\cL g)+\pi(Qg).
+\end{equation}</pre></details></li>
+<li id="claim-lln" data-claim="sparse_sharing/lln"><div class="statement">
+<span class="claim-kind">proposition 8</span><a class="perma" href="#claim-lln">The degrees converge to this law</a>
+<span class="source">main.tex · lines 400–402</span><a class="ref" href="../sources/papers/sparse_sharing/sparse_sharing.pdf#page=10" aria-label="The degrees converge to this law in the PDF, page 10 (opens in a new tab)" target="_blank" rel="noopener">p. 10</a></div>
+<details><summary>Statement in LaTeX</summary><pre>Fix $0&lt;r&lt;\frac12$ and one of the two rules. Then $\E\,d_1(\mu_n,\pi)\to0$ as $n\to\infty$.</pre></details></li>
+<li id="claim-differ" data-claim="sparse_sharing/differ"><div class="statement">
+<span class="claim-kind">proposition 9</span><a class="perma" href="#claim-differ">The two limiting laws are different</a>
+<span class="source">main.tex · lines 465–467</span><a class="ref" href="../sources/papers/sparse_sharing/sparse_sharing.pdf#page=12" aria-label="The two limiting laws are different in the PDF, page 12 (opens in a new tab)" target="_blank" rel="noopener">p. 12</a></div>
+<details><summary>Statement in LaTeX</summary><pre>For all $\lambda&gt;0$, $0&lt;\varphi&lt;1$ and $0&lt;r&lt;\frac12$ the laws $\pi^\arr$ and $\pi^\lnk$ are different.</pre></details></li>
+<li id="claim-binomial" data-claim="sparse_sharing/binomial"><div class="statement">
+<span class="claim-kind">lemma 10</span><a class="perma" href="#claim-binomial">The copied links of a newcomer at small rates</a>
+<span class="source">main.tex · lines 499–504</span><a class="ref" href="../sources/papers/sparse_sharing/sparse_sharing.pdf#page=13" aria-label="The copied links of a newcomer at small rates in the PDF, page 13 (opens in a new tab)" target="_blank" rel="noopener">p. 13</a></div>
+<details><summary>Statement in LaTeX</summary><pre>For $r\le\frac18$ and $j\le7$ we have $\beta_j\le C$ and $\alpha_j\le Cr^j$. The numbers $\alpha_1=rc$, $\alpha_2$ and $\beta_2$ are the same under both rules. As $r\to0$,
+\begin{equation}\label{alpha3}
+\beta_3\to\frac83\lambda^3,\qquad\alpha_3^\arr-\alpha_3^\lnk=(\varphi^2-\varphi^3)\,\frac{\lambda^3}3\,r^3+O(r^4).
+\end{equation}</pre></details></li>
+<li id="claim-rate" data-claim="sparse_sharing/rate"><div class="statement">
+<span class="claim-kind">proposition 11</span><a class="perma" href="#claim-rate">How fast the degrees converge</a>
+<span class="source">main.tex · lines 529–531</span><a class="ref" href="../sources/papers/sparse_sharing/sparse_sharing.pdf#page=13" aria-label="How fast the degrees converge in the PDF, page 13 (opens in a new tab)" target="_blank" rel="noopener">p. 13</a></div>
+<details><summary>Statement in LaTeX</summary><pre>There is a constant $C$ such that $\E\abs{\mu_n(\psi)-\pi(\psi)}^2\le C/n$ for all $r\le\frac18$, all $n\ge k_0$, both rules and every function $\psi$ with $\abs{\psi(j+1)-\psi(j)}\le1$ for all $j$.</pre></details></li>
+<li id="claim-isolated" data-claim="sparse_sharing/isolated"><div class="statement">
+<span class="claim-kind">proposition 12</span><a class="perma" href="#claim-isolated">Isolated vertices as a test</a>
+<span class="source">main.tex · lines 547–557</span><a class="ref" href="../sources/papers/sparse_sharing/sparse_sharing.pdf#page=14" aria-label="Isolated vertices as a test in the PDF, page 14 (opens in a new tab)" target="_blank" rel="noopener">p. 14</a></div>
+<details><summary>Statement in LaTeX</summary><pre>Let $\eta=\lambda^3e^{-\lambda}/(3(1+\lambda))$. As $r\to0$,
+\begin{equation}\label{zeros}
+\pi_0^\lnk-\pi_0^\arr=(\varphi^2-\varphi^3)\,\eta\,r^3+O(r^4).
+\end{equation}
+Let $n\to\infty$ and $r\to0$, and consider lists of $m$ degrees.
+\begin{enumerate}\setlength{\itemsep}{1pt}
+\item[(a)] If $m\le n$ and $mr^6\to\infty$, then the test in Theorem~\ref{lists}(b) is consistent.
+\item[(b)] If $m=o(n)$ and $mr^6\to b\in(0,\infty)$, then $\liminf\TV_n\ge2\Phi(z/2)-1&gt;0$, where $\Phi$ is the standard normal distribution function, $z=(\varphi^2-\varphi^3)\,\eta\sqrt{b/(p_*(1-p_*))}$ and $p_*=e^{-\lambda}/(1+\lambda)$.
+\end{enumerate}</pre></details></li>
+<li id="claim-flip" data-claim="sparse_sharing/flip"><div class="statement">
+<span class="claim-kind">proposition 14</span><a class="perma" href="#claim-flip">The change of sign for isolation</a>
+<span class="source">main.tex · lines 602–608</span><a class="ref" href="../sources/papers/sparse_sharing/sparse_sharing.pdf#page=15" aria-label="The change of sign for isolation in the PDF, page 15 (opens in a new tab)" target="_blank" rel="noopener">p. 15</a></div>
+<details><summary>Statement in LaTeX</summary><pre>For each $\lambda&gt;0$ and $0&lt;\varphi&lt;1$, the limiting isolation
+probability is smaller under arrival sharing for sufficiently small
+positive $r$ and larger under arrival sharing for $r$ sufficiently
+close to $\frac12$ from below. Thus it agrees under the two rules
+at some $r\in(0,\frac12)$, even though the limiting degree laws differ.</pre></details></li>
+<li id="claim-coupling" data-claim="sparse_sharing/coupling"><div class="statement">
+<span class="claim-kind">proposition 15</span><a class="perma" href="#claim-coupling">Two graphs that agree around most vertices</a>
+<span class="source">main.tex · lines 669–671</span><a class="ref" href="../sources/papers/sparse_sharing/sparse_sharing.pdf#page=16" aria-label="Two graphs that agree around most vertices in the PDF, page 16 (opens in a new tab)" target="_blank" rel="noopener">p. 16</a></div>
+<details><summary>Statement in LaTeX</summary><pre>For every $R\ge1$ there are constants $r_R&gt;0$ and $C_R$ with the following property. For $r\le r_R$ and $n\ge k_0$ the graphs $G_n$ of the two rules can be defined on one probability space so that the expected number of vertices $v$ whose named balls $B_R(v)$ differ in the two graphs is at most $C_Rnr^3$.</pre></details></li>
+<li id="claim-spread" data-claim="sparse_sharing/spread"><div class="statement">
+<span class="claim-kind">lemma 16</span><a class="perma" href="#claim-spread">Differences spread slowly</a>
+<span class="source">main.tex · lines 704–710</span><a class="ref" href="../sources/papers/sparse_sharing/sparse_sharing.pdf#page=18" aria-label="Differences spread slowly in the PDF, page 18 (opens in a new tab)" target="_blank" rel="noopener">p. 18</a></div>
+<details><summary>Statement in LaTeX</summary><pre>For every $L\ge1$ there are constants $r_0&gt;0$ and $C$ such that for $r\le r_0$ and $k_0\le j&lt;n$
+\[
+\max_Fq_F(n)\le C\Bigl(\frac nj\Bigr)^{1/2}\max_Fq_F(j+1),
+\]
+where $F$ runs through the marked forests with at most $L$ edges.</pre></details></li>
+<li id="claim-inject" data-claim="sparse_sharing/inject"><div class="statement">
+<span class="claim-kind">lemma 17</span><a class="perma" href="#claim-inject">The first differences are rare</a>
+<span class="source">main.tex · lines 779–781</span><a class="ref" href="../sources/papers/sparse_sharing/sparse_sharing.pdf#page=19" aria-label="The first differences are rare in the PDF, page 19 (opens in a new tab)" target="_blank" rel="noopener">p. 19</a></div>
+<details><summary>Statement in LaTeX</summary><pre>If $r\le1/(L+5)$, then $q_F(j+1)\le Cr^3$ for every marked forest $F$ with at most $L$ edges.</pre></details></li>
+<li id="claim-witnesses" data-claim="sparse_sharing/witnesses"><div class="statement">
+<span class="claim-kind">proposition 18</span><a class="perma" href="#claim-witnesses">How many witnesses there are</a>
+<span class="source">main.tex · lines 801–807</span><a class="ref" href="../sources/papers/sparse_sharing/sparse_sharing.pdf#page=20" aria-label="How many witnesses there are in the PDF, page 20 (opens in a new tab)" target="_blank" rel="noopener">p. 20</a></div>
+<details><summary>Statement in LaTeX</summary><pre>Let $W_n$ be the number of witnesses in $G_n$. If $r\to0$ and $nr^3\to\infty$, then
+\[
+\frac{W_n}{nr^3}\longrightarrow\frac{16}3\,\lambda^3t_3\quad\text{in probability,}
+\]
+and $\E W_n\le Cnr^3$ for all large $n$.</pre></details></li>
+<li id="claim-others" data-claim="sparse_sharing/others"><div class="statement">
+<span class="claim-kind">lemma 19</span><a class="perma" href="#claim-others">All other copies are rarer</a>
+<span class="source">main.tex · lines 846–848</span><a class="ref" href="../sources/papers/sparse_sharing/sparse_sharing.pdf#page=21" aria-label="All other copies are rarer in the PDF, page 21 (opens in a new tab)" target="_blank" rel="noopener">p. 21</a></div>
+<details><summary>Statement in LaTeX</summary><pre>If $r\to0$ and $nr^3\to\infty$, then $\E\sum_{k&lt;n}O_k=o(nr^3)$.</pre></details></li>
+<li id="claim-shortlists" data-claim="sparse_sharing/shortlists"><div class="statement">
+<span class="claim-kind">proposition 20</span><a class="perma" href="#claim-shortlists">Short lists of degrees</a>
+<span class="source">main.tex · lines 925–930</span><a class="ref" href="../sources/papers/sparse_sharing/sparse_sharing.pdf#page=23" aria-label="Short lists of degrees in the PDF, page 23 (opens in a new tab)" target="_blank" rel="noopener">p. 23</a></div>
+<details><summary>Statement in LaTeX</summary><pre>There are constants $r_0&gt;0$ and $C$ such that for $r\le r_0$, $n\ge k_0$ and $m\ge1$ the total variation distance between the laws of the lists of $m$ degrees under the two rules is at most
+\[
+C\bigl(mn^{-5/12}+mr^7\bigr)+\bigl(1-(1-Cr^6)^{2m}\bigr)^{1/2}.
+\]</pre></details></li>
+<li id="claim-longlists" data-claim="sparse_sharing/longlists"><div class="statement">
+<span class="claim-kind">proposition 21</span><a class="perma" href="#claim-longlists">Long lists of degrees</a>
+<span class="source">main.tex · lines 961–963</span><a class="ref" href="../sources/papers/sparse_sharing/sparse_sharing.pdf#page=24" aria-label="Long lists of degrees in the PDF, page 24 (opens in a new tab)" target="_blank" rel="noopener">p. 24</a></div>
+<details><summary>Statement in LaTeX</summary><pre>Under these assumptions the total variation distance between the laws of the lists of $m$ degrees stays below a constant smaller than one. If $mr^6\to0$, it tends to zero.</pre></details></li>
+<li id="claim-below" data-claim="sparse_sharing/below"><div class="statement">
+<span class="claim-kind">lemma 22</span><a class="perma" href="#claim-below">Enough vertices of every small degree</a>
+<span class="source">main.tex · lines 1102–1104</span><a class="ref" href="../sources/papers/sparse_sharing/sparse_sharing.pdf#page=28" aria-label="Enough vertices of every small degree in the PDF, page 28 (opens in a new tab)" target="_blank" rel="noopener">p. 28</a></div>
+<details><summary>Statement in LaTeX</summary><pre>There is a constant $c_1&gt;0$ such that, with probability tending to one, $H_{n,j}\ge c_1ne^{-\gamma j}$ for all $0\le j\le J$.</pre></details></li>
+<li id="claim-thm-degreecrit" data-claim="sparse_sharing/thm:degreecrit"><div class="statement">
+<span class="claim-kind">theorem 23</span><a class="perma" href="#claim-thm-degreecrit">The smallest error with a list of degrees</a>
+<span class="source">main.tex · lines 1172–1181</span><a class="ref" href="../sources/papers/sparse_sharing/sparse_sharing.pdf#page=30" aria-label="The smallest error with a list of degrees in the PDF, page 30 (opens in a new tab)" target="_blank" rel="noopener">p. 30</a></div>
+<details><summary>Statement in LaTeX</summary><pre>Let $r\to0$, $m=o(n)$ and $mr^6\to b\in(0,\infty)$.
+For the list of $m$ anonymous degrees sampled with replacement,
+the total variation between the two observation laws tends to
+\[
+ 2\Phi\bigl(\sqrt{bI}/2\bigr)-1,
+\]
+where $\Phi$ is the standard normal distribution function. The minimum
+sum of the two testing errors tends to $2\Phi(-\sqrt{bI}/2)$.</pre></details></li>
+<li id="claim-radiusone" data-claim="sparse_sharing/radiusone"><div class="statement">
+<span class="claim-kind">theorem 24</span><a class="perma" href="#claim-radiusone">Radius one</a>
+<span class="source">main.tex · lines 1380–1404</span><a class="ref" href="../sources/papers/sparse_sharing/sparse_sharing.pdf#page=32" aria-label="Radius one in the PDF, page 32 (opens in a new tab)" target="_blank" rel="noopener">p. 32</a></div>
+<details><summary>Statement in LaTeX</summary><pre>Let $r\to0$ and $1\le m=o(n)$. Write $d_n$ for the total variation
+distance between the laws of the degree lists. For balls of radius
+one let $d_n^\circ$ denote the distance when each ball is given up to
+a separate rooted isomorphism. Let $d_n^\cap$ denote the distance
+when one random permutation of the vertex names is used for the
+entire report. In the latter case the observer sees all overlaps and
+repetitions, without the arrival order or any links outside the
+individual balls. Put
+\[
+ a_n=\frac{m(m-1)r^3}{n},\qquad b_n=mr^6,\qquad s_n=a_n+b_n.
+\]
+\begin{enumerate}\setlength{\itemsep}{1pt}
+\item[(a)] $d_n^\circ=d_n+o(1)$. If $a_n\to0$, then also
+$d_n^\cap=d_n+o(1)$.
+\item[(b)] $d_n^\cap\to0$ exactly when $s_n\to0$, and
+$d_n^\cap\to1$ exactly when $s_n\to\infty$. For $s_n$ bounded above
+and away from zero the distance stays away from zero and one.
+\item[(c)] Let $Y$ count unordered pairs of draw positions whose roots
+are distinct and have at least three common neighbors. Put
+$c=\frac83\lambda^3t_3$. If $a_n\to a\in(0,\infty)$ then
+$Y$ converges in law to $\Poi(ca)$. If $a_n\to\infty$ then
+$Y/a_n\to c$ in probability.
+\end{enumerate}</pre></details></li>
+<li id="claim-cost" data-claim="sparse_sharing/cost"><div class="statement">
+<span class="claim-kind">lemma 25</span><a class="perma" href="#claim-cost">Where the two graphs differ</a>
+<span class="source">main.tex · lines 1510–1517</span><a class="ref" href="../sources/papers/sparse_sharing/sparse_sharing.pdf#page=34" aria-label="Where the two graphs differ in the PDF, page 34 (opens in a new tab)" target="_blank" rel="noopener">p. 34</a></div>
+<details><summary>Statement in LaTeX</summary><pre>Uniformly for $k\le n$ in the remaining range,
+\[
+ \E M_k\le Ckr^3,\qquad
+ \E\left[\one_{\cG_k}\sum_{i\in U_k}
+ \left(e^{\alpha D_i}+e^{\alpha D&#x27;_i}+F_i+F&#x27;_i\right)\right]\le Ckr^3 .
+\]</pre></details></li>
+<li id="claim-triangle-safe" data-claim="sparse_sharing/triangle-safe"><div class="statement">
+<span class="claim-kind">lemma 26</span><a class="perma" href="#claim-triangle-safe">No triangle contains a changed vertex</a>
+<span class="source">main.tex · lines 1603–1607</span><a class="ref" href="../sources/papers/sparse_sharing/sparse_sharing.pdf#page=35" aria-label="No triangle contains a changed vertex in the PDF, page 35 (opens in a new tab)" target="_blank" rel="noopener">p. 35</a></div>
+<details><summary>Statement in LaTeX</summary><pre>Let $r\le n^{-1/24}$, and let the two graphs grow together as in
+Section~\ref{long}. With probability tending to one, no triangle in either final graph
+contains an affected vertex.</pre></details></li>
+<li id="claim-whole" data-claim="sparse_sharing/whole"><div class="statement">
+<span class="claim-kind">proposition 27</span><a class="perma" href="#claim-whole">The whole graph</a>
+<span class="source">main.tex · lines 1832–1834</span><a class="ref" href="../sources/papers/sparse_sharing/sparse_sharing.pdf#page=39" aria-label="The whole graph in the PDF, page 39 (opens in a new tab)" target="_blank" rel="noopener">p. 39</a></div>
+<details><summary>Statement in LaTeX</summary><pre>Let $r\to0$. The total variation distance between the laws of $G_n$ under the two rules is at most $Cnr^3$, even if the arrival order is shown. If $nr^3\to\infty$, the number of witnesses gives a consistent test, which does not use the arrival order.</pre></details></li></ol></section>
+<section class="notes" id="replay"><h2>Reproduce the calculations</h2>
+<p>The programs check single steps on all graphs of a small size: the links of one newcomer on the 64 graphs with four vertices, induced balls on 59,049 pairs of nested graphs with five vertices, and pairs with three common neighbors on the 32,768 graphs with six vertices. They also recompute the numbers in the text. These are examples, and the proofs do not use them.</p>
+<p>Extract the <a href="../sources/papers/sparse_sharing/sparse_sharing-source-and-checks.zip">source and checks</a> into a fresh directory. Go into the folder <code>sparse_sharing</code> and use Python 3.10 or newer. Nothing else is needed. Run <code>python3 -B build.py --checks-only</code>, which takes about ten seconds.</p>
+<div class="refrow"><a href="../sources/papers/sparse_sharing/claims.json" target="_blank" rel="noopener">Claims (JSON)</a><a href="../sources/papers/sparse_sharing/metadata.json" target="_blank" rel="noopener">Metadata (JSON)</a><a href="../sources/papers/sparse_sharing/SHA256SUMS.txt" target="_blank" rel="noopener">SHA-256 checksums</a><a href="../sources/papers/sparse_sharing/GUIDE.md" target="_blank" rel="noopener">Replay guide</a></div>
+</section>
+<section class="cite prose" id="cite"><h2>Cite this work</h2>
+<p>Adam Guetz. <em>Detecting Shared Copying in Sparse Growing Graphs</em>. Zenodo, December 31, 2026. <a href="https://doi.org/10.5281/zenodo.25849629" target="_blank" rel="noopener">doi.org/10.5281/zenodo.25849629</a></p>
+<div class="refrow"><a download href="../sources/papers/sparse_sharing/citation.bib">Download BibTeX</a><a download href="../sources/papers/sparse_sharing/citation.csl.json">Download CSL JSON</a></div>
+<p class="note">Paper, figures and descriptive material under CC BY 4.0. Software under <a href="../sources/papers/sparse_sharing/LICENSE-2.0.txt" target="_blank" rel="noopener">Apache 2.0</a>. Dependencies retain their own licenses.</p></section>
+<section class="more"><h2>More in this series</h2><ul class="siblings"><li><a href="adaptive_growth_dynamics.html">Testing Network Growth through Adaptive Oscillator Measurements</a><span>How many noisy readings of a network of oscillators do you need to beat a guess about which of two rules it grew by?</span></li><li><a href="adaptive_link_allocation.html">Adaptive Precision and Stopping for Network Growth Decisions</a><span>You can measure one link of a hidden network at a time. Which link deserves another reading when deciding how the network grew?</span></li><li><a href="growth_motif_hierarchy.html">A Gaussian Motif Hierarchy for Distinguishing Network Growth Mechanisms</a><span>New vertices copy links in one of two ways. You see only the final unlabeled graph. How large a pattern must you count?</span></li><li><a href="neighbor_colors.html">What neighbor degrees reveal about network growth</a><span>Every vertex of a dense random graph reports its degree and the degrees of its neighbors. Do these reports reveal how the graph grew?</span></li><li><a href="gaussian_residuals.html">Gaussian residuals under adaptive observations of independent blocks</a><span>You measure independent inputs one at a time and stop when you like. Is the unseen part of the score still approximately normal?</span></li><li><a href="sparse_sharing_overlaps.html">Testing for Shared Copying with Overlapping Neighborhoods</a><span>You see the neighbors, with names, of some vertices of a growing network. What in this sample tells how its newcomers copied links?</span></li><li><a href="sparse_sharing_radius_two.html">Five Views of a Copied Triple: Optimal Testing from Anonymous Radius-Two Neighborhoods</a><span>You see everything within two steps of some vertices of a large network, without names. What is the best test for how its newcomers copied links?</span></li><li><a href="sparse_sharing_distribution.html">How Much Does Sharing Vary in a Growing Graph?</a><span>Some newcomers take all copied links from one guide, others ask a new guide each time. How well does the finished network show the spread of these habits?</span></li><li class="all"><a href="../series/network-growth.html">Network growth →</a></li></ul></section>
+</div>
+<footer class="site"><nav class="library-links" aria-label="Library"><strong>Library</strong><a href="../editions.html">Reading editions</a><a href="../videos.html">Videos</a><a href="../explainers.html">Explainers</a></nav><span>Learned Response Labs</span><span>Software Apache-2.0 · papers CC BY 4.0</span><span>Results are proof candidates pending external review unless stated otherwise.</span></footer>
+</main><script src="../assets/v2/direct.js"></script><script src="../assets/v2/papers/pic.js"></script><script src="../assets/v2/papers/towns-data.js"></script><script src="../assets/v2/papers/towns-core.js"></script><script src="../assets/v2/papers/towns.js"></script>
+</body>
+</html>

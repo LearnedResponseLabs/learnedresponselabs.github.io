@@ -1,0 +1,1907 @@
+% Detecting Shared Copying in Sparse Growing Graphs
+% Adam Guetz, https://doi.org/10.5281/zenodo.25849629
+% The LaTeX source of the posted version in one file. The PDF is the version to cite: https://learnedresponselabs.github.io/sources/papers/sparse_sharing/sparse_sharing.pdf
+% Status: proof candidate, external mathematical review pending.
+% Notes such as "% Theorem 1.1, PDF page 2" were added by matching this text with the PDF, so they can be cited.
+
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,microtype,amsmath,amssymb,amsthm,booktabs}
+\usepackage[letterpaper,hmargin=1in,vmargin=0.93in]{geometry}
+\usepackage{xcolor}
+\usepackage{tikz}
+\definecolor{ink}{HTML}{15586A}
+\definecolor{clay}{HTML}{B5562B}
+\usepackage[colorlinks,allcolors=ink,pdfauthor={Adam Guetz},pdftitle={Detecting Shared Copying in Sparse Growing Graphs}]{hyperref}
+\newcommand{\E}{\mathbb E}
+\newcommand{\Prob}{\mathbb P}
+\newcommand{\TV}{\mathrm{TV}}
+\newcommand{\arr}{\mathrm{arr}}
+\newcommand{\lnk}{\mathrm{link}}
+\newcommand{\Poi}{\operatorname{Poi}}
+\newcommand{\Bin}{\operatorname{Bin}}
+\newcommand{\hm}{\operatorname{hom}}
+\newcommand{\one}{\mathbf 1}
+\newcommand{\abs}[1]{\lvert#1\rvert}
+\newcommand{\norm}[1]{\lVert#1\rVert}
+\newcommand{\cL}{\mathcal L}
+\newcommand{\cF}{\mathcal F}
+\newcommand{\cG}{\mathcal G}
+\newcommand{\cT}{\mathcal T}
+\newcommand{\hel}{\mathfrak h}
+\setlength{\parskip}{2.5pt}
+\pdftrailerid{}
+\newtheoremstyle{plainer}{6pt}{4pt}{\normalfont}{}{\bfseries}{.}{.45em}{}
+\theoremstyle{plainer}
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{remark}[theorem]{Remark}
+\numberwithin{equation}{section}
+\title{Detecting Shared Copying in Sparse Growing Graphs}
+\author{Adam Guetz\thanks{Learned Response Labs. ORCID \href{https://orcid.org/0000-0003-0105-4628}{0000-0003-0105-4628}. Email \href{mailto:learnedresponselabs@gmail.com}{\nolinkurl{learnedresponselabs@gmail.com}}. See ``A note on process'' for authorship and review status.}}
+\date{December 31, 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+\noindent A newcomer in a growing graph can copy several links from
+one old vertex. Does it decide whether to share a source once per
+arrival or separately for each possible link? We compare two rules
+matched so that every single link and every pair of links in the next
+arrival have the same probabilities given the past. The expected
+mean degree stays bounded. A sample consists of $m=o(n)$ independent uniform
+draws with replacement from the same graph on $n$ vertices.
+As the copying rate $r$ tends to zero, neighborhoods of any fixed
+radius at least two allow consistent testing exactly when
+$mr^3\to\infty$. One need only count sampled vertices sharing at
+least three neighbors with another vertex. If the observer receives
+only a list of degrees, without vertex identities, the corresponding
+condition is $mr^6\to\infty$. We give the limiting optimal sum
+of errors at a finite positive limit of $mr^6$. Separate balls of
+radius one give the same asymptotic optimal error as degrees. If
+the observer sees their overlaps but no arrival times, the condition
+becomes $mr^6+m(m-1)r^3/n\to\infty$. At fixed $0<r<1/2$ the limiting
+degree laws differ even when their second moments are infinite. The
+difference of their isolation probabilities changes sign as $r$ varies. The arguments are
+proof candidates pending external review.
+\end{abstract}
+
+\section{When do links share a guide?}\label{intro}
+
+A stranger arrives in a town and makes a few friends. Some are met by chance. Others come through an old resident, who introduces the stranger to some of the resident's own friends. Years later we see the network of friendships, without dates and without any record of who introduced whom. Can we tell whether a newcomer decided once whether to share a guide across introductions, or decided separately for each possible introduction?
+
+We study this question in a simple model of a sparse graph that grows one vertex at a time. When the graph has $k$ vertices, a newcomer arrives and considers every old vertex as a possible \emph{target}. With probability $\lambda/k$ it links to the target by chance. With probability $r$, as a disjoint alternative, it consults a \emph{guide}, which is a uniformly random old vertex, and links to the target if the guide is linked to it. We call $r$ the copying rate. For $r<\frac12$ the mean degree stays bounded while the graph grows. The two rules that we compare differ in how guides are shared among targets. Both use the same number $\varphi$ between zero and one.
+\begin{itemize}\setlength{\itemsep}{1pt}
+\item \emph{Arrival sharing.} The newcomer decides once. With probability $\varphi^2$ it has one common guide for all targets. Otherwise it consults a fresh guide at every target.
+\item \emph{Link sharing.} The newcomer has a common guide. At each target it consults this guide with probability $\varphi$ and a fresh one otherwise, independently of the other targets.
+\end{itemize}
+Condition on the decision to consult a guide at each of two specified targets. The probability that both use the common choice is $\varphi^2$. For three such targets the probability is $\varphi^2$ under arrival sharing and $\varphi^3$ under link sharing. A fresh choice can land on the common guide by accident. Using the common choice means selecting that option. For a single target it makes no difference whether a random guide is common or fresh. So the newcomer's chance to link to any one old vertex is the same under both rules, and so is its chance to link to any two. For triples the probabilities can differ by a term of order $r^3$.
+
+\begin{figure}[t]\centering
+[drawing: see the PDF]
+\caption{(a) A newcomer $y$ copies three links of its guide $h$ and meets one more vertex by chance. (b) In the ball of radius two around $y$ one sees that $y$ and $h$ have three common neighbors. (c) In a list of degrees the same vertex contributes the number $4$, which can arise in many other ways.}\label{mechanism}
+\end{figure}
+
+\paragraph{What an inspection shows.} A newcomer that copies three links of its common guide shares three neighbors with that guide from then on (Figure~\ref{mechanism}). At a small copying rate this can be rare. We call a vertex a \emph{witness} if some other vertex has at least three neighbors in common with it. Anyone who sees the vertices within distance two of $v$ and the links among them can tell whether $v$ is a witness. When $r\to0$ and $nr^3\to\infty$, almost all witnesses come from copied triples. Their share among all vertices is asymptotic in probability to a constant times $r^3$, and the constant is larger under arrival sharing by the factor $1/\varphi$. This suggests that about $r^{-3}$ inspections are enough.
+
+Anyone who sees only the degree of $v$ has less to go on. A copied triple contributes three to the degree of the newcomer. Many other histories give the same degree. The shift in the probability of any fixed degree is at most of order $r^3$, and has exactly this order at degree zero. A sample of $m$ degrees reveals such a shift only if it exceeds the sampling error, which is of order $m^{-1/2}$. This suggests that about $r^{-6}$ inspections are needed.
+
+We make both statements precise and give matching bounds in the other direction. Let $n$ be the final number of vertices, and let $m$ vertices be drawn uniformly and independently. Suppose that $r\to0$ and $m=o(n)$. Theorem~\ref{balls} says that neighborhoods of any fixed radius $R\ge2$ allow a test with vanishing error exactly when $mr^3\to\infty$, and that they become useless exactly when $mr^3\to0$. Theorem~\ref{lists} says the same with $mr^6$ for a bare list of degrees. When the corresponding product stays bounded above and away from zero, the optimal sum of errors stays away from both zero and one. For the degree list, Theorem~\ref{thm:degreecrit} also gives the exact limiting error. For instance, at $\lambda=1$ and $\varphi=1/2$, a test based only on the number of isolated vertices needs about $2.66$ times as many observations as an optimal degree test for the same limiting error in this range. Theorem~\ref{fixed} treats a fixed rate $0<r<\frac12$. In that case the degrees identify the rule as soon as $n$ and $m$ tend to infinity. Table~\ref{overview} gives an overview.
+
+\begin{table}[t]\centering\small\setlength{\tabcolsep}{5pt}
+\begin{tabular}{@{}llll@{}}\toprule
+report & consistent test if & no information if & source\\\midrule
+balls of fixed radius $R\ge2$ & $mr^3\to\infty$ & $mr^3\to0$ & Theorem~\ref{balls}\\
+list of degrees & $mr^6\to\infty$ & $mr^6\to0$ & Theorem~\ref{lists}\\
+separate balls of radius one & $mr^6\to\infty$ & $mr^6\to0$ & Theorem~\ref{radiusone}\\
+radius one with overlaps & $s_n\to\infty$ & $s_n\to0$ & Theorem~\ref{radiusone}\\
+the whole graph & $nr^3\to\infty$ & $nr^3\to0$ & Proposition~\ref{whole}\\
+all $n$ degrees & $nr^6\to\infty$ & $nr^3\to0$ & Section~\ref{outside}\\\bottomrule
+\end{tabular}
+\caption{Weak copying, with $r\to0$ and
+$s_n=mr^6+m(m-1)r^3/n$. The first four lines concern $m=o(n)$
+draws and give both directions, including nontrivial testing at a
+finite positive scale. Both radius-one reports hide arrival times.
+For the last two lines we give sufficient conditions only.
+\emph{No information} means that the total variation distance
+between report laws tends to zero.}\label{overview}
+\end{table}
+
+\paragraph{A sense of scale.} Take $\lambda=2$, $\varphi=\frac12$ and $r=0.02$. The leading terms give about $43$ witnesses under arrival sharing and $21$ under link sharing per half million sampled neighborhoods of radius two. For comparison, at zero copying the isolation probability is $p_0=e^{-2}/3$, and the leading difference at this $r$ is only $\Delta=p_0r^3/3$. To put four sampling standard errors between two such proportions takes $16p_0(1-p_0)/\Delta^2$, about $4.8\times10^{13}$ draws. These are illustrations of the leading terms. Higher orders in $r$ are not negligible here. In the limiting degree laws at $r=0.02$ the mean number of triples of neighbors of a vertex, which enters the witness counts, is about $1.20$ times its limit for $r\to0$. This is not the full correction to these counts, since witnesses also arise in other ways. The difference of the isolation probabilities is about $1.18\,\Delta$, which lowers the last number to about $3.4\times10^{13}$. Fluctuations of a finite graph are not included.
+
+\paragraph{Where the work lies.} Two steps need most of the effort. The first concerns neighborhoods. Later arrivals can copy links created by an earlier triple. A difference between the rules at an early arrival can therefore reach many neighborhoods by the end. In Section~\ref{few} we mark the links that differ and show that the marks spread slowly enough. The second concerns long lists of degrees. Entries in a long list all come from the same random graph. Replacing that graph by its limiting degree law would require control of fluctuations in a growing number of categories. In Section~\ref{long} we therefore compare the histograms of two graphs that are grown together and share most of their randomness.
+
+\paragraph{When identities matter.} Seeing each radius-one ball
+separately adds asymptotically nothing to a list of degrees. If we
+recognize the same vertex in different balls, two stars can show that
+their roots share three neighbors. Theorem~\ref{radiusone} gives the
+extra term in Table~\ref{overview}. Section~\ref{outside} also discusses
+the gap that remains for the complete degree sequence. Throughout,
+the observer knows $\lambda$, $\varphi$ and $r$. All results are
+proof candidates.
+
+\section{The model and the results}\label{model}
+
+\paragraph{Growth.} Fix $\lambda>0$ and $0<\varphi<1$. Fix also an integer $k_0\ge\max(2,2\lambda)$ and a simple graph $G_{k_0}$ on the vertices $1,\dots,k_0$, which we call the \emph{start}. The start is the same under both rules, and one copying rate $0<r<\frac12$ is used throughout the growth of a graph. Then $\lambda/k\le\frac12$ and $\lambda/k+r\le1$ for all $k\ge k_0$.
+
+Suppose that $G_k$ has been grown. Let $A$ be its adjacency matrix, with $A_{ii}=0$, and let $D_i=\sum_hA_{ih}$ be its degrees. The newcomer is the vertex $k+1$. Draw a guide $h$ uniformly from $\{1,\dots,k\}$ and, independently, a number $\tau\in[0,1]$ from a law $\Lambda$ that belongs to the rule. Given $G_k$, $h$ and $\tau$, the newcomer links to the old vertices independently of each other, and to $i$ with probability
+\begin{equation}\label{kernel}
+p_i(\tau,h)=\frac\lambda k+r\Bigl(\tau A_{ih}+(1-\tau)\frac{D_i}k\Bigr).
+\end{equation}
+This is the growth described in the introduction. At the target $i$ the newcomer links by chance with probability $\lambda/k$, consults the common guide $h$ with probability $r\tau$, consults a fresh guide with probability $r(1-\tau)$, and does nothing otherwise. A fresh guide is linked to $i$ with probability $D_i/k$. Arrival sharing takes $\tau\in\{0,1\}$ with $\Prob(\tau=1)=\varphi^2$, and link sharing takes $\tau=\varphi$. The superscripts $\arr$ and $\lnk$ mark quantities that belong to the two rules. For the moments $t_j=\E\tau^j$ this gives
+\begin{equation}\label{tj}
+t_1^\arr=\varphi^2,\quad t_1^\lnk=\varphi,\qquad t_2^\arr=t_2^\lnk=\varphi^2,\qquad t_3^\arr=\varphi^2,\quad t_3^\lnk=\varphi^3 .
+\end{equation}
+
+Averaging \eqref{kernel} over $h$ gives, for every law $\Lambda$,
+\begin{equation}\label{single}
+\Prob(k+1\text{ links to }i\mid G_k)=\frac{\lambda+rD_i}k .
+\end{equation}
+So a single old vertex gains links in the same way under both rules. For two targets $i\ne j$ the identity $\sum_h(A_{ih}-D_i/k)=0$ gives
+\[
+\Prob(k+1\text{ links to }i\text{ and }j\mid G_k)=\frac{(\lambda+rD_i)(\lambda+rD_j)}{k^2}+\frac{t_2r^2}k\sum_h\Bigl(A_{ih}-\frac{D_i}k\Bigr)\Bigl(A_{jh}-\frac{D_j}k\Bigr),
+\]
+which is the same under both rules as well. For three targets a term with $t_3r^3$ appears. Lemma~\ref{row} extends this comparison to the whole set of links of a newcomer.
+
+\paragraph{A single arrival.} Consider a star with four leaves. Take
+$\lambda=1$ and $\varphi=1/2$. The newcomer shares at least three
+neighbors with the center exactly when it links to at least three
+leaves. Given the guide and $\tau$, all four leaf probabilities are
+equal to
+\[
+ x=\tfrac15+r\bigl(\tfrac15+\tau(\one_{\{h\text{ is the center}\}}-\tfrac15)\bigr).
+\]
+The conditional probability is $4x^3-3x^4$. Averaging over $h$ and
+$\tau$, arrival sharing minus link sharing gives
+\[
+ \frac{12}{625}r^3-\frac{189}{2500}r^4.
+\]
+The terms of first and second order cancel. Even the sign of this example changes
+at $r=16/63$, so a small-rate comparison need not predict the ordering
+at a fixed larger rate.
+
+\paragraph{Reports.} Let $G_n$ be grown by one of the two rules. The observer knows $\lambda$, $\varphi$, $r$, $n$ and the start. The rule is unknown, and the guides, the values of $\tau$ and all other choices made during the growth stay hidden. Let $v_1,\dots,v_m$ be independent uniform draws from $\{1,\dots,n\}$, with replacement and independent of the growth. The \emph{ball} $B_R(v)$ is the subgraph of $G_n$ induced by the vertices at distance at most $R$ from $v$, with $v$ marked as its root. We consider three kinds of report.
+\begin{itemize}\setlength{\itemsep}{1pt}
+\item \emph{Named balls.} The report lists the pairs $(v_i,B_R(v_i))$, and every vertex in it carries its number. It shows repeated draws, the overlaps of the balls and the arrival order of all vertices that are seen.
+\item \emph{Anonymous balls.} The report lists the balls $B_R(v_1),\dots,B_R(v_m)$ up to a separate rooted isomorphism for each draw. A version between the two ball reports keeps the identities of repeated vertices and all overlaps but erases the arrival order, by applying a single uniform random permutation to the names in the entire report.
+\item \emph{A list of degrees.} The report consists of the $m$ numbers $\deg(v_1),\dots,\deg(v_m)$ in the order of the draws, and of nothing else. It does not say whether two entries come from the same vertex.
+\end{itemize}
+
+\paragraph{Comparing the rules.} For two probability laws $P$ and $P'$ on a countable set let $\TV(P,P')=\frac12\sum_x\abs{P(x)-P'(x)}$ be their total variation distance. The smallest possible sum of the two error probabilities of a test between $P$ and $P'$ is $1-\TV(P,P')$. We call a sequence of tests \emph{consistent} if both error probabilities tend to zero. Such tests exist exactly when the distance tends to one. If it tends to zero, every test is asymptotically a blind guess. In the following statements $\lambda$, $\varphi$ and the start are fixed, while $r$ and $m$ may depend on $n$.
+
+\begin{theorem}[Neighborhoods] % Theorem 1, PDF page 5
+\label{balls}
+Fix a radius $R\ge2$. Let $n\to\infty$, $r\to0$ and $1\le m=o(n)$. Let $\TV_n$ be the total variation distance between the laws of the reports on $m$ named balls of radius $R$ under the two rules.
+\begin{enumerate}\setlength{\itemsep}{1pt}
+\item[(a)] If $mr^3\to0$, then $\TV_n\to0$.
+\item[(b)] If $mr^3\to\infty$, then $\TV_n\to1$. A consistent test chooses arrival sharing if more than $\frac83\lambda^3(\varphi^2+\varphi^3)\,mr^3$ of the $m$ draws are witnesses.
+\item[(c)] If $mr^3$ stays between two positive constants, then $\TV_n$ stays between two constants in $(0,1)$ for all large $n$.
+\end{enumerate}
+Statements (a)--(c) also hold for anonymous balls and for the version retaining overlaps. Indeed, the witness test needs only separate rooted isomorphism classes, while the most informative report gives all the upper bounds. Moreover, for named balls of any fixed radius $R\ge1$ there are positive constants $r_R$ and $C_R$ such that the distance is at most $1-(1-C_Rr^3)^m$ for all $r\le r_R$, $n\ge k_0$ and $m\ge1$.
+\end{theorem}
+
+\begin{theorem}[Lists of degrees] % Theorem 2, PDF page 5
+\label{lists}
+Let $n\to\infty$, $r\to0$ and $1\le m=o(n)$. Let $\TV_n$ be the total variation distance between the laws of the lists of $m$ degrees under the two rules.
+\begin{enumerate}\setlength{\itemsep}{1pt}
+\item[(a)] If $mr^6\to0$, then $\TV_n\to0$.
+\item[(b)] If $mr^6\to\infty$, then $\TV_n\to1$. A consistent test chooses arrival sharing if the share of zeros in the list is below the midpoint of two numbers $\pi_0^\arr$ and $\pi_0^\lnk$. They depend only on $\lambda$, $\varphi$ and $r$, are described in Section~\ref{degrees}, and satisfy $\pi_0^\arr<\pi_0^\lnk$ for all small $r$.
+\item[(c)] If $mr^6$ stays between two positive constants, then $\TV_n$ stays between two constants in $(0,1)$ for all large $n$.
+\end{enumerate}
+\end{theorem}
+
+\begin{theorem}[A fixed rate] % Theorem 3, PDF page 5
+\label{fixed}
+Fix $0<r<\frac12$. For each rule there is a probability law $\pi$ on $\{0,1,2,\dots\}$ with mean $2\lambda/(1-2r)$ such that, for every $j$, the share of vertices of degree at least $j$ in $G_n$ converges in probability to $\pi[j,\infty)$. The laws $\pi^\arr$ and $\pi^\lnk$ are different. Choose $j$ with $\pi^\arr[j,\infty)\ne\pi^\lnk[j,\infty)$, and compare the share of entries at least $j$ in a list of $m$ degrees with the midpoint of these two numbers. This test is consistent when $n$ and $m$ tend to infinity in any way.
+\end{theorem}
+
+\begin{figure}[t]\centering
+[drawing: see the PDF]
+\caption{Which reports give consistent tests for $r=n^{-x}$,
+$m=\lfloor n^y\rfloor$, $x>0$, $0<y<1$?
+A is a list of degrees or separate radius-one balls.
+B shows the overlaps of radius-one balls, without arrival times.
+C shows balls of radius two. In the interiors of the regions,
+unlisted reports among A, B and C have vanishing total variation.
+The boundary for B follows $y=6x$ up to $x=1/9$ and then follows
+$y=(1+3x)/2$. At the marked example B succeeds and A fails.
+For $x>1/3$ even the whole graph is uninformative
+(Proposition~\ref{whole}).}\label{phase}
+\end{figure}
+
+Here $\pi[j,\infty)$ is the mass that $\pi$ gives to $\{j,j+1,\dots\}$. Theorem~\ref{fixed} does not say how long the list has to be when $r$ is small. The laws $\pi^\arr$ and $\pi^\lnk$ approach each other as $r\to0$. The event used for testing at a fixed rate can matter. Proposition~\ref{flip} gives an interior rate where the limiting isolation probabilities agree. Proposition~\ref{isolated} shows that their masses at zero differ by a constant times $r^3$. This accounts for the scale $r^{-6}$ in Theorem~\ref{lists}. Figure~\ref{phase} includes the radius-one comparison of Theorem~\ref{radiusone} when $r$ and $m$ are powers of $n$.
+
+The condition $m=o(n)$ has a simple role in part (c) of the two theorems. It makes the fluctuations of the graph itself small compared with those of the sample. A finite positive limit of $mr^3$ then forces $nr^3\to\infty$, so that the graph contains many witnesses.
+
+\paragraph{Plan.} Section~\ref{tools} collects three tools, namely the comparison of one arrival under the two rules, bounds for moments of degrees, and bounds for the number of small patterns. Section~\ref{degrees} describes the limiting degree distribution and gives Theorem~\ref{fixed} and part (b) of Theorem~\ref{lists}. Sections~\ref{few} and~\ref{many} give Theorem~\ref{balls}. Sections~\ref{short} and~\ref{long} complete Theorem~\ref{lists}, first for lists with at most $n^{1/3}$ entries and then for longer ones. Section~\ref{sec:degcrit} derives the optimal error in the transition range. Section~\ref{outside} treats other reports. Section~\ref{numbers} gives two finite examples, and Section~\ref{related} describes related work.
+
+\paragraph{Conventions.} The letter $C$ stands for positive constants that may change from one occurrence to the next. They may depend on $\lambda$, $\varphi$, the start and fixed orders such as a radius or a moment. They do not depend on $n$, $m$, $k$, or on $r$ in the range that is stated. We say \emph{link} for the graph $G_k$ and \emph{edge} for the small patterns that we count in it. The newcomer's degree at arrival is $N$, and $\bar D=\frac1k\sum_iD_i$ is the mean degree.
+
+\section{Three tools}\label{tools}
+
+\subsection{One arrival to third order}
+
+The first lemma compares the set of links of a newcomer under the two rules. We use it with an indicator as the weight $w$ in Section~\ref{few}, and with exponential weights in Section~\ref{long}.
+
+\begin{lemma} % Lemma 4, PDF page 7
+\label{row}
+Let $G$ be a graph on $\{1,\dots,k\}$ with $k\ge k_0$. Let $\mu^\arr$ and $\mu^\lnk$ be the laws of the newcomer's row $X=(X_1,\dots,X_k)\in\{0,1\}^k$, where $X_i=1$ if the newcomer links to $i$. Put $v_i(h)=A_{ih}+D_i/k$ and $v_{\mathbf i}(h)=v_{i_1}(h)v_{i_2}(h)v_{i_3}(h)$ for an ordered triple $\mathbf i=(i_1,i_2,i_3)$ of distinct targets. For $0\le s\le1$ let $\rho_{h,s}$ be the law of a row with independent entries and $\Prob(X_i=1)=p_i(s,h)$. Then for every function $w\ge0$ on $\{0,1\}^k$
+\begin{equation}\label{rowbound}
+\sum_xw(x)\,\abs{\mu^\arr(x)-\mu^\lnk(x)}\le\frac{r^3}k\sum_{h=1}^k\int_0^1\chi(s)\sum_{\mathbf i}v_{\mathbf i}(h)\sum_{b\in\{0,1\}^3}\rho_{h,s}\bigl[w(X^{\mathbf i,b})\bigr]\,ds .
+\end{equation}
+Here $X^{\mathbf i,b}$ is the row $X$ with the entries at $i_1,i_2,i_3$ replaced by the bits $b$, and
+\[
+\chi(s)=\tfrac12\bigl(\varphi^2(1-s)^2-(\varphi-s)_+^2\bigr)\ge0,\qquad\int_0^1\chi(s)\,ds=\frac{\varphi^2-\varphi^3}6 .
+\]
+In particular $\TV(\mu^\arr,\mu^\lnk)\le\frac23(\varphi^2-\varphi^3)\,r^3\,\frac1k\sum_h(D_h+\bar D)^3$.
+\end{lemma}
+
+\begin{proof}
+Fix a row $x$. The probability $\rho_{h,s}(x)$ is a product of $k$ factors that are affine in $s$, because $p_i(s,h)$ is affine in $s$ with slope $a_i(h)=r(A_{ih}-D_i/k)$. Taylor's formula at $0$ with integral remainder gives, for $0\le t\le1$,
+\[
+\rho_{h,t}(x)=\rho_{h,0}(x)+t\,\rho_{h,0}'(x)+\frac{t^2}2\,\rho_{h,0}''(x)+\int_0^1\frac{(t-s)_+^2}2\,\rho_{h,s}'''(x)\,ds .
+\]
+The law of the row is the average of $\rho_{h,\tau}$ over $h$ and $\tau$. We take the difference of the two rules. The constant terms cancel, and the quadratic terms cancel because $t_2$ is the same under both rules. The linear terms have the different coefficients $t_1^\arr=\varphi^2$ and $t_1^\lnk=\varphi$, but they vanish after averaging over $h$. To see this, note that $p_i(0,h)=(\lambda+rD_i)/k$ does not depend on $h$. So $h$ enters $\rho_{h,0}'(x)$ only through the slopes, in which it is linear, and $\sum_ha_i(h)=0$ for every $i$. For the remainder we use $\E(\tau-s)_+^2=\varphi^2(1-s)^2$ under arrival sharing and $\E(\tau-s)_+^2=(\varphi-s)_+^2$ under link sharing. This gives
+\[
+\mu^\arr(x)-\mu^\lnk(x)=\frac1k\sum_h\int_0^1\chi(s)\,\rho_{h,s}'''(x)\,ds .
+\]
+The third derivative of a product of affine factors is a sum over ordered triples of distinct factors. Each term is the product of the three slopes and of the remaining factors. The slope of the factor of $i$ is $a_i(h)$ if $x_i=1$ and $-a_i(h)$ if $x_i=0$, and $\abs{a_i(h)}\le r\,v_i(h)$. Hence
+\[
+\abs{\rho_{h,s}'''(x)}\le r^3\sum_{\mathbf i}v_{\mathbf i}(h)\prod_{i\ne i_1,i_2,i_3}\rho_{h,s}(X_i=x_i).
+\]
+Multiply by $w(x)$ and sum over $x$. The three free entries of $x$ give the sum over $b$, and \eqref{rowbound} follows. Since $\varphi(1-s)\ge\varphi-s$, the kernel $\chi$ is nonnegative, and its integral is elementary. For the last claim take $w=1$ and use $\sum_iv_i(h)=D_h+\bar D$.
+\end{proof}
+
+The two rules refer to the common guide with different frequencies $\varphi^2$ and $\varphi$. The vanishing of the linear term says that this is invisible. A single reference to a random common guide is the same as a reference to a fresh one.
+
+\subsection{Moments of the degrees}
+
+A vertex of high degree is more likely to acquire new links by copying. The next lemma gives a sufficient condition for a degree moment to stay bounded.
+
+\begin{lemma} % Lemma 5, PDF page 8
+\label{moments}
+Let $1<p\le2$, or let $p\ge2$ be an integer. Let $0<r_1<\frac12$ satisfy $pr_1+r_1^p<1$. Then
+\[
+\E\,\frac1k\sum_{i\le k}D_i(k)^p\le C\qquad\text{for all }k\ge k_0\text{ and }r\le r_1 .
+\]
+This holds for all laws of $\tau$, also if they change from one arrival to the next. For every $r_1<\frac12$ some $p>1$ satisfies the condition. For an integer $p\ge2$ the value $r_1=1/(p+1)$ does.
+\end{lemma}
+
+\begin{proof}
+Let $z_k=\frac1k\sum_iD_i(k)^p$ and $\varepsilon>0$. A sum of independent indicators with mean $x$ has $p$-th moment at most $(1+\varepsilon)x^p+C_\varepsilon$. For $p\le2$ this follows from $\E N^p\le(\E N^2)^{p/2}\le(x^2+x)^{p/2}\le x^p+x^{p/2}$. For an integer $p$ write $N^p$ as a combination of the falling factorials $N(N-1)\cdots(N-j+1)$ with $j\le p$, in which the last one has coefficient one, and use that their means are at most $x^j$. Given $G_k$, $h$ and $\tau$, the degree $N$ of the newcomer is such a sum, with mean $x=\lambda+r\bigl((1-\tau)\bar D+\tau D_h\bigr)$. By convexity the average of $\bigl((1-\tau)\bar D+\tau D_h\bigr)^p$ over $h$ is at most $z_k$. After changing $\varepsilon$ we get
+\begin{equation}\label{newp}
+\E[N^p\mid G_k]\le(r^p+\varepsilon)z_k+C_\varepsilon .
+\end{equation}
+By \eqref{single} the old vertices contribute
+\[
+\frac1k\sum_i(\lambda+rD_i)\bigl((D_i+1)^p-D_i^p\bigr)\le(pr+\varepsilon)z_k+C_\varepsilon .
+\]
+Choose $\varepsilon$ with $\vartheta=pr_1+r_1^p+2\varepsilon<1$. Then $\E[(k+1)z_{k+1}]\le(1+\vartheta/k)\,\E[kz_k]+C$, and induction gives $\E[kz_k]\le C'k$ as soon as $C'(1-\vartheta)\ge C$ and the bound holds at $k_0$. At $p=1$ the condition reads $2r_1<1$, so by continuity some $p>1$ satisfies it. For an integer $p\ge2$ and $r_1=1/(p+1)$ it reads $(p+1)^{-p}<(p+1)^{-1}$.
+\end{proof}
+
+\subsection{Patterns}
+
+For a finite graph $F$ let $\hm(F,G)$ be the number of maps from the vertices of $F$ to those of $G$ that send every edge of $F$ to a link of $G$. Different vertices of $F$ may have the same image. We write $\kappa(F)$ for the number of components of $F$, isolated vertices included.
+
+\begin{lemma} % Lemma 6, PDF page 8
+\label{patterns}
+\begin{enumerate}\setlength{\itemsep}{1pt}
+\item[(a)] If $F$ is a tree with $e\ge1$ edges and $G$ is a finite graph with degrees $D_v$, then $\hm(F,G)\le\sum_vD_v^e$.
+\item[(b)] Let $F$ be a graph and let $e$ be the number of its vertices minus $\kappa(F)$. If $r\le1/(e+2)$, then $\E\hm(F,G_k)\le Ck^{\kappa(F)}$ for all $k\ge k_0$. This holds for all laws of $\tau$, also if they change from one arrival to the next.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(a) Let $G$ have $\ell\ge1$ links, since otherwise both sides vanish. Choose a root in $F$ and map $F$ to $G$ at random as follows. The root goes to $v$ with probability $D_v/(2\ell)$. Moving away from the root, every further vertex goes to a uniformly random neighbor of the image of the vertex before it. A given map $x$ of the required kind arises with probability $\frac1{2\ell}\prod_uD_{x(u)}^{1-g_u}$, where $g_u$ is the degree of $u$ in $F$. Let $X$ be the random map. Then
+\[
+\hm(F,G)=2\ell\;\E\prod_uD_{X(u)}^{g_u-1}.
+\]
+The law $D_v/(2\ell)$ is stationary for simple random walk on $G$, so every single $X(u)$ has this law. If $e=1$ the product is one, and $2\ell=\sum_vD_v$. If $e\ge2$ the exponents add up to $2e-(e+1)=e-1$, and H\"older's inequality bounds the right side by $2\ell\sum_v\frac{D_v}{2\ell}D_v^{e-1}=\sum_vD_v^e$.
+
+(b) Removing edges from $F$ cannot lower the count, so we may pass to a spanning forest. Let its components have $e_1,\dots,e_\kappa$ edges, so that $\sum_ie_i=e$. If $e=0$ the claim is trivial. Otherwise put $M_a=\frac1k\sum_v(1+D_v)^a$. By part (a) and Jensen's inequality
+\[
+k^{-\kappa}\hm(F,G_k)\le\prod_iM_{e_i}\le\prod_iM_e^{e_i/e}=M_e ,
+\]
+and $\E M_e\le C$ by Lemma~\ref{moments} with $p=\max(e,2)$.
+\end{proof}
+
+We often meet sums over small configurations that are weighted by powers of $1+D_v$ at some of their vertices. Since $D_v=\sum_\ell A_{v\ell}$, such a weight can be expanded into extra edges that hang at $v$. A weighted sum over a connected configuration therefore has expectation at most $Ck$ when $r$ is small enough.
+
+\section{The distribution of degrees}\label{degrees}
+
+In this section one rule is fixed. Let $\mu_k$ be the empirical law of the degrees of $G_k$, so that $\mu_k(g)=\frac1k\sum_ig(D_i(k))$ for a function $g$. We describe the limit of $\mu_k$, show that the two rules have different limits, and then let $r$ tend to zero.
+
+\subsection{The limit law}
+
+Put $c=2\lambda/(1-2r)$, so that $\lambda+rc=c/2$. For $d\in\{0,1,\dots\}$ let $Q(d,\cdot)$ be the law of $P+B$, where $\tau$ has the law $\Lambda$ of the rule and where, given $\tau$, the variables $P$ and $B$ are independent with laws $\Poi(\lambda+(1-\tau)rc)$ and $\Bin(d,r\tau)$. This is the approximate law of a newcomer's degree in a large graph with mean degree $c$ if the common guide has degree $d$. Chance links and fresh guides are many rare events and give the Poisson part. The common guide gives the binomial part. We write $Qg(d)=\sum_jQ(d,j)g(j)$, and $\nu Q$ for the mixture of the laws $Q(d,\cdot)$ over a law $\nu$ of $d$. Let
+\[
+\cL g(d)=(\lambda+rd)\bigl(g(d+1)-g(d)\bigr).
+\]
+By \eqref{single} a vertex of degree $d$ gains a link with probability $(\lambda+rd)/k$ when the graph has $k$ vertices. On the time scale $\log k$ this is the rate $\lambda+rd$. A uniformly chosen vertex of $G_n$ arrived at a size $k$ for which $\log(n/k)$ is close to an exponential time of mean one. This motivates the next lemma.
+
+For laws $\nu,\nu'$ on $\{0,1,\dots\}$ with finite mean let $d_1(\nu,\nu')=\sum_{j\ge1}\abs{\nu[j,\infty)-\nu'[j,\infty)}$. This is the Wasserstein distance of order one. It is the largest value of $\nu(g)-\nu'(g)$ over functions $g$ with increments $\abs{g(d+1)-g(d)}\le1$, and also the smallest value of $\E\abs{Y-Y'}$ over all couplings of $Y$ with law $\nu$ and $Y'$ with law $\nu'$.
+
+\begin{lemma} % Lemma 7, PDF page 9
+\label{limitlaw}
+Let $0<r<\frac12$. There is exactly one probability law $\pi$ on $\{0,1,\dots\}$ with finite mean and the following property. Let $Y_0$ have the law $\pi Q$, let $Y$ then jump up by one at rate $\lambda+rY$, and let $T$ be an independent exponential time with mean one. Then $Y_T$ has the law $\pi$. The mean of $\pi$ is $c$. For every $g$ with bounded increments, and for every nondecreasing $g\ge0$ with $\pi(g)<\infty$,
+\begin{equation}\label{stat}
+\pi(g)=\pi(\cL g)+\pi(Qg).
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+Two copies of the jump process started at $b\le b'$ can be coupled so that the upper one jumps whenever the lower one does. Their difference then grows at a rate equal to $r$ times its size, so its mean at time $t$ is $(b'-b)e^{rt}$. At the time $T$ this gives the factor $\E e^{rT}=1/(1-r)$. Couplings of $Q(d,\cdot)$ and $Q(d',\cdot)$ with the same $\tau$, the same Poisson variable and the same binomial trials have mean difference $r\,\E\tau\,\abs{d-d'}$. So the map that takes a law $\nu$ to the law of $Y_T$, with $Y_0$ of law $\nu Q$, contracts $d_1$ by the factor
+\[
+\frac{r\,\E\tau}{1-r}\le\frac r{1-r}<1 .
+\]
+The laws with finite mean are complete under $d_1$, which is the $\ell^1$ distance of their tails. Hence there is exactly one fixed point $\pi$. Since $\frac d{dt}\E Y_t=\lambda+r\,\E Y_t$, a start with mean $b$ gives $\E Y_T=(b+\lambda)/(1-r)$. The mean $x$ of $\pi$ therefore solves $x(1-r)=2\lambda+(1-\E\tau)rc+r\,\E\tau\,x$, and $x=c$ is the only solution.
+
+For $g$ with bounded increments $\frac d{dt}\E g(Y_t)=\E\cL g(Y_t)$. Multiply by $e^{-t}$ and integrate by parts over $t>0$. The boundary term at infinity vanishes because $\E Y_t$ is of order $e^{rt}$. This gives \eqref{stat}. For a nondecreasing $g\ge0$ apply it to $g(\min(\cdot,J))$. All three terms increase to their limits as $J\to\infty$.
+\end{proof}
+
+For the indicator of a single degree \eqref{stat} reads
+\begin{equation}\label{coord}
+(1+\lambda+rj)\,\pi_j=(\lambda+r(j-1))\,\pi_{j-1}+(\pi Q)_j ,\qquad j\ge0,\quad\pi_{-1}=0 .
+\end{equation}
+
+The second moment can be infinite. If $\pi$ has a finite second moment, then \eqref{stat} for $g(d)=\binom d2$ becomes $(1-2r-\varphi^2r^2)\,\pi(g)=x$ with a positive number $x$, as computed in the proof of Lemma~\ref{binomial}. So for $2r+\varphi^2r^2\ge1$ the second moment is infinite. The argument below uses only a moment of order slightly larger than one.
+
+\subsection{Convergence of the empirical law}
+
+\begin{proposition} % Proposition 8, PDF page 10
+\label{lln}
+Fix $0<r<\frac12$ and one of the two rules. Then $\E\,d_1(\mu_n,\pi)\to0$ as $n\to\infty$.
+\end{proposition}
+
+\begin{proof}
+Constants may depend on $r$ in this proof. Fix $p\in(1,2]$ with $pr+r^p<1$. By Lemma~\ref{moments} and \eqref{newp} the means of $\frac1k\sum_iD_i(k)^p$ and of $N^p$ are bounded. So $\E\max_iD_i(k)\le(\E\sum_iD_i(k)^p)^{1/p}=O(k^{1/p})=o(k)$. All subsequent bounds on increments are in absolute value. For martingale differences $\zeta_k$ we use the inequality $\E\abs{\sum\zeta_k}^p\le2\sum\E\abs{\zeta_k}^p$ of von Bahr and Esseen \cite{BE}.
+
+\emph{Step 1, the mean degree.} Let $\ell_k$ be the number of links of $G_k$ and $y_k=\ell_k/k-c/2$. By \eqref{single} the mean of $N$ given $G_k$ is $\lambda+2r\ell_k/k$. With $\lambda+rc=c/2$ this gives
+\begin{equation}\label{meandeg}
+(k+1)\,y_{k+1}=(k+2r)\,y_k+\xi_{k+1},\qquad\xi_{k+1}=N-\E[N\mid G_k].
+\end{equation}
+The product of the factors $(i+2r)/(i+1)$ over $k<i<n$ is at most $C(k/n)^{1-2r}$. Hence
+\[
+\E\abs{y_n}^p\le Cn^{-p(1-2r)}+C\sum_{k<n}k^{-p}\Bigl(\frac kn\Bigr)^{p(1-2r)}\longrightarrow0 ,
+\]
+and $\E\abs{\bar D_n-c}\to0$ for the mean degree $\bar D_n=2\ell_n/n$.
+
+\emph{Step 2, one newcomer.} Let $e_k$ be the largest value of $\abs{\E[g(N)\mid G_k]-\mu_k(Qg)}$ over all $g$ with increments at most one. Fix $h$ and $\tau$. Then $N$ is a sum of independent indicators with means $r\tau A_{ih}+a_i$, where $a_i=(\lambda+(1-\tau)rD_i)/k$. An indicator with mean $x+a$ has $d_1$-distance $2xa$ from the sum of two independent indicators with means $x$ and $a$. An indicator with mean $a$ has distance $2(a-1+e^{-a})\le a^2$ from a Poisson variable with mean $a$. Coupling the summands independently bounds the distance between the sums by the sum of the distances. The means $a_i$ add up to $\lambda+(1-\tau)r\bar D_k$, which differs from $\lambda+(1-\tau)rc$ by at most $r\abs{\bar D_k-c}$. So the law of $N$ given $G_k$, $h$ and $\tau$ is within
+\[
+\sum_i2r\tau A_{ih}a_i+\sum_ia_i^2+r\abs{\bar D_k-c}
+\]
+of the law of a $\Poi(\lambda+(1-\tau)rc)$ variable plus an independent $\Bin(D_h,r\tau)$ variable. This bound holds for each value of $h$ and $\tau$. We average it over $h$, which turns $A_{ih}$ into $D_i/k$, and then over $\tau$. With $a_i\le(\lambda+rD_i)/k$ this gives
+\begin{equation}\label{newborn}
+e_k\le\frac Ck\Bigl(1+\frac1k\sum_iD_i^2\Bigr)+r\abs{\bar D_k-c}.
+\end{equation}
+Since $\sum_iD_i^2\le k\bar D_k\max_iD_i$, and since trivially $e_k\le C(1+\bar D_k)$, also
+\[
+e_k\le C(1+\bar D_k)\min\Bigl(1,\frac{1+\max_iD_i}k\Bigr)+r\abs{\bar D_k-c}.
+\]
+In the first product we may replace $\bar D_k$ by $c$ at an expected cost of at most $C\E\abs{\bar D_k-c}$, which tends to zero by Step 1. Since $\E\max_iD_i=o(k)$ we get $\E e_k\to0$.
+
+\emph{Step 3, following a test function backward.} Fix $n$ and a function $\psi$ with increments at most one. Let $a_k(d)=\min(1,(\lambda+rd)/k)$, let $\Psi_n=\psi$, and for $k=n-1,\dots,k_0$ let
+\[
+\Psi_k(d)=\Psi_{k+1}(d)+a_k(d)\bigl(\Psi_{k+1}(d+1)-\Psi_{k+1}(d)\bigr).
+\]
+Degrees in $G_k$ are less than $k$ and $\lambda/k+r\le1$, so the minimum is not active at the degrees that occur, and \eqref{single} gives $\E[\Psi_{k+1}(D_i(k+1))\mid G_k]=\Psi_k(D_i(k))$ for each old vertex $i$. The numbers $a_k(d)$ increase in $d$, with increments at most $r/k$. If the increments of $\Psi_{k+1}$ are at most $\rho$ in absolute value, those of $\Psi_k$ are therefore at most $(1+r/k)\rho$. So the increments of $\Psi_k$ are at most $\rho_k=\prod_{i=k}^{n-1}(1+r/i)$, and $\rho_{k+1}\le(n/k)^r$.
+
+Let $S_k=\sum_{i\le k}\Psi_k(D_i(k))$, so that $S_n=n\mu_n(\psi)$. With the martingale differences $\zeta_{k+1}=S_{k+1}-\E[S_{k+1}\mid G_k]$ we have
+\[
+S_{k+1}=S_k+\mu_k(Q\Psi_{k+1})+\varepsilon_k+\zeta_{k+1},\qquad\abs{\varepsilon_k}\le\rho_{k+1}e_k .
+\]
+Let $s_k=k\,\pi(\Psi_k)$. Since $k\,a_k(d)=(\lambda+rd)-(\lambda+rd-k)_+$, equation \eqref{stat} for $\Psi_{k+1}$ gives
+\[
+s_{k+1}=s_k+\pi(Q\Psi_{k+1})+\varepsilon_k',\qquad\abs{\varepsilon_k'}\le\rho_{k+1}e_k',\qquad e_k'=\sum_d(\lambda+rd-k)_+\pi_d .
+\]
+Subtract the two recursions and add up. This gives
+\begin{equation}\label{backward}
+n\bigl(\mu_n(\psi)-\pi(\psi)\bigr)=(S_{k_0}-s_{k_0})+\sum_{k=k_0}^{n-1}\Bigl[(\mu_k-\pi)(Q\Psi_{k+1})+\varepsilon_k-\varepsilon_k'+\zeta_{k+1}\Bigr].
+\end{equation}
+Here $\abs{S_{k_0}-s_{k_0}}\le C\rho_{k_0}$. The increments of $Q\Psi_{k+1}$ are at most $r\rho_{k+1}$, because a $\Bin(d+1,r\tau)$ variable is a $\Bin(d,r\tau)$ variable plus an indicator of mean $r\tau$. And $e_k'\to0$ because $\pi$ has a finite mean.
+
+\emph{Step 4, the martingale.} An arrival raises $N$ old degrees by one and adds a vertex of degree $N$. Hence $\abs{\zeta_{k+1}}\le2\rho_{k+1}(N+\E[N\mid G_k])$, and since $pr<1$
+\[
+\E\Bigl|\sum_k\zeta_{k+1}\Bigr|^p\le C\sum_{k<n}\Bigl(\frac nk\Bigr)^{pr}\le Cn .
+\]
+
+\emph{Step 5, the supremum.} Let $\omega_k=\E\,d_1(\mu_k,\pi)$, which is bounded. Consider first functions $\psi$ that are constant on $[J,\infty)$. We may take $\psi(0)=0$. Then $\psi$ is a combination of the indicators of $[j,\infty)$ for $1\le j\le J$, with coefficients in $[-1,1]$. The martingale term in \eqref{backward} is linear in $\psi$. So its supremum over these $\psi$ has mean at most $CJn^{1/p}$. The levels $j>J$ contribute at most $\int(d-J)_+d\mu_n+\int(d-J)_+d\pi$ to $d_1(\mu_n,\pi)$, and the mean of this is at most a number $\delta_J$ that does not depend on $n$ and tends to zero as $J\to\infty$. Hence
+\[
+\omega_n\le\frac1n\Bigl[C\rho_{k_0}+\sum_{k=k_0}^{n-1}\Bigl(\frac nk\Bigr)^r\bigl(r\omega_k+\E e_k+e_k'\bigr)+CJn^{1/p}\Bigr]+\delta_J .
+\]
+As $n\to\infty$ the numbers $\frac1n\sum_{k<n}(n/k)^r$ tend to $1/(1-r)$, and each fixed range of $k$ contributes nothing in the limit. Let $\omega$ be the upper limit of the $\omega_n$. Letting first $n$ and then $J$ tend to infinity we get $\omega\le\frac r{1-r}\,\omega$, so $\omega=0$.
+\end{proof}
+
+\subsection{The two limit laws differ}
+
+\begin{proposition} % Proposition 9, PDF page 12
+\label{differ}
+For all $\lambda>0$, $0<\varphi<1$ and $0<r<\frac12$ the laws $\pi^\arr$ and $\pi^\lnk$ are different.
+\end{proposition}
+
+\begin{proof}
+Let $f(u)=\sum_j(1-u)^j\pi_j$ for $0\le u\le1$. Multiply \eqref{coord} by $(1-u)^j$ and add over $j$. This gives
+\begin{equation}\label{gf}
+(1+\lambda u)f(u)-ru(1-u)f'(u)=e^{-\lambda u}\,\E\bigl[e^{-(1-\tau)rcu}f(\tau ru)\bigr].
+\end{equation}
+The left side comes from the old vertices and has the same form under both rules. Suppose that the two laws agree. Then they have the same $f$, and the right sides agree. Write $f(x)=e^{-cx}(1+g(x))$, so that $g(0)=0$. The expectation in \eqref{gf} is $e^{-rcu}(1+\E g(\tau ru))$. So $\E g(\tau x)$ is the same under both rules for $0\le x\le r$, which means
+\begin{equation}\label{dilation}
+g(\varphi x)=\varphi^2g(x),\qquad0\le x\le r .
+\end{equation}
+
+\emph{Extension.} The power series $f(x)=\sum_j(1-x)^j\pi_j$ converges for $0<x<2$. So $f$ and $g$ are real analytic on $(0,2)$, and \eqref{dilation} holds there by analyticity. For $x>0$ put $g(x)=\varphi^{-2i}g(\varphi^ix)$ with any $i$ such that $\varphi^ix<2$. By \eqref{dilation} the value does not depend on $i$. This extends $g$ to a real analytic function on $(0,\infty)$ which satisfies \eqref{dilation} for all $x>0$. The extension proceeds along the positive axis only, and nothing is assumed about $f$ near $x=0$, where high moments of $\pi$ would enter.
+
+\emph{Contradiction.} Insert $f=e^{-cx}(1+g)$ into \eqref{gf} for arrival sharing. With $\lambda+rc=c/2$ the equation becomes
+\begin{equation}\label{forced}
+e^{-cu/2}\Bigl[\Bigl(1+\frac c2u-rcu^2\Bigr)(1+g(u))-ru(1-u)g'(u)\Bigr]=1+\varphi^2g(ru).
+\end{equation}
+It holds for $0<u\le1$. Both sides are real analytic on $(0,\infty)$, so it holds for all $u>0$. For $x\ge1$ choose $i$ with $\varphi<\varphi^ix\le1$. Then $g(x)=\varphi^{-2i}g(\varphi^ix)$ and $g'(x)=\varphi^{-i}g'(\varphi^ix)$, so $\abs{g(x)}\le Cx^2$ and $\abs{g'(x)}\le Cx$. Hence the left side of \eqref{forced} tends to zero as $u\to\infty$, and $g(x)\to-\varphi^{-2}$ as $x\to\infty$. By \eqref{dilation} a finite limit $\ell$ of $g$ at infinity satisfies $\ell=\varphi^2\ell$, so it is zero. This is a contradiction.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{fixed}]
+Convergence of the shares follows from Proposition~\ref{lln}, since $\abs{\mu_n[j,\infty)-\pi[j,\infty)}\le d_1(\mu_n,\pi)$. By Proposition~\ref{differ} there is a $j$ with $\pi^\arr[j,\infty)\ne\pi^\lnk[j,\infty)$. Given $G_n$, the share of entries at least $j$ in a list of $m$ degrees has mean $\mu_n[j,\infty)$ and variance at most $1/(4m)$. So it converges in probability to $\pi[j,\infty)$ for the rule that made the graph, and comparison with the midpoint has vanishing error.
+\end{proof}
+
+\subsection{Weak copying}\label{weak}
+
+For the small-rate estimates of this subsection take $r\le\frac18$, with constants independent of $r$. By its definition, $\pi Q$ is the law of $P_0+K$, where $P_0$ is Poisson with mean $\lambda$ and independent of $K$, and where $K$ is the sum of a Poisson variable with mean $(1-\tau)rc$ and a $\Bin(D,r\tau)$ variable, with $\tau$ of law $\Lambda$ and $D$ of law $\pi$. So $K$ is the number of copied links of a newcomer in the limit. Put
+\[
+\beta_j=\sum_d\binom dj\pi_d ,\qquad\alpha_j=\E\binom Kj .
+\]
+
+\begin{lemma} % Lemma 10, PDF page 13
+\label{binomial}
+For $r\le\frac18$ and $j\le7$ we have $\beta_j\le C$ and $\alpha_j\le Cr^j$. The numbers $\alpha_1=rc$, $\alpha_2$ and $\beta_2$ are the same under both rules. As $r\to0$,
+\begin{equation}\label{alpha3}
+\beta_3\to\frac83\lambda^3,\qquad\alpha_3^\arr-\alpha_3^\lnk=(\varphi^2-\varphi^3)\,\frac{\lambda^3}3\,r^3+O(r^4).
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+Lemma~\ref{moments} with $p=7$ bounds the seventh moment of $\mu_n$ in mean, uniformly for $r\le\frac18$. By Proposition~\ref{lln} and Fatou's lemma the same bound holds for $\pi$. The factorial moments of Poisson and binomial variables give
+\begin{equation}\label{alphas}
+\alpha_l=r^l\sum_{j=0}^l\E\bigl[(1-\tau)^{l-j}\tau^j\bigr]\frac{c^{l-j}}{(l-j)!}\,\beta_j ,
+\end{equation}
+and so $\alpha_l\le Cr^l$. With $\beta_1=c$ this gives $\alpha_1=rc$ and
+\[
+\alpha_2=r^2\Bigl(\frac{c^2}2+t_2\Bigl(\beta_2-\frac{c^2}2\Bigr)\Bigr),\qquad
+\alpha_3=r^3\Bigl(\frac{c^3}6+t_2\Bigl(c\beta_2-\frac{c^3}2\Bigr)+t_3\Gamma\Bigr)
+\]
+with $\Gamma=\beta_3-c\beta_2+\frac13c^3$. The first moment $t_1$ cancels in both. Now apply \eqref{stat} to $g(d)=\binom dj$. Since $d\binom d{j-1}=j\binom dj+(j-1)\binom d{j-1}$, this gives
+\[
+(1-jr)\,\beta_j=(\lambda+(j-1)r)\,\beta_{j-1}+\sum_{l=0}^j\frac{\lambda^{j-l}}{(j-l)!}\,\alpha_l .
+\]
+For $j=2$ it reads $(1-2r-t_2r^2)\beta_2=(\lambda+r)c+\frac12\lambda^2+\lambda rc+\frac12(1-t_2)r^2c^2$. So $\beta_2$ depends on the rule only through $t_2$, and the same is true of $\alpha_2$. As $r\to0$ we get $c=2\lambda+O(r)$, then $\beta_2=\frac52\lambda^2+O(r)$, and from $j=3$
+\[
+\beta_3=\frac52\lambda^3+\frac16\lambda^3+O(r)=\frac83\lambda^3+O(r).
+\]
+Hence $\Gamma=\lambda^3\bigl(\frac83-5+\frac83\bigr)+O(r)=\frac13\lambda^3+O(r)$ under both rules. In the difference of the two values of $\alpha_3$ only $r^3t_3\Gamma$ remains, and this gives \eqref{alpha3}.
+\end{proof}
+
+At $r=0$ the law $\pi$ is a mixture of Poisson laws with mean $\lambda(1+T)$, where $T$ is exponential with mean one. The number $6\Gamma$ is the third cumulant of the mixing variable, which is $2\lambda^3$.
+
+\begin{proposition} % Proposition 11, PDF page 13
+\label{rate}
+There is a constant $C$ such that $\E\abs{\mu_n(\psi)-\pi(\psi)}^2\le C/n$ for all $r\le\frac18$, all $n\ge k_0$, both rules and every function $\psi$ with $\abs{\psi(j+1)-\psi(j)}\le1$ for all $j$.
+\end{proposition}
+
+\begin{proof}
+Lemma~\ref{moments} with $p=4$ is available, so the fourth moments of the degrees are bounded in mean and $\E N^2\le C$. In \eqref{meandeg} the differences $\xi_{k+1}$ are now orthogonal with bounded variance, and
+\[
+\E y_n^2\le Cn^{-2+4r}+Cn^{-2+4r}\sum_{k<n}k^{-4r}\le\frac Cn .
+\]
+So $\norm{\bar D_k-c}_2\le Ck^{-1/2}$, where $\norm{\cdot}_2$ is the norm of $L^2(\Prob)$. The first term in \eqref{newborn} has $L^2$ norm at most $C/k$, because $(\frac1k\sum_iD_i^2)^2\le\frac1k\sum_iD_i^4$. Hence $\norm{e_k}_2\le Ck^{-1/2}$. Also $e_k'\le C/k$, because $(x-k)_+\le x^2/(4k)$ and $\pi$ has a bounded second moment.
+
+Let $\delta_n$ be the supremum of $\norm{\mu_n(\psi)-\pi(\psi)}_2$ over all fixed functions $\psi$ with increments at most one. It matters that the supremum is taken after the norm. For a given $\psi$ the function $Q\Psi_{k+1}$ in \eqref{backward} is not random, and its increments are at most $r\rho_{k+1}$. So the $L^2$ norm of $(\mu_k-\pi)(Q\Psi_{k+1})$ is at most $r\rho_{k+1}\delta_k$. The differences $\zeta_{k+1}$ are orthogonal, and the squared norm of their sum is at most $C\sum_{k<n}(n/k)^{2r}\le Cn$. Moreover $\sum_{k<n}(n/k)^rk^{-1/2}\le Cn^{1/2}$. Therefore \eqref{backward} gives
+\[
+\delta_n\le\frac{C_1}{\sqrt n}+\frac rn\sum_{k=k_0}^{n-1}\Bigl(\frac nk\Bigr)^r\delta_k .
+\]
+Suppose that $\delta_k\le a\,k^{-1/2}$ for all $k<n$. The last term is then at most $a\,rn^{r-1}\cdot n^{1/2-r}/(\frac12-r)\le\frac13a\,n^{-1/2}$, since $r\le\frac18$. So the bound continues to hold at $n$ if $a\ge\frac32C_1$, and it holds at $k_0$ if $a$ is large.
+\end{proof}
+
+\begin{proposition} % Proposition 12, PDF page 14
+\label{isolated}
+Let $\eta=\lambda^3e^{-\lambda}/(3(1+\lambda))$. As $r\to0$,
+\begin{equation}\label{zeros}
+\pi_0^\lnk-\pi_0^\arr=(\varphi^2-\varphi^3)\,\eta\,r^3+O(r^4).
+\end{equation}
+Let $n\to\infty$ and $r\to0$, and consider lists of $m$ degrees.
+\begin{enumerate}\setlength{\itemsep}{1pt}
+\item[(a)] If $m\le n$ and $mr^6\to\infty$, then the test in Theorem~\ref{lists}(b) is consistent.
+\item[(b)] If $m=o(n)$ and $mr^6\to b\in(0,\infty)$, then $\liminf\TV_n\ge2\Phi(z/2)-1>0$, where $\Phi$ is the standard normal distribution function, $z=(\varphi^2-\varphi^3)\,\eta\sqrt{b/(p_*(1-p_*))}$ and $p_*=e^{-\lambda}/(1+\lambda)$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+For $j=0$ equation \eqref{coord} says that $(1+\lambda)\pi_0=\Prob(P_0+K=0)=e^{-\lambda}\,\Prob(K=0)$. By inclusion and exclusion $\Prob(K=0)$ differs from $1-\alpha_1+\alpha_2-\alpha_3$ by at most $\alpha_4\le Cr^4$. Lemma~\ref{binomial} gives \eqref{zeros}, and it shows that $\pi_0\to p_*$ under both rules.
+
+Let $\hat p$ be the share of zeros in the list. Given $G_n$, the number $m\hat p$ is binomial with success probability $\mu_n(\{0\})$. By Proposition~\ref{rate} this probability differs from $\pi_0$ by $O(n^{-1/2})$ in $L^2$.
+
+(a) We get $\E(\hat p-\pi_0)^2\le C/m+C/n\le C/m$. The midpoint of the two limits is at distance at least $C^{-1}r^3$ from each of them, so by Chebyshev's inequality both error probabilities are at most $C/(mr^6)$.
+
+(b) Here $\sqrt m\,(\mu_n(\{0\})-\pi_0)\to0$ in probability because $m=o(n)$. By the central limit theorem for binomial variables, $\sqrt m\,(\hat p-\pi_0)$ converges in law to a normal variable with mean zero and variance $p_*(1-p_*)$ under each rule. On this scale the two centers $\pi_0^\arr$ and $\pi_0^\lnk$ are at a distance that tends to $z$ standard deviations. The probabilities that $\hat p$ exceeds the midpoint therefore have a difference that tends to $2\Phi(z/2)-1$.
+\end{proof}
+
+This gives part (b) of Theorem~\ref{lists} and the lower bound in part (c). For the latter, suppose that $mr^6$ stays between two positive constants and that $\TV_n$ came close to zero along some subsequence. Then $mr^6$ would converge along a further subsequence, in contradiction to Proposition~\ref{isolated}(b).
+
+\begin{figure}[t]\centering
+[drawing: see the PDF]
+\caption{The coefficients $V_j$ for $\lambda=2$. To leading order, the limiting probability of degree $j$ under arrival sharing exceeds the one under link sharing by $(\varphi^2-\varphi^3)\,r^3V_j$. There are fewer isolated vertices and more vertices of degree two.}\label{trace}
+\end{figure}
+
+\begin{remark} % Remark 13, PDF page 14
+\label{alldegrees}
+The same calculation gives the leading difference at every degree. Expand $z^K$ at $z=1$ to third order. For $K\le3$ the expansion is exact. For $K\ge4$ the sum of the absolute values of the coefficients of the remainder in powers of $z$ is at most
+\[
+ 1+\sum_{i=0}^3 2^i\binom Ki\le C\binom K4.
+\]
+This follows by subtracting the cubic directly. Its expected norm is $O(r^4)$ by Lemma~\ref{binomial}. Convolution with the independent Poisson law cannot increase that norm. In $\pi Q$ this leaves the difference $(\varphi^2-\varphi^3)\frac{\lambda^3}3r^3(z-1)^3e^{\lambda(z-1)}+O(r^4)$ between the two generating functions. Induction in $j$ using \eqref{coord} gives $\pi_j^\arr-\pi_j^\lnk=(\varphi^2-\varphi^3)\,r^3\,V_j+O(r^4)$ for each fixed $j$, where
+\[
+(1+\lambda)V_j=\lambda V_{j-1}+\frac{\lambda^3}3\bigl(q_{j-3}-3q_{j-2}+3q_{j-1}-q_j\bigr),\qquad q_j=e^{-\lambda}\frac{\lambda^j}{j!},
+\]
+with $V_j=q_j=0$ for $j<0$. Figure~\ref{trace} shows these numbers for $\lambda=2$. The trace of shared copying is spread over all small degrees, where chance links dominate.
+\end{remark}
+
+\subsection{Why a single degree category need not suffice}
+
+We now return to the full range $0<r<1/2$. The short proof below uses
+only the equation for the limit law and the small-rate sign at zero.
+\begin{proposition}[The change of sign for isolation] % Proposition 14, PDF page 15
+\label{flip}
+For each $\lambda>0$ and $0<\varphi<1$, the limiting isolation
+probability is smaller under arrival sharing for sufficiently small
+positive $r$ and larger under arrival sharing for $r$ sufficiently
+close to $\frac12$ from below. Thus it agrees under the two rules
+at some $r\in(0,\frac12)$, even though the limiting degree laws differ.
+\end{proposition}
+
+\begin{proof}
+The first sign follows from \eqref{zeros}. For the other sign use
+Lemma~\ref{limitlaw} for all $0<r<\frac12$. At degree zero,
+\eqref{coord} and the two newborn laws give
+\begin{align*}
+ (1+\lambda)\pi_0^\lnk &\le
+ e^{-\lambda-(1-\varphi)rc},\\
+ (1+\lambda)\pi_0^\arr &\ge
+ e^{-\lambda}\varphi^2\,\E_{\pi^\arr}(1-r)^D.
+\end{align*}
+Indeed, the fresh choices under link sharing already produce a Poisson
+term of mean $(1-\varphi)rc$ in addition to the background. Under
+arrival sharing we keep only the option of a common guide.
+
+We show that the expectation in the lower bound decays at most
+polynomially in $c=2\lambda/(1-2r)$. Start a chain at $D_0$ of law
+$\pi^\arr$. At each step use the current degree as the guide degree
+in $Q$, then run the jump process of Lemma~\ref{limitlaw} for a fresh
+exponential time $T$ to obtain the next degree. The chain is stationary.
+Call a step short if $\tau=1$ and $T\le1$. This event has probability
+$u=\varphi^2(1-e^{-1})$ independently of the incoming degree and past.
+From degree $d$, conditional on a short step and its duration $t$, the
+next mean is
+\[
+ e^{rt}(\lambda+rd)+\lambda\int_0^t e^{rv}\,dv
+ \ \le\ a d+B,\qquad a=\sqrt e/2<1,\qquad B=2\sqrt e\,\lambda.
+\]
+For $c>1$ take $s=\lceil\log c/\log(1/a)\rceil$. The event of $s$
+successive short steps has probability $u^s$, and on conditioning on
+this event the mean of $D_s$ is at most $a^s c+B/(1-a)\le 1+B/(1-a)$.
+Convexity and $1-r\ge1/2$ give
+\[
+ \E_{\pi^\arr}(1-r)^D
+     \ge u^s 2^{-1-B/(1-a)} .
+\]
+Here $u^s\ge u c^{\log u/\log(1/a)}$. This bound eventually exceeds
+any fixed multiple of $e^{-(1-\varphi)rc}$ as $r\uparrow1/2$.
+
+Finally, the fixed laws are continuous in $r$ on $(0,1/2)$.
+On compact subintervals their means are uniformly bounded, so any
+sequence of rates approaching an interior rate has a subsequence
+whose laws converge to a probability law of finite mean. For fixed
+input $d$ and output $j$ the one-step transition above is continuous
+in $r$ under either rule. Only newborn degrees up to $j$ contribute,
+and at degree $l\le j$ the chance of a jump before the exponential
+stop is $(\lambda+rl)/(1+\lambda+rl)$. Tightness thus lets us pass to
+the limit in each stationary probability. Uniqueness in
+Lemma~\ref{limitlaw} identifies every subsequential limit, and the
+intermediate value theorem gives the assertion.
+\end{proof}
+
+The equality here concerns the limiting frequency of isolated vertices.
+Equality of the limiting frequencies alone gives no comparison of
+the finite-sample laws of the counts at that rate.
+
+\section{A lower bound on the neighborhood sample size}\label{few}
+
+We now turn to neighborhoods. In this section the radius $R\ge1$ is fixed, and the report consists of named balls, which is the richest of our reports.
+
+\begin{proposition} % Proposition 15, PDF page 16
+\label{coupling}
+For every $R\ge1$ there are constants $r_R>0$ and $C_R$ with the following property. For $r\le r_R$ and $n\ge k_0$ the graphs $G_n$ of the two rules can be defined on one probability space so that the expected number of vertices $v$ whose named balls $B_R(v)$ differ in the two graphs is at most $C_Rnr^3$.
+\end{proposition}
+
+We first note what this implies. Lower $r_R$ if necessary, so that $C_Rr_R^3\le1$. Let $Z$ be the number of vertices whose balls differ, and use the same draws $v_1,\dots,v_m$ in both graphs. Given the two graphs, all $m$ pairs of balls agree with probability $(1-Z/n)^m$. By Jensen's inequality the mean of this number is at least $(1-C_Rr^3)^m$. So the total variation distance between the two reports is at most $1-(1-C_Rr^3)^m$. This is the last claim of Theorem~\ref{balls}. The bound tends to zero if $mr^3\to0$, and it stays below a constant smaller than one if $mr^3$ is bounded and $r\to0$. That gives part (a) and the upper bound in part (c). A report of anonymous balls is a function of the report of named balls, so the same bounds hold for it.
+
+For one newcomer after a shared history, Lemmas~\ref{row} and~\ref{moments} give a coupling whose disagreement probability, averaged over the history, is $O(r^3)$ for small $r$. If differences stayed where they arise, the proposition would follow at once. But later newcomers copy links, and with them they copy differences. We have to show that this does not raise the order of magnitude.
+
+\subsection{Changing one arrival}
+
+For $k_0\le j\le n$ let $P^{(j)}$ be the law of $G_n$ if all newcomers that arrive at sizes $k<j$ use arrival sharing and all later ones use link sharing. Then $P^{(k_0)}$ is the law under link sharing and $P^{(n)}$ is the law under arrival sharing. We fix $j<n$ and couple $P^{(j+1)}$ with $P^{(j)}$. The two growths differ only in the rule for the newcomer that arrives at size $j$.
+
+Grow one graph $G_j$ by arrival sharing. Given $G_j$, choose a row $X$ with law $\mu^\arr$ and a row $X'$ with law $\mu^\lnk$ by a maximal coupling. This means that $X=X'=x$ has probability $\min(\mu^\arr(x),\mu^\lnk(x))$ for every $x$. It follows that $X=x$ and $X'\ne X$ has probability $(\mu^\arr(x)-\mu^\lnk(x))_+$, and similarly for $X'$. Hence for every set $I$ of old vertices
+\begin{equation}\label{maximal}
+\Prob\bigl(X_i=1\text{ for all }i\in I,\ X\ne X'\mid G_j\bigr)\le\sum_{x\,:\,x_i=1\text{ on }I}\abs{\mu^\arr(x)-\mu^\lnk(x)},
+\end{equation}
+and the same bound holds with $X'_i$ in place of $X_i$. In this way the signed expansion behind Lemma~\ref{row} controls an actual coupling.
+
+Let $G$ be the graph in which the vertex $j+1$ has the row $X$, and $G'$ the graph in which it has the row $X'$. If $X=X'$, let the two graphs stay equal from then on. If $X\ne X'$, we add a third graph $G^\circ$ in which the vertex $j+1$ has no links. Every later newcomer uses link sharing, with the same common guide in all three graphs, and at every target with the same decision and the same fresh guide. Then $G$ and $G'$ both contain $G^\circ$, at size $j+1$ and at all later sizes. We \emph{mark} the links of $G$ that are missing in $G^\circ$, and likewise the links of $G'$ that are missing in $G^\circ$. If $X=X'$ there are no marks.
+
+On $\{X\ne X'\}$ the marked links of $G$ at size $j+1$ are exactly the links of the vertex $j+1$. A later newcomer acquires a marked link to a target $i$ exactly when the guide that it consults at $i$ is linked to $i$ by a marked link, since the link is then present in $G$ and absent in $G^\circ$. Let $A^*$ be the adjacency matrix of the marked links of $G_k$ and $D_i^*=\sum_hA_{ih}^*$. Given $G_k$ with its marks and given the common guide $h$, the links of the newcomer are independent. The probability of a link to $i$ and the probability of a marked link to $i$ are at most
+\begin{equation}\label{marked}
+\frac\lambda k+r\Bigl(A_{ih}+\frac{D_i}k\Bigr)\qquad\text{and}\qquad r\Bigl(A_{ih}^*+\frac{D_i^*}k\Bigr).
+\end{equation}
+
+Suppose that no vertex within distance $R$ of $v$ in $G$ is an endpoint of a marked link. Then all walks of at most $R$ steps from $v$ in $G$ exist in $G^\circ$ as well, and so do all links between vertices of the ball. Hence $B_R(v)$ is the same in $G$ and in $G^\circ$. If the balls of $v$ in $G$ and $G'$ differ, then one of them differs from the ball in $G^\circ$. So in $G$ or in $G'$ there is a walk with $s+1$ steps, for some $0\le s\le R$, that starts at $v$ and whose last step is a marked link. The endpoint at $s=R$ is important. Deleting the edge opposite the root in a triangle leaves the set of vertices in its ball of radius one unchanged, but changes the induced ball. We bound the expected number of such walks, including those with $s=R$.
+
+\subsection{Marks spread slowly}
+
+If a walk of the kind just described passes through the latest newcomer, then its past involves other configurations in the smaller graph. For this reason we follow a finite family of patterns at the same time. A \emph{marked forest} is a forest $F$ without isolated vertices in which one edge is distinguished. Let $\hm^*(F,G_k)$ be the number of maps counted in $\hm(F,G_k)$ that send the distinguished edge to a marked link, and put
+\[
+q_F(k)=k^{1-\kappa(F)}\,\E\hm^*(F,G_k).
+\]
+The normalization allows for a factor $k$ for each component that does not contain the distinguished edge. The next two lemmas are stated for $G$ and hold for $G'$ in the same way.
+
+\begin{lemma} % Lemma 16, PDF page 18
+\label{spread}
+For every $L\ge1$ there are constants $r_0>0$ and $C$ such that for $r\le r_0$ and $k_0\le j<n$
+\[
+\max_Fq_F(n)\le C\Bigl(\frac nj\Bigr)^{1/2}\max_Fq_F(j+1),
+\]
+where $F$ runs through the marked forests with at most $L$ edges.
+\end{lemma}
+
+\begin{figure}[t]\centering
+[drawing: see the PDF]
+\caption{Tracing a pattern back by one arrival. (a) A path with three edges in which one vertex is mapped to the newcomer $y$. The last edge is distinguished and has to be a marked link. (b) Both links of $y$ come from the common guide $h$. (c) The link to $b$ comes from a fresh guide $\ell$. (d) The link to $a$ arises by chance. The factor below each pattern gives its weight in the upper bound from \eqref{marked}. Every additional component is paid for by a factor $1/k$. In (d) the pattern has lost an edge.}\label{trail}
+\end{figure}
+
+\begin{proof}
+Let $F$ be a marked forest with at most $L$ edges, and consider a map that is counted in $\hm^*(F,G_{k+1})$. Let $U$ be the set of vertices of $F$ that are sent to the newcomer $y=k+1$. If $U$ is empty, the map is already counted in $\hm^*(F,G_k)$. Suppose that $U$ is not empty. No edge of $F$ joins two vertices of $U$. Let $I$ be the set of images of the neighbors of $U$, and let $a$ be its size. The newcomer has to be linked to all $a$ targets in $I$. We have $a\ge1$, because $F$ has no isolated vertices. We treat separately each choice of $U$ and each way in which neighbors of $U$ can share an image. There are finitely many such choices, and we merge the neighbors of $U$ that share an image.
+
+By \eqref{marked} the conditional probability that the required links of $y$ are present, and marked where this is required, is at most the average over $h$ of a product of $a$ factors. We expand the product. Every target $i\in I$ is then assigned one of three terms (Figure~\ref{trail}).
+\begin{itemize}\setlength{\itemsep}{1pt}
+\item \emph{Chance} gives the factor $\lambda/k$.
+\item \emph{A fresh guide} gives the factor $\frac rkD_i=\frac rk\sum_\ell A_{i\ell}$. The sum over $\ell$ amounts to a new edge that hangs at $i$.
+\item \emph{The common guide} gives the factor $rA_{ih}$, which amounts to an edge between $i$ and $h$.
+\end{itemize}
+If the distinguished edge ends in $U$, then its target cannot be reached by chance, and the new edge has to be a marked link. This new edge becomes the distinguished one.
+
+Let $b$ targets have the first term and $f$ targets the second. We sum over the map, the guide $h$ and the new ends $\ell$, and we drop the condition that the targets are different, which only increases the sum. The result is
+\[
+\lambda^b\,r^{a-b}\,k^{-1-b-f}\,\hm^*(F',G_k),
+\]
+with a pattern $F'$ that is obtained from $F$ as follows. The vertices in $U$ become a single vertex $h$. The neighbors of $U$ are merged as above. A loop among the old vertices gives a zero contribution. Collapse parallel edges, retaining the mark if one is distinguished. The edges from $h$ to the $b+f$ targets of the first two kinds are removed, and a new edge is attached to each of the $f$ targets of the second kind. Removing an edge creates at most one new component, and the other operations create none. So $\kappa(F')\le\kappa(F)+b+f$. At least $a$ edges of $F$ end in $U$, and $a-b$ edges take their place. So $F'$ has at most as many edges as $F$, less $b$.
+
+If $F'$ has cycles, we remove edges other than the distinguished one until a spanning forest is left. This cannot lower the count, and it does not change the number of components. Next we delete the isolated vertices. Each of them accounts for a factor $k$ in the count and for one component, so $k^{1-\kappa(F')}\hm^*(F',G_k)$ does not change. We end with a marked forest $F''$ with at most $L$ edges. Since $\kappa(F)\ge1$ we may replace $(k+1)^{1-\kappa(F)}$ by $k^{1-\kappa(F)}$, and the contribution to $q_F(k+1)$ is at most
+\[
+k^{1-\kappa(F)}\,\lambda^br^{a-b}\,k^{-1-b-f}\,\E\hm^*(F',G_k)\le\frac{\lambda^br^{a-b}}k\,q_{F''}(k).
+\]
+If $F''$ has as many edges as $F$, then $b=0$, and there is at least one factor $r$. Chance links carry no factor $r$, but each of them makes the pattern smaller.
+
+We therefore give small patterns more weight. Let $0<\omega\le1$, let $e(F)$ be the number of edges of $F$ and put $\mathcal Q(k)=\sum_F\omega^{e(F)}q_F(k)$, where the sum runs over the finitely many marked forests with at most $L$ edges. A transition from $F$ to a pattern $F''$ of the same size has a factor of at most $Cr/k$. A transition to a smaller pattern has a factor of at most $C/k$ and gains at least one factor $\omega$ in the weights. Hence there is a constant $C_1$ that depends only on $L$ and $\lambda$ such that
+\[
+\mathcal Q(k+1)\le\Bigl(1+\frac{C_1(r+\omega)}k\Bigr)\mathcal Q(k).
+\]
+Choose $\omega$ and $r_0$ with $C_1(r_0+\omega)\le\frac12$. Then $\mathcal Q(n)\le(n/j)^{1/2}\mathcal Q(j+1)$. For fixed $\omega$ the numbers $\mathcal Q(k)$ and $\max_Fq_F(k)$ differ at most by constant factors, and the claim follows.
+\end{proof}
+
+\subsection{The first marks}
+
+\begin{lemma} % Lemma 17, PDF page 19
+\label{inject}
+If $r\le1/(L+5)$, then $q_F(j+1)\le Cr^3$ for every marked forest $F$ with at most $L$ edges.
+\end{lemma}
+
+\begin{proof}
+At size $j+1$ the marked links are those of the vertex $y=j+1$ on the event $X\ne X'$. Consider a map counted in $\hm^*(F,G_{j+1})$. Define $U$ and $I$ as before. Now $U$ is never empty, and the distinguished edge ends in $U$. By \eqref{maximal} the probability, given $G_j$, that $y$ is linked to all of $I$ and that there are marks is at most the sum of $\abs{\mu^\arr(x)-\mu^\lnk(x)}$ over the rows $x$ with $x_i=1$ on $I$. We apply Lemma~\ref{row} to the graph $G_j$, with the indicator of these rows as the weight $w$. For a triple $\mathbf i$ the expectations on the right side of \eqref{rowbound} are at most the product of $p_i(s,h)\le\lambda/j+v_i(h)$ over those $i\in I$ that do not occur in $\mathbf i$. So the probability is at most
+\begin{equation}\label{firstmarks}
+\frac{Cr^3}j\sum_h\sum_{\mathbf i}v_{i_1}(h)\,v_{i_2}(h)\,v_{i_3}(h)\prod_{i\in I\setminus\{i_1,i_2,i_3\}}\Bigl(\frac\lambda j+v_i(h)\Bigr).
+\end{equation}
+Here $v_i(h)=A_{ih}+\frac1j\sum_\ell A_{i\ell}$, and we expand all products as in the last proof. A target in $I$ is attached to $h$, or it receives a new edge together with a factor $1/j$, or it is left alone with a factor $\lambda/j$. Represent each member of the triple outside $I$ by a new vertex in the pattern, dropping the inequalities on its image. Its image may coincide with that of any other old vertex in the pattern. It is attached to $h$, or it forms a new component with one edge together with a factor $1/j$. The same component bound therefore applies. For each of the finitely many assignments of triple positions to targets of $I$ or to new vertices, the sum is bounded by a constant times $r^3j^{-1-g}\hm(F',G_j)$, where $g$ is the number of extra factors $1/j$, where $\kappa(F')\le\kappa(F)+g$, and where $F'$ has at most $L+3$ edges. Its contribution to $q_F(j+1)$ is at most $Cr^3j^{-\kappa(F')}\,\E\hm(F',G_j)$. The number of vertices of $F'$ minus $\kappa(F')$ is at most $L+3$, so Lemma~\ref{patterns}(b) bounds this by $Cr^3$.
+\end{proof}
+
+\begin{proof}[Proof of Proposition~\ref{coupling}]
+Let $L=R+1$ and let $r$ be small enough for both lemmas. Consider the paths with $s+1$ edges, $0\le s\le R$, whose last edge is distinguished. They have one component, so $q_F(n)$ is the expected number of walks of the kind described above. By Lemmas~\ref{spread} and~\ref{inject} the expected number of vertices whose balls differ in the coupling of $P^{(j+1)}$ and $P^{(j)}$ is at most $C(n/j)^{1/2}r^3$. We add this up over $j$ and use $\sum_{j<n}(n/j)^{1/2}\le2n$.
+
+The laws $P^{(k_0)},\dots,P^{(n)}$ live on a finite set. Start with a graph of law $P^{(k_0)}$. For each successive pair use the conditional distribution of the second graph given the first in that pair's coupling. This gives all the consecutive couplings at once. If the balls of $v$ differ in the first and the last graph, they differ in two consecutive ones. The expected number of such vertices is therefore at most $Cnr^3$.
+\end{proof}
+
+\section{A test based on three common neighbors}\label{many}
+
+We fix one rule again and count witnesses. Throughout this section a copy of $K_{2,3}$ is a subgraph. Extra links among the same vertices are allowed. We count each choice of an unordered pair of centers and an unordered triple of leaves just once. A vertex is a witness if some other vertex has at least three neighbors in common with it. Two such vertices are the two \emph{centers} of a subgraph $K_{2,3}$, and three of their common neighbors are its \emph{leaves}.
+
+\begin{proposition} % Proposition 18, PDF page 20
+\label{witnesses}
+Let $W_n$ be the number of witnesses in $G_n$. If $r\to0$ and $nr^3\to\infty$, then
+\[
+\frac{W_n}{nr^3}\longrightarrow\frac{16}3\,\lambda^3t_3\quad\text{in probability,}
+\]
+and $\E W_n\le Cnr^3$ for all large $n$.
+\end{proposition}
+
+We first derive the rest of Theorem~\ref{balls} from this proposition, and then we prepare its proof in three steps.
+
+\begin{proof}[Proof of Theorem~\ref{balls}]
+Part (a), the upper bound in (c) and the last claim were derived in Section~\ref{few}. Suppose that $m=o(n)$ and that $mr^3$ is bounded from below by a positive constant. Then $nr^3\to\infty$, and Proposition~\ref{witnesses} applies under both rules. Let $X$ be the number of draws that are witnesses. If $u$ shares three neighbors with $v$, then $u$ and these neighbors belong to the ball of radius two around $v$. So $X$ is a function of the report as soon as $R\ge2$, also for anonymous balls. Given $G_n$, the number $X$ has the law $\Bin(m,W_n/n)$.
+
+(b) Let $mr^3\to\infty$. Given $G_n$ the variance of $X$ is at most $mW_n/n$, and the mean of this is at most $Cmr^3$. So $X/(mr^3)-W_n/(nr^3)$ tends to zero in $L^2$, and $X/(mr^3)$ tends to $\frac{16}3\lambda^3t_3$ in probability. The two limits are $\frac{16}3\lambda^3\varphi^2$ and $\frac{16}3\lambda^3\varphi^3$. The threshold in the theorem is the midpoint between them.
+
+(c) Suppose that $mr^3$ stays between two positive constants and that the total variation distance comes close to zero along some subsequence. Along a further subsequence $mr^3\to a$ with $0<a<\infty$. Then $mW_n/n\to\frac{16}3\lambda^3t_3a$ in probability, while $W_n/n\to0$. So
+\[
+\Prob(X=0)=\E\Bigl(1-\frac{W_n}n\Bigr)^m\longrightarrow\exp\Bigl(-\frac{16}3\lambda^3t_3\,a\Bigr).
+\]
+The limits for the two rules are different, and this contradicts the assumption.
+\end{proof}
+
+Along a sequence with $mr^3\to a\in(0,\infty)$, replacing $W_n/n$ in the last display by $(1-z)W_n/n$ for $0\le z\le1$ gives the limit of $\E z^X$. The count $X$ therefore converges to a Poisson law of mean $\frac{16}3\lambda^3t_3a$. This argument concerns the center count alone. It leaves the limiting experiment for the full report undetermined.
+
+\subsection{Copied triples}
+
+Consider the arrival at size $k$, with the common guide $h$ and the number $\tau$. At a target the newcomer consults the common guide with probability $r\tau$, independently for different targets. Let $J_k$ be the number of targets at which it consults the common guide and which are linked to $h$. Given $G_k$, $h$ and $\tau$, this number has the law $\Bin(D_h,r\tau)$. A fresh guide may happen to be the vertex $h$ too. A link that arises in this way is not counted in $J_k$, and because of this convention the formula
+\begin{equation}\label{triples}
+\E\Bigl[\binom{J_k}3\Bigm|G_k\Bigr]=t_3r^3F_3(k),\qquad F_3(k)=\frac1k\sum_{h\le k}\binom{D_h}3,
+\end{equation}
+is exact. Put $Z_k=\binom{J_k}3$. This is the number of subgraphs $K_{2,3}$ that have the newcomer and its common guide as centers and three links copied from the common guide.
+
+The average $F_3(k)$ is close to a constant. To see this, let $\psi_J(d)=\binom{\min(d,J)}3$. Its increments are at most $J^2$, so by Proposition~\ref{rate} the mean of $\abs{\mu_k(\psi_J)-\pi(\psi_J)}$ is at most $CJ^2k^{-1/2}$. Since $0\le\binom d3-\psi_J(d)\le d^4/J$, replacing $\psi_J(d)$ by $\binom d3$ changes both averages by at most $C/J$ in mean. With $J$ close to $k^{1/6}$ and with $\beta_3=\frac83\lambda^3+O(r)$ from Lemma~\ref{binomial} we get
+\begin{equation}\label{fthree}
+\E\Bigl|F_3(k)-\frac83\lambda^3\Bigr|\le C\bigl(k^{-1/6}+r\bigr).
+\end{equation}
+The square of $\binom J3$ is a combination of the numbers $\binom Jl$ with $3\le l\le6$, and $\E[\binom{J_k}l\mid G_k]\le r^l\frac1k\sum_hD_h^l$. By Lemma~\ref{moments} this gives $\E Z_k^2\le Cr^3$ for $r\le\frac17$. The choices at the next arrival are fresh, so the conditional expectation in \eqref{triples} is unchanged on conditioning on the entire history through size $k$, including past guides and decisions. The martingale $\sum_k(Z_k-\E[Z_k\mid G_k])$ therefore has variance at most $Cnr^3=o((nr^3)^2)$. Together with \eqref{triples} and \eqref{fthree} it follows that
+\begin{equation}\label{zlimit}
+\frac1{nr^3}\sum_{k=k_0}^{n-1}Z_k\longrightarrow\frac83\,\lambda^3t_3\quad\text{in }L^1 .
+\end{equation}
+
+\subsection{All other copies}
+
+Let $\mathcal K_k$ be the number of subgraphs $K_{2,3}$ of $G_k$, and let $O_k\ge0$ be the number of those that are created by the arrival at size $k$ and are not counted in $Z_k$. So $\mathcal K_n=\mathcal K_{k_0}+\sum_{k<n}(Z_k+O_k)$.
+
+\begin{lemma} % Lemma 19, PDF page 21
+\label{others}
+If $r\to0$ and $nr^3\to\infty$, then $\E\sum_{k<n}O_k=o(nr^3)$.
+\end{lemma}
+
+\begin{proof}
+All constants are uniform for small $r$. Let $c_{uv}$ be the number of common neighbors of $u$ and $v$ in $G_k$ and $D_v^+=1+D_v$. The formula for two targets in Section~\ref{model} gives, for old vertices $u\ne v$,
+\begin{equation}\label{pair}
+\E[p_up_v\mid G_k]\le\frac{t_2r^2}k\,c_{uv}+\frac C{k^2}\,D_u^+D_v^+ .
+\end{equation}
+Here and below we use sums over connected configurations with at most eight vertices, some of them weighted by powers of $D_v^+$. By Lemma~\ref{patterns} and the remark after it, all these sums have expectation at most $Ck$ if $r\le\frac19$.
+
+\emph{Four-cycles.} Let $\mathcal S_k$ be the number of four-cycles in $G_k$. The newcomer creates $\sum_{u<v}X_uX_vc_{uv}$ new ones. By \eqref{pair} the mean of this number is at most $C(r^2+1/k)$. Hence
+\begin{equation}\label{cycles}
+\E\mathcal S_k\le C(1+\log k+r^2k).
+\end{equation}
+
+\emph{The newcomer as a leaf.} The number of new subgraphs $K_{2,3}$ in which the newcomer is a leaf is $\sum_{u<v}X_uX_v\binom{c_{uv}}2$. We insert \eqref{pair}. Since $c\binom c2=3\binom c3+2\binom c2$, and since $\sum_{u<v}\binom{c_{uv}}3=\mathcal K_k$ and $\sum_{u<v}\binom{c_{uv}}2=2\mathcal S_k$, the first term of \eqref{pair} contributes $\frac{t_2r^2}k(3\mathcal K_k+4\mathcal S_k)$. The second term needs some care, since a bound of order $1/k$ for each arrival would not suffice when $nr^3$ grows slowly. By the Cauchy--Schwarz inequality and \eqref{cycles}
+\begin{align*}
+\frac C{k^2}\,\E\sum_{u<v}\binom{c_{uv}}2D_u^+D_v^+
+&\le\frac C{k^2}\bigl(2\,\E\mathcal S_k\bigr)^{1/2}\Bigl(\E\sum_{u<v}\binom{c_{uv}}2(D_u^+D_v^+)^2\Bigr)^{1/2}\\
+&\le Ck^{-3/2}(1+\log k+r^2k)^{1/2}\le C\Bigl(k^{-5/4}+\frac rk\Bigr).
+\end{align*}
+
+\emph{The newcomer as a center.} Let $u$ be the other center. The newcomer has to link to three neighbors of $u$. We expand the probability of this according to how many of the three links are copied from the common guide $h$. The probability of a link to $i$ by chance or through the fresh-guide option, given $G_k,h,\tau$, is $(\lambda+(1-\tau)rD_i)/k\le CD_i^+/k$. The option used defines the count even if a fresh choice of guide also lands on $h$.
+\begin{itemize}\setlength{\itemsep}{1pt}
+\item All three links are copied from $h$. If $u=h$, the copy is counted in $Z_k$. The pairs $u\ne h$ contribute $2t_3r^3\mathcal K_k/k$, since each subgraph $K_{2,3}$ of $G_k$ has two centers.
+\item Exactly two are copied from $h$. Then $u$ and $h$ share two neighbors, or $u=h$. For distinct leaves $i,j,l$, the first two copied and the last reached otherwise, the conditional sum is bounded by
+\[
+ \frac{Cr^2}{k^2}\sum_{u,h,i,j,l} A_{ui}A_{uj}A_{ul}A_{hi}A_{hj}D_l^+.
+\]
+The average over $h$ and the last link give the two factors $1/k$. The configuration is connected, so the mean number is at most $Cr^2/k$.
+\item Exactly one is copied from $h$. Replace $A_{hj}$ in the preceding sum by $D_j^+$, and the prefactor by $Cr/k^3$. The sum still counts a connected pattern with possible extra leaves, so its expectation is $O(k)$. This gives $Cr/k^2$.
+\item None is copied from $h$. Summing over $h$ now cancels its averaging factor. The remaining star, with a factor $D_i^+D_j^+D_l^+$ and prefactor $C/k^3$, gives a mean at most $C/k^2$.
+\end{itemize}
+
+\emph{Summation.} We collect the terms and get for small $r$
+\begin{equation}\label{others-one}
+\E O_k\le\frac{5r^2}k\,\E\mathcal K_k+C\Bigl(\frac{r^2(1+\log k)}k+r^4+\frac rk+k^{-5/4}\Bigr).
+\end{equation}
+Together with $\E Z_k\le Cr^3$ this is a linear recursion for $\E\mathcal K_k$. For $5r^2\le\frac18$ a term added at size $i$ grows by at most $C(k/i)^{1/8}$ through size $k$. The terms of order $r^3$ or $r^4$ then sum to at most $Ckr^3$. All others, including the initial count, contribute at most
+\[
+ C k^{1/8}\Bigl(1+\sum_{i\ge1}\frac{1+\log i}{i^{9/8}}\Bigr)\le C k^{1/8}.
+\]
+Thus $\E\mathcal K_k\le C(kr^3+k^{1/8})$. Insert this into \eqref{others-one} and add up. For $n\ge2$
+\[
+\E\sum_{k<n}O_k\le C\bigl(1+nr^4+r\log n+r^2\log^2n+r^2n^{1/8}\bigr).
+\]
+Since $nr^3\to\infty$, we have $r\ge n^{-1/3}$ for all large $n$. After division by $nr^3$ the terms in the bracket are at most $1/(nr^3)$, $r$, $n^{-1/3}\log n$, $n^{-2/3}\log^2n$ and $n^{-13/24}$. All of them tend to zero.
+\end{proof}
+
+\subsection{From copies to vertices}
+
+\begin{proof}[Proof of Proposition~\ref{witnesses}]
+Every witness is a center of some $K_{2,3}$, and each of these has two centers. So $W_n\le2\mathcal K_n$. By \eqref{zlimit} and Lemma~\ref{others} the ratio $\mathcal K_n/(nr^3)$ tends to $\frac83\lambda^3t_3$ in $L^1$. This gives the bound for $\E W_n$ and the upper half of the limit.
+
+For the lower half we have to make sure that the centers are different vertices. Let $\mathcal E$ be the set of all sizes $k<n$ with $J_k\ge3$. For $k\in\mathcal E$ the newcomer $k+1$ and its common guide $h_k$ are both witnesses in $G_n$. We go through $\mathcal E$ in increasing order and collect these vertices. The newcomer is always a new member of the collection. Let $L_n$ be the number of $k\in\mathcal E$ for which the guide $h_k$ was already collected. Then $W_n\ge2\abs{\mathcal E}-L_n$.
+
+First, $\binom J3-1\le4\binom J4$ for every integer $J\ge3$, and $\E\binom{J_k}4\le Cr^4$. So the mean of $\sum_kZ_k-\abs{\mathcal E}$ is at most $Cnr^4$. Second, let $S_k$ be the set of vertices collected before size $k$. Its mean size is at most $2\sum_{i<k}\E Z_i\le Ckr^3$. Given the history up to size $k$, the events $k\in\mathcal E$ and $h_k\in S_k$ occur together with probability at most
+\[
+\frac{r^3}k\sum_{h\in S_k}D_h^3\le r^3\Bigl(\frac{\abs{S_k}}k\Bigr)^{1/2}\Bigl(\frac1k\sum_hD_h^6\Bigr)^{1/2}.
+\]
+By the Cauchy--Schwarz inequality and Lemma~\ref{moments} the mean of the right side is at most $Cr^{9/2}$. Hence $\E L_n\le Cnr^{9/2}$. Both corrections are $o(nr^3)$, and \eqref{zlimit} shows that $2\abs{\mathcal E}/(nr^3)$ tends to $\frac{16}3\lambda^3t_3$ in probability.
+\end{proof}
+
+\section{Short lists of degrees}\label{short}
+
+It remains to give the upper bounds for lists of degrees, namely part (a) of Theorem~\ref{lists} and the upper bound in part (c). In this section the list is short. Its entries are then almost independent draws from the limit law $\pi$, and we have to compare $\pi^\arr$ with $\pi^\lnk$. For any fixed degree the two probabilities differ by $O(r^3)$. An observation that shifts probabilities by a small relative amount $\varepsilon$ carries information of order $\varepsilon^2$, and this is where $r^6$ comes from.
+
+For two laws $P,P'$ on a countable set let
+\[
+\hel^2(P,P')=\sum_x\bigl(\sqrt{P(x)}-\sqrt{P'(x)}\bigr)^2,\qquad
+\mathcal A(P,P')=\sum_x\sqrt{P(x)P'(x)}=1-\tfrac12\hel^2(P,P').
+\]
+The number $\mathcal A$ is called the affinity. If we omit the argument $x$, the Cauchy--Schwarz inequality gives
+\begin{equation}\label{affinity}
+\TV(P,P')=\tfrac12\sum\bigl|\sqrt P-\sqrt{P'}\bigr|\bigl(\sqrt P+\sqrt{P'}\bigr)\le\bigl(1-\mathcal A(P,P')^2\bigr)^{1/2}.
+\end{equation}
+The affinity of two product laws is the product of the affinities. If a random transition is applied to both laws, the same one for both, then the affinity does not decrease. This is again the Cauchy--Schwarz inequality.
+
+\begin{proposition} % Proposition 20, PDF page 23
+\label{shortlists}
+There are constants $r_0>0$ and $C$ such that for $r\le r_0$, $n\ge k_0$ and $m\ge1$ the total variation distance between the laws of the lists of $m$ degrees under the two rules is at most
+\[
+C\bigl(mn^{-5/12}+mr^7\bigr)+\bigl(1-(1-Cr^6)^{2m}\bigr)^{1/2}.
+\]
+\end{proposition}
+
+Choose $r_0$ small enough that $Cr_0^6<1$. For $m\le n^{1/3}$ we have $Cmn^{-5/12}\le Cn^{-1/12}$. So in this range the distance tends to zero if $mr^6\to0$. If $mr^6$ is bounded and $r\to0$, then $mr^7\to0$ and the distance stays below a constant smaller than one.
+
+\begin{proof}
+\emph{Step 1, the limit law in place of the graph.} Given $G_n$ the list consists of $m$ independent draws from $\mu_n$. If they are replaced by independent draws from the law $\pi$ of the same rule, the law of the list changes by at most $m\,\E\TV(\mu_n,\pi)$. For every $J\ge1$
+\[
+\TV(\mu_n,\pi)\le\sum_{j<J}\abs{\mu_n(\{j\})-\pi_j}+\mu_n[J,\infty)+\pi[J,\infty).
+\]
+By Proposition~\ref{rate} each term of the sum has mean at most $Cn^{-1/2}$. By Lemmas~\ref{moments} and~\ref{binomial} the fifth moments of $\mu_n$ and $\pi$ are bounded in mean, so the two tails contribute at most $CJ^{-5}$. With $J=\lceil n^{1/12}\rceil$ we get $\E\TV(\mu_n,\pi)\le Cn^{-5/12}$.
+
+\emph{Step 2, newborn vertices.} Recall from Section~\ref{weak} that $\pi Q$ is the law of $P_0+K$, where $K$ is the number of copied links and $P_0$ is independent of $K$ with the Poisson law $q_j=e^{-\lambda}\lambda^j/j!$. We want to pass from binomial moments to probabilities, and for this we cut off $K$. Let $\hat K=K$ if $K\le6$ and $\hat K=0$ otherwise. By Lemma~\ref{binomial} the cut has an effect with probability at most $\Prob(K\ge7)\le\alpha_7\le Cr^7$. For $K\ge7$ and $l\le6$ we have $\binom Kl\le\binom7l\binom K7$. So for $1\le l\le6$ the binomial moments $\hat\alpha_l$ of $\hat K$ differ from $\alpha_l$ by at most $Cr^7$. By Lemma~\ref{binomial} the numbers $\alpha_1$ and $\alpha_2$ agree under the two rules, and $\alpha_l=O(r^3)$ for $3\le l\le6$. Hence $\hat\alpha_l$ changes by at most $Cr^3$ from one rule to the other. Since $\hat K\le6$,
+\[
+\Prob(\hat K=i)=\sum_{l=i}^6(-1)^{l-i}\binom li\hat\alpha_l ,\qquad0\le i\le6,\quad\hat\alpha_0=1,
+\]
+and so these probabilities also change by at most $Cr^3$.
+
+Let $\hat P$ be the law of $P_0+\hat K$, that is, $\hat P_j=\sum_i\Prob(\hat K=i)\,q_{j-i}$. For $i\le\min(j,6)$ we have $q_{j-i}\le C(1+j)^6q_j$. Therefore $\abs{\hat P^\arr_j-\hat P^\lnk_j}\le Cr^3(1+j)^6q_j$. On the other hand $\Prob(\hat K=0)\ge1-\alpha_1\ge\frac12$ for small $r$, and so $\hat P_j\ge\frac12q_j$ under both rules. It follows that
+\[
+\hel^2(\hat P^\arr,\hat P^\lnk)\le\sum_j\frac{(\hat P^\arr_j-\hat P^\lnk_j)^2}{\hat P^\arr_j+\hat P^\lnk_j}\le Cr^6\sum_j(1+j)^{12}q_j\le Cr^6 .
+\]
+
+\emph{Step 3, aging.} By Lemma~\ref{limitlaw} the law $\pi$ arises from $\pi Q$ by a random transition. Start the jump process with rate $\lambda+rY$ and stop it at an independent exponential time. This transition concerns single links only and is the same for both rules. Let $\hat\pi$ be the law that arises from $\hat P$ in the same way. The total variation distance between $\pi$ and $\hat\pi$ is at most $Cr^7$, so for $m$ independent draws the replacement costs at most $Cmr^7$ under each rule. The affinity of $\hat\pi^\arr$ and $\hat\pi^\lnk$ is at least $1-Cr^6$. For $m$ independent draws it is at least $(1-Cr^6)^m$, and \eqref{affinity} completes the proof.
+\end{proof}
+
+\section{Long lists of degrees}\label{long}
+
+For a longer list the cost bound for replacing $\mu_n$ by $\pi$ can exceed one. The two graphs have many of the same sources of fluctuation. By growing them together we can cancel much of this noise before sampling.
+
+In this section $n^{1/3}<m=o(n)$ and $mr^6\le B$ with a constant $B$. Then $r^6\le Bn^{-1/3}$, and $r\le n^{-1/24}$ for all large $n$. Statements are meant for large $n$.
+
+\begin{proposition} % Proposition 21, PDF page 24
+\label{longlists}
+Under these assumptions the total variation distance between the laws of the lists of $m$ degrees stays below a constant smaller than one. If $mr^6\to0$, it tends to zero.
+\end{proposition}
+
+\paragraph{Strategy.} We construct a graph $G$ that grows by arrival sharing and a graph $G'$ that grows by link sharing on one probability space. Quantities of $G'$ carry a prime. Let $H_k$ be the histogram of $G_k$, so that $H_{k,j}$ is the number of vertices of degree $j$. Given $G_n$, the list consists of $m$ independent draws from the law $H_n/n$. For random laws $P,P'$ on one probability space the Cauchy--Schwarz inequality gives $\sum_x(\E P(x)\,\E P'(x))^{1/2}\ge\E\sum_x(P(x)P'(x))^{1/2}$. So the affinity of the laws of the two lists is at least
+\begin{equation}\label{mixture}
+\E\bigl(1-\tfrac12\hel_n^2\bigr)^m,\qquad\hel_n^2=\hel^2\bigl(H_n/n,H_n'/n\bigr).
+\end{equation}
+We shall show that
+\begin{equation}\label{goal}
+m\,\hel_n^2=O_P(mr^6)+o_P(1),
+\end{equation}
+where $O_P(x_n)$ stands for a quantity whose ratio to $x_n$ is bounded in probability, and $o_P(1)$ for one that tends to zero in probability.
+
+It is essential that the list hides which vertices were drawn. For instance, if two graphs differ in degree at a fraction $r^3$ of vertices, drawing the same vertices in both graphs would give $mr^3$ unequal entries in expectation. This number can be large. But a vertex of degree three in one graph can stand in for another vertex of degree three in the other, and only the histograms matter. We shall see that their difference has two parts. A weighted sum of absolute values controls the drift at scale $nr^3$. A weighted sum of squares controls the centered random part at scale $nr^{3/2}(\log n)^2$. After converting counts into square-root probabilities the first contributes at most order $mr^6$ in probability to \eqref{goal}. The second contributes a term tending to zero in probability, even allowing for the small probabilities of high degrees.
+
+\subsection{Parameters and a good event}
+
+Let
+\[
+\gamma=\log\Bigl(1+\frac1\lambda\Bigr),\quad\theta=0.99\,\gamma,\quad
+L=\Bigl\lceil\frac4\theta\log n\Bigr\rceil,\quad J=\Bigl\lfloor\frac{0.98}\gamma\log n\Bigr\rfloor,\quad\xi=r^{3/2}L^2 .
+\]
+At $r=0$ the limiting mass at $j$ is a Poisson convolution with a geometric law of ratio $e^{-\gamma}$. This suggests looking up to $J$, where $ne^{-\gamma J}\ge n^{0.02}$. We will bound counts from below through $J$ and show that with high probability no degree exceeds $L$. The numbers $rL^3$ and $\xi$ are smaller than fixed negative powers of $n$. We have $\lambda(e^\gamma-1)=1$. The function $e^x-1$ is convex and vanishes at zero, so $\lambda(e^\theta-1)\le0.99$. Hence for large $n$
+\begin{equation}\label{growth}
+\varrho=(\lambda+rL)(e^\theta-1)\le0.995 .
+\end{equation}
+
+Let $\cF_k$ be the history of both graphs up to size $k$, and let $\Prob_k$ and $\E_k$ denote conditional probabilities and expectations given $\cF_k$. Let $\cG_k$ be the event that all degrees in $G_k$ and $G_k'$ are at most $L$. Degrees never decrease, so $\cG_{k+1}\subset\cG_k$.
+
+Suppose that $\cG_k$ occurs. Given $h$ and $\tau$, the links of the newcomer are independent, and their probabilities add up to $\lambda+r(\tau D_h+(1-\tau)\bar D)\le\lambda+1$. So for every $s$ and every old vertex $i$
+\begin{equation}\label{newcomer}
+\E_ke^{sN}\le C_s,\qquad\E_k\bigl[(1+N)^2X_i\bigr]\le\frac Ck,\qquad\Prob_k(N=0)\ge c_0>0 .
+\end{equation}
+In the second bound the expectation given $h$ and $\tau$ is at most $C\,p_i(\tau,h)$, and by \eqref{single} the mean of $p_i(\tau,h)$ is $(\lambda+rD_i)/k\le C/k$. For the third use $p_i(\tau,h)\le\frac34$ and $1-x\ge e^{-4x}$ on that interval. All three bounds use the marginal law of each row given the two histories. In choosing a coupling we will preserve those marginal laws. The same bounds hold in $G'$.
+
+Let $\Sigma_k=\sum_{i\le k}(e^{\theta D_i}+e^{\theta D_i'})$. On $\cG_k$ we get from \eqref{single}
+\begin{equation}\label{expgrowth}
+\E_ke^{\theta D_i(k+1)}=e^{\theta D_i}\Bigl(1+(e^\theta-1)\frac{\lambda+rD_i}k\Bigr)\le\Bigl(1+\frac\varrho k\Bigr)e^{\theta D_i},
+\end{equation}
+and so $\E_k\Sigma_{k+1}\le(1+\varrho/k)\Sigma_k+C$. Let $\sigma$ be the first size at which a degree in one of the graphs exceeds $L$, or $n$ if this does not happen before. We stop the sum at $\sigma$, after the arrival that causes the excess. Then the means $\E\Sigma_{\min(k,\sigma)}$ satisfy the same recursion, and since $\varrho<1$ they are at most $Ck$. If $\cG_n$ fails then $\Sigma_\sigma\ge e^{\theta L}\ge n^4$. We conclude that
+\begin{equation}\label{good}
+\Prob(\cG_n^c)\le Cn^{-3},\qquad\E[\one_{\cG_k}\Sigma_k]\le Ck .
+\end{equation}
+
+\subsection{Growing two graphs together}
+
+Let $G_k$ and $G_k'$ be given. The newcomer needs a row $X$ in $G$ with the law $\mu^\arr$ for the graph $G_k$, and a row $X'$ in $G'$ with the law $\mu^\lnk$ for the graph $G_k'$. We insert a third row $X^*$, with the law $\mu^\lnk$ for the graph $G_k$. For $X$ and $X^*$ we take a maximal coupling. The rows $X^*$ and $X'$ follow the same rule in different graphs. We give them the same guide $h$ and the same independent uniform variables $u_i$, and let $X_i^*=1$ if $u_i<p_i(\varphi,h)$ in $G_k$, and $X_i'=1$ if $u_i<p_i(\varphi,h)$ in $G_k'$. The two couplings are joined in such a way that $X$ and $X'$ are independent given $\cF_k$ and $X^*$. Then $X$ and $X'$ have the required laws given $\cF_k$, so that $G$ and $G'$ grow by their own rules.
+
+Let $d_i$ be the number of vertices $h$ with $A_{ih}\ne A_{ih}'$, and let $M_k=\sum_id_i$. We call $i$ \emph{affected} if $d_i>0$. An unaffected vertex has the same neighbors in both graphs.
+
+\emph{Two rules in one graph.} As in \eqref{maximal}, the probability of $X_i\ne X_i^*$ is at most $\sum_xx_i\abs{\mu^\arr(x)-\mu^\lnk(x)}$. We use Lemma~\ref{row} with $w(x)=x_i$. The sum over $b$ in \eqref{rowbound} is at most $8$ if $i$ belongs to the triple, and at most $8p_i(s,h)$ if it does not. On $\cG_k$ we have $\sum_iv_i(h)=D_h+\bar D\le2L$, and the averages of $v_i(h)$ and $p_i(s,h)$ over $h$ are at most $2L/k$ and $C/k$. So on $\cG_k$
+\begin{equation}\label{rulechange}
+\Prob_k(X_i\ne X_i^*)\le\frac{Cr^3L^3}k .
+\end{equation}
+With $w(x)=e^{\theta\abs x}$, where $\abs x=\sum_ix_i$, the lemma gives on $\cG_k$
+\begin{equation}\label{rulechange-exp}
+\sum_xe^{\theta\abs x}\abs{\mu^\arr(x)-\mu^\lnk(x)}\le Cr^3\,\frac1k\sum_h(D_h+\bar D)^3 .
+\end{equation}
+Indeed, forcing three entries can increase the exponential weight by at most $e^{3\theta}$, and the conditional exponential moment is bounded uniformly as in \eqref{newcomer}, also with $s$ in place of $\tau$. By Lemma~\ref{moments} the mean of the right side is at most $Cr^3$, without a logarithm.
+
+\emph{One rule in two graphs.} The average of $\abs{p_i(\varphi,h)-p_i'(\varphi,h)}$ over $h$ is at most $rd_i/k$. Hence $\Prob_k(X_i^*\ne X_i')\le rd_i/k$, and together with \eqref{rulechange} we have on $\cG_k$
+\begin{equation}\label{mismatch}
+\Prob_k(X_i\ne X_i')\le\frac{Cr^3L^3}k+\frac{rd_i}k .
+\end{equation}
+
+A link that is present in one graph only adds two to $M_{k+1}$. So \eqref{mismatch} gives $\E_k M_{k+1}\le(1+2r/k)M_k+Cr^3L^3$ on $\cG_k$. By induction, and then by \eqref{mismatch} again,
+\begin{equation}\label{delta}
+\E[\one_{\cG_k}M_k]\le Ckr^3L^3,\qquad\Prob(\cG_k,\,X\ne X')\le Cr^3L^3 .
+\end{equation}
+
+We also need to know that the affected vertices do not have unusually high degrees. Let $\Theta_k$ be the sum of $e^{\theta D_i}+e^{\theta D_i'}$ over the affected vertices $i\le k$. An affected vertex remains affected, and \eqref{expgrowth} bounds the growth of its contribution. An unaffected vertex becomes affected with probability at most $Cr^3L^3/k$. The newcomer is affected if $X\ne X'$. So on $\cG_k$
+\[
+\E_k\Theta_{k+1}\le\Bigl(1+\frac\varrho k\Bigr)\Theta_k+\frac{Cr^3L^3}k\,\Sigma_k+\E_k\bigl[\one_{\{X\ne X'\}}(e^{\theta N}+e^{\theta N'})\bigr].
+\]
+By \eqref{newcomer} and the Cauchy--Schwarz inequality the last term is at most $C\,\Prob_k(X\ne X')^{1/2}$. We take means and use \eqref{good} and \eqref{delta}. The last two terms contribute at most $Cr^3L^3+C(r^3L^3)^{1/2}\le C\xi$, and so
+\begin{equation}\label{theta}
+\E[\one_{\cG_k}\Theta_k]\le Ck\xi .
+\end{equation}
+
+\subsection{Two histograms}
+
+Let $e_0,e_1,\dots$ be the unit vectors of the space of histograms, and let $\cT_k$ be the linear map with
+\[
+\cT_ke_j=(1-a_j)e_j+a_je_{j+1},\qquad a_j=\frac{\lambda+r\min(j,L)}k .
+\]
+For large $n$ the coefficients are nonnegative at every $k\ge k_0$ since $\lambda/k_0\le1/2$ and $rL\to0$. On $\cG_k$ all degrees are at most $L$, and \eqref{single} gives
+\begin{equation}\label{hist}
+H_{k+1}=\cT_kH_k+\mathbf b_k+\mathbf z_k,\qquad H_{k+1}'=\cT_kH_k'+\mathbf b_k'+\mathbf z_k'.
+\end{equation}
+Here $\mathbf b_k$ is the law of $N$ given $\cF_k$, written as a vector, and $\mathbf z_k$ is the histogram increment minus its conditional mean, so $\E_k\mathbf z_k=0$. We use these definitions also after a degree exceeds $L$. The map $\cT_k$ is the same in both equations, because single links have the same probabilities under both rules. Let $\mathbf B_k$, $\mathbf Z_k$ and $\mathbf Z_k'$ vanish at $k=k_0$ and satisfy
+\[
+\mathbf B_{k+1}=\cT_k\mathbf B_k+\one_{\cG_k}(\mathbf b_k-\mathbf b_k'),\quad
+\mathbf Z_{k+1}=\cT_k\mathbf Z_k+\one_{\cG_k}\mathbf z_k,\quad
+\mathbf Z_{k+1}'=\cT_k\mathbf Z_k'+\one_{\cG_k}\mathbf z_k' .
+\]
+The two graphs have the same start, and $\cG_n\subset\cG_k$ for $k\le n$. Hence on $\cG_n$
+\begin{equation}\label{split}
+H_n-H_n'=\mathbf B_n+\mathbf Z_n-\mathbf Z_n' .
+\end{equation}
+
+We measure vectors $u=(u_j)$ by
+\[
+\abs u_\theta=\sum_je^{\theta j}\abs{u_j}\qquad\text{and}\qquad\norm u_\theta^2=\sum_je^{\theta j}u_j^2 .
+\]
+The map $\cT_k$ increases $\abs u_\theta$ at most by the factor $1+\varrho/k$, by the same computation as in \eqref{expgrowth}. It increases $\norm u_\theta^2$ at most by the same factor. Indeed, the entry $j$ of $\cT_ku$ is $(1-a_j)u_j+a_{j-1}u_{j-1}$. Since $a_j$ does not decrease in $j$, the two coefficients add up to at most one, and by convexity the square of this entry is at most $(1-a_j)u_j^2+a_{j-1}u_{j-1}^2$. So the case of the squared norm is reduced to the first one.
+
+\emph{The drift.} We claim that
+\begin{equation}\label{drift}
+\E\bigl[\one_{\cG_k}\abs{\mathbf b_k-\mathbf b_k'}_\theta\bigr]\le Cr^3,\qquad\E\abs{\mathbf B_n}_\theta\le Cnr^3 .
+\end{equation}
+Let $\mathbf b_k^*$ be the law of $\abs{X^*}$ given $\cF_k$. By \eqref{rulechange-exp} the mean of $\one_{\cG_k}\abs{\mathbf b_k-\mathbf b_k^*}_\theta$ is at most $Cr^3$. Given $h$, the pairs $(X_i^*,X_i')$ are independent for different $i$. With the guide fixed, conditioning on a mismatch at $i$ leaves the other targets unchanged. Their exponential moment is uniformly bounded as in \eqref{newcomer}. Summing over possible mismatches and averaging over $h$, on $\cG_k$ we have
+\[
+\abs{\mathbf b_k^*-\mathbf b_k'}_\theta\le\E_k\bigl[\one_{\{X^*\ne X'\}}(e^{\theta\abs{X^*}}+e^{\theta\abs{X'}})\bigr]\le C\sum_i\Prob_k(X_i^*\ne X_i')\le\frac{CrM_k}k .
+\]
+By \eqref{delta} the mean of this on $\cG_k$ is at most $Cr^4L^3\le Cr^3$. This is the first part of \eqref{drift}. The second part follows from the recursion for $\mathbf B_k$, since $\sum_{k<n}(n/k)^\varrho\le Cn$.
+
+\emph{The random parts.} We claim that
+\begin{equation}\label{noise}
+\E\norm{\mathbf Z_n}_\theta^2\le Cn,\qquad\E\norm{\mathbf Z_n-\mathbf Z_n'}_\theta^2\le Cn\xi .
+\end{equation}
+The new term in the recursion for $\mathbf Z_k$ has conditional mean zero, so it is orthogonal to $\cT_k\mathbf Z_k$ in the mean. Because of the growth factor $1+\varrho/k$, it is enough to show that the means of $\one_{\cG_k}\norm{\mathbf z_k}_\theta^2$ and $\one_{\cG_k}\norm{\mathbf z_k-\mathbf z_k'}_\theta^2$ are at most $C$ and $C\xi$. The vector $\mathbf z_k$ is the deviation of
+\[
+H_{k+1}-H_k=\sum_iX_i\,(e_{D_i+1}-e_{D_i})+e_N
+\]
+from its conditional mean. So the second moments of this increment bound those of $\mathbf z_k$. The increment has at most $N+1$ nonzero terms, and by the Cauchy--Schwarz inequality its squared norm is at most $C(N+1)\bigl(\sum_iX_ie^{\theta D_i}+e^{\theta N}\bigr)$. By \eqref{newcomer} its conditional mean on $\cG_k$ is at most $C\,\Sigma_k/k+C$, and \eqref{good} gives the first claim.
+
+For the second claim we subtract the increment of $H'$. The terms of unaffected vertices with $X_i=X_i'$ cancel. The remaining terms form three groups.
+\begin{itemize}\setlength{\itemsep}{1pt}
+\item \emph{Affected vertices.} The terms with $X_i=1$ have a sum with squared norm at most $CN\sum X_ie^{\theta D_i}$, where the sum runs over affected $i$. By \eqref{newcomer} its conditional mean is at most $C\Theta_k/k$, and by \eqref{theta} its mean on $\cG_k$ is at most $C\xi$.
+\item \emph{Unaffected vertices with $X_i\ne X_i'$.} Consider those with $X_i=1$. The squared norm of their sum is at most $CN\sum X_i\one_{\{X_i\ne X_i'\}}e^{\theta D_i}$. By the Cauchy--Schwarz inequality, \eqref{newcomer} and \eqref{mismatch}
+\[
+\E_k\bigl[NX_i\one_{\{X_i\ne X_i'\}}\bigr]\le\bigl(\E_k[N^2X_i]\bigr)^{1/2}\,\Prob_k(X_i\ne X_i')^{1/2}\le\frac{C(r^3L^3)^{1/2}}k .
+\]
+With \eqref{good} the mean on $\cG_k$ is at most $C(r^3L^3)^{1/2}\le C\xi$.
+\item \emph{The newcomer.} The vector $e_N-e_{N'}$ vanishes if $X=X'$, and its squared norm is at most $e^{\theta N}+e^{\theta N'}$. As in the proof of \eqref{theta} the mean on $\cG_k$ is at most $C\xi$.
+\end{itemize}
+In the first two groups the terms with $X_i'=1$ are treated in the same way inside $G'$. We estimate the terms of the two graphs separately, because the coupling gives no good bound for mixed products such as $N'X_i$. This completes the proof of \eqref{noise}.
+
+\subsection{The histogram from below}
+
+\begin{lemma} % Lemma 22, PDF page 28
+\label{below}
+There is a constant $c_1>0$ such that, with probability tending to one, $H_{n,j}\ge c_1ne^{-\gamma j}$ for all $0\le j\le J$.
+\end{lemma}
+
+\begin{proof}
+On $\cG_k$ we have $\mathbf b_k\ge c_0e_0$ in every entry by \eqref{newcomer}. The maps $\cT_k$ preserve such inequalities, because their coefficients are nonnegative. We solve \eqref{hist} on $\cG_n$ and drop the contribution of the start. This gives $H_n\ge c_0\mathbf m_n+\mathbf Z_n$, where $\mathbf m_{k_0}=0$ and $\mathbf m_{k+1}=\cT_k\mathbf m_k+e_0$.
+
+\emph{Comparison with $r=0$.} Let $\cT_k^0$ be the map $\cT_k$ with $r=0$, and let $\mathbf m^0_k$ be the solution of the same recursion with $\cT_k^0$. For $k\ge2\lambda$ the coefficients of $\cT_k$ are at least $1-2rL/k$ times those of $\cT_k^0$. Since $rL\log n\to0$, the product of these factors over $k_0\le k<n$ tends to one. So $\mathbf m_n\ge\frac12\mathbf m_n^0$ for large $n$.
+
+For this calculation alone let $\pi^0$ denote the distribution of the increments during the exponential age at zero copying, without the newborn degree. The geometric law $\pi^0_j=e^{-\gamma j}/(1+\lambda)$ satisfies $(1+\lambda)\pi^0_j=\lambda\pi^0_{j-1}+\one_{\{j=0\}}$, and this means that $(k+1)\pi^0=\cT_k^0(k\pi^0)+e_0$. So $n\pi^0-\mathbf m_n^0$ arises from $k_0\pi^0$ by applying the maps $\cT_k^0$ for $k_0\le k<n$. These maps have nonnegative coefficients and preserve the sum of all entries. Hence every entry of $n\pi^0-\mathbf m_n^0$ lies between zero and $k_0$. For $j\le J$ we have $n\pi_j^0\ge n^{0.02}/(1+\lambda)$, and so $\mathbf m^0_{n,j}\ge\frac12n\pi^0_j$ for all $j\le J$ if $n$ is large.
+
+\emph{The random part.} The entry $j$ of $\mathbf Z_n$ is at most $e^{-\theta j/2}\norm{\mathbf Z_n}_\theta$ in absolute value. By \eqref{noise} we have $\norm{\mathbf Z_n}_\theta\le n^{0.501}$ with probability tending to one. Since $(\gamma-\frac\theta2)J\le0.505\cdot0.98\log n=0.4949\log n$, the entry is then at most $n^{0.501+0.4949}e^{-\gamma j}=o(ne^{-\gamma j})$, uniformly in $j\le J$. The lemma follows with any $c_1<c_0/(4(1+\lambda))$.
+\end{proof}
+
+\subsection{The distance between the histograms}
+
+\begin{proof}[Proof of Proposition~\ref{longlists}]
+We have $(\sqrt a-\sqrt b)^2\le(a-b)^2/a$ for $a>0$ and $b\ge0$, and $(\sqrt a-\sqrt b)^2\le\abs{a-b}$ for $a,b\ge0$. So
+\[
+n\,\hel_n^2\le\sum_{j\le J}\frac{(H_{n,j}-H_{n,j}')^2}{H_{n,j}}+\sum_{j>J}\abs{H_{n,j}-H_{n,j}'} .
+\]
+With probability tending to one we may use \eqref{split} and Lemma~\ref{below}. By \eqref{drift}, \eqref{noise} and Markov's inequality, $\abs{\mathbf B_n}_\theta=O_P(nr^3)$ and $\norm{\mathbf Z_n-\mathbf Z_n'}_\theta=O_P((n\xi)^{1/2})$.
+
+\emph{Bins up to $J$.} Since $\theta\ge\gamma/2$, the drift contributes at most a constant times
+\[
+\frac1n\sum_{j\le J}e^{\gamma j}\mathbf B_{n,j}^2\le\frac1n\abs{\mathbf B_n}_\theta^2=O_P(nr^6).
+\]
+The random part contributes at most a constant times
+\[
+\frac1n\,e^{(\gamma-\theta)J}\,\norm{\mathbf Z_n-\mathbf Z_n'}_\theta^2=O_P\bigl(n^{0.0098}\,\xi\bigr).
+\]
+
+\emph{Bins above $J$.} Here $e^{-\theta j}\le n^{-0.99\cdot0.98}=n^{-0.9702}$. The drift contributes at most
+\[
+n^{-0.9702}\abs{\mathbf B_n}_\theta=O_P\bigl(n^{0.0298}\,r^3\bigr),
+\]
+and by the Cauchy--Schwarz inequality the random part contributes at most
+\[
+\Bigl(\sum_{j>J}e^{-\theta j}\Bigr)^{1/2}\norm{\mathbf Z_n-\mathbf Z_n'}_\theta=O_P\bigl(n^{-0.4851}(n\xi)^{1/2}\bigr)=O_P\bigl(n^{0.0149}\,\xi^{1/2}\bigr).
+\]
+From $r\le n^{-1/24}$ we get $r^3\le n^{-0.125}$, $\xi\le L^2n^{-0.0625}$ and $\xi^{1/2}\le Ln^{-0.03125}$. So the last three bounds tend to zero, and $n\,\hel_n^2=O_P(nr^6)+o_P(1)$. We multiply by $m/n\le1$ and obtain \eqref{goal}.
+
+If $mr^6\to0$, then $m\,\hel_n^2\to0$ in probability, the lower bound \eqref{mixture} tends to one, and by \eqref{affinity} the total variation distance tends to zero. If $mr^6\le B$, there is a constant $M$ such that $m\,\hel_n^2\le M$ with probability at least $\frac12$ for all large $n$. Then \eqref{mixture} is at least $\frac12\bigl(1-\frac M{2m}\bigr)^m$, which tends to $\frac12e^{-M/2}$, and \eqref{affinity} keeps the distance below a constant smaller than one.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{lists}]
+Part (b) and the lower bound in part (c) were derived in Section~\ref{degrees}. For part (a) and the upper bound in part (c) we split the values of $n$ into those with $m\le n^{1/3}$ and those with $m>n^{1/3}$. Along the first group the claims follow from Proposition~\ref{shortlists}, and along the second from Proposition~\ref{longlists}.
+\end{proof}
+
+\section{The optimal error from the list of degrees}\label{sec:degcrit}
+
+How much does the rest of the degree list add to the count of isolated
+vertices? We can answer that question when $mr^6$ tends to a strictly
+positive finite number. Recall that the smallest possible sum of
+the two testing errors equals one minus the total variation.
+
+Let $p_j$ be the probability of degree $j$ under the limiting law at
+zero copying. Set $p_j=0$ for $j<0$. Define
+\begin{align}
+ \sum_{j\ge0}p_jz^j
+   &=\frac{e^{\lambda(z-1)}}{1+\lambda(1-z)}, &
+ A&=\frac{(\varphi^2-\varphi^3)\lambda^3}{3},\notag\\
+ \Delta_j&=A(p_{j-3}-3p_{j-2}+3p_{j-1}-p_j), &
+ I&=\sum_{j\ge0}\frac{\Delta_j^2}{p_j}. \label{eq:degreeinfo}
+\end{align}
+The law $p$ is the convolution of a Poisson law and a geometric law
+on the nonnegative integers, each with mean $\lambda$. Consequently
+$p_{j-1}\le(1+1/\lambda)p_j$, so $|\Delta_j|/p_j$ is bounded.
+Thus $0<I<\infty$, with strict positivity from $\Delta_0=-Ap_0$.
+
+\begin{theorem} % Theorem 23, PDF page 30
+\label{thm:degreecrit}
+Let $r\to0$, $m=o(n)$ and $mr^6\to b\in(0,\infty)$.
+For the list of $m$ anonymous degrees sampled with replacement,
+the total variation between the two observation laws tends to
+\[
+ 2\Phi\bigl(\sqrt{bI}/2\bigr)-1,
+\]
+where $\Phi$ is the standard normal distribution function. The minimum
+sum of the two testing errors tends to $2\Phi(-\sqrt{bI}/2)$.
+\end{theorem}
+
+Fix an integer $J\ge0$ and report every degree above $J$ as a single category.
+Write $[J]$ for this operation. The corresponding information is
+\[
+ I_J=\sum_{j=0}^J\frac{\Delta_j^2}{p_j}+
+ \frac{\bigl(\sum_{j>J}\Delta_j\bigr)^2}{\sum_{j>J}p_j}.
+\]
+It increases to $I$ since pooling cannot increase the sum by
+Cauchy--Schwarz and the unpooled partial sums tend to $I$. With only the isolation
+indicator it is $I_0=A^2p_0/(1-p_0)$. For $\lambda=1$ and $\varphi=1/2$,
+$I$ is about $0.00103901$ and $I_0$ about $0.00039132$.
+Thus isolation alone takes about $2.66$ times as many observations for
+the same limiting error. Figure~\ref{fig:information} shows how quickly
+a handful of degree categories close the gap.
+To check these numbers one can sum through degree $80$, bounding the
+remaining contribution to $I$ by $27^2 A^2$ times the remaining
+probability, since here $p_{j-1}\le2p_j$.
+
+\begin{figure}[tbp]
+\centering
+[drawing: see the PDF]
+\caption{What does one more degree category buy? For $\lambda=1$ and
+$\varphi=1/2$, the left panel gives $\Delta_j/p_j$. A positive bar means degree
+$j$ is more frequent under arrival sharing to leading order. The right panel gives
+$I_J/I$ when all degrees above $J$ are reported as one category.
+At $J=0$ we see only isolation. At $J=5$ the retained fraction exceeds
+$99\%$. These are limiting quantities.}
+\label{fig:information}
+\end{figure}
+
+\begin{proof}[Proof of Theorem~\ref{thm:degreecrit}]
+We first compare a fixed number of degree categories. To pass to the
+whole list we then bound how much of the \emph{difference} between the
+laws lies beyond those categories. The tail itself can contain many
+observations.
+
+\paragraph{The signal in a fixed bin.}
+Write $\pi^g$ for the limiting degree law under rule $g$ at rate $r$.
+For each fixed $j$,
+\begin{equation}\label{eq:degreechange}
+ \pi_j^g\longrightarrow p_j,\qquad
+ (\pi_j^{\arr}-\pi_j^{\lnk})/r^3\longrightarrow \Delta_j.
+\end{equation}
+The first limit follows from $K\to0$ in probability and
+\eqref{coord}. For the second, the recurrence in Remark~\ref{alldegrees}
+gives $\Delta_j=(\varphi^2-\varphi^3)V_j$. Indeed, multiplying the
+recurrence by $z^j$ and summing gives the product
+$A(z-1)^3\sum_{j\ge0}p_jz^j$ for the generating function of these
+scaled coefficients.
+The same holds in the pooled bin with the corresponding sums of $p_j$
+and $\Delta_j$, since the $\Delta_j$ sum to zero.
+
+\paragraph{A fixed number of bins.}
+First take $m$ independent draws from $\pi^g_{[J]}$.
+For each of the finitely many bins write $x$ for the difference
+of its two probabilities, arrival sharing minus link sharing, divided by
+its probability under link sharing.
+Every limiting probability is positive. Under link sharing,
+$\E x=0$, $\E x^2=r^6 I_J+o(r^6)$ and $x=O_J(r^3)$.
+Taylor expansion of $\log(1+x)$ gives mean
+$-r^6 I_J/2+o(r^6)$ and variance $r^6 I_J+o(r^6)$.
+Under arrival sharing the leading mean changes sign and the leading variance is the
+same, by weighting with $1+x$. The centered summands are uniformly
+$O_J(r^3)$, so the Lindeberg condition holds. The log likelihood ratio
+therefore has normal limits with means $\pm b I_J/2$ and variance
+$b I_J$. Using the event that the log likelihood ratio is positive
+gives total variation tending to $2\Phi(\sqrt{b I_J}/2)-1$.
+
+Let $u$ be the random empirical degree law of a graph under $g$.
+Proposition~\ref{rate} applied to each of finitely many bins gives
+$\E \hel^2(u_{[J]},\pi^g_{[J]})=O_J(1/n)$,
+with $\hel$ as in Section~\ref{short}.
+Indeed, bound each summand by the squared difference divided by
+the deterministic probability. The pooled difference is the negative
+sum of the other differences. By \eqref{affinity} and the product
+formula,
+$\TV(u^{\otimes m},v^{\otimes m})\le\sqrt m\,\hel(u,v)$.
+Hence the expected distance between the conditional and deterministic
+products on these bins tends to zero by $m=o(n)$.
+This proves the finite-bin limit for the observations and gives the
+lower bound for the full list by letting $J$ grow.
+
+\paragraph{How much can the tail add?}
+Write $\hel_{>J}^2$ for the terms of $\hel^2$ beyond $J$. For any two
+probability laws $u,v$,
+\begin{equation}\label{eq:pooltail}
+\begin{split}
+ \TV(u^{\otimes m},v^{\otimes m})
+ &\le \TV(u_{[J]}^{\otimes m},v_{[J]}^{\otimes m})\\
+ &\quad+\min\{1,2\sqrt m\, \hel_{>J}(u,v)\}.
+\end{split}
+\end{equation}
+To see this, restore every pooled observation independently using the
+conditional tail of $u$ under both rules. This recovers $u$ and a law
+$v'$ with the correct tail mass for $v$. If $u$ has no tail use the
+conditional tail of $v$, or any fixed fallback if both are empty.
+Otherwise the tail vector of square roots for $v'$ is that for $u$
+rescaled to have the length of the one for $v$. By the triangle
+inequality and its reverse, $\hel(v,v')\le2 \hel_{>J}(u,v)$. Restoring
+observations cannot increase the distance of the pooled laws.
+The product bound proves~\eqref{eq:pooltail}.
+
+For mixtures, take any coupling of the graphs and average the
+conditional inequality. This bounds the distance of their observation
+laws from above by convexity. By the triangle inequality, the first term differs from the
+deterministic product distance by at most the sum of the two
+conditional approximation errors. Hence it converges in mean to the
+finite-bin limit just found. It remains to make the expected second
+term small, first taking a limit superior in $n$ and then letting
+$J\to\infty$.
+
+\paragraph{Larger samples.}
+When $m>n^{1/3}$ we have $r=O(n^{-1/18})\le n^{-1/24}$ eventually.
+Couple the two empirical laws $u,v$ as in Section~\ref{long}.
+Write $J_n$ for the moving cutoff $J$ there, retaining $J$ for
+the fixed cutoff here. By the bounds above $J_n$ in the proof
+of Proposition~\ref{longlists}, those bins contribute $o_P(1/n)$
+to $\hel^2$. In the remaining tail, \eqref{split} and
+Lemma~\ref{below} give, with probability tending to one,
+\begin{align*}
+ m\sum_{J<j\le J_n}(\sqrt{u_j}-\sqrt{v_j})^2
+ &\le \frac{C m}{n^2}
+ \Bigl(e^{-(2\theta-\gamma)J}\abs{\mathbf B_n}_\theta^2+
+       e^{(\gamma-\theta)J_n}\norm{\mathbf Z_n-\mathbf Z_n'}_\theta^2\Bigr).
+\end{align*}
+Indeed, for the drift use
+\[
+ \sum_{j>J}e^{\gamma j}\mathbf B_{n,j}^2\le
+ e^{-(2\theta-\gamma)J}\Bigl(\sum_j e^{\theta j}|\mathbf B_{n,j}|\Bigr)^2.
+\]
+By \eqref{noise} the second term including its prefactor is
+$O_P((m/n)n^{0.0098}\xi)=o_P(1)$.
+By \eqref{drift}, $\abs{\mathbf B_n}_\theta/(nr^3)$ is tight.
+Since $mr^6$ is bounded, the first term is at most
+$e^{-(2\theta-\gamma)J}$ times a tight sequence, and $2\theta>\gamma$.
+For every $\epsilon>0$ it follows that the limit superior of
+$\Prob(m \hel_{>J}^2>\epsilon)$ tends to zero as $J\to\infty$.
+The cap at one in~\eqref{eq:pooltail} gives the asserted conclusion
+in expectation. Only tightness of the drift bound was needed.
+
+\paragraph{Smaller samples.}
+When $m\le n^{1/3}$, first replace the graph by the limiting law and
+truncate the copying count above six before Poisson smoothing as in
+Section~\ref{short}. The total cost $O(m n^{-5/12}+mr^7)$ tends to
+zero, also after pooling. Write $s=\hat P^\arr$ and $t=\hat P^\lnk$ for the two smoothed
+newborn laws after truncation. Use $q_i$ as in Section~\ref{short}
+and write $B(i,j)$ for the common kernel taking a newborn degree
+to its value at an independent exponential age. Here $u=sB$ and $v=tB$
+are deterministic. We have $t_i\ge q_i/2$ and
+$|s_i-t_i|\le C r^3(1+i)^6q_i$ by Step 2 of that proof.
+Cauchy--Schwarz at each output coordinate gives
+\[
+ \hel_{>J}^2(u,v)\le\sum_{j>J}\frac{(u_j-v_j)^2}{v_j}
+ \le\sum_i\frac{(s_i-t_i)^2}{t_i}\sum_{j>J} B(i,j)
+ \le\frac{C r^6}{J+1}.
+\]
+For the last bound use Markov's inequality, the mean
+$(i+\lambda)/(1-r)$ of $B(i,\cdot)$ from Lemma~\ref{limitlaw} and
+the finiteness of Poisson moments. Since $mr^6$ is bounded,
+the tail error vanishes here too. Both ranges give the same limit,
+including for sequences crossing between them.
+\end{proof}
+
+\section{Other reports}\label{outside}
+
+\subsection{What an overlap can reveal}\label{overlap}
+
+A ball of radius one shows the neighbors of its root and the links
+among them. Usually it is a star. Even two stars, however, can reveal
+a witness if we can recognize three leaves that they share. This
+requires sampling both ends of a rare pair. The corresponding scale
+involves the square of the number of draws.
+
+\begin{theorem}[Radius one] % Theorem 24, PDF page 32
+\label{radiusone}
+Let $r\to0$ and $1\le m=o(n)$. Write $d_n$ for the total variation
+distance between the laws of the degree lists. For balls of radius
+one let $d_n^\circ$ denote the distance when each ball is given up to
+a separate rooted isomorphism. Let $d_n^\cap$ denote the distance
+when one random permutation of the vertex names is used for the
+entire report. In the latter case the observer sees all overlaps and
+repetitions, without the arrival order or any links outside the
+individual balls. Put
+\[
+ a_n=\frac{m(m-1)r^3}{n},\qquad b_n=mr^6,\qquad s_n=a_n+b_n.
+\]
+\begin{enumerate}\setlength{\itemsep}{1pt}
+\item[(a)] $d_n^\circ=d_n+o(1)$. If $a_n\to0$, then also
+$d_n^\cap=d_n+o(1)$.
+\item[(b)] $d_n^\cap\to0$ exactly when $s_n\to0$, and
+$d_n^\cap\to1$ exactly when $s_n\to\infty$. For $s_n$ bounded above
+and away from zero the distance stays away from zero and one.
+\item[(c)] Let $Y$ count unordered pairs of draw positions whose roots
+are distinct and have at least three common neighbors. Put
+$c=\frac83\lambda^3t_3$. If $a_n\to a\in(0,\infty)$ then
+$Y$ converges in law to $\Poi(ca)$. If $a_n\to\infty$ then
+$Y/a_n\to c$ in probability.
+\end{enumerate}
+\end{theorem}
+
+For $r=n^{-1/4}$ and $m=\lfloor n^{0.9}\rfloor$ we have
+$b_n\to0$ but $a_n\sim n^{0.05}$. The separate balls are then
+uninformative, while the overlaps allow consistent testing.
+For $s_n\to\infty$, use $Y$ when $a_n\ge b_n$, choosing arrival
+sharing if $Y>\frac43\lambda^3(\varphi^2+\varphi^3)a_n$. Otherwise
+use the count of zeros as in Theorem~\ref{lists}.
+Part (a) transfers the optimal error in Theorem~\ref{thm:degreecrit}
+to separate balls even if the sample has many repetitions. For visible
+overlaps, the companion paper~\cite{overlapCompanion} gives a proof candidate
+for the optimal limiting error. At finite positive limits of both $a_n$ and $b_n$,
+the count in part (c) and a degree score together attain it. The
+limiting experiment consists of an independent Poisson count and
+Gaussian observation.
+
+\begin{proof}[Proof of part (c)]
+The report determines $Y$, since the roots are marked, the names are common
+and each ball contains all neighbors of its root.
+On the vertices of $G_n$ make an auxiliary graph, joining distinct
+vertices that share at least three neighbors. Let it have $P_n$ edges.
+Since $m=o(n)$, either assumption of (c) implies $nr^3\to\infty$.
+We have
+\[
+ W_n/2\le P_n\le\mathcal K_n,\qquad
+ \frac{W_n}{2nr^3},\ \frac{\mathcal K_n}{nr^3}
+ \ \longrightarrow\ c
+\]
+in probability by Proposition~\ref{witnesses} and its proof.
+The number of nonisolated vertices of the auxiliary graph is $W_n$.
+Thus $2P_n-W_n=o_P(nr^3)$ is the sum over these vertices of their
+degrees minus one each. Deleting all edges incident to vertices of
+degree at least two costs at most twice this sum. What remains is
+a matching of size $M$ with $M/(nr^3)\to c$ in probability.
+
+Condition on the graph. Each deleted edge contributes in expectation
+$m(m-1)/n^2$ to $Y$. Thus the conditional expected loss is $o_P(a_n)$.
+Conditional Markov's inequality, with the probability bound capped at
+one before averaging, gives the same order in probability for the loss.
+The count on the matching has mean $\mu=m(m-1)M/n^2$ and variance at
+most $\mu+C m^3M/n^3$. Indeed, disjoint pairs of positions give
+independent indicators, and two pairs sharing one position both hit
+the matching with probability $2M/n^3$. This proves the assertion
+when $a_n\to\infty$ by conditional Chebyshev's inequality.
+
+For $a_n\to a\in(0,\infty)$ consider the factorial moment of order
+$j$ of the matching count. Write $(m)_i=m(m-1)\cdots(m-i+1)$.
+The contribution from $j$ disjoint pairs is
+$(m)_{2j}(2M/n^2)^j/2^j\to(ca)^j$ in probability.
+Any other ordered collection of $j$ distinct pairs forms a graph on
+$v$ positions with $d$ connected components and $v>2d$. Along each
+component, once one vertex is chosen the matching forces all the others.
+With at most $2M$ initial choices per component the contribution is at most
+\[
+ C_jm^v(2M)^d/n^v
+ \le C'_j(m^2M/n^2)^d(m/n)^{v-2d}=o_P(1).
+\]
+There are finitely many shapes for fixed $j$. Along any subsequence
+where $M/(nr^3)\to c$ almost surely, the conditional moments therefore
+give the Poisson limit almost surely, since that law is determined by
+its moments. Bounded test functions and the subsequence principle
+give the unconditional limit. The loss from deletion vanishes in
+probability in this case.
+\end{proof}
+
+\paragraph{Short samples.}
+Write $T_k$ for the number of triangles at size $k$. The numbers
+$c_{ij}$ in \eqref{pair} sum to $3T_k$ over links. The sum of
+$(1+D_i)(1+D_j)$ over links has mean at most $Ck$ by
+Lemma~\ref{patterns}. Counting triangles at birth gives
+\begin{equation}\label{triangle}
+ \E T_{k+1}\le(1+3r^2/k)\E T_k+C/k,\qquad
+ \E T_k\le C k^{3r^2}(1+\log k).
+\end{equation}
+The number of ordered pairs at distance at most two, including the
+diagonal, is at most $\sum_i(1+D_i^2)$, with mean at most $Cn$.
+The probability of any overlap or any sampled triangle vertex is
+therefore at most
+\[
+ Cm^2/n+Cm\,n^{-1+3r^2}(1+\log n).
+\]
+For $m\le n^{1/3}$ this tends to zero. Disjoint stars up to a common
+renaming can be generated from the list of degrees alone. This gives
+(a) for such samples and reduces (b) to Theorem~\ref{lists} there.
+
+\paragraph{The remaining problem.}
+Always $d_n\le d_n^\circ\le d_n^\cap$. Thus for the upper bounds
+we need only consider $m>n^{1/3}$ with $b_n$ bounded, as in
+Section~\ref{long}. We use its coupling, including the cutoff $J$,
+the degree bound $L$, the event $\cG_k$ and the three rows
+$X,X^*,X'$. We shall first show that triangles can be kept identical,
+and then match stars of the same size. Most roots can be kept at the
+very same vertex. For the others the price of matching the stars only
+arises when another observation meets one of them.
+
+\subsection{Where two coupled graphs can differ}\label{location}
+
+Let $U_k$ consist of the affected vertices of Section~\ref{long},
+those whose neighbor sets differ. Put
+\[
+ F_i=1+D_i+\sum_j A_{ij}D_j,\qquad \alpha=\gamma/4 .
+\]
+This counts walks from $i$ of lengths zero, one and two, so at most
+$F_i$ choices of another root can give an overlap. Primes refer to
+the second graph as before.
+
+\begin{lemma} % Lemma 25, PDF page 34
+\label{cost}
+Uniformly for $k\le n$ in the remaining range,
+\[
+ \E M_k\le Ckr^3,\qquad
+ \E\left[\one_{\cG_k}\sum_{i\in U_k}
+ \left(e^{\alpha D_i}+e^{\alpha D'_i}+F_i+F'_i\right)\right]\le Ckr^3 .
+\]
+\end{lemma}
+
+\begin{proof}
+A logarithmic loss in this estimate would move the predicted
+transition. To avoid it we keep track of the cost of touching a
+particular target. Write $E=\{X\ne X^*\}$, $E_*=\{X^*\ne X'\}$ and
+\[
+ \delta_i=\E_k[\one_E(X_i+X_i^*)]
+ =\sum_x x_i\abs{\mu^\arr(x)-\mu^\lnk(x)}
+\]
+by maximal coupling in $G_k$. Put $w_i(h)=1/k+v_i(h)$ and
+$V_h=D_h+\bar D$. In \eqref{rowbound}, triples containing $i$ give a
+sum bounded by $C v_i(h)V_h^2$ for each guide. All others give at most
+$C p_i(s,h)V_h^3$. Since $p_i(s,h)\le Cw_i(h)$, this gives
+\[
+ \delta_i\le \frac{Cr^3}k\sum_h w_i(h)(1+V_h)^3 .
+\]
+The row and column sums of $w_i(h)$ are $1+2D_i$ and $1+V_h$.
+By Cauchy--Schwarz,
+\begin{align*}
+ \sum_i\Big(\sum_h w_i(h)(1+V_h)^3\Big)^2
+ &\le\sum_{i,h}w_i(h)(1+2D_i)(1+V_h)^6\\
+ &\le C\sum_i(1+D_i)^8 .
+\end{align*}
+For the last line use $xy^6\le x^7+y^7$ for $x,y\ge0$, the two sums
+of weights, and Jensen's inequality for $\bar D$. Thus
+$\E\sum_i\delta_i^2\le Cr^6/k$ and $\E\sum_i\delta_i\le Cr^3$
+by Lemma~\ref{moments} and another Cauchy--Schwarz inequality. The other coupling costs
+$\sum_i\Prob_k(X_i^*\ne X_i')\le rM_k/k$. Each differing link adds
+two to $M_k$, so $\E M_{k+1}\le(1+2r/k)\E M_k+Cr^3$, proving
+the first bound from $M_{k_0}=0$.
+
+We have $\E\sum_i(F_i^4+(F'_i)^4)\le Ck$. Indeed, the fourth power
+counts four walks from the same vertex, giving trees of at most eight
+edges before taking their images, so Lemma~\ref{patterns} applies.
+Since $2\alpha<\theta$, \eqref{good} and Cauchy--Schwarz now give
+\begin{equation}\label{incoming}
+ \E\left[\one_{\cG_k}\sum_i\delta_i
+  (e^{\alpha D_i}+e^{\alpha D'_i}+F_i+F'_i)\right]\le Cr^3 .
+\end{equation}
+No independence of the weights and the discrepancies is required.
+
+Consider first the two exponential terms in the lemma. For vertices
+already affected, \eqref{expgrowth} gives a conditional growth factor
+of at most $1+\varrho/k$ on $\cG_k$. For an unaffected old vertex
+$X_i^*=X'_i$, so it becomes affected with probability at most
+$\delta_i$, and its exponential weight increases by at most a factor
+$e^\alpha$. Thus \eqref{incoming} bounds the mean cost of such entries.
+For a row $x$ put $f(x)=e^{\theta\abs x}$. The newcomer's cost is
+bounded by
+\[
+ \one_E\bigl(f(X)+f(X^*)\bigr)+\one_{E_*}\bigl(f(X^*)+f(X')\bigr).
+\]
+After restriction to $\cG_k$ the first term has mean at most $Cr^3$
+by maximal coupling and \eqref{rulechange-exp}. The conditional mean
+of the second on $\cG_k$ is at most $CrM_k/k$ by the mismatch
+estimate in the proof of \eqref{drift}. The recursion with factor
+$1+\varrho/k$ and input $Cr^3$ gives the desired $Ckr^3$, since
+$\varrho\le0.995$ and we may discard paths leaving the good event.
+
+It remains to bound $F_i,F'_i$. For an old vertex the increment of
+$F_i$ is
+\[
+ X_i(1+N)+\sum_j A_{ij}X_j .
+\]
+Its conditional mean on $\cG_k$ is at most
+$[C(1+D_i)+rF_i]/k$ by \eqref{single} and \eqref{newcomer}.
+For vertices already affected the first term is covered by the
+exponential estimate just obtained. For new entries, including the
+newcomer, split according to $E_*$. On $E_*\cap\cG_{k+1}$ there are
+at most $2L+1$ new entries each of cost at most $CL^2$. Since
+$\Prob_k(E_*)\le rM_k/k$, the mean cost here is at most $CL^3 r\,\E M_k/k\le Cr^3$. Off $E_*$ we have $X'=X^*$.
+The new vertex contributes $1+2N+\sum_iD_iX_i$ in the first graph
+if affected. Using also the increments above, the total cost of new
+entries in the two graphs is then at most
+\[
+ C\one_E\Bigl(1+\abs X^2+\abs{X^*}^2+
+      \sum_i(F_i+F'_i)(X_i+X_i^*)\Bigr).
+\]
+Indeed, every newly affected old vertex is hit in at least one row,
+and the sum of its old neighbors' indicators is at most its old
+degree. The mean on the good event is at most $Cr^3$ by
+\eqref{rulechange-exp} and \eqref{incoming}. The recursion for the
+walk counts now has factor $1+r/k$ and input $Cr^3$, as required.
+\end{proof}
+
+\begin{lemma} % Lemma 26, PDF page 35
+\label{triangle-safe}
+Let $r\le n^{-1/24}$, and let the two graphs grow together as in
+Section~\ref{long}. With probability tending to one, no triangle in either final graph
+contains an affected vertex.
+\end{lemma}
+
+\begin{proof}
+Work up to the first failure of this condition or exit from $\cG_k$.
+The graphs start equal. By \eqref{good} it suffices to bound the
+probabilities of a first failure during one more arrival, summed over
+$k$. By \eqref{triangle} and $r\le n^{-1/24}$ we have
+$\E(T_k+T'_k)\le C(1+\log k)$.
+
+An old triangle vertex becomes affected with probability at most
+$Cr^3L^3/k$ by \eqref{rulechange}, since it was unaffected. A new
+triangle at an already affected vertex needs both ends of an old
+link incident to that vertex. Those ends have no old common neighbor,
+by the stopping condition. There are at most $2L\abs{U_k}$ such
+links across the graphs, each hit with probability at most $CL^2/k^2$
+by \eqref{pair}. Since $\E\abs{U_k}\le\E M_k\le Ckr^3$, the two
+cases together have total probability $o(1)$ after summation.
+
+It remains to consider new triangles whose two old endpoints were
+unaffected. Their old link is common to the graphs, and at each
+endpoint the entries of $X^*$ and $X'$ agree. A failure requires
+$E$ or $E_*$, in the notation of Lemma~\ref{cost}. Put
+$T(x)=\sum_{i<j}A_{ij}x_ix_j$. Maximal coupling and \eqref{rowbound}
+give on $\cG_k$
+\begin{align*}
+ \E_k[\one_E(T(X)+T(X^*))]
+ &=\sum_xT(x)\abs{\mu^\arr(x)-\mu^\lnk(x)}\\
+ &\le \frac{Cr^3L^3}k\sum_{i<j} A_{ij}\sum_h w_i(h)w_j(h)
+ \le \frac{Cr^3L^3}k(3T_k+CL^3).
+\end{align*}
+Indeed, each endpoint forced by the triple contributes its $v_i(h)$
+or $v_j(h)$, each unforced endpoint its probability, and the
+remaining triple factors sum to at most $C L^3$. Also
+$\sum_h w_i(h)w_j(h)\le c_{ij}+CL^2/k$, and there are at most
+$kL/2$ links.
+
+Off $E$ both old endpoints use the entries of $X^*$. For an upper
+bound we can drop the restriction to $E^c$. Given the histories and
+the common guide, the indicators in $X^*$ at unaffected targets
+are independent of $E_*$, which depends only on uniforms at affected
+targets. The conditional probability of $E_*$ is at most $4rL$,
+by summing the absolute differences in \eqref{kernel} at fixed guide.
+So the cost here is at most
+\[
+ 4rL\,\E_k T(X^*)\le CrL(T_k+L^3)/k
+\]
+by \eqref{pair}. Taking means and summing the last two bounds gives
+$o(1)$, since $L=O(\log n)$ and $r\le n^{-1/24}$.
+\end{proof}
+
+\subsection{Matching the reports}
+
+\begin{proof}[Completion of the proof of Theorem~\ref{radiusone}]
+Continue with $m>n^{1/3}$ and bounded $b_n$. We give the graphs to
+the coupling, never to the observer. Work on events of probability
+tending to one. By Lemma~\ref{triangle-safe} each triangle vertex
+has the same named ball in both graphs. Indeed, it has the same
+neighbors, and any change among them would give a triangle with an
+affected endpoint. Every other vertex has a star in both graphs.
+
+\paragraph{Separating the triangles.}
+Keep one bin per triangle vertex, indexed by its identity, and one
+bin for all remaining vertices of each degree $j$. Write $C_j$
+for the common count of triangle vertices of degree $j$, and
+\[
+ H_j=H_{n,j},\qquad A_j=H_j-C_j,\qquad u_j=H_j/n,\qquad v_j=H'_j/n .
+\]
+The laws $p,p'$ of the refined bins have mass $1/n$ for each
+triangle vertex and masses $A_j/n,A'_j/n$ for the stars.
+These bins suffice to recover separate anonymous balls by the same
+map on both sides.
+
+Here are useful consequences of the histogram bounds.
+Above $J$ the counts $H_j,H'_j$ are identical with probability
+tending to one, since the sum of the absolute differences is
+integer valued and is $o_P(1)$ by the proof of Proposition~\ref{longlists}.
+Up to $J$, both counts are at least $c_1ne^{-\gamma j}\ge c_1 n^{0.02}$
+by Lemma~\ref{below} applied on both sides. By
+\eqref{split}, \eqref{drift} and \eqref{noise},
+\[
+ \max_{j\le J}\frac{\abs{H_j-H'_j}}{H'_j}
+ =O_P\bigl(n^{0.0098}r^3+n^{-0.0051}\sqrt{\xi}\bigr)=o_P(1).
+\]
+For this use the bounds $e^{-\theta j}\abs{\mathbf B_n}_\theta$
+and $e^{-\theta j/2}\norm{\mathbf Z_n-\mathbf Z'_n}_\theta$
+on the two entries. Since $\sum_j C_j=O_P(\log n)$ by
+\eqref{triangle}, we may suppose that both laws have common support
+and $1/2\le p/p'\le2$ there. Up to $J$, $A_j,A'_j$ are at least
+half their respective degree counts.
+
+Given a degree, split its bin according to the conditional law in
+the first graph. Call the resulting kernel $K$. Then $uK=p$ and
+\begin{equation}\label{bin-split}
+ \hel^2(vK,p')\le 2\sum_{j\le J}
+ \frac{C_j}{H_j}(\sqrt{u_j}-\sqrt{v_j})^2 .
+\end{equation}
+In fact the separate triangle bins give just the sum without the
+factor two. The star bin contributes at most as much, since the
+triangle fractions $x=C_j/H_j$ and $y=C_j/H'_j$ are at most $1/2$,
+so $\abs{\sqrt{1-x}-\sqrt{1-y}}\le\abs{\sqrt x-\sqrt y}$.
+Above $J$ the split is exact. By \eqref{goal},
+$m\hel^2(u,v)=O_P(1)$, so $m\hel^2(vK,p')=o_P(1)$. In particular
+\begin{align}
+ \TV(p^{\otimes m},(p')^{\otimes m})
+ &\le \TV(u^{\otimes m},v^{\otimes m})+o_P(1),\label{transfer}\\
+ m\chi^2(p\Vert p')&=O_P(1),\qquad
+ \chi^2(p\Vert p')=\sum_{z:p'_z>0}\frac{(p_z-p'_z)^2}{p'_z}.
+ \label{changebase}
+\end{align}
+For the first line apply $K$ to each draw and use the product
+Hellinger bound, which gives an error at most $\sqrt m\,\hel(vK,p')$. For the second, $\hel(p,p')\le\hel(u,v)+\hel(vK,p')$
+and the bounded ratios give $\chi^2(p\Vert p')\le(1+\sqrt2)^2\hel^2(p,p')$.
+
+The mean of $\TV(u^{\otimes m},v^{\otimes m})$ is $d_n+o(1)$.
+For $b_n\to0$ this follows from \eqref{goal}. For
+$b_n\to b\in(0,\infty)$, the larger-sample argument in
+Section~\ref{sec:degcrit} bounds precisely this mean from above
+by the limiting distance, up to a vanishing error. It first bounds
+the conditional distance by pooling the tail and then averages.
+Convexity gives the reverse bound, and subsequences cover bounded $b_n$.
+Thus \eqref{transfer} and the availability of the degree list prove
+the assertion for separate balls.
+
+\paragraph{Keeping overlaps.}
+Condition on the two graphs as above. First give \emph{both} sides
+the bin law $p$. In each of $m$ independent trials choose a common
+bin and maximally couple the uniform roots in that bin. Write $i,i'$
+for the pair of roots in one trial and $\mathbb Q$ for this auxiliary
+law, including all the trials. The left root is uniform on the graph,
+and each right root has mass at most $2/n$. Call a trial exceptional
+if $i\ne i'$ or either root is affected. In an ordinary trial the
+named balls agree. In an exceptional trial they are stars of equal
+size.
+
+A conflict occurs between two trials if at least one is exceptional
+and the balls intersect on at least one side. With $q$ the conditional
+probability of a conflict between two given trials, we claim
+\begin{equation}\label{conflict}
+ q\le\frac Cn\,\E_{\mathbb Q}
+ \bigl[\one_{\{\text{exceptional}\}}(F_i+F'_{i'})\bigr]
+ =O_P(r^3/n).
+\end{equation}
+The inequality follows by exposing one exceptional trial first and
+counting the possible roots of the other. In an exceptional trial each of
+the two roots is affected, or it is unaffected and $i\ne i'$. We bound the
+two cases separately, for $F_i$ and for $F'_{i'}$. The affected roots cost
+at most $(2/n)\sum_{\ell\in U_n}(F_\ell+F'_\ell)$.
+Each unaffected vertex in a star bin $j$ belongs to that same bin on
+both sides. By maximal coupling its mass in mismatches, on either
+side, is at most $\abs{1-A_j/A'_j}/n$. Thus the remaining cost is at
+most
+\[
+ \frac Cn\sum_{j\le J}\abs{A_j-A'_j}
+       (\overline F_j+\overline F'_j),
+\]
+where bars denote averages in the respective star bins. We used the
+bounded ratios and equality above $J$. The fourth moment bound in
+Lemma~\ref{cost} and $A_j,A'_j\ge cne^{-\gamma j}$ show that the
+maximum of $e^{-\alpha j}(\overline F_j+\overline F'_j)$ up to $J$
+is $O_P(1)$. Finally,
+\[
+ \sum_{j\le J}e^{\alpha j}\abs{A_j-A'_j}
+ \le\sum_{\ell\in U_n}(e^{\alpha D_\ell}+e^{\alpha D'_\ell}),
+\]
+by cancellation of the unaffected vertices. Lemma~\ref{cost} gives
+\eqref{conflict}.
+
+Let $S$ mean that there is no conflict. On $S$ each exceptional star
+is disjoint from every other observed ball on its own side. Match it
+by any rooted isomorphism to its partner. On the ordinary balls
+use the identity. This defines one bijection between the two observed
+vertex sets, extendible to a permutation of all vertices. We can
+therefore couple the two uniform renamings to make the reports
+identical on $S$.
+
+If $a_n\to0$, then $\mathbb Q(S^c)\le\binom m2 q=o_P(1)$.
+Changing the right bin law back from $p$ to $p'$ costs at most the
+left side of \eqref{transfer} in total variation, since the conditional
+root in its bin is uniform. Averaging these bounds proves (a).
+
+\paragraph{A positive chance to agree.}
+If $a_n$ is bounded we only have $m^2q=O_P(1)$. For completeness,
+whenever $4mq\le1/2$,
+\[
+ \mathbb Q(S)\ge(1-2q)^{\binom m2}.
+\]
+In fact the probability of a given conflict conditional on avoiding
+any subset of the other conflicts is at most $2q$. Induct on the size
+of the subset. Avoiding the conflicts involving neither position is
+independent of the given event. If there are any remaining conflicts
+in the subset, there are at most $2m$ of them. Conditional on avoiding
+the disjoint ones, the induction hypothesis and a union bound give
+probability at least $1-4mq$ of avoiding those remaining. Dividing
+$q$ by this lower bound proves the induction. Multiplying conditional
+probabilities of avoidance gives the displayed estimate.
+
+For the true right marginal use the likelihood ratio
+$R=\prod_{t=1}^m p'_{z_t}/p_{z_t}$, where $z_t$ are the common bins.
+Weighting $\mathbb Q$ by $\min(1,R)$ gives a measure dominated in
+each marginal by the corresponding true law. On $S$ its two reports
+agree after renaming, so the common mass of the true report laws
+conditional on these graphs is at least
+\[
+ \E_{\mathbb Q}[\one_S\min(1,R)]
+ \ge\frac{\mathbb Q(S)^2}{1+\E_{\mathbb Q}R^{-1}}
+ =\frac{\mathbb Q(S)^2}{1+(1+\chi^2(p\Vert p'))^m}.
+\]
+The inequality is Cauchy--Schwarz. By \eqref{changebase} and
+\eqref{conflict}, with probability at least $1/2$ over the graphs
+for all large $n$, both $m\chi^2$ and $m^2q$ are bounded by one fixed
+constant and all required graph conditions hold. Since $m\to\infty$,
+the last display is bounded below by a positive constant there.
+Averaging keeps $d_n^\cap$ away from one.
+
+Finally, along any subsequence take further limits of $a_n,b_n$ in
+$[0,\infty]$. If either diverges, part (c) or Theorem~\ref{lists}
+gives consistent testing. For a positive finite limit of $a_n$ the
+two limiting probabilities of $Y=0$ differ, and for a positive
+finite limit of $b_n$ the lists already give separation. If both
+limits are zero use (a). Together with the common mass bound this
+proves all directions of (b).
+\end{proof}
+
+\subsection{The whole graph}
+
+\begin{proposition} % Proposition 27, PDF page 39
+\label{whole}
+Let $r\to0$. The total variation distance between the laws of $G_n$ under the two rules is at most $Cnr^3$, even if the arrival order is shown. If $nr^3\to\infty$, the number of witnesses gives a consistent test, which does not use the arrival order.
+\end{proposition}
+
+\begin{proof}
+We change the rule for one arrival after the other as in Section~\ref{few}. The distance between $P^{(j+1)}$ and $P^{(j)}$ is at most the mean of $\TV(\mu^\arr,\mu^\lnk)$ for the graph $G_j$, because all later arrivals follow the same rule. By Lemmas~\ref{row} and~\ref{moments} this is at most $Cr^3$, and summation over $j$ gives the first claim. If $nr^3\to\infty$, Proposition~\ref{witnesses} shows that the comparison of $W_n$ with $\frac83\lambda^3(\varphi^2+\varphi^3)nr^3$ is a consistent test.
+\end{proof}
+
+\subsection{All degrees}
+
+Suppose that all $n$ degrees are reported as a histogram. By Proposition~\ref{rate} the proportion of isolated vertices differs from $\pi_0$ by $O(n^{-1/2})$ in $L^2$. The limits for the two rules differ by an amount of order $r^3$ by \eqref{zeros}, so the midpoint test is consistent if $nr^6\to\infty$. If $nr^3\to0$, even the whole graph carries asymptotically no information. This leaves a gap between those bounds. The coupling of Section~\ref{long} controls the effect of histogram differences on samples drawn from the histograms. A census shows the histograms themselves.
+
+\subsection{Further limits of the results}
+
+\begin{itemize}\setlength{\itemsep}{2pt}
+\item \emph{Arrival times and repetitions.} Theorem~\ref{radiusone}
+erases arrival order. We leave open the sharp radius-one scale when
+arrival times are supplied. A list of degrees marking repeated draws
+lies between the bare list and the report with overlaps. Hence it has
+the same asymptotic distance as the list when $a_n\to0$. The theorem
+does not settle all longer samples for this intermediate report.
+Sampling without replacement also changes the experiment. If
+$m^2/n\to0$, repetitions have vanishing probability and the difference
+between the two sampling plans vanishes in total variation.
+\item \emph{Known parameters.} The observer knows $\lambda$, $\varphi$ and $r$. If $\varphi$ is unknown, the leading witness density alone cannot identify the rule. Arrival sharing with the value $\varphi_1$ and link sharing with the value $\varphi_2$ lead to the same limit in Proposition~\ref{witnesses} whenever $\varphi_1^2=\varphi_2^3$.
+\item \emph{Fixed inspection plan.} The vertices are drawn in advance. We do not treat an observer who chooses the next vertex in the light of earlier reports.
+\item \emph{Critical samples.} Theorem~\ref{thm:degreecrit} gives the limiting optimal error for degree lists. For balls of radius at least two, the Poisson limit for the witness count leaves the optimal error of the full report open when $mr^3$ has a finite positive limit. The companion~\cite{fiveViews} studies this case for radius two when no names are shared between draws. There a sampled common neighbor of the two centers also shows the whole pattern, and counting all five positions gives a smaller limiting error than counting the centers alone.
+\end{itemize}
+
+\section{Two finite examples}\label{numbers}
+
+\paragraph{One observation on six vertices.}
+Start with two vertices joined by a link, take $\lambda=2/3$ and
+$\varphi=1/2$, and grow the graph to size six. The other fourteen
+links can be present or absent in all $2^{14}$ combinations.
+Table~\ref{tab:six} gives four comparisons. The first column of
+distances uses the whole graph with its arrival order. The second
+keeps only the histogram of all six degrees. The last two inspect
+just one uniform vertex and report either its degree or the bit
+saying whether it has at least three neighbors in common with some
+other vertex.
+
+\begin{table}[htbp]\centering\small
+\begin{tabular}{@{}rcccc@{}}
+\toprule
+$r$ & Named graph & Degree histogram & One degree & Witness bit\\
+\midrule
+$0.04$ & 0.071402 & 0.031893 & 0.006281 & 0.001777\\
+$0.02$ & 0.070818 & 0.032086 & 0.006133 & 0.001663\\
+$0.01$ & 0.070516 & 0.032173 & 0.006074 & 0.001607\\
+\bottomrule
+\end{tabular}
+\caption{Total variation divided by $r^3$ on six vertices. Each entry
+is rounded from a rational number. The witness bit is only one part of
+a radius-two report. A radius-two report also includes the degree.}
+\label{tab:six}
+\end{table}
+
+For each graph multiply the four row probabilities from
+\eqref{kernel}, each averaged over its own $h$ and $\tau$ at the
+given history. Subtract the two weights of the graph. For the
+histogram add these differences over graphs giving the same report.
+For a single vertex, first split each signed weight equally over the six
+possible roots. Add by report, take absolute values, sum and divide
+by two. At this size a single degree gives a larger distance than
+the witness bit at each of the three rates. The advantage of counting
+witnesses in Theorem~\ref{balls} concerns a growing graph and a growing
+sample.
+
+\paragraph{Slow convergence of the mean.}
+A large graph can still be far from the fixed-rate limit. Let
+$b_k=\E\bar D_k$ and $c=2\lambda/(1-2r)$. Summing \eqref{single} gives
+\[
+ b_{k+1}-c=\Bigl(1-\frac{1-2r}{k+1}\Bigr)(b_k-c).
+\]
+The product from $k_0$ to $n-1$ is of order $n^{-(1-2r)}$, as is
+seen by taking logarithms. With four initial vertices and one link,
+$\lambda=2$ and $r=0.45$, the limit is $40$ under both rules.
+At size $50{,}000$ the expected mean degree is still between
+$24.453758$ and $24.453760$. One can check the interval by starting
+at $b_4=1/2$ and rounding down and up separately to multiples of
+$10^{-12}$ at every step. The recursion is increasing in $b_k$.
+
+\section{Related work}\label{related}
+
+Kumar and coauthors \cite{KRRSTU} analyze copying as a mechanism
+for the growth of the web, including the abundance of bipartite
+cliques. Chung and coauthors \cite{CLDG} study duplication models for
+biological networks. Wiuf and coauthors \cite{WBHS} use likelihood to
+fit models of network evolution to a single observed network.
+
+A related duplication model chooses one old template and connects
+independently to its neighbors with constant probability and to its
+nonneighbors with probability proportional to $1/k$
+\cite[Section~2]{fts}. Even when the template is shared by all links,
+our neighbor probability includes the background term.
+Dey, Maitra, Manthripragada and Terlov \cite{dmmt1,dmmt2} study a rule
+with a possible direct edge to the template and independent retention
+of its neighbors. Their degree and neighborhood limits use a process
+with growth and resets. Their second paper studies subgraph counts.
+Hoffmann and Onnela \cite{HO} ask how dependence on a seed
+neighborhood during growth localizes information in a likelihood.
+Our radius is measured around a uniformly sampled vertex of the
+finished graph. We ask how many such vertices are needed to distinguish
+two rules with matching one-link and two-link probabilities.
+
+The choice of the sharing rule comes from the dense model
+in \cite{motifs}. There the background probability is constant throughout
+growth, the copying contrast is of order $n^{-1/2}$ and the observations
+are exact counts of small graphs. Here the background at size $k$ is
+$\lambda/k$ and the data come from sampling one graph. The same
+five-vertex pattern appears for a different statistical reason.
+Here the probability that a sampled vertex is a witness tends to zero
+at the testing threshold.
+Related work on dense growth studies noisy oscillator
+measurements \cite{Osc} and the degrees of neighbors \cite{Nbr}.
+Those observation models and scalings differ from sampling
+neighborhoods at bounded mean degree.
+
+\clearpage
+\section*{A note on process}\addcontentsline{toc}{section}{A note on process}
+{\small
+Learned Response Labs is a research collaboration between the author and AI systems. Adam Guetz directed the research. The arguments, the text and the computations were mainly generated with OpenAI Codex and Anthropic Claude Code. Both systems were also used to check arguments. The results are proof candidates. The paper has had no external review and makes no claim of priority. The finite computations illustrate the statements and enter no argument.\par}
+
+\begin{thebibliography}{99}
+\small\raggedright
+\setlength{\itemsep}{4pt}\setlength{\parskip}{0pt}
+\bibitem{KRRSTU} R.~Kumar, P.~Raghavan, S.~Rajagopalan, D.~Sivakumar, A.~Tomkins and E.~Upfal, Stochastic models for the Web graph, in \emph{Proc. 41st IEEE Symposium on Foundations of Computer Science}, 2000, 57--65.
+\href{https://doi.org/10.1109/SFCS.2000.892065}{doi:10.1109/SFCS.2000.892065}.
+
+\bibitem{CLDG} F.~Chung, L.~Lu, T.~G. Dewey and D.~J. Galas, Duplication models for biological networks, \emph{J. Comput. Biol.} 10 (2003), 677--687.
+\href{https://doi.org/10.1089/106652703322539024}{doi:10.1089/106652703322539024}.
+
+\bibitem{WBHS} C.~Wiuf, M.~Brameier, O.~Hagberg and M.~P.~H. Stumpf, A likelihood approach to analysis of network data, \emph{Proc. Natl. Acad. Sci. USA} 103 (2006), 7566--7570.
+\href{https://doi.org/10.1073/pnas.0600061103}{doi:10.1073/pnas.0600061103}.
+
+\bibitem{fts} A.~M.~Frieze, K.~Turowski and W.~Szpankowski.
+On the concentration of the maximum degree in the duplication-divergence models.
+\emph{SIAM Journal on Discrete Mathematics} 38 (2024), 988--1006.
+\href{https://doi.org/10.1137/23M1592766}{doi:10.1137/23M1592766}.
+
+\bibitem{dmmt1} P.~S.~Dey, N.~Maitra, J.~M.~Manthripragada and G.~Terlov.
+Uniform duplication-divergence random graphs I: Degrees and Local Limits.
+\href{https://arxiv.org/abs/2611.00123}{arXiv:2611.00123}, 2026.
+
+\bibitem{dmmt2} P.~S.~Dey, N.~Maitra, J.~M.~Manthripragada and G.~Terlov.
+Uniform duplication-divergence random graphs II: Fluctuation results for Subgraph counts.
+\href{https://arxiv.org/abs/2612.16968}{arXiv:2612.16968}, 2026.
+
+\bibitem{HO} T.~Hoffmann and J.-P.~Onnela.
+Information is localized in growing network models.
+\href{https://arxiv.org/abs/2512.23622}{arXiv:2512.23622}, 2025.
+
+\bibitem{motifs} A.~Guetz.
+A Gaussian Motif Hierarchy for Distinguishing Network Growth Mechanisms.
+Learned Response Labs, 2026.
+\href{https://doi.org/10.5281/zenodo.25506614}{doi:10.5281/zenodo.25506614}.
+
+\bibitem{Osc} A.~Guetz, \emph{Testing network growth through adaptive oscillator measurements}, preprint, 2026. \href{https://doi.org/10.5281/zenodo.25485528}{doi:10.5281/zenodo.25485528}.
+
+\bibitem{Nbr} A.~Guetz, \emph{What neighbor degrees reveal about network growth}, preprint, 2026. \href{https://doi.org/10.5281/zenodo.25523790}{doi:10.5281/zenodo.25523790}.
+
+\bibitem{BE} B.~von Bahr and C.-G.~Esseen, Inequalities for the $r$th absolute moment of a sum of random variables, $1\le r\le2$, \emph{Ann. Math. Statist.} 36 (1965), 299--303.
+\href{https://doi.org/10.1214/aoms/1177700291}{doi:10.1214/aoms/1177700291}.
+
+\bibitem{overlapCompanion} A.~Guetz, \emph{Testing for Shared Copying with Overlapping Neighborhoods}, preprint, 2026. \href{https://doi.org/10.5281/zenodo.25849633}{doi:10.5281/zenodo.25849633}.
+
+\bibitem{fiveViews} A.~Guetz, \emph{Five Views of a Copied Triple}, preprint, 2026. \href{https://doi.org/10.5281/zenodo.25849637}{doi:10.5281/zenodo.25849637}.
+\end{thebibliography}
+\end{document}
