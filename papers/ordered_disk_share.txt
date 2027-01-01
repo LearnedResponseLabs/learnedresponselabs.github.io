@@ -1,0 +1,1882 @@
+% How Much Does One Disk Carry? Signed Contributions to the m = 4, k = 1 Amplituhedron Form
+% Adam Guetz, https://doi.org/10.5281/zenodo.25856095
+% The LaTeX source of the posted version in one file. The PDF is the version to cite: https://learnedresponselabs.github.io/sources/papers/ordered_disk_share/ordered_disk_share.pdf
+% Status: proof candidate, external mathematical review pending.
+% Notes such as "% Theorem 1.1, PDF page 2" were added by matching this text with the PDF, so they can be cited.
+
+\documentclass[11pt,letterpaper]{article}
+\usepackage[margin=1in,top=.98in,bottom=.96in,headheight=23pt,headsep=15pt,footskip=25pt]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage[sc]{mathpazo}
+\usepackage[scaled=.93]{helvet}
+\usepackage{microtype,graphicx,booktabs,enumitem,xcolor,titlesec,fancyhdr,caption}
+\definecolor{ink}{HTML}{143A4C}
+\definecolor{wave}{HTML}{066662}
+\definecolor{rust}{HTML}{A34128}
+\definecolor{dim}{HTML}{4D616B}
+\usepackage[colorlinks=true,linkcolor=wave,citecolor=wave,urlcolor=wave,bookmarksnumbered=true]{hyperref}
+\setlength{\parindent}{1.3em}
+\setlength{\parskip}{2.3pt plus .5pt}
+\setlength{\emergencystretch}{1.1em}
+\linespread{1.035}
+\raggedbottom
+\widowpenalty=10000
+\clubpenalty=10000
+\setlist{itemsep=2pt,topsep=3pt,leftmargin=2.2em}
+\setlist[enumerate]{label=\textup{(\roman*)}}
+\titleformat{\section}{\Large\bfseries\color{ink}}{\textcolor{rust}{\thesection}}{.65em}{}
+\titlespacing*{\section}{0pt}{12pt plus 2pt}{5pt}
+\newtheoremstyle{tidy}{7pt}{7pt}{\itshape}{}{\bfseries\color{ink}}{.}{.45em}{}
+\theoremstyle{tidy}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\newcommand{\Gr}{\operatorname{Gr}}
+\newcommand{\R}{\mathbb R}
+\newcommand{\C}{\mathbb C}
+\newcommand{\T}{\mathsf T}
+\newcommand{\dd}{\mathrm{d}}
+\newcommand{\im}{\operatorname{Im}}
+\newcommand{\area}{\operatorname{area}}
+\newcommand{\norm}[1]{\lVert #1\rVert}
+\newcommand{\abs}[1]{\lvert #1\rvert}
+\newcommand{\arxiv}[1]{\href{https://arxiv.org/abs/#1}{arXiv:#1}}
+\newcommand{\lead}[1]{\par\noindent{\bfseries\color{ink}#1.}\enspace}
+\DeclareCaptionLabelSeparator{gap}{.\enspace}
+\captionsetup{hypcap=false,font=small,labelfont={bf,color=wave},labelsep=gap,format=plain}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\sffamily\small\color{ink}\shorttitle}
+\fancyhead[R]{\sffamily\small\color{dim}Adam Guetz\quad\textcolor{rust}{\thepage}}
+\renewcommand{\headrulewidth}{.35pt}
+\renewcommand{\headrule}{\hbox to\headwidth{\color{wave}\leaders\hrule height \headrulewidth\hfill}}
+\fancypagestyle{first}{\fancyhf{}\renewcommand{\headrulewidth}{0pt}\fancyfoot[R]{\small\color{dim}\thepage}}
+\newcommand{\front}[2]{
+\thispagestyle{first}
+\noindent{\sffamily\footnotesize\bfseries\color{wave}LEARNED RESPONSE LABS}\par
+\vspace{6pt}\noindent{\color{ink}\fontsize{23.2}{28}\selectfont\bfseries #1\par}
+\vspace{3pt}\noindent{\color{ink}\large #2\par}
+\vspace{6pt}\noindent{\large Adam Guetz}\hfill{\small\sffamily\color{dim}\releasedate}\par
+\vspace{3pt}\noindent{\color{wave}\rule{\linewidth}{.65pt}}\par\vspace{4pt}}
+
+\pdfinfoomitdate=1
+\pdftrailerid{}
+\pdfsuppressptexinfo=15
+\newcommand{\shorttitle}{How much does one disk carry?}
+\newcommand{\releasedate}{31 December 2026}
+\newcommand{\one}{\mathbf 1}
+\newcommand{\ord}{\mathrm{ord}}
+\newcommand{\To}{T_{\ord}}
+\newcommand{\so}{s_{\ord}}
+\newcommand{\bP}{\mathbb P}
+\newcommand{\cC}{\mathcal C}
+\newcommand{\cT}{\mathcal T}
+\newcommand{\cD}{\mathcal D}
+\newcommand{\ang}[2]{\langle #1\,#2\rangle}
+\newcommand{\vol}{\operatorname{vol}}
+\newcommand{\diag}{\operatorname{diag}}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\conv}{\operatorname{conv}}
+\newcommand{\disc}{\operatorname{disc}}
+\newcommand{\Res}{\operatorname{Res}}
+\newcommand{\sgn}{\operatorname{sgn}}
+\newcommand{\data}[1]{{\small\ttfamily #1}}
+\newcommand{\topic}[1]{\par\medskip\noindent{\sffamily\small\bfseries\color{wave}#1}\par\nobreak\smallskip\noindent\ignorespaces}
+\hypersetup{pdftitle={How much does one disk carry?},pdfauthor={Adam Guetz},
+ pdfsubject={Signed contributions to the m=4, k=1 amplituhedron form}}
+\date{\releasedate}
+\begin{document}
+\front{How much does one disk carry?}{Signed contributions to the $m=4$, $k=1$ amplituhedron form}
+\noindent
+Four marked disks contribute to the six-particle form. At one interior point
+a single disk carries more than a hundred times the entire form. A different
+disk, the one with the marks in cyclic order and positive weights, gives the
+answer to within one part in a thousand. Both statements follow from the
+last row of Table~\ref{tab:opening}.
+
+\begin{center}
+\small\setlength{\tabcolsep}{5pt}\renewcommand{\arraystretch}{1.19}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}crrrrr@{}}
+\toprule
+& \multicolumn{3}{c}{Other disks} & \multicolumn{2}{c}{After cancellation}\\
+\cmidrule(lr){2-4}\cmidrule(lr){5-6}
+$s$ & Left & Middle & Right & Their sum & \textcolor{wave}{\bfseries Ordered}\\[1pt]
+\midrule
+$1/4$    &$-0.0264$   &$+0.1683$     &$-0.2057$   &$-0.06373$&$\color{wave}100.06373$\\
+$1/20$   &$-1.7153$   &$+4.2148$     &$-2.5627$   &$-0.06313$&$\color{wave}100.06313$\\
+$1/200$  &$-206.5583$ &$+421.5075$   &$-215.0124$ &$-0.06311$&$\color{wave}100.06311$\\
+$1/1000$ &$-5247.7440$&$+10537.6945$ &$-5290.0136$&$-0.06311$&$\color{wave}100.06311$\\
+\bottomrule
+\end{tabular*}
+\captionof{table}{\textbf{Percentages of the same form in each row.}
+All four disks are real. Left to right refers to the three roots in the reciprocal
+coordinate of Section~\ref{sec:triple}. Each entry is rounded separately.
+The targets and how to check them are given in Appendix~\ref{sec:checks}.}
+\label{tab:opening}
+\end{center}
+
+\noindent
+Two questions arise. How little can the ordered disk carry? When
+cancellations are large, which groups of terms can vary smoothly across the
+interior?
+
+\topic{More than eight ninths at six particles}
+With six particles the ordered disk always carries more than $8/9$ of the
+canonical form, at every interior point and for every projection of the first
+kind. This is exact, since its share takes every value above $8/9$. For any
+number $n\ge5$ of particles it carries at least $1/18$, although the generic
+sum has $2^{n-3}-n+2$ terms. No constant above $8/9$ works for any $n\ge6$.
+
+\topic{Four differentiable choices out of sixteen}
+At six particles, in an open family of positive projections containing an
+explicit one, a continuously differentiable subtotal must be zero, the ordered term,
+the other three together, or the whole form. The subset may be chosen
+afresh at each point. Near a triple collision, every one- or two-term
+subtotal of the other three diverges. On a real path the leading terms
+have ratio $1:-2:1$. Continuity alone permits more choices.
+
+\medskip\noindent
+The geometry behind both questions is a conic. For the ordered disk it can be
+made into a circle. For the other disks the conic equation shows where their
+contributions have poles.
+
+\smallskip\noindent\textcolor{dim}{\small
+The exact range at six particles is Theorem~\ref{thm:exact}, and the bound
+$1/18$ is Theorem~\ref{thm:share}. One case of Theorem~\ref{thm:exact} rests
+on a computation with integer polynomials. Theorems~\ref{thm:triple}
+and~\ref{thm:selection} concern cancellation and differentiability.
+Appendix~\ref{sec:trace} fixes the signed normalization.}
+\clearpage
+\section{Which disk, and which term?}\label{sec:setup}
+
+Let $Z$ have $n\ge5$ real rows of length five, with all ordered maximal
+minors positive. The $k=1$, $m=4$ amplituhedron is the projectivization
+of their positive cone. Fix a target $Y$ in its interior. In an oriented
+basis write
+\[
+ Y=(1,0,0,0,0),\qquad Z_i=(f_i,z_i),\qquad z_i=(\lambda_i,\mu_i)
+ \in\R^2\times\R^2 .
+\]
+The choice of two linear coordinates $\lambda$ vanishing at $Y$ specifies
+the projection. It is of the \emph{first kind} if the $\lambda_i$ turn once
+counterclockwise, with each turn strictly between $0$ and $\pi$, including
+the last turn back to $\lambda_1$. In particular $e_i=\ang{i}{i+1}>0$,
+where $\ang{i}{j}=\det(\lambda_i,\lambda_j)$ and labels are cyclic.
+
+The canonical coefficient in these coordinates is
+\begin{equation}\label{eq:vol}
+ \Omega=4!\,\vol_4(P),\qquad
+ P=\{(x,y)\in\R^2\times\R^2:f_i+\lambda_i\cdot x+\mu_i\cdot y\ge0
+                      \text{ for every }i\}.
+\end{equation}
+This is the dual volume formula \cite{ABL}. The slice is bounded and
+its vertices are fixed extreme rays divided by positive pairings with
+$Y$. Triangulating this slice gives an analytic coefficient in the
+interior. Appendix~\ref{sec:trace} compares it with a fan at vertex one.
+
+\lead{Marked disks}
+Write $Q$ for the symmetric matrix
+\begin{equation}\label{eq:Q}
+ (Qu)_i=\frac{u_{i-1}}{e_{i-1}}+\frac{u_{i+1}}{e_i}
+    -\frac{\ang{i-1}{i+1}}{e_{i-1}e_i}u_i,\qquad
+ \kappa(u)=f^\T Qu,\quad \ell(u)=\mu^\T Qu .
+\end{equation}
+Its kernel is the span of the columns of $\lambda$, by the recurrence.
+A disk is a matrix $D$ of rows $t_i(1,y_i,y_i^2)$ with distinct marks
+$y_i\in\bP^1$ and nonzero weights, considered up to changes of
+parameter on the conic and common scale. Use homogeneous quadratics
+at infinity. The equations are
+\begin{equation}\label{eq:marked}
+ \operatorname{col}(\lambda)\subset\operatorname{col}(D)
+ \subset\ker(\mu^\T Q).
+\end{equation}
+These are the four-dimensional scattering equations with Veronese
+degree two and second spinors $Q\mu$ \cite{HKZ}. The word
+\emph{disk} includes complex solutions
+when taking the sum. The ordered disk has real cyclically ordered marks
+and positive weights in homogeneous real coordinates.
+
+\lead{Conic coordinates}
+Choose a third column $u$ completing $\lambda$ to the same space as $D$.
+The rows $(\lambda_i,u_i)$ lie on a conic. Generically one can complete
+the square by translating $u$ by columns of $\lambda$. The equations
+become
+\begin{equation}\label{eq:surface}
+ u_i^2=\lambda_i B\lambda_i^\T,\qquad B=B^\T,\qquad
+ \ell(u)=0,\qquad (u,B)\sim(a u,a^2 B).
+\end{equation}
+Conversely a smooth conic parametrizes the rows and recovers the
+marks and weights. For generic data no two directions are proportional.
+The ordered solution will have $B>0$ and $u_i>0$.
+
+\lead{The sign of a term}
+Factor the binary form $B$ into two linear forms with evaluations
+$L_i,R_i$ on $\lambda_i$. Put
+\[
+ {\cal T}=\tr\prod_{i=1}^n
+ \begin{pmatrix}u_i&L_i\\ R_i&u_i\end{pmatrix},\qquad
+ (a,b,d)=(B_{11},B_{12},B_{22}),\qquad
+ DB=a\,\dd b\wedge\dd d-b\,\dd a\wedge\dd d+d\,\dd a\wedge\dd b.
+\]
+At a simple solution take the residue, in order $\ell_1,\ell_2$, of
+\begin{equation}\label{eq:form}
+ \omega=-\frac{\cT\,\kappa(u)^4}{2^n(\det B)^2\prod_i u_i}
+               \frac{DB}{\ell_1\ell_2}.
+\end{equation}
+Call it $T$. In the chart $a=1$, this means dividing the coefficient of
+$\dd b\wedge\dd d/(\ell_1\ell_2)$ by the signed Jacobian of $\ell$ in $(b,d)$.
+The share of the disk is $T/\Omega$.
+
+\begin{proposition}[Signed sum] % Proposition 1, PDF page 3
+\label{prop:sum}
+For generic data there are $2^{n-3}-n+2$ simple disks. Their terms sum
+to $\Omega$. For fixed $z$ the identity holds as a polynomial in $f$.
+\end{proposition}
+
+The connected prescription \cite{RSV}, the Eulerian count \cite{HKZ},
+the six-point quartic \cite{DG,Weinzierl} and the comparison with
+Grassmannian residues \cite{ABCT,NVW} are known. Our $k=1$ uses the three-row
+Veronese matrix, labeled $k=3$ in \cite{HKZ}. Appendix~\ref{sec:trace}
+compares individual determinants. At collisions the sum continues across
+poles of its terms. Contributions of single solutions have been tabulated
+near factorization, soft and forward limits, including divergent ones that
+cancel in the sum \cite{FHZ}. We know of no earlier bound for the share of one
+solution.
+
+\section{The ordered section}\label{sec:ellipse}
+
+\begin{theorem} % Theorem 2, PDF page 3
+\label{thm:ordered}
+Every interior target with a projection of the first kind has a unique
+ordered disk. Its conic and its signed term depend real analytically on
+the data. In a frame with $B=I$, $u_i=1$ write
+\[
+ \lambda_i=(\cos\theta_i,\sin\theta_i),\quad
+ \theta_{i+1}-\theta_i=2\delta_i,\quad
+ w_i=(\cos2\theta_i,\sin2\theta_i),\quad \theta_{n+1}=\theta_1+2\pi .
+\]
+Then, with $C=\prod_i\cos\delta_i$, $p=Q\one$ and $M=\mu^\T Qw$,
+\begin{equation}\label{eq:circle}
+ \det M>0,\qquad
+ \To=\frac{8C(p^\T f)^4}{\det M},\qquad
+ \so=\frac{\To}{\Omega}
+     =\frac{C(p^\T f)^4}{3\,\vol_4(P)\det M}.
+\end{equation}
+\end{theorem}
+
+He, Kuo and Zhang conjecture that exactly one solution is positive at every
+interior point of the momentum amplituhedron, and they checked this for up to
+eight particles \cite{HKZ}. Theorem~\ref{thm:ordered} is a statement of this
+kind for $k=1$ and projections of the first kind. For other kinematics every
+solution can be real, one for each ordering of the free marks \cite{CMZ}.
+
+For the proof, note that the shape of an ellipse and the position of a target
+at fixed $\lambda$ each have two degrees of freedom. The key is to compare
+their boundaries.
+
+\lead{A disk of ellipses}
+For a positive definite binary form $B$ take the positive square roots
+$u_i(B)$ in \eqref{eq:surface}. Up to scale the forms make an open disk,
+with rank-one forms on its boundary. Define
+\begin{equation}\label{eq:ellipsemap}
+       [B]\longmapsto [\,Z^\T Q u(B)\,].
+\end{equation}
+Its image has zero $\lambda$ coordinates. Since $Q\lambda=0$, reaching
+$Y$ amounts to $\ell(u)=0$ once $Z^\T Qu$ is known to be nonzero.
+The preimages are exactly the ordered solutions. Indeed identify
+$(a,b,c)$ with the symmetric matrix of diagonal $a,c$ and off-diagonal
+$b$. The positive Veronese rows have rank one and are positive
+semidefinite. The weights expressing $Y$ as a positive combination
+of the $Z_i$ combine them to a definite matrix with zero $\lambda$
+coordinates, since the marks are distinct. Send this matrix to the
+identity by congruence. The $\lambda$ coordinates then span the
+traceless coordinates $(a-c,2b)$. Their Euclidean norm on each such
+row is its trace $a+c>0$. This gives the square roots.
+Conversely make $B=I$ by an oriented basis change and divide each
+row by $u_i$. The unit directions appear in order. The half angles
+give marks $(\cos(\theta_i/2),\sin(\theta_i/2))$ with positive weights.
+
+To check \eqref{eq:ellipsemap}, a positive row rescaling $D_0$ changes
+$Q$ to $D_0^{-1}QD_0^{-1}$ and $u$ to $D_0u$. A basis change
+$\lambda\mapsto\lambda A$ divides $Q$ by $\det A$ and changes $B$ to
+$A^{-1}BA^{-\T}$. The map is unchanged. In a circle frame
+\begin{equation}\label{eq:p}
+       t_i=\tan\delta_i,\qquad p_i=t_{i-1}+t_i>0,\qquad
+       \tau=\sum_i t_i,\qquad \sum_i p_i=2\tau.
+\end{equation}
+Thus the disk maps to the strict section. At its boundary
+$u_i=|\lambda_i\cdot b|$ for $b\ne0$ and $Qu\ge0$ by continuity.
+It is nonzero since a linear function nonnegative on a full turn
+must vanish. Away from the two sign changes $Q$ kills the local linear
+function. The two edges of support lie in a facet, since a determinant
+on two disjoint cyclic pairs has constant sign on the other rows.
+For overlapping pairs complete three consecutive labels to four.
+Zero evaluations follow by limits. The interior map is therefore proper.
+
+\lead{Why the derivative is invertible}
+Use the circle frame. The derivative of $u$ before projectivizing,
+including scale, spans $\one$ and the two columns of $w$. Every nonzero
+vector in
+\[
+                 Q\,\operatorname{span}(\one,w)
+\]
+has at most four cyclic changes of sign, ignoring zeros. To see this,
+let $\psi(\theta)=a+b\cos2\theta+c\sin2\theta$ and let $F=\psi+\psi''$.
+The $i$th entry of $Q\psi$ equals
+\begin{align*}
+ &\int_{\theta_{i-1}}^{\theta_i}
+ F(t)\frac{\sin(t-\theta_{i-1})}{\sin(\theta_i-\theta_{i-1})}\,\dd t
+ +\int_{\theta_i}^{\theta_{i+1}}
+ F(t)\frac{\sin(\theta_{i+1}-t)}{\sin(\theta_{i+1}-\theta_i)}\,\dd t .
+\end{align*}
+This follows by parts. Insert all zeros of $F$ into the cyclic list of
+angles. Each nonzero entry then takes its sign from one of its two
+neighboring intervals, in cyclic order. There are at most four changes.
+When a new angle is removed, its entry is distributed to its neighbors
+with positive coefficients. Indeed for neighbors $\alpha<\beta<\gamma$
+the coefficients are $\sin(\gamma-\beta)/\sin(\gamma-\alpha)$ and
+$\sin(\beta-\alpha)/\sin(\gamma-\alpha)$. Their denominators are
+positive since the original gaps are less than $\pi$. This operation
+cannot increase sign changes. The three columns remain independent
+modulo $\ker Q$, since a trigonometric polynomial of degree two with
+five distinct zeros vanishes identically.
+
+In contrast, a nonzero vector in $\ker Z^\T$ contains six alternating
+nonzero entries in order. Intersect its closed sign orthant, with zero
+coordinates kept zero, with this kernel and the unit $\ell^1$ sphere.
+A vertex of the resulting polytope has support at most six by the
+six linear constraints. Independence of five rows forces exactly six,
+and their cofactors alternate. This proves transversality.
+
+The open disk therefore maps by a proper local diffeomorphism to the
+strict section. The section is convex in an affine slice of the pointed
+cone. The cone is pointed by the same sign argument. The image is open
+and closed, hence the map is a covering of a simply connected set.
+It is one-to-one. The implicit function theorem gives analytic dependence,
+including at targets where other disks collide.
+
+\lead{Orientation}
+For \emph{any} unit directions making one turn as above and any positive
+$Z=(f,\lambda,\mu)$ the determinant
+\[
+               \det\big((\one,w)^\T Q(f,\mu)\big)
+\]
+is nonzero by transversality. Its sign is positive. To reduce to five
+rows, choose a direction whose two adjoining gaps sum to less than
+$\pi$, possible by averaging since $n\ge5$. Move its row linearly to the combination
+of its neighbors with the positive sine coefficients above. This fixes
+$\lambda_i$ and keeps all ordered maximal minors positive before the
+endpoint, by multilinearity and cyclicity in rank five. At the endpoint
+the displayed matrix is exactly the matrix for the list with that row
+deleted, by the redistribution formula. Induction applies.
+
+For five rows compare with $(\one,\lambda,w)$, which has positive
+determinant by the trigonometric Vandermonde formula. Changing to any
+other positive frame with the same $\lambda$ has positive determinant
+on the quotient by $\lambda$. For the reference frame the displayed
+matrix has one positive and two negative eigenvalues. In fact $Q$ has
+kernel exactly $\lambda$ and this signature on the quotient, by deforming
+the gaps to equal gaps. There its eigenvalues are
+$2(\cos(2\pi j/5)-\cos(2\pi/5))/\sin(2\pi/5)$ for $0\le j<5$.
+At our solution $p^\T\mu=0$ and $\kappa=p^\T f>0$, so the determinant
+is $\kappa\det M$.
+
+Finally in \eqref{eq:form} take $L_i=e^{\mathrm i\theta_i}$ and
+$R_i=e^{-\mathrm i\theta_i}$. The rank-one matrices give
+$\cT=\prod_i(1+e^{\mathrm i(\theta_{i+1}-\theta_i)})=-2^n C$.
+In the chart $a=1$ the two derivative columns of $u$ at the circle
+are $\sin(2\theta)/2$ and $(\one-\cos(2\theta))/4$, giving Jacobian
+$\det M/8$. This proves \eqref{eq:circle}. Positive row rescalings
+preserve the term, and $\lambda\mapsto\lambda A$ with $\det A>0$
+divides both $T$ and $\Omega$ by $\det A$. Thus the share is independent
+of the circle normalization. \hfill$\square$
+
+\section{A uniform share from plane sections}\label{sec:bound}
+
+\begin{theorem} % Theorem 3, PDF page 5
+\label{thm:share}
+For every $n\ge5$, every interior target and every projection of the
+first kind, $\so\ge 1/18$.
+\end{theorem}
+
+The number of complex disks will play no role in the estimate. The
+second harmonic $w$ in the Jacobian also gives a family of comparison
+polygons in each plane of the volume integral.
+
+\lead{Support numbers}
+Stay in the circle frame of Theorem~\ref{thm:ordered}. For $h\in\R^n$ put
+$H(h)=\{x:\lambda_i\cdot x+h_i\ge0\}$. When $Qh\ge0$ the consecutive
+line intersections give a convex polygon with side lengths $(Qh)_i$.
+Indeed these are the signed lengths obtained by subtracting consecutive
+vertices. If nonnegative, the sides turn in order and close. Its area is
+$h^\T Qh/2$. For a compact convex $L\ne\varnothing$ contained in $H(g)$,
+the mixed area $V$ satisfies
+\begin{equation}\label{eq:mixed}
+  2V(L,H(h))\le g^\T Qh,\qquad
+  |L|\,|H(h)|\le V(L,H(h))^2 .
+\end{equation}
+The first inequality uses the support of $L$ in direction $-\lambda_i$
+bounded by $g_i$, even for redundant inequalities. The second is
+Minkowski's inequality \cite{Schneider}. Limits include zero side
+lengths and lower-dimensional sets.
+
+\lead{The comparison polygons}
+Define $q_i=(Qw)_i/p_i$. Write $m_i$ for the unit vector at angle
+$\theta_i+\theta_{i+1}$. Substitution in \eqref{eq:Q} gives
+\begin{equation}\label{eq:q}
+ -q_i=w_i+2\frac{t_{i-1}m_{i-1}+t_i m_i}{t_{i-1}+t_i}.
+\end{equation}
+The $p$-weighted means of $q$ and $w$ agree by symmetry of $Q$.
+Subtract their common mean $\bar w$ to get $q^0,w^0$. Then
+$(Qw^0)_i=p_i q^0_i$. Put
+\[
+ K=\conv\{q_i^0\},\qquad
+ \cD=\{\beta\in\R^2:1+\beta\cdot q_i^0\ge0\ \text{for every }i\}.
+\]
+The origin is interior to $K$ since the weights are positive and
+$M=\mu^\T Qw^0$ is invertible. For $\beta\in\cD$ the polygon
+$H_\beta=H(\one+w^0\beta)$ has nonnegative side lengths
+$p_i(1+q_i^0\cdot\beta)$. The area of $H_{r\beta}$ is quadratic in $r$,
+with constant term $\tau$ from \eqref{eq:p} and zero linear term.
+Its value at $r=1$ is nonnegative, so
+\begin{equation}\label{eq:area}
+          |H_{r\beta}|\ge \tau(1-r^2)\qquad(0\le r\le1).
+\end{equation}
+
+\lead{One comparison for each slice}
+Write $P(y)=H(f+\mu y)$ and
+\[
+       \eta(y)=\frac{(Qw^0)^\T(f+\mu y)}{\kappa},
+       \qquad \kappa=p^\T f .
+\]
+The linear part of $\eta$ has determinant $\det M/\kappa^2$.
+For nonempty $P(y)$, \eqref{eq:mixed} gives
+\[
+       0\le2V(P(y),H_\beta)\le\kappa(1+\beta\cdot\eta(y))
+       \qquad(\beta\in\cD).
+\]
+Thus $\eta(y)\in K$ by polarity. Write $r$ for the least number with
+$\eta(y)\in rK$ and choose $\beta\in\cD$ with $\beta\cdot\eta(y)=-r$.
+Use $r\beta$ in the comparison. For $r<1$ this gives
+\[
+       |P(y)|\le\frac{\kappa^2(1-r^2)^2}{4\,|H_{r\beta}|}
+              \le\frac{\kappa^2}{4\tau}(1-r^2).
+\]
+The boundary $r=1$ is null. The integral of $1-r^2$ over $K$ is $|K|/2$
+since $|rK|=r^2|K|$. The change of variables gives
+\begin{equation}\label{eq:target}
+   \vol_4(P)\le\frac{\kappa^4 |K|}{8\tau\det M},
+   \qquad
+   \boxed{\displaystyle \so\ge\frac{8C\tau}{3|K|}}.
+\end{equation}
+The lift coordinates $f,\mu$ have disappeared. The following estimate
+finishes the proof of Theorem~\ref{thm:share}.
+
+\begin{lemma}[Angular estimate] % Lemma 4, PDF page 6
+\label{lem:angle}
+Whenever $0<\delta_i<\pi/2$ and $\sum_i\delta_i=\pi$, the hull in
+\eqref{eq:q} satisfies $|K|\le48\,C\tau$.
+\end{lemma}
+
+The proof is in Appendix~\ref{sec:angle}. The estimate is delicate only when
+the two largest gaps both approach a half turn.
+
+The constant $1/18$ is far from sharp. For six particles
+Section~\ref{sec:exact} replaces it by $8/9$, which is exact, and no constant
+above $8/9$ works for any $n\ge6$.
+
+\section{The six-particle pencil}\label{sec:pencil}
+
+From now on $n=6$. The four disks then lie on one line of dependencies, and
+their shares can be read off from four polynomials on this line. Write the
+external frame and a target as
+\begin{equation}\label{eq:Z}
+ Z=(\one,U,V,H,R)=
+ \left(\begin{array}{rrrrr}
+ 1&2&0&2&0\\1&1&1&-1&1\\1&-1&1&-1&-1\\
+ 1&-2&0&2&0\\1&-1&-1&-1&1\\1&1&-1&-1&-1
+ \end{array}\right),\qquad Y=(1,u,v,\nu,r).
+\end{equation}
+All ordered five-minors are $48$. Any positive six-row frame is
+equivalent to this one by positive row scaling and change of basis,
+because the unique relation has alternating signs. Choose any projection of
+the first kind at $Y$. The rows $z_i=(\lambda_i,\mu_i)$ of
+Section~\ref{sec:setup} are the vectors $(U_i-u,V_i-v,H_i-\nu,R_i-r)$ up to
+a linear map. Scale $\mu$ so that this map has determinant one. Then
+$f_i=1$, and the constants below are the same for every projection.
+
+\lead{Four roots}
+Use $w$ from now on for the six affine weights
+\[
+ w=2\one+uU+3vV+\nu H+3rR,\qquad
+ c_i(x)=w_i+(-1)^{i-1}x .
+\]
+Then $Z^\T c(x)=12Y^\T$. The two columns $w$ and
+$\epsilon= (1,-1,1,-1,1,-1)^\T$ span $\ker z^\T$. They depend on the target
+but not on the projection. The target is strict
+exactly when every odd-even sum $w_i+w_j$ is positive, since this
+is the condition for some $x$ to have all $c_i(x)>0$.
+Set
+\[
+ b_{ij}=12\ang{i}{j},\qquad g_i=\sum_{j<i} c_j b_{ji},\qquad
+ D_i=(\lambda_i,g_i),\qquad
+ \begin{array}{ll}
+ A=c_1c_3c_5,& B=c_2c_4c_6,\\
+ E=12\det D_{246},& O=12\det D_{135}.
+ \end{array}
+\]
+Here $B$ is a cubic, replacing the binary form in \eqref{eq:surface}.
+The remaining equation and the reduced term at a simple root are
+\begin{equation}\label{eq:S}
+ S(x)=BE-AO=\sum_{i=0}^4 s_i x^i,\qquad
+ t(x)=\frac{E}{A S_x}=\frac{O}{B S_x}.
+\end{equation}
+Indeed $Qg=12c$ by \eqref{eq:Q} and closure. Thus $g$ parametrizes
+the allowed third columns modulo translations and scale. The six rows
+lie on a conic exactly when $S=0$. One way to check the classical
+six-point identity \cite{NVW,ABCT} is to expand
+\[
+ \det\big[(a_i^2,a_i d_i,d_i^2,a_i g_i,d_i g_i,g_i^2)\big]_{i=1}^6
+       =-12^{-4} S\prod_i b_{i-1,i},\qquad (a_i,d_i)=\lambda_i .
+\]
+Here $\det D_{i-1,i,i+1}=c_i b_{i-1,i}b_{i,i+1}/12$.
+Generically the four disks give distinct dependencies $[c]$, since
+$\ker Q=\operatorname{col}(\lambda)$ and five points in general position
+determine the conic. They exhaust the quartic.
+
+\lead{The common factor, term by term}
+Write $F=\sum_{S(x)=0} t(x)$, initially with simple finite roots.
+Then
+\begin{equation}\label{eq:fan6}
+ F=\sum_{i\ {\rm even}}\frac{1}{A(w_i) B_x(w_i)},\qquad
+ T(x)=-\frac{12^5}{48}\,t(x),\qquad \Omega=-\frac{12^5}{48}\,F .
+\end{equation}
+To see the individual factors, allow arbitrary lift $f$ with $z$ fixed.
+Apply the residue theorem on the line to
+\[
+                      \frac{O(c(x)^\T f)^4}{B S}\,\dd x .
+\]
+There is no pole at infinity. The residue at a root of $S$ is
+$t(x)(c(x)^\T f)^4$. At a root $w_i$ of $B$ it is
+$-(c(w_i)^\T f)^4/(A(w_i)B_x(w_i))$. The three simplices in the
+fan omit the even labels. On omitting $i$, the cofactor vector of
+the projected rows is $(48/12)c(w_i)$ on the remaining labels.
+It is a dependency and its sum is $48$. Also
+$A(w_i)B_x(w_i)=-\prod_{j\ne i}c_j(w_i)$.
+The sum of the four root residues times $-12/48$ therefore equals
+the fan polynomial.
+
+By Proposition~\ref{prop:sum} each actual term is a scalar times the
+same fourth power for its root, since $Qu$ is proportional to $c(x)$.
+Four fourth powers of distinct linear forms up to scale on a pencil
+are independent by Vandermonde. Thus the scalars agree individually.
+This comparison holds first for generic projected rows. Both sides are
+rational functions that agree on a dense set, so it holds at all regular
+data. Setting $f=\one$ gives \eqref{eq:fan6}.
+
+For repeated even knots, $F$ is minus the second divided difference
+of $1/A$ at those knots, with derivatives for repetitions. This is
+strictly negative since $1/A$ has positive second derivative on
+the interval in question.
+
+\section{Exactly eight ninths at six particles}\label{sec:exact}
+
+\begin{theorem} % Theorem 5, PDF page 7
+\label{thm:exact}
+For $n=6$, every interior target and every projection of the first kind,
+$\so>8/9$. For every positive frame, the values of $\so$ fill the whole
+interval $(8/9,\infty)$.
+\end{theorem}
+
+\lead{The share on the pencil}
+Let $x_0$ be the root of the ordered disk. All six numbers $c_i(x_0)$ are
+positive. Indeed they are proportional to the entries of $Qu$. These are
+positive in the circle frame by \eqref{eq:p} and stay positive under
+positive row scaling, and the $c_i$ have sum $12$. Put
+\[
+ W=A_xB-AB_x=\sum_{i=1}^6\prod_{j\ne i}c_j,\qquad
+ \chi=\frac{O_x}{O}-\frac{E_x}{E}.
+\]
+Differentiate $S=BE-AO$ and use $BE=AO$ at $x_0$. This gives
+$S_x=-(E/A)(W+\chi AB)$ there, so $t(x_0)=-1/(W+\chi AB)$ by \eqref{eq:S} and
+\begin{equation}\label{eq:inverse}
+ \frac1{\so}=\frac{F}{t(x_0)}=-F\,(W+\chi AB)\qquad\text{at }x_0 .
+\end{equation}
+The polynomials $A,B$ and the number $F$ depend only on the target. The
+projection enters through $x_0$ and $\chi$. We first bound the part
+without $\chi$.
+
+\begin{lemma} % Lemma 6, PDF page 8
+\label{lem:knots}
+Wherever all six $c_i(x)$ are positive, $-8F\,W(x)\le9$. Equality holds
+only if the six numbers are equal.
+\end{lemma}
+\begin{proof}
+On the interval where the $c_i$ are positive, $W$ is positive and
+\[
+ W_x=A_{xx}B-AB_{xx},\qquad A_{xx}=2(c_1+c_3+c_5),\quad
+ B_{xx}=2(c_2+c_4+c_6).
+\]
+At the left end $A=0<B$. There $W_x>0$, or $W=0$ if all three odd numbers
+vanish together. The right end is similar. So $W$ is largest at an interior
+point, where $A_{xx}B=AB_{xx}$. A translation of $x$ does not change $F$,
+so let this point be $x=0$. Write
+\[
+ A=x^3+a_1x^2+a_2x+a_3,\qquad B=-x^3+b_1x^2-b_2x+b_3
+\]
+with the elementary symmetric functions of the odd numbers $c_i(0)$ and of
+the even ones. Then $a_1b_3=a_3b_1$ and $W(0)=a_2b_3+a_3b_2$. Hence
+\[
+ b_3A-a_3B=(a_3+b_3)\,x\,(x^2+q),\qquad q=\frac{W(0)}{a_3+b_3}>0 .
+\]
+This gives $A$ at the roots of $B$. If the roots are distinct, $F$ in
+\eqref{eq:fan6} is the sum of the residues there of the form
+\[
+ \frac{b_3}{(a_3+b_3)\,x\,(x^2+q)\,B(x)}\,\dd x .
+\]
+All residues add to zero. The other poles are $0$ and
+$\pm\mathrm i\sqrt q$, where
+$B(\mathrm i\sqrt q)=(b_3-qb_1)+\mathrm i\sqrt q\,(q-b_2)$. The result is
+\begin{equation}\label{eq:knots}
+ -F\,W(0)=1+\frac{b_3(qb_1-b_3)}{(qb_1-b_3)^2+q(q-b_2)^2}.
+\end{equation}
+It extends to repeated roots by continuity. Now insert $b_1=a_1b_3/a_3$
+into one of the two terms of $qb_1$ to get
+\[
+ \frac{qb_1}{b_3}=\frac{b_3}{a_3+b_3}\cdot\frac{a_1a_2}{a_3}
+                 +\frac{a_3}{a_3+b_3}\cdot\frac{b_1b_2}{b_3}.
+\]
+This is a weighted mean of two products of the form
+$(r_1+r_2+r_3)(1/r_1+1/r_2+1/r_3)$ with positive $r_j$, so it is at least
+$9$. The fraction in \eqref{eq:knots} is then at most
+$1/(qb_1/b_3-1)\le1/8$. Equality forces equal odd numbers and equal even
+numbers at $x=0$, and these agree by $a_1b_3=a_3b_1$. In that case $W$
+is largest only at $x=0$.
+\end{proof}
+
+\lead{Stars}
+The rest depends on the directions. Pass to the circle frame of
+Theorem~\ref{thm:ordered}. Up to a common factor the pencil becomes
+\[
+ p_i\,\big(1+(-1)^{i-1}(x-x_0)\rho_i\big),\qquad
+ \rho_i=\frac1{c_i(x_0)}>0 .
+\]
+Each of these vectors is a dependency of the rows $\lambda_i$. So there is
+a column $h$ with
+\begin{equation}\label{eq:h}
+ (Qh)_i=(-1)^{i-1}p_i\rho_i ,
+\end{equation}
+unique up to adding columns of $\lambda$. The third column of the matrices
+$D_i$ is $\one+(x-x_0)h$, up to scale and columns of $\lambda$. Expand the
+two determinants in this column to get
+\begin{equation}\label{eq:chi}
+ \chi=h_{\mathrm o}-h_{\mathrm e},\qquad
+ h_{\mathrm o}=\frac{\ang35\,h_1+\ang51\,h_3+\ang13\,h_5}
+                    {\ang35+\ang51+\ang13},
+\end{equation}
+with the same average $h_{\mathrm e}$ over the labels $2,4,6$. The weights
+in $h_{\mathrm o}$ are the barycentric coordinates of the origin in the
+triangle $\lambda_1\lambda_3\lambda_5$. Adding a column of $\lambda$ to $h$
+changes neither average.
+
+Call the configuration a \emph{star} if both triangles
+$\lambda_1\lambda_3\lambda_5$ and $\lambda_2\lambda_4\lambda_6$ contain the
+origin in their interior. Equivalently $\ang{i-1}{i+1}>0$ for every $i$.
+
+\begin{center}
+\includegraphics[width=.98\linewidth]{stars.pdf}
+\captionof{figure}{\textbf{Six directions on the circle.}
+Left, three pairs almost merge. If all $\rho_i$ are equal, the share tends
+to $8/9$ as they do. Middle, for the regular hexagon the share is at least
+one, and it is unbounded as the $\rho_i$ vary. Right, one gap is large
+and the triangle $2\,4\,6$ misses the origin.}
+\label{fig:stars}
+\end{center}
+
+\begin{lemma} % Lemma 7, PDF page 9
+\label{lem:star}
+For a star, $\chi<0$.
+\end{lemma}
+\begin{proof}
+All weights in the two averages are positive. By \eqref{eq:Q} the equations
+for $h$ and for $p=Q\one$ read
+\[
+ \frac{h_{i-1}}{e_{i-1}}+\frac{h_{i+1}}{e_i}-\gamma_ih_i
+   =(-1)^{i-1}p_i\rho_i,\qquad
+ \frac1{e_{i-1}}+\frac1{e_i}-\gamma_i=p_i,\qquad
+ \gamma_i=\frac{\ang{i-1}{i+1}}{e_{i-1}e_i}>0 .
+\]
+Suppose $h_{\mathrm o}\ge h_{\mathrm e}$. Add columns of $\lambda$ to $h$
+until $h_2=h_4=h_6=h_{\mathrm e}$. For odd $i$ the equations become
+\[
+ \gamma_i(h_i-h_{\mathrm e})=p_i(h_{\mathrm e}-\rho_i).
+\]
+If $h_{\mathrm e}\le0$, all three odd entries lie below $h_{\mathrm e}$,
+and so does their average $h_{\mathrm o}$. Hence $h_{\mathrm e}>0$. Now
+make the odd entries equal to $h_{\mathrm o}$ instead. For even $i$
+\[
+ \gamma_i(h_i-h_{\mathrm o})=p_i(h_{\mathrm o}+\rho_i).
+\]
+If $h_{\mathrm o}\ge0$, all three even entries lie above $h_{\mathrm o}$,
+and so does $h_{\mathrm e}$. Hence $h_{\mathrm o}<0<h_{\mathrm e}$, a
+contradiction.
+\end{proof}
+
+For a star, $F<0<AB$ and $\chi<0$ in \eqref{eq:inverse} give
+$1/\so<-F\,W(x_0)\le9/8$.
+
+\lead{All other directions}
+Here $\chi$ can be positive, and the two parts of \eqref{eq:inverse} have
+to be estimated together.
+
+\begin{proposition} % Proposition 8, PDF page 9
+\label{prop:shapes}
+If the configuration is not a star, then $1/\so\le9/8-1/400000$.
+\end{proposition}
+
+Appendix~\ref{sec:shapes} reduces this to the signs of the coefficients of
+explicit integer polynomials, which a program checks. It is the only part
+of Theorem~\ref{thm:exact} that rests on a computation. The small margin
+is convenient, not optimal.
+
+\lead{Every value above eight ninths}
+Let unit vectors $\lambda_i$ turn once as in Theorem~\ref{thm:ordered} and
+put $p=Q\one$. Take positive $\rho_i$ such that
+$\zeta_i=(-1)^{i-1}p_i\rho_i$ satisfies $\sum_i\zeta_i\lambda_i=0$. These
+data come from a positive frame. To see this, complete $\lambda$ to a basis
+$(\lambda,\mu)$ of the orthogonal complement of $p$ and $\zeta$, and choose
+$f$ with $p^\T f=1$ and $\zeta^\T f=0$. The rows of $Z=(f,\lambda,\mu)$ have
+the single relation $\zeta$, with alternating signs. All ordered
+five-minors then have the same sign, and reversing one column of $\mu$
+makes them positive if necessary. The target $p^\T Z=(1,0,0,0,0)$ is
+interior, and the circle is its ordered disk. In \eqref{eq:inverse} only the
+ratios of the $\rho_i$ matter. Any positive six-row frame is
+carried to any other by positive row scaling and a change of basis. These
+preserve shares and projections of the first kind, so each share found in
+this way occurs for every frame.
+
+First let the half gaps alternate between $\alpha$ and $\beta$ with
+$\alpha+\beta=\pi/3$, and let all $\rho_i=1$. Both triangles are regular.
+By symmetry one can take $h$ constant on odd and on even labels. With
+$L=p_i/\gamma_i=4\sin\alpha\sin\beta$ the equations give $\chi=-2L/(L+2)$.
+Here all $c_i(x_0)=1$, so $W=6$, $AB=1$ and $F=-3/16$. Hence
+\begin{equation}\label{eq:examples}
+ \so=\frac{4(L+2)}{3(L+3)}
+    =\frac{4\cos\alpha\cos\beta}{(\cos\alpha+\cos\beta)^2}.
+\end{equation}
+As $\alpha$ decreases from $\pi/6$ to $0$ this takes all values from $1$
+down to $8/9$, without reaching $8/9$. Next take the regular hexagon with
+$\rho_i=a$ for odd and $\rho_i=b$ for even $i$. Now $\chi=-(a+b)/3$ and
+\[
+ F=-6\Big(\frac{ab}{a+b}\Big)^{5},\qquad W=\frac{3(a+b)}{a^3b^3},\qquad
+ AB=\frac1{a^3b^3},\qquad
+ \so=\Big(\frac{(a+b)^2}{4ab}\Big)^{2} .
+\]
+This takes all values from $1$ to infinity. This completes the proof of
+Theorem~\ref{thm:exact}, apart from Appendix~\ref{sec:shapes}. \hfill$\square$
+
+\begin{corollary}[More particles] % Corollary 9, PDF page 10
+\label{cor:more}
+For every $n\ge6$ the best uniform lower bound for $\so$ lies between
+$1/18$ and $8/9$.
+\end{corollary}
+\begin{proof}
+It is enough to insert one particle with an arbitrarily small change of the
+share. In the circle frame split the half gap between two rows as
+$\delta_i=\delta'+\delta''$ and insert $Z_*=aZ_i+bZ_{i+1}$, where $a,b>0$
+make $\lambda_*$ the unit vector at the new angle. The polytope $P$ does not
+change. The columns $f,\lambda,\mu$ are all extended by the same rule. By the
+redistribution formula of Section~\ref{sec:ellipse}, $Q$ sends such a column
+to its old image with a zero in the new place. As $Q$ is symmetric,
+$f^\T Q\one$, $\mu^\T Q\one$ and $\mu^\T Qw$ keep their values. So the circle
+still solves \eqref{eq:marked}, and by \eqref{eq:circle} the share is
+multiplied by
+\[
+ \frac{\cos\delta'\cos\delta''}{\cos(\delta'+\delta'')},
+\]
+which tends to one as $\delta'\to0$. The ordered maximal minors of the new
+frame are nonnegative, but some vanish. Multiply the frame from the left by
+the matrix with entries $e^{-(i-j)^2/\varepsilon}$. All minors of this matrix
+are positive, so by Cauchy--Binet the product has positive maximal minors.
+It tends to the frame as $\varepsilon\to0$. Interior targets and projections
+of the first kind are open conditions, and since $\det M>0$ the implicit
+function theorem makes the share continuous.
+\end{proof}
+
+Whether $8/9$ is the best bound for seven or more particles is open.
+
+\section{Three poles meeting inside the positive region}\label{sec:triple}
+
+The second question concerns the three terms that accompany the ordered
+disk. Now vary the target while holding fixed a three-dimensional space of
+linear functions on the frame \eqref{eq:Z}, called the \emph{flag}. Take
+\begin{equation}\label{eq:flags}
+ P_h=(\one,U-hR,V),\qquad
+ \lambda_i=(U_i-hR_i-u+hr,V_i-v),\quad
+ \mu_i=(H_i-\nu,R_i-r),\quad f_i=1 .
+\end{equation}
+For $|h|<1$ every ordered three-minor of $P_h$ is positive, by
+substitution. The projected target lies inside the convex hexagon,
+so this gives a projection of the first kind throughout the interior.
+The change to the coordinates of Section~\ref{sec:setup} has determinant one.
+
+\begin{theorem} % Theorem 10, PDF page 11
+\label{thm:triple}
+For every $0<|h|<1$ there are strict interior targets where the three
+other disks meet at a finite point of the pencil. Along every regular
+approach to any of these targets the minimum absolute value of the six
+nonempty proper subtotals of the three tends to infinity. Their full
+sum, the ordered term and the full form extend real analytically.
+These statements persist under small changes of the data.
+\end{theorem}
+
+Here and below a regular target has distinct simple finite roots on
+the marked chart, with no zero denominator in the terms being used.
+The statements concern the values on that open set and their extensions.
+
+\lead{First a triple at infinity}
+Take
+\begin{equation}\label{eq:base}
+       Y^0=\left(1,0,h/2,\frac{4h^2-2}{5-h^2},0\right),\qquad
+       w^0=(a,b,b,a,c,c)^\T ,
+\end{equation}
+where $a=6(1+h^2)/(5-h^2)$,
+$b=3(1+h)(8-3h-h^2)/(2(5-h^2))$ and $c=b(-h)$.
+All are positive and $a+b+c=6$. Set
+$e=36(3h^4-11h^2+16)>0$ and $D=(a+b)(b+c)(c+a)>0$.
+Substitution into \eqref{eq:S} gives
+\begin{equation}\label{eq:basecalc}
+   E=e(6+x),\qquad O=e(6-x),\qquad S=-2eD x .
+\end{equation}
+The ordered disk has positive dependency and must be the simple
+root at zero. The projective quartic has a triple root at infinity,
+where the dependency $\epsilon$ pairs to zero with the lift.
+
+Both conics here are smooth with distinct marks. The check
+\data{triple.py} evaluates the fifteen brackets and all twenty
+three-row determinants of $(\lambda,g)$ for each of $w^0,\epsilon$.
+For the second, use $\epsilon$ in place of $c$ in $g$.
+It removes powers of $h,1-h,1+h$ and uses exact real-root counts to
+exclude zeros throughout $0<|h|<1$. A pair of lines could not contain
+six such points. These open conditions hold also on the nearby roots.
+They give regular marked coordinates at simple roots, since five
+rows determine the smooth conic and the last incidence is transverse.
+
+\lead{The target controls a whole cubic}
+One has $s_4=-576h(u-hr)v$. The crucial determinant at $Y^0$, obtained
+by expanding \eqref{eq:S}, is
+\begin{equation}\label{eq:det}
+ \det\frac{\partial(s_4,s_3,s_2)}{\partial(u,v,r)}
+ =\frac{-322486272\,h^4(h^4-h^2+4)(128-87h^2+30h^4-7h^6)}
+              {(5-h^2)^2}<0 .
+\end{equation}
+All the factors after the minus sign are positive for the stated tilts.
+The ordered root $x_0$ is analytic near $Y^0$. Set $z=1/x$ and factor
+\begin{equation}\label{eq:cubic}
+ G(z)=z^4 S(1/z)=(1-x_0 z)b_3 H(z),\qquad
+ H(z)=z^3+q_2z^2+q_1 z+q_0 .
+\end{equation}
+Here $b_0=s_4$, $b_j=s_{4-j}+x_0 b_{j-1}$ for $1\le j\le3$, and
+$q_j=b_j/b_3$ for $j<3$. At the base $b_0=b_1=b_2=x_0=0$ and
+$b_3=-2eD$. Thus the determinant for $(q_0,q_1,q_2)$ is
+\eqref{eq:det} divided by $(-2eD)^3$. The inverse function theorem
+makes the three coefficients and $\nu$ local coordinates inside the
+strict region. In particular $H=(z-\eta)^3$ occurs for each sufficiently
+small real $\eta\ne0$, at a target $Y_\eta$ with $\nu$ fixed. The triple
+is now finite in $x$, at $1/\eta$. The construction persists with
+parameters by the same inverse function theorem.
+
+\lead{Six divergent subtotals}
+At a root $S_x(1/z)=-z^{-2}G_z(z)$. The three terms in the normalization
+of \eqref{eq:S} are therefore
+\begin{equation}\label{eq:poles}
+ t_i=\frac{z_i^4 L(Y,z_i)}{\prod_{j\ne i}(z_i-z_j)},\qquad
+ L(Y,z)=-\frac{zE(1/z)}{z^3 A(1/z)(1-x_0 z)b_3},\quad i=1,2,3 .
+\end{equation}
+The product uses the other two roots of $H$. The function $L$ is
+analytic near $(Y^0,0)$ with $L(Y^0,0)=1/(2D)>0$. At $Y_\eta$
+each numerator tends to the same nonzero value and both gaps go to zero.
+The three-term subtotal has the analytic extension
+\begin{equation}\label{eq:contour}
+ N(Y)=\frac1{2\pi\mathrm i}\oint\frac{z^4L(Y,z)}{H(z)}\,\dd z
+\end{equation}
+on a fixed small positive circle enclosing the three roots.
+Each two-term sum is $N$ minus a divergent term. This proves
+Theorem~\ref{thm:triple}, also for shares since $\Omega>0$.
+No condition on how the subset is chosen was needed. \hfill$\square$
+
+\lead{Two ways to see the cancellation}
+Prescribe the real roots $\eta-d,\eta,\eta+d$ at fixed $\eta\ne0$.
+As $d\to0$ the middle term has the opposite sign and twice the leading
+magnitude of either neighbor,
+\[
+        d^2(t_1,t_2,t_3)\longrightarrow
+            \frac{\eta^4 L(Y_\eta,\eta)}2\,(1,-2,1).
+\]
+At $\eta=0$ the numerator vanishes. This is why the triple at infinity
+alone would not suffice.
+
+A second path shows why shares need signs. At $Y^0$,
+$N=0$ and $F=-3/(Dabc)$. At fixed $\nu$ take $H=z^3+qz+q^2$ with discriminant
+$-q^3(4+27q)$.
+On the circle in \eqref{eq:contour},
+$z^4/H=z-q/z+O(q^2)$. The integral of $zL$ vanishes for each $Y$,
+so $N=-q/(2D)+O(q^2)$ and
+\begin{equation}\label{eq:cross}
+          \so=1-N/F=1-\frac{abc}{6}q+O(q^2).
+\end{equation}
+The ordered share thus crosses one at $q=0$.
+
+\section{Can the subset change with the target?}\label{sec:selection}
+
+The pole test still allows a rule to take all three disks near a
+collision, then switch to a smaller group elsewhere. To test that
+possibility, give the rule all sixteen subsets, including the empty one.
+
+\begin{theorem}[Differentiable subtotals] % Theorem 11, PDF page 12
+\label{thm:selection}
+Fix the frame \eqref{eq:Z} and $h=1/2$ in \eqref{eq:flags}. Let a
+complex-valued function on the strict interior be $C^1$ in the real
+target coordinates. Suppose that on a dense open set of regular targets
+it equals the sum of some subset of the four signed terms, possibly
+a different subset at each target. Then it equals one of
+\begin{equation}\label{eq:menu}
+                  0,\qquad \To,\qquad \Omega-\To,\qquad \Omega
+\end{equation}
+throughout the interior. The conclusion holds for all but at most
+finitely many $0<|h|<1$, and in a neighborhood of each flag covered
+by the test below. It holds equally for shares after dividing by $\Omega$.
+\end{theorem}
+
+All four functions in \eqref{eq:menu} are analytic. Continuity alone
+permits more, for example $\min(\so,1)$ for shares by \eqref{eq:cross}.
+The only allowed operation here is to retain or omit a term with its
+given coefficient.
+
+\lead{How an equality propagates}
+Use the reduced normalization of \eqref{eq:fan6} for all four terms.
+Write $t_0=\To/(-12^5/48)$ and $N=F-t_0$. A \emph{chamber} is a
+component of the strict interior where $s_4\ne0$. For the tilted family
+there are four, distinguished by the signs of $\xi=u-hr$ and $v$.
+
+\begin{lemma} % Lemma 12, PDF page 13
+\label{lem:prop}
+For a flag passing the test of Appendix~\ref{sec:lines}, if a selection
+as in Theorem~\ref{thm:selection} agrees with an analytic function on
+an open subset of a connected open region in one chamber, it agrees
+with that function throughout the region.
+\end{lemma}
+\begin{proof}
+The test gives three facts along a generic affine line within a chamber.
+At simple roots the terms extend analytically. Different subsets have
+only isolated ties, and their differences vanish simply there. At each
+fold two terms have opposite poles, while the eight bounded choices
+have pairwise distinct limits and extend analytically across it.
+
+Agreement with one of the sixteen values extends from the dense open
+set to every regular target by continuity and a constant-subset
+subsequence in a local labeling. The algebraic exclusions on a generic
+line are finite. Thus between ties and folds a single choice is used.
+A change at a tie would change the derivative. At a fold continuity
+forces the same bounded analytic extension on both sides. The selection
+is therefore analytic along each such line.
+
+In an open ball meeting the subset of agreement in an open set, take
+segments from that set to any small ball of endpoints. The map from
+a pair of endpoints to starting point and velocity is invertible
+linear. Consequently generic segments are dense among these pairs.
+The one-variable identity theorem gives agreement on their lengths,
+and continuity gives it on the whole ball. A chain of balls suffices.
+\end{proof}
+
+\lead{The side $hv>0$}
+Near $Y^0$ the signs of $q_0$ in \eqref{eq:cubic} reach both chambers
+on this side. Indeed $s_4=b_3q_0$ and $b_3<0$. Choose the two finite
+triple collisions $Y_\eta$ of opposite signs of $\eta$ from
+Section~\ref{sec:triple}. They lie in different chambers, since
+$q_0=-\eta^3$ there.
+Local boundedness near each forces the selection to use only
+$0,t_0,N,F$ there. They are distinct as analytic germs by
+\eqref{eq:cross} and $F(Y^0)\ne0$. Away from ties a single one
+holds on a ball, hence throughout that chamber by Lemma~\ref{lem:prop}.
+
+At $H=z(z^2-d^2)$ for small $d>0$, the middle term is zero and
+the two outer terms are small and positive by \eqref{eq:poles}.
+The ordered term stays negative and bounded away from zero. Thus
+the four candidate values are distinct on this crossing of $s_4=0$.
+Continuity makes both chambers choose the same function, say $B_*$.
+
+\lead{Crossing into the two remaining chambers}
+Fix $\sigma=\pm1$ and a sufficiently small $\varepsilon>0$. Follow
+the interior path
+\begin{equation}\label{eq:foldpath}
+   \nu=r=0,\qquad u=\sigma\varepsilon,\qquad
+   v=-p\,\varepsilon^2/h,\qquad 0\le p\le1/4 .
+\end{equation}
+At $u=v=\nu=r=0$ one has $S=-73728x$ and $E=576(x+6)$.
+Thus the reciprocal factorization and \eqref{eq:poles} apply again
+with $L>0$ at the center. No submersion is needed here. With
+$z=\sigma\varepsilon y$, expansion gives
+\begin{equation}\label{eq:scaled}
+ -\frac{G(\sigma\varepsilon y)}{576\sigma\varepsilon^3}
+      =128y^3-(2+4p)y-p+O(\varepsilon).
+\end{equation}
+The error has analytic coefficients near the compact parameter interval.
+Dividing out $1-x_0\sigma\varepsilon y$, a unit for bounded $y$,
+leaves a cubic converging coefficientwise, with derivatives, to the
+one displayed.
+
+At $p=0$ the limiting roots are $-1/8,0,1/8$. For small $\varepsilon$
+the middle root is still exactly zero since $s_4=0$. Its term $t_z$
+is analytic here and vanishes to fourth order at the crossing, by
+\eqref{eq:poles} and the simple zero of $s_4$ along the path. Both
+outer terms are positive of order $\varepsilon^2$. The magnitude of
+the negative ordered term exceeds their sum.
+
+Consequently $B_*$ fixes whether the ordered term is used and requires
+both small positive terms or neither at this crossing. Only the zero
+term can change membership. In a sufficiently small half-ball on the
+new side, all other choices stay separated. The two possible functions
+are $B_*$ and $B_*+t_z$ if this term was omitted, or $B_*$ and
+$B_*-t_z$ if included. They differ throughout that half-ball. By
+continuity only one is used there.
+
+\begin{center}
+\includegraphics[width=.98\linewidth]{fold.pdf}
+\captionof{figure}{\textbf{The term that could switch.}
+The path enters either lower chamber, shown for $h>0$. The graph
+plots the real roots of the limiting cubic in \eqref{eq:scaled}.
+The root leaving zero meets the lower root at the fold. Its term,
+initially zero to fourth order, becomes unbounded. The left panel is
+schematic. In the right panel the fold is at $p\simeq0.13903$.}
+\label{fig:fold}
+\end{center}
+
+\lead{Why the derivative test needs the interior}
+Along a short segment across $p=0$ the reduced formula allows one
+to add or drop $t_z$ with three continuous derivatives. A test
+confined to that segment would miss the obstruction. Inside the new
+chamber the branch can be followed up to the meeting in Figure~\ref{fig:fold}.
+
+\lead{A fold rules out the switch}
+The limiting cubic has discriminant $4096(8p^3-96p^2+6p+1)$.
+It has just one zero on $[0,1/4]$, simple and interior, since the
+factor in parentheses first increases and then decreases to a negative
+value. The branch from zero moves left initially and no root is zero
+for $p>0$. The positive root stays simple because the positive critical
+point has negative value. Hence the two negative roots meet.
+
+For small fixed $\varepsilon$ the simple fold persists with this pair,
+by the implicit function theorem and compactness off a neighborhood
+of the fold. Both reciprocal roots are nonzero at the meeting. The
+single gap in \eqref{eq:poles} makes $|t_z|$ tend to infinity. If the
+selection were $B_*\pm t_z$ on the initial half-ball, Lemma~\ref{lem:prop}
+would continue this equality in overlapping balls up to the fold.
+The branch is analytic along the path before the fold by
+\eqref{eq:poles}. Divergence contradicts continuity. This forces $B_*$
+on a ball and then on the whole chamber. Both choices of $\sigma$ work.
+Continuity extends the conclusion across the walls.
+
+\lead{The flags covered}
+The polynomial test in Appendix~\ref{sec:lines} succeeds at $h=1/2$.
+The same test line works outside a finite set of tilts by nonvanishing
+of finitely many polynomials. The real arguments above apply for
+each $0<|h|<1$. No exceptional list is asserted.
+
+For stability under general perturbations, normalize the external rows
+again as in \eqref{eq:Z}. Use a nearby basis $P_0,P_1,P_2$ of the flag
+with $P_0>0$ on the rows. In the affine slice $P_0(Y)=1$ let
+$\xi'=P_1(Y)$, $v'=P_2(Y)$. In the original target chart use the
+ratios to $P_0(Y)$ for these same coordinates. Take the columns
+$P_1-\xi'P_0,P_2-v'P_0$ as $\lambda$. In the original chart multiply
+all brackets by $P_0(Y)$ to make them affine in the target.
+The common factor cancels in \eqref{eq:S} since $E,O$ are quadratic
+in brackets. After dividing $s_4$ by that common squared factor, the
+wall equation is quadratic in $(\xi',v')$ and close to $-576h\,\xi'v'$.
+Its quadratic part remains indefinite. Translating to its critical
+point and using its two real linear factors puts the wall in the form
+$X V=d$, with $(X,V)$ close to $(\xi',v')$ and $d$ small.
+
+Fix the two finite triples and the intervening crossing before
+perturbing. The coefficient coordinates persist, as do the separated
+choices at the crossing. Likewise fix a small $\varepsilon$ for each
+path \eqref{eq:foldpath}. Extend the path a little to negative $p$ so
+that the initial transverse crossing remains on it. The single fold,
+its prescribed pair, and the separation of choices at the initial
+crossing persist. A compact path in each old chamber on the incoming
+side joins the test ball near its triple to a point just before the
+crossing. These paths stay away from the walls under small perturbation.
+The argument therefore fixes $B_*$ on an interior ball in each of
+the four old sign regions, away from the axes.
+
+There is no additional component. The target domain in the new affine
+slice is convex and contains an interior point with $X=V=0$.
+For $d>0$ the part $XV<d$ is star-shaped about that point, while
+$XV>d$ has two convex pieces, one in each equal-sign quadrant, by
+convexity of $d/X$ for $X>0$ and reflection. For $d<0$ reflect one
+axis. For $d=0$ the four regions are convex. Each component thus contains
+one of the test balls. The generic line test remains valid by openness,
+so propagation finishes the proof of Theorem~\ref{thm:selection}.
+\hfill$\square$
+
+\topic{What the two results leave open}
+The bounds ask how much the ordered disk must carry. The subtotal
+theorem asks which groups are regular. Neither supplies a choice of
+complex integration cycle. The best bound for seven or more particles, the
+exceptional projections at six points, and the differentiable subtotal
+problem at seven points remain open here.
+
+\clearpage
+\appendix
+\section{The signed determinant and its sum}\label{sec:trace}
+
+Here are details proving Proposition~\ref{prop:sum}. They fix the sign
+as well as the normalization. Work over $\C$ with generic projected
+rows. All $\lambda$ directions are distinct. The equalities for the
+sum extend as rational identities.
+
+\subsection{The surface and its poles}
+Let $X\subset\bP^{n-1}$ be the locus of $[u]$ for which $u_i^2$ are
+evaluations of a binary quadratic $B$ on $\lambda_i$. Its squaring map
+to the plane of $B$ is finite and onto. Eliminating $B$ gives $n-3$
+diagonal quadrics. They cut out a smooth complete intersection since
+a dependence of their gradients would give a relation among evaluation
+functionals supported where $u_i=0$. There are at most two such
+indices, and the two evaluations are independent. The surface is
+irreducible. After dividing by one evaluation, the other $n-1$ ratios
+have independent square classes by their orders at their own distinct
+lines in the plane. Thus the generic fiber is a field extension of
+degree $2^{n-1}$, and finiteness excludes any additional surface component.
+
+Over $\det B=0$ stand the lines
+$L_\sigma=\{u_i=\sigma_i\lambda_i b\}$ for signs up to overall reversal.
+They have multiplicity one at their general points, where squaring is
+unramified. Write $L=\bP(\ker Q)$ for the constant-sign line. As
+$\mu$ varies, the two equations $\ell_j=0$ are independent general
+hyperplanes through $L$. After removing $L$ their divisors $D_j$ have
+class $H-L$ for the hyperplane class $H$. This system is basepoint
+free since the ambient equations of $L$ generate its ideal on $X$ and
+$L$ is Cartier. Adjunction gives $K_X=(n-6)H$ and $L^2=4-n$.
+Bertini's theorem and basepoint freedom give a transverse intersection
+avoiding the sign lines and any fixed proper closed subset, of size
+\[
+              (H-L)^2=2^{n-3}-n+2.
+\]
+A smooth conic in the marked description missed by completing the
+square would have zero quadratic coefficient on the third column.
+The direct inverse below excludes this case generically.
+
+The trace $\cT$ is polynomial in $u,B$. The off-diagonal parts $N_i$
+of the matrices obey $N_iN_j+N_jN_i=2B[i,j]I$, where
+$B[i,j]=\lambda_i B\lambda_j^\T$. Odd products have zero trace and
+moving the first factor through an even product reduces its trace to
+shorter ones by cyclicity. In particular the expression is independent
+of the factorization. Rank-one multiplication gives
+\begin{equation}\label{eq:pair}
+ \cT^2=\prod_i 2(u_i u_{i+1}+B[i,i+1]),\qquad
+ u_i^2u_j^2-B[i,j]^2=(\det B)\ang{i}{j}^{\,2}.
+\end{equation}
+Indeed reversal preserves the trace since transposition conjugates
+each matrix by the exchange matrix. Pair the contractions in the
+forward and reverse products.
+
+The form \eqref{eq:form} descends to $X$. It has weight zero for the
+scaling in \eqref{eq:surface}, and $DB$ kills the radial direction.
+The pullback of $DB$ cancels each $u_i$ in the denominator at a
+branch divisor, locally by $\dd(u_i^2)=2u_i\,\dd u_i$. If a sign list
+has $r$ cyclic changes, \eqref{eq:pair} gives order $r/2-2$ for
+$\cT/(\det B)^2$ on its line. On $L$ the fourth power of $\kappa$
+cancels both the double pole and the two copies of $L$ in the
+denominators. Thus only $D_1,D_2$ and the lines with two changes
+can carry poles, all simple. Divisor orders suffice on a smooth surface.
+
+\subsection{From the lines to the fan}
+Take the residue on the smooth compact curve $D_1$. On a two-change
+line with a singleton block the one hyperplane intersection has
+already been used at $L$, so $D_1$ misses it. If both blocks have at
+least two indices the line is disjoint from $L$, by independence of
+any two $\lambda$ directions. Then $D_1$ meets it transversely once,
+away from all other lines and $D_2$ for generic data. The residue
+theorem on $D_1$ identifies the sum at $D_2$ with the negative of
+the sum on these remaining lines.
+
+In the chart $a=1$ of \eqref{eq:form} use $x=b$, $q=d-x^2=\det B$
+and write $\lambda_i=(l_i,r_i)$, $v_i=l_i+xr_i$. Along a sign line
+$u_i=\sigma_i v_i+O(q)$. Put $q=-s^2$ temporarily and take the
+factors $v_i\pm s r_i$. For $a_i=(v_i+s r_i)/u_i$,
+\[
+       \frac{\cT}{\prod_i u_i}=\prod_i(1+a_{i+1}/a_i).
+\]
+At a change after $i$ the factor starts with $-s e_i/(v_i v_{i+1})$.
+The others start with 2. For changes after $i,j$ write
+$J=(i,i+1,j,j+1)$ in cyclic order, $[J]=\det z_J$. The coefficient
+of $\dd x\wedge\dd q/q$ is
+\[
+             \frac{e_i e_j}{4\prod_{a\in J}v_a}
+                     \frac{\kappa^4}{\ell_1\ell_2}.
+\]
+Here $q$ is the local parameter. The auxiliary $s$ only expands a
+polynomial. On this line $c=Qu$ is supported on $J$ with
+\[
+        c_J=2\sigma_i(-v_{i+1}/e_i,\ v_i/e_i,\
+                              v_{j+1}/e_j,\ -v_j/e_j).
+\]
+Write $\ell_1=A_0+A_1 x$, $\ell_2=B_0+B_1 x$. Then
+$A_0B_1-A_1B_0=4[J]/(e_i e_j)$. Indeed, let $M_i$ interpolate
+$\lambda^\T\mapsto\mu^\T$ at $i,i+1$ and define $M_j$ likewise.
+The two entries of $\ell$ are $2\sigma_i(M_i-M_j)(-x,1)^\T$ and
+block elimination gives $[J]=e_i e_j\det(M_i-M_j)$.
+At $x_*=-A_0/A_1$ the negative residue contributes
+$-1/(A_1\ell_2(x_*))=1/(A_0B_1-A_1B_0)$. Thus the contribution is
+\begin{equation}\label{eq:facet}
+                 \frac{(c^\T f)^4}{[J]\prod_{a\in J}c_a},
+\end{equation}
+where $c$ at $x_*$ is any nonzero dependency of
+$(\lambda,\mu_1)_J$. Each unordered pair of disjoint cyclic edges
+occurs exactly once.
+
+For comparison the fan expression for \eqref{eq:vol} is
+\begin{equation}\label{eq:fan}
+ \Omega_z(f)=
+ \sum_{I=(1,i,i+1,j,j+1)}
+       \frac{(b_I^\T f)^4}{\prod_{a\in I} b_{I,a}},
+ \qquad 2\le i,\quad i+2\le j\le n-1 ,
+\end{equation}
+where $b_I$ lists the cofactors of $z_I$ starting with a positive
+sign. Indeed the facets of a cyclic four-polytope are the two
+disjoint cyclic pairs, by the alternating determinant test. Coning
+those missing 1 to 1 gives the fan. Each term is the oriented simplex
+formula \cite{ABL} since $b_I^\T f=\det Z_I$.
+
+For one simplex put $b=b_I$ and choose a second dependency $d$ of
+$(\lambda,\mu_1)_I$ with $d^\T\mu_2=1$. Use the residue theorem on
+\[
+         \frac{((b+t d)^\T f)^4\,\dd t}
+              {t\prod_{a\in I}(b_a+t d_a)} .
+\]
+The term at zero is the simplex term. For general $d$ infinity is
+regular, and at the zero in slot $k$, counting from zero, the
+negative residue is \eqref{eq:facet} for the ordered deletion times
+$(-1)^k$. Indeed $b_k=(-1)^k[I\setminus k]$.
+These are precisely the oriented boundary signs. Interior faces
+cancel in pairs. The facets missing 1 have the displayed order.
+A surviving facet $(1,2,j,j+1)$ has positive sign, while
+$(1,i,i+1,n)$ has negative sign, becoming positive in the order
+$(i,i+1,n,1)$. This recovers the sum over lines and proves the
+normalization of the trace.
+
+\subsection{Comparison with a marked Jacobian}\label{sec:jac}
+For this calculation only, use indices $0,1,\ldots,s,N$ with
+$s=n-2$, $N=n-1$. Set $\alpha=\ang{0}{N}$ and
+$\mathcal E=\prod_{i=0}^{s} e_i$ without the wrap.
+Fix $y_0=0$, $t_0=1$, $y_1=1$, $y_N=\infty$, $t_N=v$,
+$\gamma=1/v$. The equations after solving at the endpoints are
+\[
+ t_i(\lambda_0+y_i K+\gamma y_i^2\lambda_N)-\lambda_i=0
+ \quad(1\le i\le s),\qquad
+ \ell(h)=0,\quad h_i=t_i y_i,\quad h_0=h_N=0 .
+\]
+Take their Jacobian $J'$ in the written order, with columns the free
+marks, logarithmic weights $t_1,\ldots,t_s,v$, then the two entries
+of $K$. The signed marked term in this gauge is
+\begin{equation}\label{eq:markedterm}
+ (-1)^{\binom{s-1}{2}}\frac{\mathcal E}{\alpha}
+       \frac{\kappa(h)^4}{P J'},\qquad
+             P=\prod_{i=0}^{s-1}(y_{i+1}-y_i).
+\end{equation}
+For clarity the full convention uses a $2\times3$ covering matrix
+$R$ in row order, following the same free marks and logarithmic
+weights. Take the Jacobian $J$ of $\lambda_i^\T-RD_i^\T$ in label
+order, followed by $\ell(h)$. The signed factor before $\kappa(h)^4$
+is
+\[
+       (-1)^{\binom{s-1}{2}}\,
+       \frac{\prod_{i=0}^{N} e_i}{P\,J\,(\det(R_1,R_3))^2},
+\]
+where $R_1,R_3$ are its endpoint columns and $e_N=-\alpha$.
+Reversing both scalar residuals at each label has positive sign.
+Grouping the six covering coefficients by column has sign $(-1)^3$.
+Eliminating the endpoint equations then gives $J=-v^2 J'$.
+As $\det(R_1,R_3)=\alpha/v$ this yields \eqref{eq:markedterm}.
+
+Write $\lambda_i=l_i\lambda_0+r_i\lambda_N$ and
+$K=A\lambda_0+B\lambda_N$. With $m=AB-\gamma$ put
+\[
+ u_0=-B/(2m),\quad u_N=-A/(2m),\quad
+ u_i=h_i+u_0 l_i+u_N r_i,\quad \nu=u_0u_N-1/(2m).
+\]
+In this endpoint basis the binary form has diagonal $u_0^2,u_N^2$,
+off-diagonal $\nu$ and determinant $\Delta=\gamma/(4m^3)$.
+A direct identity is
+\begin{align*}
+ W_i&=(l_i-Ah_i)(r_i-Bh_i)-\gamma h_i^2=m F_i,\\
+ F_i&=u_i^2-l_i^2u_0^2-2l_i r_i\nu-r_i^2 u_N^2.
+\end{align*}
+Conversely off $\Delta=0$ put $m=1/(2(u_0u_N-\nu))$ and recover
+$A,B,\gamma,h_i$, then $t_i=l_i-Ah_i$, $y_i=h_i/t_i$.
+No interior $h_i$ can vanish by $l_i r_i\ne0$ and $W_i=0$, hence
+also $t_i\ne0$. The marks are distinct since the directions are.
+Scaling $u$ fixes $y_1=1$ uniquely. If $m=0$ the equations would give
+$h_i=l_i r_i/(A r_i+B l_i)$, a projective family of dimension at most
+one. The two generic linear conditions $\ell=0$ miss it.
+
+Let $\mathcal J$ be the determinant with the following columns and rows,
+\[
+ \begin{array}{rl}
+ \text{columns}& u_1,\ldots,u_s,u_0,u_N,\nu ,\\
+ \text{rows}& \dd u_0/u_0,\dd F_1,\ldots,\dd F_s,\dd\ell_1,\dd\ell_2.
+ \end{array}
+\]
+The first row pairs to one with the radial vector of weights
+$(1,\ldots,1,2)$. In the endpoint basis the factor
+$DB/(\det B)^2$ acquires the multiplier $\alpha$ on expressing the
+original form in those coordinates. Setting $\dd u_0=0$ gives
+$DB=-2u_0^2u_N\,\dd u_N\wedge\dd\nu$ in that basis. Eliminating
+the interior $u_i$ and moving the $u_0$ column to the front shows
+that \eqref{eq:form} gives
+\begin{equation}\label{eq:J}
+             \frac{(-1)^s\alpha}{2}
+                  \frac{\cT\,\kappa^4}{\Delta^2\,\mathcal J}.
+\end{equation}
+
+To evaluate $J'$, use endpoint coordinates for the spinor equations
+and change the weight and covering variables to
+$(h_1,\ldots,h_s,\gamma,A,B)$. The factor is
+$-\alpha^{s-1}\gamma\prod_{i=1}^s h_i$. Move the first scalar
+equations for $i=2,\ldots,s$ to the front, with
+$\sum_{i=2}^s i$ transpositions. Eliminating $y_i$ gives a pivot
+$-h_i/y_i^2$ and a second residual $-W_i/(l_i-Ah_i)$, together
+contributing $1/y_i$. At $i=1$ the residuals are
+$D_*=h_1(A+1)-l_1$ and $-W_1/h_1$ modulo the first.
+The last change $(\gamma,A,B)\mapsto(u_0,u_N,\nu)$ has determinant
+$1/(8m^4)$. Each $W_i$ contributes $m$, and on the radial direction
+$\dd D_*$ takes the value $t_1$. Hence
+\[
+ J'=(-1)^{\binom{s-1}{2}}\alpha^{s-1}\gamma
+            \Big(\prod_{i=1}^s t_i\Big)\frac{m^{s-4}}8\mathcal J .
+\]
+Finally $u_i u_j-B[i,j]=\gamma t_i t_j [ij]_y^2/(2m)$,
+where $[ij]_y=y_j-y_i$ for finite marks and $[iN]_y=1$.
+Substitution in \eqref{eq:pair} gives, up to sign,
+\[
+             \cT=\frac{(-1)^s\gamma\mathcal E}
+             {\alpha^{s+1}m^{s+2}P\prod_{i=1}^s t_i}.
+\]
+The sign is constant as a rational identity in free marked data.
+At $A=B=0$ use $L_i=l_i$, $R_i=r_i/\gamma$. The finite matrices
+are $t_i(1,y_i)^\T(y_i,1)$ and the last is $v(0,1)^\T(1,0)$,
+fixing the displayed sign. Inserting these identities into
+\eqref{eq:markedterm} gives \eqref{eq:J}. This completes the
+termwise comparison. \hfill$\square$
+
+\subsection{A direct check at six points}\label{sec:direct}
+A useful way to compare \eqref{eq:form} with \eqref{eq:S} bypasses
+both sums. Use a homogeneous representative of the binary form, so
+that its three entries are free coordinates before dividing by scale.
+At a regular disk with nonzero heights and lift pairing put
+\[
+ J_B=\det\frac{\partial(\kappa,\ell_1,\ell_2)}
+                    {\partial(B_{11},B_{12},B_{22})},\qquad
+ \nabla_B u_i=\frac{(l_i^2,2l_i r_i,r_i^2)}{2u_i},
+ \qquad \lambda_i=(l_i,r_i)
+\]
+in the original spinor coordinates. Contract the three differentials
+with the radial vector in $B$. At a solution it differentiates
+$\kappa$ to $\kappa/2$ and kills both $\ell_j$. Consequently
+\begin{equation}\label{eq:direct}
+             T=-\frac{\cT\,\kappa^5}
+             {2^{n+1}(\det B)^2\,(\prod_i u_i)\,J_B}.
+\end{equation}
+This version is convenient because no mark needs to be chosen to fix
+the scale.
+
+The check \data{pencil.py} works in $\mathbb Q[x]/(S)$ with a
+squarefree quartic. It fits the first five rows $(\lambda_i,g_i)$ to
+the equation $g_i^2=\lambda_i B_0\lambda_i^\T+2g_i\lambda_i b$,
+checks the sixth and completes the square,
+\[
+              u=g-\lambda b,\qquad B=B_0+b b^\T .
+\]
+It tests $Qu=12c$ and $\kappa=144$, computes the trace by the
+anticommutator recursion, and compares \eqref{eq:direct} directly
+with $-(12^5/48)E/(A S_x)$. Every denominator is inverted by a
+polynomial gcd. Equality in the quotient checks the four roots at once
+without comparing numerical root labels. This is a finite check of
+the signs and scales in two descriptions of the same disk.
+
+\section{The angular estimate}\label{sec:angle}
+
+Here is the proof of Lemma~\ref{lem:angle}, which says that
+$|K|\le48\,C\tau$. Call the two largest half gaps $\delta_1,\delta_j$ after a
+cyclic shift. Set $\omega=\pi-\delta_1-\delta_j$, $\phi=2\omega$.
+Area is unchanged if we work with $-q_i$ instead of $q_i^0$.
+They lie in the disk of radius three. This alone is ineffective when
+the two largest gaps both approach a half turn.
+
+\topic{A bound on the area of the hull}
+Suppose first $\phi\le\pi/2+1/4$. All the doubled directions $w_i$ lie
+on one arc of length at most $2\phi$ in a suitable lift of their angles.
+Indeed put $\theta_2=0$, $\epsilon_a=\pi/2-\delta_a$ for $a=1,j$ and
+$b=\sum_{2\le i<j}\delta_i$. The two runs of doubled angles lie in
+\[
+            [0,4b],\qquad [4b-4\epsilon_j,4\epsilon_1].
+\]
+The span of their union is at most $4\omega$ since
+$\epsilon_1+\epsilon_j=\omega$. For edges other than $1,j$ the
+midpoint of the lifted angles gives $m_i$. For edges $1,j$ it gives
+$-m_i$. Rotate to put the arc in $[-\phi,\phi]$.
+
+\begin{center}
+\includegraphics[width=.97\linewidth]{hull.pdf}
+\captionof{figure}{\textbf{The angular estimate.}
+The doubled directions fall on one arc. Ordinary edges give points in
+the circular segment on the right. For either of the two large gaps the
+midpoint changes sign. A trapezoid controls how far those points can
+enlarge the hull. The dashed line is the chord $x=3\cos\phi$.}
+\label{fig:hull}
+\end{center}
+
+By \eqref{eq:q} the hull lies in the convex hull of endpoint vectors
+$w_i+2m_i,w_{i+1}+2m_i$ over all edges. Put $c=\cos\phi$. For ordinary
+edges these vectors lie in the circular segment $x\ge3c$ of the
+radius-three disk. For the two exceptional edges a vector has the form
+\[
+          e^{\mathrm i\alpha}-2e^{\mathrm i(\alpha+\beta)/2},
+          \qquad -\phi\le\alpha,\beta\le\phi.
+\]
+Its first coordinate is at least $c-2$. For $\phi\le\pi/2$ the absolute
+second coordinate is at most $3\sin(\phi/3)\le(3/2)\sin\phi$. Indeed
+$2\sin((\alpha+\beta)/2)-\sin\alpha$ is largest at $\beta=\phi$ and
+then at $\alpha=-\phi/3$. Use symmetry for its negative.
+
+Let $\phi\le\pi/2$. Draw the two oblique lines through the points
+$(c-2,\pm\frac32\sin\phi)$ and $(3c,\pm3\sin\phi)$. The hull lies in the
+disk, in the half-plane $x\ge c-2$ and between these lines. Left of the chord
+$x=3c$ this region is a trapezoid of width $2(1+c)$, and right of it at most
+the circular segment. Hence
+\begin{equation}\label{eq:cap}
+  |K|\le9(\phi-c\sin\phi)+9(1+c)\sin\phi
+          =9(\phi+\sin\phi).
+\end{equation}
+Here $C\tau\ge\sin\omega\cos\omega=\sin\phi/2$. To see this, keep only the two
+largest tangents in $\tau$. The remaining cosines multiply to at least
+$\cos\omega$, because their angles add to $\omega\le\pi/4$. Since $\phi/\sin\phi\le\pi/2$, the ratio
+$|K|/(C\tau)$ is at most $18(1+\pi/2)<48$.
+
+If $\phi=\pi/2+t$ with $0\le t\le1/4$, the exceptional half height is still
+at most $3\sin(\phi/3)$. This is at most $3/2+3t$, with equality at $t=0$,
+since it grows with slope at most one. Use half height $3$ at the chord. The same trapezoid argument gives
+\begin{align}
+ |K| &\le9(\phi-c\sin\phi)+2(1+c)(9/2+3t) \notag\\
+     &\le 9\pi/2+18t+(1-\sin t)(9+6t)<24+16t . \label{eq:mid}
+\end{align}
+The last inequality uses $\sin t\ge(8/9)t$.
+
+\topic{A bound on the product of cosines times the sum of tangents}
+For $\phi\ge\pi/2$ put $t=\min(\phi-\pi/2,1/4)$,
+$W=\pi/4+t/2$ and $b_0=\pi/2-W$. Then $\delta_1+\delta_j\le\pi-W$.
+We claim
+\begin{equation}\label{eq:major}
+               C\tau\ge\sin^2 W\sin(2W)
+                       =\tfrac12(1+\sin t)\cos t .
+\end{equation}
+Moving mass from a smaller angle to a larger one up to $\pi/2$ can
+only reduce $C\tau$. For the two angles $a,b$ being changed, their
+part of the expression is $C'(\sin(a+b)+\tau'\cos a\cos b)$, where
+primes refer to the other angles. Values at $\pi/2$ are by continuity.
+Thus an upper bound on every decreasing partial sum, realized by a
+single list, gives a lower bound on $C\tau$ by majorization.
+
+Let $y=\delta_j$ be the second largest angle. The following lists,
+padded by zeros, dominate all the decreasing partial sums in their
+respective ranges. Each list has total $\pi$.
+\[
+\begin{array}{ll}
+ y\le b_0 &(\pi/2,b_0,b_0,\pi/2-2b_0),\\
+ b_0\le y\le W &(\pi-W-y,y,y,W-y),\\
+ W\le y &(\pi-2W,W,W).
+\end{array}
+\]
+For the middle list the first two partial sums use the constraint
+$\delta_1+y\le\pi-W$, and the third adds at most $y$. In the last
+list $\delta_1\le\pi-2W$. The lists are sorted since $W\le\pi/3$.
+The first and last yield the right side of \eqref{eq:major}. The middle
+yields $\sin^2 W\sin(2y)$, at least as large.
+
+For $0\le t\le1/4$ one has $(1+\sin t)\cos t\ge1+3t/4$, for instance
+by $\sin t\ge t-t^3/6$ and $\cos t\ge1-t^2/2$. Thus $48C\tau\ge24+18t$.
+This covers \eqref{eq:mid}. When $\phi\ge\pi/2+1/4$ it gives at least
+$28.5>9\pi$, covering the entire disk. \hfill$\square$
+
+\section{Directions that are not a star}\label{sec:shapes}
+
+Here is the proof of Proposition~\ref{prop:shapes}. Work in the circle frame
+and assume first that no two of the directions $\lambda_i$ are parallel or
+opposite. Write $|\rho|=\sum_i\rho_i$. Inserting $c_i=1/\rho_i$ into
+\eqref{eq:inverse} gives
+\begin{equation}\label{eq:rho}
+ \frac1{\so}=\big(|\rho|+\chi\big)\,\frac{\mathcal N}{\mathcal P},\qquad
+ \frac{\mathcal N}{\mathcal P}=\sum_{i\ \mathrm{even}}
+ \frac{\rho_i^4}{\prod_{j\ \mathrm{odd}}(\rho_i+\rho_j)
+       \prod_{j\ne i\ \mathrm{even}}(\rho_i-\rho_j)} ,
+\end{equation}
+where $\mathcal P$ is the product of the nine sums $\rho_i+\rho_j$ with $i$
+odd and $j$ even. The differences cancel, and $\mathcal N$ is a polynomial
+with positive integer coefficients. The directions enter only through $\chi$, which is a linear
+function of $\rho$ by \eqref{eq:h} and \eqref{eq:chi}.
+
+\lead{Six variables for the directions}
+Since $\ang{i-1}{i+1}=\sin2(\delta_{i-1}+\delta_i)$, some sum
+$\delta_{i-1}+\delta_i$ is at least $\pi/2$ when the configuration is not a
+star. Relabel cyclically so that $\delta_6+\delta_1$ is the largest sum. A
+shift by one exchanges odd and even labels, which does not change the share.
+Assume first that this sum exceeds $\pi/2$. Turn the circle so that
+$\theta_2=0$. Then the half angles $\theta_i/2$ of
+$\lambda_2,\ldots,\lambda_6$ lie in $[0,\pi/2)$. The half angle
+$\pi/2-\delta_1$ of the opposite direction $-\lambda_1$ lies strictly between
+the first and the last of them, since $\delta_1,\delta_6<\pi/2$. After a reflection it
+is in the first of the four gaps (\emph{edge}) or in the second
+(\emph{inner}). The tangents of the six half angles in increasing order are
+\[
+ 0,\quad \frac sz,\quad \frac{s+t}z,\quad \frac{s+t+u}z,\quad
+ \frac{s+t+u+v}z,\quad \frac{s+t+u+v+w}z
+ \qquad(s,t,u,v,w,z>0).
+\]
+In the edge case $\delta_6+\delta_1\ge\delta_1+\delta_2$ means
+$t(t+u+v+w)\le s^2+z^2$. We use only $tw\le s^2+z^2$.
+
+Every sine and cosine of a sum of half gaps is the determinant or the inner
+product of two vectors with these polynomial entries, divided by their
+lengths. The quantities in \eqref{eq:h} and \eqref{eq:chi} are built from
+such sines and cosines. Up to positive factors they all become polynomials
+in the six variables with integer coefficients.
+
+\lead{The cone of weights}
+For fixed directions the vectors $\rho\ge0$ with
+$\sum_i(-1)^{i-1}p_i\rho_i\lambda_i=0$ form a cone. Each extreme ray has
+exactly three nonzero entries. They stand at labels $i<j<k$ for which
+$\ang jk,\ang ki,\ang ij$ have the signs of $(-1)^i,(-1)^j,(-1)^k$, up to a
+common factor. These triples are
+\[
+\begin{array}{r@{\quad}cccccccc}
+ &0&1&2&3&4&5&6&7\\[2pt]
+ \text{inner}&123&135&156&234&236&256&345&456\\
+ \text{edge} &134&136&156&234&236&256&345&456
+\end{array}
+\]
+We refer to the rays by the numbers in the top line.
+
+\lead{Two inequalities}
+Let $\Phi(\rho)$ be a quadratic form and $\Lambda(\rho)$ a linear form with
+integer coefficients, those of $\Lambda$ positive. Suppose that
+\begin{align}
+ &\Phi-\chi\,\Lambda\ \ge0
+   \quad\text{on a cone spanned by some of the rays,}\label{eq:first}\\
+ &\big(50000(9\mathcal P-8|\rho|\,\mathcal N)-\mathcal P\big)\Lambda
+   -400000\,\mathcal N\,\Phi\ \ge0
+   \quad\text{for all }\rho\ge0 .\label{eq:second}
+\end{align}
+Then $\chi\le\Phi/\Lambda$ on this cone. Divide \eqref{eq:second} by
+$50000\,\mathcal P\Lambda$ and use \eqref{eq:rho} to get
+$8/\so\le9-1/50000$, which is the claim. The left side of \eqref{eq:first} is a
+quadratic form. It is nonnegative on the cone if its symmetric bilinear form
+is nonnegative at every pair of the spanning rays, including equal pairs.
+
+\begin{center}
+\small\setlength{\tabcolsep}{7pt}\renewcommand{\arraystretch}{1.16}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lllrrr@{}}
+\toprule
+Region & Rays & Further condition & Pairs & Ends for \eqref{eq:first}
+ & Ends for \eqref{eq:second}\\
+\midrule
+inner A&0, 1, 2, 6, 7   &&15&148&130\\
+inner B&0, 3, 6, 7      &&10& 93&153\\
+inner C&0, 2, 3, 4, 5, 7&&21& 21& 56\\
+edge, small&all&$7tw\le s^2+z^2$             &36& 85&216\\
+edge, large&all&$s^2+z^2\le7tw\le7(s^2+z^2)$&36&131& 70\\
+\bottomrule
+\end{tabular*}
+\captionof{table}{\textbf{Five pairs of forms.}
+The last two columns count the polynomials whose coefficients are checked at
+the end.}
+\label{tab:shapes}
+\end{center}
+
+Five pairs $(\Phi,\Lambda)$ are enough, one for each region in
+Table~\ref{tab:shapes}. In the inner case cut the cone by $|\rho|=1$. This
+gives a three-dimensional polytope with faces in the planes $\rho_i=0$. It is
+covered by the cones from vertex $7$ over the faces that miss it. These faces
+all contain vertex $0$, so each of them is covered by the cones from $0$ over
+its edges that miss $0$. This yields the tetrahedra $0127$, $0167$, $0257$, $0347$, $0367$ and $0457$. The
+first two lie in region A, $0367$ in region B and the others in region C. In
+the edge case the two substitutions
+\[
+ \frac{tw}{s^2+z^2}=\frac{y'}{7y'+6y},\qquad
+ \frac{tw}{s^2+z^2}=\frac{y+y'}{7y+y'}\qquad(y,y'\ge0)
+\]
+eliminate $w$ and cover the two ranges.
+
+\lead{Signs of coefficients}
+What remains is that certain integer polynomials are nonnegative when all
+variables are. This is clear if no coefficient is negative. Otherwise split
+the region by $x_i\ge x_j$ and $x_j\ge x_i$ for two variables, and substitute
+$x_i\to x_i+x_j$ in the first part and $x_j\to x_j+x_i$ in the second. The
+file \data{shapes\_data.py} lists the five pairs of forms and, for each
+polynomial, a finite tree of such splittings. The program \data{shapes.py}
+builds the polynomials from the definitions above and checks that no
+coefficient is negative at any of the $478+625$ ends. It uses only integer
+arithmetic. How the forms were found plays no role.
+
+\lead{The omitted directions}
+At a configuration with $\rho>0$ the directions can be moved slightly while
+two of the $\rho_i$ with independent $\lambda_i$ are adjusted to keep
+$\sum_i(-1)^{i-1}p_i\rho_i\lambda_i=0$. In this way one avoids parallel and
+opposite directions, and if the largest sum $\delta_{i-1}+\delta_i$ equals
+$\pi/2$ one can increase it. So every remaining configuration is a limit of
+configurations treated above, and both sides of the bound are continuous.
+\hfill$\square$
+
+\section{A line test for all sixteen subsets}\label{sec:lines}
+
+The witness for Lemma~\ref{lem:prop} tests polynomial nonvanishing.
+Its line need not meet the strict region.
+
+\lead{A quartic for the four values}
+Take $(u,v,\nu,r)$ affine in $t$ and use \eqref{eq:S}. Define
+\[
+ \Delta=\disc_x S,\quad
+ K=\prod_{i\ {\rm odd},\,j\ {\rm even}}(w_i+w_j),\quad
+ J=\prod_{i<j,\ i,j\ {\rm even}}(w_i-w_j),\quad
+ g=s_4\Res_x(A,E).
+\]
+The brackets, with the common adjustment in Section~\ref{sec:selection}
+if needed, are affine in the target. The four polynomials $A,B,E,O$
+have total degree at most three in $(t,x)$ and $x$-degrees at most
+$3,3,1,1$. Thus $S$ has total degree at most six and $x$-degree at
+most four. The degree bounds in $t$ for $s_4,g,\Delta,K,J$ are
+$2,11,24,9,3$. For the resultant in $g$ use the three affine roots
+of $A$. The discriminant has degree six in the coefficients of $S$
+and weight twelve when $[x^i]S$ has weight $i$.
+
+Require all five degrees to be attained and the five polynomials to
+be squarefree, with $\gcd(\Delta,gKJ)=\gcd(K,s_4)=1$. Set
+\begin{equation}\label{eq:Qline}
+   Q_*(y)=\frac{\Res_x(S,y A S_x-E)}{g}
+         =a y^4+b y^3+c y^2+d y+e .
+\end{equation}
+The input degrees are four and six. At a zero of $s_4$ both inputs
+lose their leading terms. At a zero of $\Res_x(A,E)$ a common root
+kills both inputs. Thus squarefreeness of $g$ gives divisibility.
+The raw coefficient of $y^i$ uses six coefficients of $S$ and four
+of the other polynomial, with total $x$-weight 24. Its degree is at
+most $6\cdot6+8i+3(4-i)-24=24+5i$. After division this gives $13+5i$.
+
+Generically $Q_*$ has roots $t_i$ in reduced normalization. Multiplicativity gives
+\[
+       a=\pm K\Delta,\qquad e=\pm s_4^4\Res_x(E,O),\qquad
+       -b/a=F .
+\]
+For the first identity use $\Res(S,S_x)=s_4\Delta$ and evaluate
+$S$ at the roots of $A$. For the second, setting $y=0$ drops the
+second input degree from six to one and contributes $s_4^5$ before
+division. Then evaluate $S$ at the root of $E$. The trace identity
+\eqref{eq:fan6} gives the third. Since $\Delta$ is coprime to $KJ$,
+$\Delta$ divides $b$.
+
+On strict intervals avoiding $s_4\Delta=0$, the simple roots are
+locally analytic. Their meromorphic terms stay bounded since $a\ne0$,
+so each extends analytically across apparent $0/0$ values.
+
+\lead{All ties}
+After common labels are canceled, any difference of two subsets occurs,
+up to sign, as a factor in Table~\ref{tab:ties}, or is the full sum $F$,
+which is nonzero. Here the four terms have been labeled $t_1,\ldots,t_4$
+in any order. The last product is symmetric because changing the
+preferred label reverses two signs.
+
+Express each product in the elementary symmetric functions. It has
+degree $k'$ and weight $w'$ with weight $i$ on the $i$th function.
+Substitute $(-b,c,-d,e)/a$ and multiply by $a^{k'}$.
+The degree in $t$ is at most $33k'-5w'$. The minimum total exponent
+of $a,b$ is $j$. Remove $\Delta^j$ and, in the first row, $s_4^4$
+to get the stated residual degree bounds. For instance the fifth row
+compares one term with two, leaving $j$ unused. It has twelve ordered
+factors and yields $33\cdot9-5\cdot12-24\cdot4=141$. The last row
+represents the three partitions into two pairs.
+
+\begin{center}
+\small\setlength{\tabcolsep}{7pt}\renewcommand{\arraystretch}{1.19}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrr@{}}
+\toprule
+Product & $k'$ & $w'$ & $j$ & Degree left & Max.\ multiplicity\\
+\midrule
+$\prod_i t_i$                         &1&4&0&5&1\\
+$\prod_{i<j}(t_i+t_j)$                &3&6&1&45&1\\
+$\prod_i(F-t_i)$                      &3&4&2&31&1\\
+$\prod_{i<j}(t_i-t_j)^2$              &6&12&1&114&2\\
+$\prod_{i\ne j}(2t_i+t_j-F)$          &9&12&4&141&1\\
+$\prod_i(2t_i-F)$                     &4&4&3&40&1\\
+$\prod_{j>1}(2t_1+2t_j-F)$            &3&3&2&36&1\\
+\bottomrule
+\end{tabular*}
+\captionof{table}{\textbf{Tests for a change of value.}
+The fourth product already squares each difference. Multiplicity two
+therefore still allows at most a simple zero of the difference itself.}
+\label{tab:ties}
+\end{center}
+
+Require every bound to be attained and the remaining polynomials
+to be coprime to $a s_4$ with no root above the indicated multiplicity.
+These are common-root tests with derivatives through order one or two.
+All ties on the intervals in question are then isolated and simple.
+
+\lead{A double root}
+At a simple zero of $\Delta$, the leading coefficient of $S$ is
+nonzero. The quartic has exactly one double root with square-root
+splitting. Indeed two double roots or a triple root give Sylvester
+corank at least two, forcing higher vanishing of the determinant.
+After the two simple roots are removed the quadratic discriminant
+has a simple zero.
+
+Require $c,d,e,d^2-4ce$ nonzero at every such point. Coprimality with
+$g$ and $e\ne0$ keep $A,E$ nonzero at the roots of $S$. The two
+merging terms therefore have opposite simple poles in the square-root
+parameter. The remaining two have finite limits $l_1,l_2$, the two
+roots of $cy^2+dy+e$ since the other two values escape to infinity.
+The sum of the merging terms extends analytically, with limit
+\[
+      W=-b_1/a_1+d/c,\qquad a_1=a/\Delta,\qquad b_1=b/\Delta .
+\]
+A bounded selection must keep both merging terms or neither close
+to the fold. To separate the eight subset sums of $(W,l_1,l_2)$
+require $b_1,W$ and the following expressions to be nonzero there,
+\[
+       W\pm(l_1+l_2),\qquad
+       (W\pm l_1)(W\pm l_2),\qquad W^2-(l_1-l_2)^2 .
+\]
+These and the preceding tests exclude every possible equality.
+Thus a continuous selection uses the same analytic extension on
+both sides of the fold.
+
+\lead{An exact witness}
+The program \data{contacts.py} uses the line
+\[
+              h=1/2,\qquad (u,v,\nu,r)=(2t+1,3t-2,7t+13,5t-1).
+\]
+It builds $E,O$ directly from brackets, for example
+$E=c_3 b_{23} b_{46}+c_4 b_{24}b_{46}+c_5 b_{24}b_{56}$.
+It checks the divisions and degrees, constructs all seven symmetric
+polynomials, and checks each multiplicity and all 24 discriminant
+zeros by polynomial gcds over the rationals after clearing denominators.
+
+The degree bounds and forced divisions hold throughout the family
+where the preliminary tests hold. Attainment of all degrees prevents
+a multiple root from disappearing at infinity under specialization.
+The remaining nonvanishing tests are Zariski open in the coefficients
+of the line and flag, by the resultant or the common-root tests just
+given. The witness makes them nonempty. For fixed flags passing that
+witness, generic real lines are therefore dense. Regularity of the
+marked chart on a dense open set follows from Section~\ref{sec:triple}
+and persists nearby. Lines contained in its algebraic exclusions can
+also be discarded. This proves the three assertions used in
+Lemma~\ref{lem:prop}.
+
+\section{Reproducing the example and the algebra}\label{sec:checks}
+
+For Table~\ref{tab:opening} use the coordinates \eqref{eq:Z},
+$h=1/2$, $\nu=-4/19$ and $(u,v,r)=10^{-24}a+s^2\,10^{-15}b$, where
+\[
+ a=\begin{pmatrix}
+ 116866261514997234222473\\222118311637318361688318\\235571356152783820901608
+ \end{pmatrix},\qquad
+ b=\begin{pmatrix}
+ 132437340876\\10793345893186\\-1687418997205
+ \end{pmatrix}.
+\]
+Only $1/1000\le s\le1/4$ is used. These rational numbers approximate
+a path toward a finite triple. No claim about $s=0$ is needed.
+The ordered root is in $(-1,0)$ in the $x$ coordinate. For the other
+three put $1/x=(1+s y)/100$. The intervals in $y$ are
+$(-1.1,-0.9)$, $(-0.2,0.2)$ and $(0.9,1.1)$ in table order.
+Endpoint signs throughout the segment follow by exact real-root
+counts. The four disjoint brackets exhaust the quartic. The fifteen
+spinor brackets are nonzero, and resultants exclude zeros of any of
+the twenty three-row determinants on these roots.
+
+\lead{Checks used in the arguments}
+Run \data{python3 -B build.py -{}-checks-only} from the accompanying
+source directory. The inequalities behind Proposition~\ref{prop:shapes} use
+\data{shapes.py} with the data in \data{shapes\_data.py}. The check of the conics at \eqref{eq:base} and the
+coefficient calculation \eqref{eq:det} use \data{triple.py}. The
+algebraic certificate for Lemma~\ref{lem:prop} is \data{contacts.py},
+including the polynomial tests in Table~\ref{tab:ties} and the
+limiting fold \eqref{eq:scaled}. These computations use integers or
+rationals. Openness, continuation through chambers and stability
+under perturbation are arguments in the text.
+
+\lead{Supplementary checks}
+The program \data{exact.py} starts from 300 rational configurations. It
+compares the share from \eqref{eq:circle} and the fan with \eqref{eq:inverse}
+and with \eqref{eq:rho}, and it tests Lemmas~\ref{lem:knots}
+and~\ref{lem:star}, the hexagon family and the insertion of a seventh row.
+The program \data{shares.py} checks the rational segment, isolates the
+four roots at each listed target and evaluates the percentages with
+real balls. The program \data{trace.py} compares 72 marked determinants,
+expands the trace on 1,008 sign lines and checks 2,176 boundary residues
+against their four-row expressions, including the sum against the fan.
+The program \data{geometry.py} checks the circle identities, directional
+deletions and the six-point family. For a separate comparison on eight
+quartics see \data{pencil.py} and Appendix~\ref{sec:direct}.
+These finite comparisons illustrate the formulas. The uniform bound
+uses the area argument in Section~\ref{sec:bound}, and the exact bound uses
+the arguments in Section~\ref{sec:exact} together with \data{shapes.py}.
+
+\begingroup\small
+\pdfbookmark[1]{References}{paper.references}
+\begin{thebibliography}{99}
+\setlength{\itemsep}{2pt plus 1pt}
+\bibitem{ABL} N. Arkani-Hamed, Y. Bai and T. Lam,
+\emph{Positive geometries and canonical forms}, especially Section 7.
+\arxiv{1703.04541}.
+\bibitem{ABCT} N. Arkani-Hamed, J. Bourjaily, F. Cachazo and J. Trnka,
+\emph{Unification of residues and Grassmannian dualities}, Section 3.
+\arxiv{0912.4912}.
+\bibitem{CMZ} F. Cachazo, S. Mizera and G. Zhang,
+\emph{Scattering equations: real solutions and particles on a line}.
+\arxiv{1609.00008}.
+\bibitem{DG} L. Dolan and P. Goddard,
+\emph{Gluon tree amplitudes in open twistor string theory}.
+\arxiv{0909.0499}.
+\bibitem{FHZ} B. Feng, C. Hu and Y. Zhang,
+\emph{Note on solutions of scattering equations}. \arxiv{2105.03700}.
+\bibitem{HKZ} S. He, C.-K. Kuo and Y.-Q. Zhang,
+\emph{The momentum amplituhedron of SYM and ABJM from twistor-string
+maps}, equations (1.7)--(1.8) and Section 2.2. \arxiv{2111.02576}.
+\bibitem{NVW} D. Nandan, A. Volovich and C. Wen,
+\emph{A Grassmannian etude in NMHV minors}. \arxiv{0912.3705}.
+\bibitem{RSV} R. Roiban, M. Spradlin and A. Volovich,
+\emph{On the tree-level S-matrix of Yang--Mills theory}. \arxiv{hep-th/0403190}.
+\bibitem{Schneider} R. Schneider,
+\emph{Convex Bodies: The Brunn--Minkowski Theory}, second expanded
+edition, Cambridge University Press, 2014,
+\href{https://www.cambridge.org/core/books/abs/convex-bodies-the-brunnminkowski-theory/inequalities-for-mixed-volumes/E2DA78CD2476DB74F6955B93F23CFC49}{Inequalities for mixed volumes}.
+\bibitem{Weinzierl} S. Weinzierl,
+\emph{On the solutions of the scattering equations}. \arxiv{1402.2516}.
+\end{thebibliography}
+\endgroup
+
+\section*{A note on process}
+{\small\noindent
+Learned Response Labs is a research collaboration between the author and AI systems. The proofs, text, software and other artifacts of this program were primarily generated by AI coding harnesses (OpenAI Codex and Anthropic Claude Code) operating adversarially: results were reviewed in multi-model audits, each system checking work produced by the other. The author designed and directed the research program.
+
+The decision to circulate this paper, and the judgment that the process behind it makes the results worth a referee's time, are the author's. The results are offered as proof candidates pending external review. No priority claim is made.\par}
+
+\vfill
+\noindent\begin{minipage}{\linewidth}
+\footnotesize\color{dim}\textcopyright\ 2026 Adam Guetz. Text and figures are licensed under
+\href{https://creativecommons.org/licenses/by/4.0/}{CC BY 4.0}.
+The accompanying original code is licensed under
+\href{https://www.apache.org/licenses/LICENSE-2.0}{Apache 2.0}.\end{minipage}
+
+\end{document}
