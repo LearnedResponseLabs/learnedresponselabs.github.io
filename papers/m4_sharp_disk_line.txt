@@ -1,0 +1,2192 @@
+% How Many Folds Connect the Disks? A Sharp Count on a Straight Line of Positive Targets
+% Adam Guetz, https://doi.org/10.5281/zenodo.25864920
+% The LaTeX source of the posted version in one file. The PDF is the version to cite: https://learnedresponselabs.github.io/sources/papers/m4_sharp_disk_line/m4_sharp_disk_line.pdf
+% Status: proof candidate, external mathematical review pending.
+% Notes such as "% Theorem 1.1, PDF page 2" were added by matching this text with the PDF, so they can be cited.
+
+\documentclass[11pt,letterpaper]{article}
+\usepackage[margin=1in,top=.98in,bottom=.96in,headheight=23pt,headsep=15pt,footskip=25pt]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage[sc]{mathpazo}
+\usepackage[scaled=.93]{helvet}
+\usepackage{microtype,graphicx,booktabs,enumitem,xcolor,titlesec,fancyhdr,caption}
+\definecolor{ink}{HTML}{143A4C}
+\definecolor{wave}{HTML}{066662}
+\definecolor{rust}{HTML}{A34128}
+\definecolor{dim}{HTML}{4D616B}
+\usepackage[colorlinks=true,linkcolor=wave,citecolor=wave,urlcolor=wave,bookmarksnumbered=true]{hyperref}
+\setlength{\parindent}{1.3em}
+\setlength{\parskip}{2.3pt plus .5pt}
+\setlength{\emergencystretch}{1.1em}
+\linespread{1.035}
+\raggedbottom
+\widowpenalty=10000
+\clubpenalty=10000
+\setlist{itemsep=2pt,topsep=3pt,leftmargin=2.2em}
+\setlist[enumerate]{label=\textup{(\roman*)}}
+\titleformat{\section}{\Large\bfseries\color{ink}}{\textcolor{rust}{\thesection}}{.65em}{}
+\titlespacing*{\section}{0pt}{12pt plus 2pt}{5pt}
+\newtheoremstyle{tidy}{7pt}{7pt}{\itshape}{}{\bfseries\color{ink}}{.}{.45em}{}
+\theoremstyle{tidy}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\newcommand{\Gr}{\operatorname{Gr}}
+\newcommand{\R}{\mathbb R}
+\newcommand{\C}{\mathbb C}
+\newcommand{\T}{\mathsf T}
+\newcommand{\dd}{\mathrm{d}}
+\newcommand{\im}{\operatorname{Im}}
+\newcommand{\area}{\operatorname{area}}
+\newcommand{\norm}[1]{\lVert #1\rVert}
+\newcommand{\abs}[1]{\lvert #1\rvert}
+\newcommand{\arxiv}[1]{\href{https://arxiv.org/abs/#1}{arXiv:#1}}
+\newcommand{\lead}[1]{\par\noindent{\bfseries\color{ink}#1.}\enspace}
+\DeclareCaptionLabelSeparator{gap}{.\enspace}
+\captionsetup{hypcap=false,font=small,labelfont={bf,color=wave},labelsep=gap,format=plain}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\sffamily\small\color{ink}\shorttitle}
+\fancyhead[R]{\sffamily\small\color{dim}Adam Guetz\quad\textcolor{rust}{\thepage}}
+\renewcommand{\headrulewidth}{.35pt}
+\renewcommand{\headrule}{\hbox to\headwidth{\color{wave}\leaders\hrule height \headrulewidth\hfill}}
+\fancypagestyle{first}{\fancyhf{}\renewcommand{\headrulewidth}{0pt}\fancyfoot[R]{\small\color{dim}\thepage}}
+\newcommand{\front}[2]{
+\thispagestyle{first}
+\noindent{\sffamily\footnotesize\bfseries\color{wave}LEARNED RESPONSE LABS}\par
+\vspace{6pt}\noindent{\color{ink}\fontsize{23.2}{28}\selectfont\bfseries #1\par}
+\vspace{3pt}\noindent{\color{ink}\large #2\par}
+\vspace{6pt}\noindent{\large Adam Guetz}\hfill{\small\sffamily\color{dim}\releasedate}\par
+\vspace{3pt}\noindent{\color{wave}\rule{\linewidth}{.65pt}}\par\vspace{4pt}}
+
+\pdfinfoomitdate=1
+\pdftrailerid{}
+\pdfsuppressptexinfo=15
+\newcommand{\shorttitle}{How many folds connect the disks?}
+\newcommand{\releasedate}{1 January 2027}
+\newcommand{\one}{\mathbf 1}
+\newcommand{\ord}{\mathrm{ord}}
+\newcommand{\To}{T_{\ord}}
+\newcommand{\so}{s_{\ord}}
+\newcommand{\bP}{\mathbb P}
+\newcommand{\cC}{\mathcal C}
+\newcommand{\cT}{\mathcal T}
+\newcommand{\cD}{\mathcal D}
+\newcommand{\ang}[2]{\langle #1\,#2\rangle}
+\newcommand{\vol}{\operatorname{vol}}
+\newcommand{\diag}{\operatorname{diag}}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\conv}{\operatorname{conv}}
+\newcommand{\disc}{\operatorname{disc}}
+\newcommand{\Res}{\operatorname{Res}}
+\newcommand{\sgn}{\operatorname{sgn}}
+\newcommand{\data}[1]{{\small\ttfamily #1}}
+\newenvironment{picturebox}{\par\medskip\noindent\begin{minipage}{\linewidth}\centering}{\end{minipage}\par\medskip}
+\newcommand{\topic}[1]{\par\medskip\noindent{\sffamily\small\bfseries\color{wave}#1}\par\nobreak\smallskip\noindent\ignorespaces}
+
+\hypersetup{pdftitle={How many folds connect the disks?},pdfauthor={Adam Guetz},
+pdfsubject={A sharp count for a straight interval of positive targets}}
+\newcommand{\D}{D_n}
+\newcommand{\X}{\mathcal X}
+\newcommand{\minus}{\mathord{-}}
+\newcommand{\Disc}{\operatorname{disc}}
+\newcommand{\FF}{\mathcal F}
+\newcommand{\N}{\mathcal N}
+\newcommand{\JJ}{\mathcal J}
+\newcommand{\kk}{\mathsf k}
+\newcommand{\st}{\mathsf s}
+\renewcommand{\theequation}{\thesection.\arabic{equation}}
+\makeatletter\@addtoreset{equation}{section}\makeatother
+\begin{document}
+\pdfbookmark[1]{How many folds connect the disks?}{paper.front}
+\front{How many folds connect the disks?}{A sharp count on a straight line of positive targets}
+\noindent
+Start at the center of the graph below. There are four real solutions
+of the degree-two scattering equations. Walk to the right. Two meet,
+disappear from the real plot and reappear. Walk to the left from
+the center. A different pair does the same thing. The pairs share
+one member, the solution at infinity. The ordered disk stays apart.
+
+\begin{picturebox}
+\includegraphics[width=\linewidth]{quartic.pdf}
+\captionof{figure}{\textbf{Four turns suffice.}
+The target moves on a straight segment with six fixed external rows.
+The top plot shows the ordered root $x$. The bottom shows $1/x$ for
+the other roots, so the central point marked infinity is regular.
+In each shaded band one of the other three disks remains real.
+The curves are numerical, with the labels and root counts derived
+in Section~\ref{sec:six}.}
+\label{fig:quartic}
+\end{picturebox}
+
+\topic{One line at every size}
+For $m=4$, $k=1$ and $n\ge6$ there are generically
+$\D=2^{n-3}-n+2$ disks. Fix a positive flag and require all disks
+to be real at both ends of a strict interior segment. If the ordinary
+folds along the segment connect all but the ordered disk, there must
+be at least $2(\D-2)$ of them. For each $n$ a nonempty open set of
+flags and segments attains this bound. Loops arbitrarily close to the
+segment generate the full symmetric group on the other disks. For
+$n=7$ a matrix with small integer entries shows all eighteen folds
+(Figure~\ref{fig:seven}).
+
+At this minimum the moving sheets have a real rational model of
+degree $\D-1$ near the segment. Its construction explains why the
+four turns above also occur in a single cubic.
+\clearpage
+\section{The experiment and the lower bound}\label{sec:question}
+
+Let $Z=(f,z)$ be an $n$-by-five matrix. The first column is positive,
+and every increasing maximal minor of the first three columns and
+of all five columns is positive. Call these data a positive flag.
+The target $Y=(1,y)$ is \emph{strict} if $y$ belongs to the open
+interior of the convex hull of $z_i/f_i$ in $\R^4$. Equivalently all
+rows can participate with strictly positive coefficients in a
+representation of $Y$. The flag stays fixed as the target moves.
+
+\subsection{What is a disk?}
+
+Write $z-fy=(\lambda,\mu)$ in two pairs of columns. Set
+$[ij]=\det(\lambda_i,\lambda_j)$ and $e_i=[i,i+1]$ cyclically.
+The first two entries of $y$ lie in the interior of the strictly
+convex projected polygon. Thus the directions of $\lambda_i$ make
+one positive turn, with all successive gaps between $0$ and $\pi$.
+Define a symmetric matrix by
+\begin{equation}\label{eq:q}
+ (Qu)_i=\frac{u_{i-1}}{e_{i-1}}+\frac{u_{i+1}}{e_i}
+                  -\frac{[i-1,i+1]}{e_{i-1}e_i}u_i.
+\end{equation}
+The kernel is the span of $\lambda$, by the three-term recurrence.
+A disk is a column space of dimension three with a presentation
+\begin{equation}\label{eq:disk}
+ D_i=t_i(p_i^2,p_iq_i,q_i^2),\qquad
+       \operatorname{col}\lambda\ \subset\ \operatorname{col} D\
+                    \subset\ \ker(\mu^\T Q).
+\end{equation}
+Here $t_i\ne0$, the marks $[p_i:q_i]$ on the projective line are
+distinct, and solutions are complex unless qualified. A disk is
+ordered if it has a presentation with positive real weights and real
+marks in cyclic order.
+
+These are the three-row scattering equations with data
+$\lambda,Q\mu$ in the convention of \cite[eqs.~(1.7)--(1.8)]{HKZ}.
+Throughout, $k=1$ refers to the target dimension. In the notation of
+\cite{HKZ} the sector has index three. The conic is familiar from the
+connected prescription \cite{RSV,ABCT}. Cachazo, He and Yuan proved
+that the number of solutions is Eulerian \cite{CHY}. It is also an
+intersection number on the variety of $n$ points on a conic, where our
+disks form a general fiber \cite[Remark~4.9]{ARS}. We give a derivation
+suited to real continuation.
+
+Our question concerns which permutations can be made \emph{near one
+real segment}. Real parameters alone give none, since an interval has
+no loops \cite[Theorem~3.3]{HR}. A loop on the whole complex line can
+also move the ordered disk. The difference occurs already in
+Figure~\ref{fig:quartic}.
+
+\subsection{What counts as an exchange?}
+
+Take the finite cover formed by continuing the generically simple
+solutions on the parameter line. One may normalize the closure of
+the generically finite family, keeping the components over the line.
+Use regular endpoints, where all $\D$ disks are present and distinct.
+At an ordinary real fold two sheets meet in the model
+$z^2=\pm(t-t_0)$ and the other sheets are unramified. Each fold
+has its own parameter. Missing coordinates of the marked chart at an
+unramified point can be bypassed without a permutation.
+
+\begin{theorem}[Sharp segment] % Theorem 1, PDF page 2
+\label{thm:main}
+For every $n\ge6$ there is a nonempty Euclidean open set of positive
+flags and nonconstant affine segments of strict targets with the
+following properties.
+\begin{enumerate}
+\item All $\D=2^{n-3}-n+2$ disks are simple and real at both endpoints.
+\item The only branching over the real segment consists of exactly
+$2(\D-2)$ ordinary folds, each transverse to the parameter.
+\item Inside every sufficiently small complex tube of the parameter
+interval, continuation gives $S_{\D-1}$ on the nonordered disks
+and fixes the ordered one.
+\end{enumerate}
+This is the smallest possible fold count for transitivity on these
+$\D-1$ labels under the endpoint and ordinary branching assumptions.
+The same lower bound applies to a nonlinear real analytic scan
+extending to a neighborhood of its closed interval with a
+generically unramified finite cover.
+\end{theorem}
+
+\begin{proof}[Proof of the lower bound]
+Use a thin simply connected tube avoiding nonreal branch values.
+Label from the left endpoint by small upper bypasses. Along each
+regular real subinterval complex conjugation gives a constant
+involution on the transported labels. An ordinary fold creates one
+conjugate pair or destroys one. It preserves all other pairs. A
+conjugate pair therefore returns to the real locus with the very
+same labels, even when several nonreal intervals overlap. Both
+endpoint involutions are trivial.
+
+Small loops about the real branch values reached by these paths
+generate the fundamental group of the punctured tube. A creation and
+its destruction give the same transposition. Join their two labels
+by one edge. Orbits of the generated group are graph components.
+Connecting $\D-1$ vertices requires at least $\D-2$ edges, each
+costing two fold parameters.
+\end{proof}
+
+The argument also explains why we will keep track of permutations
+at places where \emph{no} fold occurs. If two nearby branches avoid
+one another, their limiting names after the encounter can interchange.
+That change determines which two labels meet at the next fold.
+
+\lead{What the bound counts}
+Solutions of the scattering equations can turn complex only where two
+of them coincide \cite[Section~5]{CMZ}. Those places on one segment are
+counted here. For instance $n=8$ requires 48, although just 24
+transpositions suffice to generate $S_{25}$. The same parameter must
+reach every required pair and avoid every unnecessary fold.
+By the Riemann--Hurwitz formula $2(\D-2)$ is also the smallest number
+of simple branch points for a connected cover of the sphere with
+$\D-1$ sheets. Section~\ref{sec:sphere} explains the agreement.
+
+\section{The surface and its ordered point}\label{sec:surface}
+
+The conic calculation in this section follows \cite{Share}. We include
+the details to specify what is being counted at a limiting conic and
+to justify the one label that can never move on a small tube.
+
+\subsection{A plane of quadratics}
+
+Assume first that the directions of the $\lambda_i$ are distinct.
+A third column $u$ completes $\lambda$ to a three-plane. Its rows
+lie on a conic if they satisfy a quadratic equation in
+$(\lambda_i,u_i)$. If the coefficient of $u_i^2$ is nonzero, translation
+by a linear combination of the first two columns completes the square.
+The compact equations for this chart are
+\begin{equation}\label{eq:square}
+ u_i^2=H(\lambda_i),\qquad
+ (u,H)\sim(d u,d^2H),\quad d\ne0,\qquad
+                    \mu^\T Qu=0 ,
+\end{equation}
+where $H$ is a binary quadratic. For nonsingular $H$ this is a smooth
+conic, so parametrization recovers the marks and weights. The
+parametrization is unique up to projective changes of parameter. We
+describe precisely which points the completion misses.
+
+Let $X\subset\bP^{n-1}$ be defined by the square equations alone,
+$L=\bP(\ker Q)$, and $H_X$ the hyperplane class. Eliminating $H$
+gives $n-3$ diagonal quadrics. They cut out a smooth surface. Indeed
+squaring is finite onto a plane, and a relation among the gradients
+would give a relation among the evaluations at the zero coordinates
+of $u$. At most two distinct directions can be zeros, and their
+evaluations are independent. After dividing by one evaluation, the
+remaining ratios have independent square classes by the orders at
+their individual lines in the plane of quadratics. This gives one
+field over the generic point, hence irreducibility by finiteness and
+pure dimension.
+
+Projection $[u]\mapsto[Qu]$ extends to a morphism $\Phi$ from $X$
+by removing the line $L$ once. Indeed $L$ is Cartier on $X$, and its
+ideal is generated by the ambient linear equations of the line. The
+two hyperplanes in~\eqref{eq:square} are arbitrary hyperplanes on
+the quotient as $\mu$ varies. Their moving divisors have class
+$H_X-L$. Adjunction gives $K_X=(n-6)H_X$ and $L^2=4-n$. Thus
+\begin{equation}\label{eq:count}
+               (H_X-L)^2=2^{n-3}-2+4-n=\D.
+\end{equation}
+Basepoint freedom and Bertini give a transverse general section.
+It misses $L$, the vanishing-coordinate curves and all sign lines
+over square quadratics.
+
+\lead{No extra disks}
+A conic with zero coefficient of the last square has
+$u_i b(\lambda_i)=J(\lambda_i)$, with $b$ linear and $J$ quadratic.
+If $b$ vanishes at one row then it divides $J$. This leaves at most
+one exceptional coordinate after subtracting a linear column and
+cannot give a smooth conic. Otherwise the class of $u$ modulo linear
+columns is determined projectively by $b$, since all quadratics
+modulo multiples of $b$ form a one-dimensional space. These classes
+form at most a curve. Two general quotient hyperplanes miss the
+curve. The generic transverse points of our surface give different disks.
+Indeed any five distinct points of a smooth plane conic determine it,
+so a second completed column of the same plane has the same center and
+can differ only by scale. This proves the count for the marked
+equations themselves. General choices of the two pairs are available
+at a prescribed target by changing the four columns of $z$. Strict
+positivity is an open condition.
+
+\subsection{The real section}
+
+\begin{lemma} % Lemma 2, PDF page 4
+\label{lem:order}
+For every strict target there is one ordered disk. Its conic has
+$H>0$ definite and the positive square roots. The solution is
+simple and depends real analytically on the data. Its dependency
+$c=Qu$ has a positive representative.
+\end{lemma}
+
+\begin{proof}
+Represent the Veronese rows as symmetric positive semidefinite
+matrices of rank one. A strictly positive row combination giving the
+target gives a positive definite combination of these matrices,
+annihilated by the two $\lambda$ coordinates. Send the combination to
+the identity by congruence. The two coordinates then span the
+traceless coordinates of a symmetric matrix. The trace of a positive
+rank-one matrix is the Euclidean norm of its diagonal difference and
+twice its off-diagonal entry. This gives the asserted square
+description of any ordered solution. Conversely send $H$ to the
+identity by an oriented basis change and divide each row by its
+positive square root. The directions now have unit length.
+Half their successive angles give the ordered Veronese parameters.
+
+Consider on the projective disk of positive definite quadratics
+\[
+               [H]\longmapsto[Z^\T Qu(H)],\qquad
+                  u_i(H)=\sqrt{H(\lambda_i)} .
+\]
+Its image lies in the two-dimensional section of the target
+annihilating the two fixed $\lambda$ functionals. The preimages of
+the chosen target satisfy~\eqref{eq:square}. Positive row rescaling
+by a diagonal matrix $B$ sends $Q$ to $B^{-1}QB^{-1}$, and an
+oriented $\lambda$ basis change divides $Q$ by its determinant.
+In the unit frame write the angles as $\theta_i$, consecutive gaps
+$2\delta_i\in(0,\pi)$. Then
+\[
+                 (Q\mathbf 1)_i=\tan\delta_{i-1}+\tan\delta_i>0 .
+\]
+This puts the image in the strict section.
+
+At the boundary $u_i=|\lambda_i b|$ for a nonzero column $b$.
+Here $Qu$ is nonnegative and nonzero, since no nonzero linear
+column can be nonnegative on a full turn. Away from the two changes
+of sign the local linear column is killed by $Q$. Thus the support
+lies on two cyclic pairs, hence in a facet by the five-row determinant
+signs. Overlapping pairs fit in four consecutive positions. Cases
+with zero evaluations follow by continuity. The map to the open
+section is proper.
+
+For the differential, include the scale of $H$. In the unit frame
+the tangent columns of $u$ span samples of
+$\psi(\theta)=A+B\cos 2\theta+C\sin 2\theta$. Their images under $Q$
+are independent, since a trigonometric polynomial of degree two
+vanishing at five distinct angles is zero. Each nonzero image has at
+most four cyclic sign changes, ignoring zeros. To see this, put
+$F=\psi+\psi''$. Integration by parts yields
+\begin{align*}
+ (Q\psi)_i={}&
+ \int_{\theta_{i-1}}^{\theta_i}
+ F(t)\frac{\sin(t-\theta_{i-1})}{\sin(\theta_i-\theta_{i-1})}\,\dd t\\
+ &+\int_{\theta_i}^{\theta_{i+1}}
+ F(t)\frac{\sin(\theta_{i+1}-t)}{\sin(\theta_{i+1}-\theta_i)}\,\dd t.
+\end{align*}
+Insert all zeros of $F$ into the cyclic list. On the refinement each
+nonzero result takes its sign from an adjacent interval, in cyclic
+order. There are at most four changes. Removing a new angle
+$\beta$ between $\alpha,\gamma$ distributes its entry to the two
+neighbors with weights
+$\sin(\gamma-\beta)/\sin(\gamma-\alpha)$ and
+$\sin(\beta-\alpha)/\sin(\gamma-\alpha)$, by~\eqref{eq:q}.
+Both are positive, so no additional change can occur.
+
+In contrast, any nonzero vector of $\ker Z^\T$ has six alternating
+nonzero entries in order. Take a vertex of the intersection of the
+kernel with its closed sign orthant, retaining zeros and fixing the
+$\ell^1$ norm to one. At most six entries are supported, by the six
+linear equations. Five rows are independent, so exactly six occur
+and their cofactor signs alternate. This gives at least six cyclic
+changes in the original vector. The differential including scale
+therefore has rank three. The proper local diffeomorphism from the
+open disk covers the connected open section, and that section is
+convex in the normalized target chart. The covering is one-to-one.
+The implicit function theorem gives the claimed analytic dependence.
+\end{proof}
+
+\section{Four folds on a rational hexagon}\label{sec:six}
+
+Consider the matrix and target
+\[
+ (\one,U,V,H,R)=
+ \begin{pmatrix}
+ 1& 2& 0& 2& 0\\
+ 1& 1& 1&-1& 1\\
+ 1&-1& 1&-1&-1\\
+ 1&-2& 0& 2& 0\\
+ 1&-1&-1&-1& 1\\
+ 1& 1&-1&-1&-1
+ \end{pmatrix},
+ \qquad Y=(1,u,-1/4,0,0),\qquad -1\le u\le1 .
+\]
+For the flag replace $U$ by $U-R/2$. This shear preserves the
+target coordinates on this segment. The five-row minors are all 48
+and the lower three-row minors are positive. The solutions of
+$Z^\T c=12Y^\T$ form the pencil
+\[
+ w=2\one+uU-3V/4,\qquad c_i=w_i+(-1)^{i-1}x .
+\]
+At both endpoints $\min_{i\ {\rm odd},\,j\ {\rm even}}(w_i+w_j)=1/4$.
+The sums are affine, so the lower bounds for $x$ from odd labels
+stay below the upper bounds from even ones. This gives a strict target
+for every $u$.
+
+\subsection{The equation on the whole pencil}
+
+Use $\lambda=(U-R/2-u\one,V+\one/4)$ and
+\[
+            g_i=\sum_{j<i}c_j[ji],\qquad
+                   (a_i,b_i,g_i)=(\lambda_i,g_i).
+\]
+Then $Qg=c$ by expansion and $\lambda^\T c=0$. The two vectors
+$w$ and the alternating vector span the kernel of
+$(\lambda,\mu)^\T$, so including $x=\infty$ exhausts the projective
+possibilities for the third column modulo $\lambda$. The conic test
+is the six-row evaluation determinant
+\[
+ \det(a_i^2,a_i b_i,b_i^2,a_i g_i,b_i g_i,g_i^2)_{i=1}^6
+      =-\frac{\prod_i e_i}{128}P(u,x)
+\]
+with
+\begin{align}
+ P(u,x)={}&64ux^4+(768u^2+576)x^3+(3852u-3264u^3)x^2\notag\\
+       &+(-5248u^4+36184u^2-62325)x
+                +7680u^5-21472u^3+10460u .\label{eq:six}
+\end{align}
+Regard $P$ as a binary quartic in $x$. At either endpoint the
+twenty three-row determinants of $(a,b,g)$ and the leading five-by-five
+minor of the evaluation matrix are each coprime to $P$. These small
+polynomial divisions are in \data{checks/six/six.py}. They imply a
+unique conic with nonzero last-square coefficient. It is smooth, as
+no two lines cover the six points without a collinear triple. Thus the
+quartic counts actual disks at the ends and at general parameters.
+We use the projective roots for continuation.
+
+\subsection{The labels at the four folds}
+
+Write $\Disc_x P=4096 F(u^2)$, where $\deg F=9$. In order of
+increasing degree the signs of the coefficients of
+$(1+z)^9 F(z/(1+z))$ are
+\[
+                  +\ \minus\ \minus\ \minus\ \minus\
+                      +\ +\ +\ +\ +.
+\]
+The signs of $F$ at $0,1/4,1$ are $+,-,+$. Descartes' rule therefore
+gives two simple roots in $(0,1)$, with square roots
+$0<\alpha<1/2<\beta<1$. The only branch parameters on the segment
+are $-\beta,-\alpha,\alpha,\beta$, each giving one ordinary fold
+by simplicity of the discriminant. At $u=1$ the signs at
+$x=-24,-12,-3,1,5$ alternate starting with $+$. All four roots
+are real. The other end follows by $P(-u,-x)=-P(u,x)$.
+
+At $u=0$, $P=9x(64x^2-6925)$. The four projective roots are
+\[
+                 0,\quad -L,\quad L,\quad\infty,
+                   \qquad L=\sqrt{6925}/8 .
+\]
+Only the first has a positive dependency. It is the ordered label
+by Lemma~\ref{lem:order}. At infinity the derivative of $1/x$
+with respect to $u$ is $-1/9$. For $0<u\le1/2$ we have
+$P(u,0)>0>P(u,1)$. Indeed the only negative term of $P(u,0)/u$
+has magnitude at most $5368$, and in $P(u,1)$ the positive terms
+are bounded by $7680/32+36952/4+14376/2<61749$. Since the leading
+coefficient is positive, two positive roots survive up to and including
+the first fold. The two negative roots, starting from $-L$ and
+$\infty$, cannot cross zero or infinity before meeting. They meet
+at $\alpha$ and return together at $\beta$.
+
+Reflection gives the pair $L,\infty$ on the left. This is the
+three-vertex tree $-L\,\text{---}\,\infty\,\text{---}\,L$ in
+Figure~\ref{fig:quartic}. If the marked chart excludes the center,
+identify the labels from a nearby regular base by the simple
+projective continuation. The group on a thin tube is $S_3$.
+
+\lead{Farther away}
+The group on the entire complex line is $S_4$. Otherwise it fixes
+the ordered label, since a transitive group containing $S_3$ has
+order at least $24$. The ordered root would then be the only one
+that is a rational function of $u$. Its coefficients would be
+rational numbers, since automorphisms of $\C$ permute the roots of $P$.
+A pole at $u=1$ is impossible. Yet $P(1,x)$ has leading coefficient
+one and no root modulo three. The full discriminant has degree 18 and
+is squarefree. Substituting $x=uz$ and taking the coefficient of $u^5$
+gives $64(z-4)(z-1)(z+2)(z+15)$, so the normalized cover is unramified
+at infinity. Its genus is six.
+
+\section{Eighteen folds with seven rows}\label{sec:seven}
+
+With seven rows there are eleven disks. Connecting ten of them takes
+at least eighteen folds, and the segment
+\[
+ Z=\begin{pmatrix}
+ 1&-5&-2& 1& 4\\
+ 1&-2&-4&-1& 6\\
+ 1& 1&-3& 0&-1\\
+ 1& 2& 0& 2& 0\\
+ 1& 1& 3& 0& 1\\
+ 1&-2& 4&-1&-6\\
+ 1&-5& 2& 1&-4
+ \end{pmatrix},\qquad
+ Y=(1,0,t,0,0),\qquad \abs t\le\tfrac{14}5,
+\]
+has exactly that many. Reversing the rows and the signs of the
+third and fifth columns gives the same matrix and replaces $t$ by $-t$.
+
+\begin{proposition} % Proposition 3, PDF page 7
+\label{prop:seven}
+These data have the three properties of Theorem~\ref{thm:main} for
+$n=7$. The targets are strict for $\abs t<17/6$. To three decimals
+the folds are at
+\[
+ \pm t\,=\,0.425,\ 0.556,\ 0.675,\ 0.994,\ 1.163,\ 1.524,\ 1.667,\
+          2.031,\ 2.772 .
+\]
+The pairs of disks that meet there are those of
+Figure~\ref{fig:seven}. They form a tree on the ten nonordered disks.
+\end{proposition}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{seven.pdf}
+\caption{\textbf{Nine pairs and eighteen folds.}
+Each line follows one disk, drawn where it is real. At a fold two
+lines end together. The same two return together at another fold. The
+arcs on the right repeat the nine pairs. They connect all disks but
+the ordered one. At isolated parameters marks of a disk can meet, as
+the marks $4$ and $6$ of four disks do at $t=2$. Its line runs on.
+Names are carried along the segment by small detours above the real
+critical values. The reflection $(t,q)\mapsto(-\bar t,-\bar q)$ keeps
+such detours and exchanges $i$ with $i'$.}
+\label{fig:seven}
+\end{figure}
+
+\begin{proof}
+The programs in \data{checks/seven} carry out the exact algebra and
+the interval arithmetic in this proof. The ordered three-row minors
+of the first three columns are at least $6$ and the five-row minors
+at least $144$. Each facet of the cone of the rows is spanned by two
+disjoint cyclic pairs. The fourteen determinants of such rows with $Y$
+are affine in $t$, and they have the right signs exactly for
+$\abs t<17/6$.
+
+\lead{One polynomial for all disks}
+Scale the dependency $c=Qu$ of a disk so that $c^\T Z=Y$. It is
+determined by $p=c_4$ and $q=c_7-c_1$. The seven completed rows lie
+on a conic if the seven Veronese determinants without one row vanish.
+Eliminate $p$ from two of them. All factors of the result are at
+most linear in $q$, except one. This factor $F(t,q)$ has integer
+coefficients, $100$ terms and degree eleven in $q$. It is irreducible,
+and $F(-t,-q)=-F(t,q)$.
+
+At $t=14/5$ it has eleven simple real roots. Modulo $F$ one can
+express $p$ as a polynomial in $q$ for which all seven determinants
+vanish and no three completed rows are collinear. So these are eleven
+real disks. The determinants have no other common zero for this $t$,
+neither where another factor of the result vanishes nor at infinity
+in the $(p,q)$ plane. At each of the eleven the Veronese matrix has
+rank five, so two determinants suffice nearby, and two of them have
+independent gradients. Hence there is just one disk near each of them
+for every $t$ close to $14/5$, and there are no others. No other
+factor vanishes at the eleven points, so these disks lie on $F=0$. By
+continuation they stay there along the whole line, and for general
+$t$ they are all disks. At one of the eleven roots all seven entries
+of $c$ are positive. By symmetry the same holds at $t=-14/5$.
+
+\lead{The folds}
+The discriminant of the binary form $F(t,\cdot)$ is a constant times
+\[
+                         t^6\,B(t)\,M(t)^2 ,
+\]
+where $B$ and $M$ are irreducible of degree $108$ and $96$. At each
+zero of $B$ it vanishes to first order, which means one ordinary fold.
+At each zero of $M$ just one pair of roots coincides. Since the
+discriminant vanishes there to second order, the two sheets cross
+without branching. At the origin three roots meet with different
+slopes. So the zeros of $B$ are the only branch values. Exactly
+eighteen of them are real with $\abs t<17/6$. They are the values
+in the statement.
+
+\lead{The pairs}
+Follow the eleven roots from $t=14/5$ to the left and pass above
+every real zero of the discriminant and of the leading coefficient.
+These detours stay within $0.084$ of the real axis. The nonreal zeros
+of $B$ with $\abs{\operatorname{Re}t}\le14/5$ are farther than $0.3$
+from it. So no detour passes above one of them.
+Each step covers a disk $\abs{t-t_0}\le r$ by eleven tubes
+\[
+            q=x+v(t-t_0)+hz,\qquad \abs z<1 .
+\]
+Expand $F$ in powers of $(t-t_0)/r$ and $z$. If the coefficient of
+$z$ exceeds the sum of the absolute values of all others, then by
+Rouch\'e's theorem each tube holds exactly one root for every such $t$.
+Consecutive steps share a parameter at which the tubes of each step
+are disjoint, and there each tube of one step meets just one tube of
+the next. This carries the names along. At a real parameter complex
+conjugation permutes the tubes and shows which roots are real. Hence
+it also shows which pair changes at a fold. The symmetry gives the
+left half from the right half. The outcome is Figure~\ref{fig:seven}.
+\end{proof}
+
+\lead{Farther away}
+On the entire complex line the group is $S_{11}$. Otherwise it would
+fix the ordered disk, as in the case of the hexagon. The ordered root
+would be the only rational function of $t$ among the eleven roots.
+Its coefficients would be rational numbers, although $F$ is
+irreducible.
+
+\section{A tree made from two forests}\label{sec:map}
+
+Here is the plan for the general construction. Put
+\[
+       j=n-5,\qquad N=2^j-1,\qquad \D=4N-j+1.
+\]
+At a common real base there will be one ordered label $f_\emptyset$,
+three labels $f_S,H_S,U_S$ for each nonempty subset
+$S\subseteq\{1,\dots,j\}$, and one label $V_S$ for each nonsingleton.
+We speak of a \emph{join} when a pair of folds connects two previously
+different components. Representatives within those components can depend
+on the earlier detours.
+
+\begin{picturebox}
+\includegraphics[width=\linewidth]{forest.pdf}
+\captionof{figure}{\textbf{How the two parts fit.} For $j=3$, the
+ordered disk is omitted. Write $13$ for $\{1,3\}$. Connect the
+components indicated by the red edges on one part of the segment,
+then those indicated in green on the other. Crossings of drawn edges
+carry no identification. Edges between components can use any
+representatives. For instance the top left edge puts $V_{123}$
+in the component of $H_1$.}
+\label{fig:forest}
+\end{picturebox}
+
+\noindent
+On the first part each $H_S$ joins $U_S$. Each $V_S$ attaches to
+some such pair. Finally the $j$ singleton pairs join in succession.
+This costs $N+(N-j)+(j-1)=2N-1$ joins. The $f_S$ remain separate.
+
+On the last part every $f_S$ for $S\ne\emptyset$ joins $H_S$.
+Deleting the least element of each nonsingleton then gives a join
+between the two corresponding groups. These $2N-j$ joins connect
+all sets with a common last index. Every one of the $4N-j$ moving
+labels is now connected, with precisely one fewer join than labels.
+
+\lead{The geometric difficulty}
+The two parts use different limits of a single straight line.
+Between them we need a stretch where \emph{all} disks are real
+and distinct and the two labelings agree. Moreover we must
+distinguish meetings that open into a nonreal interval from
+meetings that leave two real branches. A single extra nonreal
+interval would spoil sharpness.
+
+\section{A positive frame with two variable angles}\label{sec:frame}
+
+We now specify the external frame, the target segment and the order of
+the small choices. At no stage of a single experiment do we change the
+external rows.
+
+\subsection{A chain with one large knot}
+
+Fix $X=2/3$, $y_i=X/3^i$ for $1\le i\le j$. Put
+$C=X(1-X)$ and use the kernel
+\[
+                  K(x,z)=\min(x,z)(1-\max(x,z)).
+\]
+There is one knot of weight 1 at $X$, and $j$ lighter knots of weights
+$\epsilon h_i$ at $y_i$. The $h_i$ are positive, and the multipliers
+satisfy $0<\nu_1<\cdots<\nu_j$. Set
+\begin{align*}
+ F(x)&=K(x,X)+\epsilon\sum_i h_iK(x,y_i),\\
+ G(x)&=-\epsilon\sum_i h_i\nu_iK(x,y_i).
+\end{align*}
+Use two special rows $A,D$ and then $j+3$ rows in the order
+$1,X,y_1,\dots,y_j,0$. The initial matrix has rows
+\begin{equation}\label{eq:rows}
+ A=(1,0,0,0,0),\quad D=(1,1,0,0,0),\quad
+ Z(x)=(1,x,1,x+\gamma G(x),F(x)).
+\end{equation}
+Take $\epsilon>0$ before $\gamma>0$. A small change to the first
+column at the very end makes all the required minors positive.
+
+\begin{lemma} % Lemma 4, PDF page 10
+\label{lem:flag}
+For each fixed choice of the knots, $h_i,\nu_i,\epsilon$ as above,
+and all sufficiently small $\gamma>0$, the rows~\eqref{eq:rows}
+are limits of positive flags.
+\end{lemma}
+
+\begin{proof}
+On the chain $(1,x,F)$ has positive ordered three-minors by strict
+concavity at the knots and decreasing order. For an ordered
+four-minor of $(x,1,G,F)$, put the extreme rows first, using two swaps.
+Eliminate the first two entries of both middle rows. The leading
+two-minor is positive. Between the extremes $u<v$ the residual
+kernel obtained by subtracting the endpoint interpolant is zero for
+knots outside the interval and is
+\[
+            \frac{(\min(x,z)-u)(v-\max(x,z))}{v-u}
+\]
+inside it. Positive scalings reduce this to $\min(s,t)$ in the
+coordinate $(x-u)/(v-x)$. Its two-minors on equally ordered lists
+are nonnegative. On the sorted union of the lists the minimum matrix is
+a lower triangular matrix of ones times the diagonal of successive
+increments times the transpose of that matrix. Expand by minors and
+reverse both lists. In the residual two-minor a pair of knots contributes
+their weights times the difference of their multipliers from the list
+$0,-\nu_1,\ldots,-\nu_j$, times a nonnegative kernel minor. The
+difference is positive. The two middle knots give a strictly positive
+term. This proves strict positivity of the four-minor.
+
+Five-minors with both special rows are positive already at
+$\gamma=0$, by the three-minor calculation. Those with exactly one
+are $\gamma$ times the four-minors just treated. Lower three-minors
+involving special rows are positive. On chain row $r$ in the given
+order change the first column to
+\[
+                   1-\rho F(x)+\xi^r,\qquad 1\le r\le j+3 .
+\]
+First take $\rho>0$ small with $\xi=0$. The lower chain minors become
+strict by the signs of $(-F,x,1)$, while dependence still kills the
+chain five-minors. Their first nonzero coefficients in $\xi$ now
+come from their first selected rows and are positive by the four-minor
+test. Take $\xi>0$ sufficiently small.
+\end{proof}
+
+\subsection{The target and one parameter}\label{sec:parameters}
+
+Write $0<a<1$, $p=r-a>0$, $q=a-d>0$, and set
+\begin{equation}\label{eq:target}
+          \eta=(1+r-d)^{-1},\qquad Y=(1,\eta r,\eta,\eta a,\eta w).
+\end{equation}
+At $\gamma=0$ any point $(a,w)$ inside the chain polygon has a
+positive convex representation using all chain points $(x,F(x))$.
+Give the chain total mass $\eta$ and give $D,A$ masses $\eta p,\eta q$.
+These represent $Y$ exactly. For $\gamma>0$ use the deformed polygon
+with points $(x+\gamma G(x),F(x))$. The required original mean
+abscissa differs from $a$ by $O(\gamma)$, so the two other masses
+divided by $\eta$ change by $O(\gamma)$.
+
+In the construction take $a_0=1/2$ and $0<\sigma<(1-X)/4$.
+Our line has
+\begin{equation}\label{eq:line}
+ \boxed{\quad
+ r=1+s,\qquad d=-\frac{\gamma u}{1-a_0}-\kappa s,\qquad
+       a=a_0-\delta s,\qquad w=\sigma a .\quad}
+\end{equation}
+Here $u,\kappa$ are small positive constants. In particular
+\[
+             \eta s=\frac{1-(2+\gamma u/(1-a_0))\eta}{1+\kappa}.
+\]
+Every affine coordinate of $Y$ is affine in $\eta$ itself.
+The analysis will use three ranges.
+\begin{center}
+\begin{tabular}{@{}lll@{}}
+\toprule
+Part & Limiting coordinates & Task\\
+\midrule
+First & $s=-\gamma c/a_0,\quad a=a_0$ & Join $H,U,V$\\
+Connecting interval & $0\le s\le\infty,\quad a=a_0$ & Match all labels\\
+Last & $1/s=0,\quad a$ decreasing & Join $f,H$\\
+\bottomrule
+\end{tabular}
+\end{center}
+The first calculation increases $c$ from zero, so it describes the
+left part in reverse. The last two ranges meet at an ideal point of
+the coordinates. Only the normalized equations are used there. A
+single small $\delta>0$ rounds this corner in $(1/s,a)$ while
+preserving a straight line in $Y$. Section~\ref{sec:line} will give
+the precise interval, verify strictness and place all small choices
+in order.
+
+\subsection{The exact equations}
+
+Simultaneously scale rows of $\lambda,\mu$ and the completed column,
+change bases of either column pair or add $\lambda$ columns to $\mu$.
+These operations preserve the disk equations, since $Q$ transforms by
+inverse diagonal factors on both sides under row scaling, kills
+$\lambda$ and changes by the reciprocal determinant under the first
+basis change. In~\eqref{eq:target} replace the first direction column
+by $(1-\eta)\lambda_1+\eta r\lambda_2$ and the upper pair by
+$(1-\eta)(\mu-\lambda_2(a,w))$, where the subscripts denote columns.
+Divide both special rows by $\eta$ and the chain rows by $1-\eta$.
+The result is
+\begin{equation}\label{eq:chart}
+ \begin{array}{c|cc}
+    &\lambda&\mu\\ \hline
+ A&(-r,-1)&(0,0)\\
+ D&(-d,-1)&(0,0)\\
+ x&(x,1)&(x+\gamma G(x)-a,F(x)-w).
+ \end{array}
+\end{equation}
+The three adjacent brackets at the joins are $r-d,1-d,r$, all positive.
+We allow nonconsecutive directions to agree projectively.
+
+Write $t=u(0),v_1=u(1)$ for the two endpoint evaluations and
+$T(x)=(1-x)t+xv_1$. Use $u_X$ at $X$ and $u_i$ at $y_i$. The
+quadratic at $(x,1)$ is $T(x)^2-Lx(1-x)$. Its remaining values give
+\[
+  u_z^2=T(z)^2-Lz(1-z)
+       \quad(z=X,y_1,\ldots,y_j),\quad
+  u_A^2=T(r)^2-Lr(1-r),\quad u_D^2=T(d)^2-Ld(1-d),
+\]
+where $u_{y_i}=u_i$. Introduce
+\begin{align*}
+ P&=(u_A+t)/r=g+h,\quad R=(u_D+v_1)/(1-d)=g-h,\quad m=t-ag,\\
+ k_*&=\tfrac12\sum_i h_i(T(y_i)-u_i),\qquad
+ J=-\tfrac12\sum_i h_i\nu_i(T(y_i)-u_i).
+\end{align*}
+The $h_i$ are constants, while $h$ is a coordinate. Pairing $Qu$
+with the functions $1,x,K(x,z)$ supported on the chain gives
+$P+R,t-v_1+R,T(z)-u_z$, respectively, by~\eqref{eq:q}. Thus
+$\mu^\T Qu=0$ is exactly
+\begin{equation}\label{eq:linear}
+ \begin{aligned}
+    T(x)&=m-hx+g[a+(1-2a)x]+2\gamma\epsilon Jx,\\
+    u_X&=T(X)+2\epsilon k_*-2wg .
+ \end{aligned}
+\end{equation}
+In particular
+\begin{align}
+ u_A+T(r)&=2r((1-a)g+\gamma\epsilon J),\notag\\
+ u_D+T(d)&=2(1-d)(ag-\gamma\epsilon J).
+ \label{eq:special}
+\end{align}
+All quantities representing evaluations have weight one and $L$
+has weight two under their common scaling.
+
+\section{A quadratic or cubic for every subset}\label{sec:blocks}
+
+At the first end of the segment keep $a=a_0$, $w=\sigma a$.
+For now use two controls $b,c$ in a compact set, setting
+\begin{equation}\label{eq:controls}
+            r=1-\gamma c/a,\qquad d=\gamma b/(1-a).
+\end{equation}
+In the limit $\gamma=0$ each special direction coincides
+projectively with an endpoint of the chain. Two scales of the solutions
+appear. All divisions below describe continuations from positive
+scales. We need no assertion that the unscaled equations at a singular
+limit have only isolated solutions.
+
+\subsection{The finite labels}
+
+Set $g=1$ and first take $\gamma=\epsilon=0$. Equations
+\eqref{eq:special} and the special squares give
+$T(1)=1-a$ and $T(0)=a$, solving invertibly for $m=h=0$.
+Write $B=a(1-a)$, $E=a(1-X)$ and $F_0=(1-a)X$. Then
+\[
+           u_X=E+F_0-2w>0,\qquad
+           LC=4w(E+F_0-w),\qquad
+           1-\frac{L}{4B}=\frac{(E-w)(F_0-w)}{EF_0}\in(0,1).
+\]
+In particular the quadratic is positive definite. At every light knot
+we may choose either sign, independently. The derivative of each
+square equation in its own evaluation is nonzero. These $2^j=N+1$
+simple real solutions persist uniformly on the compact control set.
+Call them $f_S$, with $S$ the negative light signs. All evaluations
+are positive at $f_\emptyset$, so after the final positive perturbation
+it gives the ordered disk.
+
+\subsection{The other labels}
+
+Now put $g=\gamma\epsilon H$, $L=4\epsilon Z_*$, working projectively
+in $(m,h)$. The letter $H$ here is a scalar. The heavy square and the
+two special squares divide by $4\epsilon$, $4r\gamma\epsilon$ and
+$4(1-d)\gamma\epsilon$, respectively. Using~\eqref{eq:special} gives
+\begin{equation}\label{eq:divided}
+\begin{aligned}
+ C Z_*&=(w\gamma H-k_*)[T(X)+\epsilon(k_*-w\gamma H)],\\
+ cZ_*/a&=((1-a)H+J)[T(r)-r\gamma\epsilon((1-a)H+J)],\\
+ bZ_* /(1-a)&=(aH-J)[T(d)-(1-d)\gamma\epsilon(aH-J)].
+\end{aligned}
+\end{equation}
+These are analytic at zero scales. Away from the light knots
+$m=hy_i$, choose light signs relative to $m-hy_i$, reversing precisely
+a nonempty set $S$. The light squares and the definitions of $k_*,J$
+eliminate the light evaluations and the two sums analytically, since
+at zero scales $T$ is independent of $J$. Put
+\begin{equation}\label{eq:means}
+\begin{aligned}
+ A_S&=\sum_{i\in S}h_i,&
+ M&=\sum_{i\in S}h_i y_i/A_S,&
+ \bar\nu&=\sum_{i\in S} h_i\nu_i/A_S,\\
+ M'&=\frac{\sum_{i\in S}h_i\nu_i y_i}{A_S\bar\nu},&
+ \alpha_S&=C\bar\nu .
+\end{aligned}
+\end{equation}
+The dependence of $M,M',\bar\nu$ on $S$ is understood. Opposite
+ordering of $y_i$ and $\nu_i$ gives $M'<M$ for every nonsingleton,
+by expanding the covariance as a sum over pairs.
+
+At zero scales $k_*=A_S(m-hM)$ and $J=-A_S\bar\nu(m-hM')$.
+The first equation of~\eqref{eq:divided} determines
+$Z_*=-(m-Xh)k_*/C$. One of the remaining two determines $H$
+since $m$ and $m-h$ cannot both vanish. Eliminating $H$ gives
+$Z_*[b(h-m)+cm]+Jm(h-m)=0$, or
+\begin{equation}\label{eq:cubic}
+\boxed{\ (m-Mh)(m-Xh)[b(h-m)+cm]
+                +\alpha_S(m-M'h)m(h-m)=0.\ }
+\end{equation}
+At a singleton $S=\{i\}$ omit the factor $m-y_i h$. We will check
+this omission on the actual equations when the retained root reaches
+$y_i$. A crossing of $h=0$ is handled in the chart $m=1$.
+
+\lead{Naming the base}
+At $b=c=0$ the retained roots $m/h$ are $0,1$ and, for a
+nonsingleton, $M'$. Call them $H_S,U_S,V_S$, respectively. The
+weights will ensure that $M'$ for a nonsingleton avoids every knot.
+At the same ratio, different sign sets still give distinct points
+unless a light evaluation vanishes. Off these vanishing evaluations
+a nonempty reversal takes us off the line of linear columns. The
+other scale, with $g=1$ and $m,h$ tending to zero, is separate.
+Thus the number already exhibited is
+\[
+             2^j+2j+3(2^j-1-j)=4N-j+1=\D.
+\]
+The count will continue with multiplicities across every fold.
+The implicit function theorem applies at each simple retained root,
+since the preceding eliminations are invertible for positive scales.
+We next arrange the signs of all encounters on the way out of this
+base.
+
+\section{Choosing which meetings open}\label{sec:tune}
+
+Start with $b=0$, and let $c$ increase from zero to a fixed
+$c_+>C(1-y_1)/(X-y_1)$. In the chart $h=1$ multiply the
+left side of~\eqref{eq:cubic} by $A_S$. This gives $mF_S(m)$ with
+\begin{equation}\label{eq:F}
+ F_S(m)=\sum_{\ell\in S} h_\ell(m-y_\ell)
+               [c(m-X)+C\nu_\ell(1-m)] .
+\end{equation}
+Keep the singleton factor in this formula when differentiating away
+from its own knot. The notation $F_S$ concerns this polynomial alone.
+
+For $i\notin S\ne\emptyset$ the two sets $S$ and $S+i=S\cup\{i\}$
+have the same value in~\eqref{eq:F} at $m=y_i$. Set
+\begin{align*}
+ R_i&=\frac{C(1-y_i)}{X-y_i},\qquad
+ \beta_i=\frac{1-X}{(1-y_i)(X-y_i)},\qquad T_i=\{i,\ldots,j\},\\
+ D_i(S)&=\sum_{\ell\in S}h_\ell(y_i-y_\ell),\qquad
+ t_i(S)=\frac{\sum_{\ell\in S}h_\ell(y_i-y_\ell)\nu_\ell}{D_i(S)} .
+\end{align*}
+In local calculations abbreviate the last two by $D_*,t_*$. The
+common value is zero at $c=R_i t_*$, uniquely if $D_*\ne0$.
+At this parameter let $d_S=F'_S(y_i)/(C(1-y_i))$, with the prime
+denoting differentiation in $m$ at fixed $c$. Then
+\begin{equation}\label{eq:derivatives}
+ d_S=\beta_i t_*D_*+\sum_{\ell\in S}h_\ell(\nu_\ell-t_*),
+       \qquad d_{S+i}=d_S+h_i(\nu_i-t_*).
+\end{equation}
+We arrange for only $j-1$ of these meetings to give folds.
+
+\begin{lemma}[Choice of multipliers] % Lemma 5, PDF page 14
+\label{lem:choice}
+For sufficiently small $\tau>0$ take $h_i=\tau^{i-1}$. There are
+positive increasing $\nu_i=1+O(\tau)$ such that at every meeting
+$d_S$ has the sign of $D_*$, the two derivatives are nonzero and
+different, and
+\[
+             D_*d_Sd_{S+i}>0\quad\Longleftrightarrow\quad
+                          i<j,\quad S=T_{i+1}.
+\]
+All tests are strict on an open set. Both means $M,M'$ for a
+nonsingleton of first index $k$ lie strictly between $y_{k+1}$ and $y_k$.
+\end{lemma}
+
+\begin{proof}
+The assertion about means follows from the largest weight and the
+distinct participating knots. Write $k=\min S$. Uniformly over the
+finite lists at this fixed size,
+\[
+      D_*/h_k\longrightarrow y_i-y_k,\quad t_*\longrightarrow1,
+                \quad d_S/h_k\longrightarrow\beta_i(y_i-y_k).
+\]
+For $i>k$ the derivative stays negative on adding $i$ because
+$h_i/h_k\to0$. For $i<k$ the remaining test is to decide the sign of
+\[
+ d_{S+i}=h_i(\nu_i-L_i(S)),\qquad
+                  L_i(S)=t_*-d_S/h_i .
+\]
+The threshold on the right does not involve $\nu_i$.
+
+Set $\nu_j=1$, which suffices when $j=1$. Write
+$B_i=\beta_i(y_i-y_{i+1})$ for $i<j$. The single comparison for
+$i=j-1$ has threshold $1-\tau B_{j-1}$. Take
+$\nu_{j-1}=1-\tau B_{j-1}/2$. Continue downwards. Suppose that
+\[
+ \nu_{r+1}-\nu_r=\tau A_r^*+O(\tau^2),\qquad
+ A_{j-1}^*=B_{j-1}/2,\quad A_r^*=B_r\quad(i<r<j-1).
+\]
+For $S\subseteq T_{i+1}$ missing $i+1$, the mean $t_*$ is at
+least $\nu_{i+1}$ and $d_S/h_i=O(\tau^2)$. For $S$ containing
+$i+1$ we have $t_*=\nu_{i+1}+O(\tau^2)$ and
+\[
+                      L_i(S)=\nu_{i+1}-\tau B_i+O(\tau^2).
+\]
+
+\emph{Adding any missing $\ell>i+1$ to this latter set strictly
+lowers the threshold.} Indeed the change of $t_*$ is
+\[
+              \frac{h_\ell(y_i-y_\ell)(\nu_\ell-t_*)}
+                   {D_*+h_\ell(y_i-y_\ell)}.
+\]
+By~\eqref{eq:derivatives}, after division by $h_\ell$ the change
+in $d_S$ tends to $\beta_i(y_i-y_\ell)$. The old terms multiplying
+the change of mean contribute $O(\tau)$ after that division. Hence
+\[
+ \lim_{\tau\downarrow0}
+ \frac{L_i(S+\ell)-L_i(S)}{h_\ell/h_i}
+ =(y_i-y_\ell)\left(
+       \frac{\sum_{r=i+1}^{\ell-1}A_r^*}{y_i-y_{i+1}}-\beta_i\right)<0 .
+\]
+Here $\beta_r<\beta_i$ for $r>i$, so the numerator in the fraction
+is at most $\beta_i y_{i+1}<\beta_i(y_i-y_{i+1})$. The rescaling
+is important even though the number of indices is finite. A distant
+last member may change the threshold by much less than $\tau^2$.
+
+Thus $L_i(T_{i+1})$ is the unique minimum. Choose $\nu_i$ halfway
+between this minimum and the lesser of $\nu_{i+1}$ and the least
+threshold of a nonempty proper subset of $T_{i+1}$. The proper
+singleton $\{i+1\}$ shows that both ends have expansion
+$\nu_{i+1}-\tau B_i+O(\tau^2)$. This proves the induction and
+the required signs. Finally $\nu_i\ne t_*$ by strict ordering when
+$i<k$, and for $i>k$ by $t_*=\nu_k+O(\tau^2)<\nu_i$.
+\end{proof}
+
+\section{The order of the encounters}\label{sec:levels}
+
+In the limit $\tau\downarrow0$ the relevant levels separate as
+\[
+                    0<C<C/X<R_j<\cdots<R_1<c_+ .
+\]
+Take disjoint small neighborhoods of these levels. Fix $\tau$
+sufficiently small. For $k=\min S$, put $\alpha=\alpha_S$. The
+moving part of $mF_S$ at $b=0$ is
+\begin{equation}\label{eq:quadratic}
+ \frac{F_S(m)}{A_S}
+   =(m-M)[(c-\alpha)m+\alpha-cX]+\alpha(M-M')(1-m).
+\end{equation}
+The stationary root of $mF_S$ is zero.
+
+\subsection{One interval for every nonempty set}
+
+Near $C$ a root passes through infinity at $c=\alpha$.
+This passage is simple in the reciprocal chart, since the linear
+coefficient of the quadratic tends to $C(1-X)$ there. For a
+singleton use its divided linear equation instead.
+Near $C/X$ the moving root crosses zero at
+\[
+                        c_{0,S}=\alpha M'/(MX).
+\]
+At that point $F'_S(0)/A_S\to-y_k C(1-X)/X<0$ and
+$\partial_c F_S(0)=A_S MX>0$. These are transverse meetings of
+two roots. In the unreduced cubic~\eqref{eq:cubic} the quadratic
+coefficient at the meeting is negative and the derivative in $b$
+is positive. For a singleton the omitted factor is a unit here.
+
+Use the line
+\begin{equation}\label{eq:tilt}
+             b=-u+v c,\qquad u>0,\qquad 0<v c_+<u/2.
+\end{equation}
+For sufficiently small $u$ every meeting at zero opens into one
+nonreal interval bounded by two simple folds. In fact the local
+critical value in $m$ at $b=0$ has a strict quadratic minimum of
+zero as a function of $c$, since the two real graphs cross
+transversely and the coefficient of $m^2$ is negative. The displaced
+value is strictly negative at the old crossing by the positive
+$b$-derivative. Its curvature and its positive values on the two
+ends of a small neighborhood persist. This proves the assertion
+also for the tilted path.
+
+\subsection{A second interval for a nonsingleton}
+
+For $|S|\ge2$, the discriminant of~\eqref{eq:quadratic} in $m$ is
+quadratic in $c$, with leading coefficient $(X-M)^2$. Its limit is
+a square with a double zero at $R_k$. At $c=\alpha(1-M)/(X-M)$
+the equation becomes
+\[
+                  (c-\alpha)(m-M)^2+\alpha(M-M')(1-m)=0 .
+\]
+Its discriminant is strictly negative when $\tau$ is small, since
+$M-M'>0$ tends to zero, $M\to y_k<1$ and $c-\alpha$ stays positive.
+There are exactly two simple discriminant zeros, both near $R_k$.
+The roots on the real side before this nonreal interval are below
+$M$, and after it they are above $M$. Indeed this holds at the
+outer ends of the neighborhood by the limiting linear factor and
+the positive value at $M$. No root can pass $M$ there. This
+interval persists under~\eqref{eq:tilt}. For a singleton the retained
+root instead passes its own knot at $c=R_i\nu_i$, with nonzero slope.
+
+\subsection{Encounters at other knots}
+
+For $i\notin S\ne\emptyset$, the roots of $S,S+i$ meet at $m=y_i$
+at $c=R_i t_*$. The $m$-derivatives in~\eqref{eq:F} are nonzero
+and different by Lemma~\ref{lem:choice}, while the $c$-derivatives
+are both $(y_i-X)D_*\ne0$. Thus the graphs have distinct slopes.
+This list is exhaustive because evaluating $F_S$ at a fixed knot
+is affine in $c$, and including the knot in the sum adds zero there.
+The order needed below is as follows.
+\begin{itemize}
+\item For $i>k$, both means $M$ are above $y_i$. Both encounters
+use the moving roots before their respective intervals near $R_k$.
+The other quadratic root, when present, is near $y_k$.
+\item For $i<k$, both means are below $y_i$. The contact is after
+the second intervals, whenever present. For $S+i$ this follows
+from the side of $M$ just established in the same $R_i$ neighborhood.
+For $S$ it is the larger moving root that arrives at $y_i$.
+\end{itemize}
+
+\lead{Separating events}
+Before the tilt make a tiny general change of the $\nu_i$ inside
+the strict conditions of Lemma~\ref{lem:choice}. The $c_{0,S}$
+are distinct linear functions by their supports. At $R_i$ the
+contacts use distinct supports omitting $i$, and the singleton's
+own level uses only $i$. Two different discriminants there have
+generically disjoint zero sets. Vary a multiplier belonging to
+only one of them with all roots of the other fixed. At fixed $c$
+the discriminant of $F_S$ depends quadratically on such a
+multiplier $\nu_\ell$ with nonzero leading coefficient
+$C^2 h_\ell^2(1-y_\ell)^2$. The same argument separates a
+discriminant from an incidence level, since their supports differ.
+An index only in the level moves it away from the fixed roots.
+Avoid all these finitely many proper conditions, then take the
+tilt small. Only the event parameters need disjoint neighborhoods.
+Nonreal intervals of unrelated pairs may overlap.
+
+\section{When a light evaluation vanishes}\label{sec:contact}
+
+We have yet to resolve the meetings at $m=y_i$. At these points
+solving the square equations by separately fixing signs would lose
+the information needed to tell the two pictures below apart.
+
+\begin{picturebox}
+\includegraphics[width=\linewidth]{encounters.pdf}
+\captionof{figure}{\textbf{Two outcomes of resolving a crossing.}
+The dashed lines $A,B$ give the two limiting names. The drawings
+use $z^2=t^2\mp a^2$ with $a>0$. On the right a path entering on
+the upper branch exits with a different limiting name.}
+\label{fig:contact}
+\end{picturebox}
+
+\begin{lemma}[Local sign] % Lemma 6, PDF page 17
+\label{lem:local}
+At a contact of $S,S+i$ with $S\ne\emptyset$, the sign of
+$D_* d_S d_{S+i}$ selects the outcome in Figure~\ref{fig:contact}.
+A positive sign creates a single nonreal interval with two ordinary
+folds. A negative sign preserves two real roots and exchanges the
+limiting names. A singleton passing its own knot has a single
+unramified continuation on the residual surface.
+\end{lemma}
+
+\begin{proof}
+First take a meeting of two different nonempty groups. Retain
+$z=u_i$ as a variable. Solve the other radicals and the sums, then
+$Z_*,H$ by the same simple equations as in Section~\ref{sec:blocks}.
+Keep the remaining special equation $f(m,z,c)=0$, suppressing the
+small parameters. At zero scales and $b=0$ we may normalize it as
+\[
+  f=(m-X)k_* c m-CJm(1-m),\qquad
+  \binom{k_*}{J}=
+    \sum_{\ell\in S}h_\ell(m-y_\ell)\binom{1}{-\nu_\ell}
+          +\frac{h_i(m-y_i-z)}{2}\binom{1}{-\nu_i}.
+\]
+The two substitutions $z=\pm(m-y_i)$ give $mF_S$ and $mF_{S+i}$
+respectively. Hence at the meeting
+\begin{align*}
+ f_m+f_z&=y_i F'_S(y_i),& f_m-f_z&=y_i F'_{S+i}(y_i),\\
+ f_c&=y_i(y_i-X)D_*,& Z_*&=(X-y_i)D_*/C .
+\end{align*}
+In particular $f_z\ne0$ and we can solve for $z=z(m,c)$, with
+$z_c\ne0$. We still have to impose
+\[
+          W=T(y_i)^2-z^2-4\epsilon Z_*y_i(1-y_i)=0 .
+\]
+At the unperturbed point the two factors $T(y_i)\pm z$ meet
+transversely in $(m,c)$ since $T(y_i)=m-y_i$ there. At $\epsilon=0$
+their common zero persists under the small tilt and small $\gamma$.
+At the initial crossing the derivatives satisfy
+\begin{equation}\label{eq:critical}
+ \tfrac12 W_{mm}=1-z_m^2
+     =-\frac{y_i^2F'_S(y_i)F'_{S+i}(y_i)}{f_z^2},\qquad
+ W_\epsilon=-4 Z_*y_i(1-y_i).
+\end{equation}
+These signs persist. Solve $W_m=0$ for the critical point and
+multiply the resulting critical value by the sign of $W_{mm}$. At
+$\epsilon=0$ this is a function of $c$ with a nondegenerate maximum
+of zero, by the transverse product. Its derivative in $\epsilon$ at
+the maximum has the sign of $D_* d_S d_{S+i}$ by~\eqref{eq:critical}.
+A positive displacement gives two transverse zero crossings and a
+nonreal interval. A negative one keeps both roots real and separated.
+For the latter the two real roots preserve their order in $m$ while
+the limiting names have opposite orders on the two sides. All these
+conclusions hold for sufficiently small positive $\epsilon$ uniformly
+for small $\gamma$, by strict curvature and the strict signs away
+from the meeting.
+
+\lead{The singleton's own knot}
+Here all other light signs are linear. Use
+$e=(T(y_i)-u_i)/2$ as the extra coordinate. This is a regular change,
+since initially $T(y_i)=m-y_i$ is independent of $u_i$. At $e=0$
+the eliminations determining the other radicals, $k_*,J,H,Z_*$
+have the exact solution
+\[
+        k_*=J=H=Z_*=0,\qquad T(x)=m-x,\quad u_\ell=m-y_\ell .
+\]
+Consequently all four scalars and the remaining special equation
+are divisible by $e$. Divide that equation and the square at $i$ by
+$e$. The latter now reads
+\[
+                 T(y_i)-e=\epsilon(Z_*/e)y_i(1-y_i).
+\]
+At the initial parameters the divided special equation is, up to a
+unit, $h_i m[c(m-X)+C\nu_i(1-m)]=0$, by direct substitution of
+$k_*=h_i e$ and $J=-h_i\nu_i e$. Its $m$-derivative at
+$(m,c)=(y_i,R_i\nu_i)$ is nonzero, and the other divided equation
+reads $m-y_i-e=0$. These give one simple real continuation.
+
+To justify the division, take fixed small positive scales near this
+last event. The special directions have $r$ just below $1$ and
+$d<0$, so all directions are distinct. On the square surface the
+zero $e=0$ forces $L=0$ and the local signs on every other row
+to be those of a linear column. Conversely that line has $e=0$.
+At the line point with $u_i=0$ the variation of $u_i$ alone is
+tangent to the surface and has nonzero $e$-derivative. Thus the
+line is locally cut once, also nearby. Equivalently on the line
+the ratio of the linear height to the abscissa varies, and away
+from the zero evaluation the same conclusion follows by varying
+$L$ in its square. Taking the ideal quotient by $e$ commutes with
+the invertible local eliminations already performed. The last two
+equations have this common factor and it is removed exactly once.
+This is the residual intersection of Section~\ref{sec:surface}.
+\end{proof}
+
+In all contacts of two different groups a reversal at a nonzero
+light evaluation remains, keeping the solutions off the line of
+linear columns. The separate treatment of the singleton is essential
+for this reason.
+
+\section{Following the first forest}\label{sec:first}
+
+Return to the real interval $0\le c\le c_+$ with~\eqref{eq:tilt}.
+Use the labels at $c=0$ obtained from $b=c=0$ by the small change
+to $b=-u$. This identification involves only simple real solutions.
+For a nonempty set define the involution
+\[
+        \JJ(S)=\{k\}\cup(T_{k+1}\setminus S),\qquad
+                k=\min S,\qquad T_{j+1}=\emptyset .
+\]
+It keeps the first index and toggles all later ones.
+
+\begin{proposition} % Proposition 7, PDF page 18
+\label{prop:first}
+For sufficiently small positive scales, the first part gives the
+following joins. Each line counts one join per indicated index, with
+two fold parameters per join.
+\begin{center}
+\begin{tabular}{@{}llr@{}}
+\toprule
+Index & Components joined & Count\\
+\midrule
+$S\ne\emptyset$ & $H_S$ with $U_S$ & $N$\\
+$|S|\ge2$ & $V_S$ with the component of $H_{\JJ(S)}$ & $N-j$\\
+$i<j$ & Components of $H_{\{i\}}$ and $H_{\{i+1\}}$ & $j-1$\\
+\bottomrule
+\end{tabular}
+\end{center}
+There are $4N-2$ real folds and no others on this part. Both
+endpoints have all solutions real and simple. The labels $f_S$
+are untouched.
+\end{proposition}
+
+\begin{proof}
+The meetings near $C/X$ join $H_S$ with $U_S$, the stationary and
+moving members of the group. Call this joined pair $L_S$.
+The remaining member $V_S$, when present, is near the first knot of
+$S$ and separate. The member of $L_S$ that remains near zero makes
+no further contact.
+
+Fix the first index $k$. Before reaching the neighborhood of $R_k$,
+the moving members in this class encounter the levels
+$R_j,R_{j-1},\ldots,R_{k+1}$. At level $R_i$ each one meets
+exactly the group obtained by toggling membership of $i$. These
+pairs are disjoint and the sign in Lemma~\ref{lem:local} is
+negative. Thus the moving names are exchanged at each step.
+Immediately before its second nonreal interval the moving member
+of group $S$ carries a label in $L_{\JJ(S)}$. This interval joins
+it to $V_S$. It precedes any contacts of $S$ at its first knot by
+Section~\ref{sec:levels}. A singleton continues simply through
+its own knot.
+
+At $R_i$ with $i<j$, just one contact of two different groups has
+positive sign. It is between $T_{i+1}$ and $T_i$. Both groups
+have finished their second intervals if present. For $T_{i+1}$
+this is the first earlier-index knot after its own neighborhood.
+For $T_i$ its two possible members near $y_i$ have already joined.
+The arriving components thus contain $L_{\JJ(T_{i+1})}$ and
+$L_{\JJ(T_i)}$. Since $\JJ(T_r)=\{r\}$ the resulting join connects
+the consecutive singletons. Other contacts at this knot are disjoint
+pairs. Among these groups with first index at least $i$ the only
+one that could be needed for a future selected contact is $T_i$
+at $R_{i-1}$, and it has just taken part in the selected join.
+
+For completeness, the lists exhaust the parameter interval. At
+zero tilt the separated level calculation accounts for every
+multiple root within each group, every shared vanishing light
+evaluation and each regular passage through infinity. Different
+groups with the same projected $m/h$ but distinct nonvanishing signs
+are separated in the original variables. Use disjoint neighborhoods
+of the event parameters. Off them all simple roots, including the
+nonreal ones, persist by compactness. At them use the transverse
+crossings and folds of Section~\ref{sec:levels} and the local
+calculations of Lemma~\ref{lem:local}. The counts with multiplicity
+exhaust $\D$. The limiting quadratic roots are all real outside
+their listed intervals, including at the endpoints. Small tilt
+followed by sufficiently small positive $\epsilon,\gamma$ preserves
+all these conclusions.
+
+The first joins are disjoint, the second attach one previously
+separate vertex each and the last connect a chain without cycles.
+The count of joins is $2N-1$.
+\end{proof}
+
+\section{The last part and its two scales}\label{sec:polygon}
+
+Use the limit $r\to+\infty$, $d\to-\infty$ in~\eqref{eq:chart}.
+Divide rows $A,D$, including their evaluations, by $r,-d$ respectively.
+The directions become $(-1,-1/r)$ and $(1,1/d)$. At zero inverse
+angles the bracket between them vanishes. The upper rows of both
+special points are zero, so $Q\mu$ is regular there. In fact the
+only terms with the vanishing denominator multiply zero entries.
+Use this extension of the equations. We compute first with $\gamma=0$.
+
+\subsection{Two separate branches at zero inverse angles}
+
+Normalize the new $u_D=1$. The two special squares now give
+$u_A=\pm1$ and prescribe the coefficient of $x^2$ in the quadratic
+as one. Since $P=u_A$, $R=1$ in the limit, we have
+$g=(u_A+1)/2$ and $h=g-1$. Thus $T(x)=t+(1-2ag)x$ and
+$L=1-(1-2ag)^2$. These choices are simple in the normalized equations.
+
+For $g=0$ the quadratic is $(t+x)^2$. A reversal set $K$ on the
+full list of $j+1$ knots gives the equation
+$\sum_{x\in K} b_x(t+x)=0$, with $b_X=1$, $b_{y_i}=\epsilon h_i$.
+For $|K|\ge2$ take $t$ to be minus the weighted mean. No such mean
+is a knot. For light sets this was arranged above, and for a set
+containing $X$ and a light knot the mean lies strictly between $X$
+and $y_1$ at small positive $\epsilon$. These $2N-j$ solutions are
+simple by the nonzero evaluations and the nonzero total weight.
+The empty set and a singleton give only linear columns. This part
+does not move as $a$ changes.
+
+For $g=1$, write $T_x=t+(1-2a)x$ and $e_x=(T_x-u_x)/2$ at a knot.
+The equations become
+\begin{equation}\label{eq:polygon}
+  e_x(T_x-e_x)=a(1-a)x(1-x),\qquad
+                e_X=\sigma a-\epsilon\sum_i h_i e_{y_i}.
+\end{equation}
+Call this the polygon branch, since the controls are the point
+$(a,\sigma a)$ of the chain polygon. We decrease $a$ from $a_0$
+to $\epsilon\lambda_-$, for a fixed small $\lambda_->0$ chosen
+below. Here $\lambda_-$ refers to a ratio, unrelated to the direction
+columns. We need $2N+1$ solutions of~\eqref{eq:polygon} counting
+multiplicities.
+
+\subsection{The large-ratio range}
+
+Set $q_*=\epsilon/a$. At bounded $t$ substitute for $e_X$ and divide
+its square equation by $a$. At $q_*=0$ this gives
+\[
+ t_0=(1-a)C/\sigma-(1-2a)X+a\sigma,\qquad
+ t_0-a=(1-X-\sigma)((1-a)X/\sigma-a)>0 .
+\]
+The derivative in $t$ of the divided equation is $\sigma$.
+The light squares at $t=a$ would be $(a-y_i)^2$ with $T_{y_i}>0$.
+They are strictly positive at $t=t_0$. The heavy evaluation there
+is $(1-a)C/\sigma-a\sigma>0$. This gives $N+1$ simple real labels
+$f_S$ by their negative light signs. Section~\ref{sec:match} will
+justify using these same names at both ends of the connecting interval.
+
+The remaining solutions are large. Write
+$T_*=q_*t$, $E_i=q_*e_{y_i}$ and $D_0=\sigma-\sum_i h_iE_i$.
+Then~\eqref{eq:polygon} gives
+\begin{align*}
+ E_i\big(T_*+q_*(1-2a)y_i-E_i\big)&=q_*^2a(1-a)y_i(1-y_i),\\
+ D_0\big(T_*+q_*[(1-2a)X-aD_0]\big)&=q_*(1-a)C.
+\end{align*}
+At $q_*=0$ choose $E_i=T_*$ on a nonempty set $S$ and zero
+elsewhere. Then $T_*=\sigma/A_S>0$. The light derivatives are
+$\pm T_*$ and the derivative of the last equation after elimination
+is $-A_S T_*$. These simple real labels are denoted $p_S$. Both charts
+work uniformly for $0\le a\le a_0$ and sufficiently small $q_*$ by
+compactness. The extensions at zero are used for the limiting argument
+only.
+
+\subsection{The bounded-ratio range}
+
+Use $\lambda_* = a/\epsilon$ and $m=-t$. Divide the heavy square
+by $\epsilon$. At $\epsilon=0$ the light roots are $e_{y_i}=y_i-m$
+for $i\in S$ and zero otherwise. Away from these knots the resulting
+equation is
+\begin{equation}\label{eq:small}
+       Q_S(m)=A_S(m-M)(m-X)+\lambda_*[C-\sigma(X-m)]=0 .
+\end{equation}
+For the empty set keep only the second term. Its simple root
+$X-C/\sigma<0$ gives $f_\emptyset$. At large fixed
+$\lambda_*=\lambda_+$ the two roots for each nonempty $S$ have the
+names $f_S,p_S$. Indeed as $\lambda_*\to\infty$ they have
+$m\to X-C/\sigma$ and $m/\lambda_*\to-\sigma/A_S$, respectively.
+These are the limits in the simple charts at $a=0$,
+$q_*=1/\lambda_*$. The light signs agree. At the fixed overlap the
+identifications persist for small positive $\epsilon$.
+
+\section{Deleting the first index}\label{sec:radial}
+
+\begin{proposition} % Proposition 8, PDF page 21
+\label{prop:second}
+On the last part the labels $f_S,p_S$, for $S\ne\emptyset$, form
+one tree for each last index. Each such pair joins, and each
+nonsingleton group joins the group obtained by deleting its first
+index. There are $2N-j$ joins and $4N-2j$ ordinary folds. The
+remaining sheets stay simple and real. All sheets are real and
+simple at both ends.
+\end{proposition}
+
+\begin{proof}
+Write $A=A_S$. For nonempty $S$ the discriminant of~\eqref{eq:small}
+in $m$ is
+\[
+                [A(X-M)+\lambda_*\sigma]^2-4A\lambda_* C.
+\]
+It has two simple positive zeros
+\[
+          \frac{A}{\sigma^2}
+              \left(\sqrt C\pm\sqrt{C-\sigma(X-M)}\right)^2.
+\]
+Between them the two roots are nonreal. At the lower threshold
+they meet inside $(M,X)$, since at small positive $\lambda_*$
+both move into this interval and neither can return through its ends.
+At the upper threshold they meet below zero, since both are negative
+at large $\lambda_*$ and $Q_S(0)>0$.
+
+\lead{Meetings at the light knots}
+For $i\notin S\ne\emptyset$ a root can reach $y_i$ only at
+\[
+           \lambda_{i,S}=
+               \frac{A(y_i-M)(X-y_i)}{C-\sigma(X-y_i)} .
+\]
+This is positive precisely for $i<\min S$. It is shared with $S+i$
+since the new term vanishes there. Conversely at a knot in the
+support remove it to recover this calculation. The empty set never
+meets a knot at positive parameter. A singleton cannot encounter its
+own knot.
+
+The derivatives of both quadratics in $m$ at this meeting are negative.
+For the first one
+\[
+        -\frac{Q'_S(y_i)}{A}=
+        \frac{C(X+M-2y_i)-\sigma(X-y_i)^2}{C-\sigma(X-y_i)}>0
+\]
+since $y_i\le X/3$ and $\sigma<(1-X)/4$. The derivative of $Q_{S+i}$
+is smaller by $h_i(X-y_i)$. Thus the meeting is on the smaller
+root, below the lower threshold of both groups. This also excludes a
+double root at a light knot.
+
+Keep $z=u_i$ and eliminate the other light roots. In the divided
+heavy square use $e_{y_i}=(T_{y_i}-z)/2$. At $\epsilon=0$ the
+resulting $f(m,z,\lambda_*)$ restricts to the two quadratics on
+$z=\pm(y_i-m)$. Their distinct derivatives give $f_z\ne0$, and
+$f_{\lambda_*}=C-\sigma(X-y_i)>0$. Solve for $z$. The remaining
+equation and its derivatives at the meeting are
+\begin{align*}
+ W&=T_{y_i}^2-z^2-4\epsilon\lambda_*(1-\epsilon\lambda_*)y_i(1-y_i)=0,\\
+ \tfrac12 W_{mm}&=-Q'_S Q'_{S+i}/f_z^2<0,\qquad
+                      W_\epsilon=-4\lambda_* y_i(1-y_i)<0 .
+\end{align*}
+The two factors at $\epsilon=0$ cross transversely since
+$z_{\lambda_*}\ne0$. The local maximum in $m$ has a nondegenerate
+minimum of value zero as $\lambda_*$ varies. It decreases under
+positive $\epsilon$. Every such contact therefore opens a nonreal
+interval between two transverse ordinary folds.
+
+\lead{Separations and compactness}
+Small changes of $h_i$ and $\sigma$ preserving the earlier strict
+tests suffice to separate the finitely many levels. The incidences
+are linear functions of the weights with positive coefficients on
+their supports. At equal support their coefficients increase strictly
+with $y_i$, since for $\ell\in S$ the derivative of
+$(y_i-y_\ell)(X-y_i)/(C-\sigma(X-y_i))$ has the sign of
+$C(X+y_\ell-2y_i)-\sigma(X-y_i)^2>0$. Two discriminants with
+different supports can be separated by a weight belonging to only
+one of them. Its quadratic coefficient at fixed $\lambda_*$ is
+$(X-y_\ell)^2>0$. The same variation separates an incidence from
+an unrelated discriminant, varying the incidence instead if needed.
+The equal-support case was handled by the derivative test.
+
+Choose $\lambda_->0$ below every level and $\lambda_+$ larger than
+all of them and large enough for the previous overlap. Away from
+disjoint small event neighborhoods the simple roots persist on this
+compact interval. Different sign sets can coincide in their full
+coordinates only when the mismatched light evaluations vanish,
+which is precisely the list just resolved. There are $2N+1$ sheets
+with multiplicity on this branch. Together with the $2N-j$ on the
+other branch this exhausts $\D$. At fixed small positive $\epsilon$
+the whole calculation, including the two end scales, persists for
+sufficiently small $\gamma$ and small inverse angles. This order of
+choices allows even a very small nonzero evaluation on the separate
+branch.
+
+\lead{Which labels join}
+Run $\lambda_*$ downwards. Each $S$ has its own nonreal interval
+before any encounter with another group involving $S$, giving the
+join $f_S,p_S$. At every later contact one can choose the two
+detours so that both names resume their limiting groups. Either
+identification on the far side of a nonreal interval is possible
+by changing one bypass. Other folds inside that interval involve
+disjoint labels. A different choice therefore only changes
+representatives within an already joined component.
+
+After contracting the $N$ pairs, the remaining $N-j$ edges delete
+the least index of each nonsingleton. They preserve the greatest
+index and give a unique descending path to that singleton. This
+proves the tree and fold counts.
+\end{proof}
+
+\section{Matching the two bases without a fold}\label{sec:match}
+
+So far the forests are named at different ends of the connecting
+interval. A wrong identification could turn an essential join into a
+redundant one. We establish the matching before passing from limiting
+coordinates to a single straight segment.
+
+Fix $a=a_0$, $w=\sigma a$. For the tilt~\eqref{eq:tilt} take
+\[
+          u<\min_S\alpha_S,\qquad
+          \kappa=\frac{a v}{1-a},\qquad 0<\kappa<\frac{a}{1-a}.
+\]
+In the next proposition $s$ runs from zero to infinity, with
+$r,d$ as in~\eqref{eq:line}. The endpoint means the normalized
+chart of Section~\ref{sec:polygon}.
+
+\begin{proposition} % Proposition 9, PDF page 22
+\label{prop:match}
+At fixed sufficiently small $\epsilon>0$, then sufficiently small
+$\gamma>0$, all sheets on this connecting interval are simple and
+real. The finite labels match $f_S$ with $f_S$, including the ordered
+one. For every nonempty $S$, the sheet $H_S$ reaches $p_S$. The
+remaining $U_S,V_S$ exhaust the separate branch at the last end.
+\end{proposition}
+
+\begin{proof}
+We give separate estimates near the simultaneous special directions
+and away from them. A small fixed $s_0>0$ will lie in both calculations.
+
+\subsection*{When both parameters are small}
+
+Put
+\begin{align*}
+ \rho&=s+\gamma,\qquad \theta=\gamma/\rho,\\
+ b_*&=-\theta u-(1-a)\kappa(1-\theta),\qquad c_*=-a(1-\theta).
+\end{align*}
+Then $r=1-\rho c_*/a$ and $d=\rho b_* /(1-a)$. In the scale
+$g=1$ the limiting equations at $\epsilon=\rho=0$ are unchanged
+uniformly on $0\le\theta\le1$. The finite solutions stay real
+and simple. For the others set $g=\rho\epsilon H$,
+$L=4\epsilon Z_*$. Equations~\eqref{eq:divided} apply with
+$(\gamma,b,c)$ replaced by $(\rho,b_*,c_*)$ and each deformation
+term $J$ replaced by $\theta J$, since only this term still carries
+$\gamma=\rho\theta$. The limiting equation at $h=1$ is
+\begin{equation}\label{eq:corner}
+ (m-M)(m-X)[b_*(1-m)+c_*m]
+                    +\theta\alpha_S(m-M')m(1-m)=0 .
+\end{equation}
+Again remove $m-y_i$ for a singleton.
+
+For $0<\theta<1$ the leading coefficient of the full cubic is
+$(1-\theta)((1-a)\kappa-a)+\theta(u-\alpha_S)<0$.
+The values at $0,X,1$ have signs $-,+,-$. For a nonsingleton the
+values at $M',M$ have signs $-,+$. Consequently the three roots
+are in
+\[
+                (-\infty,0),\qquad(M',M),\qquad(X,1).
+\]
+For a singleton omit the middle root. At $\theta=1$ the last root
+is $1$ and the others remain separate. At $\theta=0$ the roots are
+\[
+       -\frac{(1-a)\kappa}{a-(1-a)\kappa},\qquad
+                M\ \text{for a nonsingleton},\qquad X .
+\]
+They are simple and avoid every light knot. The root at $X$
+is harmless because the heavy evaluation was eliminated by a
+linear equation. Returning $u$ to zero at $\theta=1$ identifies the
+negative root with $H_S$, the root at one with $U_S$ and the middle
+one with $V_S$. Uniformity of the simple charts on the compact
+$\theta$-interval gives the claim up to some fixed small $s_0>0$
+for sufficiently small positive $\epsilon,\gamma$. It includes
+$\gamma=0$ at $s=s_0$.
+
+\subsection*{Away from the corner}
+
+On $0\le1/s\le1/s_0$ first put $\gamma=0$. Use $p=r-a$, $q=a-d$, $B=a(1-a)$ as before.
+Equations~\eqref{eq:special} and the special squares become
+\begin{equation}\label{eq:angles}
+ (1-r)(L-4Bg^2)=4(1-a)g(m-hr),\qquad
+ d(L-4Bg^2)=4ag(m-hd).
+\end{equation}
+When $g=1$ put $L=4B(1-\xi)$. Write $\zeta=q/(p+q)$. Solving gives
+$m=\ell(0)\xi$, $h=(\zeta-a)\xi$, where
+\begin{align}
+ \ell(x)&=\frac{pq}{p+q}-B+(a-\zeta)(x-a)\notag\\
+      &=\frac{s[a x+(1-a)\kappa(1-x)+\kappa s]}{1+(1+\kappa)s}>0
+                           \quad(0\le x\le1).\label{eq:ell}
+\end{align}
+Take $\omega=1/\ell(X)$, $D_x=\ell(x)/\ell(X)$ and
+$z=\ell(X)\xi$. These coefficients extend to $1/s=0$ with
+$\omega=0$, $D_x=1$. Write $s_x=a+(1-2a)x$ and $C_x=x(1-x)$.
+The knot equations are
+\begin{equation}\label{eq:along}
+ \begin{aligned}
+   T_x&=s_x+D_x z,\qquad u_x^2=T_x^2-4B(1-\omega z)C_x,\\
+   T_X-u_X&+\epsilon\sum_i h_i(T_{y_i}-u_i)=2w .
+ \end{aligned}
+\end{equation}
+
+\lead{The finite chart}
+Eliminate $u_X$ by the last equation. At $\epsilon=0$ the
+heavy square is linear with nonzero slope in $z$. Its solution is
+\[
+      z=\frac{(a(1-X)-w)((1-a)X-w)}{w+BC\omega}>0,\qquad
+                         0\le\omega z<1 .
+\]
+The heavy evaluation $T_X-2w$ is positive. Since
+$T_x>s_x\ge2\sqrt{BC_x}$, all light signs give simple real
+solutions. At $s_0$ these are precisely the finite ones of the first
+calculation by the shared finite equation, bounded coordinates and
+matching signs. At infinity $t=a+z$ has limiting value
+$(1-a)C/\sigma-(1-2a)X+a\sigma$ as $\epsilon\to0$. Thus the
+labels are $f_S$ with their original signs.
+
+\lead{The large chart}
+Set $z=W/\epsilon$ with $W>0$. Use the positive heavy square root
+and negative light signs just on $S\ne\emptyset$. The quantities
+$\epsilon u_x$ are analytic near the nonzero limits $\pm D_xW$.
+In the heavy contribution use
+\[
+            T_X-u_X=\frac{4B(\epsilon-\omega W)C}
+                                   {\epsilon T_X+\epsilon u_X}.
+\]
+The last equation of~\eqref{eq:along} at $\epsilon=0$ is therefore
+\[
+                  -2BC\omega+2W\sum_{i\in S}h_i D_{y_i}=2w ,
+\]
+with one positive simple root uniformly on the compact range.
+At fixed $s_0$, $h=(\zeta-a)\xi$ diverges in magnitude and
+\[
+         \frac{m}{h}
+         =\frac{(1-a)\kappa+\kappa s_0}{(1-a)\kappa-a}<0.
+\]
+After normalizing $h=1$ the light signs relative to $T$ are reversed
+precisely on $S$. Both $g/h$ and $L/h^2$ in the original scale
+are $O(\epsilon)$. Thus these roots lie in the small-$g$ chart.
+The displayed ratio tends to the negative root at $\theta=0$
+in~\eqref{eq:corner} as $s_0\to0$. Only $H_S$ has that sign set
+and negative ratio there. At infinity $W$ tends to $w/A_S$
+as $\epsilon\to0$, so $(\epsilon/a)t\to\sigma/A_S$. These are
+exactly the labels $p_S$.
+
+\lead{Zero chain sum}
+At $g=0$ equations~\eqref{eq:angles} force $L=0$. Normalize
+$h=1$ and take $T(x)=m-x$. Reversing a nonsingleton of the full
+knot list forces $m$ equal to its weighted mean by~\eqref{eq:linear}.
+The mean avoids all knots for fixed small positive $\epsilon$.
+The sum equation has nonzero derivative in $m$, and the two rows
+of~\eqref{eq:angles}, with their right sides subtracted, have
+Jacobian determinant in $L,g$ equal to
+$4(p+q)\ell(m)$, hence nonzero. This supplies the other
+$2N-j$ sheets for each finite $s\ge s_0$.
+
+\subsection*{At infinity and back to positive deformation}
+
+In the $g=1$ chart the special evaluations before dividing the rows
+by $r,-d$ are
+\[
+                  p+(B-ap)\xi,\qquad q+(B-(1-a)q)\xi .
+\]
+Both divided evaluations tend to one at fixed positive $\epsilon$,
+since $\xi=\omega z\to0$. The chain has
+$T(x)=a+z+(1-2a)x$ there, the polygon normalization. The zero-sum
+solutions have divided special evaluations tending to $1,-1$.
+Negating the whole column gives the other normalization of
+Section~\ref{sec:polygon}. Both charts there are simple at $a=a_0$.
+
+At fixed sufficiently small $\epsilon$ we now have a compact set
+of distinct simple real sheets on $0\le1/s\le1/s_0$. Taking
+$\gamma>0$ sufficiently small preserves them and the identifications
+at $s_0$. It also preserves the calculations on the last part.
+Near $s=0$ the first argument is uniform. This completes the
+matching.
+\end{proof}
+
+\section{The single straight segment}\label{sec:line}
+
+\begin{proof}[Completion of Theorem~\ref{thm:main}]
+Here is the order of choices, all at fixed $n$.
+\begin{enumerate}
+\item Fix the knots, a sufficiently small $\tau$ in
+Lemma~\ref{lem:choice}, and the multipliers. Choose the weights and
+multipliers in a small open neighborhood of these values, and
+$0<\sigma<(1-X)/4$, separating the finite sets of levels of
+Sections~\ref{sec:levels} and~\ref{sec:radial}. Keep $c_+>R_1$ fixed.
+Choose the two bounds $\lambda_\pm$ of the polygon calculation.
+\item Choose $u,v$ for~\eqref{eq:tilt} small enough for both the
+first part and the matching, and put $\kappa=a_0v/(1-a_0)$.
+Choose the overlap $s_0$ as in Section~\ref{sec:match}. Take
+$\epsilon>0$ sufficiently small, then $\gamma>0$ sufficiently small.
+These choices cover the finitely many compact calculations and the
+strict target margins below.
+\item Use~\eqref{eq:line} with one small $\delta>0$ on
+\begin{equation}\label{eq:interval}
+        -\gamma c_+/a_0\ \le\ s\ \le\
+                           (a_0-\epsilon\lambda_-)/\delta .
+\end{equation}
+Finally perturb the first column as in Lemma~\ref{lem:flag}
+and then make arbitrarily small general changes to the strict flag
+and affine segment.
+\end{enumerate}
+
+\lead{From three calculations to one interval}
+At $\delta=0$ the range $-\gamma c_+/a_0\le s\le0$ agrees exactly
+with the first calculation in reverse, because
+$c=-a_0s/\gamma$ and $b=-u+vc$. From $s=0$ to infinity with
+$a=a_0$ the solutions are simple and real by
+Proposition~\ref{prop:match}. At zero inverse angles we then
+decrease $a$ along the last part of the construction.
+
+For fixed $\epsilon,\gamma$, use coordinates $z=1/s,a$ near
+$(0,a_0)$. The inverse angles
+\[
+      1/r=\frac{z}{1+z},\qquad
+      -1/d=\frac{z}{\kappa+z\gamma u/(1-a_0)}
+\]
+are regular there. All sheets are simple at the corner, so there is
+a rectangle $0\le z\le z_0$, $a_0-\Delta\le a\le a_0$ where each
+sheet lies in its own neighborhood and there is no branching.
+Take $a_0-\Delta>\epsilon\lambda_-$.
+
+On the compact segment through $s=1/z_0$,~\eqref{eq:line} converges
+with its first derivative in $s$ to the first two calculations as
+$\delta\downarrow0$. On $\epsilon\lambda_-\le a\le a_0-\Delta$
+it converges with its first derivative in $a$ to the last one,
+since $z=\delta/(a_0-a)$. Between them the path
+$z(a_0-a)=\delta$ remains in the rectangle if $0<\delta<z_0\Delta$.
+It gives exactly the same identification of all labels. Thus one
+sufficiently small finite choice of $\delta$ preserves every listed
+simple continuation and transverse fold. All parameter changes here
+are regular on their respective finite ranges. In particular
+$\dd\eta/\dd s=-(1+\kappa)\eta^2$ never vanishes on the actual
+segment.
+
+\lead{Strict interior}
+For $s<0$ we have $r$ near one, $d<0$ by the tilt, and $a$ near
+$a_0$. For $s\ge0$ we have $r\ge1$, $d<0$ and
+$a\ge\epsilon\lambda_->0$. Thus $p=r-a,q=a-d$ have a strict margin
+at fixed $\epsilon$. The point $(a,\sigma a)$ is interior even to
+the triangle under $K(x,X)$ over this whole compact range of $a$,
+including a small extension past $a_0$. With $\epsilon>0$ fixed
+the undeformed chain polygon contains that triangle. Take $\gamma$
+small enough for the deformed polygon and the $O(\gamma)$ errors in
+the two remaining masses in Section~\ref{sec:parameters}. This gives
+a positive representation of the target throughout~\eqref{eq:interval}.
+For fixed $\delta$ the segment is compact. Full rank and a finite
+cover of the segment preserve strict representations for all the
+remaining perturbations.
+
+\lead{Passage to the actual disks}
+The indicated simple points and ordinary folds persist under those
+perturbations by local elimination and transversality. At the
+singleton line contacts use the residual equations of
+Lemma~\ref{lem:local}. At the zero inverse angles we used the
+normalized chart only to reach positive finite parameters.
+On overlapping charts the same labeled roots have been identified.
+Their count with multiplicity equals the general degree
+\eqref{eq:count}. For general final data each simple piece therefore
+represents the continuation of actual disks. There can be no further
+branching of these disks on the interval. An isolated failure of a
+marked coordinate can be avoided by a small detour at a regular
+point of the continued cover. General endpoints lie in the ordinary
+marked chart. The finite cover of the compact interval by simple and
+fold neighborhoods shows that the conclusions persist in an open
+neighborhood of such data.
+
+\lead{The count}
+Base the continuations near the common all-real position $s=0$.
+The first part gives $2N-1$ joins, the last $2N-j$ and the
+connecting interval none. Identify $H_S$ with $p_S$ and use the
+matching of $f_S$ from Proposition~\ref{prop:match}. The last
+forest connects every group to its last singleton, and the first
+connects consecutive singletons and attaches every $U_S,V_S$.
+Thus all $4N-j=\D-1$ nonordered labels are connected. Each join
+uses two real folds, giving
+\[
+                     (4N-2)+(4N-2j)=2(\D-2).
+\]
+The meridians can be taken in an arbitrarily small complex tube.
+Their transpositions generate the full symmetric group on this
+connected graph. The ordered disk is simple along the whole compact
+segment by Lemma~\ref{lem:order} and extends as one analytic branch
+on a small neighborhood. It is fixed. This proves the theorem.
+\end{proof}
+
+\section{A sphere for the moving disks}\label{sec:sphere}
+
+The number $2(\D-2)$ is the branch count of a degree-$(\D-1)$
+rational function with simple critical points. This observation has
+a geometric explanation. The identification below is over the
+\emph{same} parameter, with no analytic change of target coordinate.
+
+\begin{theorem}[Completion of the interval] % Theorem 10, PDF page 26
+\label{thm:sphere}
+Suppose a connected component of a real analytic cover in a thin
+tube of a closed interval has degree $d$, only separate ordinary real
+folds and all points real at both endpoints. If there are $2E$ folds,
+the component has a unique compact extension over the projective
+parameter line without additional branch values, up to isomorphism
+over that line. Its genus is $E-d+1$. At the minimum $E=d-1$
+this extension is a real rational function of degree $d$, unique
+up to a real projective change of source coordinate.
+\end{theorem}
+
+\begin{proof}
+Label the sheets on the upper half of the tube from the left
+endpoint. Label on the lower half by reflection, with the same
+initial names. On every regular real subinterval the gluing from
+an upper label to the lower label of the same point is precisely
+the conjugation involution. Its transpositions pair up the nonreal
+sheets. As in the lower bound, each such pair persists over an
+interval between two folds. Call this interval a slit. Slits involving
+a common label are disjoint, even at their ends. Slits involving
+disjoint labels can overlap in the parameter.
+
+Take $d$ copies of the parameter sphere. Cut the two copies involved
+in each slit along it and glue the upper bank of each to the lower
+bank of the other by the identity on the parameter. At the tips use
+the square-root coordinates. This gives a compact Riemann surface
+with real structure from reflection. The matching on all real
+subintervals agrees with the original one on the tube, hence the
+identification over the two half-tubes extends over the real locus,
+including the folds. In particular the surface is connected.
+
+Shrink the tube to a closed topological disk with regular boundary.
+Every extension unbranched on the exterior disk has to use $d$
+separate disks there, each mapping by degree one. The identifications
+extend uniquely over them by the base coordinate. Riemann--Hurwitz
+gives $2g-2=-2d+2E$. A real curve of genus zero with a real point
+is a projective line over $\R$, proving the last assertion.
+\end{proof}
+
+This extension discards whatever branching the original equations
+had outside the tube. For related classification and reality
+questions about rational functions see \cite{NSV,EG}.
+
+\subsection{A cubic for the hexagon}
+
+For the two positive turns $0<\alpha<\beta<1$ of
+Section~\ref{sec:six}, take
+\[
+ R(z)=Az\left(1+\frac{b}{z^2-1}\right),\qquad
+ w_\pm=1+\frac{b\pm\sqrt{b(b+8)}}{2},\qquad
+ h(w)=\frac{2w^{3/2}}{1+w}.
+\]
+For $0<b<1$ and $A>0$ the critical points are
+$\pm\sqrt{w_-},\pm\sqrt{w_+}$, with values
+$\pm A h(w_-),\pm A h(w_+)$. Indeed
+$R'/A=1-b(z^2+1)/(z^2-1)^2$. As $b$ increases from zero to one,
+$w_-$ decreases from one to zero and $w_+$ increases from one to
+three. Thus there is a unique $b$ with
+$h(w_-)/h(w_+)=\alpha/\beta$. Put $A=\beta/h(w_+)$.
+In our example $0.05218<b<0.05219$ and $0.5516<A<0.5517$.
+
+\begin{picturebox}
+\includegraphics[width=\linewidth]{sphere.pdf}
+\captionof{figure}{\textbf{The same tube on a new sphere.}
+The left side uses the names at the center of Figure~\ref{fig:quartic}.
+The right side plots $R(z)=u$ with the target $u$ horizontal.
+The dashed levels are the finite poles $z=\pm1$.}
+\label{fig:sphere}
+\end{picturebox}
+
+At target zero the inverse images in order are
+$-\sqrt{1-b},0,\sqrt{1-b}$. Their derivative signs are $-,+,-$.
+The latter two meet at the positive inner critical value, as seen
+from the increase and then decrease between zero and the positive
+pole. They return at the next value. Reflection gives the other
+pair. Identify the three central inverse images in order with
+$L,\infty,-L$. The slit data agree. This cubic therefore models
+the three moving disks over the tube, although their original
+continuation reaches all four members of a genus-six cover.
+
+\subsection{The signs of real inverse images}
+
+For a tree, color each upper sheet by the hemisphere in which it
+lies relative to the real circle of the completed source. This is
+well defined since a real point cannot map to a nonreal value.
+At a slit the upper sheet of one label meets the reflected lower
+sheet of the other at a nonreal point. Their colors must be opposite.
+At a totally real regular fiber the two colors give the signs of
+the local maps on the real circles, up to simultaneous reversal.
+Hence the absolute real topological degree is the absolute difference
+of the two color counts.
+
+\begin{proposition} % Proposition 11, PDF page 28
+\label{prop:colors}
+The rational function of degree $\D-1$ from the family constructed
+in Theorem~\ref{thm:main} has absolute real degree one for even
+$n$ and zero for odd $n$.
+\end{proposition}
+
+\begin{proof}
+Use the same half-plane for every bypass. We now need the actual
+labels on each slit, whereas the earlier component arguments allowed
+arbitrary representatives. In the scalar charts above a pair of
+real roots reverses order after bypassing both ends $a,b$ of its
+nonreal interval in the same half-plane. Its squared difference is
+$(t-a)(t-b)$ times a positive real analytic unit on a neighborhood
+of the closed interval. Continuing the square root through the same
+half-plane at both factors reverses its real sign. This holds also
+when reading the first part in reverse. For a small gap opening from
+a transverse crossing the limiting names therefore follow their own
+graphs. An avoided meeting still interchanges those names.
+
+For the internal intervals of the quadratics the scalar roots are
+simple throughout the open nonreal interval and the leading
+coefficients stay nonzero, so the same order test applies. For the
+first forest the internal intervals lie near $R_k$ above $\alpha_S$.
+For the last forest the coefficient is $A_S>0$. All these comparisons
+can be made on the separated limiting charts and retained on fixed
+bypass paths under the final perturbations.
+
+The actual edges in the common labeling are
+\begin{equation}\label{eq:tree}
+ \begin{array}{ll}
+       H_S\text{---}U_S,\quad H_S\text{---}f_S & S\ne\emptyset,\\
+       U_{\JJ(S)}\text{---}V_S,\quad
+       f_{S\setminus\{\min S\}}\text{---}f_S & |S|\ge2,\\
+       U_{\{i\}}\text{---}U_{\{i+1\}} & i<j .
+ \end{array}
+\end{equation}
+Indeed the gap near zero leaves $U_S$ moving, and the avoided
+meetings toggle the tail as in Proposition~\ref{prop:first}.
+The moving label $U_{\JJ(S)}$ is the smaller root before the
+internal interval near $R_k$, since at the incoming end of its
+neighborhood that limiting root is below $y_k$ by a fixed margin
+while the other tends to $y_k$. It exits as the larger root.
+The selected meeting of $T_{i+1},T_i$ takes this larger member for
+$T_i$, because $F'_{T_i}(y_i)>0$ by Lemma~\ref{lem:choice}.
+It takes the moving member of $T_{i+1}$ as well. These selected
+meetings preserve names across both ends. The disjointness argument
+of Proposition~\ref{prop:first} thus gives the specific consecutive
+$U$ labels. In the last forest $p_S=H_S$ enters as the smaller
+$m$-root at large ratio and exits larger. All later meetings use the
+smaller roots and preserve names. They therefore use the $f$ labels
+of~\eqref{eq:tree}.
+
+Give $U_{\{1\}}$ color $+1$. The edge list forces
+\[
+ \chi(U_S)=\chi(f_S)=-\chi(H_S)=(-1)^{|S|+\max S-2},\qquad
+                   \chi(V_S)=-\chi(U_{\JJ(S)}).
+\]
+The sum over $f_S$ with $S\ne\emptyset$ is one, by cancellation
+among the subsets with any given last index greater than one.
+The $U_S,H_S$ cancel. Since $\JJ$ is involutive and sends
+$\{i\}$ to $T_i$, the remaining total is
+\[
+         1-\sum_{|S|\ge2}\chi(U_{\JJ(S)})
+            =\sum_{i=1}^j\chi(U_{T_i})=\sum_{i=1}^j(-1)^{i-1}.
+\]
+Now $j=n-5$, proving the formula.
+\end{proof}
+
+For the seven rows of Section~\ref{sec:seven} the tree in
+Figure~\ref{fig:seven} also has five labels of each color.
+
+\section{What can be selected?}\label{sec:selection}
+
+The sharp segment gives a short test for choosing some of the disks.
+Take one rational function on the cover that the disks form over the
+parameter line, and let $T_i$ be its values on the $\D$ sheets.
+Continuation along the line permutes these terms just as it permutes
+the disks. Suppose the nonordered terms are pairwise distinct
+as germs, and that the ordered term and total $\Omega$ are analytic
+on the real segment. This includes the signed terms of \cite{Share}
+on a general member of our open family, where the sum of all terms is
+the canonical form.
+
+\begin{corollary} % Corollary 12, PDF page 29
+\label{cor:selection}
+Any complex-valued $C^\infty$ function on the real interval that
+agrees on a dense regular open set with a possibly changing subset sum
+belongs to the list
+\[
+                   0,\qquad \To,\qquad \Omega-\To,\qquad\Omega .
+\]
+For a fixed segment and fixed terms, some finite order of
+differentiability suffices.
+\end{corollary}
+
+\begin{proof}
+Continuity extends the property to all regular points. Outside
+finitely many parameters the function must follow one analytic
+choice, since different algebraic germs can agree at only finitely
+many regular positions unless identical. At an exceptional position
+the two sides have convergent Puiseux series. Smoothness excludes
+poles and nonintegral powers, and matches all Taylor coefficients.
+Thus the function extends holomorphically to a neighborhood of the
+segment by compactness. Each transposition of two nonordered labels
+$i,j$ there must preserve the germ. If $a_i$ are its chosen indicators
+at the base, subtraction gives $(a_i-a_j)(T_i-T_j)=0$. Theorem
+\ref{thm:main} forces all these indicators equal. Each listed
+expression is available and analytic by assumption.
+
+Only finitely many pairs of one-sided branches can meet at the
+exceptional positions. If two of them do not fit together smoothly,
+this shows at some finite order. The largest of these orders
+suffices for this segment and these terms.
+\end{proof}
+
+\lead{The whole line}
+The ordered term is analytic along the segment. On the whole complex
+line it mixes with all the others.
+
+\begin{proposition} % Proposition 13, PDF page 29
+\label{prop:whole}
+For a general member of the open family in Theorem~\ref{thm:main},
+continuation along the whole complex parameter line gives the full
+symmetric group $S_{\D}$. A rational function of the parameter that
+agrees with a subset sum on an interval is $0$ or $\Omega$. A sum
+of $j$ of the $\D$ terms has exactly $\binom{\D}{j}$ branches.
+\end{proposition}
+
+\begin{proof}
+Fix the flag and let the target move in $\C^4$. While its first two
+coordinates $y_1,y_2$ stay fixed, so does $\lambda$. Write $z_3,z_4$
+for the last two columns of $z$. Then $\mu^\T Qu=0$ gives the other
+two coordinates from the completed column,
+\[
+ y_3=\frac{z_3^\T Qu}{f^\T Qu},\qquad y_4=\frac{z_4^\T Qu}{f^\T Qu}.
+\]
+So the disks over this plane form an open part of the irreducible
+surface $X$ of Section~\ref{sec:surface}, and their group is
+transitive. Hence the disks over a dense open set of targets in $\C^4$
+form an irreducible variety. By Bertini's theorem its part over a
+general line is irreducible too \cite[Th\'eor\`eme~6.3(4)]{Jou}. The
+exceptional lines lie in a proper algebraic set, which contains no
+open set of real lines. Along a general segment of our family the
+group is therefore transitive. It contains $S_{\D-1}$ by
+Theorem~\ref{thm:main}, so it is $S_{\D}$.
+
+The subtraction in the last proof now applies to all pairs of labels.
+It shows that a rational subset sum has equal indicators. Suppose the
+sums over two sets of $j$ labels agree. The differences $a_i$ of their
+indicators satisfy $\sum_i a_iT_i=0$, and the same subtraction makes
+them all equal. Their sum is zero, so the sets agree. The group
+therefore carries a sum of $j$ terms to $\binom{\D}{j}$ different ones.
+\end{proof}
+
+\lead{Scope of the test}
+The signed term is a scalar coefficient in a specified coordinate
+normalization. We evaluate that coefficient on a line. The pullback
+of a four-form to a line would vanish. To see that the germs are
+distinct, fix $\lambda,\mu$ and vary $f$. By \cite[eq.~(5)]{Share}
+the term of a disk is a nonzero factor independent of $f$ times
+$(f^\T Qu_i)^4$, with $u_i$ here denoting its completed column.
+Distinct disks have distinct $[Qu_i]$ at a general section. Indeed if
+two columns agree modulo linear columns after rescaling, subtraction
+of their square equations gives a conic relation linear in height,
+excluded at a general section in Section~\ref{sec:surface}. Varying
+$f$ separates the fourth powers. These are open requirements at a
+general point of a general segment.
+
+The rational completion supplies a surface on which one can follow
+a moving label above the tube. There is no claim that an unsummed
+coefficient continues meromorphically across the rest of that
+sphere. The signs in Proposition~\ref{prop:colors} refer to the
+real map. They do not prescribe a phase or an integration cycle.
+
+\pdfbookmark[1]{Checking the calculation}{paper.checks}
+\section*{Checking the calculation}
+For a first check, start at the six-row matrix. The first script
+below expands the conic determinant, tests all endpoint minors
+and counts the four turns. The second does the same for seven rows
+and eighteen turns, and follows the eleven disks with error bounds.
+The last group also checks rational bounds on the parameters of the
+cubic for the hexagon. The other scripts follow the proof of the
+general construction.
+\begin{center}\small
+\begin{tabular}{@{}ll@{}}
+\toprule
+Directory under \data{checks/}& Calculation\\
+\midrule
+\data{six} & The six-row determinant and its binary discriminant\\
+\data{seven} & The seven-row polynomial, its eighteen folds and nine pairs\\
+\data{blocks} & The divided equations and retained factors\\
+\data{choice} & The multiplier thresholds and derivative signs\\
+\data{contacts} & The two outcomes at a crossing and the first forest\\
+\data{polygon} & The small end of the polygon and the second forest\\
+\data{segment} & Affineness in $\eta$ and matching at the corner\\
+\data{slits} & The hexagon cubic and the actual tree through 13 rows\\
+\bottomrule
+\end{tabular}
+\end{center}
+Each group has a plain text transcript and a fresh-copy replay. Run
+\data{python3 -B build.py -{}-checks-only} from the accompanying
+source directory. Propositions for six and seven rows use their
+calculations as steps of the proof. The results for arbitrarily many
+labels and sufficiently small scales use the written proofs.
+
+\begingroup\small
+\pdfbookmark[1]{References}{paper.references}
+\begin{thebibliography}{99}
+\setlength{\itemsep}{2pt plus 1pt}
+\bibitem{ARS} D. Agostini, L. Ramesh and D. Shen,
+\emph{Points on rational normal curves and the ABCT variety},
+Le Matematiche \textbf{80} (2025), 103--122. \arxiv{2412.12514}.
+\bibitem{ABCT} N. Arkani-Hamed, J. Bourjaily, F. Cachazo and J. Trnka,
+\emph{Unification of residues and Grassmannian dualities}, Section 3.
+\arxiv{0912.4912}.
+\bibitem{CHY} F. Cachazo, S. He and E. Y. Yuan,
+\emph{Scattering in three dimensions from rational maps}.
+\arxiv{1306.2962}.
+\bibitem{CMZ} F. Cachazo, S. Mizera and G. Zhang,
+\emph{Scattering equations: real solutions and particles on a line}.
+\arxiv{1609.00008}.
+\bibitem{EG} A. Eremenko and A. Gabrielov,
+\emph{Rational functions with real critical points and the B. and M.
+Shapiro conjecture in real enumerative geometry}.
+\arxiv{math/0405196}.
+\bibitem{Share} A. Guetz,
+\emph{How much does one disk carry?} (2026),
+\href{https://doi.org/10.5281/zenodo.25856095}{doi:10.5281/zenodo.25856095}.
+\bibitem{HR} J. D. Hauenstein and M. H. Regan,
+\emph{Real monodromy action}. \arxiv{1903.06126}.
+\bibitem{HKZ} S. He, C.-K. Kuo and Y.-Q. Zhang,
+\emph{The momentum amplituhedron of SYM and ABJM from twistor-string
+maps}, equations (1.7)--(1.8). \arxiv{2111.02576}.
+\bibitem{Jou} J.-P. Jouanolou,
+\emph{Th\'eor\`emes de Bertini et applications}, Progress in
+Mathematics 42, Birkh\"auser, 1983.
+\bibitem{NSV} S. Natanzon, B. Shapiro and A. Vainshtein,
+\emph{Topological classification of generic real rational functions}.
+\arxiv{math/0110235}.
+\bibitem{RSV} R. Roiban, M. Spradlin and A. Volovich,
+\emph{On the tree-level S-matrix of Yang--Mills theory}. \arxiv{hep-th/0403190}.
+\end{thebibliography}
+\endgroup
+
+\section*{A note on process}
+{\small\noindent
+Learned Response Labs is a research collaboration between the author and AI systems. The proofs, text, software and other artifacts of this program were primarily generated by AI coding harnesses (OpenAI Codex and Anthropic Claude Code) operating adversarially: results were reviewed in multi-model audits, each system checking work produced by the other. The author designed and directed the research program.
+
+The decision to circulate this paper, and the judgment that the process behind it makes the results worth a referee's time, are the author's. The results are offered as proof candidates pending external review. No priority claim is made.\par}
+
+\vfill
+\noindent\begin{minipage}{\linewidth}
+\footnotesize\color{dim}\textcopyright\ 2027 Adam Guetz. Text and figures are licensed under
+\href{https://creativecommons.org/licenses/by/4.0/}{CC BY 4.0}.
+The accompanying original code is licensed under
+\href{https://www.apache.org/licenses/LICENSE-2.0}{Apache 2.0}.\end{minipage}
+
+\end{document}
