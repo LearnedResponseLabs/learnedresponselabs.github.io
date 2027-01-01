@@ -1,0 +1,507 @@
+% Estimating Shared Copying from Three Network Surveys
+% Adam Guetz, https://doi.org/10.5281/zenodo.25855592
+% The LaTeX source of the posted version in one file. The PDF is the version to cite: https://learnedresponselabs.github.io/sources/papers/sparse_sharing_surveys/sparse_sharing_surveys.pdf
+% Status: proof candidate, external mathematical review pending.
+% Notes such as "% Theorem 1.1, PDF page 2" were added by matching this text with the PDF, so they can be cited.
+
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,microtype,amsmath,amssymb,amsthm,booktabs}
+\usepackage[letterpaper,hmargin=1in,vmargin=.96in]{geometry}
+\usepackage{xcolor,tikz}
+\definecolor{sea}{HTML}{006969}
+\definecolor{clay}{HTML}{AF4A1E}
+\definecolor{ink}{HTML}{1F4257}
+\usepackage[colorlinks,allcolors=sea,pdfauthor={Adam Guetz},
+ pdftitle={Estimating Shared Copying from Three Network Surveys}]{hyperref}
+\pdftrailerid{}
+\setlength{\parskip}{2.4pt}
+\setlength{\emergencystretch}{1.5em}
+\setlength{\tabcolsep}{5pt}
+\setlength{\textfloatsep}{15pt}
+\raggedbottom
+\newcommand{\E}{\mathbb E}
+\newcommand{\Prob}{\mathbb P}
+\newcommand{\Var}{\operatorname{Var}}
+\newcommand{\MAE}{\operatorname{MAE}}
+\newcommand{\one}{\mathbf 1}
+\newcommand{\wh}{\widehat}
+\newcommand{\abs}[1]{\lvert #1\rvert}
+\newcommand{\sm}{200{,}000}
+\newcommand{\lgv}{1{,}800{,}000}
+\newcommand{\cost}{52{,}488}
+\newtheorem{proposition}{Proposition}
+\newcommand{\pairedRows}{
+200,000 & T & 0.000048 & -0.000750 & 0.040435 & 0.033516 & 497 \\
+200,000 & J & 0.048808 & -0.008336 & 0.058130 & 0.034848 & 442 \\
+1,800,000 & J & 0.000387 & -0.000058 & 0.035220 & 0.029749 & 527 \\
+1,800,000 & T & -0.026653 & 0.005561 & 0.041729 & 0.032054 & 499 \\
+}
+\newcommand{\slopeRows}{
+200,000 & 0.000994 & -0.001331 & -0.008309 & 0.106889 \\
+1,800,000 & -0.004023 & -0.002306 & 0.002847 & 0.585618 \\
+}
+\newcommand{\curves}{
+\draw[sea!48,line width=.55pt,densely dashed] (0,0.777800) -- (1,-6.734135);
+\draw[sea!48,line width=.55pt,densely dashed] (0,0.985079) -- (1,-10.083437);
+\draw[sea!48,line width=.55pt,densely dashed] (0,0.791412) -- (1,-5.674521);
+\draw[sea!48,line width=.55pt,densely dashed] (0,0.303445) -- (1,-11.647867);
+\draw[sea!48,line width=.55pt,densely dashed] (0,-0.057007) -- (1,-8.876133);
+\draw[sea!48,line width=.55pt,densely dashed] (0,0.178026) -- (1,-9.995697);
+\draw[clay!48,line width=.55pt,densely dashed] (0,-3.627283) -- (1,2.101864);
+\draw[clay!48,line width=.55pt,densely dashed] (0,-4.293223) -- (1,3.320569);
+\draw[clay!48,line width=.55pt,densely dashed] (0,-2.734604) -- (1,1.707224);
+\draw[clay!48,line width=.55pt,densely dashed] (0,-4.752109) -- (1,3.227305);
+\draw[clay!48,line width=.55pt,densely dashed] (0,-4.501514) -- (1,2.574430);
+\draw[clay!48,line width=.55pt,densely dashed] (0,-3.817430) -- (1,2.903342);
+\draw[sea,line width=1.35pt] (0,0.994393) -- (1,-8.308610);
+\draw[clay,line width=1.35pt] (0,-4.023050) -- (1,2.846696);
+}
+\newcommand{\repairRows}{
+Original & 0.034045 & -0.000381 & 1988 & 2114 \\
+Point & 0.033640 & 0.001123 & 2053 & 2095 \\
+Counts & 0.033686 & 0.001145 & 2052 & 2096 \\
+}
+\newcommand{\coverageRows}{
+G & 1913 & 2303 & 99.96\% & 0.34054 & 0.19371 \\
+M & 1090 & 2126 & 92.27\% & 0.19844 & 0.15008 \\
+}
+\newcommand{\strataRows}{
+$0$ & 192 & 127 & 141 & 141 & 0.054407 & 0.057305 & 0.057070 \\
+$1/4$ & 576 & 508 & 535 & 535 & 0.031669 & 0.032281 & 0.032228 \\
+$1/2$ & 576 & 568 & 569 & 569 & 0.018874 & 0.017511 & 0.017535 \\
+$3/4$ & 576 & 515 & 535 & 534 & 0.033116 & 0.031622 & 0.031928 \\
+$1$ & 192 & 105 & 112 & 112 & 0.068405 & 0.067024 & 0.067113 \\
+$\text{mixed}$ & 192 & 165 & 161 & 161 & 0.034749 & 0.035103 & 0.034973 \\
+}
+\newcommand{\hitPlot}{
+\bandrow{5}{0}{77.604167}{100.000000}{149}{192}
+\bandrow{4}{1/4}{96.875000}{100.000000}{558}{576}
+\bandrow{3}{1/2}{98.611111}{100.000000}{568}{576}
+\bandrow{2}{3/4}{96.354167}{100.000000}{555}{576}
+\bandrow{1}{1}{65.104167}{99.479167}{125}{192}
+\bandrow{0}{\text{mixed}}{89.062500}{100.000000}{171}{192}
+}
+
+\title{Estimating Shared Copying\\from Three Network Surveys}
+\author{Adam Guetz\thanks{Learned Response Labs. ORCID \href{https://orcid.org/0000-0003-0105-4628}{0000-0003-0105-4628}.
+Email \href{mailto:learnedresponselabs@gmail.com}{\nolinkurl{learnedresponselabs@gmail.com}}.
+See ``A note on process'' for authorship and review status.}}
+\date{December 31, 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+\noindent When a newcomer copies links, it may take several from the same guide. How much does this tendency vary across newcomers? We estimate the mean and variance of their propensities from three anonymous surveys of one sparse graph. We compare graphs of 200,000 and 1.8 million vertices on 576 pairs of simulated graphs matched by population, using 52,488 neighborhoods per graph. At both sizes, training at the size surveyed reduced both average absolute errors for all seven matched training sets. The ranking for variance reversed when we changed the proportions of the populations. On 2,304 small graphs we required absolute errors below .100 for the mean and .075 for variance. Recalibrating variance gained 65 joint successes. Raising the variance tolerance to .100 turned this into a loss of 19. Finally we construct joint intervals with two different coverage targets. Targeting 90\% coverage in an equal mixture of 72 groups reduced the observed widths for mean and variance by 42\% and 23\% relative to targeting 90\% in every group. At maximal variance for the given mean the narrower intervals covered both targets on only 125 of 192 graphs. We give a finite-sample calibration argument and supply the fitted estimators.
+\end{abstract}
+
+\section{One network, three surveys}
+
+Suppose two people each have three new acquaintances. One person found all three through the same friend. The other found each through a different friend. Their degrees tell us little about this difference. If we can also see their acquaintances' neighbors, we may find several ways back to the same friend. That is the kind of evidence used here.
+
+We see a single undirected network at the end of growth. A survey returns the neighborhoods within distance two of $17{,}496$ uniformly sampled vertices. We have three such surveys, all on that network. Names cannot be matched across reports. The size of the network is known. We want two numbers describing the \emph{population} that built it. How strong was the average preference for a common guide, and how much did preferences vary from person to person?
+
+An earlier paper~\cite{distribution} studied how much a sample can determine about the entire distribution of those preferences. It also reported a simulation with an estimator designed for a limited range of growth laws. We take that estimator as a starting point and ask three practical questions.
+
+\paragraph{Where should we train?}
+Small graphs cost less to simulate. Can we train on them and predict on large ones? We find a bias in the mean in both directions of transfer. For variance the answer depends on the proportion of populations with intermediate spread. Reweighting our test samples shows where the ranking reverses.
+
+\paragraph{Which errors matter?}
+At the highest possible variance for a given mean, a feasible estimate can have little room to err upwards. An adjustment aimed at avoiding large downward errors helps some of these graphs. Its advantage almost disappears on some other populations and reverses when we relax the error tolerance. We keep the mean estimate fixed to isolate the effect of changing the variance estimate.
+
+\paragraph{What must an interval protect?}
+A pair of intervals can achieve high coverage in a mixture while frequently missing the truth in one of its components. We give a common calibration level for all groups and compare it with one chosen to protect just their average. Neither procedure is told the group when it sees a graph. The two targets lead to different widths even though the estimates and data are identical.
+
+\paragraph{Relation to other work.}
+The preceding papers in this series consider testing between two rules for copying~\cite{detect}, the extra information from recognizing overlapping neighborhoods~\cite{overlap}, and what a few sightings of a copied triple can tell us~\cite{views}. Here sampling is anonymous, the copying rate stays fixed during growth, and the targets are two moments of an unknown law. Raynal and coauthors~\cite{raynal} use sampled summaries and extrapolate summaries from smaller graphs to reduce the cost of simulation-based inference. Our transfer comparison moves a fitted regression between sizes without extrapolating its inputs. For uncertainty we use the order-statistic idea of tolerance limits~\cite{wilks}. The distinction between calibration probability and future coverage also arises in training-conditional validity~\cite{vovk}. Asking for coverage in every group rather than on average is familiar from conformal prediction~\cite{romano,vovk}. There the group is usually known when the interval is made. Here it is hidden, and one level must serve all groups. Our calibration observations are balanced across groups and need not be identically distributed.
+
+\section{The graph and the observations}\label{model}
+
+Start with a single edge. At size $k$ a new vertex draws a uniform old vertex $I$ as a common guide and an independent $\tau$ with law $\Lambda$ on $[0,1]$. For each old target $j$ it links by chance with probability $\lambda/k$. As a disjoint alternative it consults a guide with probability $r$, copying the guide's link to $j$ if present. That guide is $I$ with probability $\tau$ and a fresh uniform old vertex otherwise. Conditional on $I,\tau$ and the old graph, all targets use independent draws. Thus, with adjacency matrix $A$ and degrees $d_j$, the conditional link probability is
+\begin{equation}\label{link}
+ p_j=\frac{\lambda+r d_j}{k}
+       +r\tau\left(A_{Ij}-\frac{d_j}{k}\right).
+\end{equation}
+At each arrival we draw a new $I$ and $\tau$. The law $\Lambda$ stays fixed within a graph. The targets are
+\[
+ u=\E_\Lambda\tau,\qquad v=\Var_\Lambda\tau,\qquad 0\le v\le u(1-u).
+\]
+The variance here describes heterogeneity among arrivals. It is different from the sampling variance of an estimator of $u$.
+
+\subsection{Why look for common neighbors?}
+
+Averaging~\eqref{link} over $I$ removes the entire term containing $\tau$. For distinct targets $j,\ell$, let $B_j,B_\ell$ indicate the new links and let $c_{j\ell}$ count common neighbors in the old graph. Multiplying the two conditional probabilities and averaging gives
+\begin{equation}\label{cov}
+ \operatorname{Cov}(B_j,B_\ell\mid A)
+ = r^2(u^2+v)\left(\frac{c_{j\ell}}{k}
+                     -\frac{d_jd_\ell}{k^2}\right).
+\end{equation}
+Indeed the two centered adjacency entries in~\eqref{link} have product mean equal to the expression in parentheses. A pair of links to targets with a common neighbor makes a four-cycle. Three copied links can make a complete bipartite graph with parts of size two and three. Formula~\eqref{cov} also warns against trying to read off variance from a single pair count. The second moment $u^2+v$ alone cannot separate the two targets. For example, the constant propensity $1/2$ and a propensity equal to one with probability $1/4$ and zero otherwise both have second moment $1/4$.
+
+\begin{figure}[ht]
+\centering
+[drawing: see the PDF]
+\caption{What the sampled root (filled) can see. The two right-hand reports each contribute one hit for a $K_{2,3}$. Counting only the two vertices in the smaller part would discard the last example. Extra edges are allowed.}\label{motif}
+\end{figure}
+
+\subsection{The 72 populations}\label{pop}
+
+Use three rate pairs indexed by $p\in\{190,200,210\}$,
+\[
+ r=p/3600,\qquad \lambda=1+(200-p)/1600.
+\]
+All have limiting expected mean degree $9/4$. In fact if $a_k$ is the expected mean degree then $a_{k+1}-a_k=[2\lambda-(1-2r)a_k]/(k+1)$ by~\eqref{link}. The deviation from $2\lambda/(1-2r)$ is therefore multiplied by $1-(1-2r)/(k+1)$ at every step and tends to zero.
+
+Write $s=v/[u(1-u)]$ for relative spread. The experiment uses $0<u<1$. For fixed $u,s$ define three distributions with mean $u$ and variance $su(1-u)$, writing $\delta_z$ for unit mass at $z$,
+\begin{align*}
+ C &=s(1-u)\delta_0+(1-s)\delta_u+su\delta_1,\\
+ L &=(1-u/a)\delta_0+(u/a)\delta_a,\qquad a=u+s(1-u),\\
+ R &=\frac{1-u}{1-b}\delta_b+\frac{u-b}{1-b}\delta_1,
+          \qquad b=u(1-s).
+\end{align*}
+For $L$, for instance, the second moment is $ua$. At $s=0$ everyone has propensity $u$. At $s=1$ everyone uses either zero or one. We take one group at each of these endpoints and all three shapes at each of $s=1/4,1/2,3/4$. A twelfth group draws $s$ and two independent cut points uniformly. The three lengths cut off in $[0,1]$ by the ordered points are the weights on $C,L,R$, respectively.
+
+Cross these twelve choices with the three rates and two choices of mean half. Within each half draw $u$ uniformly. All uniform parameter draws use the midpoints of $2^{51}$ equal subintervals of their respective domains. The choices are independent except for the dependencies just specified. The benchmark weights the resulting 72 groups equally. In particular, $18/72$ of the mass lies at $s=1/2$. Each group averages over a population of laws.
+
+\section{Training at one size and surveying at another}\label{fits}
+
+\subsection{From three surveys to two numbers}
+
+One report consists of a root and the entire induced graph on the vertices within distance two. The report preserves equality of names within it. For every list we draw $m=17{,}496$ roots independently and uniformly, with replacement. A root drawn twice contributes twice. Three lists cost $\cost$ reports. Overlap can be substantial, particularly for the smaller graph. The reports are independent given the graph. For inference across simulated histories the unit is the graph.
+
+We add twenty counts over all the reports in the three lists. Two counts used throughout are $A_4$, the number of roots on a four-cycle, and $H$, the number in either part of a $K_{2,3}$ (Figure~\ref{motif}). These count reports, so $0\le H\le A_4\le 3m$. Other counts describe degrees, incidences of squares and how many neighbors extend outside a square. Appendix~\ref{recipe} gives the computation.
+
+The first estimate is a pair of marginal medians on a weighted grid of possible means, relative spreads, shapes and rates. This part of the rule is shared across sizes. A fitted linear regression in 121 features then predicts the error to add to each median. We cap each addition at $1/16$ in magnitude and project the rounded result to the feasible region. We use the names T and J for fits trained at $\sm$ and $\lgv$ vertices, respectively. We evaluate \emph{both} on each graph. No group label, true rate or date enters either fit at prediction time.
+
+\paragraph{Training samples.}
+For each size we have 128 training graphs per group, or 9,216 in all. A pair of graphs at different sizes uses the same law but separate draws for growth and surveys. A training graph supplies four lists. We form the four triples obtained by dropping one list, keeping them together in every split. Our main fits use all training graphs. To see whether transfer depends on this particular sample, we refit the entire regression on each of four disjoint quarters and on each of two halves. The two sizes use matching splits. Within a group, put graph $i$, numbered from zero, in quarter $\lfloor i/2\rfloor\bmod 4$. Combine quarters 0 and 2, and quarters 1 and 3, for the halves. Each quarter has 2,304 training graphs. This gives seven matched training comparisons at each size. They overlap, and all share the original grid.
+
+\paragraph{What counts as success?}
+For a forecast $(\wh u,\wh v)$ define
+\[
+ I_t=\one\{\abs{\wh u-u}<.100,\quad\abs{\wh v-v}<t\}.
+\]
+The primary tolerance is $t=.075$. Equality fails. We report each coordinate's mean absolute error (MAE) and the signed average of estimate minus target. These are in the original units. The same numerical error occupies four times as much of the variance range as of the mean range.
+
+\subsection{What was tested on new graphs?}
+
+Earlier tests~\cite{distribution} used 13,824 graphs at each size. Looking at these data suggested the transfer question and the importance of $s=1/2$. They also supplied training examples for the further adjustments in Section~\ref{correction}. To separate these uses from assessment we generated new histories. Table~\ref{panels} specifies the overlap.
+
+\begin{table}[ht]\centering\small
+\begin{tabular}{@{}lrrl@{}}
+\toprule
+Graphs & Small & Large & Role\\ \midrule
+Earlier training & 9,216 & 9,216 & Refit T and J\\
+Earlier tests & 13,824 & 13,824 & Explore differences, learn adjustments\\
+New calibration & 2,304 & 0 & Set two interval levels\\
+New test & 2,304 & 576 & Compare on the first triple\\
+\bottomrule
+\end{tabular}
+\caption{Numbers of graphs used here. All rows are balanced over the 72 groups. The first eight of 32 small test graphs in each group share their law draws with the eight large test graphs. The new tests of adjustments and intervals use all 32 small graphs per group.}\label{panels}
+\end{table}
+
+We generated four lists for compatibility with the earlier experiment and retained just the first three for each new graph. The 576 pairs match the law, including the mixture weights. The growth and root draws use distinct random streams by design. Pairing across sizes keeps the mix of true means and variances fixed. Pairing the fits within a size also keeps the particular graph and reports fixed.
+
+\begin{table}[ht]\centering\small
+\begin{tabular}{@{}rlrrrrr@{}}
+\toprule
+ & & \multicolumn{2}{c}{Signed error} & \multicolumn{2}{c}{MAE} & Joint\\
+Vertices & Fit & Mean & Variance & Mean & Variance & hits\\
+\midrule
+\pairedRows
+\bottomrule
+\end{tabular}
+\caption{Full training samples. Each row has 576 tests. The first row for each size uses a fit trained at that size. A hit means $I_{.075}=1$.}\label{pairs}
+\end{table}
+
+\paragraph{The mean shows a directional error.}
+On small graphs the large-graph fit overestimated $u$ by .0488 on average. On large graphs the small-graph fit underestimated it by .0267. The signed errors of the size-matched fits were both below .0004 in magnitude (Table~\ref{pairs}). The direction of each transfer bias persisted in all four disjoint quarters.
+
+\paragraph{How much did the training sample matter?}
+With equal group weights every one of the fourteen comparisons favored training at the size surveyed on both MAEs and on joint success. The full fits gained 55 of 576 successes at the smaller size and 28 at the larger. The gains across matched quarters ranged from 4.17 to 14.06 percentage points on small graphs and from 3.65 to 6.60 points on large graphs. The sign was stable here. The magnitude varied considerably. These are ranges over four reduced training sets. We have just one full training set per size.
+
+\subsection{A change of population can reverse the ranking}\label{change}
+
+For the moment use only the variance error. Write $d$ for its MAE with the size-matched fit minus its MAE with the transferred fit. A negative number favors matching. Let $h$ be the population share of the 18 groups with $s=1/2$, keeping equal weights inside these groups and inside the remaining 54. Denote the two differences by $d_{1/2}$ and $d_{\rm rest}$. The reweighted error difference is exactly
+\begin{equation}\label{affine}
+ d(h)=(1-h)d_{\rm rest}+h\,d_{1/2}.
+\end{equation}
+Thus the two endpoint averages suffice to compare every such mixture. If they have opposite signs then the reversal occurs at $h_*=d_{\rm rest}/(d_{\rm rest}-d_{1/2})$.
+
+\begin{table}[ht]\centering\small
+\begin{tabular}{@{}rrrrr@{}}
+\toprule
+Vertices & $d(0)$ & $d(1/4)$ & $d(1)$ & Equality $h_*$\\
+\midrule
+\slopeRows
+\bottomrule
+\end{tabular}
+\caption{Full fits on the fresh pairs. Values of $h_*$ use unrounded errors. The original benchmark assigns $h=1/4$.}\label{slopes}
+\end{table}
+
+\begin{figure}[ht]\centering
+[drawing: see the PDF]
+\caption{The same predictions under different weights. The heavy lines are the two full fits. Dashed lines show the six smaller training sets per size. Below zero, the fit trained at the test size has smaller variance error. The shaded band marks where all fourteen differences are negative. The dotted line marks the benchmark.}\label{cross}
+\end{figure}
+
+On large graphs with half spread, the transferred fit gave \emph{smaller} variance errors even though the mean was biased downwards. In the full comparison that advantage outweighs the losses elsewhere once the half-spread share exceeds about 59\%. For small graphs the sign changes the other way, near 11\% (Table~\ref{slopes}). With all seven training comparisons per size, the common range of strict advantage for matching is approximately
+\[
+ .122397<h<.563875.
+\]
+The endpoints come from the small-graph quarter 0 and the large-graph half made from quarters 1 and 3. Each exact endpoint is a tie for one comparison. The lines for mean MAE favor matching all the way from $h=0$ to $h=1$. This follows by checking the two endpoints in~\eqref{affine} for each line.
+
+These crossings are summaries of the realized samples. They have no confidence bands. Even this change in weights explores only one direction among many. For example, if we isolate the six maximal-spread groups, the transferred fit T has lower mean MAE on the large graphs in every matched comparison. That comparison has only 48 graphs. Nor does the observer get to choose the fit after seeing the hidden spread.
+
+\section{How should one correct the variance?}\label{correction}
+
+Suppose $s=1$ and $\wh u$ happens to equal $u$. A feasible variance estimate can now only be correct or too small. But a small estimate of variance might also reflect a population in which every newcomer behaves alike. The correction cannot ask which population generated the observation.
+
+We used the 13,824 earlier small graphs to construct two rules. Both keep the original T estimate of the mean. Both choose a new variance by looking up earlier graphs with similar predictions. The \emph{point} rule uses the two predictions alone. The \emph{counts} rule also uses the frequency of four-cycles and the proportion of these reports with a $K_{2,3}$. T already uses both counts. The extra comparison asks whether it is worth keeping them after computing the point estimate.
+
+We make a discrete choice among feasible variance estimates. An error costs its absolute size plus a charge of .12 for missing the joint tolerances. The charge and the set of possible answers were chosen in development to favor success at $t=.075$. Appendix~\ref{actions} specifies the neighbors and the integer computation. For estimated means below .18 we leave the forecast alone. The threshold, like the loss, was selected on earlier data.
+
+\begin{table}[ht]\centering\small
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+ & Variance & Signed variance & \multicolumn{2}{c}{Joint hits}\\
+Rule & MAE & error & $t=.075$ & $t=.100$\\
+\midrule
+\repairRows
+\bottomrule
+\end{tabular}
+\caption{The same 2,304 small graphs under all three rules. Mean errors are unchanged. All tolerances are strict.}\label{repair}
+\end{table}
+
+The point rule turned 76 failures into successes and 11 successes into failures (Table~\ref{repair}). The net gain of 65 raises the success rate from 86.28\% to 89.11\%. At the looser tolerance it gained three and lost 22. The difference between the two recalibrations was small. Using counts changed 289 of the point rule's answers, with two extra successes and three losses at the primary tolerance. This gives little evidence of an additional benefit from these counts in this particular rule.
+
+\begin{table}[ht]\centering\small
+\begin{tabular}{@{}crrrrrrr@{}}
+\toprule
+ & & \multicolumn{3}{c}{Joint hits at .075} & \multicolumn{3}{c}{Variance MAE}\\
+$s$ & Graphs & T & Point & Counts & T & Point & Counts\\
+\midrule
+\strataRows
+\bottomrule
+\end{tabular}
+\caption{The same comparison split by relative spread. The last row uses random spread and random weights on the three shapes.}\label{strata}
+\end{table}
+
+At maximum spread both corrections gained seven successes, yet each still missed 80 of 192 graphs (Table~\ref{strata}). At half spread the original already succeeded on 568 of 576 graphs. At zero spread both corrections gained 14 hits while increasing average absolute error. Moving errors just inside a tolerance can be worthwhile under the loss used to train the rule even if it makes other errors larger. Neither the sample hit rates nor the small MAE differences establish a population ordering.
+
+\section{Joint intervals at 200,000 vertices}\label{intervals}
+
+The point tolerances describe a fixed box around every estimate. We now let its sides depend on the prediction. In this section we use the original T trained on all 9,216 small graphs. Neither variance adjustment from Section~\ref{correction} enters the intervals.
+
+\subsection{Two meanings of coverage}
+
+Let $Z$ be the least nonnegative integer level at which a nested family of closed rectangles covers the true $(u,v)$. Define $F_g(k)=\Prob_g(Z\le k)$ for a new law, graph and three lists in group $g$. Write $\bar F$ for the average of the 72 distribution functions. The level used on a future graph must be the same for every group. We consider two requirements,
+\[
+ \text{G (groups)}\quad \min_g F_g(k_G)\ge .90,\qquad
+ \text{M (mixture)}\quad \bar F(k_M)\ge .90.
+\]
+G allows the group proportions to change arbitrarily while the distributions inside groups remain fixed. M allows a group to be poorly covered if others make up for it. Neither protects an individual law chosen from a group.
+
+The confidence statement concerns how often a random calibration sample delivers levels that satisfy these requirements. Once calibrated, the same pair of numbers is used for every graph. This question differs from asking how frequently the observed test points fall in their intervals.
+
+\subsection{Learning the shape of the rectangle}
+
+Use grid units $1/D$ with $D=2^{24}$. Write the forecast as $(x/D,y/D)$. Choose one of eighteen cells by the two indices
+\[
+ i=\min(5,\lfloor6x/D\rfloor),\qquad
+ j=\min\left(2,\left\lfloor\frac{3Dy}{\max(1,x(D-x))}\right\rfloor\right).
+\]
+They use the estimated mean and estimated relative spread. Each cell supplies four positive integer scales $a,b,c,d$. At integer level $k\ge0$ the raw rectangle in grid units is
+\[
+ [x-ka,x+kb]\times[y-kc,y+kd].
+\]
+The scale for each side comes from the earlier small graphs. Using all four triples per graph we form the corresponding signed residuals
+$x-Du, Du-x, y-Dv, Dv-y$. In a cell of $m'$ forecasts take each residual at ascending rank $\lceil .97m'\rceil$, divide by 1,024, round up and impose a minimum of 128. The smallest cell had 144 forecasts. The partition was chosen after comparing several partitions on the earlier data. No coverage argument treats these repeated triples as independent or the four quantiles as joint limits.
+
+A feasible target is covered at level $k$ exactly when
+\begin{equation}\label{score}
+ Z=\left\lceil\max\left(0,\frac{x-Du}{a},\frac{Du-x}{b},
+                        \frac{y-Dv}{c},\frac{Dv-y}{d}\right)\right\rceil\le k .
+\end{equation}
+The delivered intervals trim away impossible values, rounding outwards. To see why this preserves~\eqref{score}, put $B=\max(0,y-kc)$. Feasibility requires the mean numerator $w$ to satisfy $w(D-w)\ge DB$. Intersect the raw mean interval with
+\[
+ [m_0,D-m_0],\qquad m_0=\left\lfloor\frac{D-\sqrt{D^2-4DB}}2\right\rfloor,
+\]
+and call the retained endpoints $l,h'$. The square root is real since the forecast itself is feasible. Write $z$ for $D/2$ clipped to $[l,h']$. Return the intervals
+\[
+ D^{-1}[l,h'],\qquad
+ D^{-1}\left[B,\min\{y+kd,\lceil z(D-z)/D\rceil\}\right].
+\]
+The last ceiling rounds up the maximum feasible variance on the retained mean interval. No feasible target in the raw rectangle is lost, and neither interval extends beyond its raw endpoints. As $k$ increases, $B$ decreases weakly, the mean interval expands and the maximum can only increase. This proves nesting, including at grid boundaries.
+
+\subsection{A calibration argument for a balanced experiment}
+
+We state the argument for independent calibration graphs. Fix the predictor and all scale choices before observing the calibration outcomes. In each group we require the average distribution function of the 32 calibration scores to be $F_g$. This permits, for example, sixteen draws apiece from two simulation procedures if deployment uses an equal mixture of the two. Identical sampling from the stipulated model is the main case.
+
+\begin{proposition}[Joint calibration] % Proposition 1, PDF page 9
+\label{cal}
+Sort the $n=2{,}304$ calibration scores together, counting ties with multiplicity. Take $k_G=Z_{(n)}$ and $k_M=Z_{(2114)}$ in ascending order. The probability over calibration that both coverage requirements hold exceeds $.95$.
+\end{proposition}
+
+\begin{proof}
+For a group $g$ let $q_g$ be the smallest nonnegative integer at which $F_g$ reaches $.90$. Fix a group attaining the largest $q_g$ in the population, breaking ties by group number. If G fails, every calibration score in that particular group fell strictly below its $q_g$. Their average probability of doing so is at most $.90$. By independence and the arithmetic--geometric mean inequality their joint probability is at most $.90^{32}$. There is no search over observed groups in this argument. Failure of a \emph{common} threshold entails failure at a fixed population maximizer.
+
+For M define $q$ the same way for $\bar F$. Put $U_i=\one\{Z_i<q\}$ and $p_i=\E U_i$. If the level of rank $r$ fails, at least $r$ of these indicators equal one. The strict inequality handles atoms, including a mass at zero. Since $\sum_i p_i/n\le .90$, for every $t>1$ we have
+\[
+ \Prob\left\{\sum_i U_i\ge r\right\}
+ \le t^{-r}\prod_i[1+(t-1)p_i]
+ \le t^{-r}(.1+.9t)^n.
+\]
+Here the first step uses independence and Markov's inequality and the second uses the same arithmetic--geometric mean inequality. Take $t=r/[9(n-r)]>1$ for $r=2114$. The sum of the two failure bounds is
+\begin{equation}\label{budget}
+ .9^{32}+\left(\frac{.9n}{r}\right)^r
+            \left(\frac{.1n}{n-r}\right)^{n-r}<.049939 .
+\end{equation}
+The two ranks need not be independent. The sum is below $.05$ by direct rational arithmetic. At $r=2113$ this particular bound exceeds $.0535$.
+\end{proof}
+
+The calibration sample gave $k_G=1{,}913$ and $k_M=1{,}090$. The ratio of these levels would give a width ratio before clipping. The retained widths must be measured separately.
+
+\subsection{The width comparison}
+
+Use the 2,304 independent test graphs, conditional on the fitted levels. Measure width as the full distance between the endpoints. Divide each mean width by one and each variance width by $1/4$, calling the results $W_G,W_M$ for the coordinate at hand. Nesting gives $0\le W_M\le W_G\le1$. The contrast
+\[
+ C=.9 W_G-W_M
+\]
+therefore lies in $[-.1,.9]$. In particular the range has length one. A nonnegative expectation means $\E W_M\le .90\,\E W_G$ even when a width vanishes.
+
+\begin{proposition}[Width comparison] % Proposition 2, PDF page 9
+\label{width}
+For a fixed calibration, assume independent test graphs with the same balanced design and the corresponding deployment averages. With probability at least $.95$, each of the two joint hit rates, four normalized mean widths and two mean contrasts differs from its population average by at most $.036$.
+\end{proposition}
+
+\begin{proof}
+Each of the eight averages has 2,304 independent terms with range length at most one. Hoeffding's inequality~\cite{hoeffding} and the union bound give a failure probability at most
+$16\exp\{-2(2{,}304)(.036)^2\}<.040788$.
+No independence between coordinates or between rules is used.
+\end{proof}
+
+\begin{table}[ht]\centering\small
+\begin{tabular}{@{}lrrrrr@{}}
+\toprule
+ & & \multicolumn{2}{c}{Both targets covered} & \multicolumn{2}{c}{Average width}\\
+Rule & Level & Graphs & Rate & Mean & Variance\\\midrule
+\coverageRows
+\bottomrule
+\end{tabular}
+\caption{The same 2,304 test graphs and original T estimates under two calibration choices. The simultaneous margins are .036 for hit fractions and mean-coordinate widths, and .009 for variance widths in the units shown.}\label{widths}
+\end{table}
+
+The observed reductions in average width were 41.73\% for the mean and 22.53\% for variance, using G as the denominator (Table~\ref{widths}). The sample contrasts were .10805 and .09706. Subtracting .036 leaves .07205 and .06106. Both are positive, supporting savings of at least 10\% in both expected widths for this mixture. The margin applies to the contrast. The percentages describe the sample.
+
+The conditional test bound holds for every calibration. Averaging it over calibration and adding~\eqref{budget} gives confidence above 90\% for the calibration and test conclusions together. Each statement on its own has confidence above 95\%. The high observed hit rate of G does not establish near-perfect coverage for every group.
+
+\begin{figure}[ht]
+\centering
+[drawing: see the PDF]
+\caption{Circles show M and squares show G. The dashed line marks 90\%. The horizontal segments join the two observed rates for the same graphs. These are descriptive averages across the groups at each spread.}\label{misses}
+\end{figure}
+
+\paragraph{Where did the narrower intervals miss?}
+At zero and maximal spread together, M missed at least one target on 110 of 384 graphs. Those cases account for one sixth of the sample but 110 of the 178 misses (Figure~\ref{misses}). At half spread M missed only eight of 576. Looking at all 72 groups separately, the lowest count for M was 18 of 32, attained in three groups. Each count is based on a small sample. We attach no individual group confidence statements to this breakdown.
+
+Even the narrower variance interval spans 60\% of the entire variance range on average. The comparison measures the price of a particular calibration choice within one family of intervals. Other constructions might meet the stronger coverage target with shorter intervals.
+
+\section{Using the estimates}\label{example}
+
+Consider the first small test graph in the supplied data. Its law has $u=.45514$ to five decimals and $v=0$. The first three surveys give $\wh u=.359375$ and $\wh v=.04365$. The absolute error in the mean is about .09576, just inside the .100 tolerance. Both further adjustments give a variance near .055, increasing the error on this graph. All three points still meet the stricter joint criterion. Using the original point, the two pairs of intervals are
+\[
+\begin{array}{c@{\qquad}cc}
+ &\text{mean}&\text{variance}\\
+\mathrm{G}&[.13691,.53189]&[0,.22586]\\
+\mathrm{M}&[.23262,.45767]&[0,.14747].
+\end{array}
+\]
+The upper mean endpoint of M is close to the truth. The example uses the first record by construction. Running the supplied reader on the large graph from the same law gives $(.39683,.05295)$. The size-specific rule changes, and the growth history and survey draws also change.
+
+\paragraph{Interpretation.}
+If the benchmark mixture describes the problem, the data favor training the regression at the size of the graph to be surveyed. When the mix of populations is less secure the change of sign in Figure~\ref{cross} matters. In particular, an error in the estimated mean need not imply a larger variance error. For joint intervals G tolerates any mixture of the specified groups, at a substantial cost in width. A user who needs protection for a particular hidden law has a different problem. Neither calibration addresses it.
+
+A useful further experiment would train the variance adjustments afresh across independent full training samples. One could then test whether the small improvement in average absolute error persists, while checking a range of tolerances chosen before seeing the new outcomes. The current comparison has one archive of neighbors and one pair of full regression fits. We make no claim about arbitrary network sizes or observed social networks.
+
+\appendix
+\section{Reproducing a prediction}\label{recipe}
+
+The software accompanying the paper contains the counts, grid scores, fitted coefficients, archive for the variance adjustments and interval scales. Here we spell out the transformations that matter for interpreting the comparison.
+
+\subsection{Counts and grid}
+
+For a root of degree $d$, let $d_i$ be the degree of neighbor $i$. All of its incident edges are visible. Put
+\[
+ w=\binom d2,\qquad t=\sum_i(d_i-1),\qquad
+ b=\sum_i\binom{d_i-1}2,\qquad e=(d-1)t.
+\]
+Let $P$ be the largest number of common neighbors of any pair consisting of the root and a second vertex. Let $Q$ be the largest number of common neighbors of a pair of root neighbors, including the root. Empty maxima are zero. Put $K=\max(P,Q)$. The first eight totals sum the indicators $K\ge 2,3,4$ and the five quantities $d,w,t,b,e$ over all reports. Write these totals as $A_4,H,F,D_1,W,T,B,E_1$. The third indicator counts membership in a $K_{2,4}$.
+
+For the remaining twelve counts, let $S$ count squares through the root. For a pair $i,j$ of neighbors write $c_{ij}$ for their number of common neighbors. Consider only pairs with $c_{ij}\ge2$. The additional quantities summed per report are
+\begin{enumerate}\setlength{\itemsep}{1pt}
+\item the number of edges in the report, the indicator of $P\ge3$, the indicator of $K=2$ and $S>1$ together, and $S$ itself,
+\item $d\one\{S>0\}$ and two indicators of $S>0$ with $d=2$ or $d=3$, respectively,
+\item the number of other vertices sharing at least two neighbors with the root, the number of considered pairs, and the number with $\min(d_i,d_j)=c_{ij}$,
+\item the sums over considered pairs of $\min(d_i,d_j)-c_{ij}$ and of $\max(d_i,d_j)-c_{ij}$.
+\end{enumerate}
+For numerical safety a pooled total reaching $2^{40}$ sets the forecast to $(0,0)$ with a flag. No such case entered the comparisons.
+
+For the grid take $u=i/128$, $s=j/16$ including both endpoints, each of the three shapes in Section~\ref{pop} and all three rates. This gives 19,737 rows including repeated candidates. Keep their distinct weights. Each row has a rate index $\rho=(p-200)/10$ and five supplied integer log scores $\ell_1,\ldots,\ell_5$. The first three score a square without a hit, a hit, and no square. The other two score the $K_{2,4}$ indicator among hits. The scores come from earlier moment-based approximations. We use them as fixed features, with no likelihood assumption.
+
+Write $N=3m$, $z=75N-80D_1+40W-10T+9B-4E_1$. Use
+\begin{align*}
+ L_*={}&(A_4-H)\ell_1+H\ell_2+(N-A_4)\ell_3+F\ell_4+(H-F)\ell_5\\
+      &+1000\rho\,\operatorname{clip}(z,-8N,8N)-590N\rho^2 .
+\end{align*}
+Multiply $\exp\{(L_*-\max L_*)/(1000m)\}$ by 33 at $j=0,16$, by 98 at $j=4,8,12$, and by 2 otherwise. Double the weight for $0<i<128$. The exponential denominator uses the size of one list. Normalize and take lower marginal medians separately for $u$ and $v$.
+
+\subsection{Fitting and rounding}
+
+The 121 columns in \texttt{checks/features.py} comprise 40 functions of the totals and grid summaries, 33 interactions, and 12 residual counts with 36 interactions. The first interactions use eleven count features times each of three centered summaries of mean, variance and relative spread. For each extra count use its per-list average, subtracting the per-list average of $D_1+T$ for the edge count. Subtract a stored linear function of $1,A_4/3,H/3,F/3$ and divide by $\sqrt{10+A_4/3}$. The last 36 columns multiply these residuals by the same three centered summaries.
+
+For each training set, center every column and divide by its population standard deviation in that set. Multiply the last 48 columns by $1/5$. Fit each coordinate's true value minus its grid median separately, with an intercept. At each of six iterations solve
+\[
+ \min_{\beta_0,\beta}\ \frac1q\sum_{i=1}^q
+       w_i (r_i-\beta_0-X_i\beta)^2+.0008\,\|\beta\|_2^2
+\]
+for $q$ training triples, with $r_i$ the target residual. Start with unit weights. Between solves take weights proportional to the inverse of $\sqrt{\epsilon_i^2+.004^2}$ for the latest fitted residuals $\epsilon_i$, normalizing their average to one. Only the slopes are penalized. At prediction time add each capped fitted correction to the corresponding median. Round to the nearest multiple of $1/D$ with ties to even. Clip the mean numerator $x$ to $[0,D]$, then the variance numerator $y$ to $[0,\lfloor x(D-x)/D\rfloor]$. Grid weights and regression use floating point. Evaluation losses, tolerance comparisons and calibration ranks use the integer forecasts and rational targets.
+
+\subsection{Two additional choices of variance}\label{actions}
+
+The archive keeps the first triple from each earlier small graph. The point rule finds neighbors in the coordinates $(x,4y)$. The counts rule appends
+$\lfloor DA_4/m\rfloor$ and $\lfloor DH/\max(1,A_4)\rfloor$.
+Use squared Euclidean distance. Give the nearest 160 weight one and the nearest 64 one extra unit of weight. Break ties by archive order. For $x/D<.18$ skip this calculation and keep $y$.
+
+Consider variance values $0,.005,\ldots,.250$, replacing $.075$ by $.074$ and $.175$ by $.176$. This puts the endpoints 0 and .25 inside the respective strict tolerance windows. Convert to integer numerators $a$ by nearest rounding as above and discard $Da>x(D-x)$. For each neighbor $i$, with its own original mean numerator $x_i$, charge
+\[
+ |a-\operatorname{round}(Dv_i)|
+ +\operatorname{round}(.12D)\,
+ \one\big\{|x_i/D-u_i|\ge .100\ \text{or}\ |a/D-v_i|\ge .075\big\}.
+\]
+Use the smallest minimizer of total weighted charge. The first term rounds the training target. The indicator uses the exact target. A neighbor that already misses the mean tolerance contributes a constant penalty across actions. The test evaluates the chosen point against the unrounded truth.
+
+\section{Simulation and checks}\label{checks}
+
+The simulations used a direct and a geometric skipping implementation of the growth rule, alternating within group. Each implementation was used on half the graphs in each group. A second pass regenerated the new histories from the same keys in a different order and used a second neighborhood counter. All four lists of counts agreed. Repeated passes supply no additional observations. Matching law draws across sizes includes the cut points in the mixed family. The keys for growth and surveys are separate. Pseudorandom simulation and floating-point evaluation approximate the stated experiment. Agreement between implementations does not establish the sampling assumptions.
+
+The variance rules, interval design and interval code were fixed before generating the new small graphs. The variance scoring code was completed during generation, before reported inspection of these outcomes. The common interval levels were saved before the test panel was opened for analysis. The paired size comparison was chosen after the historical comparisons, during small-graph generation. Its design and coefficients were fixed before generating the new large graphs. Its scoring code was finalized after other analyses had gained access to the small test file and before the paired analysis used the new data. We treat the point comparisons and reweightings as descriptive. The interval statements require the specified independence from calibration and test outcomes.
+
+The accompanying programs recompute the tables and figures from compact records, verify the two calibration ranks and check the intervals against exact targets. A longer check computes every new forecast from the supplied survey totals and fitted rules. It does not generate the graphs or repeat training.
+
+\section*{A note on process}
+{\small Learned Response Labs is a research collaboration between the author and AI systems. Adam Guetz directed the research. The arguments, the text and the computations were mainly generated with OpenAI Codex. OpenAI Codex and Anthropic Claude Code were also used to check them. The mathematical arguments are proof candidates. The paper has had no external review and makes no claim of priority. The simulation results concern the specified experiments.\par}
+
+\begin{thebibliography}{9}
+\small\raggedright
+\setlength{\itemsep}{3pt}\setlength{\parskip}{0pt}
+\bibitem{detect} A.~Guetz, \emph{Detecting Shared Copying in Sparse Growing Graphs}, preprint, 2026. \href{https://doi.org/10.5281/zenodo.25849629}{doi:10.5281/zenodo.25849629}.
+\bibitem{overlap} A.~Guetz, \emph{Testing for Shared Copying with Overlapping Neighborhoods}, preprint, 2026. \href{https://doi.org/10.5281/zenodo.25849633}{doi:10.5281/zenodo.25849633}.
+\bibitem{views} A.~Guetz, \emph{Five Views of a Copied Triple}, preprint, 2026. \href{https://doi.org/10.5281/zenodo.25849637}{doi:10.5281/zenodo.25849637}.
+\bibitem{distribution} A.~Guetz, \emph{How Much Does Sharing Vary in a Growing Graph?}, preprint, 2026. \href{https://doi.org/10.5281/zenodo.25849642}{doi:10.5281/zenodo.25849642}.
+\bibitem{hoeffding} W.~Hoeffding, Probability inequalities for sums of bounded random variables, \emph{J. Amer. Statist. Assoc.} 58 (1963), 13--30. \href{https://doi.org/10.1080/01621459.1963.10500830}{doi:10.1080/01621459.1963.10500830}.
+\bibitem{raynal} L.~Raynal, S.~Chen, A.~Mira and J.-P.~Onnela, Scalable approximate Bayesian computation for growing network models via extrapolated and sampled summaries, 2020. \href{https://arxiv.org/abs/2011.04532}{arXiv:2011.04532}.
+\bibitem{romano} Y.~Romano, R.~F.~Barber, C.~Sabatti and E.~J.~Cand\`es, With malice toward none: assessing uncertainty via equalized coverage, \emph{Harvard Data Sci. Rev.} 2 (2020), no.~2. \href{https://doi.org/10.1162/99608f92.03f00592}{doi:10.1162/99608f92.03f00592}.
+\bibitem{vovk} V.~Vovk, Conditional validity of inductive conformal predictors, \emph{Proc. Asian Conference on Machine Learning}, PMLR 25 (2012), 475--490. \href{https://proceedings.mlr.press/v25/vovk12.html}{Proceedings}.
+\bibitem{wilks} S.~S.~Wilks, Determination of sample sizes for setting tolerance limits, \emph{Ann. Math. Statist.} 12 (1941), 91--96. \href{https://doi.org/10.1214/aoms/1177731788}{doi:10.1214/aoms/1177731788}.
+\end{thebibliography}
+
+\end{document}
