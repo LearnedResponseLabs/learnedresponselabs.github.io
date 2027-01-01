@@ -1,6 +1,6 @@
 // Small drawing helpers shared by the panels. SPDX-License-Identifier: Apache-2.0
 const $=id=>document.getElementById(id), put=(id,v)=>$(id).textContent=v, num=id=>Number($(id).value);
-const blue='#155aab',rust='#b55021',ink='#152c3a',gray='#cbd6df',rad=Math.PI/180;
+const blue='var(--t-155aab)',rust='var(--t-b55021)',ink='var(--t-152c3a)',gray='var(--t-cbd6df)',rad=Math.PI/180;
 const sum=v=>v.reduce((a,b)=>a+b,0), add=([x,y],[u,v])=>[x+u,y+v], scale=([x,y],k)=>[x*k,y*k], vec=(a,r)=>[r*Math.cos(a*rad),r*Math.sin(a*rad)];
 const path=(pts,c=blue,w=1,attr='')=>'<polyline points="'+pts.join(' ')+'" fill="none" stroke="'+c+'" stroke-width="'+w+'" '+attr+'/>',
 poly=(pts,c,attr='')=>'<polygon points="'+pts.join(' ')+'" fill="'+c+'" '+attr+'/>',

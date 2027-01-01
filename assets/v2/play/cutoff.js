@@ -2,9 +2,9 @@ const runs=[{"version": "0.1.0", "proposal": [0.0, 1.0], "estimate": 1.0, "ess":
 // The fan encodes two equal units of possible volume. Its rays are a scale
 // for volume, never an invented list of observations from the archived runs.
 (()=>{
-  const navy='#143d65',copper='#ac4b22',silver='#bccbd4';
+  const navy='var(--t-143d65)',copper='var(--t-ac4b22)',silver='var(--t-bccbd4)';
   const frag=(a,b,c,w=1,attr='')=>path([a,b],c,w,attr);
-  const dot=([x,y],r,fill,c='white',w=1.5)=>'<circle cx="'+x+'" cy="'+y+'" r="'+r+'" fill="'+fill+'" stroke="'+c+'" stroke-width="'+w+'"/>';
+  const dot=([x,y],r,fill,c='var(--t-ffffff)',w=1.5)=>'<circle cx="'+x+'" cy="'+y+'" r="'+r+'" fill="'+fill+'" stroke="'+c+'" stroke-width="'+w+'"/>';
   const note=(x,y,s,c,attr='')=>txt(x,y,s,'middle','style="fill:'+c+'" '+attr);
   const threshold=Math.log10(1e13-1);
   let fixed=false;
@@ -13,7 +13,7 @@ const runs=[{"version": "0.1.0", "proposal": [0.0, 1.0], "estimate": 1.0, "ess":
     let pic='';
     for(const side of [-1,1]){
       const off=side<0&&lost;
-      const shade=side<0?['#f3caa4','#e19c63','#cb7338','#aa4b22']:['#b1d5ea','#79b4db','#367db7','#144675'];
+      const shade=side<0?['var(--t-f3caa4)','var(--t-e19c63)','var(--t-cb7338)','var(--t-aa4b22)']:['var(--t-b1d5ea)','var(--t-79b4db)','var(--t-367db7)','var(--t-144675)'];
       const c=side<0?copper:navy;
       const branch=[260+side*68,166];
       const tip=(j,r=218)=>add(root,vec(-90+side*(5+4.65*j),r));
@@ -25,27 +25,27 @@ const runs=[{"version": "0.1.0", "proposal": [0.0, 1.0], "estimate": 1.0, "ess":
         const q0=add(branch,scale(add(p0,scale(branch,-1)),.61));
         const q1=add(branch,scale(add(p1,scale(branch,-1)),.61));
         const color=shade[j%4];
-        pic+=poly([branch,q0,q1],off?'#f7ece1':shade[3-(j%3)],'stroke="#fffefa" stroke-width=".85"')+
-          poly([q0,q1,p1],off?'#f6e9da':color,'stroke="#fffefa" stroke-width=".85"')+
-          poly([q0,p0,p1],off?'#faf2e9':shade[(j+1)%3],'stroke="#fffefa" stroke-width=".85"');
+        pic+=poly([branch,q0,q1],off?'var(--t-f7ece1)':shade[3-(j%3)],'stroke="var(--t-fffefa)" stroke-width=".85"')+
+          poly([q0,q1,p1],off?'var(--t-f6e9da)':color,'stroke="var(--t-fffefa)" stroke-width=".85"')+
+          poly([q0,p0,p1],off?'var(--t-faf2e9)':shade[(j+1)%3],'stroke="var(--t-fffefa)" stroke-width=".85"');
       }
       for(const point of ends){
-        pic+=frag(branch,point,off?'#d7bca5':'#fffefa',1.15,off?'stroke-dasharray="3 4"':'');
-        pic+=dot(point,thumb?6:4.4,off?'#fffefa':c,off?'#d3986f':'#fffefa',1.5);
+        pic+=frag(branch,point,off?'var(--t-d7bca5)':'var(--t-fffefa)',1.15,off?'stroke-dasharray="3 4"':'');
+        pic+=dot(point,thumb?6:4.4,off?'var(--t-fffefa)':c,off?'var(--t-d3986f)':'var(--t-fffefa)',1.5);
       }
-      pic+='<path d="M'+root+' Q260 189 '+branch+'" fill="none" stroke="'+(off?'#d8beb0':c)+
+      pic+='<path d="M'+root+' Q260 189 '+branch+'" fill="none" stroke="'+(off?'var(--t-d8beb0)':c)+
         '" stroke-width="'+(off?3:8)+'" '+(off?'stroke-dasharray="6 5"':'')+'/>';
-      pic+=dot(branch,16,off?'#fffefa':c,c,1.6);
+      pic+=dot(branch,16,off?'var(--t-fffefa)':c,c,1.6);
       if(off){
         for(const sign of [-1,1])pic+=frag(add(branch,[-7,sign*7]),add(branch,[7,-sign*7]),c,3);
-      }else if(!thumb)pic+=note(branch[0],172,side<0?'A':'B','white','class="big-label"');
+      }else if(!thumb)pic+=note(branch[0],172,side<0?'A':'B','var(--t-ffffff)','class="big-label"');
       if(!thumb){
         const x=260+side*154;
         pic+=note(x,217,(side<0?'A':'B')+' · 1 unit',c,'class="big-label"')+
           note(x,240,(off?'0':lost?'100':'50')+'% chance',ink,'class="fine-label"');
       }
     }
-    return pic+dot(root,10,ink,'#fffefa',2);
+    return pic+dot(root,10,ink,'var(--t-fffefa)',2);
   }
   function meter(e,loss){
     const x=n=>42+(n-9)*438/7;
@@ -58,7 +58,7 @@ const runs=[{"version": "0.1.0", "proposal": [0.0, 1.0], "estimate": 1.0, "ess":
     pic+=frag([t,7],[t,81],copper,1.5,'stroke-dasharray="4 4"')+
       path([[42,24],[t,24],[t,67],[480,67]],fixed?silver:blue,fixed?1.8:3,fixed?'stroke-dasharray="4 5"':'')+
       (fixed?frag([42,24],[480,24],blue,3):'')+
-      dot([x(e),y],7,copper,'white',1.8);
+      dot([x(e),y],7,copper,'var(--t-ffffff)',1.8);
     pic+=txt(t-8,52,'Old cutoff','end','style="fill:'+copper+'" class="fine-label"');
     return pic;
   }
@@ -107,7 +107,7 @@ const runs=[{"version": "0.1.0", "proposal": [0.0, 1.0], "estimate": 1.0, "ess":
   $('rejectIcon').innerHTML=Array.from({length:48},(_,k)=>{
     const a=k*7.5-90,b=a+6;
     return poly([add(mid,vec(a,19)),add(mid,vec(a,36)),add(mid,vec(b,36)),add(mid,vec(b,19))],k%2?blue:navy);
-  }).join('')+'<path d="M70 42 L70 2 A40 40 0 0 1 '+add(mid,vec(-90+360*fraction,40))+' Z" fill="'+copper+'"/>'+dot(mid,13,'#fbfaf6');
+  }).join('')+'<path d="M70 42 L70 2 A40 40 0 0 1 '+add(mid,vec(-90+360*fraction,40))+' Z" fill="'+copper+'"/>'+dot(mid,13,'var(--t-fbfaf6)');
   const steps=Array.from($('caseSteps').children);
   function reveal(i){
     steps.forEach((b,j)=>{press(b,i===j);$('caseNotes').children[j].hidden=i!==j});

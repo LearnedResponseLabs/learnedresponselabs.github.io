@@ -398,7 +398,7 @@
     section('What keeps the points in line?',
       'Multiply the first angle by r and the second by s, then add. A relation makes every sum a whole turn. All the blue spokes land on top of one another.',
       'Test a pair of integers',modeLabel(),'Pair ('+r+', '+s+')',
-      'Pick a square. Darker blue means a longer mean vector. The center is excluded.'+(short?' The diamond marks the shortest length.':''),
+      'Pick a square. Stronger blue means a longer mean vector. The center is excluded.'+(short?' The diamond marks the shortest length.':''),
       'Why a relation costs participation','relations');
     kpis([[tip('Shortest length','Smallest sum |r| + |s| among nonzero pairs giving a whole number of turns in every column. Defined here for integer Fourier rows.'),short ? short.d : '—'],
       [tip('Strength','Length of the average of the unit vectors. A value of 1 means perfect alignment.'),trim(f,5)],['Participation',number(data.P)]]);
@@ -519,7 +519,7 @@
       g+=label(x(t),256,pct(t,0),'muted','middle',13)+label(38,y(t)+4,pct(t,0),'muted','end',13);
     g+=label(x(.5),278,'First shift','ink','middle',14)+
        '<g transform="translate(295,125) rotate(-90)">'+ label(0,0,'Second shift','ink','middle',14)+'</g>';
-    return svg(310,286,g,'Rounded magnitude over all shift pairs. Darker rectangles have larger magnitudes. The cross marks your shifts.','shift-map');
+    return svg(310,286,g,'Rounded magnitude over all shift pairs. Rectangles in stronger blue have larger magnitudes. The cross marks your shifts.','shift-map');
   }
   function grid() {
     const {m,n,a,b,j} = state, u=state.u/100, v=state.v/100;
@@ -540,7 +540,7 @@
       `<div class="pair"><span>This magnitude <b>${trim(d,4)}</b></span><span>Mean magnitude <b>${trim(map.avg,4)}</b></span></div>`;
     const constant=map.high-map.low<1e-9;
     $('explanation').innerHTML='<p>'+(constant?'For these columns every shift pair produces the same magnitude. Try a different triple or grid size.':
-      'Pick a spot on the square. Darker regions give larger determinants in absolute value. Each area is the chance of landing there with independent shifts.')+'</p>'+
+      'Pick a spot on the square. Regions in stronger blue give larger determinants in absolute value. Each area is the chance of landing there with independent shifts.')+'</p>'+
       `<p>For this triple the original magnitude is <b>${trim(original,4)}</b>. Multiply by the mean factor twice. The result, <b>${trim(original*shrink(m)**2,4)}</b>, is a lower bound on the mean rounded magnitude.</p>`+
       (m===128?'<p class="callout">The 128-vertex bounds on L come from the paper’s interval calculation.</p>':
       '<p class="callout">The bounds on L use the whole grid, across all triples of grid points. These estimates use floating-point arithmetic. '+(hi>1?'This coarse upper bound exceeds the possible share of 1. ':'')+'Select 128 for the paper’s interval calculation.</p>');

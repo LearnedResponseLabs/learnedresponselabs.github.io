@@ -8,7 +8,10 @@
 <link rel="alternate" type="application/json" href="connections.json" title="Research map data">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
 <link rel="stylesheet" href="assets/v2/header.css">
-<style>:root{--ink:#152c3a;--blue:#155aab;--rust:#a54a23;--line:#ccd4d6;--muted:#50616c;--paper:#fbfaf6;--tint:#e7eff7}
+<style>
+:root{--t-123b62:#123b62;--t-143d6b:#143d6b;--t-152c3a:#152c3a;--t-155aab:#155aab;--t-184f71:#184f71;--t-187c80:#187c80;--t-2174b2:#2174b2;--t-247b9a:#247b9a;--t-375385:#375385;--t-41689d:#41689d;--t-548db4:#548db4;--t-86a3b8:#86a3b8;--t-a9c5d9:#a9c5d9;--t-b24e21:#b24e21;--t-bac7d0:#bac7d0;--t-cbd6df:#cbd6df;--t-d5dde0:#d5dde0;--t-d5e2ea:#d5e2ea;--t-dde4e6:#dde4e6;--t-dde5ea:#dde5ea;--t-e4e9e9:#e4e9e9;--t-edf5fb:#edf5fb;--t-f4d3b2:#f4d3b2;--t-f4f5f2:#f4f5f2;--t-fafafa:#fafafa;--t-fcfbf8:#fcfbf8;--t-fffefa:#fffefa;--t-ffffff:#ffffff;}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--t-123b62:#d3e6f7;--t-143d6b:#b0d3ff;--t-152c3a:#ebe9e2;--t-155aab:#85bdf6;--t-184f71:#91c8f0;--t-187c80:#52abaf;--t-2174b2:#519fe0;--t-247b9a:#52a4c4;--t-375385:#96b6ef;--t-41689d:#79a3dc;--t-548db4:#669fc7;--t-86a3b8:#547083;--t-a9c5d9:#395263;--t-b24e21:#f0925e;--t-bac7d0:#424d55;--t-cbd6df:#374048;--t-d5dde0:#353b3d;--t-d5e2ea:#2e383e;--t-dde4e6:#333438;--t-dde5ea:#323338;--t-e4e9e9:#2f3034;--t-edf5fb:#27282c;--t-f4d3b2:#7a4a28;--t-f4f5f2:#26272b;--t-fafafa:#1f2024;--t-fcfbf8:#1f2024;--t-fffefa:#1f2024;--t-ffffff:#1f2024;color-scheme:dark}}
+:root{--ink:#152c3a;--blue:#155aab;--rust:#a54a23;--line:#ccd4d6;--muted:#50616c;--paper:#fbfaf6;--tint:#e7eff7}
 *{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:17px/1.6 system-ui,sans-serif}
 .wrap{width:min(1080px,calc(100% - 40px));margin:auto}footer{border-bottom:1px solid var(--line);background:var(--paper)}
 .library-head,.fine-print,.cap,.actions,figcaption,.score,.metric{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
@@ -400,19 +403,17 @@ h1,h2,h3,h4,.covers b,.library-head h2,.shelves h3 { font-family: var(--display)
   .neighbor .halo { fill: var(--paper); stroke: var(--blue); }
   .paper-dot:focus-visible .halo { stroke: var(--ink); }
   .linked .filament { stroke: var(--blue); }
-  /* The experiment contains fixed-colour drawing primitives. Keep its own plot paper. */
-  .drawing {
-    color-scheme: light;
-    --ink: #152c3a; --paper: #fbfaf6; --muted: #50616c; --line: #ccd4d6;
-    --tint: #e7eff7; --blue: #155aab; --rust: #a54a23;
-    color: var(--ink);
-  }
+  .reading .filament { stroke: var(--rust); }
+  .drawing { background: #1f2024; }
+  #studyPlot [data-rank]:hover { stroke: #f0925e; }
+  #fan polygon[fill="#f6d9bc"] { fill: #7a4a28; }
+  #fan [stroke="#b55021"] { stroke: var(--rust); }
+  #fan [fill="#b55021"] { fill: var(--rust); }
+  #fan text[style] { fill: var(--rust) !important; }
   #art polygon { stroke: #e7eff7; }
   #art polygon:hover { stroke: #fff; }
   .covers img { background: #fff; }
   #topics button[aria-pressed=true] { background: var(--tint); }
-  #topics button svg { background: #fbfaf6; border-radius: 4px; --ink: #152c3a; max-width: 94%; }
-  #topics button:not([aria-pressed=true]) svg { background: #dfe3e4; }
   #topics button { padding-inline: 1px; }
   #tileProof { --ink: #ebe9e2; }
 }
@@ -712,7 +713,7 @@ const atlas = (() => {
   const other = (edge,id)=>edge.endpoints.find(key=>key!==id);
   const paired = (id,to)=>byPaper.get(id)?.find(edge=>other(edge,id)===to);
   const plot = $('atlasPlot');
-  const colors = ['#143d6b','#2174b2','#548db4','#187c80','#184f71','#41689d','#375385','#247b9a'];
+  const colors = ['var(--t-143d6b)','var(--t-2174b2)','var(--t-548db4)','var(--t-187c80)','var(--t-184f71)','var(--t-41689d)','var(--t-375385)','var(--t-247b9a)'];
   let lens='question', current=first.sources[0], reading=first, positions, order, groups;
   let trip=null;
   let scene=[], lines=[], dotElements=new Map(), hover=null, tween=0;
@@ -836,10 +837,10 @@ const atlas = (() => {
       const c=positions.get(id).group.color;
       dots.push('<g class="paper-dot" role="button" data-paper="'+id+'" tabindex="-1" aria-label="'+papers.get(id).label+'">'+
         '<circle r="20" fill="transparent"/><circle class="halo" r="16"/>'+
-        '<circle class="bead" r="'+(mobile?11.5:10)+'" fill="'+c+'"/><circle r="2.6" fill="white"/></g>');
+        '<circle class="bead" r="'+(mobile?11.5:10)+'" fill="'+c+'"/><circle r="2.6" fill="var(--t-ffffff)"/></g>');
     }
     plot.setAttribute('viewBox','0 0 640 640');
-    plot.innerHTML='<defs>'+defs.join('')+'</defs><circle cx="320" cy="320" r="242" fill="#fffefa" stroke="#d5dde0"/>'+
+    plot.innerHTML='<defs>'+defs.join('')+'</defs><circle cx="320" cy="320" r="242" fill="var(--t-fffefa)" stroke="var(--t-d5dde0)"/>'+
       '<g>'+bands.join('')+'</g><g id="spokes"></g><g id="paths">'+links.join('')+'</g><g id="beads">'+dots.join('')+'</g>';
     dotElements=new Map([...plot.querySelectorAll('[data-paper]')].map(n=>[n.dataset.paper,n]));
     lines=graph.edges.map((edge,i)=>({edge,g:plot.querySelector('[data-edge="'+i+'"]'),gradient:$('ink-'+i)}));
@@ -1134,8 +1135,9 @@ const atlas = (() => {
 // Five small mathematical models. All geometry is computed from the controls.
 // The compact drawings are the same models sampled at fixed inputs.
 const agenda = (() => {
+  const ink='var(--t-152c3a)', blue='var(--t-155aab)', gray='var(--t-cbd6df)';
   const pi=Math.PI, sin=Math.sin, cos=Math.cos, root2=Math.SQRT2;
-  const light='#b5d4ec', navy='#123b62', copper='#b24e21', wheat='#edbf93';
+  const navy='var(--t-123b62)', copper='var(--t-b24e21)';
   const line=(a,b,c=ink,w=1,attr='')=>path([a,b],c,w,attr);
   const circle=([x,y],r,c,attr='')=>'<circle cx="'+x+'" cy="'+y+'" r="'+r+'" fill="'+c+'" '+attr+'/>';
   const note=(x,y,s,anchor='middle',color=ink)=>txt(x,y,s,anchor,'class="figure-label" style="fill:'+color+'"');
@@ -1155,7 +1157,7 @@ const agenda = (() => {
     const v=vertices.map(project), foot=vertices.map(([x,y])=>floor(x,y));
     let pic='';
     for(let t=-1;t<=1;t+=.25) {
-      pic+=line(floor(t,-1),floor(t,1),'#dde4e6')+line(floor(-1,t),floor(1,t),'#dde4e6')
+      pic+=line(floor(t,-1),floor(t,1),'var(--t-dde4e6)')+line(floor(-1,t),floor(1,t),'var(--t-dde4e6)')
     }
     const faces=[ [0,2,6,4], [0,1,5,4], [0,1,3,2] ];
     const top=['#2c6fa9','#5c9ace','#a4cae8'],shade=['#204c77','#4183bb','#7aadd4'];
@@ -1165,17 +1167,17 @@ const agenda = (() => {
         const ids=face.map(i=>i+(side<<k));
         const z=sum(ids.map(i=>dot(vertices[i],depth)));
         sorted.push({z,k,ids,side});
-        if(side)pic+=poly(ids.map(i=>foot[i]),shade[k],'stroke="#fafafa" stroke-width="1.5"');
+        if(side)pic+=poly(ids.map(i=>foot[i]),shade[k],'stroke="var(--t-fafafa)" stroke-width="1.5"');
       }
     }
-    for(let i=0;i<8;i++)pic+=line(v[i],foot[i],'#86a3b8',1.1,dash);
+    for(let i=0;i<8;i++)pic+=line(v[i],foot[i],'var(--t-86a3b8)',1.1,dash);
     for(const {ids,k,side,z} of sorted.sort((a,b)=>a.z-b.z)){
       if(z<=0)continue;
-      pic+=poly(ids.map(i=>v[i]),top[k],'fill-opacity="1" stroke="#fff" stroke-width="2"');
+      pic+=poly(ids.map(i=>v[i]),top[k],'fill-opacity="1" stroke="var(--t-ffffff)" stroke-width="2"');
     }
     for(const face of [v,foot]){
       for(const i of [3,5,6])if(i!==3 || face===foot)pic+=line(face[i],face[7],copper,2.3);
-      pic+=circle(face[7],4.6,copper,'stroke="white" stroke-width="1.4"');
+      pic+=circle(face[7],4.6,copper,'stroke="var(--t-ffffff)" stroke-width="1.4"');
     }
     if(!small){
       pic+=note(14,92,'Unit cube','start')+line([100,88],[135,100],gray);
@@ -1204,7 +1206,7 @@ const agenda = (() => {
     }
     cycles.sort((a,b)=>b.length-a.length);
     const pos=(i,r)=>add(center,vec(i*360/n-90,r));
-    let pic=circle(center,ring,'#edf5fb','stroke="#d5e2ea"');
+    let pic=circle(center,ring,'var(--t-edf5fb)','stroke="var(--t-d5e2ea)"');
     for(let i=0;i<n;i++){
       const strength=Math.exp(-bias*i/n);
       pic+=line(pos(i,ring+10),pos(i,ring+10+39*strength),blue,small?6:4,'stroke-linecap="round"');
@@ -1227,15 +1229,15 @@ const agenda = (() => {
       }
     }
     if(trace){
-      pic+='<path d="'+chord(start)+'" fill="none" stroke="white" stroke-width="8"/>'+
+      pic+='<path d="'+chord(start)+'" fill="none" stroke="var(--t-ffffff)" stroke-width="8"/>'+
         '<path d="'+chord(start)+'" fill="none" stroke="'+navy+'" stroke-width="4.5"/>';
     }
     for(const i of range(n)){
       const picked=trace && (i===start||i===end);
-      pic+=circle(pos(i,ring),picked?10:5.5,picked?navy:highlighted.includes(i)?copper:navy,'stroke="white" stroke-width="1.3"');
+      pic+=circle(pos(i,ring),picked?10:5.5,picked?navy:highlighted.includes(i)?copper:navy,'stroke="var(--t-ffffff)" stroke-width="1.3"');
       if(picked){
         const xy=pos(i,ring);
-        pic+=txt(xy[0],xy[1]+4,i+1,'middle','style="font-size:11px;font-weight:700;fill:white"');
+        pic+=txt(xy[0],xy[1]+4,i+1,'middle','style="font-size:11px;font-weight:700;fill:var(--t-ffffff)"');
       }
       if(!small)pic+=circle(pos(i,ring),10,'transparent','data-rank="'+i+'"');
     }
@@ -1260,16 +1262,16 @@ const agenda = (() => {
     };
     let pic='';
     for(let i=-3;i<=3;i++){
-      pic+=line([237+unit*i,19],[237+unit*i,331],'#e4e9e9')+line([81,175+unit*i],[393,175+unit*i],'#e4e9e9')
+      pic+=line([237+unit*i,19],[237+unit*i,331],'var(--t-e4e9e9)')+line([81,175+unit*i],[393,175+unit*i],'var(--t-e4e9e9)')
     }
     for(let i=0;i<192;i++){
       const t=i*pi/96;
-      pic+=line(spot(t,-1),spot(t,1),'#a9c5d9',1.35)
+      pic+=line(spot(t,-1),spot(t,1),'var(--t-a9c5d9)',1.35)
     }
     for(const s of [-1,1]){
       const pts=range(361).map(i=>spot(i*pi/180,s));
       const aligned=s===1 && Math.abs(angle)<1;
-      if(!aligned)pic+=path(pts,'#fffefa',7);
+      if(!aligned)pic+=path(pts,'var(--t-fffefa)',7);
       pic+=path(pts,s===1?copper:blue,4,aligned?'stroke-dasharray="6 6"':'')
     }
     const t=(small?30:phase)*rad;
@@ -1277,7 +1279,7 @@ const agenda = (() => {
     const here=distance*Math.abs(sin(3*t));
     if(!small)put('phaseValue',degrees(phase));
     if(here<.001)pic+=circle(left,10,blue);
-    pic+=line(left,right,ink,1.7,dash)+circle(left,6,blue,'stroke="white" stroke-width="2"')+circle(right,6,copper,'stroke="white" stroke-width="2"');
+    pic+=line(left,right,ink,1.7,dash)+circle(left,6,blue,'stroke="var(--t-ffffff)" stroke-width="2"')+circle(right,6,copper,'stroke="var(--t-ffffff)" stroke-width="2"');
     if(!small && distance<1e-8)pic+=note(240,17,'Aligned');
     return {pic,value:degrees(angle),stats:[['Gap here',round(here,3)],['Largest gap',round(distance,3)],['Same readings?',distance<1e-8?'Yes':'No']],
       desc:'Two paths projected at '+degrees(angle)+' have a maximum corresponding-point gap of '+round(distance,3)+'.',
@@ -1286,21 +1288,21 @@ const agenda = (() => {
 
   function reflect(angle,small){
     const o=[240,175], R=154,count=small?12:pieces;
-    let pic=circle(o,R,'#f4f5f2','stroke="#bac7d0" stroke-width="1"');
+    let pic=circle(o,R,'var(--t-f4f5f2)','stroke="var(--t-bac7d0)" stroke-width="1"');
     for(let i=0;i<count;i++){
       const point=(f,r)=>add(o,vec(-90+(i+(i%2?1-f:f))*angle,R*r));
       // Each patch is an isometric reflection of its predecessor.
       const A=point(0,1),B=point(1,1),C=point(0,.64),D=point(1,.76);
       const F=point(.35,.4),G=point(.31,.8),H=point(1,.25);
       for(const [pts,c] of [
-        [[o,C,F],navy],[[o,F,H],'#29659f'],[[F,H,D],'#478bc4'],[[C,F,G],'#90bfe2'],
+        [[o,C,F],'#123b62'],[[o,F,H],'#29659f'],[[F,H,D],'#478bc4'],[[C,F,G],'#90bfe2'],
         [[F,D,G],'#c1ddf1'],[[C,G,A],'#3e79ae'],[[A,G,B],'#194e81'],[[G,B,D],'#63a1d2']
-      ])pic+=poly(pts,c,'stroke="#fcfbf8" stroke-width="1.05"');
+      ])pic+=poly(pts,c,'stroke="var(--t-fcfbf8)" stroke-width="1.05"');
     }
     const delta=angle*count-360;
     if(Math.abs(delta)>.001){
       const end=add(o,vec(-90+delta,R));
-      pic+='<path d="M240 175 L240 21 A154 154 0 0 '+(delta>0?1:0)+' '+end+' Z" fill="'+(delta<0?'#f4d3b2':copper)+'" fill-opacity=".76" stroke="'+copper+'" stroke-width="1.7"/>';
+      pic+='<path d="M240 175 L240 21 A154 154 0 0 '+(delta>0?1:0)+' '+end+' Z" fill="'+(delta<0?'var(--t-f4d3b2)':copper)+'" fill-opacity=".76" stroke="'+copper+'" stroke-width="1.7"/>';
     }
     pic+=circle(o,4,copper);
     return {pic,value:degrees(angle),stats:[['Total turn',degrees(angle*count)],[Math.abs(delta)<.001?'Seam':delta<0?'Gap':'Overlap',Math.abs(delta)<.001?'Closed':degrees(Math.abs(delta))]],
@@ -1324,8 +1326,8 @@ const agenda = (() => {
     const seen=small?[]:tests, before=seen.slice(0,-1), left=family.filter(c=>fits(c,seen)), solved=!small&&(shown||left.length===1);
     let pic='';
     for(let i=-2;i<=2;i++){
-      pic+=line([X(i/2),25],[X(i/2),327],i?'#dde5ea':gray);
-      pic+=line([42,Y(i/2)],[438,Y(i/2)],i?'#dde5ea':gray);
+      pic+=line([X(i/2),25],[X(i/2),327],i?'var(--t-dde5ea)':gray);
+      pic+=line([42,Y(i/2)],[438,Y(i/2)],i?'var(--t-dde5ea)':gray);
     }
     if(!small)for(const n of [-1,0,1])pic+=note(X(n),342,n);
     for(const c of family){
@@ -1333,8 +1335,8 @@ const agenda = (() => {
       else if(fresh&&!small&&fits(c,before))pic+=path(curve(c),copper,1.8,'class="ruled-out"');
     }
     if(solved)pic+=path(curve(hidden),copper,4);
-    for(let j=0;j<5;j++){const t=cos((2*j+1)*pi/10);pic+=circle([X(t),Y(t/2)],5.5,ink,'stroke="white" stroke-width="1.3"')}
-    for(const [t,y] of seen)pic+=line([X(t),Y(y-slack)],[X(t),Y(y+slack)],navy,2.4)+line([X(t)-5,Y(y-slack)],[X(t)+5,Y(y-slack)],navy,2.4)+line([X(t)-5,Y(y+slack)],[X(t)+5,Y(y+slack)],navy,2.4)+circle([X(t),Y(y)],5,copper,'stroke="white" stroke-width="1.5"');
+    for(let j=0;j<5;j++){const t=cos((2*j+1)*pi/10);pic+=circle([X(t),Y(t/2)],5.5,ink,'stroke="var(--t-ffffff)" stroke-width="1.3"')}
+    for(const [t,y] of seen)pic+=line([X(t),Y(y-slack)],[X(t),Y(y+slack)],navy,2.4)+line([X(t)-5,Y(y-slack)],[X(t)+5,Y(y-slack)],navy,2.4)+line([X(t)-5,Y(y+slack)],[X(t)+5,Y(y+slack)],navy,2.4)+circle([X(t),Y(y)],5,copper,'stroke="var(--t-ffffff)" stroke-width="1.5"');
     const at=left.map(c=>x/2+c*T5(x)),low=Math.min(...at),high=Math.max(...at);
     if(!solved)pic+=line([X(x),24],[X(x),328],ink,1.2,dash)+line([X(x),Y(low)],[X(x),Y(high)],copper,small?0:7,'stroke-opacity=".55" stroke-linecap="round"');
     fresh=false;

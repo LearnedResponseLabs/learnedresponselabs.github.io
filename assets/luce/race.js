@@ -61,12 +61,12 @@
     const first=run.cycles[shown], others=run.cycles.filter((_,k)=>k!==shown).flat(), mark=runner===null?null:point(runner,r+6);
     return '<g transform="translate(172 172)" fill="none">'+
       '<circle r="168" stroke="#7092a6" opacity=".38" stroke-width=".55"/>'+
-      '<path stroke="#78cdda" opacity=".41" stroke-width=".72" d="'+threads(others)+'"/>'+
-      '<path stroke="#ffbb66" opacity=".76" stroke-width=".94" d="'+threads(first)+'"/>'+
-      '<path stroke="#78cdda" stroke-width="1.28" d="'+ticks(others)+'"/>'+
-      '<path stroke="#ffbb66" stroke-width="1.8" d="'+ticks(first)+'"/>'+
+      '<path stroke="var(--others)" opacity=".41" stroke-width=".72" d="'+threads(others)+'"/>'+
+      '<path stroke="var(--loop)" opacity=".76" stroke-width=".94" d="'+threads(first)+'"/>'+
+      '<path stroke="var(--others)" stroke-width="1.28" d="'+ticks(others)+'"/>'+
+      '<path stroke="var(--loop)" stroke-width="1.8" d="'+ticks(first)+'"/>'+
       '<circle cy="-158" r="3" fill="white" stroke="#102634" stroke-width="1"/>'+
-      (mark?'<circle cx="'+mark[0].toFixed(2)+'" cy="'+mark[1].toFixed(2)+'" r="5" fill="#ffbb66" stroke="#102634" stroke-width="1.5"/>':'')+'</g>';
+      (mark?'<circle cx="'+mark[0].toFixed(2)+'" cy="'+mark[1].toFixed(2)+'" r="5" fill="var(--loop)" stroke="#102634" stroke-width="1.5"/>':'')+'</g>';
   }
   function plot(k) {
     const x = i => 16+(i-60)*4, y = p => 184-p*2880;

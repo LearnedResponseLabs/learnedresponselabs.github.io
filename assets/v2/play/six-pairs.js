@@ -3,8 +3,8 @@
 const lessons=(()=>{
   const pairs=[[0,1],[0,2],[0,3],[1,2],[1,3],[2,3]];
   const ids=['experiment','transfer','sampling'];
-  const colors=['#b2d4eb','#8ebfdf','#67a3d3','#367fb9','#1f609d','#113e6b'];
-  const copper='#ad4920',light='#f4d2b6',navy='#163d63',lineColor='#b3c5d2',white='#fffefa';
+  const colors=['var(--t-b2d4eb)','var(--t-8ebfdf)','var(--t-67a3d3)','var(--t-367fb9)','var(--t-1f609d)','var(--t-113e6b)'];
+  const copper='var(--t-ad4920)',light='var(--t-f4d2b6)',navy='var(--t-163d63)',lineColor='var(--t-b3c5d2)',white='var(--t-fffefa)';
   const label=k=>pairs[k].map(i=>i+1).join('');
   const circle=([x,y],r,c,attrs='')=>'<circle cx="'+x+'" cy="'+y+'" r="'+r+'" fill="'+c+'" '+attrs+'/>';
   const line=(a,b,c,w=1,attrs='')=>path([a,b],c,w,attrs);
@@ -102,9 +102,9 @@ const lessons=(()=>{
       const q=project(scale(v[0],flipped?-1:1));
       const r=project(scale(v[0],flipped?1:-1));
       pic+='<g data-flip="1">'+line(origin,r,white,2.2,'stroke-dasharray="3 4"')+
-        line(origin,q,white,7)+line(origin,q,copper,3)+circle(origin,4,navy,'stroke="white" stroke-width="1.6"')+
-        circle(q,13,copper,'stroke="white" stroke-width="2"')+
-        txt(q[0],q[1]+5,'1','middle','style="fill:white;font-size:15px;font-weight:700"')+'</g>';
+        line(origin,q,white,7)+line(origin,q,copper,3)+circle(origin,4,navy,'stroke="var(--t-ffffff)" stroke-width="1.6"')+
+        circle(q,13,copper,'stroke="var(--t-ffffff)" stroke-width="2"')+
+        txt(q[0],q[1]+5,'1','middle','style="fill:var(--t-ffffff);font-size:15px;font-weight:700"')+'</g>';
     }
     return pic;
   }
@@ -112,9 +112,9 @@ const lessons=(()=>{
   const center=[160,150],unit=91;
   const screen=([x,y])=>add(center,[unit*x,-unit*y]);
   const disc=(r,stroke,dash='')=>circle(center,r,'none','stroke="'+stroke+'" '+dash);
-  let dial=circle(center,135,'#f5f8f9')+disc(135,'#ccdae2');
-  for(const i of indices(72))dial+=line(add(center,vec(5*i,i%3?131:126)),add(center,vec(5*i,135)),i%3?'#c1d3e0':'#7698b2',i%3?1:1.4);
-  for(const r of [.5,1])dial+=disc(r*unit,'#bdd0da','stroke-dasharray="3 4"');
+  let dial=circle(center,135,'var(--t-f5f8f9)')+disc(135,'var(--t-ccdae2)');
+  for(const i of indices(72))dial+=line(add(center,vec(5*i,i%3?131:126)),add(center,vec(5*i,135)),i%3?'var(--t-c1d3e0)':'var(--t-7698b2)',i%3?1:1.4);
+  for(const r of [.5,1])dial+=disc(r*unit,'var(--t-bdd0da)','stroke-dasharray="3 4"');
   dial+=line([25,150],[295,150],gray)+line([160,15],[160,285],gray);
   const vectors=$('vectors');
   function numberPositions(tips){
@@ -150,10 +150,10 @@ const lessons=(()=>{
       pic+=line(center,tip,white,5)+line(center,tip,c,2.7);
       press(picker[i],i===selected);
     }
-    pic+=circle(center,4,navy,'stroke="white" stroke-width="1.5"');
+    pic+=circle(center,4,navy,'stroke="var(--t-ffffff)" stroke-width="1.5"');
     for(const [i,p] of tips.entries()){
       if(p!==anchors[i])pic+=line(p,anchors[i],navy,1.6,'stroke-dasharray="2 2"')+
-        circle(p,4,navy,'data-i="'+i+'" class="endpoint" stroke="white"');
+        circle(p,4,navy,'data-i="'+i+'" class="endpoint" stroke="var(--t-ffffff)"');
     }
     for(const i of [...indices(4).filter(i=>i!==selected),selected]){
       const p=anchors[i],col=i===selected?copper:blue;
@@ -247,18 +247,18 @@ const lessons=(()=>{
       const on=(angle,r)=>add(center,vec(angle,r));
       const first=-a,second=a>45+1e-9?a-180:a;
       const sector=indices(49).map(i=>on(first+(second-first)*i/48,59));
-      let pic=disc(128,'#cad8e0','stroke-dasharray="3 4"');
+      let pic=disc(128,'var(--t-cad8e0)','stroke-dasharray="3 4"');
       if(mirror)pic+=poly([center,...sector],light)+path(sector,copper,2);
       for(const [angle,c] of [[a,copper],[-a,blue]]){
         const ghost=c===copper&&!mirror;
         pic+=line(on(angle,-132),on(angle,132),c,ghost?2.6:5,ghost?'stroke-dasharray="5 5"':'');
-        for(const sign of [1,-1])pic+=circle(on(angle,132*sign),6,c,'stroke="white" stroke-width="1.6"');
+        for(const sign of [1,-1])pic+=circle(on(angle,132*sign),6,c,'stroke="var(--t-ffffff)" stroke-width="1.6"');
       }
       if(mirror&&Math.abs(a-45)<1e-7){
         const u=vec(-45,20),v=vec(-135,20);
         pic+=path([add(center,u),add(center,add(u,v)),add(center,v)],ink,2);
       }
-      pic+=circle(center,6,ink,'stroke="white" stroke-width="1.6"');
+      pic+=circle(center,6,ink,'stroke="var(--t-ffffff)" stroke-width="1.6"');
       return '<g transform="translate('+(side>0?0:320)+' 0) scale('+side+' 1)">'+pic+'</g>';
     }
     const angle=(x,y,z)=>[x*cosine(yaw)+y*sine(yaw),
@@ -269,8 +269,8 @@ const lessons=(()=>{
     const project=p=>add(center,scale(p,zoom));
     const pt=(s,x,t)=>project(side(s,x,t));
     const chequers=[
-      ['#144675','#19578f','#296eab','#4891c7','#78b1dc','#b1d4ed'],
-      ['#903f25','#a44722','#bd5b27','#d7793c','#e59b64','#f4c396']
+      ['var(--t-144675)','var(--t-19578f)','var(--t-296eab)','var(--t-4891c7)','var(--t-78b1dc)','var(--t-b1d4ed)'],
+      ['var(--t-903f25)','var(--t-a44722)','var(--t-bd5b27)','var(--t-d7793c)','var(--t-e59b64)','var(--t-f4c396)']
     ];
     const n=icon?4:6;
     let pic='';
@@ -285,13 +285,13 @@ const lessons=(()=>{
       for(let i=0;i<n;i++)for(let j=0;j<n/2;j++){
         const k=clamp(Math.floor(2.6+dir*(j+.7)*.8+(i-n/2)*.44),0,5);
         pic+=poly([grid(i,j),grid(i+1,j),grid(i+1,j+1),grid(i,j+1)],shade[k],
-          'fill-opacity="'+(ghost ? .10 : .86)+'" stroke="'+(ghost?'#e3ad88':white)+'" stroke-width="1.15" stroke-opacity="'+(ghost ? .65 : .85)+'"');
+          'fill-opacity="'+(ghost ? .10 : .86)+'" stroke="'+(ghost?'var(--t-e3ad88)':white)+'" stroke-width="1.15" stroke-opacity="'+(ghost ? .65 : .85)+'"');
       }
       pic+=path([grid(0,0),grid(0,n/2),grid(n,n/2),grid(n,0)],s===1?blue:copper,1.55,ghost?'stroke-dasharray="4 4"':'');
     }
     const ends=[-1.14,1.14].map(x=>project(angle(x,0,0)));
     pic+=line(...ends,white,5)+line(...ends,ink,2.7);
-    for(const p of ends)pic+=circle(p,4,ink,'stroke="white" stroke-width="1.5"');
+    for(const p of ends)pic+=circle(p,4,ink,'stroke="var(--t-ffffff)" stroke-width="1.5"');
     return pic;
   }
   function signTest(){
@@ -371,7 +371,7 @@ const lessons=(()=>{
     const pts=(run,count)=>run.slice(0,count).map((r,i)=>[x(i),y(r)]);
     let pic='';
     for(const v of [min,(min+max)/2,max]){
-      pic+=line([43,y(v)],[494,y(v)],'#d8e1e5')+txt(36,y(v)+4,v.toFixed(2),'end','class="tick"');
+      pic+=line([43,y(v)],[494,y(v)],'var(--t-d8e1e5)')+txt(36,y(v)+4,v.toFixed(2),'end','class="tick"');
     }
     for(const i of [0,127,255,383,511]){
       pic+=line([x(i),20],[x(i),252],gray,1,'stroke-dasharray="3 4"')+
@@ -379,12 +379,12 @@ const lessons=(()=>{
     }
     const xp=x(n-1),yp=y(estimate);
     for(const run of runsToDraw.slice(1)){
-      pic+=path(pts(run,512),'#90b8d6',1.25,'opacity=".5"');
+      pic+=path(pts(run,512),'var(--t-90b8d6)',1.25,'opacity=".5"');
     }
     pic+=line([43,y(Z)],[494,y(Z)],copper,2,'stroke-dasharray="6 4"')+
       line([xp,21],[xp,252],navy,1.2,'stroke-dasharray="3 3"')+
       path(pts(samples[0],n),blue,2.5,'stroke-linejoin="round"')+
-      circle([xp,yp],6,blue,'stroke="white" stroke-width="1.8"')+
+      circle([xp,yp],6,blue,'stroke="var(--t-ffffff)" stroke-width="1.8"')+
       txt(xp,15,n,'middle','class="count"');
     $('plot').innerHTML=pic;
     $('plot').setAttribute('aria-label','After '+n+' draws the estimated area is '+estimate.toFixed(4)+'. Exact area '+Z.toFixed(4)+'.');
@@ -430,7 +430,7 @@ const lessons=(()=>{
     const traces=indices(9).map(i=>sequence(seed+Math.imul(i,stride),d,60));
     const unit=36/Math.max(...traces.flat().map(x=>Math.abs(Z-x)),1e-10);
     $('sampleIcon').innerHTML=traces.reverse().map((run,i)=>path(
-      run.map((x,j)=>[8+2.1*j,42+unit*(Z-x)]),i===8?blue:'#83b1d0',i===8?2.7:1.35
+      run.map((x,j)=>[8+2.1*j,42+unit*(Z-x)]),i===8?blue:'var(--t-83b1d0)',i===8?2.7:1.35
     )).join('')+line([8,42],[132,42],copper,1.6,'stroke-dasharray="4 3"');
   }
 

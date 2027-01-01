@@ -51,24 +51,24 @@ function endpointSVG(r, col) {
     [entryPos(q), 'q', `entry paired with ${q}, at s${sub('', q)} = ${r.s[q - 1]}`],
     [exitPos(q), 'q', `exit of ${q}`],
   ];
-  let out = `<svg viewBox="0 0 340 300" role="img" aria-label="Refined endpoints on the circle for the pair ${p}, ${q}"><circle cx="${cx}" cy="${cy}" r="${R}" fill="none" stroke="#c9d6dc" stroke-width="2"/>`;
+  let out = `<svg viewBox="0 0 340 300" role="img" aria-label="Refined endpoints on the circle for the pair ${p}, ${q}"><circle cx="${cx}" cy="${cy}" r="${R}" fill="none" stroke="var(--t-c9d6dc)" stroke-width="2"/>`;
   for (let j = 1; j <= n; j++) {
     for (const [pos, sign] of [[exitPos(j), '⁻'], [5 * (j - 1) + (state.defect === 'wrong_resolution' ? 1 : 4), '⁺']]) {
       const [x, y, a] = at(pos);
-      out += `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="3.5" fill="#8aa1ad"/>`;
+      out += `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="3.5" fill="var(--t-8aa1ad)"/>`;
       const lx = cx + (R + 17) * Math.cos(a), ly = cy + (R + 17) * Math.sin(a) + 4;
-      out += `<text x="${lx.toFixed(1)}" y="${ly.toFixed(1)}" text-anchor="middle" font-size="10.5" fill="#506779">${j}${sign}</text>`;
+      out += `<text x="${lx.toFixed(1)}" y="${ly.toFixed(1)}" text-anchor="middle" font-size="10.5" fill="var(--t-506779)">${j}${sign}</text>`;
     }
   }
   marks.forEach(([pos, who], i) => {
     const [x, y, a] = at(pos);
-    const color = who === 'p' ? '#08685f' : '#955009';
-    out += `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="9" fill="${color}"/><text x="${x.toFixed(1)}" y="${(y + 4).toFixed(1)}" text-anchor="middle" font-size="10" font-weight="700" fill="white">${i + 1}</text>`;
+    const color = who === 'p' ? 'var(--t-08685f)' : 'var(--t-955009)';
+    out += `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="9" fill="${color}"/><text x="${x.toFixed(1)}" y="${(y + 4).toFixed(1)}" text-anchor="middle" font-size="10" font-weight="700" fill="var(--t-ffffff)">${i + 1}</text>`;
     const ix = cx + (R - 26) * Math.cos(a), iy = cy + (R - 26) * Math.sin(a) + 4;
     out += `<text x="${ix.toFixed(1)}" y="${iy.toFixed(1)}" text-anchor="middle" font-size="10" fill="${color}">${i % 2 ? 'exit' : 'entry'}</text>`;
   });
   const verdict = KIND[col.kind][0] + (col.kind === 'crossing' ? ` ${col.tail}→${col.head}` : '');
-  out += `<text x="${cx}" y="${cy - 4}" text-anchor="middle" font-size="16" font-weight="700" fill="#192d3c">${esc(verdict)}</text><text x="${cx}" y="${cy + 15}" text-anchor="middle" font-size="11" fill="#506779">clockwise from the top</text></svg>`;
+  out += `<text x="${cx}" y="${cy - 4}" text-anchor="middle" font-size="16" font-weight="700" fill="var(--t-192d3c)">${esc(verdict)}</text><text x="${cx}" y="${cy + 15}" text-anchor="middle" font-size="11" fill="var(--t-506779)">clockwise from the top</text></svg>`;
   const legend = `<ol class="g03-order">${marks.map(([pos, who, text]) => `<li class="${who}">${text} <small>(position ${pos} of ${m})</small></li>`).join('')}</ol>`;
   return out + legend;
 }

@@ -607,7 +607,7 @@ function startLuce(knots, host) {
     const labels='Labels '+(i+1)+' and '+(j+1);
     const same=r.group[i]===r.group[j];
     if(law)return labels+' share a cycle with probability '+pct(law.pairs[i][j])+
-      ' at β = '+beta(r.b)+'. Darker cells mean a higher chance. The whole grid averages '+pct(law.mean)+'.';
+      ' at β = '+beta(r.b)+'. The more a cell stands out, the higher the chance. The whole grid averages '+pct(law.mean)+'.';
     return labels+(same?' belong to the same loop of '+r.cycles[r.group[i]].length+' labels.':
       ' belong to different loops.')+' Switch to All orders to see how often they meet.';
   }
@@ -774,7 +774,7 @@ function startLuce(knots, host) {
           'Out of 64 ordered pairs '+r.count+' share a cycle. Labels '+(a+1)+' and '+(b+1)+(same?' share a cycle.':' are in different cycles.'));
         put('draw-count',r.count+' of 64 pairs match');
         el('draw-count').dataset.tooltip='A loop of length L fills L × L cells. Here '+r.lengths.map(l=>l+'²').join(' + ')+' = '+r.count+' of the 64 cells match, counting the diagonal.';
-        caption([['button','Filled · same cycle','', 'Each loop fills one square when you group the labels. Pale cells join labels from different loops.'],
+        caption([['button','Filled · same cycle','', 'Each loop fills one square when you group the labels. Empty cells join labels from different loops.'],
           ['button','Dot · same label','', 'The diagonal pairs each label with itself. Those eight cells always match.']]);
         figures('Match probability',pct(r.count/64),'Effective cycles',(64/r.count).toFixed(2));
       }
@@ -1108,7 +1108,7 @@ function luceReading({el,put,root,home,pct},state,m,r,geometry,point) {
       '#agenda/probability','Agenda · Try a race with 36 clocks'],
     pairs:[state.average?'Fixed labels · random ranking':'Two independent draws',
       state.average?'Which labels stay together most often?':'What are the chances of landing in the same loop?',
-      state.average?'Pick a column and a row. Darker squares mean those two labels share a cycle more often. Dots mark the diagonal, where each label is paired with itself. Try zero bias and watch the other squares.':
+      state.average?'Pick a column and a row. The more a square stands out, the more often its two labels share a cycle. Dots mark the diagonal, where each label is paired with itself. Try zero bias and watch the other squares.':
         'Pick a column and a row. A colored square means the labels share a cycle in this race. Group them by cycle to see the loops as blocks, or choose All orders to compare races.',
       'What does this have in common with the six-pair puzzle?',
       '#map/collision/participation/question','Map · Why repeats measure balance'],

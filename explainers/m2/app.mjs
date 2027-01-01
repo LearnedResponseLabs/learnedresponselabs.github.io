@@ -33,7 +33,7 @@ function controls(){
  for(const id of ['example','share','export'])$(id).disabled=false;
  $('apply').disabled=!workerReady;$('sample').disabled=!workerReady;$('gauge').disabled=!workerReady;
 }
-function baseLayout(height){return {height,margin:{l:28,r:23,t:15,b:20},paper_bgcolor:'#ffffff',plot_bgcolor:'#e8eef7',font:{family:'Arial, sans-serif',color:'#304b72',size:12},showlegend:false,hovermode:'closest'};}
+function baseLayout(height){return {height,margin:{l:28,r:23,t:15,b:20},paper_bgcolor:'var(--t-ffffff)',plot_bgcolor:'var(--t-e8eef7)',font:{family:'Arial, sans-serif',color:'var(--t-304b72)',size:12},showlegend:false,hovermode:'closest'};}
 function selectedTrips(){return state.trips?detail.psw_graph.trips.filter(t=>!state.trip||t.start===state.trip):[];}
 function graphNodeMap(g){return new Map(g.nodes.map(n=>[n.id,n]));}
 async function drawPSW(){
@@ -42,17 +42,17 @@ async function drawPSW(){
  // source atlas itself always places the polygon vertices on the unit circle.
  for(let i=0;i<state.n;i++){const a=Math.PI/2-2*Math.PI*i/state.n;xy[i]=[Math.cos(a),Math.sin(a)];}
  const traces=[];const outline=[...xy,xy[0]];
- traces.push({x:outline.map(p=>p[0]),y:outline.map(p=>p[1]),mode:'lines',line:{color:'#949da9',width:1.6},hoverinfo:'skip'});
- detail.blacks.forEach((tri,r)=>{const ps=tri.map(v=>xy[v-1]);ps.push(ps[0]);traces.push({x:ps.map(p=>p[0]),y:ps.map(p=>p[1]),mode:'lines',fill:'toself',fillcolor:'rgba(80,80,80,.36)',line:{color:'#5e6470',width:1.1},hoverinfo:'skip'});});
+ traces.push({x:outline.map(p=>p[0]),y:outline.map(p=>p[1]),mode:'lines',line:{color:'var(--t-949da9)',width:1.6},hoverinfo:'skip'});
+ detail.blacks.forEach((tri,r)=>{const ps=tri.map(v=>xy[v-1]);ps.push(ps[0]);traces.push({x:ps.map(p=>p[0]),y:ps.map(p=>p[1]),mode:'lines',fill:'toself',fillcolor:'var(--t-5050505c)',line:{color:'var(--t-5e6470)',width:1.1},hoverinfo:'skip'});});
  const wx=[],wy=[],labels=[];
- detail.blacks.forEach((tri,r)=>{const w=nodes.get(`W${r+1}`);tri.forEach((v,c)=>{const b=xy[v-1];traces.push({x:[w.x,b[0]],y:[w.y,b[1]],mode:'lines',line:{color:'#c82d2c',width:2},hoverinfo:'skip'});if(state.labels){wx.push(.60*w.x+.40*b[0]);wy.push(.60*w.y+.40*b[1]);const sign=c===0?1:detail.signs[r][c-1];labels.push(`${sign<0?'−':''}${['α','β','γ'][c]}<sub>${r+1}</sub>`);}});});
- if(state.labels)traces.push({x:wx,y:wy,mode:'text',text:labels,textfont:{size:11,color:'#9c2828'},hoverinfo:'skip'});
+ detail.blacks.forEach((tri,r)=>{const w=nodes.get(`W${r+1}`);tri.forEach((v,c)=>{const b=xy[v-1];traces.push({x:[w.x,b[0]],y:[w.y,b[1]],mode:'lines',line:{color:'var(--t-c82d2c)',width:2},hoverinfo:'skip'});if(state.labels){wx.push(.60*w.x+.40*b[0]);wy.push(.60*w.y+.40*b[1]);const sign=c===0?1:detail.signs[r][c-1];labels.push(`${sign<0?'−':''}${['α','β','γ'][c]}<sub>${r+1}</sub>`);}});});
+ if(state.labels)traces.push({x:wx,y:wy,mode:'text',text:labels,textfont:{size:11,color:'var(--t-9c2828)'},hoverinfo:'skip'});
  const annotations=[];
  for(const t of selectedTrips()){if(t.start===t.end)continue;const a=xy[t.start-1],b=xy[t.end-1];annotations.push({x:b[0],y:b[1],ax:a[0],ay:a[1],xref:'x',yref:'y',axref:'x',ayref:'y',showarrow:true,arrowhead:2,arrowwidth:state.trip?2.6:1.15,arrowcolor:currentGeometry()?.strands[t.start-1]?.color||color(t.start-1),opacity:state.trip?.94:.68,standoff:7,startstandoff:7});}
- traces.push({x:xy.map(p=>p[0]),y:xy.map(p=>p[1]),mode:'markers',marker:{size:10,color:'#19212c'},text:xy.map((_,i)=>`B${i+1}`),hoverinfo:'text'});
+ traces.push({x:xy.map(p=>p[0]),y:xy.map(p=>p[1]),mode:'markers',marker:{size:10,color:'var(--t-19212c)'},text:xy.map((_,i)=>`B${i+1}`),hoverinfo:'text'});
  traces.push({x:xy.map(p=>p[0]*1.13),y:xy.map(p=>p[1]*1.13),mode:'text',text:xy.map((_,i)=>`B<sub>${i+1}</sub>`),textfont:{size:11},hoverinfo:'skip'});
  const ws=detail.blacks.map((_,r)=>nodes.get(`W${r+1}`));
- traces.push({x:ws.map(p=>p.x),y:ws.map(p=>p.y),mode:'markers+text',marker:{size:14,color:'#fff',line:{color:'#263448',width:1.4}},text:ws.map((_,r)=>`W${r+1}`),textfont:{size:8,color:'#293b55'},textposition:'middle center',hovertext:detail.blacks.map((t,r)=>`W${r+1}: (${t.join(', ')})`),hoverinfo:'text'});
+ traces.push({x:ws.map(p=>p.x),y:ws.map(p=>p.y),mode:'markers+text',marker:{size:14,color:'white',line:{color:'#263448',width:1.4}},text:ws.map((_,r)=>`W${r+1}`),textfont:{size:8,color:'#293b55'},textposition:'middle center',hovertext:detail.blacks.map((t,r)=>`W${r+1}: (${t.join(', ')})`),hoverinfo:'text'});
  const layout={...baseLayout($('psw').clientHeight),annotations,uirevision:`psw-${familyKey()}`,xaxis:{visible:false,range:[-1.32,1.32]},yaxis:{visible:false,range:[-1.26,1.26],scaleanchor:'x'}};
  await Plotly.react('psw',traces,layout,plotConfig);
 }
@@ -61,14 +61,14 @@ async function drawMatrix(){
  const labels=detail.matrix.map(r=>r.map(()=>''));
  detail.blacks.forEach((tri,r)=>tri.forEach((v,c)=>{const sign=c===0?1:detail.signs[r][c-1];labels[r][v-1]=`${c===0?'':sign<0?'−':'+'}${['α','β','γ'][c]}<sub>${r+1}</sub>${backend==='python'&&detail.weights.some(row=>row.some(x=>x!=='1'))?'<br><span style="font-size:10px">'+esc(detail.matrix_exact[r][v-1])+'</span>':''}`;}));
  const layout={...baseLayout($('matrix').clientHeight),margin:{l:55,r:22,t:38,b:23},uirevision:`matrix-${familyKey()}`,xaxis:{side:'top',tickmode:'array',tickvals:Array.from({length:state.n},(_,i)=>String(i+1)),title:{text:'boundary vertex / column',font:{size:11},standoff:7}},yaxis:{autorange:'reversed',tickmode:'array',tickvals:Array.from({length:state.k},(_,i)=>`W${i+1}`)}};
- await Plotly.react('matrix',[{type:'heatmap',z,x:Array.from({length:state.n},(_,i)=>String(i+1)),y:Array.from({length:state.k},(_,i)=>`W${i+1}`),text:labels,texttemplate:'%{text}',textfont:{size:13},customdata:detail.matrix_exact,hovertemplate:'M[%{y}, %{x}] = %{customdata}<extra></extra>',zmin:-1,zmax:1,colorscale:[[0,'#d56b70'],[.5,'#f4f5f7'],[1,'#7090d3']],showscale:false,xgap:1.6,ygap:1.6}],layout,plotConfig);
+ await Plotly.react('matrix',[{type:'heatmap',z,x:Array.from({length:state.n},(_,i)=>String(i+1)),y:Array.from({length:state.k},(_,i)=>`W${i+1}`),text:labels,texttemplate:'%{text}',textfont:{size:13},customdata:detail.matrix_exact,hovertemplate:'M[%{y}, %{x}] = %{customdata}<extra></extra>',zmin:-1,zmax:1,colorscale:[[0,'var(--t-d56b70)'],[.5,'var(--t-f4f5f7)'],[1,'var(--t-7090d3)']],showscale:false,xgap:1.6,ygap:1.6}],layout,plotConfig);
 }
 async function drawAdjacency(){
  const ps=positions(family,state.layout),xs=[],ys=[];
  family.edges.forEach(([a,b])=>{xs.push(ps[a][0],ps[b][0],null);ys.push(ps[a][1],ps[b][1],null);});
  const nbrs=new Set(neighbors(family.edges,state.tile));const labelled=family.tiles.length<=60;
  const layout={...baseLayout($('adjacency').clientHeight),margin:{l:16,r:16,t:12,b:14},uirevision:`adj-${familyKey()}-${state.layout}`,clickmode:'event',xaxis:{visible:false,range:[-1.2,1.2]},yaxis:{visible:false,range:[-1.2,1.2],scaleanchor:'x'}};
- await Plotly.react('adjacency',[{x:xs,y:ys,mode:'lines',line:{color:'#9baabe',width:family.edges.length>600?.65:1},hoverinfo:'skip'},{x:ps.map(p=>p[0]),y:ps.map(p=>p[1]),mode:labelled?'markers+text':'markers',text:labelled?ps.map((_,i)=>String(i+1)):undefined,textposition:'top center',textfont:{size:9,color:'#33445e'},marker:{size:ps.map((_,i)=>i===state.tile?15:nbrs.has(i)?10:family.tiles.length>120?6:9),color:ps.map((_,i)=>i===state.tile?'#202936':color(i)),opacity:ps.map((_,i)=>i===state.tile||nbrs.has(i)?1:.7),line:{color:'white',width:1}},customdata:ps.map((_,i)=>i),hovertext:family.tiles.map((t,i)=>`Tile ${i+1}<br>Black triangles: ${t.blacks.map(t=>'('+t.join(',')+')').join(', ')}`),hoverinfo:'text'}],layout,plotConfig);
+ await Plotly.react('adjacency',[{x:xs,y:ys,mode:'lines',line:{color:'var(--t-9baabe)',width:family.edges.length>600?.65:1},hoverinfo:'skip'},{x:ps.map(p=>p[0]),y:ps.map(p=>p[1]),mode:labelled?'markers+text':'markers',text:labelled?ps.map((_,i)=>String(i+1)):undefined,textposition:'top center',textfont:{size:9,color:'var(--t-33445e)'},marker:{size:ps.map((_,i)=>i===state.tile?15:nbrs.has(i)?10:family.tiles.length>120?6:9),color:ps.map((_,i)=>i===state.tile?'var(--t-202936)':color(i)),opacity:ps.map((_,i)=>i===state.tile||nbrs.has(i)?1:.7),line:{color:'var(--t-ffffff)',width:1}},customdata:ps.map((_,i)=>i),hovertext:family.tiles.map((t,i)=>`Tile ${i+1}<br>Black triangles: ${t.blacks.map(t=>'('+t.join(',')+')').join(', ')}`),hoverinfo:'text'}],layout,plotConfig);
  const graph=$('adjacency');graph.removeAllListeners?.('plotly_click');graph.on('plotly_click',e=>{const i=e.points?.[0]?.customdata;if(Number.isInteger(i)&&i>=0&&i<family.tiles.length)chooseTile(i);});
 }
 function currentGeometry(){return detail?.plabic_geometry||plabicFamily?.tiles[state.tile]||null;}
@@ -104,7 +104,7 @@ function paintText(){
  const unit=detail.weights.every(row=>row.every(v=>v==='1'));
  $('matrix-tag').textContent=unit?'Unit weights':'Exact rational inputs';
  $('minor-summary').textContent=`${detail.positive_minors} positive · ${detail.zero_minors} zero · ${detail.negative_minors} negative minors`;
- $('adj-subtitle').textContent=`${family.tiles.length} triangle-tiles · ${family.edges.length} edges · selected node in black, neighbors emphasized`;
+ $('adj-subtitle').textContent=`${family.tiles.length} triangle-tiles · ${family.edges.length} edges · selected node largest, neighbors emphasized`;
  $('cell-title').textContent=`Tile ${state.tile+1} · ${title()}`;$('dim-tag').textContent=`dimension ${detail.dimension}`;
  const sub=['₁','₂','₃','₄'];
  const rows=detail.blacks.map((t,r)=>`<div class="row-formula"><strong>W${r+1}</strong> <span class="mono">α${sub[r]}e${t[0]} ${detail.signs[r][0]>0?'+':'−'} β${sub[r]}e${t[1]} ${detail.signs[r][1]>0?'+':'−'} γ${sub[r]}e${t[2]}</span></div>`).join('');

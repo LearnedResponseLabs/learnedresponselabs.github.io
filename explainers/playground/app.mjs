@@ -94,7 +94,7 @@ function open(id,p,push=false,q){
  syncNav();drawControls();compute();syncLinks();if(push)writeURL(true);else writeURL();document.title=w.title+' · The playground · Learned Response Labs';document.documentElement.dataset.ready='true';
 }
 $('previous').addEventListener('click',()=>step(-1));$('next').addEventListener('click',()=>step(1));$('reset').addEventListener('click',()=>{values=defaults(catalog.widgets[current]);issues=[];drawControls();compute();writeURL();});
-const themes=['auto','light','dark'];let theme='auto';try{theme=localStorage.getItem('clh-playground-theme')??'auto';}catch{}
+const themes=['auto','light','dark'];let theme='auto';
 function applyTheme(){if(theme==='auto')document.documentElement.removeAttribute('data-theme');else document.documentElement.dataset.theme=theme;$('theme').textContent='Theme: '+(theme==='auto'?'automatic':theme);}
 $('theme').addEventListener('click',()=>{theme=themes[(themes.indexOf(theme)+1)%themes.length];applyTheme();try{localStorage.setItem('clh-playground-theme',theme);}catch{}});applyTheme();
 const q=new URLSearchParams(location.search);current=q.get('ex')??'item_S10';part=Number(q.get('part'))||1;drawNavigation();open(current,part,false,q);
