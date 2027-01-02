@@ -21,6 +21,10 @@ Paper-facing terminology:
 Claim boundary:
 
 - The draft states the positive top-cell theorem for `Gr_{>0}(k,n)`.
+- For `k >= 2` the bound and its uniqueness also follow from a theorem of
+  Nudel'man (Math. USSR-Sb. 25 (1975), 276-294). The end of the introduction
+  gives the argument. The draft offers an independent proof and makes no
+  priority claim.
 - The proof is the comass/Wirtinger proof written out in `main.tex`.
 - The regular cyclic point is cited as the equality witness through the cyclic
   Fourier / chord-product source role.
