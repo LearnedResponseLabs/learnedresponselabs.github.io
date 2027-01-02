@@ -1,0 +1,663 @@
+% When Every Diagram Counts One: What a Single Solution of the Scattering Equations Contributes
+% Adam Guetz, https://doi.org/10.5281/zenodo.25889686
+% The LaTeX source of the posted version in one file. The PDF is the version to cite: https://learnedresponselabs.github.io/sources/papers/when_every_diagram_counts_one/when_every_diagram_counts_one.pdf
+% Status: proof candidate, external mathematical review pending.
+% Notes such as "% Theorem 1.1, PDF page 2" were added by matching this text with the PDF, so they can be cited.
+
+\documentclass[11pt,letterpaper]{article}
+\usepackage[margin=1in,top=.98in,bottom=.96in,headheight=23pt,headsep=15pt,footskip=25pt]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage[sc]{mathpazo}
+\usepackage[scaled=.93]{helvet}
+\usepackage{microtype,graphicx,booktabs,enumitem,xcolor,titlesec,fancyhdr,caption}
+\definecolor{ink}{HTML}{143A4C}
+\definecolor{wave}{HTML}{066662}
+\definecolor{rust}{HTML}{A34128}
+\definecolor{dim}{HTML}{4D616B}
+\usepackage[colorlinks=true,linkcolor=wave,citecolor=wave,urlcolor=wave,bookmarksnumbered=true]{hyperref}
+\setlength{\parindent}{1.3em}
+\setlength{\parskip}{2.3pt plus .5pt}
+\setlength{\emergencystretch}{1.1em}
+\linespread{1.035}
+\raggedbottom
+\widowpenalty=10000
+\clubpenalty=10000
+\setlist{itemsep=2pt,topsep=3pt,leftmargin=2.2em}
+\setlist[enumerate]{label=\textup{(\roman*)}}
+\titleformat{\section}{\Large\bfseries\color{ink}}{\textcolor{rust}{\thesection}}{.65em}{}
+\titlespacing*{\section}{0pt}{12pt plus 2pt}{5pt}
+\newtheoremstyle{tidy}{7pt}{7pt}{\itshape}{}{\bfseries\color{ink}}{.}{.45em}{}
+\theoremstyle{tidy}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newcommand{\C}{\mathbb C}
+\newcommand{\dd}{\mathrm{d}}
+\newcommand{\abs}[1]{\lvert #1\rvert}
+\newcommand{\arxiv}[1]{\mbox{\href{https://arxiv.org/abs/#1}{arXiv:#1}}}
+\newcommand{\lead}[1]{\par\noindent{\bfseries\color{ink}#1.}\enspace}
+\DeclareCaptionLabelSeparator{gap}{.\enspace}
+\captionsetup{hypcap=false,font=small,labelfont={bf,color=wave},labelsep=gap,format=plain}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\sffamily\small\color{ink}\shorttitle}
+\fancyhead[R]{\sffamily\small\color{dim}Adam Guetz\quad\textcolor{rust}{\thepage}}
+\renewcommand{\headrulewidth}{.35pt}
+\renewcommand{\headrule}{\hbox to\headwidth{\color{wave}\leaders\hrule height \headrulewidth\hfill}}
+\fancypagestyle{first}{\fancyhf{}\renewcommand{\headrulewidth}{0pt}\fancyfoot[R]{\small\color{dim}\thepage}}
+\newcommand{\front}[2]{
+\thispagestyle{first}
+\noindent{\sffamily\footnotesize\bfseries\color{wave}LEARNED RESPONSE LABS}\par
+\vspace{6pt}\noindent{\color{ink}\fontsize{23.2}{28}\selectfont\bfseries #1\par}
+\vspace{3pt}\noindent{\color{ink}\large #2\par}
+\vspace{6pt}\noindent{\large Adam Guetz}\hfill{\small\sffamily\color{dim}\releasedate}\par
+\vspace{3pt}\noindent{\color{wave}\rule{\linewidth}{.65pt}}\par\vspace{4pt}}
+
+\pdfinfoomitdate=1
+\pdftrailerid{}
+\pdfsuppressptexinfo=15
+\newcommand{\shorttitle}{When every diagram counts one}
+\newcommand{\releasedate}{1 January 2027}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\cG}{\mathcal G}
+\newcommand{\hess}[1]{[\,#1\,]}
+\newcommand{\data}[1]{{\small\ttfamily #1}}
+\newenvironment{picturebox}{\par\medskip\noindent\begin{minipage}{\linewidth}\centering}{\end{minipage}\par\medskip}
+\newcommand{\topic}[1]{\par\medskip\noindent{\sffamily\small\bfseries\color{wave}#1}\par\nobreak\smallskip\noindent\ignorespaces}
+
+\hypersetup{pdftitle={When every diagram counts one},pdfauthor={Adam Guetz},
+pdfsubject={What a single solution of the scattering equations contributes}}
+\begin{document}
+\pdfbookmark[1]{When every diagram counts one}{paper.front}
+\front{When every diagram counts one}{What a single solution of the scattering equations contributes}
+\noindent
+Cut a heptagon into triangles along diagonals. There are 42 ways to do
+it. In the simplest theory of colliding particles each way is a diagram
+for seven particles, and at one special choice of the momenta every
+diagram counts one. The answer is then 42.
+
+Cachazo, He and Yuan reach the same answer by another route~\cite{CHY}.
+Seven marks on a circle push and pull one another, and every position
+in which all forces balance contributes one number. At the special
+momenta there are three such positions. Figure~\ref{fig:seven} shows
+what each of them contributes. (For a first introduction to such pictures
+see \href{https://learnedresponselabs.github.io/explainers/what-is-a-disk/}{What
+is a disk?})
+
+\begin{picturebox}
+\includegraphics[width=\linewidth]{seven.pdf}
+\captionof{figure}{\textbf{Three solutions replace 42 diagrams.}
+Left, one of the ways to cut a heptagon into triangles. Right, the
+three positions in balance. The marks of the seven particles, joined in
+order, go around the circle once, twice and three times. The
+contributions are rounded.}
+\label{fig:seven}
+\end{picturebox}
+
+This paper gives the contribution of each single solution. It does so
+for any number of particles, for the higher versions of the
+equations~\cite{CEGM}, which have a number $k\ge2$ in them, and for a
+family of momenta with one free number for every particle.
+
+\topic{A recipe}
+Mark $k$ corners of a regular $n$-gon whose corners $\zeta$ lie on the
+unit circle of the complex plane. Let $S$ be the sum of the marked
+corners. Each marking with $S\ne0$ gives a solution, that is, a position in
+balance: the $k\times n$ matrix with the entries $\zeta_i^{\,t}$ for the marked
+$i$ and $t=1,\dots,n$. Two markings give the same solution exactly if a rotation
+carries one to the other. Figure~\ref{fig:seven} is the case $k=2$. Section~\ref{sec:corners}
+has the definitions for every $k$.
+
+\begin{theorem} % Theorem 1, PDF page 1
+\label{thm:recipe}
+Let $2\le k\le n-2$. When every diagram counts one, the solution of a
+marking contributes
+\[
+ n\prod_{\substack{i\ \mathrm{marked}\\ j\ \mathrm{not\ marked}}}
+ \frac{S}{\zeta_i-\zeta_j}\,.
+\]
+All contributions together give the number of standard tableaux of a
+$k\times(n-k)$ rectangle. For $k=2$ this is the number of ways to cut an
+$n$-gon into triangles.
+\end{theorem}
+
+For $k=2$ let the two marked corners be $d$ steps apart. Then
+$\abs S=2\cos(\pi d/n)$, and the recipe gives
+\begin{equation}\label{eq:two}
+ \frac4n\,\sin^2\frac{\pi d}n\,\Bigl(2\cos\frac{\pi d}n\Bigr)^{2n-4},
+ \qquad d=1,\dots,\Bigl\lfloor\frac{n-1}2\Bigr\rfloor .
+\end{equation}
+Up to a common sign, Cachazo, He and Yuan conjectured these numbers from
+calculations up to $n=20$ \cite[eq.~(5.12)]{CHY}. For $k\ge3$ we found no earlier formula
+for a single solution.
+
+\section{A number at each corner}\label{sec:corners}
+
+Write numbers $h_1,\dots,h_n$ at the corners of an $n$-gon. Let the
+diagonal between the corners $a$ and $b$ count $1/(h_a+h_b)$, and let a
+way to cut the polygon into triangles count the product over its $n-3$
+diagonals. If all the numbers are $\frac12$, every diagram counts one.
+
+The sides of the polygon stand for the particles. Let particle $t$ be the
+side between the corners $t$ and $t+1$, with indices modulo $n$. Then
+$h_a+h_b$ is the square of the momentum that flows through the diagonal,
+and this fixes all $s_{ab}=(p_a+p_b)^2$. For $n\ge5$ they are
+\begin{equation}\label{eq:momenta}
+ s_{t,t+1}=h_t+h_{t+2},\qquad s_{t,t+2}=-(h_{t+1}+h_{t+2}),\qquad
+ \text{all others zero}.
+\end{equation}
+
+\lead{One dial}
+Let the numbers be positive. Choose $y>0$ and walk on the unit circle,
+where the $j$th step turns you by the angle $2\arctan(y/h_j)$. The walk
+closes up after $d$ full turns if
+\begin{equation}\label{eq:dial}
+ \sum_{j=1}^n\arctan\frac y{h_j}=\pi d .
+\end{equation}
+When you turn up $y$, the left side grows from $0$ to $\pi n/2$. So there
+is exactly one such $y$ for each $d=1,\dots,\lfloor(n-1)/2\rfloor$. The
+$n$ stops of the walk are the marks of a solution, and there are no other
+solutions. The contribution is
+\begin{equation}\label{eq:positive}
+ \frac{2y^2\,\prod_j(h_j+h_{j+1})}
+ {\prod_j(h_j^2+y^2)\;\sum_j h_j/(h_j^2+y^2)}\,.
+\end{equation}
+
+\begin{picturebox}
+\includegraphics[width=\linewidth]{pentagon.pdf}
+\captionof{figure}{\textbf{A pentagon to compute by hand.} Top, the five
+ways to cut it, each with its value. Bottom, the two solutions, with the
+angles of the five steps. Both rows add up to $79/144$.}
+\label{fig:pentagon}
+\end{picturebox}
+
+The pentagon in Figure~\ref{fig:pentagon} has the numbers $1,1,1,2,3$.
+For $y=1$ three of the angles in \eqref{eq:dial} are $45^\circ$. The other
+two have the tangents $\frac12$ and $\frac13$, and together they are
+$45^\circ$ as well. So the walk closes after one turn, and
+\eqref{eq:positive} is $2\cdot240/(400\cdot\frac{11}5)=6/11$. The other
+solution has $y^2=23$, closes after two turns and contributes $5/1584$.
+Indeed $6/11+5/1584=79/144$. The first solution carries more than 99
+percent.
+
+\lead{Higher versions}
+Let $2\le k\le n-2$. In \cite{CEGM} the marks are $n$ points of a
+projective space of dimension $k-1$, the columns of a $k\times n$ matrix.
+Rescaling a column and applying a linear map to all columns changes
+nothing, so the configurations form a space $X(k,n)$ of dimension
+$(k-1)(n-k-1)$. Let $p_t$ be the determinant of the columns
+$t,\dots,t+k-1$ and $q_t$ that of the columns $t,\dots,t+k-2,t+k$, with
+indices modulo $n$. Write $h_J$ for the sum of the numbers in a set $J$
+of corners and $w_t=h_{t+1}+\dots+h_{t+k}$. The function
+\begin{equation}\label{eq:potential}
+ F=\sum_{t=1}^n\Bigl(w_t\log\frac{q_t}{p_t}+(h_{t+1}-h_t)\log p_t\Bigr)
+\end{equation}
+does not change when columns are rescaled, and every combination of the
+$\log p_t$ and $\log q_t$ with this property has this form. For $k=2$ it
+is $-\sum s_{ab}\log p_{ab}$ with \eqref{eq:momenta}, where $p_{ab}$ is the
+determinant of the columns $a$ and $b$.
+
+A \emph{solution} is a critical point of $F$ at which no $p_t$ and no
+$q_t$ is zero. If $\hess F\ne0$, it contributes $1/\hess F$. Here $\hess F$ is the
+determinant of the second derivatives in local coordinates
+$x_1,x_2,\dots$ for which the standard volume form of $X(k,n)$, with poles
+at $p_t=0$, is $\pm\dd x_1\dd x_2\cdots$. For $k=2$ this is the formula of
+\cite{CHY} for the sum over diagrams, with the sign for which diagrams
+count positively. For $k\ge3$ it is, up to sign, the definition in
+\cite{CEGM}.
+
+For $k\ge3$ we need a word on diagrams. Write two $k$-sets of corners in
+increasing order, $i_1<\dots<i_k$ and $j_1<\dots<j_k$, and remove the places
+where they agree. The sets \emph{cross} if for two neighboring remaining
+places $a$ and $b$ the chords $i_ai_b$ and $j_aj_b$ cross. A set of $k$
+consecutive corners crosses no other set \cite[Proposition~1.8]{SSW}. A
+\emph{diagram} is a maximal family of nonconsecutive $k$-sets, no two of
+which cross. It counts the product of $1/h_J$ over its members. For $k=2$
+these are the ways to cut the polygon into triangles. There are as many
+diagrams as standard tableaux of a $k\times(n-k)$ rectangle
+\cite{PPS,SSW}.
+
+\begin{theorem} % Theorem 2, PDF page 3
+\label{thm:main}
+Put $P(z)=(z+h_1)\cdots(z+h_n)$, and let no $w_t$ be zero. Let $c\ne0$ be
+a number for which $P(z)=c$ has $n$ different roots $z_1,\dots,z_n$, and
+suppose that $z_1+\dots+z_k=0$.
+\begin{enumerate}
+\item The $k\times n$ matrix with the entries $\prod_{j\le t}(z_i+h_j)$,
+for $i\le k$ and $t\le n$, is a solution.
+\item If $\sum_{i\le k}1/P'(z_i)\ne0$, it contributes
+\begin{equation}\label{eq:main}
+ \frac{w_1w_2\cdots w_n}
+ {\displaystyle\sum_{i\le k}\frac c{P'(z_i)}\;\prod_{i\le k<j}(z_i-z_j)}\,.
+\end{equation}
+\item For equal numbers $h_j\ne0$, and for all numbers outside a proper
+algebraic subset of $\C^n$, every solution arises in this way, \textup{(ii)}
+applies to it, and the contributions add up to the sum over all diagrams.
+\end{enumerate}
+\end{theorem}
+
+\lead{Equal numbers}
+Theorem~\ref{thm:recipe} is the case $h_j=1/k$, where every $h_J$ is one.
+Then $P(z)=(z+\frac1k)^n$, and the roots are $r\zeta-\frac1k$ with $r^n=c$
+and $\zeta^n=1$. The chosen ones have the sum zero if $rS=1$, so
+$z_i=\zeta_i/S-\frac1k$. These numbers do not change when the marks are rotated,
+and otherwise they do. Further $c/P'(z_i)=(z_i+\frac1k)/n$, and the sum of these in
+\eqref{eq:main} is $1/n$.
+
+\lead{Two marks, positive numbers}
+For $k=2$ the chosen roots are $z$ and $-z$. Here zero is no double root, since
+$P'(0)>0$. If $z$ had a positive real part, all $\abs{h_j+z}$ would be larger
+than $\abs{h_j-z}$, and $P(z)=P(-z)$ could not hold. So $z=iy$ with $y>0$, and
+$P(iy)$ is real exactly under \eqref{eq:dial}. The ratio of the two rows at column $t$
+is the product of $(h_j+iy)/(h_j-iy)$ over $j\le t$, a point of the unit
+circle that has turned by the first $t$ steps of our walk. At $\pm iy$ the
+ratio $P'/P$ is $A\mp iyB$ with $A=\sum h_j/(h_j^2+y^2)$ and
+$B=\sum1/(h_j^2+y^2)$. So the first factor in the denominator of
+\eqref{eq:main} is $2A/(A^2+y^2B^2)$, the second is
+$c^2(A^2+y^2B^2)/4y^2$, and $c^2=\prod(h_j^2+y^2)$. This is
+\eqref{eq:positive}. Everything here depends continuously on the positive
+numbers. So \eqref{eq:positive} holds for all of them, and the contributions
+add up.
+
+\section{Why the formula holds}\label{sec:why}
+
+\lead{Adding the scales}
+For $c\ne0$ let $W$ be the space of all sequences $u(t)$, $t\in\mathbb Z$,
+with $u(t+n)=c\,u(t)$. Its dimension is $n$. A basis of a $k$-dimensional
+subspace $V$ is a $k\times\infty$ matrix. We define $p_t$ and $q_t$ as
+before, now with the columns $t,\dots,t+k$ of this matrix also when $t+k$
+exceeds $n$. Consider only those $V$ for which no $p_t$ is zero, and put
+$a_t=q_t/p_t$ and
+\begin{equation}\label{eq:G}
+ G(V,c)=\sum_{t=1}^n\bigl(a_t+(h_{t+1}-h_t)\log p_t\bigr)-kh_1\log c .
+\end{equation}
+Multiply the columns by numbers $\lambda(t)$ with
+$\lambda(t+n)=\gamma\lambda(t)$. This changes $c$ to $\gamma c$ and
+multiplies $a_t$ by $\lambda(t+k)/\lambda(t+k-1)$. These $n$ factors can be
+chosen freely, and their product is $\gamma$. Write $w_t\log a_t$ in place of
+$a_t$ in \eqref{eq:G}. The result does not change under $\lambda$: summation by
+parts leaves only $kh_1\log\gamma$, which the last term cancels. For $c=1$ it is
+$F$. Hence
+\begin{equation}\label{eq:scales}
+ G=F+\sum_{t=1}^n(a_t-w_t\log a_t),
+\end{equation}
+where the $a_t\ne0$ are free coordinates for the $n$ scales. A solution is
+therefore the same as a critical point of $G$ with all $a_t\ne0$, and there
+$a_t=w_t$. The second derivative of $a-w\log a$ with respect to $\log a$ is
+$a=w$. So
+\begin{equation}\label{eq:FG}
+ \hess G=w_1\cdots w_n\,\hess F .
+\end{equation}
+Here the volume form for $G$ is $\omega\,\dd c/c$, and $\omega$ is the standard
+form of the Grassmannian: when the basis of $V$ is the unit matrix at the
+places $1,\dots,k$, it is the product of the differentials of the entries at
+the places $k+1,\dots,n$, divided by the $n$ cyclic minors of the first $n$
+columns. The form on $X(k,n)$ comes from it by splitting off all
+$\dd a_t/a_t$.
+
+\lead{The first derivative}
+Keep $c$ fixed. A tangent vector at $V$ is a linear map $\varphi\colon V\to
+W/V$ that moves $u$ to $u+\varepsilon\varphi(u)$. Let
+\[
+ (Lu)(t)=u(t+1)-h_{t+1}u(t),\qquad L\colon W\to W .
+\]
+Since $p_t\ne0$, there is for each $w\in W$ exactly one $\pi_tw\in V$ that
+agrees with $w$ at the places $t,\dots,t+k-1$. Let $v_t\in V$ have the values
+$0,\dots,0,1$ at the places $t+1,\dots,t+k$. Then
+\begin{equation}\label{eq:step}
+ \pi_{t+1}w-\pi_tw=\ell_t(w)\,v_t,\qquad \ell_t(w)=(w-\pi_tw)(t+k),
+\end{equation}
+because both sides lie in $V$ and agree at the places $t+1,\dots,t+k$. For
+two tangent vectors put
+\begin{equation}\label{eq:B}
+ B(\varphi,\psi)=\sum_{t=1}^n\tr\bigl((\pi_{t+1}-\pi_t)\,\varphi\,\pi_t\,\psi
+ \bigr)=\sum_{t=1}^n\ell_t\bigl(\varphi\,\pi_t\,\psi\,v_t\bigr).
+\end{equation}
+Here $\varphi$ and $\psi$ stand for any maps $V\to W$ that represent them. The
+choice does not matter. The differences $\pi_{t+1}-\pi_t$ vanish on $V$, and a
+map $X\colon V\to V$ added to $\psi$ adds $\sum_t\tr((\pi_{t+1}-\pi_t)\varphi
+X)=0$, since $\pi_{n+1}=\pi_1$.
+
+\begin{lemma} % Lemma 3, PDF page 5
+\label{lem:first}
+For fixed $c$ the derivative of $G$ in the direction $\varphi$ is
+$B(\varphi,\bar L)$, where $\bar L\colon V\to W/V$ is the map induced by $L$.
+\end{lemma}
+
+\begin{proof}
+The derivative of $\log p_t$ is $\tr(\pi_t\varphi)$. Further
+$a_t=v_{t-1}(t+k)$. When $V$ moves, $v_{t-1}$ changes by $\varphi
+v_{t-1}-\pi_t\varphi v_{t-1}$, since its values at the places
+$t,\dots,t+k-1$ are kept. So the derivative of $a_t$ is $\ell_t(\varphi
+v_{t-1})$. Summation by parts and \eqref{eq:step} give
+\[
+ \sum_t(h_{t+1}-h_t)\tr(\pi_t\varphi)
+ =-\sum_th_{t+1}\tr\bigl((\pi_{t+1}-\pi_t)\varphi\bigr)
+ =-\sum_th_{t+1}\ell_t(\varphi v_t).
+\]
+Together the derivative is $\sum_t\ell_t(\varphi(v_{t-1}-h_{t+1}v_t))$.
+Finally $v_{t-1}-h_{t+1}v_t=\pi_tLv_t$, because at the places
+$t,\dots,t+k-1$ both sides have the values $-h_{t+1}v_t(t),0,\dots,0,1$.
+\end{proof}
+
+\begin{lemma} % Lemma 4, PDF page 5
+\label{lem:unit}
+In a basis of tangent vectors on which $\omega$ is $\pm1$, the matrix of $B$
+has the determinant $(-1)^{k(n-k)}$.
+\end{lemma}
+
+\begin{proof}
+Rescaling columns changes neither $B$ nor $\omega$, so let $c=1$. Let the
+basis of $V$ be the unit matrix at the places $1,\dots,k$. To a map
+$\psi\colon V\to W$ assign the vectors $x_t=\pi_t\psi v_t\in V$ for
+$t=1,\dots,n$. This is a linear map $\Xi$ between two spaces of dimension
+$kn$. It works in two steps. Let $\psi_q$ be the linear function
+$u\mapsto(\psi u)(q)$ on $V$. First evaluate each $\psi_q$ at
+$v_{q-k+1},\dots,v_q$. These vectors have the determinant $1/p_{q+1}$, since
+their values at the places $q+1,\dots,q+k$ form a triangular matrix with ones
+on the diagonal. Then for each $t$ recover $x_t$ from its values
+$\psi_t(v_t),\dots,\psi_{t+k-1}(v_t)$ at the places $t,\dots,t+k-1$. This
+has the determinant $1/p_t$. So $\det\Xi=\pm\prod_tp_t^{-2}$.
+
+Maps $X\colon V\to V$ go to the $n$-tuples $(Xv_t)$. Split the maps $\psi$
+into those $X$ and the maps that vanish at the places $1,\dots,k$. Split the
+$n$-tuples into the $(Xv_t)$ and those with $x_{n-k+1}=\dots=x_n=0$. Both
+splittings have the determinant $\pm1$, because $p_1=p_{n+1}=1$. So
+$\det\Xi$ is, up to sign, the determinant of the map that $\Xi$ induces on the
+second parts. By \eqref{eq:B} we have
+$B(\varphi,\psi)=\sum_t\ell_t(\varphi x_t)$. This sum vanishes for $x_t=Xv_t$, so
+only the second parts matter, and there only $t\le n-k$. Let $\varphi$ vanish at
+the places $1,\dots,k$ too. For $t\le n-k$ the number $\ell_t(w)$ is then
+$w(t+k)$ plus a combination of the values of $w$ at earlier places, again a
+triangular matrix with ones. Hence the determinant of $B$ in the entries at the
+places $k+1,\dots,n$ is $\pm\prod_tp_t^{-2}$, and this is $\pm1$ in units of
+$\omega$.
+
+For the sign let $V$ be real and $\varphi_t=\pi_t\varphi$. Since the sums of
+$\tr(\varphi_t^2)$ and $\tr(\varphi_{t+1}^2)$ are equal,
+\[
+ B(\varphi,\varphi)=\sum_t\tr\bigl((\varphi_{t+1}-\varphi_t)\varphi_t\bigr)
+ =-\tfrac12\sum_t\tr\bigl((\varphi_{t+1}-\varphi_t)^2\bigr)
+ =-\tfrac12\sum_t\ell_t(\varphi v_t)^2\le0 .
+\]
+So $B-\varepsilon$ times a sum of squares is nondegenerate for all
+$\varepsilon>0$, and $\det B$ has the sign of $(-1)^{k(n-k)}$. The value $\pm1$
+is a rational function of $V$, so it is the same for all $V$.
+\end{proof}
+
+\lead{The solutions}
+By Lemma~\ref{lem:unit} the form $B$ is nondegenerate. So $V$ is critical for
+fixed $c$ exactly if $\bar L=0$, that is, if $L$ maps $V$ into itself. The sequences with $Lu=zu$ are the multiples of
+$u_z(t)=\prod_{j\le t}(z+h_j)$, and $u_z$ lies in $W$ exactly if $P(z)=c$. So
+if the equation has $n$ different roots, the critical $V$ are the spans of
+$k$ of the $u_z$. On an $L$-invariant $V$ no $p_t$ vanishes. Otherwise some
+$u\ne0$ in $V$ would be zero at $k$ consecutive places. But for the characteristic
+polynomial $g$ of $L$ on $V$ the equation $g(L)u=0$ gives each $u(t+k)$ from the $k$
+values before it, so $u$ would be zero everywhere.
+
+For every $V$ we have
+\begin{equation}\label{eq:trace}
+ a_t-w_t=\tr(\pi_tL|_V).
+\end{equation}
+To see it, take the basis $e_0,\dots,e_{k-1}$ of $V$ that is the unit matrix
+at the places $t,\dots,t+k-1$. The value of $Le_m$ at the place $t+m$ is
+$e_m(t+m+1)-h_{t+m+1}$, and $e_m(t+m+1)$ is $0$ for $m<k-1$ and $a_t$ for
+$m=k-1$.
+
+Now let $c$ vary and keep the first $n$ columns. Then $F$ does not change,
+and among the $a_t$ only $a_{n-k+1}$ changes, in proportion to $c$. By
+\eqref{eq:scales} and \eqref{eq:trace}, at a $V$ that is critical for
+fixed $c$,
+\begin{equation}\label{eq:c}
+ c\,\frac{\partial G}{\partial c}=a_{n-k+1}-w_{n-k+1}=\tr(L|_V),
+\end{equation}
+the sum of the chosen roots. If it is zero, then $a_t=w_t\ne0$ for all $t$,
+and $V$ is a solution. This is (i). In general the solutions correspond one to
+one to the pairs of a number $c\ne0$ and an $L$-invariant $V$ of trace zero.
+
+\lead{The second derivative}
+Let $V$ be critical for fixed $c$. Then $\bar L=0$ at $V$, so in the
+derivative of $B(\varphi,\bar L)$ only the change of $\bar L$ counts. In the
+direction $\psi$ it is $L\psi-\psi L$. The second derivative is thus
+$B(\varphi,L\psi-\psi L)$. The map that carries $u_{z_i}$ to $u_{z_j}$ and the
+other basis vectors of $V$ to zero is multiplied by $z_j-z_i$. By
+Lemma~\ref{lem:unit} the determinant for fixed $c$ is
+\begin{equation}\label{eq:fixed}
+ (-1)^{k(n-k)}\prod_{i\le k<j}(z_j-z_i)=\prod_{i\le k<j}(z_i-z_j).
+\end{equation}
+Near the solution there is one critical $V$ for every $c$. By \eqref{eq:c} the
+value of $G$ there has the derivative $\sum_{i\le k}z_i(c)$ with respect to
+$\log c$, and the second derivative $\sum_{i\le k}c/P'(z_i)$. Eliminating $V$
+first, we find that $\hess G$ is the product of this number and
+\eqref{eq:fixed}. With \eqref{eq:FG} this is (ii).
+
+\section{Why the contributions add up}\label{sec:sum}
+
+\lead{A sum of residues}
+For a $k$-subset $I$ of $\{1,\dots,n\}$ write $x_I=\sum_{i\in I}x_i$, and let
+\[
+ \Phi(x_1,\dots,x_n)=\sum_I\frac1{x_I\prod_{i\in I,\,j\notin I}(x_i-x_j)} .
+\]
+This function is symmetric. Multiplied by all differences $x_i-x_j$ with
+$i<j$ it is antisymmetric and has poles only where some $x_I$ is zero. Such a
+function is divisible by the differences, so $\Phi$ itself has no other poles.
+Let $z_1(c),\dots,z_n(c)$ be the roots of $P(z)=c$. Then
+$\cG(c)=\Phi(z_1(c),\dots,z_n(c))$ is a rational function of $c$.
+
+Assume that every solution arises as in (i) and that (ii) applies to it. Assume
+also that no $h_J$ is zero and that $h_1+\dots+h_n\ne0$. We add up the residues
+of $\cG(c)\,\dd c/c$.
+
+\emph{At a solution} one $x_I$ vanishes, and its derivative in $c$ is
+$\sum_{i\in I}1/P'(z_i)$. By (ii) the residue is the contribution divided by
+$w_1\cdots w_n$. If several solutions have the same $c$, their residues add up.
+There are no other poles with $c\ne0$: for any $k$ roots, multiple ones included,
+initial pieces of the Jordan chains of $L$ span an invariant $V$, and if $x_I=0$, this
+$V$ has trace zero and is a solution.
+
+\emph{At $c=0$} the roots are $-h_1,\dots,-h_n$ and no $x_I$ is zero. The residue
+is $\Phi(-h_1,\dots,-h_n)$.
+
+\emph{At infinity} let $r^n=c$, and let $m$ be the mean of the $h_j$. Since
+$P(z)=(z+m)^n+O(z^{n-2})$, the roots are $r\zeta-m+O(1/r)$ with $\zeta^n=1$. So
+$x_I=rS_I-km+O(1/r)$ stays away from zero, where $S_I$ is the sum of the
+$\zeta$ that belong to $I$. The products of differences grow like
+$r^{k(n-k)}$. Hence $\cG$ vanishes at infinity, and there is no residue.
+
+The residues add up to zero. So the contributions add up to
+\begin{equation}\label{eq:corners}
+ w_1\cdots w_n\sum_J\frac1{h_J\prod_{j\in J,\,l\notin J}(h_l-h_j)}
+ \qquad(J\text{ a $k$-set of corners}).
+\end{equation}
+
+\lead{Counting functions twice}
+Let $R$ be the ring generated by the $k\times k$ minors $p_J$ of a $k\times n$
+matrix, and give $p_J$ the weight $x^J=\prod_{j\in J}x_j$. The products of
+minors no two of which cross form a basis of $R$
+\cite[Corollaries~4.3 and~7.2]{PPS}. On the other hand the products of $m$
+minors span an irreducible representation of $GL_n$, whose character is given by
+Weyl's formula. So
+\[
+ \sum_{\mathcal D}\prod_{J\in\mathcal D}\frac{x^J}{1-x^J}
+ =\sum_J\frac1{(1-x^J)\prod_{j\in J,\,l\notin J}(1-x_l/x_j)},
+\]
+where $\mathcal D$ runs through all families without a crossing, now also with
+consecutive sets. Put $x_j=e^{-\varepsilon h_j}$ and let $\varepsilon\to0$. Each term on the right grows like
+$\varepsilon^{-k(n-k)-1}$, with the coefficient that appears in
+\eqref{eq:corners}. On the left only the families with the largest number of
+members matter. All maximal families have $k(n-k)+1$ members
+\cite[Corollary~7.3]{PPS}, and they contain the $n$ consecutive sets. So
+\begin{equation}\label{eq:count}
+ \sum_J\frac1{h_J\prod_{j\in J,\,l\notin J}(h_l-h_j)}
+ =\frac1{w_1\cdots w_n}\sum_{\text{diagrams}}\;\prod_J\frac1{h_J}.
+\end{equation}
+With \eqref{eq:corners} the contributions add up to the sum over all diagrams.
+If some of the $h_j$ are equal, this holds by continuity, since $\Phi$ has no
+poles there.
+
+\lead{General numbers}
+For equal numbers $h_j=h\ne0$ the equation $(z+h)^n=c$ has $n$ different roots for
+each $c\ne0$, and at a solution $\sum_{i\le k}c/P'(z_i)=\sum_{i\le k}(z_i+h)/n
+=kh/n$ is not zero. So all our assumptions hold. Let $E(c)$ be the product of all
+$x_I$ at the roots of $P(z)=c$. This is a polynomial in $c$. As long as
+$m\ne0$, it grows like $r^\nu$, where $\nu$ is the number of $k$-sets of $n$th
+roots of unity with a sum other than zero. So its degree is $\nu/n$. Every
+solution gives a zero of $E$ by \eqref{eq:c}. For equal numbers each zero comes
+from simple zeros of single factors $x_I=rS_I-kh$, and there are $\nu/n$ solutions. When the
+numbers move a little, these zeros move a little. The degree stays, so there are
+no others, and the assumptions still hold. The set of numbers for which they fail is
+constructible and misses an open ball, so it lies in a proper algebraic subset of $\C^n$. This completes the proof of Theorem~\ref{thm:main}. Outside
+this subset there are always $\nu/n$ solutions.
+
+\section{Reading the recipe}\label{sec:reading}
+
+\lead{Two marks}
+Table~\ref{tab:two} lists the numbers \eqref{eq:two}. The solution with one turn has
+its marks in cyclic order. It carries $99$ percent for five particles, $70$ percent for
+twelve, $45$ percent for twenty and $6$ percent for a hundred. For large $n$ its part is
+about $4\pi^{5/2}n^{-3/2}$ of the whole, and the largest contribution comes from about
+$\sqrt n/\pi$ turns.
+
+\begin{picturebox}\small
+\captionof{table}{\textbf{Contributions of the solutions for $k=2$.} All numbers are
+rounded to four decimal places.}\label{tab:two}
+\vspace{2pt}
+\begin{tabular}{@{}rrrrrrr@{}}
+\toprule
+$n$&one turn&two&three&four&five&together\\
+\midrule
+5&4.9597&0.0403&&&&5\\
+6&13.5000&0.5000&&&&14\\
+7&38.8246&3.1753&0.0002&&&42\\
+8&115.9828&16.0000&0.0172&&&132\\
+10&1121.5170&304.9998&3.4830&0.0002&&1430\\
+12&11704.3333&4920.7500&170.6667&0.2500&0.0000&16796\\
+\bottomrule
+\end{tabular}
+\end{picturebox}
+
+\lead{Three and more marks}
+For $k\ge3$ a contribution need not be positive, and it need not be real.
+Figure~\ref{fig:clock} shows all markings for $k=3$ and $n=6$, and a ruler is enough to
+check it. For three neighboring corners $\abs S=2$, and the nine distances from a marked
+to an unmarked corner have the product $72$. This gives $6\cdot2^9/72=128/3$, more than
+the total $42$. For the two markings with a minus sign $\abs S=1$, the product of the
+distances is $18$, and $6/18=1/3$. For $n=7$ there are five solutions. The one with cyclic
+order contributes $468.698$, and the total is $462$. Two others contribute
+$-3.357\mp8.504\,i$, and their imaginary parts cancel.
+
+\begin{picturebox}
+\includegraphics[width=\linewidth]{clock.pdf}
+\captionof{figure}{\textbf{Three marks on a hexagon.} Up to rotation there are four
+ways to mark three corners. The arrows show the direction of $S$. The contributions add
+up to $42$.}
+\label{fig:clock}
+\end{picturebox}
+
+Cachazo and Early computed the contributions for $k=4$ and $n=9$ one by one
+\cite[Section~7]{CE}. For two of the fourteen solutions the usual choice of coordinates
+fails, since among any five columns some four are dependent. The recipe needs no
+coordinates and gives $(-1\mp i\sqrt3)/18$ for these two, together $-\frac19$. In
+\cite{CE} the minus sign is missing, but the total $1\,662\,804$ requires it.
+
+\section{What was known}\label{sec:known}
+
+For equal numbers and $k=2$ the total follows from \cite{DG}, which covers all momenta.
+For $k\ge3$ Cachazo and Early found the solutions \cite{CE}, building on work of Karp
+\cite{Karp} and of Marsh and Rietsch \cite{MR}. The total was conjectured in \cite{CEmin}
+and derived in \cite[Corollary~10.6]{Early}. Section~10 of \cite{CE} asks for good
+deformations of the point where every diagram counts one. The numbers at the corners give
+one. For $k=2$ these are scattering equations on a graph in the sense of \cite{Graph},
+whose Example~2.5 is our case $n=6$. Another solvable family with $k=2$ is in \cite{Kal}.
+
+The function $G$ is, up to notation, the equivariant superpotential of Marsh and Rietsch
+\cite[Definition~20.1]{MR}. They show that its critical points describe the equivariant
+quantum cohomology of the Grassmannian. The equations $P(z_i)=c$ are the Bethe equations of
+Gorbounov and Korff, and the product $\prod(z_i-z_j)$ in \eqref{eq:main} is the
+denominator of their residue formula \cite[(5.11), (5.29) and Corollary~6.6]{GK}. For
+equal numbers it is the quantum Euler class, which Abrams identified with the second
+derivatives of another potential \cite[Theorem~6.1]{Ab}. So \eqref{eq:fixed} may not
+surprise experts. We did not find the determinants of the second derivatives of $G$ or
+$F$ in the literature, nor a formula for single contributions when $k\ge3$ or the
+numbers are unequal.
+
+\pdfbookmark[1]{Checking the calculation}{paper.checks}
+\section*{Checking the calculation}
+For a first check compute the pentagon in Figure~\ref{fig:pentagon}. Three programs in
+the folder \data{checks/} test the rest. None of them is part of a proof.
+\begin{center}\small
+\begin{tabular}{@{}lp{.78\linewidth}@{}}
+\toprule
+Program&Calculation\\
+\midrule
+\data{single.py}&The contribution of a single solution, from the second derivatives of $F$
+modulo a prime: random numbers for 13 pairs $(k,n)$, all markings for 21 pairs.\\
+\data{steps.py}&Every step of Section~\ref{sec:why}, modulo a prime, for ten pairs.\\
+\data{total.py}&The sum over diagrams in exact fractions for eleven pairs, all solutions
+together to more than 20 digits for ten choices of numbers, and the values in
+Section~\ref{sec:reading}.\\
+\bottomrule
+\end{tabular}
+\end{center}
+Run \data{python3 -B build.py -{}-checks-only} in the accompanying source folder. It compares
+the output with the stored transcript and repeats the tests with wrong formulas, which
+must fail.
+\begingroup\small
+\pdfbookmark[1]{References}{paper.references}
+\begin{thebibliography}{99}
+\setlength{\itemsep}{1pt plus 1pt}
+\bibitem{Ab} L. Abrams,
+\emph{The quantum Euler class and the quantum cohomology of the Grassmannians}.
+\arxiv{q-alg/9712025}.
+\bibitem{Graph} B. Betti, V. Borovik, B. Finkel, B. Sturmfels and B. Zacovic,
+\emph{Graphical scattering equations}. \arxiv{2511.07316}.
+\bibitem{CEmin} F. Cachazo and N. Early,
+\emph{Minimal kinematics: an all $k$ and $n$ peek into
+$\mathrm{Trop}^+\mathrm{G}(k,n)$}. \arxiv{2003.07958}.
+\bibitem{CE} F. Cachazo and N. Early,
+\emph{Planar kinematics: cyclic fixed points, mirror superpotential,
+$k$-dimensional Catalan numbers, and root polytopes}. \arxiv{2010.09708}.
+\bibitem{CEGM} F. Cachazo, N. Early, A. Guevara and S. Mizera,
+\emph{Scattering equations: from projective spaces to tropical Grassmannians}.
+\arxiv{1903.08904}.
+\bibitem{CHY} F. Cachazo, S. He and E. Y. Yuan,
+\emph{Scattering of massless particles: scalars, gluons and gravitons}.
+\arxiv{1309.0885}.
+\bibitem{DG} L. Dolan and P. Goddard,
+\emph{Proof of the formula of Cachazo, He and Yuan for Yang--Mills tree
+amplitudes in arbitrary dimension}. \arxiv{1311.5200}.
+\bibitem{Early} N. Early,
+\emph{Planarity in generalized scattering amplitudes: PK polytope, generalized
+root systems and worldsheet associahedra}. \arxiv{2106.07142}.
+\bibitem{GK} V. Gorbounov and C. Korff,
+\emph{Equivariant quantum cohomology and Yang--Baxter algebras}.
+\arxiv{1402.2907}.
+\bibitem{Kal} C. Kalousios,
+\emph{Massless scattering at special kinematics as Jacobi polynomials}.
+\arxiv{1312.7743}.
+\bibitem{Karp} S. N. Karp,
+\emph{Moment curves and cyclic symmetry for positive Grassmannians}.
+\arxiv{1805.06004}.
+\bibitem{MR} R. J. Marsh and K. Rietsch,
+\emph{The B-model connection and mirror symmetry for Grassmannians}.
+\arxiv{1307.1085}.
+\bibitem{PPS} T. K. Petersen, P. Pylyavskyy and D. E Speyer,
+\emph{A non-crossing standard monomial theory}. \arxiv{0806.1776}.
+\bibitem{SSW} F. Santos, C. Stump and V. Welker,
+\emph{Noncrossing sets and a Grassmann associahedron}. \arxiv{1403.8133}.
+\end{thebibliography}
+\endgroup
+
+\section*{A note on process}
+{\small\noindent
+Learned Response Labs is a research collaboration between the author and AI systems. The proofs, text, software and other artifacts of this program were primarily generated by AI coding harnesses (OpenAI Codex and Anthropic Claude Code) operating adversarially: results were reviewed in multi-model audits, each system checking work produced by the other. The author designed and directed the research program.
+
+The decision to circulate this paper, and the judgment that the process behind it makes the results worth a referee's time, are the author's. The results are offered as proof candidates pending external review. No priority claim is made.\par}
+
+\vfill
+\noindent\begin{minipage}{\linewidth}
+\footnotesize\color{dim}\textcopyright\ 2027 Adam Guetz. Text and figures are licensed under
+\href{https://creativecommons.org/licenses/by/4.0/}{CC BY 4.0}.
+The accompanying original code is licensed under
+\href{https://www.apache.org/licenses/LICENSE-2.0}{Apache 2.0}.\end{minipage}
+
+\end{document}
