@@ -1,0 +1,379 @@
+% Can the Amplitude Be Written with Positive Terms Only? A Formula for Eight Particles and k = 2
+% Adam Guetz, https://doi.org/10.5281/zenodo.25892821
+% The LaTeX source of the posted version in one file. The PDF is the version to cite: https://learnedresponselabs.github.io/sources/papers/only_positive_terms/only_positive_terms.pdf
+% Status: proof candidate, external mathematical review pending.
+% Notes such as "% Theorem 1.1, PDF page 2" were added by matching this text with the PDF, so they can be cited.
+
+\documentclass[11pt,letterpaper]{article}
+\usepackage[margin=1.04in,top=1.02in,bottom=1.02in,headheight=23pt,headsep=15pt,footskip=25pt]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage[sc]{mathpazo}
+\usepackage[scaled=.93]{helvet}
+\usepackage{microtype,graphicx,tikz,booktabs,enumitem,xcolor,titlesec,fancyhdr,caption}
+\definecolor{ink}{HTML}{143A4C}
+\definecolor{wave}{HTML}{066662}
+\definecolor{rust}{HTML}{A34128}
+\definecolor{gold}{HTML}{8A6A00}
+\definecolor{dim}{HTML}{4D616B}
+\usepackage[colorlinks=true,linkcolor=wave,citecolor=wave,urlcolor=wave,bookmarksnumbered=true]{hyperref}
+\setlength{\parindent}{1.3em}
+\setlength{\parskip}{2.3pt plus .5pt}
+\setlength{\emergencystretch}{1.1em}
+\linespread{1.015}
+\raggedbottom
+\widowpenalty=10000
+\clubpenalty=10000
+\setlist{itemsep=2pt,topsep=3pt,leftmargin=2.2em}
+\setlist[enumerate]{label=\textup{(\roman*)}}
+\titleformat{\section}{\Large\bfseries\color{ink}}{\textcolor{rust}{\thesection}}{.65em}{}
+\titlespacing*{\section}{0pt}{12pt plus 2pt}{5pt}
+\newtheoremstyle{tidy}{7pt}{7pt}{\itshape}{}{\bfseries\color{ink}}{.}{.45em}{}
+\theoremstyle{tidy}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\Gr}{\operatorname{Gr}}
+\newcommand{\sgn}{\operatorname{sgn}}
+\newcommand{\R}{\mathbb R}
+\newcommand{\br}[1]{\langle #1\rangle}
+\newcommand{\tr}{^{\mathsf T}}
+\newenvironment{terms}[3]{\par\addvspace{9pt}\noindent{\small\textbf{First factor} $#1$ \quad#2 terms, all with $#3$ below}\par\nopagebreak\vspace{3pt}
+\noindent\scriptsize\setlength{\tabcolsep}{3pt}\renewcommand{\arraystretch}{1.04}\begin{tabular}{@{}l@{\ }l@{\ }l@{}}}{\end{tabular}\par}
+\newcommand{\arxiv}[1]{\href{https://arxiv.org/abs/#1}{arXiv:#1}}
+\newcommand{\lead}[1]{\par\addvspace{3pt plus 1pt}\noindent{\bfseries\color{ink}#1.}\enspace}
+\DeclareCaptionLabelSeparator{gap}{.\enspace}
+\captionsetup{hypcap=false,font=small,labelfont={bf,color=wave},labelsep=gap,format=plain}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\sffamily\small\color{ink}\shorttitle}
+\fancyhead[R]{\sffamily\small\color{dim}Adam Guetz\quad\textcolor{rust}{\thepage}}
+\renewcommand{\headrulewidth}{.35pt}
+\renewcommand{\headrule}{\hbox to\headwidth{\color{wave}\leaders\hrule height \headrulewidth\hfill}}
+\fancypagestyle{first}{\fancyhf{}\renewcommand{\headrulewidth}{0pt}\fancyfoot[R]{\small\color{dim}\thepage}}
+\newcommand{\front}[2]{
+\thispagestyle{first}
+\noindent{\sffamily\footnotesize\bfseries\color{wave}LEARNED RESPONSE LABS}\par
+\vspace{6pt}\noindent{\color{ink}\fontsize{23.2}{28}\selectfont\bfseries #1\par}
+\vspace{3pt}\noindent{\color{ink}\large #2\par}
+\vspace{6pt}\noindent{\large Adam Guetz}\footnote{ORCID \href{https://orcid.org/0000-0003-0105-4628}{0000-0003-0105-4628}; \href{mailto:learnedresponselabs@gmail.com}{learnedresponselabs@gmail.com}. See ``A note on process'' for authorship and review status.}\hfill{\small\sffamily\color{dim}January 1, 2027}\par
+\vspace{3pt}\noindent{\color{wave}\rule{\linewidth}{.65pt}}\par\vspace{4pt}}
+\newcommand{\shorttitle}{Can the amplitude be written with positive terms only?}
+\hypersetup{pdftitle={Can the amplitude be written with positive terms only?},pdfauthor={Adam Guetz}}
+
+\pdftrailerid{}
+\begin{document}
+\front{Can the amplitude be written\\with positive terms only?}{A formula for eight particles and $k=2$}
+
+\noindent The BCFW recursion writes a tree amplitude of planar $\mathcal N=4$ super Yang--Mills theory as a sum of simple terms. In 2014 Arkani-Hamed, Hodges and Trnka conjectured that the sum is positive everywhere inside the amplituhedron \cite{AHT}. The terms do not show this, because they have both signs. For eight particles and $k=2$ there are $20$ terms, and at a general point $8$ of them are negative \cite{HNT}.
+
+For $k=1$ we can do better. The amplitude is then the volume of a polytope. If we cut the polytope into pieces, we get a formula in which every term is positive \cite{AB,AHT}. The authors of \cite{AHT} suggested to search for such formulas for larger $k$, as a hint at what the amplitude could be the volume of. For $k=2$ they give a sum of positive terms that contains the split-helicity amplitudes, but not the whole amplitude \cite[Section~3.2]{AHT}. For the simpler $m=2$ amplituhedron they have such formulas for all $k$. For $m=4$ the first case that does not follow from $k=1$ is $n=8$ and $k=2$. Here is a formula for it.
+
+\begin{theorem} % Theorem 1, PDF page 1
+\label{thm:first}
+Let $n=8$ and $k=2$. The amplitude is a sum of $176$ terms, and at every point inside the amplituhedron all of them are positive. So the amplitude is positive there.
+\end{theorem}
+
+One of the terms is
+\begin{equation}\label{eq:example}
+\frac{(123478)\cdot(123458)\cdot(123458)\cdot(12378{\wedge}23456)}{\br{1234}\br{1238}\br{1278}\br{1458}\br{2345}\br{2378}\br{3456}} .
+\end{equation}
+The brackets below are propagators. Above there are four factors, and Section~\ref{sec:factors} explains them. All $176$ terms look like this, and $17$ of them also have propagators above.
+
+\lead{What is different} A BCFW term has four factors too. But there they are equal: each term is the fourth power of one number, divided by a product of brackets. A formula made of such fourth powers always has at least $8$ negative terms here \cite[Corollary~2]{HNT}. So a formula with only positive terms needs terms with different factors. For $k=1$ the known formulas are of this kind.
+
+In physics there is one factor for each of the four supersymmetries. This suggests a stronger statement: the four factors need not even use the same external data. We state it in Section~\ref{sec:planes} as Theorem~\ref{thm:main}.
+
+\lead{What was known} For $n=8$ and $k=2$ we have computed the numerator of the amplitude before \cite[Section~6]{WP}. It has $124{,}118{,}112{,}440$ coefficients, and none of them is negative. This was strong evidence, but not a proof. The new formula can be checked in a few minutes. Neither result gives a reason. We found the formula with a computer search, and we do not know what its terms are the pieces of.
+
+\section{Four factors, four planes}\label{sec:planes}
+
+Take external data $Z$, a real $(k+4)\times n$ matrix with positive maximal minors. A point inside the amplituhedron is the row space $Y$ of a matrix $CZ\tr$, where $C$ is a $k\times n$ matrix with positive maximal minors. We choose coordinates in which $Y$ is spanned by the last $k$ unit vectors. Then
+\[
+Z=\begin{pmatrix}z\\\ell\end{pmatrix},\qquad Cz\tr=0,
+\]
+with a $4\times n$ matrix $z$ and a $k\times n$ matrix $\ell$. Here $z$ is what we see of the external data from the point $Y$, and $\ell$ is the rest. We orient the coordinates such that $\det(C\ell\tr)>0$ and all maximal minors of $Z$ are still positive.
+
+Now forget where $z$ came from. Let $z_1,\dots,z_n$ be its columns and $\br{abcd}=\det(z_a,z_b,z_c,z_d)$. A \emph{relation} is a vector $u\in\R^n$ with $\sum u_iz_i=0$. The rows of $C$ are relations. We call a $k\times n$ matrix $\ell$ an \emph{allowed plane} for $z$ if $\det(C\ell\tr)>0$ and if all maximal minors of the matrix with the rows of $z$ and $\ell$ are positive. The sign of $\det(C\ell\tr)$ is that of $\br{1234}$, so it does not matter which $C$ we take. We say that $z$ is \emph{inside} if there are a matrix $C$ as above and an allowed plane. One $z$ has many allowed planes. They belong to different external data which look the same from the point.
+
+\lead{The amplitude} For a $k\times n$ matrix $V$ let $\ell(V)=\det(V\ell\tr)$. Every BCFW cell $S$ gives a $k\times n$ matrix $V_S$ whose rows are relations, and a number $J_S$. Both depend only on $z$ \cite[Section~1]{HMT}. The value of the canonical form of the amplituhedron at $Y$, that is, the amplitude, is
+\begin{equation}\label{eq:amplitude}
+\sum_S\frac{\ell(V_S)^4}{J_S} ,
+\end{equation}
+where the sum is over the cells of a tiling. Here are the fourth powers. In physics they come from the four supersymmetries: each of them has its own Grassmann variables, and the amplituhedron replaces all four sets of variables by the same $\ell$ \cite{AT}. We can also take four different ones. For four allowed planes $\ell_1,\dots,\ell_4$ for the same $z$ let
+\begin{equation}\label{eq:T}
+T(\ell_1,\ell_2,\ell_3,\ell_4)=\sum_S\frac{\ell_1(V_S)\,\ell_2(V_S)\,\ell_3(V_S)\,\ell_4(V_S)}{J_S} .
+\end{equation}
+This is the same for all tilings by BCFW cells \cite[Proposition~3]{HMT}, and it does not depend on the order of the planes. For $\ell_1=\dots=\ell_4=\ell$ it is the amplitude. Some of the numbers $J_S$ can be zero, but $T$ extends to all $z$ for which the brackets $\br{i\,i{+}1\,j\,j{+}1}$ are not zero \cite[Proposition~3]{HNT}. Inside they never are.
+
+\begin{theorem} % Theorem 2, PDF page 2
+\label{thm:main}
+Let $n=8$ and $k=2$, and let $z$ be inside. For any four allowed planes the number $T(\ell_1,\ell_2,\ell_3,\ell_4)$ is the sum of the $176$ terms in the appendix, and all of them are positive. So $T(\ell_1,\ell_2,\ell_3,\ell_4)>0$.
+\end{theorem}
+
+With four equal planes this is Theorem~\ref{thm:first}. Section~\ref{sec:factors} shows that the terms are positive, and Section~\ref{sec:sum} that their sum is $T$.
+
+\begin{figure}[t]
+\centering
+[drawing: see the PDF]
+\caption{Two pentagons with parallel sides, and their sum. The sum can be cut into a copy of each pentagon and some parallelograms. The area of the parallelograms is $T(\ell_1,\ell_2)$ for $k=1$ and $m=2$.}\label{fig:mixed}
+\end{figure}
+
+\lead{Why this is natural} For $k=1$ an allowed plane is a row of $n$ numbers. It gives a polytope
+\[
+P(\ell)=\{x\in\R^4:\ z_i\cdot x\le\ell_i\ \text{ for }i=1,\dots,n\}.
+\]
+All allowed $\ell$ give polytopes of the same shape, with the same normal fan. Only the distances of the facets change. The amplitude is $4!$ times the volume of $P(\ell)$, and $T(\ell_1,\ell_2,\ell_3,\ell_4)$ is $4!$ times the \emph{mixed volume} of four such polytopes. Mixed volumes of bodies with interior points are positive \cite[Section~5.1]{Sch}. Figure~\ref{fig:mixed} shows this in the plane, where there are two factors instead of four. So for $k=1$ the statement about four planes is true for a good reason. Theorem~\ref{thm:main} says that it is also true in the first case where we do not know of a volume. There $T$ is not a mixed volume, as we will see in Section~\ref{sec:limits}.
+
+\section{Three kinds of positive factors}\label{sec:factors}
+
+From now on $n=8$ and $k=2$. For a plane $\ell$ with the rows $\ell^1,\ell^2$ let $(abcdef)$ be the determinant of the columns $a,\dots,f$ of the matrix with the rows of $z$ and $\ell$. For five labels $I$ let $(I)_r$ be the determinant of the columns $I$ of the matrix with the rows of $z$ and the one row $\ell^r$. The $176$ terms are made of $84$ different factors, of three kinds:
+\begin{enumerate}
+\item $(I)$ for six labels $I$,
+\item $I{\wedge}J=(I)_1(J)_2-(J)_1(I)_2$ for five labels $I$ and five labels $J$,
+\item $\br{R}(I)-\br{S}(J)$ with $R=A\cup\{s\}$, $S=A\cup\{r\}$, $I=B\cup\{r\}$ and $J=B\cup\{s\}$, where $r$ and $s$ are neighbors, $A$ has three labels and $B$ has five.
+\end{enumerate}
+Here labels are always written in increasing order. Each factor is the value $\ell(V)$ for a matrix $V$ whose rows are two relations. In the second case these are the relation between the columns $I$ and the relation between the columns $J$. So in a term of the formula each factor has its own matrix $V$, where a BCFW term uses the same $V_S$ four times.
+
+\begin{lemma} % Lemma 3, PDF page 3
+\label{lem:positive}
+Let $z$ be inside and $\ell$ allowed. Then the $20$ brackets $\br{i\,i{+}1\,j\,j{+}1}$ are positive, with the labels modulo $8$ and in increasing order. All $84$ factors are positive too.
+\end{lemma}
+
+\begin{proof}
+Let $c_{pq}>0$ be the minors of $C$, and let $M$ be the matrix with the rows of $z$ and $\ell$. We write $(p\,q\,R)$ and so on for determinants of its columns in the given order. They are zero if a label occurs twice. Since $Cz\tr=0$, we get by expanding determinants
+\begin{align*}
+\ell(C)\,\br{R}&=\sum_{p<q}c_{pq}\,(p\,q\,R),\\
+\ell(C)\,(I{\wedge}J)&=\sum_{p<q}c_{pq}\bigl[(p\,I)(q\,J)-(q\,I)(p\,J)\bigr],\\
+\ell(C)\bigl(\br{R}(I)-\br{S}(J)\bigr)&=\sum_{p<q}c_{pq}\bigl[(p\,q\,R)(I)-(p\,q\,S)(J)\bigr].
+\end{align*}
+\emph{Brackets.} Let $R=\{i,i{+}1,j,j{+}1\}$. We bring $p$ and $q$ to their places in $(p\,q\,R)$. Neighbors in $R$ are passed together, except for the labels $1$ and $8$ if both are in $R$. Then $p$ and $q$ both pass an odd number of labels. In every case the total number is even, so $(p\,q\,R)\ge0$, and it is positive if $p,q\notin R$.
+
+\emph{Factors.} Each square bracket above is zero, or a product of two maximal minors of $M$ with a sign that does not depend on $M$. This is clear if one of the two products vanishes. Suppose that none of them does. In the second line $I$ and $J$ do not contain $p$ or $q$. So they are two sets of five among the other six labels. Either they are equal, and the difference is zero. Or $I=K\cup\{x\}$ and $J=K\cup\{y\}$ with four common labels $K$, and the three-term Pl\"ucker relation
+\[
+(p\,x\,K)(q\,y\,K)-(q\,x\,K)(p\,y\,K)=(p\,q\,K)(x\,y\,K)
+\]
+makes one product out of two. In the third line we do the same with $r,s$ in the place of $p,q$. Now $\{p,q\}\cup A$ and $B$ are two sets of five among the other six labels. Since $r$ and $s$ are neighbors, they pass the same labels when we put $I,J,R$ and $S$ in order. So if the two sets are equal, the difference is zero, and if not, the relation makes one product out of two.
+
+So we can read off the signs from any matrix $M$ with positive maximal minors, for instance from $M=(a^{\,i})$ with $0\le i\le5$ and $1\le a\le8$. None of the differences is negative, and for each factor at least one is positive. This is a check of $57\cdot28=1596$ differences. In all but $33$ of them one of the two products vanishes.
+\end{proof}
+
+Each term of the formula is a product $F(\ell_1)\,G_1(\ell_2)\,G_2(\ell_3)\,G_3(\ell_4)$ of such factors, averaged over the six orders of $\ell_2,\ell_3,\ell_4$, times some of the $20$ brackets and divided by others. By Lemma~\ref{lem:positive} every term is positive.
+
+\section{The terms add up}\label{sec:sum}
+
+\begin{proposition} % Proposition 4, PDF page 4
+\label{prop:sum}
+For $n=8$ and $k=2$ the sum of the $176$ terms is $T(\ell_1,\ell_2,\ell_3,\ell_4)$, for all $2\times8$ matrices $\ell_1,\dots,\ell_4$ and all $z$ for which none of the $20$ brackets is zero.
+\end{proposition}
+
+We do not have a proof by hand. But the difference of the two sides is made of finitely many polynomials of small degree, and such polynomials are zero if they are zero at enough points.
+
+\begin{proof}
+\emph{Fewer variables.} Both sides are continuous where no bracket is zero. So it is enough to compare them for general $z$. They stay the same if we add rows of $z$ to the rows of a plane, or multiply a column of $z$ and the same column of all four planes by a number. If we replace $z$ by $gz$, both are divided by $\det(g)^2$. So we may assume that $z_1,z_3,z_5,z_7$ are the unit vectors, that seven of the other $16$ entries of $z$ are $1$, and that the columns $1,3,5,7$ of the planes are zero. This leaves nine variables $x_1,\dots,x_9$ in $z$. A plane enters only through the six minors of its columns $2,4,6,8$. Both sides are linear in the minors of $\ell_1$. They are linear in the minors of the other three planes too, and symmetric in these planes. So it is enough to take $\ell_2=\ell_3=\ell_4$, and then they are cubic in six minors, which we treat as independent variables. We compare $6\cdot56=336$ coefficients, and each of them is a rational function of $x_1,\dots,x_9$.
+
+\emph{Polynomials.} Let $\Pi$ be the product of the $20$ brackets. The only poles of $T$ are at the zeros of these brackets, and they are simple \cite[Proposition~3 and its proof, with the indices $1,3,5,7$]{HNT}. In the formula no bracket occurs twice in a denominator. So if we multiply the differences by $\Pi$, we get $336$ polynomials $P$ in $x_1,\dots,x_9$.
+
+\emph{Degrees.} If one variable tends to infinity, none of the $20$ BCFW terms grows. The program reads this off from their degrees. So the degree of $\Pi\,T$ in this variable is at most the degree of $\Pi$. For the formula we can read off the degrees. This shows that the degrees of $P$ in the nine variables are at most $4,4,4,4,4,4,6,4,4$.
+
+\emph{Coefficients.} The coefficients of $P$ are whole numbers smaller than $2^{87}$. For the formula we multiply the sums of the absolute values of the coefficients of its factors, and get less than $2^{32}$. For $T$ let $\Pi E$ be the common denominator of the $20$ BCFW terms, where $E$ is a product of $21$ other irreducible polynomials with whole coefficients. Then $\Pi\,T=N/E$, where the absolute values of the coefficients of $N$ add up to less than $2^{48}$. By the lemma of Gauss $\Pi\,T$ has whole coefficients. To bound them we use the Mahler measure. For $N$ it is less than $2^{48}$ too. The measure is multiplicative, and it is at least $1$ for $E$. So it is less than $2^{48}$ for $\Pi\,T$. A coefficient of a polynomial is at most $2^d$ times its Mahler measure, where $d$ is the sum of the degrees in all variables \cite{Mah}. Here $d=38$.
+
+\emph{Points.} We choose $7$ values for the variable with the degree $6$, and $5$ for each of the others. This gives a grid with $5^8\cdot7=2{,}734{,}375$ points. At all of them we compute $T$ with the recursion, and the sum of the $176$ terms, modulo the prime $2^{61}-1$. Then we do the same modulo the prime $2^{61}-31$. No denominator is zero, and the two sides always agree. A polynomial of these degrees that is zero on such a grid is zero. So all coefficients of $P$ are divisible by both primes, and hence by a number larger than $2^{121}$. So $P=0$.
+\end{proof}
+
+The computation takes about four minutes on one core. The program for it was tested in three ways. Its values of $T$ agree with those of a second program, which starts the recursion at another label. If one factor in one term is replaced by another factor, the program finds a difference, and we tried this for each of the $176$ terms. Finally, the formula and $T$ agree exactly at $20$ random points with four different planes, and at $20$ random points inside, where we also compared the signs.
+
+\section{How we found the formula}\label{sec:found}
+
+Let $e_J(V)$ be the minor of $V$ with the columns $J$. So $e_J$ is the value $\ell(V)$ for a plane $\ell$ whose rows are unit vectors. We can write every plane in terms of such planes. This works for all $n$ and $k$: subtract rows of $z$ from the rows of $\ell_1$ until the columns $1,2,3,4$ are zero. Then
+\begin{equation}\label{eq:step}
+T(\ell_1,\ell_2,\ell_3,\ell_4)=\sum_{J\subset\{5,\dots,n\}}\frac{(1234J)}{\br{1234}}\;T(e_J,\ell_2,\ell_3,\ell_4),
+\end{equation}
+where $J$ has $k$ elements and $(1234J)$ is a maximal minor of $z$ and $\ell_1$. Inside, all the fractions are positive. So it is enough to show that the numbers $T(e_J,\ell_2,\ell_3,\ell_4)$ are positive, with three planes instead of four. For $n=8$ and $k=2$ this is true in all our tests, and also for nine and ten particles.
+
+For the formula we used another step of this kind. It writes $\ell_1$ as a combination of six planes that depend only on $z$. The coefficients are the six first factors $(123478)$, $(123578)$, $(123678)$, $(345678)$, $23456{\wedge}45678$ and $(234567)$, divided by brackets. The first three planes are $e_{14}$, $e_{15}$ and $e_{16}$. The other three are their images under the parity symmetry of the amplitude. So by symmetry only $e_{14}$ and $e_{15}$ are left, each with three more planes. For both we listed the products of three positive factors over different brackets that have the right degree in every label. There are more than a million of them. A linear program then chose $28$ and $32$. We had expected fractions as coefficients, but all of them are $1$. The choice is not unique: for $e_{14}$ a second run gave another list.
+
+One cannot split two planes in this way. We can also use the labels $7,8,1,2$ in the place of $1,2,3,4$, and then $J$ has its elements in $\{3,4,5,6\}$. For the matrix $z$ in \eqref{eq:matrix} below, and for the allowed plane $\ell$ with the rows $(0,0,0,0,3,3,1,-1)$ and $(0,0,0,0,-1,1,3,4)$, we get $T(e_{34},e_{36},\ell,\ell)=-\frac{2363}{320}$.
+
+\section{What is not true, and what we do not know}\label{sec:limits}
+
+\lead{Not a mixed volume} For $k=1$ the Alexandrov--Fenchel inequality \cite[Section~7.3]{Sch} gives
+\begin{equation}\label{eq:AF}
+T(\ell,\ell,\ell,h)^2\ \ge\ T(\ell,\ell,\ell,\ell)\;T(\ell,\ell,h,h) .
+\end{equation}
+This is a property of all mixed volumes. For $n=8$ and $k=2$ it is false. Take
+\begin{equation}\label{eq:matrix}
+z=\begin{pmatrix}1&0&0&0&-1&0&1&1\\0&1&0&0&3&-2&-4&1\\0&0&1&0&-4&4&2&-1\\0&0&0&1&-2&-4&-1&2\end{pmatrix},\qquad \ell=e_{15},\quad h=e_{14} .
+\end{equation}
+This $z$ is inside, and both planes are limits of allowed planes, for which the inequality would hold too. Here
+\[
+T(\ell,\ell,\ell,h)=\tfrac{341}{208},\qquad T(\ell,\ell,\ell,\ell)=\tfrac{177}{520},\qquad T(\ell,\ell,h,h)=\tfrac{1679}{208},
+\]
+and the left side of \eqref{eq:AF} is only $0.978$ times the right side. By continuity it also fails for some allowed planes near them. So one cannot assign convex bodies to the planes such that $T$ is always their mixed volume. The same numbers show that the fourth root of the amplitude is not concave on the segment from $\ell$ to $h$, as it would be for a volume. (The first unit vector is a row of both planes, so their minors are linear on this segment.) Another natural guess, a dual volume with a fixed positive measure, was refuted by Dian \cite[Section~7]{D}, already for $n=7$ and $k=2$.
+
+\lead{More particles} For $n=k+4$ there is only one term, and for $n=k+5$ the amplitude is the mirror image of one with $k=1$ \cite{GL}. In the other cases with $k\ge2$ we only have the formula for $n=8$ and $k=2$. We have looked for negative values of $T$ with four different allowed planes and nine to twelve particles, and for nine particles also in the direction of small values. We did not find any. But tests can be misleading. The inequality \eqref{eq:AF} also held at all random points that we tried first. A stronger hint is that for nine particles there seem to be formulas too. At each of $298$ points a linear program wrote $T$ as a sum of products of four maximal minors, one for each plane, with positive coefficients. But the coefficients change from point to point, and we do not know a rule for them. (These searches used floating-point numbers, and they are not among the programs that come with this paper. Those have a short exact test for nine and ten particles.)
+
+So the main question is still open, also for $n=8$: what do the terms mean? The formula shows that the amplitude is positive, and it does not show why. For $k=1$ the terms are the volumes of pieces of a polytope. What are the $176$ terms?
+
+\begin{thebibliography}{99}\small\setlength{\itemsep}{1pt}
+\bibitem{AB} N. Arkani-Hamed, J. L. Bourjaily, F. Cachazo, A. Hodges and J. Trnka, \emph{A note on polytopes for scattering amplitudes}, JHEP 04 (2012) 081, \arxiv{1012.6030}.
+\bibitem{AHT} N. Arkani-Hamed, A. Hodges and J. Trnka, \emph{Positive amplitudes in the amplituhedron}, JHEP 08 (2015) 030, \arxiv{1412.8478}.
+\bibitem{AT} N. Arkani-Hamed and J. Trnka, \emph{The amplituhedron}, JHEP 10 (2014) 030, \arxiv{1312.2007}.
+\bibitem{D} G. Dian, \emph{Fast numerical evaluation of bosonised superamplitudes and their products from on-shell diagrams}, \arxiv{2612.50415}.
+\bibitem{GL} P. Galashin and T. Lam, \emph{Parity duality for the amplituhedron}, \arxiv{1805.00600}.
+\bibitem{HMT} A. Guetz, \emph{How many tiles does an amplituhedron tiling need?} (2026), \href{https://doi.org/10.5281/zenodo.25654542}{doi:10.5281/zenodo.25654542}.
+\bibitem{HNT} A. Guetz, \emph{How many terms of the amplitude are negative?} (2027), \href{https://doi.org/10.5281/zenodo.25887382}{doi:10.5281/zenodo.25887382}.
+\bibitem{WP} A. Guetz, \emph{Why is the amplituhedron form positive?} (2026), \href{https://doi.org/10.5281/zenodo.25645685}{doi:10.5281/zenodo.25645685}.
+\bibitem{Mah} K. Mahler, \emph{On some inequalities for polynomials in several variables}, J. London Math. Soc. 37 (1962), 341--344.
+\bibitem{Sch} R. Schneider, \emph{Convex bodies: the Brunn--Minkowski theory}, second edition, Cambridge University Press, 2014.
+\end{thebibliography}
+
+\section*{A note on process}
+{\small\noindent
+Learned Response Labs is a research collaboration between the author and AI systems. The proofs, text, software and other artifacts of this program were primarily generated by AI coding harnesses (OpenAI Codex and Anthropic Claude Code) operating adversarially: results were reviewed in multi-model audits, each system checking work produced by the other. The author designed and directed the research program.
+
+The formula was found by a computer search. That its terms add up to the amplitude is proved by a computation, which uses a proposition from \cite{HNT}. Neither that paper nor \cite{HMT} has been refereed.
+
+The decision to circulate this paper, and the judgment that the process behind it makes the results worth a referee's time, are the author's. The results are offered as proof candidates pending external review. No priority claim is made.\par}
+
+\medskip
+\noindent\begin{minipage}{\linewidth}
+\footnotesize\color{dim}\textcopyright\ 2027 Adam Guetz. Text and figures are licensed under
+\href{https://creativecommons.org/licenses/by/4.0/}{CC BY 4.0}.
+The accompanying original code is licensed under the
+\href{https://www.apache.org/licenses/LICENSE-2.0}{Apache License 2.0}.\end{minipage}
+
+\section*{Appendix: the 176 terms}\label{sec:terms}
+
+The rows below have the factors $G_1,G_2,G_3$, then the brackets above, and then the brackets below. We leave out the signs $(\ )$ and $\br{\ }$, and a dot means a product with a bracket. So the sixth row stands for the term \eqref{eq:example}, if the four planes are equal. For different planes the first factor belongs to $\ell_1$, and the other three are averaged over the six orders of $\ell_2,\ell_3,\ell_4$. The lists have $120$ terms. The other $56$ are the mirror images of the first and the third list: replace every label $a$ by $2-a$ modulo $8$, and order the labels such that the factors are positive. Their first factors are $(123678)$ and $(234567)$. The file \texttt{checks/terms.txt} has all terms.
+
+\begin{terms}{(123478)}{28}{\br{2378}}
+$\,{123458}\ \ {124578}\ \ {12345{\wedge}45678}$&$\,$&$\ 1234\ 1238\ 1245\ 1458\ 4567\ 4578$\\
+$\,{123458}\ \ {12348{\wedge}14568}\ \ {12378{\wedge}34567}$&$\,$&$\ 1234\ 1238\ 1278\ 1348\ 1458\ 3456\ 4567$\\
+$\,{123468}\ \ {12378{\wedge}34567}\ \ {34567{\wedge}12348}$&$\,$&$\ 1234\ 1238\ 1278\ 1348\ 3456\ 3467\ 4567$\\
+$\,{123478}\ \ {12378{\wedge}34578}\ \ {34678{\wedge}12348}$&$\,$&$\ 1234\ 1238\ 1278\ 1348\ 3467\ 3478\ 4578$\\
+$\,{123478}\ \ {12378{\wedge}45678}\ \ {34567{\wedge}12348}$&$\,$&$\ 1234\ 1238\ 1278\ 1348\ 3467\ 4567\ 4578$\\
+$\,{123458}\ \ {123458}\ \ {12378{\wedge}23456}$&$\,$&$\ 1234\ 1238\ 1278\ 1458\ 2345\ 3456$\\
+$\,{123458}\ \ {134578}\ \ {45678{\wedge}12348}$&$\,$&$\ 1234\ 1238\ 1348\ 1458\ 4567\ 4578$\\
+$\,{123456}\ \ {12345{\wedge}12567}\ \ {23456{\wedge}12568}$&$\,$&$\ 1234\ 1245\ 1256\ 1267\ 1568\ 2345\ 3456$\\
+$\,{124578}\ \ {12345{\wedge}12678}\ \ {12345{\wedge}12678}$&$\,$&$\ 1234\ 1245\ 1267\ 1278\ 1458\ 1678\ 2345$\\
+$\,{124567}\ \ {124578}\ \ {12345{\wedge}12678}$&$\,$&$\ 1234\ 1245\ 1267\ 1278\ 1458\ 4567$\\
+$\,{124568}\ \ {12345{\wedge}12678}\ \ {(1568{\cdot}123457{-}1578{\cdot}123456)}$&$\,$&$\ 1234\ 1245\ 1267\ 1458\ 1568\ 1678\ 2345$\\
+$\,{134568}\ \ {12345{\wedge}12567}\ \ {23456{\wedge}12458}$&$\,$&$\ 1234\ 1245\ 1267\ 1458\ 1568\ 2345\ 3456$\\
+$\,{123456}\ \ {123458}\ \ {124567}$&$\,$&$\ 1234\ 1245\ 1267\ 1458\ 3456$\\
+$\,{124567}\ \ {124568}\ \ {12345{\wedge}34567}$&$\,$&$\ 1234\ 1245\ 1267\ 1458\ 3456\ 4567$\\
+$\,{123478}\ \ {14578{\wedge}12345}\ \ {45678{\wedge}12458}$&$\,$&$\ 1234\ 1245\ 1278\ 1348\ 1458\ 4567\ 4578$\\
+$\,{123458}\ \ {124568}\ \ {15678{\wedge}12345}$&$\,$&$\ 1234\ 1245\ 1458\ 1568\ 1678\ 2345$\\
+$\,{134578}\ \ {12345{\wedge}12678}\ \ {23456{\wedge}12678}$&$\,$&$\ 1234\ 1267\ 1278\ 1458\ 1678\ 2345\ 3456$\\
+$\,{123457}\ \ {12678{\wedge}14568}\ \ {34567{\wedge}12678}$&$\,$&$\ 1234\ 1267\ 1278\ 1458\ 1678\ 3456\ 4567$\\
+$\,{123457}\ \ {123458}\ \ {23456{\wedge}12678}$&$\,$&$\ 1234\ 1267\ 1278\ 1458\ 2345\ 3456$\\
+$\,{123467}\ \ {34567{\wedge}12678}\ \ {34567{\wedge}12678}$&$\,$&$\ 1234\ 1267\ 1278\ 1678\ 3456\ 3467\ 4567$\\
+$\,{134568}\ \ {12345{\wedge}12678}\ \ {15678{\wedge}23456}$&$\,$&$\ 1234\ 1267\ 1458\ 1568\ 1678\ 2345\ 3456$\\
+$\,{123456}\ \ {145678}\ \ {34567{\wedge}12678}$&$\,$&$\ 1234\ 1267\ 1458\ 1678\ 3456\ 4567$\\
+$\,{134578}\ \ {12348{\wedge}14568}\ \ {34567{\wedge}12678}$&$\,$&$\ 1234\ 1278\ 1348\ 1458\ 1678\ 3456\ 4567$\\
+$\,{134578}\ \ {145678}\ \ {12678{\wedge}12348}$&$\,$&$\ 1234\ 1278\ 1348\ 1458\ 1678\ 4567$\\
+$\,{134678}\ \ {34567{\wedge}12348}\ \ {34567{\wedge}12678}$&$\,$&$\ 1234\ 1278\ 1348\ 1678\ 3456\ 3467\ 4567$\\
+$\,{134568}\ \ {12348{\wedge}14568}\ \ {15678{\wedge}34567}$&$\,$&$\ 1234\ 1348\ 1458\ 1568\ 1678\ 3456\ 4567$\\
+$\,{134568}\ \ {145678}\ \ {12348{\wedge}15678}$&$\,$&$\ 1234\ 1348\ 1458\ 1568\ 1678\ 4567$\\
+$\,{124578}\ \ {13458{\wedge}12378}\ \ {45678{\wedge}12458}$&$\,$&$\ 1238\ 1245\ 1278\ 1348\ 1458\ 4567\ 4578$\\
+\end{terms}
+\begin{terms}{(123578)}{32}{\br{2378}}
+$\,{123456}\ \ {123568}\ \ {12348{\wedge}14568}$&$\,$&$\ 1234\ 1238\ 1256\ 1458\ 1568\ 3456$\\
+$\,{124568}\ \ {12348{\wedge}14568}\ \ {12356{\wedge}34567}$&$\,$&$\ 1234\ 1238\ 1256\ 1458\ 1568\ 3456\ 4567$\\
+$\,{124578}\ \ {12348{\wedge}14568}\ \ {12356{\wedge}45678}$&$\,$&$\ 1234\ 1238\ 1256\ 1458\ 1568\ 4567\ 4578$\\
+$\,{12348{\wedge}15678}\ \ {12356{\wedge}45678}\ \ {45678{\wedge}12458}$&$\,$&$\ 1234\ 1238\ 1256\ 1458\ 1568\ 4567\ 4578\ 5678$\\
+$\,{123456}\ \ {123458}\ \ {23456{\wedge}12348}$&$\,$&$\ 1234\ 1238\ 1256\ 1458\ 2345\ 3456$\\
+$\,{134568}\ \ {12348{\wedge}14568}\ \ {34567{\wedge}12348}$&$\,$&$\ 1234\ 1238\ 1348\ 1458\ 1568\ 3456\ 4567$\\
+$\,{134568}\ \ {12348{\wedge}15678}\ \ {45678{\wedge}12348}$&$\,$&$\ 1234\ 1238\ 1348\ 1458\ 1568\ 4567\ 5678$\\
+$\,{134578}\ \ {45678{\wedge}12348}\ \ {45678{\wedge}12348}$&$\,$&$\ 1234\ 1238\ 1348\ 1458\ 4567\ 4578\ 5678$\\
+$\,{124568}\ \ {124568}\ \ {15678{\wedge}12345}$&$\,$&$\ 1234\ 1245\ 1256\ 1458\ 1568\ 5678$\\
+$\,{124567}\ \ {12345{\wedge}45678}\ \ {45678{\wedge}12458}$&$\,$&$\ 1234\ 1245\ 1256\ 1458\ 4567\ 4578\ 5678$\\
+$\,{124568}\ \ {124578}\ \ {12345{\wedge}45678}$&$\,$&$\ 1234\ 1245\ 1256\ 1458\ 4578\ 5678$\\
+$\,{124568}\ \ {13458{\wedge}12378}\ \ {23456{\wedge}12568}$&$\,$&$\ 1238\ 1256\ 1278\ 1458\ 1568\ 2345\ 3456$\\
+$\,{124568}\ \ {14568{\wedge}12378}\ \ {34567{\wedge}12568}$&$\,$&$\ 1238\ 1256\ 1278\ 1458\ 1568\ 3456\ 4567$\\
+$\,{124578}\ \ {14568{\wedge}12378}\ \ {45678{\wedge}12568}$&$\,$&$\ 1238\ 1256\ 1278\ 1458\ 1568\ 4567\ 4578$\\
+$\,{15678{\wedge}12378}\ \ {45678{\wedge}12458}\ \ {45678{\wedge}12568}$&$\,$&$\ 1238\ 1256\ 1278\ 1458\ 1568\ 4567\ 4578\ 5678$\\
+$\,{123568}\ \ {12378{\wedge}23456}\ \ {23456{\wedge}12568}$&$\,$&$\ 1238\ 1256\ 1278\ 1568\ 2345\ 2356\ 3456$\\
+$\,{123458}\ \ {134568}\ \ {23456{\wedge}12568}$&$\,$&$\ 1238\ 1256\ 1458\ 1568\ 2345\ 3456$\\
+$\,{124578}\ \ {12345{\wedge}12678}\ \ {12456{\wedge}12678}$&$\,$&$\ 1245\ 1256\ 1267\ 1278\ 1458\ 1678\ 2345$\\
+$\,{124578}\ \ {124578}\ \ {12456{\wedge}12678}$&$\,$&$\ 1245\ 1256\ 1267\ 1278\ 1458\ 4578$\\
+$\,{124567}\ \ {124568}\ \ {12345{\wedge}12678}$&$\,$&$\ 1245\ 1256\ 1267\ 1458\ 1678\ 2345$\\
+$\,{124567}\ \ {124567}\ \ {45678{\wedge}12458}$&$\,$&$\ 1245\ 1256\ 1267\ 1458\ 4567\ 4578$\\
+$\,{124567}\ \ {124568}\ \ {124578}$&$\,$&$\ 1245\ 1256\ 1267\ 1458\ 4578$\\
+$\,{124568}\ \ {124568}\ \ {15678{\wedge}12345}$&$\,$&$\ 1245\ 1256\ 1458\ 1568\ 1678\ 2345$\\
+$\,{12456{\wedge}12678}\ \ {12678{\wedge}13458}\ \ {15678{\wedge}23456}$&$\,$&$\ 1256\ 1267\ 1278\ 1458\ 1568\ 1678\ 2345\ 3456$\\
+$\,{12456{\wedge}12678}\ \ {12678{\wedge}14568}\ \ {15678{\wedge}34567}$&$\,$&$\ 1256\ 1267\ 1278\ 1458\ 1568\ 1678\ 3456\ 4567$\\
+$\,{124567}\ \ {12678{\wedge}13458}\ \ {23456{\wedge}12568}$&$\,$&$\ 1256\ 1267\ 1278\ 1458\ 1568\ 2345\ 3456$\\
+$\,{124567}\ \ {12678{\wedge}14568}\ \ {34567{\wedge}12568}$&$\,$&$\ 1256\ 1267\ 1278\ 1458\ 1568\ 3456\ 4567$\\
+$\,{124567}\ \ {124578}\ \ {45678{\wedge}12678}$&$\,$&$\ 1256\ 1267\ 1278\ 1458\ 4567\ 4578$\\
+$\,{123567}\ \ {23456{\wedge}12678}\ \ {23456{\wedge}12678}$&$\,$&$\ 1256\ 1267\ 1278\ 1678\ 2345\ 2356\ 3456$\\
+$\,{125678}\ \ {145678}\ \ {12678{\wedge}14568}$&$\,$&$\ 1256\ 1278\ 1458\ 1568\ 1678\ 4567$\\
+$\,{125678}\ \ {145678}\ \ {45678{\wedge}12568}$&$\,$&$\ 1256\ 1278\ 1458\ 1568\ 4567\ 5678$\\
+$\,{123568}\ \ {15678{\wedge}23456}\ \ {23456{\wedge}12678}$&$\,$&$\ 1256\ 1278\ 1568\ 1678\ 2345\ 2356\ 3456$\\
+\end{terms}
+\begin{terms}{(345678)}{28}{\br{2378}\br{3456}}
+$\,{12348{\wedge}15678}\ \ {12456{\wedge}12678}\ \ {(1245{\cdot}135678{-}1345{\cdot}125678)}$&$\,$&$\ 1234\ 1245\ 1267\ 1458\ 1568\ 1678\ 5678$\\
+$\,{124567}\ \ {12678{\wedge}14568}\ \ {15678{\wedge}12345}$&$\,\ 1238$&$\ 1234\ 1245\ 1267\ 1458\ 1568\ 1678\ 5678$\\
+$\,{124678}\ \ {12345{\wedge}12678}\ \ {15678{\wedge}12345}$&$\,$&$\ 1234\ 1245\ 1267\ 1458\ 1678\ 5678$\\
+$\,{124567}\ \ {12345{\wedge}12678}\ \ {12345{\wedge}45678}$&$\,$&$\ 1234\ 1245\ 1267\ 1458\ 4567\ 5678$\\
+$\,{124567}\ \ {124567}\ \ {12345{\wedge}45678}$&$\,\ 1238$&$\ 1234\ 1245\ 1267\ 1458\ 4567\ 5678$\\
+$\,{12345{\wedge}45678}\ \ {14578{\wedge}12345}\ \ {(1348{\cdot}245678{-}1248{\cdot}345678)}$&$\,$&$\ 1234\ 1245\ 1348\ 1458\ 4567\ 4578\ 5678$\\
+$\,{124568}\ \ {145678}\ \ {15678{\wedge}12345}$&$\,\ 1238$&$\ 1234\ 1245\ 1458\ 1568\ 1678\ 5678$\\
+$\,{124578}\ \ {145678}\ \ {12345{\wedge}45678}$&$\,\ 2345$&$\ 1234\ 1245\ 1458\ 4567\ 4578\ 5678$\\
+$\,{123568}\ \ {124567}\ \ {12348{\wedge}15678}$&$\,$&$\ 1234\ 1267\ 1458\ 1568\ 5678$\\
+$\,{123467}\ \ {45678{\wedge}12678}\ \ {(1568{\cdot}123457{-}1578{\cdot}123456)}$&$\,$&$\ 1234\ 1267\ 1458\ 1678\ 4567\ 5678$\\
+$\,{123567}\ \ {124567}\ \ {45678{\wedge}12348}$&$\,$&$\ 1234\ 1267\ 1458\ 4567\ 5678$\\
+$\,{123458}\ \ {123467}\ \ {125678}$&$\,$&$\ 1234\ 1267\ 1458\ 5678$\\
+$\,{123467}\ \ {123467}\ \ {34567{\wedge}12678}$&$\,$&$\ 1234\ 1267\ 1678\ 3467\ 4567$\\
+$\,{123468}\ \ {12348{\wedge}15678}\ \ {13458{\wedge}15678}$&$\,$&$\ 1234\ 1348\ 1458\ 1568\ 1678\ 5678$\\
+$\,{123458}\ \ {134568}\ \ {12348{\wedge}15678}$&$\,$&$\ 1234\ 1348\ 1458\ 1568\ 5678$\\
+$\,{123467}\ \ {13458{\wedge}15678}\ \ {45678{\wedge}12348}$&$\,$&$\ 1234\ 1348\ 1458\ 1678\ 4567\ 5678$\\
+$\,{134578}\ \ {145678}\ \ {45678{\wedge}12348}$&$\,\ 2345$&$\ 1234\ 1348\ 1458\ 4567\ 4578\ 5678$\\
+$\,{123458}\ \ {134567}\ \ {45678{\wedge}12348}$&$\,$&$\ 1234\ 1348\ 1458\ 4567\ 5678$\\
+$\,{123467}\ \ {134678}\ \ {34567{\wedge}12348}$&$\,$&$\ 1234\ 1348\ 1678\ 3467\ 4567$\\
+$\,{125678}\ \ {12456{\wedge}12678}\ \ {15678{\wedge}12356}$&$\,$&$\ 1245\ 1256\ 1267\ 1568\ 1678\ 5678$\\
+$\,{125678}\ \ {145678}\ \ {12345{\wedge}12678}$&$\,$&$\ 1245\ 1267\ 1458\ 1678\ 5678$\\
+$\,{345678}\ \ {14578{\wedge}12345}\ \ {45678{\wedge}12458}$&$\,$&$\ 1245\ 1348\ 1458\ 4567\ 4578\ 5678$\\
+$\,{123567}\ \ {145678}\ \ {45678{\wedge}12678}$&$\,$&$\ 1267\ 1458\ 1678\ 4567\ 5678$\\
+$\,{145678}\ \ {234678}\ \ {13458{\wedge}15678}$&$\,$&$\ 1348\ 1458\ 1678\ 4567\ 5678$\\
+$\,{134678}\ \ {234678}\ \ {15678{\wedge}34567}$&$\,$&$\ 1348\ 1678\ 3467\ 4567\ 5678$\\
+$\,{345678}\ \ {13478{\wedge}34567}\ \ {23478{\wedge}45678}$&$\,$&$\ 1348\ 3467\ 3478\ 4567\ 4578\ 5678$\\
+$\,{134678}\ \ {234578}\ \ {345678}$&$\,$&$\ 1348\ 3467\ 4578\ 5678$\\
+$\,{145678}\ \ {145678}\ \ {235678}$&$\,$&$\ 1458\ 1678\ 4567\ 5678$\\
+\end{terms}
+\begin{terms}{23456{\wedge}45678}{32}{\br{2378}}
+$\,{12345{\wedge}12678}\ \ {12345{\wedge}12678}\ \ {14578{\wedge}12345}$&$\,$&$\ 1234\ 1245\ 1256\ 1267\ 1458\ 1678\ 2345\ 3456\ 4578$\\
+$\,{12345{\wedge}12678}\ \ {12345{\wedge}45678}\ \ {15678{\wedge}12345}$&$\,\ 1278$&$\ 1234\ 1245\ 1256\ 1267\ 1458\ 1678\ 2345\ 3456\ 4578\ 5678$\\
+$\,{124567}\ \ {12345{\wedge}12678}\ \ {15678{\wedge}12345}$&$\,\ 1238$&$\ 1234\ 1245\ 1256\ 1267\ 1458\ 1678\ 2345\ 3456\ 5678$\\
+$\,{12345{\wedge}12567}\ \ {12345{\wedge}45678}\ \ {12345{\wedge}45678}$&$\,\ 1278$&$\ 1234\ 1245\ 1256\ 1267\ 1458\ 2345\ 3456\ 4567\ 4578\ 5678$\\
+$\,{124567}\ \ {12345{\wedge}12567}\ \ {12345{\wedge}45678}$&$\,\ 1238$&$\ 1234\ 1245\ 1256\ 1267\ 1458\ 2345\ 3456\ 4567\ 5678$\\
+$\,{124568}\ \ {15678{\wedge}12345}\ \ {15678{\wedge}12345}$&$\,\ 1238$&$\ 1234\ 1245\ 1256\ 1458\ 1568\ 1678\ 2345\ 3456\ 5678$\\
+$\,{124568}\ \ {15678{\wedge}12345}\ \ {15678{\wedge}12345}$&$\,\ 1278$&$\ 1234\ 1245\ 1256\ 1458\ 1568\ 1678\ 2345\ 4567\ 5678$\\
+$\,{124578}\ \ {12345{\wedge}12678}\ \ {14578{\wedge}12345}$&$\,$&$\ 1234\ 1245\ 1256\ 1458\ 1678\ 2345\ 4567\ 4578$\\
+$\,{124578}\ \ {12345{\wedge}45678}\ \ {15678{\wedge}12345}$&$\,\ 1278$&$\ 1234\ 1245\ 1256\ 1458\ 1678\ 2345\ 4567\ 4578\ 5678$\\
+$\,{12345{\wedge}12678}\ \ {(1568{\cdot}123457{-}1578{\cdot}123456)}\ \ {(1568{\cdot}123467{-}1567{\cdot}123468)}$&$\,$&$\ 1234\ 1256\ 1267\ 1458\ 1568\ 1678\ 2345\ 3456\ 4567$\\
+$\,{12345{\wedge}12678}\ \ {15678{\wedge}12356}\ \ {(1348{\cdot}124567{-}1248{\cdot}134567)}$&$\,$&$\ 1234\ 1256\ 1267\ 1458\ 1568\ 1678\ 2345\ 3456\ 4567$\\
+$\,{123468}\ \ {12345{\wedge}12567}\ \ {(1568{\cdot}123457{-}1578{\cdot}123456)}$&$\,$&$\ 1234\ 1256\ 1267\ 1458\ 1568\ 2345\ 3456\ 4567$\\
+$\,{123568}\ \ {12345{\wedge}12567}\ \ {(1348{\cdot}124567{-}1248{\cdot}134567)}$&$\,$&$\ 1234\ 1256\ 1267\ 1458\ 1568\ 2345\ 3456\ 4567$\\
+$\,{123457}\ \ {12345{\wedge}12678}\ \ {12345{\wedge}45678}$&$\,$&$\ 1234\ 1256\ 1267\ 1458\ 2345\ 3456\ 4567\ 4578$\\
+$\,{13458{\wedge}15678}\ \ {15678{\wedge}12345}\ \ {(2356{\cdot}124678{-}2456{\cdot}123678)}$&$\,$&$\ 1234\ 1256\ 1458\ 1568\ 1678\ 2345\ 3456\ 4567\ 5678$\\
+$\,{15678{\wedge}12345}\ \ {(1568{\cdot}123467{-}1567{\cdot}123468)}\ \ {(1568{\cdot}234578{-}1578{\cdot}234568)}$&$\,$&$\ 1234\ 1256\ 1458\ 1568\ 1678\ 2345\ 3456\ 4567\ 5678$\\
+$\,{15678{\wedge}12345}\ \ {15678{\wedge}12356}\ \ {(1348{\cdot}245678{-}1248{\cdot}345678)}$&$\,$&$\ 1234\ 1256\ 1458\ 1568\ 1678\ 2345\ 3456\ 4567\ 5678$\\
+$\,{145678}\ \ {12348{\wedge}15678}\ \ {15678{\wedge}12356}$&$\,$&$\ 1234\ 1256\ 1458\ 1568\ 1678\ 3456\ 4567\ 5678$\\
+$\,{123456}\ \ {123458}\ \ {(1568{\cdot}123457{-}1567{\cdot}123458)}$&$\,$&$\ 1234\ 1256\ 1458\ 1568\ 2345\ 3456\ 4567$\\
+$\,{123456}\ \ {123458}\ \ {(1568{\cdot}123457{-}1578{\cdot}123456)}$&$\,$&$\ 1234\ 1256\ 1458\ 1568\ 2345\ 3456\ 4567$\\
+$\,{134568}\ \ {14578{\wedge}12345}\ \ {(2356{\cdot}124578{-}2456{\cdot}123578)}$&$\,$&$\ 1234\ 1256\ 1458\ 1568\ 2345\ 3456\ 4567\ 4578$\\
+$\,{234568}\ \ {14578{\wedge}12345}\ \ {(1568{\cdot}123457{-}1567{\cdot}123458)}$&$\,$&$\ 1234\ 1256\ 1458\ 1568\ 2345\ 3456\ 4567\ 4578$\\
+$\,{12345{\wedge}45678}\ \ {(1568{\cdot}123457{-}1567{\cdot}123458)}\ \ {(1568{\cdot}234578{-}1578{\cdot}234568)}$&$\,$&$\ 1234\ 1256\ 1458\ 1568\ 2345\ 3456\ 4567\ 4578\ 5678$\\
+$\,{12345{\wedge}45678}\ \ {13458{\wedge}15678}\ \ {(2356{\cdot}124578{-}2456{\cdot}123578)}$&$\,$&$\ 1234\ 1256\ 1458\ 1568\ 2345\ 3456\ 4567\ 4578\ 5678$\\
+$\,{134678}\ \ {12348{\wedge}15678}\ \ {13458{\wedge}15678}$&$\,$&$\ 1234\ 1348\ 1458\ 1568\ 1678\ 3456\ 4567\ 5678$\\
+$\,{134568}\ \ {134578}\ \ {12348{\wedge}15678}$&$\,$&$\ 1234\ 1348\ 1458\ 1568\ 3456\ 4567\ 5678$\\
+$\,{134578}\ \ {134578}\ \ {45678{\wedge}12348}$&$\,$&$\ 1234\ 1348\ 1458\ 3456\ 4567\ 4578\ 5678$\\
+$\,{123567}\ \ {123567}\ \ {23456{\wedge}12678}$&$\,$&$\ 1256\ 1267\ 1678\ 2345\ 2356\ 3456\ 4567$\\
+$\,{125678}\ \ {13458{\wedge}15678}\ \ {15678{\wedge}23456}$&$\,$&$\ 1256\ 1458\ 1568\ 1678\ 2345\ 3456\ 4567\ 5678$\\
+$\,{125678}\ \ {135678}\ \ {145678}$&$\,$&$\ 1256\ 1458\ 1678\ 3456\ 4567\ 5678$\\
+$\,{123567}\ \ {123568}\ \ {15678{\wedge}23456}$&$\,$&$\ 1256\ 1568\ 1678\ 2345\ 2356\ 3456\ 4567$\\
+$\,{235678}\ \ {15678{\wedge}12356}\ \ {15678{\wedge}23456}$&$\,$&$\ 1256\ 1568\ 1678\ 2345\ 2356\ 3456\ 4567\ 5678$\\
+\end{terms}
+
+\end{document}
